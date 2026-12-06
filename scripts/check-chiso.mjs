@@ -117,6 +117,14 @@ const s249 = boChuThichSql(fs.readFileSync(`supabase/migrations/${tepTinh}`, "ut
 const t249 = s249.slice(s249.indexOf("$$", s249.indexOf("function public._chi_so_tinh(")) + 2);
 la(t249.slice(0, t249.indexOf("$$")).trim() === tinh.trim(), `_chi_so_tinh ở ${tepTinh} giống hệt 247 (bản đang chạy = bản bộ kiểm đọc)`);
 
+// 4b'. Phần B (06/12, 251): chỉ số không đọc dữ liệu học sinh tự sửa được.
+//     H1 đọc ngay_hoc (trigger), không đọc daily_activity (RPC tự khai); N3 phần Nói bỏ điểm tự chấm.
+la(!/daily_activity/.test(tinh) && /from public\.ngay_hoc where user_id = p_user/.test(tinh), "H1 đọc ngay_hoc, không đọc daily_activity");
+const khoiPO = tinh.slice(tinh.indexOf("elsif r.code = 'PO' then"), tinh.indexOf("elsif r.code = 'PE' then"));
+la(/nguon in \('ai', 'giao_vien'\)/.test(khoiPO) && !/tu_cham/.test(khoiPO.replace(/nguon in \('ai', 'giao_vien'\)/g, "")),
+  "N3 phần Nói chỉ lấy điểm nguồn ai/giao_vien (không lấy tự chấm)");
+la(/ai_goi_y->'diem'/.test(khoiPO), "N3 phần Nói lùi về điểm tiêu chí AI khi học sinh đã tự chấm đè");
+
 // 4c. Khuôn nguồn: N2 đọc ai_goi_y->'diem' vì cham-po ghi điểm tiêu chí vào khoá « diem »;
 //     N1 đọc ket_qua->'tieu_chi' vì goiYPE.js ghi vào « tieu_chi ». (06/12: bản đầu đọc cấp ngoài.)
 const chamPo = fs.readFileSync("supabase/functions/cham-po/index.ts", "utf8");

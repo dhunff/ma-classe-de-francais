@@ -54,7 +54,7 @@ Trạng thái đo ngày 06/12, chi tiết ở `phan-tich-B-hien-trang.md` mục 
 4. **Chỉ biết kết quả, không biết quá trình.** *Đỡ một phần:* thời gian từng câu và sự kiện học đã ghi từ 06/12, số lần phát audio thi thử có từ trước. Chưa ghi: xem gợi ý, đổi đáp án.
 5. **Tiến độ Luyện tập nằm trong blob `mcf-ph-<tên>`.** *Đã xong* (Phần A, `luyen_tap_luot`); blob còn làm đường lùi.
 6. **Nhãn kỹ năng chưa đủ cho mọi câu.** Thiếu nhãn thì chỉ nói được « bạn sai 30 % bài Nghe », không nói được « bạn yếu phần nghe số ». *Còn nguyên: Nghe, Đọc 0 % nhãn mức câu; kho thi thử chưa có nhãn nào.*
-7. **(Mới) Hai chỉ số đọc dữ liệu học sinh sửa được.** N3 lấy cả điểm Nói tự chấm; H1 đọc `daily_activity` thay vì `ngay_hoc`. Chờ chủ dự án quyết (`phan-tich-B-hien-trang.md` mục 6).
+7. **(Mới) Hai chỉ số đọc dữ liệu học sinh sửa được.** N3 lấy cả điểm Nói tự chấm; H1 đọc `daily_activity` thay vì `ngay_hoc`. *Đã sửa 06/12 (migration 251, chủ dự án quyết): H1 đọc `ngay_hoc`; N3 chỉ lấy điểm Nói của AI hoặc giáo viên.*
 
 ---
 

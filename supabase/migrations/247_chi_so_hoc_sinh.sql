@@ -16,8 +16,9 @@
 -- theo từng câu; ở đây một hằng số cho mọi câu, nên câu ngắn bị tính vội nhiều hơn thật.
 --
 -- ══ CÁC CHỈ SỐ ══
--- H1  số ngày học / tuần, 4 tuần gần nhất (ngày VN). Ngày có hoạt động = daily_activity hoặc
---     ngày nộp bài (như 239). so_mau = số TUẦN TRỌN kể từ ngày hoạt động đầu tiên (tối đa 4).
+-- H1  số ngày học / tuần, 4 tuần gần nhất (ngày VN). Ngày có hoạt động = ngay_hoc (trigger, mọi
+--     hoạt động, 153) hoặc ngày nộp bài. KHÔNG đọc daily_activity: bảng đó nhận ngày client gửi qua
+--     RPC, tự khai được (sửa 06/12, migration 251, theo Phần B). so_mau = số TUẦN TRỌN kể từ ngày hoạt động đầu tiên (tối đa 4).
 -- H3  bỏ dở, 14 ngày, tách hai nguồn: thi thử = lượt attempts mode exam chưa nộp / lượt mở;
 --     luyện tập = sự kiện bo_bai / mo_bai (su_kien_hoc, 240). Sự kiện chỉ có từ 06/12, và chỉ
 --     từ tab đã tải lại sau deploy.
@@ -26,7 +27,9 @@
 -- N3  điểm thi thử GẦN NHẤT theo kỹ năng. « Một buổi » = mọi lượt cùng đề, cùng kỹ năng, bắt đầu
 --     trong 6 giờ trước lượt nộp cuối (trang Kết quả dùng chiaLuotThi, có thể chia khác ở ca
 --     biên). Điểm: CO, CE, MS cộng THÔ rồi quy về points của dòng đầu khối (như 044); PE cộng
---     answers.score đã chấm; PO lấy po_cham.diem; TCF Viết, Nói lấy tcf_cham.diem /20. TCF Nghe,
+--     answers.score đã chấm; PO lấy po_cham.diem CHỈ khi nguon là 'ai' hoặc 'giao_vien', học sinh
+--     đã tự chấm đè thì cộng điểm tiêu chí AI trong ai_goi_y->'diem', không có thì bỏ trống (điểm tự
+--     chấm không vào chỉ số, sửa 06/12, migration 251); TCF Viết, Nói lấy tcf_cham.diem /20. TCF Nghe,
 --     Đọc, Cấu trúc chỉ trả TỈ LỆ ĐÚNG: điểm /699 trên trang là ước lượng theo vị trí câu, tính ở
 --     trình duyệt (tcfCanada.js), chép sang đây là có hai bản phải khớp. Làm tròn 0,5.
 -- N1  tiêu chí Viết thấp nhất: 5 phiếu AI gần nhất (pe_ai_goi_y), mỗi tiêu chí quy về tỉ lệ
@@ -99,13 +102,13 @@ declare
 begin
   -- H1 ----------------------------------------------------------------------
   select min(d) into v_dau from (
-    select day as d from public.daily_activity where user_id = p_user
+    select ngay as d from public.ngay_hoc where user_id = p_user
     union select (finished_at at time zone 'Asia/Ho_Chi_Minh')::date from public.attempts
      where user_id = p_user and finished_at is not null) ngay;
   v_tuan := case when v_dau is null then 0 else least(4, (v_hom_nay - v_dau + 1) / 7) end;
   select jsonb_agg(c order by k desc), sum(c) into v_theo_tuan, v_so_ngay from (
     select k, (select count(*) from (
-        select day as d from public.daily_activity where user_id = p_user
+        select ngay as d from public.ngay_hoc where user_id = p_user
         union select (finished_at at time zone 'Asia/Ho_Chi_Minh')::date from public.attempts
          where user_id = p_user and finished_at is not null) ngay
        where d between v_hom_nay - 7 * k - 6 and v_hom_nay - 7 * k)::int as c
@@ -155,7 +158,13 @@ begin
       select diem into v_d from public.tcf_cham where attempt_id = any(r.ids) and diem is not null limit 1;
       v_max := 20;
     elsif r.code = 'PO' then
-      select diem into v_d from public.po_cham where attempt_id = any(r.ids) and diem is not null limit 1;
+      select case when nguon in ('ai', 'giao_vien') then diem
+                  else (select sum(x.value::numeric) from jsonb_each_text(ai_goi_y->'diem') x
+                         where x.value ~ '^[0-9]+(\.[0-9]+)?$') end
+        into v_d from public.po_cham
+       where attempt_id = any(r.ids)
+         and ((nguon in ('ai', 'giao_vien') and diem is not null) or jsonb_typeof(ai_goi_y->'diem') = 'object')
+       limit 1;
       v_max := r.points;
     elsif r.code = 'PE' then
       select sum(score), sum(coalesce(max_score, r.points)) into v_t, v_tmax
