@@ -186,13 +186,13 @@ begin
        order by g.created_at desc limit 5) z),
   d as (
     select p.i, k.key as tieu_chi,
-           (k.value->>'diem')::numeric / (public._thang_pe(p.cap)->>k.key)::numeric as r
+           (k.value->>'diem')::numeric / (public._thang_pe(p.cap)->>k.key)::numeric as ty
       from p, jsonb_each(p.tc) k
      where public._thang_pe(p.cap) ? k.key and jsonb_typeof(k.value->'diem') = 'number')
   select (select count(distinct i) from d)::int,
          (select jsonb_agg(jsonb_build_object('tieu_chi', tieu_chi, 'ti_le', round(tb, 2), 'so_phieu', n)
                            order by tb, tieu_chi)
-            from (select tieu_chi, avg(r) as tb, count(*)::int as n from d group by tieu_chi) s)
+            from (select tieu_chi, avg(ty) as tb, count(*)::int as n from d group by tieu_chi) s)
     into v_so_phieu, v_ds;
   v_n1 := public._chi_so_o(v_so_phieu, (v_ng->>'n12_phieu')::int,
     case when v_ds is not null then jsonb_build_object('thap_nhat', v_ds->0, 'cac_tieu_chi', v_ds) end);
@@ -206,13 +206,13 @@ begin
        order by ai_luc desc nulls last limit 5) z),
   d as (
     select p.i, k.key as tieu_chi,
-           (k.value #>> '{}')::numeric / (public._thang_po(p.cap)->k.key->> -1)::numeric as r
+           (k.value #>> '{}')::numeric / (public._thang_po(p.cap)->k.key->> -1)::numeric as ty
       from p, jsonb_each(p.tc) k
      where public._thang_po(p.cap) ? k.key and jsonb_typeof(k.value) = 'number')
   select (select count(distinct i) from d)::int,
          (select jsonb_agg(jsonb_build_object('tieu_chi', tieu_chi, 'ti_le', round(tb, 2), 'so_phieu', n)
                            order by tb, tieu_chi)
-            from (select tieu_chi, avg(r) as tb, count(*)::int as n from d group by tieu_chi) s)
+            from (select tieu_chi, avg(ty) as tb, count(*)::int as n from d group by tieu_chi) s)
     into v_so_phieu, v_ds;
   v_n2 := public._chi_so_o(v_so_phieu, (v_ng->>'n12_phieu')::int,
     case when v_ds is not null then jsonb_build_object('thap_nhat', v_ds->0, 'cac_tieu_chi', v_ds) end);

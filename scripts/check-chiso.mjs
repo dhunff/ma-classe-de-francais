@@ -101,6 +101,19 @@ la(nhap.length > 0 && nhap.every((p) => choPhep.has(p)), `chỉ màn giáo viên
 const goiRpc = tep.filter((p) => fs.readFileSync(p, "utf8").includes('"chi_so_hoc_sinh"'));
 la(goiRpc.length === 1 && goiRpc[0] === "src/screens/teacher/HoSoHocTap.jsx", `chỉ HoSoHocTap gọi RPC chi_so_hoc_sinh (đang: ${goiRpc.join(", ")})`);
 
+// 4b. Tên cột tạm không trùng biến plpgsql (06/12: « as r » trùng biến bản ghi r → 42702 lúc chạy,
+//     không lỗi lúc tạo hàm nên db push vẫn xanh).
+const tinh = than("_chi_so_tinh");
+const khai = tinh.slice(tinh.indexOf("declare"), tinh.indexOf("begin"));
+const bien = [...khai.matchAll(/(?:^|[\s,;])([a-z_][a-z0-9_]*)\s+(?:jsonb|date|int|numeric|boolean|record|text|uuid)\b/g)].map((m) => m[1]);
+la(bien.includes("r") && bien.includes("v_ng"), `đọc được danh sách biến (${bien.length})`);
+const biDanh = [...tinh.matchAll(/\bas\s+([a-z_][a-z0-9_]*)/g)].map((m) => m[1]);
+const trung = biDanh.filter((a) => bien.includes(a));
+la(trung.length === 0, `không cột tạm nào trùng tên biến plpgsql (trùng: ${[...new Set(trung)].join(", ")})`);
+const s249 = boChuThichSql(fs.readFileSync("supabase/migrations/249_chi_so_sua_ten_cot.sql", "utf8"));
+const t249 = s249.slice(s249.indexOf("$$", s249.indexOf("function public._chi_so_tinh(")) + 2);
+la(t249.slice(0, t249.indexOf("$$")).trim() === tinh.trim(), "_chi_so_tinh ở 249 giống hệt 247 (bản đang chạy = bản bộ kiểm đọc)");
+
 // 5. Component -------------------------------------------------------------------
 const comp = boChuThichJs(fs.readFileSync("src/screens/teacher/HoSoHocTap.jsx", "utf8"));
 la(!/gia_tri/.test(comp), "HoSoHocTap.jsx không đọc gia_tri trực tiếp (phải qua giaTri())");
