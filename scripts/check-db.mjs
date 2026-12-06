@@ -425,6 +425,22 @@ for (const ham of ["username_available", "update_my_identity"]) {
     `HTTP ${r.status} — hàm đang mở cho anon, thu quyền lại ngay`);
 }
 
+/* ── 240: sự kiện học tập ──
+   Bảng không cấp quyền nào cho anon/authenticated: đọc phải bị TỪ CHỐI (không
+   phải 200 + rỗng như bảng chặn theo dòng). Hàm ghi chỉ cho authenticated; anon
+   phải bị từ chối, và từ chối vì QUYỀN (42501), không vì hàm chưa có (PGRST202). */
+{
+  const { status, body } = await rest("su_kien_hoc?select=id&limit=1");
+  ket(status !== 200 && body?.code !== "42P01" && body?.code !== "PGRST205",
+    "240: khoá anon KHÔNG đọc được su_kien_hoc",
+    status === 200 ? "đọc được: quyền bảng chưa thu" : `HTTP ${status} · ${body?.code} · ${body?.message ?? ""} (bảng chưa có?)`);
+  const r = await rpc("ghi_su_kien", { p_ds: [] });
+  ket(r.body?.code === "42501",
+    "240: ghi_su_kien có trên máy chủ và khoá anon KHÔNG gọi được",
+    r.body?.code === "PGRST202" ? "hàm chưa có trong bộ nhớ đệm PostgREST: 240 chưa chạy hoặc cần notify pgrst"
+      : `HTTP ${r.status} · ${JSON.stringify(r.body)?.slice(0, 160)}`);
+}
+
 console.log(fail
   ? `\n${pass} đạt, ${fail} hỏng — database chưa khớp với mã nguồn`
   : `\n${pass} đạt, 0 hỏng — database khớp với mã nguồn`);
