@@ -5,6 +5,7 @@ import QuyenBaiTap from "./QuyenBaiTap.jsx";
 import { DanhSachHocSinh, ChiTietHocSinh } from "./TheoDoiHocSinh.jsx";
 import { C, S, LEVEL_COLORS, LEVEL_PASTEL, QTYPES, VF_OPTS } from "../../shared/tokens.js";
 import { load, save, del } from "../../shared/storage.js";
+import { docTienDo } from "../../shared/tienDoLuyenTap.js";
 import { loadPractice, saveExercise, deleteExercise } from "../../shared/exerciseStore.js";
 import { loadSubmissions, patchSubmission } from "../../shared/submissions.js";
 import { useT, tr } from "../../shared/i18n.jsx";
@@ -554,7 +555,7 @@ function StudentDossier({ acc, classes, exercises, submissions, presence, back }
          vĩnh viễn, vì `profile === null` là trạng thái ĐANG TẢI ở dưới. */
       const [hoSo, notesAll, ph, prac] = await Promise.all([
         loadHoSoHocSinh(acc.id), load("mcf-teacher-notes", {}),
-        load(`mcf-ph-${name}`, {}, false), loadPractice(),
+        acc.id ? docTienDo({ name, userId: acc.id }) : load(`mcf-ph-${name}`, {}, false), loadPractice(),
       ]);
       setProfile(hoSo || {});
       setNotes((notesAll && notesAll[name]) || "");

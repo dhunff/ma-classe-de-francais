@@ -8,6 +8,7 @@ import {
 import { C, S, QTYPES, VF_OPTS, LEVEL_COLORS } from "./shared/tokens.js";
 import { uid, fillOk, fillAccepted, vfOk, stripHtml, autoQ, tableauOk, tableauCells, diemCau, ordreOk, apparierOk, isQuestionAnswered, getUnansweredQuestionsCount } from "./shared/questions.js";
 import { load, save } from "./shared/storage.js";
+import { docTienDo } from "./shared/tienDoLuyenTap.js";
 import { loadPractice, loadExercises, saveExercise, deleteExercise, patchExerciseMeta, clearFolder } from "./shared/exerciseStore.js";
 import { exSkills } from "./shared/exercises.js";
 import { WrongExplanation } from "./shared/ui.jsx";
@@ -63,7 +64,7 @@ import { CAP_DO, CAP_TCF, capMacDinh, duongKyLon, timKyNho, kyNhoCuaBai, khoaThu
    chia động từ / tự luận, audio sticky, bài đọc split-screen,
    Import DOCX, giới hạn thời gian. Chấm ngay + lưu lịch sử.
    Kho đề: bảng `exercises` + `questions`, store='practice'
-   Lịch sử cá nhân: vẫn là blob "mcf-ph-<name>"
+   Lịch sử cá nhân: từ 06/12 đọc bảng luyen_tap_luot (docTienDo), vẫn ghi blob "mcf-ph-<name>" làm nhánh lùi
 ============================================================ */
 
 /* `skill` là GIÁ TRỊ LƯU trong database — ex.skill và ex.skills mang đúng
@@ -187,7 +188,8 @@ function PracticeHubInner({ role = "eleve", name = "", accounts = [], onRequireL
       setCats(Array.isArray(rawCats) ? rawCats.filter((c) => typeof c === "string" && c.trim()) : []);
       const rawFolders = await load("mcf-folders", []);
       setFolders(Array.isArray(rawFolders) ? rawFolders : []);
-      if (name) setHist(await load(`mcf-ph-${name}`, {}, false));
+      /* 06/12: đọc bảng luyen_tap_luot qua RPC, blob chỉ là nhánh lùi (shared/tienDoLuyenTap.js). */
+      if (name) setHist(await docTienDo({ name }));
       setLoaded(true);
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps

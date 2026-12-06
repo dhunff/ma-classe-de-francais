@@ -7,7 +7,7 @@ import {
 import { Card, EmptyState } from "./parts.jsx";
 import { LEVEL_COLORS, LEVEL_PASTEL } from "../../shared/tokens.js";
 import { exSkills } from "../../shared/exercises.js";
-import { load } from "../../shared/storage.js";
+import { docTienDo } from "../../shared/tienDoLuyenTap.js";
 import { loadPractice } from "../../shared/exerciseStore.js";
 
 /* Băng chuyền "Mới ra · Luyện tập" — dùng chung cho trang chủ chung và cho
@@ -236,7 +236,7 @@ export function usePracticeHistory(name, preset) {
     if (preset) return;
     if (!name) { setHist({}); return; }
     let off = false;
-    load(`mcf-ph-${name}`, {}, false).then((raw) => {
+    docTienDo({ name }).then((raw) => {
       if (!off) setHist(raw && typeof raw === "object" ? raw : {});
     }).catch(() => { if (!off) setHist({}); });
     return () => { off = true; };
