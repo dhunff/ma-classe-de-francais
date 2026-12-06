@@ -118,7 +118,7 @@ Nhãn phổ biến nhất: `point_gram` là `temps_present` 71, `lexique_themati
 
 ## 6. Câu hỏi cho chủ dự án
 
-Chủ dự án trả lời 06/12: câu 1 chọn (a), N3 chỉ lấy điểm Nói của AI hoặc giáo viên; câu 2 chọn chuyển H1 sang `ngay_hoc`. Cả hai sửa trong migration 251 (`_chi_so_tinh`), bản gốc 247 sửa theo, `check:chiso` có ca canh.
+Chủ dự án trả lời 06/12: câu 1 chọn (a), N3 chỉ lấy điểm Nói của AI hoặc giáo viên; câu 2 chọn chuyển H1 sang `ngay_hoc`. Cả hai sửa trong migration 251 (`_chi_so_tinh`), bản gốc 247 sửa theo, `check:chiso` có ca canh. Đã áp lên production 06/12 và kiểm bằng `scripts/kiem-chiso-gv.sql` (quyền giáo viên giả, hoàn tác): 0 lỗi ở mọi chỉ số; H1 đủ dữ liệu tăng từ 24 lên 36 học sinh vì `ngay_hoc` có cả ngày học Flashcard, ngữ pháp, Thách đấu; 2 điểm Nói tự chấm không còn vào N3.
 
 1. **Điểm Nói tự chấm trong chỉ số N3.** Chỉ số « điểm thi thử theo phần » đang lấy cả điểm học sinh tự chấm phần Nói. Có nên: (a) chỉ lấy điểm AI hoặc giáo viên, (b) vẫn lấy nhưng ghi rõ « tự chấm » cạnh số, hay (c) để nguyên? Sửa là một migration nhỏ đổi `_chi_so_tinh`.
 2. **Chỉ số H1 (nhịp học theo tuần) đọc bảng tự khai được.** Có chuyển H1 sang đọc `ngay_hoc` (máy chủ ghi, đủ mọi hoạt động) không? Khuyên: có, vì `ngay_hoc` vừa khó làm giả hơn vừa đủ ngày hơn (108 ngày học mà `daily_activity` không có). Sửa cũng là một migration nhỏ.
