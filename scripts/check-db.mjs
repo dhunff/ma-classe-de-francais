@@ -451,6 +451,17 @@ for (const ham of ["username_available", "update_my_identity"]) {
     r.body?.code === "PGRST202" ? "hàm chưa có: 244 chưa chạy" : `HTTP ${r.status} · ${JSON.stringify(r.body)?.slice(0, 160)}`);
 }
 
+/* ── 247: chỉ số học sinh ── chỉ giáo viên; anon gọi phải 42501, và hàm tính bên trong
+   không phơi qua API (gọi thẳng là bỏ qua is_teacher()). */
+{
+  const r = await rpc("chi_so_hoc_sinh", { p_user: "00000000-0000-0000-0000-000000000000" });
+  ket(r.body?.code === "42501", "247: chi_so_hoc_sinh có và khoá anon KHÔNG gọi được",
+    r.body?.code === "PGRST202" ? "hàm chưa có: 247 chưa chạy" : `HTTP ${r.status} · ${JSON.stringify(r.body)?.slice(0, 160)}`);
+  const t = await rpc("_chi_so_tinh", { p_user: "00000000-0000-0000-0000-000000000000" });
+  ket(t.body?.code === "42501" || t.body?.code === "PGRST202", "247: khoá anon KHÔNG gọi thẳng được _chi_so_tinh",
+    `HTTP ${t.status} · ${JSON.stringify(t.body)?.slice(0, 160)}`);
+}
+
 console.log(fail
   ? `\n${pass} đạt, ${fail} hỏng — database chưa khớp với mã nguồn`
   : `\n${pass} đạt, 0 hỏng — database khớp với mã nguồn`);

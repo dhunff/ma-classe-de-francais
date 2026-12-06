@@ -37,6 +37,7 @@
     "check:thoigian": "node scripts/check-thoigian.mjs",
     "check:sukien": "node scripts/check-sukien.mjs",
     "check:tiendo": "node scripts/check-tiendo.mjs",
+    "check:chiso": "node scripts/check-chiso.mjs",
     "check:champo": "node scripts/check-champo.mjs",
     "check:tcf": "node scripts/check-tcf.mjs",
     "check:chamtcf": "node scripts/check-cham-tcf.mjs",

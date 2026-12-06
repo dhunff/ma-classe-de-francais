@@ -6,6 +6,7 @@ import { DanhSachHocSinh, ChiTietHocSinh } from "./TheoDoiHocSinh.jsx";
 import { C, S, LEVEL_COLORS, LEVEL_PASTEL, QTYPES, VF_OPTS } from "../../shared/tokens.js";
 import { load, save, del } from "../../shared/storage.js";
 import { docTienDo } from "../../shared/tienDoLuyenTap.js";
+import HoSoHocTap from "./HoSoHocTap.jsx";
 import { loadPractice, saveExercise, deleteExercise } from "../../shared/exerciseStore.js";
 import { loadSubmissions, patchSubmission } from "../../shared/submissions.js";
 import { useT, tr } from "../../shared/i18n.jsx";
@@ -678,6 +679,9 @@ function StudentDossier({ acc, classes, exercises, submissions, presence, back }
               {statCard(Clock, tr("Tổng thời gian", "Temps total", "Total time"), fmtDuration(totalTime), C.primary)}
             </div>
           </div>
+
+          {/* Hồ sơ học tập (Phần A bước 6): chỉ số hành vi, thi thử, tiêu chí, độ vừa sức */}
+          <HoSoHocTap userId={acc.id || null} />
 
           {/* Activités récentes */}
           <div className="mcf-card" style={{ ...S.card }}>

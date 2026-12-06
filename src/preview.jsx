@@ -98,6 +98,41 @@ const TANG_TRUONG_MAU = (() => {
     ai_30: { hoi_leon: 64, hoi_leon_nguoi: 11, cham_viet: 30 },
   };
 })();
+
+/* Dữ liệu GIẢ cho khối « Hồ sơ học tập » (cùng khuôn với chi_so_hoc_sinh, migration 247).
+   Cố ý trộn hai trạng thái: ô dưới ngưỡng KHÔNG có gia_tri, đúng như máy chủ trả, để nhánh
+   « Chưa đủ dữ liệu » thật sự được dựng ra. */
+const CHI_SO_MAU = {
+  ok: true, user_id: "u-thu", luc: "2026-12-06T10:00:00Z",
+  h1: { trang_thai: "du", so_mau: 4, nguong: 4, gia_tri: { ngay_moi_tuan: 2.8, theo_tuan: [4, 3, 3, 1] } },
+  h3: {
+    thi_thu: { trang_thai: "du", so_mau: 7, nguong: 5, gia_tri: { ti_le: 0.43, bo: 3, mo: 7 } },
+    luyen_tap: { trang_thai: "chua_du_du_lieu", so_mau: 2, nguong: 5 },
+  },
+  h4: { trang_thai: "chua_du_du_lieu", so_mau: 12, nguong: 30 },
+  n1: { trang_thai: "du", so_mau: 3, nguong: 2, gia_tri: {
+    thap_nhat: { tieu_chi: "coherence", ti_le: 0.42, so_phieu: 3 },
+    cac_tieu_chi: [
+      { tieu_chi: "coherence", ti_le: 0.42, so_phieu: 3 },
+      { tieu_chi: "morpho", ti_le: 0.5, so_phieu: 3 },
+      { tieu_chi: "etendue_lex", ti_le: 0.58, so_phieu: 2 },
+    ] } },
+  n2: { trang_thai: "chua_du_du_lieu", so_mau: 1, nguong: 2 },
+  n3: { trang_thai: "du", so_mau: 3, nguong: 1, gia_tri: {
+    CO: { ky_thi: "B1", diem: 15.5, toi_da: 25, ti_le: 0.62, da_cham: true, so_bai: 3, luc: "2026-12-01T09:40:00Z" },
+    CE: { ky_thi: "B1", diem: 4.5, toi_da: 25, ti_le: 0.18, da_cham: true, so_bai: 2, luc: "2026-12-01T10:15:00Z" },
+    PE: { ky_thi: "B1", diem: null, toi_da: 25, ti_le: null, da_cham: false, so_bai: 1, luc: "2026-12-01T11:20:00Z" },
+    MS: { ky_thi: "TCF_TP", diem: null, toi_da: null, ti_le: 0.72, da_cham: true, so_bai: 1, luc: "2026-11-20T08:00:00Z" },
+  } },
+  t6: {
+    CO: { trang_thai: "du", so_mau: 20, nguong: 20, gia_tri: { ti_le: 0.55, dung: 11 } },
+    CE: { trang_thai: "du", so_mau: 20, nguong: 20, gia_tri: { ti_le: 0.95, dung: 19 } },
+    GRAM: { trang_thai: "du", so_mau: 20, nguong: 20, gia_tri: { ti_le: 0.8, dung: 16 } },
+    PO: { trang_thai: "chua_du_du_lieu", so_mau: 6, nguong: 20 },
+  },
+  t1: { trang_thai: "cho_phan_e" },
+  t2: { trang_thai: "cho_phan_e" },
+};
 /* Những đường dẫn trang xem thử tự dựng màn hình THẬT (không phải Stub).
    Danh sách này là lý do duy nhất một mục menu được phép không sinh Stub. */
 const PREVIEW_CO_SAN = ["/professeur/dashboard", "/professeur/carnet",
@@ -219,6 +254,7 @@ import LoiNgheBai from "./screens/practice/LoiNgheBai.jsx";
 import { NhanXetVietLuyen } from "./screens/practice/LoiVietAI.jsx";
 import XemKhieuNai from "./screens/teacher/XemKhieuNai.jsx";
 import TangTruong from "./screens/teacher/TangTruong.jsx";
+import HoSoHocTap from "./screens/teacher/HoSoHocTap.jsx";
 import { KhoiTroiChay } from "./screens/exam/GhiAmBaiNoi.jsx";
 import TienBoVip from "./screens/student/TienBoVip.jsx";
 /* Dữ liệu giả cho Tiến bộ VIP (06/11): ngày tính lùi từ hôm nay để lịch 12 tuần luôn có nội dung. */
@@ -1080,6 +1116,7 @@ function Preview() {
     ["/etudiant/nhan-xet-ai", "Phiếu nhận xét AI"],
     ["/professeur/khieu-nai-diem", "GV: Khiếu nại điểm AI"],
     ["/professeur/tang-truong", "GV: Tăng trưởng"],
+    ["/professeur/ho-so-hoc-tap", "GV: Hồ sơ học tập (chỉ số học sinh)"],
     ["/etudiant/the-lat", "Thẻ ghi nhớ — lật 3D"],
     ["/etudiant/the-bo", "Thẻ ghi nhớ — danh sách bộ"],
     ["/etudiant/neo", "Neo đáp án vào ngữ liệu"],
@@ -1262,6 +1299,7 @@ function Preview() {
             { answerId: "a3", ord: 13, prompt: "Que reproche la philosophe aux cures de « détox numérique » ?", raw: "", score: 0, max: 2, nhanXet: "", mau: "Ce sont des produits de consommation dont l'effet ne dure pas." },
           ]} /></div></>} />
           <Route path="/professeur/tang-truong" element={<><Controls /><TangTruong thu={TANG_TRUONG_MAU} /></>} />
+          <Route path="/professeur/ho-so-hoc-tap" element={<><Controls /><div className="mx-auto max-w-4xl py-6"><HoSoHocTap duLieu={CHI_SO_MAU} /></div></>} />
           <Route path="/professeur/khieu-nai-diem" element={<><Controls /><XemKhieuNai thu={[
             { id: 1, trang_thai: "cho", ly_do: "Em đã hẹn ngày rõ ràng ở câu cuối nhưng tiêu chí « Tôn trọng đề » vẫn bị chấm thấp.", tieu_chi: ["consigne"], tao_luc: new Date().toISOString(), ket_qua: { ...NHAN_XET_LUYEN_MAU, cham_doi: { so_luot: 3, tong_cac_luot: [13.5, 17, 10], chua_chac: true } }, raw: BAI_LAM_MAU, consigne: "<p>Vous invitez un ami à passer des vacances chez vous. (40 mots minimum)</p>", prompt: "Écrivez votre message.", level: "A1", tieu_de: "Écriture A1 : une invitation", che_do: "practice", hoc_sinh: "Học sinh A" },
             { id: 2, trang_thai: "da_cham_lai", ly_do: "Bài em đủ số từ.", tieu_chi: [], tao_luc: new Date(Date.now() - 864e5).toISOString(), diem_gv: { consigne: 2.5, informer: 4, lexique: 3, morpho: 2.5, coherence: 2 }, tong_gv: 14, ghi_chu_gv: "Bài đủ ý, đã cộng thêm ở tiêu chí nội dung.", ket_qua: NHAN_XET_LUYEN_MAU, raw: BAI_LAM_MAU, consigne: "", prompt: "Écrivez votre message.", level: "A1", tieu_de: "Écriture A1 : une invitation", che_do: "exam", hoc_sinh: "Học sinh B" },
