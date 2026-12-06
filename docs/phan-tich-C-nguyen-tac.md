@@ -100,6 +100,8 @@ Nguồn ở mục 1 (C6) không cho một vùng chuẩn cho người học thậ
 
 ## 5. Câu hỏi cho chủ dự án
 
+Chủ dự án trả lời 06/12: (1) gộp lịch ôn về một thuật toán tính ở máy chủ, làm đầu bước « Ôn hôm nay »; (2) có, « Ôn hôm nay » và lộ trình tự đưa bài khó hơn khi học sinh liên tục đúng trên 90 % (chỉ đổi bài được chọn, không hiện số); (3) có, mỗi bài viết viết lại một lần theo nhận xét: bài chưa tính là xong cho tới khi nộp bản sửa.
+
 1. **Một lịch ôn chung ở máy chủ.** Hiện có hai thuật toán (SM-2 cho Flashcard, nhân đôi cho ngữ pháp), cả hai dựa vào trình duyệt. Có gộp về một thuật toán tính ở máy chủ cho « Ôn hôm nay » không (luật L5)? Khuyên: có, làm ngay đầu bước 2 của Phần F.
 2. **Bài quá dễ.** 141 / 310 lượt Luyện tập đúng trên 90 %. Có cho « Ôn hôm nay » và lộ trình tự đẩy học sinh sang bài khó hơn khi liên tục đúng trên 90 % không (luật L9, là giả định)?
 3. **Viết lại bắt buộc.** Vòng viết lại đang là tuỳ chọn. Có đưa thành bước bình thường của mỗi bài viết không (luật L8)?
