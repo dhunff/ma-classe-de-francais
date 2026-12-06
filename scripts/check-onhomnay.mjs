@@ -85,5 +85,13 @@ la(/const daLam = kn \|\| isQuestionAnswered/.test(ct), "« Không nhớ » đư
 la(/hienLoiGiai = daLam && \(!ok \|\| cheDoOn\)/.test(ct) && /che_do === "on_hom_nay"/.test(ct), "lời giải khi đúng chỉ ở chế độ on_hom_nay");
 la(/expected: !ok && daLam/.test(ct), "đáp án chỉ trả cho câu sai đã làm");
 
+// 9. Mọi bảng « Ôn hôm nay » ghi vào đều có trigger ngay_hoc (chuỗi ngày học, 153 + 158 + 254).
+const migDir = "supabase/migrations";
+const tatCaMig = fs.readdirSync(migDir).filter((f) => f.endsWith(".sql")).map((f) => fs.readFileSync(`${migDir}/${f}`, "utf8").split(/\r?\n/).map((d) => d.replace(/--.*$/, "")).join("\n")).join("\n");
+for (const bang of ["on_tap_luot", "ngu_phap_cau_sai", "reviews", "so_tu"]) {
+  const coTrigger = new RegExp(String.raw`create trigger ngay_hoc[\s\S]{0,120}?on public\.${bang}(?![A-Za-z_])`).test(tatCaMig) || (bang === "ngu_phap_cau_sai" && /'ngu_phap_cau_sai'/.test(tatCaMig));
+  la(coTrigger, `ôn ${bang} được tính là ngày học (trigger ngay_hoc)`);
+}
+
 console.log(`check:onhomnay: ${pass} đạt, ${fail} hỏng`);
 process.exit(fail ? 1 : 0);
