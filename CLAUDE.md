@@ -60,6 +60,7 @@ npm run check:thoigian     # đo ms_spent từng câu: Luyện tập + thi thử
 npm run check:sukien       # sự kiện học tập: loại JS ↔ CHECK ↔ hàm ghi, du_lieu không chứa chữ học sinh (28 ca)
 npm run check:tiendo       # tiến độ Luyện tập: bảng luyen_tap_luot ↔ blob (gọi DB chỉ đọc)
 npm run check:chiso        # chỉ số học sinh: thang Viết SQL ↔ JS, không lộ số dưới ngưỡng, chỉ giáo viên (65 ca)
+npm run check:hientrang    # bản kiểm kê Phần B: tham chiếu file:dòng có thật, SQL đo chỉ đọc, không « — » (132 ca)
 npm run check:db           # database THẬT có khớp giả định của mã nguồn không
 ```
 
@@ -1389,6 +1390,12 @@ Nói: lô 53 (`scripts/nhap/lo53_noi_tcf*.mjs` → migration **217**), ĐỦ k�
   · `profiles.ky_thi`, `profiles.ngay_thi` (244/246): ghi qua `dat_muc_tieu_thi`, KHÔNG qua update_my_profile. `to_date('2027-02-31')` NÉM 22008 trên Postgres này (giả định « cuộn ngày » ở 051 sai): bọc exception.
   · `chi_so_hoc_sinh(p_user)` (247–250, chỉ is_teacher()): mọi chỉ số đi qua `_chi_so_o` (dưới ngưỡng = không có gia_tri), ngưỡng ở `_chi_so_nguong()` khớp bảng trong bản phân tích; `_thang_pe` chép delfGrille.js. Giao diện `screens/teacher/HoSoHocTap.jsx` trong StudentDossier, đọc qua `giaTri()` (`shared/chiSo.js`). Xem thử: /preview.html → « GV: Hồ sơ học tập ». Sửa `_chi_so_tinh` thì sửa 247 VÀ viết migration mới chép nguyên thân hàm (check:chiso so hai bản).
   · Hàm plpgsql: cột tạm trùng tên biến (`as r` cạnh `r record`) không lỗi lúc tạo, chỉ ném 42702 lúc chạy; db push xanh không chứng minh hàm chạy được. Kiểm bằng claim giả trên dữ liệu thật (`scripts/kiem-chiso-gv.sql`). `db query --read-only` chạy bằng vai không có quyền execute hàm đã thu quyền.
+- **Hiện trạng Phần B — 06/12** (`docs/phan-tich-B-hien-trang.md`; B1, B2 trong kế hoạch đã sửa theo). Chỉ đo, không đổi mã hay database. Đo lại: `scripts/do-hien-trang-B.sql`, `do-nhan-ky-nang.sql`, `do-diem-yeu-B.sql` (chạy `--read-only`), `check:hientrang` canh tham chiếu và SQL chỉ đọc.
+  · Chuỗi ngày đọc `ngay_hoc` (trigger, 153), KHÔNG đọc `daily_activity`; `daily_activity` tự khai được qua RPC và `minutes` luôn 0 (cố ý). H1 của `chi_so_hoc_sinh` vẫn đọc `daily_activity`: chờ chủ dự án quyết chuyển sang `ngay_hoc`.
+  · `po_cham.diem` có thể là học sinh tự chấm (`nguon='tu_cham'`), N3 đang lấy cả loại này: chờ quyết.
+  · `reviews` (học sinh có quyền UPDATE lịch ôn) và `ngu_phap_cau_sai` (trình duyệt tự báo đúng sai) là dữ liệu học sinh sửa được: « Ôn hôm nay » muốn dựa vào thì chuyển phần tính lịch sang máy chủ trước.
+  · Nhãn: `point_gram` 7 %, `competence` 2 % (mức câu), `meta.kyNang` 56 % (mức bài); Nghe, Đọc và kho thi thử gần như trống. `xem_goi_y` có trong ràng buộc `su_kien_hoc` nhưng chưa chỗ nào ghi; « đổi đáp án » chưa có loại sự kiện.
+  · Đo quyền thật bằng `pg_policies` và `has_column_privilege('authenticated', …)`: RLS « ALL » trên answers/attempts không có nghĩa là học sinh ghi được (không có quyền cột).
 - `s:mcf-submissions` vẫn giữ làm sao lưu, chưa xoá.
 
 

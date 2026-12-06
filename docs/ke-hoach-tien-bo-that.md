@@ -18,28 +18,43 @@ Từ ba câu trả lời đó mới dựng được lộ trình thật, và mớ
 
 ## Phần B. Hiện trạng
 
+Kiểm kê lại bằng mã và số đo ngày 06/12/2026 (sau Phần A): `docs/phan-tich-B-hien-trang.md`. Hai bảng dưới đã sửa theo kết quả đó.
+
 ### B1. Đã có
 
-| Dữ liệu | Nơi lưu | Dùng được cho |
-|---|---|---|
-| Từng câu trả lời đúng/sai | bảng `answers` | trình độ theo câu |
-| Thời gian làm mỗi bài | `attempts.giay_lam` | hành vi (thô) |
-| Ngày có học, chuỗi ngày | `daily_activity`, `_chuoi_tinh()` | hành vi |
-| Điểm Viết theo tiêu chí, lỗi viết | `pe_ai_goi_y` (`ket_qua.loi`) | năng lực Viết, hồ sơ lỗi |
-| Điểm Nói theo tiêu chí, độ trôi chảy | `po_cham`, `nhan-xet-noi` | năng lực Nói |
-| Điểm Viết, Nói TCF | `tcf_cham` | năng lực TCF |
-| Câu ngữ pháp làm sai, lịch ôn | `ngu_phap_cau_sai` (chỉ VIP) | ôn giãn cách |
-| Thẻ Flashcard, lịch ôn SM-2 | `cards`, `reviews` | ôn giãn cách (chỉ Flashcard) |
-| Nhãn điểm ngữ pháp, kỹ năng của câu | `questions.point_gram`, `competence` | trình độ theo điểm kiến thức (mới một phần) |
+« Ai sửa được »: **máy chủ** (học sinh không ghi được), **RPC có kiểm**, **học sinh sửa được**, **AI chấm**. Số liệu chi tiết ở `phan-tich-B-hien-trang.md` mục 1.
+
+| Dữ liệu | Nơi lưu | Ai sửa được | Dùng được cho |
+|---|---|---|---|
+| Từng câu trả lời đúng/sai | bảng `answers` (4 032 câu, 28 người) | máy chủ | trình độ theo câu |
+| Thời gian làm mỗi bài | `attempts.giay_lam` (trống 52 %) | trình duyệt đo, máy chủ ghi | hành vi (thô) |
+| Thời gian từng câu | `answers.ms_spent` (từ 06/12) | trình duyệt đo, máy chủ ghi | hành vi (hiểu hay đoán) |
+| Số lần phát audio từng câu thi thử | `attempts.audio_plays` | máy chủ | hành vi Nghe (chỉ thi thử) |
+| Ngày có học, chuỗi ngày | `ngay_hoc` (trigger, đủ mọi hoạt động), `_chuoi_tinh()` | máy chủ | hành vi |
+| Số mục làm mỗi ngày | `daily_activity` (`minutes` luôn 0, cố ý) | RPC có kiểm (chỉ kiểm ngày) | hành vi (thô, tự khai được) |
+| Sự kiện học: mở, bỏ dở, nộp, nghe audio, xem lời giải | `su_kien_hoc` (từ 06/12) | RPC có kiểm | hành vi |
+| Tiến độ Luyện tập từng lượt | `luyen_tap_luot` (251 dòng) | máy chủ | hành vi, mức « Vững » |
+| Kỳ thi, ngày thi | `profiles.ky_thi`, `ngay_thi` (chưa ai khai) | RPC có kiểm | lộ trình (E4 luật 4) |
+| Điểm Viết theo tiêu chí, lỗi viết | `pe_ai_goi_y` (`ket_qua.loi`), `answers.score` câu Viết, Nói thi thử | AI chấm | năng lực Viết, hồ sơ lỗi |
+| Điểm Nói theo tiêu chí, độ trôi chảy | `po_cham` (điểm có thể là tự chấm), `po_ai_nhan_xet` | học sinh tự chấm, AI, giáo viên | năng lực Nói |
+| Điểm Viết, Nói TCF | `tcf_cham` | AI chấm | năng lực TCF |
+| Câu ngữ pháp làm sai, lịch ôn | `ngu_phap_cau_sai` (ghi cho mọi người, màn xem chỉ VIP) | học sinh sửa được | ôn giãn cách |
+| Thẻ Flashcard, lịch ôn SM-2 | `cards`, `reviews` (678 / 699 thẻ chưa ôn) | học sinh sửa được lịch ôn | ôn giãn cách (chỉ Flashcard) |
+| Nhãn điểm ngữ pháp, kỹ năng của câu | `questions.point_gram` (7 %), `competence` (2 %) | giáo viên | trình độ theo điểm kiến thức |
+| Mã kỹ năng nhỏ của bài | `exercises.meta.kyNang` (91 mã, 56 % câu, mức bài) | giáo viên | trình độ theo kỹ năng (thô) |
+| Chỉ số học sinh cho giáo viên | RPC `chi_so_hoc_sinh` | chỉ giáo viên gọi | hồ sơ học tập |
 
 ### B2. Còn yếu
 
-1. **Chưa đo được trình độ thật.** Hạng S đến F chấm từng bài. Làm nhiều bài hạng A vẫn có thể không khá lên: bài dễ, hoặc vừa học xong làm ngay.
-2. **Ôn chưa thành thói quen.** Ôn giãn cách chỉ có ở Flashcard và ngữ pháp (VIP). Câu sai ở Nghe, Đọc, lỗi viết, từ vựng nằm rải rác, không có một chỗ gom lại.
-3. **Học xong rồi bỏ.** Bài đã đạt không bao giờ quay lại; sau 7 đến 30 ngày không nhắc, phần lớn bị quên.
-4. **Chỉ biết kết quả, không biết quá trình.** Không biết thời gian từng câu, số lần nghe lại, có xem gợi ý không, bỏ ở câu nào.
-5. **Tiến độ Luyện tập nằm trong blob `mcf-ph-<tên>`.** Học sinh tự sửa được, không có lịch sử từng lượt (vì thế mức « Vững » chưa làm được).
-6. **Nhãn kỹ năng chưa đủ cho mọi câu.** Thiếu nhãn thì chỉ nói được « bạn sai 30 % bài Nghe », không nói được « bạn yếu phần nghe số ».
+Trạng thái đo ngày 06/12, chi tiết ở `phan-tich-B-hien-trang.md` mục 4.
+
+1. **Chưa đo được trình độ thật.** Hạng S đến F chấm từng bài. Làm nhiều bài hạng A vẫn có thể không khá lên: bài dễ, hoặc vừa học xong làm ngay. *Còn nguyên: chỉ 4 người có bài làm lại cách 7 ngày.*
+2. **Ôn chưa thành thói quen.** Ôn giãn cách chỉ có ở Flashcard và ngữ pháp. Câu sai ở Nghe, Đọc, lỗi viết, từ vựng nằm rải rác, không có một chỗ gom lại. *Còn nguyên: 950 cặp câu Nghe, Đọc làm sai, 353 cặp về sau được làm lại; 678 thẻ chưa ôn.*
+3. **Học xong rồi bỏ.** Bài đã đạt gần như không bao giờ quay lại; sau 7 đến 30 ngày không nhắc, phần lớn bị quên. *Còn nguyên: 181 trên 190 bài đạt chưa từng mở lại.*
+4. **Chỉ biết kết quả, không biết quá trình.** *Đỡ một phần:* thời gian từng câu và sự kiện học đã ghi từ 06/12, số lần phát audio thi thử có từ trước. Chưa ghi: xem gợi ý, đổi đáp án.
+5. **Tiến độ Luyện tập nằm trong blob `mcf-ph-<tên>`.** *Đã xong* (Phần A, `luyen_tap_luot`); blob còn làm đường lùi.
+6. **Nhãn kỹ năng chưa đủ cho mọi câu.** Thiếu nhãn thì chỉ nói được « bạn sai 30 % bài Nghe », không nói được « bạn yếu phần nghe số ». *Còn nguyên: Nghe, Đọc 0 % nhãn mức câu; kho thi thử chưa có nhãn nào.*
+7. **(Mới) Hai chỉ số đọc dữ liệu học sinh sửa được.** N3 lấy cả điểm Nói tự chấm; H1 đọc `daily_activity` thay vì `ngay_hoc`. Chờ chủ dự án quyết (`phan-tich-B-hien-trang.md` mục 6).
 
 ---
 
