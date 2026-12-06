@@ -39,6 +39,7 @@ begin
   end if;
   if v_txt is not null then
     -- Như ngày sinh (051): regex chặn dạng, vòng to_date → to_char chặn « 2027-02-31 ».
+    -- SAI: to_date ném 22008 với ngày đó. Đã sửa ở 246, đừng chép khuôn này.
     if v_txt !~ '^\d{4}-\d{2}-\d{2}$'
        or to_char(to_date(v_txt, 'YYYY-MM-DD'), 'YYYY-MM-DD') <> v_txt then
       return jsonb_build_object('ok', false, 'error', 'ngay_thi_invalid');
