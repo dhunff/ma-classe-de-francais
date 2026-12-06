@@ -77,26 +77,25 @@ export async function sinhTheTuLoiSai(gioiHan = 20) {
  * reps sau khi sửa. Không khớp với thứ ta vừa gửi thì BÁO LỖI, kèm nguyên biên
  * nhận để người dùng dán lại được. Đọc kết quả trước khi nói đã xong — lần thứ
  * sáu trong dự án, và lần đầu tiên nó bắt được một lỗi đang sống. */
-export async function chamThe(the, q, moc = new Date()) {
-  const moi = onLai(the, q, moc);
-  const { data, error } = await supabase.rpc("cham_the", {
-    p_card_id: the.card_id,
-    p_due_at: moi.due_at,
-    p_interval_days: moi.interval_days,
-    p_ease: moi.ease,
-    p_reps: moi.reps,
-    p_lapses: moi.lapses,
-  });
-  if (error) return { ok: false, loi: error.message };
+export async function chamThe(the, q) {
+  return chamTheChung("the", the, q);
+}
 
-  const khop = data?.ok === true && data?.so_dong === 1 && data?.reps_sau === moi.reps;
-  if (!khop) {
-    return {
-      ok: false,
-      loi: "máy chủ trả về nhưng không xác nhận đã lưu — "
-        + JSON.stringify(data ?? null),
-    };
+/* 06/12, Phần D chặng 4: lịch tính ở MÁY CHỦ (cham_muc_on, migration 252, cùng công thức sm2.js).
+ * Trình duyệt chỉ gửi kết quả bấm; không còn gửi due_at, interval_days tự tính (đường cũ cham_the
+ * cho phép tự đặt lịch). Biên nhận vẫn đối chiếu: so_dong = 1 và reps_sau đúng như SM-2 dự đoán.
+ * `moi` lấy các con số máy chủ trả về; ease, lapses (máy chủ không trả) lấy từ cùng phép tính sm2.js. */
+const KET_QUA_THEO_Q = { 1: "khong_nho", 3: "kho", 4: "dung", 5: "de" };
+export async function chamTheChung(loai, the, q) {
+  const ketQua = KET_QUA_THEO_Q[q];
+  if (!ketQua) return { ok: false, loi: `q không hợp lệ: ${q}` };
+  const duDoan = onLai(the, q);
+  const { data, error } = await supabase.rpc("cham_muc_on", { p_loai: loai, p_ma: String(the.card_id), p_ket_qua: ketQua });
+  if (error) return { ok: false, loi: error.message };
+  if (data?.ok !== true || data?.so_dong !== 1 || !Number.isInteger(data?.reps_sau)) {
+    return { ok: false, loi: "máy chủ trả về nhưng không xác nhận đã lưu — " + JSON.stringify(data ?? null) };
   }
+  const moi = { ...duDoan, due_at: data.due_at, interval_days: data.interval_days, reps: data.reps_sau };
   return { ok: true, moi, bienNhan: data };
 }
 

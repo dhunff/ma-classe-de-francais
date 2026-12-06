@@ -1,7 +1,7 @@
 /* npm run check:onhomnay — màn « Ôn hôm nay » (Phần D chặng 2; migration 253; luật L1, L3, L7, L10).
  *  1. L1: màn hình không đọc đáp án của câu hỏi kho (answer_key, q.answer, accepted, expected trước khi chấm);
  *     lời giải / đáp án chỉ dựng trong nhánh đã có kết quả (kq).
- *  2. Không đọc thẳng bảng lich_on: chỉ RPC muc_on_hom_nay, cham_muc_on, ghi_cau_ngu_phap và cham-on-tap.
+ *  2. Không đọc thẳng bảng lich_on: chỉ RPC muc_on_hom_nay, cham_muc_on và cham-on-tap.
  *  3. L10: không hiện số mục (không in ds.length, vt + 1, so_dung, phần trăm ra màn hình).
  *  4. Chữ hiển thị đi qua tr(); không gọi tr() ở cấp module.
  *  5. L7: xepXenKe giữ mục cùng nhóm cách nhau, thẻ thành khối ở cuối (chạy thật hàm).
@@ -32,7 +32,7 @@ la(/c\.loai === "qcm" \? \(/.test(man) && /dung = kq && k === c\.dap/.test(man),
 for (const [ten, s] of [[MAN, man], ["shared/onHomNay.js", lib]]) {
   la(!/from\(\s*["']lich_on["']\)/.test(s) && !/lich_on/.test(s.replace(/\/\/.*$/gm, "")), `${ten} không đọc thẳng bảng lich_on`);
 }
-la(/rpc\("muc_on_hom_nay"/.test(lib) && /rpc\("cham_muc_on"/.test(lib) && /invoke\("cham-on-tap"/.test(lib) && /rpc\("ghi_cau_ngu_phap"/.test(lib), "đi qua RPC muc_on_hom_nay, cham_muc_on, ghi_cau_ngu_phap và cham-on-tap");
+la(/rpc\("muc_on_hom_nay"/.test(lib) && /rpc\("cham_muc_on"/.test(lib) && /invoke\("cham-on-tap"/.test(lib) && !/rpc\("ghi_cau_ngu_phap"/.test(lib), "đi qua RPC muc_on_hom_nay, cham_muc_on và cham-on-tap (không còn ghi_cau_ngu_phap, chặng 4)");
 la(/so_dong !== 1/.test(lib), "chấm thẻ đối chiếu biên nhận (so_dong)");
 
 // 3. L10: không in số ra màn hình.

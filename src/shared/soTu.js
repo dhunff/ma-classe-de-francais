@@ -1,5 +1,5 @@
 import { supabase } from "../storageShim.js";
-import { onLai } from "./sm2.js";
+import { chamTheChung } from "./theGhiNho.js";
 
 /* Sổ từ mới + tô sáng (migration 151, 152). Một bảng: loai 'tu' = từ ghi vào
  * sổ, 'to' = đoạn tô sáng. RLS chỉ trả dòng của chính người đang đăng nhập.
@@ -48,12 +48,8 @@ export async function suaTu(id, { tu, nghia, ghiChu, nhom }) {
   return !error && data?.length === 1 && data[0].tu === moi.tu && data[0].nghia === moi.nghia;
 }
 
-/* Một lần ôn. Ghi xong phải nhận lại đúng dòng đã ghi mới báo ok: ghi im lặng
-   mà không trả gì là lỗi đã giấu lịch ôn Flashcard ba tuần (CLAUDE.md). */
+/* Một lần ôn (06/12, Phần D chặng 4): đi qua cham_muc_on('so_tu'), lịch tính ở máy chủ. Trước đó
+   trình duyệt tự tính SM-2 rồi UPDATE thẳng so_tu, tức học sinh tự đặt được lịch của mình. */
 export async function onTheSoTu(the, q) {
-  const moi = onLai(the, q);
-  const { data, error } = await supabase.from("so_tu").update(moi).eq("id", the.card_id).select("id, due_at");
-  if (error) return { ok: false, loi: error.message };
-  if (!data?.length || data[0].due_at !== moi.due_at) return { ok: false, loi: "không có dòng nào được ghi" };
-  return { ok: true, moi };
+  return chamTheChung("so_tu", the, q);
 }

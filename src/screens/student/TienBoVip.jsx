@@ -446,9 +446,10 @@ function CauSai({ d }) {
   );
 }
 
-/* Ôn câu ngữ pháp sai (16/10, migration 149): câu « Học ngữ pháp » làm sai, lịch ôn
- * giãn cách (sai → hôm nay; đúng → 1, 2, 4… ngày, tối đa 60). Ghi qua ghi_cau_ngu_phap
- * ngay trong ThucHanh. Câu đã bị sửa / xoá khỏi nội dung thì timCau trả null: bỏ qua. */
+/* Ôn câu ngữ pháp sai (16/10, migration 149; từ 06/12 Phần D chặng 4 đọc lịch chung lich_on loai
+ * 'ngu_phap', SM-2 ở máy chủ: sai → ngày mai, đúng → giãn dần). Ghi qua cham_muc_on ngay trong
+ * ThucHanh (ghiCauNguPhap). Bảng cũ ngu_phap_cau_sai thôi ghi, giữ làm sao lưu. Lọc user_id: giáo viên
+ * có policy đọc mọi dòng lich_on. Câu đã bị sửa / xoá khỏi nội dung thì timCau trả null: bỏ qua. */
 function OnNguPhap({ thu }) {
   const [ds, setDs] = useState(thu ?? undefined);
   const [dangOn, setDangOn] = useState(null);
@@ -456,8 +457,13 @@ function OnNguPhap({ thu }) {
   useEffect(() => {
     if (thu) return undefined;
     let huy = false;
-    supabase.from("ngu_phap_cau_sai").select("ma_bai, cau, lan_sai, han").order("han").limit(500)
-      .then(({ data, error }) => { if (!huy) setDs(error ? null : data ?? []); });
+    (async () => {
+      const { data: u } = await supabase.auth.getUser();
+      if (!u?.user?.id) { if (!huy) setDs(null); return; }
+      const { data, error } = await supabase.from("lich_on").select("ma, cau, lapses, han")
+        .eq("user_id", u.user.id).eq("loai", "ngu_phap").order("han").order("ma").limit(500);
+      if (!huy) setDs(error ? null : (data ?? []).map((r) => ({ ma_bai: r.ma, cau: r.cau, lan_sai: r.lapses, han: r.han })));
+    })();
     return () => { huy = true; };
   }, [lan, thu]);
   if (ds === undefined) return <DangTai />;
@@ -485,7 +491,7 @@ function OnNguPhap({ thu }) {
           <div><p className="m-0 text-2xl font-extrabold tabular-nums text-ink">{sapToi}</p><p className="m-0 text-xs font-bold text-soft">{tr("câu đã hẹn ôn ngày sau", "programmées plus tard", "scheduled later")}</p></div>
         </div>
       </div>
-      <p className="m-0 text-sm text-soft">{tr("Câu trong « Học ngữ pháp » bạn từng làm sai. Làm đúng thì câu được hẹn ôn lại sau 1, 2, 4… ngày; sai thì quay lại ôn ngay.", "Questions de grammaire ratées. Bonne réponse : prochaine révision dans 1, 2, 4… jours ; erreur : à revoir tout de suite.", "Grammar questions you missed. Right answer: next review in 1, 2, 4… days; wrong: review again now.")}</p>
+      <p className="m-0 text-sm text-soft">{tr("Câu trong « Học ngữ pháp » bạn từng làm sai. Làm đúng thì lần ôn sau được giãn xa dần; sai thì ôn lại vào ngày mai.", "Questions de grammaire ratées. Bonne réponse : les révisions s'espacent peu à peu ; erreur : à revoir demain.", "Grammar questions you missed. Right answer: reviews get spaced further apart; wrong: review again tomorrow.")}</p>
       {denHan.length ? (
         <button type="button" onClick={() => setDangOn(denHan.slice(0, 20).map((x) => x.c))}
           className="inline-flex cursor-pointer items-center gap-2 rounded-full border-0 bg-primary px-6 py-3 font-sans text-sm font-extrabold text-on-primary shadow-md hover:opacity-90">

@@ -1,6 +1,5 @@
 import { supabase } from "../storageShim.js";
 import { questionFromRow } from "./exerciseMap.js";
-import { ngayHomNay } from "./hoatDong.js";
 import { SO_MUC_PHIEN, LOAI_CAU_ON, NUT_THE, xepXenKe } from "./onHomNayLuat.js";
 
 export { SO_MUC_PHIEN, LOAI_CAU_ON, NUT_THE, xepXenKe };
@@ -9,8 +8,8 @@ export { SO_MUC_PHIEN, LOAI_CAU_ON, NUT_THE, xepXenKe };
  *
  * Danh sách mục đến hạn tính ở MÁY CHỦ (muc_on_hom_nay). Màn hình KHÔNG đọc bảng lich_on.
  * Câu hỏi ('cau') chấm ở Edge Function cham-on-tap (đáp án không có ở trình duyệt, L1); câu ngữ
- * pháp chấm tại chỗ bằng content/nguPhap/cham.js rồi báo qua ghi_cau_ngu_phap (ghi cả bảng cũ lẫn
- * lich_on cho tới chặng 4); thẻ Flashcard báo qua cham_muc_on (SM-2 tính ở máy chủ). */
+ * pháp chấm tại chỗ bằng content/nguPhap/cham.js rồi báo qua cham_muc_on (từ chặng 4; trước đó qua
+ * ghi_cau_ngu_phap); thẻ Flashcard báo qua cham_muc_on (SM-2 tính ở máy chủ). */
 
 /* { muc: [...], conNua } | null khi lỗi. Mục 'cau' được chuẩn hoá về dạng questionFromRow. */
 export async function docMucOnHomNay(n = SO_MUC_PHIEN) {
@@ -55,8 +54,12 @@ export async function chamThe(loai, ma, ketQua) {
   return { ok: true, han: data.due_at };
 }
 
-/* Câu ngữ pháp: báo đúng/sai. Đi qua ghi_cau_ngu_phap để bảng cũ và lich_on không lệch nhau. */
+/* Câu ngữ pháp: báo đúng/sai vào lịch chung (06/12, Phần D chặng 4). Dùng chung cho « Học ngữ pháp »,
+ * tab « Ôn ngữ pháp » của Tiến bộ VIP và « Ôn hôm nay ». Từ chặng 4 KHÔNG ghi bảng cũ ngu_phap_cau_sai
+ * nữa (ghi_cau_ngu_phap thôi dùng, chỉ còn cho tab mở từ trước khi deploy). Sai: ôn lại ngày mai (L4);
+ * đúng một câu chưa có trong lịch: không tạo dòng. */
 export async function ghiCauNguPhapOn(ma, cauGoc, dung) {
-  const { data, error } = await supabase.rpc("ghi_cau_ngu_phap", { p_ma: ma, p_cau: cauGoc, p_dung: !!dung, p_ngay: ngayHomNay() });
+  const { data, error } = await supabase.rpc("cham_muc_on", { p_loai: "ngu_phap", p_ma: ma, p_ket_qua: dung ? "dung" : "sai", p_cau: cauGoc });
   return !error && !!data?.ok;
 }
+export const ghiCauNguPhap = ghiCauNguPhapOn;

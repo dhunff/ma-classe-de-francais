@@ -10,7 +10,7 @@ import { usePracticeStore } from "../dashboard/PracticeRail.jsx";
 import { CHU_CAI, DAU, IPA } from "../../content/nguPhap/nhapMon.js";
 import { TAT_CA, CAP, chiaPhan, BAI_CONG_KHAI, napSuaNguPhap } from "../../content/nguPhap/index.js";
 import SuaCauNguPhap from "../teacher/SuaCauNguPhap.jsx";
-import { ngayHomNay } from "../../shared/hoatDong.js";
+import { ghiCauNguPhap } from "../../shared/onHomNay.js";
 import { useSeo } from "../../shared/seo.js";
 import AM from "../../content/nguPhap/amThanh.json";
 import HocTapTab from "./HocTapTab.jsx";
@@ -263,7 +263,7 @@ export function ThucHanh({ bai, cau, tieuDe, onXong, onKetQua }) {
     phat(d ? "dung" : "sai");
     /* Ôn câu sai (149): sai → vào danh sách ôn; đúng → giãn lịch nếu đã có. Chưa
      * đăng nhập (trang công khai) thì RPC từ chối, bỏ qua im lặng. */
-    supabase.rpc("ghi_cau_ngu_phap", { p_ma: c.__ma ?? bai?.ma, p_cau: c.__goc ?? c.de, p_dung: d, p_ngay: ngayHomNay() }).then(() => {}, () => {});
+    ghiCauNguPhap(c.__ma ?? bai?.ma, c.__goc ?? c.de, d).then(() => {}, () => {});   // lịch chung (chặng 4)
   };
   const tiep = () => {
     setXem(false); setTl(null); setBaoLoi(null);

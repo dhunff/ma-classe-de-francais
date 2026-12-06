@@ -9,6 +9,7 @@
  *  5. L4: kết quả đúng của mục chưa đến hạn không đổi lịch; quãng mới luôn >= 1.
  *  6. L6: có giới hạn theo ngay_thi.
  *  7. Trigger ngay_hoc của lich_on tạo SAU câu chép dữ liệu cũ.
+ *  8. Chặng 4: src/ không gọi cham_the / ghi_cau_ngu_phap, không gửi lịch tự tính; 256, 257.
  * Không gọi database. */
 import fs from "node:fs";
 import { onLai, EASE_SAN, EASE_TRAN, QUANG_TOI_DA, NGUONG_NHO } from "../src/shared/sm2.js";
@@ -113,6 +114,35 @@ const chep = sql.indexOf("insert into public.lich_on (user_id, loai, ma, cau, ha
 const trg = sql.indexOf("create trigger ngay_hoc after update on public.lich_on");
 la(chep > 0 && trg > chep, "trigger ngay_hoc của lich_on tạo sau câu chép dữ liệu cũ");
 la(/'chep_ngu_phap'/.test(sql) && /'chep_cau_sai'/.test(sql), "chép cả ngu_phap_cau_sai lẫn câu sai cũ");
+
+// 8. Chặng 4 (06/12): trình duyệt chỉ đi qua cham_muc_on, không còn tự tính và gửi lịch.
+const boCT = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").split(/\r?\n/).filter((d) => !/^\s*\/\//.test(d)).join("\n");
+const tatCaSrc = [];
+const duyet = (d) => { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const p = `${d}/${f.name}`; if (f.isDirectory()) duyet(p); else if (/\.(js|jsx)$/.test(f.name)) tatCaSrc.push([p, boCT(fs.readFileSync(p, "utf8"))]); } };
+duyet("src");
+const goiCu = tatCaSrc.filter(([, s]) => /rpc\(\s*["'](cham_the|ghi_cau_ngu_phap|ghi_lan_on)["']/.test(s)).map(([p]) => p);
+la(goiCu.length === 0, `không còn chỗ nào trong src/ gọi cham_the / ghi_cau_ngu_phap / ghi_lan_on${goiCu.length ? ": " + goiCu.join(", ") : ""}`);
+const guiLich = tatCaSrc.filter(([, s]) => /p_due_at|p_interval_days/.test(s)).map(([p]) => p);
+la(guiLich.length === 0, `trình duyệt không gửi p_due_at / p_interval_days${guiLich.length ? ": " + guiLich.join(", ") : ""}`);
+const ghiThang = tatCaSrc.filter(([, s]) => /from\(\s*["'](reviews|so_tu|lich_on|ngu_phap_cau_sai)["']\s*\)[\s\S]{0,200}?\.(update|upsert|insert)\([^)]*\b(due_at|interval_days|ease|reps|lapses|han)\b/.test(s)).map(([p]) => p);
+la(ghiThang.length === 0, `không chỗ nào ghi thẳng cột lịch${ghiThang.length ? ": " + ghiThang.join(", ") : ""}`);
+const gn = boCT(fs.readFileSync("src/shared/theGhiNho.js", "utf8"));
+la(/rpc\("cham_muc_on"/.test(gn) && /so_dong !== 1/.test(gn), "chamTheChung đi qua cham_muc_on và đối chiếu biên nhận");
+la(/return chamTheChung\("the"/.test(gn), "thẻ bộ giáo viên chấm bằng loai 'the'");
+la(/return chamTheChung\("so_tu"/.test(boCT(fs.readFileSync("src/shared/soTu.js", "utf8"))), "thẻ tự tạo chấm bằng loai 'so_tu'");
+const ohn = boCT(fs.readFileSync("src/shared/onHomNay.js", "utf8"));
+la(/p_loai: "ngu_phap"/.test(ohn) && /p_ket_qua: dung \? "dung" : "sai"/.test(ohn), "câu ngữ pháp báo qua cham_muc_on('ngu_phap')");
+la(/ghiCauNguPhap\(/.test(boCT(fs.readFileSync("src/screens/student/NguPhap.jsx", "utf8"))), "« Học ngữ pháp » ghi qua ghiCauNguPhap");
+const tbv = boCT(fs.readFileSync("src/screens/student/TienBoVip.jsx", "utf8"));
+la(/from\("lich_on"\)[\s\S]{0,120}\.eq\("user_id"/.test(tbv) && !/from\("ngu_phap_cau_sai"\)/.test(tbv), "tab « Ôn ngữ pháp » đọc lich_on của chính mình (giáo viên đọc được mọi dòng)");
+const m256 = fs.readFileSync("supabase/migrations/256_ngay_hoc_lich_on_insert.sql", "utf8").split(/\r?\n/).map((d) => d.replace(/--.*$/, "")).join("\n");
+la(/create trigger ngay_hoc after insert or update on public\.lich_on/.test(m256), "256: câu mới vào lịch cũng là ngày học");
+const p257 = ["supabase/cho-chay-sau/257_dong_lich_on_cu.sql", "supabase/migrations/257_dong_lich_on_cu.sql"].find((p) => fs.existsSync(p));
+const m257 = p257 ? fs.readFileSync(p257, "utf8").split(/\r?\n/).map((d) => d.replace(/--.*$/, "")).join("\n") : "";
+la(/revoke update on public\.reviews from authenticated/.test(m257) && /revoke update on public\.so_tu from authenticated/.test(m257)
+  && /grant update \(tu, nghia, ghi_chu, ten_bai\) on public\.so_tu to authenticated/.test(m257)
+  && /revoke execute on function public\.cham_the\(/.test(m257), "257: thu quyền tự đặt lịch (reviews, so_tu, cham_the), giữ sửa chữ trên thẻ");
+la(!/\bdrop\s+(function|table)/i.test(m257), "257: không xoá hàm hay bảng nào");
 
 console.log(`check:lichon: ${pass} đạt, ${fail} hỏng`);
 process.exit(fail ? 1 : 0);
