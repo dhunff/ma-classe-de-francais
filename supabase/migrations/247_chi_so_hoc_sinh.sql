@@ -198,11 +198,12 @@ begin
     case when v_ds is not null then jsonb_build_object('thap_nhat', v_ds->0, 'cac_tieu_chi', v_ds) end);
 
   -- N2 ----------------------------------------------------------------------
+  -- Điểm từng tiêu chí nằm ở ai_goi_y.diem (cham-po, giai đoạn 5); 250 sửa chỗ đọc cấp ngoài.
   v_so_phieu := null; v_ds := null;
   with p as (
-    select row_number() over () as i, ai_goi_y as tc, cap from (
+    select row_number() over () as i, ai_goi_y->'diem' as tc, cap from (
       select ai_goi_y, cap from public.po_cham
-       where user_id = p_user and jsonb_typeof(ai_goi_y) = 'object'
+       where user_id = p_user and jsonb_typeof(ai_goi_y->'diem') = 'object'
        order by ai_luc desc nulls last limit 5) z),
   d as (
     select p.i, k.key as tieu_chi,

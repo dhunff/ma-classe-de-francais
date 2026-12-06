@@ -14,6 +14,7 @@ Lưu ý chung về số liệu: mọi người dùng đang ở giai đoạn dùn
 5. Tối thiểu khả thi: 8 chỉ số làm trước
 6. Quyền riêng tư
 7. Câu hỏi cho chủ dự án
+8. Trạng thái triển khai
 Phụ lục: câu SQL đã chạy
 
 ---
@@ -251,6 +252,27 @@ Lưu ý: `xoa-tai-khoan` xoá theo CASCADE; bảng mới phải trỏ `auth.user
 4. **Thêm ô « ngày thi dự kiến » vào hồ sơ?** Khuyên: có, tuỳ chọn, hỏi ở lần đầu vào Luyện tập.
 5. **Thời hạn giữ sự kiện chi tiết: 180 ngày?** Khuyên: 180 ngày (đủ cho hai kỳ kiểm tra định kỳ và một mùa thi).
 6. **Chuyển tiến độ Luyện tập khỏi blob trước hay sau « Ôn hôm nay »?** Khuyên: trước, hoặc cùng lúc, vì « Ôn hôm nay » và mức « Vững » cần lịch sử từng lượt mà blob không có.
+
+Chủ dự án trả lời 06/12: Q1 đo thời gian từng câu trước; Q2 gắn nhãn KHÔNG thuộc Phần A (để Phần E); Q3 học sinh KHÔNG thấy chỉ số; Q4 thêm ngày thi và kỳ thi, tuỳ chọn; Q5 giữ 180 ngày rồi gộp theo tuần; Q6 chuyển tiến độ khỏi blob.
+
+---
+
+## 8. Trạng thái triển khai (cập nhật 06/12/2026)
+
+| Bước | Việc | Trạng thái | Migration, bộ kiểm |
+|---|---|---|---|
+| 1 | Câu « Dữ liệu về cách bạn học » + « Ngày thi và mục tiêu » ở `/bao-mat` | Xong | (trang) |
+| 2 | Đo `ms_spent` từng câu (Luyện tập, thi thử) | Xong, chưa thấy dòng thật nào có số lúc kiểm (cần lượt nộp từ tab đã tải lại) | `check:thoigian` |
+| 3 | Nhật ký sự kiện `su_kien_hoc` (mo_bai, nop_bai, bo_bai, nghe_audio, xem_loi_giai), dọn 180 ngày rồi gộp theo tuần (pg_cron) | Xong; thử quyền bằng claim giả 7/7. `xem_goi_y` chưa gắn: chưa có tính năng gợi ý | 240/241, `check:sukien`, `kiem-rls-240.sql` |
+| 4 | Tiến độ Luyện tập rời blob sang `luyen_tap_luot` (trigger ghi khi nộp), app đọc RPC `tien_do_luyen_tap` | Xong; đối chiếu 25 người, 248 mục khớp tuyệt đối. 9 blob (34 mục) không khớp được người nào, còn trong kv_store. Tab « Suivi » của giáo viên ở màn Luyện tập vẫn đọc blob | 242/243, `check:tiendo` |
+| 5 | `profiles.ky_thi`, `profiles.ngay_thi`, RPC `dat_muc_tieu_thi`, hai ô ở trang Tài khoản | Xong; thử quyền 7/7 (246 sửa ngày không tồn tại) | 244/245/246, `kiem-rls-244.sql` |
+| 6 | RPC `chi_so_hoc_sinh` (H1, H3, H4, N1, N2, N3, T6; T1, T2 chờ Phần E) + khối « Hồ sơ học tập » ở trang chi tiết học sinh của giáo viên | Xong; đo trên 73 học sinh thật qua claim giả giáo viên: học sinh gọi bị 42501, 0 ô lộ số dưới ngưỡng, 0 tỉ lệ ngoài 0..1 | 247/248/249/250, `check:chiso`, `kiem-chiso-gv.sql` |
+
+Số ô « đủ dữ liệu » trên 73 học sinh ngày 06/12 (để biết dữ liệu dày tới đâu, không để kết luận): H1 24, H3 thi thử 1, H3 luyện tập 0, H4 0 (ms_spent mới bắt đầu ghi), N1 4, N2 0 (1 lượt chấm Nói có gợi ý AI), N3 12, T6 theo kỹ năng: Nghe 9, Đọc 6, Ngữ pháp 10, Từ vựng 5, Viết 2.
+
+Hai lỗi chỉ lộ ra khi chạy trên dữ liệu thật (db push vẫn xanh): cột tạm `r` trùng biến bản ghi (249), và N2 đọc sai cấp của `po_cham.ai_goi_y` (250). Cả hai đã có ca canh trong `check:chiso`.
+
+Còn mở: T1, T2 (chờ gắn nhãn, Phần E); H5 đến H9, T3, T7, N4 đến N6 (mục 5, « để sau »); bỏ nhánh lùi blob của tiến độ Luyện tập sau khi đường bảng chạy ổn một thời gian.
 
 ---
 

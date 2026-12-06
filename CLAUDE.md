@@ -56,6 +56,10 @@ npm run check:dovui        # Đố vui: kho câu, địa danh, giả lập 1 500
 npm run check:phientoa     # Phiên toà: vụ án, điều luật, luật chấm ba nhát
 npm run check:luyentap     # cây Luyện tập theo trình độ + luật tiến trình, chống ngõ cụt
 npm run check:css          # lớp Tailwind có thật sinh ra CSS không
+npm run check:thoigian     # đo ms_spent từng câu: Luyện tập + thi thử gửi đúng
+npm run check:sukien       # sự kiện học tập: loại JS ↔ CHECK ↔ hàm ghi, du_lieu không chứa chữ học sinh (28 ca)
+npm run check:tiendo       # tiến độ Luyện tập: bảng luyen_tap_luot ↔ blob (gọi DB chỉ đọc)
+npm run check:chiso        # chỉ số học sinh: thang Viết SQL ↔ JS, không lộ số dưới ngưỡng, chỉ giáo viên (65 ca)
 npm run check:db           # database THẬT có khớp giả định của mã nguồn không
 ```
 
@@ -1378,6 +1382,13 @@ Nói: lô 53 (`scripts/nhap/lo53_noi_tcf*.mjs` → migration **217**), ĐỦ k�
 - **Bỏ dòng « voix de synthèse » khỏi đề bài — 01/11** (migration 178, theo chủ dự án, đảo quyết định 02/10). 29 bài Nghe A1; bản cũ ở `_sao_luu_consigne_0111`. Bài nghe mới KHÔNG thêm dòng này. Trang pháp lý vẫn nói audio luyện nghe là giọng tổng hợp, giữ nguyên.
 - **Thư viện bài là bài bổ sung — 01/11** (`baiThuVien` ở PracticeHub). 11/11 (chủ dự án): tab « Thư viện bài » ĐÃ ẨN với học sinh; thanh tab học sinh chỉ còn « Theo trình độ » + « Thành tựu » (`TabLuyenTap.jsx`), khối đầu Luyện tập màu vàng. Học sinh chỉ thấy bài KHÔNG thuộc cây (`!kyNhoCuaBai(e)`), không tính vào tiến độ, hạng, chứng nhận; danh mục rỗng thì ẩn. Giáo viên vẫn thấy cả kho để quản lý. Muốn bài vào Thư viện thì đừng gắn `kyNang` và đừng ghi id trong `kyNang.js`.
 - **Thứ tự cây áp cả ngoài cây — 01/11** (`khoaThuTu`, `khoaBai` ở PracticeHub). Mở thẳng qua state `moBai` (ô tìm kiếm, Tiến bộ VIP) gặp `ManKhoaThuTu` ở màn quiz. Gợi ý trang chủ lọc bài chưa tới lượt qua `chonDeXuat({ boQua })`. Bài đã làm luôn mở lại được; bài không thuộc cây, bài khoá phí và giáo viên không bị chặn. Bài giao ở kho riêng (`/etudiant/devoirs`), không đi qua đây. Màn quiz phải chờ `loaded` mới xét, chưa có `hist` thì bài đã làm bị khoá nhầm.
+- **Nền đo lường Phần A — 06/12** (kế hoạch `docs/ke-hoach-tien-bo-that.md`, phân tích + trạng thái `docs/phan-tich-A-muc-tieu.md` mục 8). Quyết định chủ dự án: học sinh KHÔNG xem chỉ số; gắn nhãn kiến thức để Phần E; sự kiện giữ 180 ngày rồi gộp theo tuần.
+  · `answers.ms_spent`: PracticeHub và ExamMode đo thời gian từng câu (`shared/demThoiGianCau.js`), `grade` ghi.
+  · `su_kien_hoc` (240): ghi CHỈ qua `ghi_su_kien` (≤ 50 sự kiện/lượt, 2 000/24 giờ, du_lieu ≤ 512 byte, chỉ số đếm và mã), client `shared/suKien.js` gom 10 giây; pg_cron `don-su-kien-cu` (Chủ nhật 03:00 VN) gộp dòng quá 180 ngày vào `su_kien_hoc_tuan` rồi xoá. Thêm loại sự kiện mới thì sửa CẢ CHECK, bộ lọc trong hàm và `LOAI_SU_KIEN` (check:sukien canh).
+  · Tiến độ Luyện tập (242): `luyen_tap_luot`, trigger trên attempts ghi khi nộp (bài `meta.ghiAm` cộng điểm nói từ `po_ai_nhan_xet`); đọc qua `docTienDo()` (`shared/tienDoLuyenTap.js`) → RPC `tien_do_luyen_tap`, hỏng thì lùi blob `mcf-ph-<tên>`. PracticeHub VẪN ghi blob sau mỗi lần nộp cho nhánh lùi; tab « Suivi » giáo viên trong màn Luyện tập vẫn đọc blob.
+  · `profiles.ky_thi`, `profiles.ngay_thi` (244/246): ghi qua `dat_muc_tieu_thi`, KHÔNG qua update_my_profile. `to_date('2027-02-31')` NÉM 22008 trên Postgres này (giả định « cuộn ngày » ở 051 sai): bọc exception.
+  · `chi_so_hoc_sinh(p_user)` (247–250, chỉ is_teacher()): mọi chỉ số đi qua `_chi_so_o` (dưới ngưỡng = không có gia_tri), ngưỡng ở `_chi_so_nguong()` khớp bảng trong bản phân tích; `_thang_pe` chép delfGrille.js. Giao diện `screens/teacher/HoSoHocTap.jsx` trong StudentDossier, đọc qua `giaTri()` (`shared/chiSo.js`). Xem thử: /preview.html → « GV: Hồ sơ học tập ». Sửa `_chi_so_tinh` thì sửa 247 VÀ viết migration mới chép nguyên thân hàm (check:chiso so hai bản).
+  · Hàm plpgsql: cột tạm trùng tên biến (`as r` cạnh `r record`) không lỗi lúc tạo, chỉ ném 42702 lúc chạy; db push xanh không chứng minh hàm chạy được. Kiểm bằng claim giả trên dữ liệu thật (`scripts/kiem-chiso-gv.sql`). `db query --read-only` chạy bằng vai không có quyền execute hàm đã thu quyền.
 - `s:mcf-submissions` vẫn giữ làm sao lưu, chưa xoá.
 
 

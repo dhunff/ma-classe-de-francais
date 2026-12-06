@@ -110,9 +110,19 @@ la(bien.includes("r") && bien.includes("v_ng"), `đọc được danh sách bi�
 const biDanh = [...tinh.matchAll(/\bas\s+([a-z_][a-z0-9_]*)/g)].map((m) => m[1]);
 const trung = biDanh.filter((a) => bien.includes(a));
 la(trung.length === 0, `không cột tạm nào trùng tên biến plpgsql (trùng: ${[...new Set(trung)].join(", ")})`);
-const s249 = boChuThichSql(fs.readFileSync("supabase/migrations/249_chi_so_sua_ten_cot.sql", "utf8"));
+// Bản đang chạy = migration số LỚN NHẤT có định nghĩa _chi_so_tinh.
+const tepTinh = fs.readdirSync("supabase/migrations").filter((f) => /^\d+_.*\.sql$/.test(f) && f !== "247_chi_so_hoc_sinh.sql"
+  && fs.readFileSync(`supabase/migrations/${f}`, "utf8").includes("function public._chi_so_tinh(")).sort().pop();
+const s249 = boChuThichSql(fs.readFileSync(`supabase/migrations/${tepTinh}`, "utf8"));
 const t249 = s249.slice(s249.indexOf("$$", s249.indexOf("function public._chi_so_tinh(")) + 2);
-la(t249.slice(0, t249.indexOf("$$")).trim() === tinh.trim(), "_chi_so_tinh ở 249 giống hệt 247 (bản đang chạy = bản bộ kiểm đọc)");
+la(t249.slice(0, t249.indexOf("$$")).trim() === tinh.trim(), `_chi_so_tinh ở ${tepTinh} giống hệt 247 (bản đang chạy = bản bộ kiểm đọc)`);
+
+// 4c. Khuôn nguồn: N2 đọc ai_goi_y->'diem' vì cham-po ghi điểm tiêu chí vào khoá « diem »;
+//     N1 đọc ket_qua->'tieu_chi' vì goiYPE.js ghi vào « tieu_chi ». (06/12: bản đầu đọc cấp ngoài.)
+const chamPo = fs.readFileSync("supabase/functions/cham-po/index.ts", "utf8");
+la(/const goiY = \{\s*diem: /.test(chamPo) && /ai_goi_y->'diem' as tc/.test(tinh), "N2 đọc po_cham.ai_goi_y->'diem', khớp khuôn cham-po ghi");
+la(/tieu_chi\[c\.id\] = \{/.test(fs.readFileSync("supabase/functions/_shared/goiYPE.js", "utf8")) && /ket_qua->'tieu_chi' as tc/.test(tinh),
+  "N1 đọc pe_ai_goi_y.ket_qua->'tieu_chi', khớp khuôn goiYPE.js");
 
 // 5. Component -------------------------------------------------------------------
 const comp = boChuThichJs(fs.readFileSync("src/screens/teacher/HoSoHocTap.jsx", "utf8"));
