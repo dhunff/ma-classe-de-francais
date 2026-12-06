@@ -17,6 +17,7 @@
  * cùng luật, qua `khoaThuTu`. Bài không nằm trong cây thì không bị chặn. */
 import { KY_NANG } from "../content/luyenTap/kyNang.js";
 import { KY_NANG_TCF } from "../content/luyenTap/kyNangTCF.js";
+import { chonKhoHon } from "./doKho.js";
 
 /* 16/11: Luyện thi chia hai kỳ thi. CAP_DO chỉ là các trình độ DELF/DALF (dải chọn trình độ, xếp hạng);
    TCF là một « trình độ » riêng tên « TCF » (content/luyenTap/kyNangTCF.js). Mọi phép tra cây dùng CAY. */
@@ -142,7 +143,7 @@ export const timKyNho = (ma) => {
    Trước hết là bài tới lượt kế tiếp trong cùng kỹ năng nhỏ; hết bài thì sang bước mở được đầu tiên
    phía sau trên đường đi (hienTai, hoặc tuDo với VIP), cuối cùng quay lại các bước phía trước.
    Không bao giờ trả bài khoá phí hay bài chưa tới lượt, nên khoaThuTu không chặn bài được gợi ý. */
-export function baiTiepTheo(ex, exercises, hist, biKhoa = () => false, laVip = false) {
+export function baiTiepTheo(ex, exercises, hist, biKhoa = () => false, laVip = false, goiY = null) {
   const ma = kyNhoCuaBai(ex);
   const f = ma && timKyNho(ma);
   if (!f) return null;
@@ -153,14 +154,19 @@ export function baiTiepTheo(ex, exercises, hist, biKhoa = () => false, laVip = f
   const toiLuot = (o) => dsBaiKyNho(o, hist, biKhoa).filter((b) => b.tt === "tiepTheo" && b.ex.id !== ex.id).map((b) => b.ex);
   const duong = duongKyLon(f.cap, f.ky, exercises, hist, biKhoa, laVip);
   const i = duong.findIndex((o) => o.kn.ma === ma);
-  const cungKy = toiLuot(duong[i]);
-  if (cungKy.length) return cungKy[0];
-  for (const o of [...duong.slice(i + 1), ...duong.slice(0, i)]) {
-    if (o.buoc !== "hienTai" && o.buoc !== "tuDo") continue;
-    const b = toiLuot(o);
-    if (b.length) return b[0];
+  const thuTu = [duong[i], ...[...duong.slice(i + 1), ...duong.slice(0, i)].filter((o) => o.buoc === "hienTai" || o.buoc === "tuDo")];
+  const macDinh = thuTu.map(toiLuot).find((b) => b.length)?.[0] ?? null;
+  /* Chặng 3 (06/12, doKho.js): kỹ năng lớn này đang « liên tục đúng trên 90 % » thì gợi ý bài KHÓ HƠN
+     trong các bài đang mở được: mọi bài tới lượt trên đường đi, cộng bài tới lượt của cùng kỹ năng ở
+     trình độ kế tiếp. Chỉ đổi gợi ý, không mở khoá gì (ứng viên đều đã tới lượt, khoaThuTu không chặn). */
+  if (goiY?.kyVuot?.has(`${f.cap}-${f.ky}`)) {
+    const capSau = CAP_DO[CAP_DO.indexOf(f.cap) + 1];
+    const duongSau = capSau && CAY[capSau]?.[f.ky]
+      ? duongKyLon(capSau, f.ky, exercises, hist, biKhoa, laVip).filter((o) => o.buoc === "hienTai" || o.buoc === "tuDo") : [];
+    const kho = chonKhoHon(ex, [...thuTu, ...duongSau].flatMap(toiLuot), goiY.doKho);
+    if (kho) return kho;
   }
-  return null;
+  return macDinh;
 }
 
 /* Một bài mở từ NGOÀI cây có đang vướng thứ tự không. null là mở được.

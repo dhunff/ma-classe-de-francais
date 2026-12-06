@@ -106,7 +106,8 @@ const TANG_TRUONG_MAU = (() => {
    lấy THẬT từ bundle (để timCau tìm thấy), một thẻ bộ giáo viên, một thẻ tự ghi. Đáp án chỉ nằm trong
    ON_DAP_AN, mà CHỈ hàm chấm giả đọc: màn hình không bao giờ thấy nó (như máy chủ thật). */
 const ON_DAP_AN = { "q-on-1": { dap: 1, chu: "le lundi", giai: "Le texte dit : « Nous sommes fermés le lundi ». Les autres jours, le musée est ouvert." },
-  "q-on-2": { dap: "allé", chu: "allé", giai: "Avec être, le participe passé s'accorde avec le sujet : je suis allé(e)." } };
+  "q-on-2": { dap: "allé", chu: "allé", giai: "Avec être, le participe passé s'accorde avec le sujet : je suis allé(e)." },
+  "q-kiem-1": { dap: 2, chu: "parce qu'il pleuvait", giai: "Le texte dit : « Comme il pleuvait, nous sommes restés à la maison »." } };
 function onHomNayMau() {
   let np = null;
   for (const b of NP_TAT_CA) { for (const ph of npChiaPhan(b)) { np = ph.cau.find((c) => c.loai === "dien") && { ma: b.ma, cau: ph.cau.find((c) => c.loai === "dien").de }; if (np) break; } if (np) break; }
@@ -117,6 +118,10 @@ function onHomNayMau() {
     ...(np ? [{ loai: "ngu_phap", ma: np.ma, cau: np.cau, han: "2026-12-05" }] : []),
     { loai: "the", ma: "the-mau", han: "2026-12-06", front: "la gare", back: "nhà ga", vi_du: "Le train part de la gare à 8 h.", phien_am: "/la ɡaʁ/" },
     { loai: "so_tu", ma: "so-tu-mau", han: "2026-12-06", front: "un billet aller-retour", back: "vé khứ hồi", ghi_chu: "" },
+  ], kiem: [
+    /* Câu « kiểm còn nhớ » (chặng 3): đã đúng từ lâu, không có trong lịch. */
+    { loai: "cau", kiem: true, ma: "q-kiem-1", han: null, type: "qcm", prompt: "Pourquoi sont-ils restés à la maison ?", payload: { options: ["parce qu'ils étaient fatigués", "parce que le magasin était fermé", "parce qu'il pleuvait"] },
+      exercise_id: "ex-mau3", title: "Raconter un dimanche", level: "A2", reading_text: "<p>Dimanche dernier, nous voulions aller au parc. Comme il pleuvait, nous sommes restés à la maison et nous avons joué aux cartes.</p>" },
   ] };
 }
 const ON_API_GIA = {

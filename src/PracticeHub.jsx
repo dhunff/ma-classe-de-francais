@@ -9,6 +9,8 @@ import { C, S, QTYPES, VF_OPTS, LEVEL_COLORS } from "./shared/tokens.js";
 import { uid, fillOk, fillAccepted, vfOk, stripHtml, autoQ, tableauOk, tableauCells, diemCau, ordreOk, apparierOk, isQuestionAnswered, getUnansweredQuestionsCount } from "./shared/questions.js";
 import { load, save } from "./shared/storage.js";
 import { docTienDo } from "./shared/tienDoLuyenTap.js";
+import { docDoKho, kyCuaLuot } from "./shared/duLieuDoKho.js";
+import { kyDangVuot } from "./shared/doKho.js";
 import { loadPractice, loadExercises, saveExercise, deleteExercise, patchExerciseMeta, clearFolder } from "./shared/exerciseStore.js";
 import { exSkills } from "./shared/exercises.js";
 import { WrongExplanation } from "./shared/ui.jsx";
@@ -125,6 +127,8 @@ function PracticeHubInner({ role = "eleve", name = "", accounts = [], onRequireL
   const [catPopup, setCatPopup] = useState(false);
   const [newCat, setNewCat] = useState("");
   const [hist, setHist] = useState({});
+  /* Chặng 3 (06/12): lượt máy chấm gần đây + độ khó chung của bài, chỉ để chọn « Bài tiếp theo » (không hiện số). */
+  const [doKhoDL, setDoKhoDL] = useState({ luot: [], doKho: {} });
   // Quyền truy cập bài trả phí + tài khoản nhận tiền của giáo viên.
   const [access, setAccess] = useState([]);
   const [payCfg, setPayCfg] = useState(null);
@@ -190,6 +194,7 @@ function PracticeHubInner({ role = "eleve", name = "", accounts = [], onRequireL
       setFolders(Array.isArray(rawFolders) ? rawFolders : []);
       /* 06/12: đọc bảng luyen_tap_luot qua RPC, blob chỉ là nhánh lùi (shared/tienDoLuyenTap.js). */
       if (name) setHist(await docTienDo({ name }));
+      if (role === "eleve" && name) docDoKho().then(setDoKhoDL);
       setLoaded(true);
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -250,6 +255,9 @@ function PracticeHubInner({ role = "eleve", name = "", accounts = [], onRequireL
     const prev = hist[exId] || { best: -1, tries: 0 };
     const next = { ...hist, [exId]: { best: Math.max(prev.best, score), max, tries: prev.tries + 1, at: Date.now() } };
     setHist(next); if (name) await save(`mcf-ph-${name}`, next, false);
+    /* Lượt vừa nộp chưa có trong dữ liệu đã đọc: thêm tại chỗ (bài ghi âm có phần AI chấm thì không tính). */
+    const exVua = exercises.find((e) => e.id === exId);
+    if (max > 0 && exVua && !exVua.ghiAm) setDoKhoDL((d) => ({ ...d, luot: [{ ex: exId, kn: exVua.kyNang ?? null, tl: score / max, luc: new Date().toISOString() }, ...d.luot] }));
     /* Máy chủ vừa chấm lượt này — trigger có thể đã cộng XP. Đọc lại số dư. */
     if (role === "eleve") { docXp().then((v) => v !== null && setXp(v)); baoXpDoi(); }
   };
@@ -392,7 +400,7 @@ ${r.error?.message ?? ""}`); return; }
     }
 
     /* key: sang bài tiếp theo phải dựng màn làm bài mới, không mang theo đáp án, điểm của bài trước. */
-    const tiep = teacher ? null : baiTiepTheo(ex, exercises, hist, biKhoa, fullAccess);
+    const tiep = teacher ? null : baiTiepTheo(ex, exercises, hist, biKhoa, fullAccess, { kyVuot: kyDangVuot(doKhoDL.luot, kyCuaLuot), doKho: doKhoDL.doKho });
     return (
       <>
         {payFor && <PaymentModal ex={payFor} student={name} config={payCfg} onClose={() => setPayFor(null)} onUnlocked={sauKhiMoKhoa} />}

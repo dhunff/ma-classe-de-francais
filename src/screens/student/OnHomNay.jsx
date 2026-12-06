@@ -8,6 +8,8 @@ import { ghiSuKien } from "../../shared/suKien.js";
 import { timCau } from "../../content/nguPhap/index.js";
 import { tronPa, ghepSap, dungCauNguPhap } from "../../content/nguPhap/cham.js";
 import { SO_MUC_PHIEN, NUT_THE, docMucOnHomNay, chuanHoaMuc, xepXenKe, chamCauOn, chamThe, ghiCauNguPhapOn } from "../../shared/onHomNay.js";
+import { SO_KIEM_CON_NHO, kyDangVuot, chonCauKiem } from "../../shared/doKho.js";
+import { docCauKiem, docDoKho, kyCuaLuot, kyCuaMuc } from "../../shared/duLieuDoKho.js";
 
 /* « Ôn hôm nay » (06/12, Phần D chặng 2). Luật ở docs/phan-tich-C-nguyen-tac.md mục 3:
  *   L1  đáp án và lời giải chỉ hiện SAU khi trả lời hoặc bấm « Không nhớ ». Câu hỏi: trình duyệt
@@ -20,7 +22,7 @@ import { SO_MUC_PHIEN, NUT_THE, docMucOnHomNay, chuanHoaMuc, xepXenKe, chamCauOn
  *
  * Xem thử: /preview.html → « Ôn hôm nay » (prop `duLieu` + `api` giả). */
 
-const API_THAT = { docMuc: docMucOnHomNay, chamCau: chamCauOn, chamThe, ghiNguPhap: ghiCauNguPhapOn };
+const API_THAT = { docMuc: docMucOnHomNay, chamCau: chamCauOn, chamThe, ghiNguPhap: ghiCauNguPhapOn, docKiem: docCauKiem, docDoKho };
 const NGUON = { nguon: "on_hom_nay" };
 
 const nutChinh = "inline-flex cursor-pointer items-center gap-2 rounded-full border-0 bg-primary px-5 py-2.5 font-sans text-sm font-bold text-on-primary transition-transform active:scale-95";
@@ -285,6 +287,18 @@ function ganNoiDung(ds) {
   }).filter(Boolean);
 }
 
+/* Vài câu đã đúng từ lâu. Kỹ năng lớn nào học sinh đang « liên tục đúng trên 90 % » thì lấy câu khó hơn
+ * của kỹ năng đó trước (L9). Lỗi ở đâu cũng trả [] chứ không làm hỏng phiên. */
+async function docKiemCoChon(api) {
+  if (!api.docKiem || !api.docDoKho) return [];
+  try {
+    const [pool, dk] = await Promise.all([api.docKiem(30), api.docDoKho()]);
+    if (!pool?.length) return [];
+    const ds = pool.map(chuanHoaMuc).filter(Boolean);
+    return chonCauKiem(ds, SO_KIEM_CON_NHO, kyDangVuot(dk?.luot ?? [], kyCuaLuot), kyCuaMuc, dk?.doKho ?? {});
+  } catch { return []; }
+}
+
 export default function OnHomNay({ duLieu, api: apiThu }) {
   const api = apiThu ?? API_THAT;
   const [trang, setTrang] = useState("tai");     // tai | loi | phien | het | trong
@@ -296,9 +310,14 @@ export default function OnHomNay({ duLieu, api: apiThu }) {
 
   const nap = async () => {
     setTrang("tai");
-    const r = duLieu ? { muc: (duLieu.muc ?? []).map(chuanHoaMuc).filter(Boolean), conNua: !!duLieu.conNua } : await api.docMuc(SO_MUC_PHIEN);
+    const [r, kiem] = await Promise.all([
+      duLieu ? { muc: (duLieu.muc ?? []).map(chuanHoaMuc).filter(Boolean), conNua: !!duLieu.conNua } : api.docMuc(SO_MUC_PHIEN),
+      duLieu ? (duLieu.kiem ?? []).map(chuanHoaMuc).filter(Boolean) : docKiemCoChon(api),
+    ]);
     if (!r) { setTrang("loi"); return; }
-    const muc = xepXenKe(ganNoiDung(r.muc));
+    /* Câu « kiểm còn nhớ » (D1, chặng 3): không trùng mục đến hạn; hỏng thì phiên vẫn chạy với mục đến hạn. */
+    const coMa = new Set(r.muc.map((m) => `${m.loai}:${m.ma}`));
+    const muc = xepXenKe(ganNoiDung([...r.muc, ...kiem.filter((m) => !coMa.has(`${m.loai}:${m.ma}`))]));
     setConNua(r.conNua);
     setDs(muc); setVt(0); kqRef.current = [];
     if (!muc.length) { setTrang(daOn ? "het" : "trong"); return; }
@@ -329,7 +348,7 @@ export default function OnHomNay({ duLieu, api: apiThu }) {
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary"><CalendarCheck size={22} /></span>
         <div className="min-w-0">
           <h1 className="m-0 text-2xl font-extrabold text-ink">{tr("Ôn hôm nay", "Révisions du jour", "Today's review")}</h1>
-          <p className="m-0 text-sm text-soft">{tr("Những câu bạn từng sai và thẻ đến hạn, quay lại đúng lúc sắp quên.", "Vos erreurs et vos cartes à revoir, juste avant de les oublier.", "Your past mistakes and due cards, right before you forget them.")}</p>
+          <p className="m-0 text-sm text-soft">{tr("Những câu bạn từng sai, thẻ đến hạn và vài câu cũ để xem còn nhớ không.", "Vos erreurs, vos cartes à revoir et quelques anciennes questions pour vérifier que vous vous en souvenez.", "Your past mistakes, due cards and a few older questions to check you still remember.")}</p>
         </div>
       </header>
 
