@@ -62,6 +62,7 @@ npm run check:tiendo       # tiến độ Luyện tập: bảng luyen_tap_luot �
 npm run check:chiso        # chỉ số học sinh: thang Viết SQL ↔ JS, không lộ số dưới ngưỡng, chỉ giáo viên (68 ca)
 npm run check:hientrang    # bản kiểm kê Phần B: tham chiếu file:dòng có thật, SQL đo chỉ đọc, không « — » (132 ca)
 npm run check:nguyentac    # nguyên tắc sư phạm Phần C: mỗi nguyên tắc có nguồn DOI, ngưỡng T6 khớp chiSo.js, luật L1 đến L10 (85 ca)
+npm run check:lichon       # lịch ôn chung 252: SM-2 SQL ↔ sm2.js, không chấm 'cau' qua RPC, không lộ đáp án, quyền (47 ca)
 npm run check:db           # database THẬT có khớp giả định của mã nguồn không
 ```
 
@@ -1402,6 +1403,10 @@ Nói: lô 53 (`scripts/nhap/lo53_noi_tcf*.mjs` → migration **217**), ĐỦ k�
   · Bản kế hoạch cũ nói quá hai chỗ, đã sửa: « đúng 70 đến 85 % » (không có nguồn cho 70 %), « trộn nhiều chủ điểm » (không đúng chung cho từ vựng). Ngưỡng T6 (0.6 / 0.9) giữ nguyên; check:nguyentac canh khớp với chiSo.js.
   · Chủ dự án quyết 06/12: GỘP lịch ôn về một thuật toán ở máy chủ (đầu bước « Ôn hôm nay »); liên tục đúng trên 90 % thì tự đưa bài khó hơn (không hiện số); viết lại BẮT BUỘC một lần mỗi bài viết (chưa nộp bản sửa thì bài chưa xong).
   · Số đo: 810 / 1 187 lần gặp lại một câu là ngay trong ngày; 92 / 113 ngày học chỉ một kỹ năng; 141 / 310 lượt Luyện tập đúng trên 90 %; câu Dịch 0 % có lời giải. Phiếu chấm Viết ở Luyện tập không lưu vào `pe_ai_goi_y` nên số lần viết lại chưa đo được.
+- **Lịch ôn chung ở máy chủ, Phần D chặng 1 — 06/12** (migration 252, `npm run check:lichon`, `scripts/kiem-sm2-may-chu.mjs`). Quyết định chủ dự án (chặng 0): « Ôn hôm nay » cho mọi người, không giới hạn; kiểm tra định kỳ chỉ mời; học sinh chỉ thấy thanh tiến độ, không số; thẻ ở trang chủ + mục menu nhóm « hoc ».
+  · `_sm2_buoc()` chép NGUYÊN công thức `onLai` (sm2.js), làm tròn bằng `round(numeric)`; thêm L4 (đúng khi chưa đến hạn không đổi lịch) và L6 (quãng không vượt ngày thi `profiles.ngay_thi`). Đổi sm2.js thì đổi cả 252 (check:lichon so hằng số và mô phỏng 980 ca; kiem-sm2-may-chu so trên DB thật).
+  · Bảng `lich_on` (loai cau | ngu_phap | loi_viet), học sinh chỉ ĐỌC. Câu 'cau' KHÔNG chấm qua RPC: chấm ở `cham-on-tap`, trigger trên `on_tap_luot` và `answers` cập nhật lịch (chỉ câu máy chấm được, có lời giải, kho practice/assignment). `cham_muc_on(loai, ma, ket_qua, cau)` cho 'the' (reviews bộ giáo viên), 'so_tu', 'ngu_phap'. `muc_on_hom_nay(n)` trả mục đến hạn không kèm đáp án, chỉ `con_nua` chứ không tổng số.
+  · `ghi_cau_ngu_phap` ghi cả bảng cũ lẫn `lich_on` tới chặng 4; quyền UPDATE lịch của học sinh trên `reviews`/`so_tu` chỉ thu SAU khi trình duyệt chuyển sang `cham_muc_on`.
 - `s:mcf-submissions` vẫn giữ làm sao lưu, chưa xoá.
 
 

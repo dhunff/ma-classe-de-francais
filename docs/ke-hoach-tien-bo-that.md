@@ -178,3 +178,12 @@ Bước 2 và 3 có thể làm song song. Bước 2 nhanh nhất và tác dụng
 3. Học sinh có được thấy mức thành thạo / điểm kiểm tra định kỳ không?
 4. Bài kiểm tra định kỳ: bắt buộc (khoá bớt chức năng khi quá hạn) hay chỉ mời?
 5. Thời gian giữ nhật ký sự kiện chi tiết: 180 ngày có hợp không?
+
+**Chủ dự án đã trả lời (06/12/2026):**
+
+1. Bắt đầu từ bước 1; Phần A đã làm nền đo lường, Phần D đi tiếp từ lịch ôn chung.
+2. « Ôn hôm nay » mở cho mọi người, không giới hạn số mục mỗi ngày.
+3. Học sinh chỉ thấy thanh tiến độ, không có con số (đi cùng quyết định Phần A: học sinh không xem chỉ số).
+4. Bài kiểm tra định kỳ chỉ mời, không khoá chức năng.
+5. Nhật ký sự kiện giữ 180 ngày rồi gộp theo tuần (đã làm ở migration 240).
+6. « Ôn hôm nay » có thẻ ở trang chủ và một mục menu riêng trong nhóm Học tập.
