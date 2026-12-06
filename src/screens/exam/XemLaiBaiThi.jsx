@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ghiSuKien } from "../../shared/suKien.js";
 import { createPortal } from "react-dom";
 import { X, Check, Minus, Sparkles, Loader2, Headphones, Lightbulb, MapPin, ChevronLeft, ChevronRight } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
@@ -384,6 +385,7 @@ export default function XemLaiBaiThi({ attemptIds, tieuDe = "", onDong, duLieu =
   const khoa = useMemo(() => (attemptIds ?? []).join(","), [attemptIds]);
   useEffect(() => {
     if (duLieu) return undefined;
+    ghiSuKien("xem_loi_giai", { attemptId: attemptIds?.[0], duLieu: { nguon: "xem_lai_thi", so_luot: attemptIds?.length ?? 0 } });
     let huy = false;
     docBaiThi(attemptIds).then((r) => { if (huy) return; if (r.ok) setBai(r.bai); else setLoi(r.thongBao); });
     return () => { huy = true; };

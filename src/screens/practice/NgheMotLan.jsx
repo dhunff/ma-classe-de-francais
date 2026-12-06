@@ -1,13 +1,14 @@
 import React, { useRef, useState } from "react";
 import { Headphones, Check, RotateCcw } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
+import { ghiSuKien } from "../../shared/suKien.js";
 
 /* Audio RIÊNG của một câu ở bài luyện (16/11, Luyện thi TCF): như đề TCF trên máy, mỗi câu một
  * đoạn nghe và chỉ nghe MỘT lần. Đây là bài luyện nên luật mềm hơn phòng thi:
  *   · trước khi nộp: một lượt, không tua, không dừng;
  *   · nộp rồi (`moLai`): nghe lại bao nhiêu lần cũng được, có thanh tua, để đối chiếu lời giải.
  * Lượt chỉ đếm ở giao diện (tải lại trang là nghe lại được): máy chủ không chặn ở bài luyện. */
-export default function NgheMotLan({ src, moLai = false, mau }) {
+export default function NgheMotLan({ src, moLai = false, mau, questionId }) {
   const ref = useRef(null);
   const [tt, setTt] = useState("chua"); // "chua" | "dang" | "xong"
   if (moLai) {
@@ -22,7 +23,7 @@ export default function NgheMotLan({ src, moLai = false, mau }) {
   const phat = () => {
     const a = ref.current;
     if (!a || tt !== "chua") return;
-    a.play().then(() => setTt("dang")).catch(() => setTt("chua"));
+    a.play().then(() => { setTt("dang"); ghiSuKien("nghe_audio", { questionId, duLieu: { lan: 1, nguon: "cau" } }); }).catch(() => setTt("chua"));
   };
   return (
     <div className="flex flex-wrap items-center gap-3">

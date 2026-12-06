@@ -43,6 +43,7 @@ import GoiYNguPhap from "./shared/GoiYNguPhap.jsx";
 import { PAYMENT_KEY, isPremium, hasAccess, fmtPrice, loadAccess } from "./shared/access.js";
 import ExerciseCard from "./screens/practice/ExerciseCard.jsx";
 import LoiNgheBai from "./screens/practice/LoiNgheBai.jsx";
+import { ghiSuKien, datBaiDangMo } from "./shared/suKien.js";
 import { NhanXetVietLuyen, GoiYVietLai } from "./screens/practice/LoiVietAI.jsx";
 import NhanXetTCF from "./screens/exam/NhanXetTCF.jsx";
 import { supabase } from "./storageShim.js";
@@ -1327,8 +1328,22 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
      nộp, kết quả. Đếm SỐ CÂU đã trả lời chứ không theo từng phím gõ, để ô
      điền từ không kêu lách cách theo mỗi chữ. */
   useEffect(() => { phat("tiep"); }, [ex?.id]);
+  /* Sự kiện học tập (06/12, migration 240): mở bài, và bỏ bài khi rời màn mà chưa nộp.
+     du_lieu chỉ là số câu đã trả lời và số giây, không có chữ học sinh gõ. */
+  const soDaLamRef = useRef(0);
+  useEffect(() => {
+    if (!ex?.id) return undefined;
+    datBaiDangMo(ex.id);
+    ghiSuKien("mo_bai", { exerciseId: ex.id });
+    const mo = Date.now();
+    return () => {
+      if (!gradedRef.current) ghiSuKien("bo_bai", { exerciseId: ex.id, duLieu: { da_lam: soDaLamRef.current, giay: Math.round((Date.now() - mo) / 1000) } });
+      datBaiDangMo(null);
+    };
+  }, [ex?.id]);
   const soDaLam = Object.values(answers).filter((v) => v !== undefined && v !== null && v !== "").length;
   const soTruoc = useRef(0);
+  soDaLamRef.current = soDaLam;
   useEffect(() => { if (soDaLam > soTruoc.current && !gradedRef.current) phat("bam"); soTruoc.current = soDaLam; }, [soDaLam]);
   useEffect(() => { if (remaining === 60) phat("sapHet"); }, [remaining]);
   useEffect(() => {
@@ -1406,6 +1421,7 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
        nên lần vẽ đầu tiên của màn kết quả đã có đúng/sai thật. */
     const kq = res ? gopDiemNoi(res.score, res.max, ex.ghiAm ? Object.values(diemNoi) : []) : null;
     if (res) { setRemote(res.results); setDiemMayChu(kq); setLuotId(res.attemptId ?? null); }
+    ghiSuKien("nop_bai", { exerciseId: ex.id, attemptId: res?.attemptId, duLieu: { het_gio: !!timedOut, giay: Math.round((Date.now() - moLuc.current) / 1000), da_lam: soDaLamRef.current } });
     setGraded(timedOut ? "timeout" : true);
     if (!res) phat("sai");
     else if (kq.max) {
@@ -1502,7 +1518,7 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
           <span className="shrink-0 pt-1 text-xs font-semibold text-soft">{laNoi && q.type === "open" ? tr("Nói", "À l'oral", "Speak") : QTYPES[q.type]}</span>
         </div>
         {/* 16/11 (Luyện thi TCF): câu có đoạn nghe riêng (`q.audio`), nghe một lần như đề TCF. */}
-        {q.audio && <div className="mb-3"><NgheMotLan src={q.audio} moLai={!!graded} mau={dam} /></div>}
+        {q.audio && <div className="mb-3"><NgheMotLan src={q.audio} moLai={!!graded} mau={dam} questionId={q.id} /></div>}
         {/* 16/11 (Đọc TCF, lô 51): câu có tài liệu riêng (`q.doc`, HTML do máy dựng soạn, cùng mức tin cậy với
             readingText), như đề Đọc TCF trên máy. Câu hỏi ở trên, tài liệu ở dưới: đọc câu hỏi trước rồi tìm. */}
         {q.doc && (

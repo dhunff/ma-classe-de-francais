@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { ghiSuKien } from "../../shared/suKien.js";
 import { Headphones, Crown, Loader2, ChevronDown } from "lucide-react";
 import { supabase } from "../../storageShim.js";
 import { tr } from "../../shared/i18n.jsx";
@@ -130,7 +131,7 @@ export default function LoiNgheBai({ exId, onMuaVip, thu, cau, dapAn }) {
               <div key={i}>
                 <p className="m-0">
                   {moc && <><strong>{moc[0].trim()}</strong> </>}
-                  <Khuc ds={toDapAn(than, manh)} dangMo={moDay?.join(",")} onMo={(so) => setMo(moDay?.join(",") === so.join(",") ? null : { p: i, so })} />
+                  <Khuc ds={toDapAn(than, manh)} dangMo={moDay?.join(",")} onMo={(so) => { const dong = moDay?.join(",") === so.join(","); if (!dong) ghiSuKien("xem_loi_giai", { exerciseId: exId, duLieu: { nguon: "loi_nghe", cau: so.length } }); setMo(dong ? null : { p: i, so }); }} />
                 </p>
                 {moDay && (
                   <div lang="vi" className="mt-2 grid gap-2 rounded-2xl border border-solid border-ok/30 bg-ok-soft p-3 text-sm">

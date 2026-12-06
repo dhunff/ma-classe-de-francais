@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Pause, Play, RotateCcw, RotateCw } from "lucide-react";
+import { ghiSuKien } from "../../shared/suKien.js";
 
 /* Thanh nghe gọn cho bài CHỈ có audio (07/10).
 
@@ -28,7 +29,16 @@ export default function AudioBar({ src, stickyTop = 8, nen = "linear-gradient(13
   const [t, setT] = useState(0);
   const [dai, setDai] = useState(0);
 
-  useEffect(() => { setChay(false); setT(0); setDai(0); }, [src]);
+  /* Lần nghe thứ mấy (06/12, sự kiện nghe_audio): đếm lần bấm phát từ đầu hoặc sau khi hết bài, không đếm tiếp sau tạm dừng. */
+  const lanNghe = useRef(0);
+  const moiBatDau = useRef(true);
+  useEffect(() => { setChay(false); setT(0); setDai(0); lanNghe.current = 0; moiBatDau.current = true; }, [src]);
+  const khiPhat = () => {
+    setChay(true);
+    if (!moiBatDau.current) return;
+    moiBatDau.current = false; lanNghe.current += 1;
+    ghiSuKien("nghe_audio", { duLieu: { lan: lanNghe.current, nguon: "bai" } });
+  };
 
   const bat = () => { const a = ref.current; if (!a) return; if (a.paused) a.play().catch(() => {}); else a.pause(); };
   const nhay = (d) => { const a = ref.current; if (a) a.currentTime = Math.max(0, Math.min((a.duration || 0), a.currentTime + d)); };
@@ -40,7 +50,7 @@ export default function AudioBar({ src, stickyTop = 8, nen = "linear-gradient(13
     <div className="z-20 mb-5 flex flex-wrap items-center gap-2 rounded-2xl px-3 py-2.5 text-white shadow-md sm:flex-nowrap sm:gap-3 sm:px-4"
       style={{ position: "sticky", top: stickyTop, background: nen }}>
       <audio ref={ref} src={src} preload="metadata" onContextMenu={(e) => e.preventDefault()}
-        onPlay={() => setChay(true)} onPause={() => setChay(false)} onEnded={() => setChay(false)}
+        onPlay={khiPhat} onPause={() => setChay(false)} onEnded={() => { setChay(false); moiBatDau.current = true; }}
         onTimeUpdate={(e) => setT(e.currentTarget.currentTime)}
         onLoadedMetadata={(e) => setDai(e.currentTarget.duration)} />
       <button type="button" className={nut} onClick={() => nhay(-5)} aria-label="Reculer de 5 secondes"><RotateCcw size={16} /></button>

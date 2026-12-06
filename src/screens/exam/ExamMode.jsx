@@ -9,6 +9,7 @@ import { load } from "../../shared/storage.js";
 import { loadExams, loadExam } from "../../shared/examStore.js";
 import { gradeRemote } from "../../shared/gradeRemote.js";
 import { useDemThoiGianCau } from "../../shared/demThoiGianCau.js";
+import { ghiSuKien } from "../../shared/suKien.js";
 import { diemUocLuongTCF, nclcTCF, capTcfTP, diemCauTCF, SO_CAU_TCF } from "../../shared/tcfCanada.js";
 import { EXAM_STRUCTURE, LA_TCF, loaiDe, tenKyThi, sectionScore, verdict, ghiPhan, gomTheoKyNang, NGUONG_PHAN, khongCham }
   from "./examPaper.js";
@@ -481,6 +482,7 @@ function AudioGioiHan({ src, attemptId, questionId, luot = 2, xemThu = false, go
       if (error) throw error;
       if (data?.allowed) {
         setConLai(data.remaining ?? 0);
+        ghiSuKien("nghe_audio", { questionId, attemptId, duLieu: { lan: Math.max(1, luot - (data.remaining ?? 0)), nguon: "thi" } });
         ref.current?.play();
       } else {
         setConLai(0);

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { ghiSuKien } from "../../shared/suKien.js";
 import {
   FileText, ScrollText, Info, CheckCircle2, RotateCcw,
   BookOpen, ChevronDown, ChevronUp, AlertTriangle, Loader2,
@@ -344,6 +345,7 @@ export default function PESelfEvaluation({
      Nằm ở `questions.answer_key.model`, cột không cấp SELECT cho trình duyệt;
      RPC `get_model_answer` (migration 030) mở đúng một khe: đã nộp thì đọc được. */
   const xinBaiMau = async () => {
+    if (!moMau) ghiSuKien("xem_loi_giai", { questionId, duLieu: { nguon: "bai_mau_pe" } });
     setMoMau((v) => !v);
     if (baiMau !== null || !questionId) return;
     const { data, error } = await supabase.rpc("get_model_answer", { p_question: questionId });
