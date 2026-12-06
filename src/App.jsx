@@ -20,6 +20,7 @@ import NgheNoi from './screens/student/NgheNoi.jsx'
 import TienBoVip from './screens/student/TienBoVip.jsx'
 import NguPhap from './screens/student/NguPhap.jsx'
 import BaiLuyenCuaToi from "./screens/student/BaiLuyenCuaToi.jsx";
+import OnHomNay from "./screens/student/OnHomNay.jsx";
 import LoTrinh from './screens/student/LoTrinh.jsx'
 import TroChoiNhanh from './screens/student/TroChoiNhanh.jsx'
 import DatNeo from './screens/teacher/DatNeo.jsx'
@@ -361,6 +362,7 @@ function AppInner() {
               <Route path="/etudiant/tu-vung" element={<TuVung />} />
               <Route path="/etudiant/tu-vung/:ma" element={<TuVung />} />
               <Route path="/etudiant/bai-luyen" element={<BaiLuyenCuaToi />} />
+              <Route path="/etudiant/on-hom-nay" element={<OnHomNay />} />
               <Route path="/etudiant/ngu-phap/:ma" element={<NguPhap />} />
               <Route path="/etudiant/tien-bo" element={<TienBoVip name={session?.name} />} />
 

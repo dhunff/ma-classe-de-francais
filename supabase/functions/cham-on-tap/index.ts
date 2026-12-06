@@ -6,6 +6,10 @@
  * bảng riêng on_tap_luot. Đáp án chỉ trả cho câu học sinh đã làm mà sai, như `grade`.
  *
  * body: { answers: { <question_id>: trả lời } }, tối đa 20 câu.
+ *       che_do: 'on_hom_nay' (06/12, Phần D chặng 2): trả lời giải cả khi ĐÚNG (L3: sau mỗi câu
+ *               hiện đúng hoặc sai kèm lời giải). Câu đã trả lời rồi nên không lộ gì thêm.
+ *       khong_nho: [<question_id>] — học sinh bấm « Không nhớ »: ghi là SAI vào on_tap_luot (trigger
+ *               đưa câu về lịch ngày mai) và trả đáp án + lời giải. Phải nằm trong answers (giá trị bỏ qua).
  * trả:  { score, max, results: { <question_id>: { graded, attempted, correct, explanation, expected } } } */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.112.4";
 // @ts-ignore — JS thuần
@@ -68,19 +72,24 @@ Deno.serve(async (req) => {
     if (duoc !== true) return json(403, { error: "forbidden" });
   }
 
+  const cheDoOn = body?.che_do === "on_hom_nay";
+  const khongNho = new Set(Array.isArray(body?.khong_nho) ? body.khong_nho.map(String) : []);
   const results: Record<string, unknown> = {};
   const ghi: { user_id: string; question_id: string; correct: boolean }[] = [];
   let dung = 0, tong = 0;
   for (const row of qRows as any[]) {
     const q: any = { ...(row.payload ?? {}), ...(row.answer_key ?? {}), id: row.id, type: row.type, prompt: row.prompt };
     const ex = metaBai.get(row.exercise_id) ?? { id: row.exercise_id };
-    const ok = chamMotCau(q, answers[row.id], ex);
+    const kn = khongNho.has(row.id);
+    const ok = kn ? (autoQ(q) ? false : null) : chamMotCau(q, answers[row.id], ex);
     if (ok === null) { results[row.id] = { graded: false, correct: null, explanation: "" }; continue; }
-    const { dung: d, tong: n } = diemCau(q, answers[row.id], ex);
+    const { dung: d, tong: n } = kn ? { dung: 0, tong: diemCau(q, undefined, ex).tong } : diemCau(q, answers[row.id], ex);
     dung += d; tong += n;
-    const daLam = isQuestionAnswered(q, answers);
+    /* « Không nhớ » là một câu trả lời (sai), không phải bỏ trống. */
+    const daLam = kn || isQuestionAnswered(q, answers);
+    const hienLoiGiai = daLam && (!ok || cheDoOn);
     results[row.id] = { graded: true, attempted: daLam, correct: ok,
-      explanation: !ok && daLam ? (row.explanation ?? "") : "", expected: !ok && daLam ? dapAnHienThi(q) : undefined };
+      explanation: hienLoiGiai ? (row.explanation ?? "") : "", expected: !ok && daLam ? dapAnHienThi(q) : undefined };
     /* Chỉ ghi câu ĐÃ LÀM: bỏ trống không phải bằng chứng là vẫn chưa nắm. */
     if (daLam) ghi.push({ user_id: userId, question_id: row.id, correct: !!ok });
   }

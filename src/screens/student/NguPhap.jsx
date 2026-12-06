@@ -17,6 +17,7 @@ import HocTapTab from "./HocTapTab.jsx";
 import AM_VD from "../../content/nguPhap/amThanhViDu.json";
 import { choTrong } from "../../shared/choTrong.jsx";
 import GiaiThichNguPhap from "./GiaiThichNguPhap.jsx";
+import { boDau, chuanCham, khoangCach, tronPa, ghepSap, dungCauNguPhap } from "../../content/nguPhap/cham.js";
 
 /* « Học ngữ pháp » (15/10, theo chủ dự án): học LÝ THUYẾT trước rồi mới luyện.
  *
@@ -27,23 +28,6 @@ import GiaiThichNguPhap from "./GiaiThichNguPhap.jsx";
 
 const MAU_CAP = { A0: "from-emerald-500 to-teal-600", A1: "from-amber-500 to-orange-600", A2: "from-sky-500 to-blue-600", B1: "from-violet-500 to-indigo-600", B2: "from-rose-500 to-pink-600", C1: "from-slate-600 to-slate-800" };
 const tenCap = (c) => (c === "A0" ? tr("A0 · Nhập môn", "A0 · Débutant", "A0 · Beginner") : c);
-
-const chuan = (s) => String(s ?? "").normalize("NFC").replace(/[’`´]/g, "'").replace(/\s+/g, " ").trim().toLowerCase();
-const boDau = (s) => chuan(s).normalize("NFD").replace(/[̀-ͯ]/g, "");
-/* Chấm linh hoạt (16/10): bỏ qua khác biệt dấu câu cuối câu, khoảng trắng quanh dấu
- * câu, ngoặc kép, gạch nối thừa. Dấu thanh (é, è…) VẪN tính. */
-const chuanCham = (s) => chuan(s).replace(/[«»"“”]/g, "").replace(/\s*([?!:;,.])\s*/g, "$1 ").replace(/[.!?…\s]+$/, "").replace(/\s+/g, " ").trim();
-/* Khoảng cách sửa (Levenshtein) để báo « gần đúng: sai một ký tự ». */
-const khoangCach = (a, b) => {
-  if (Math.abs(a.length - b.length) > 2) return 9;
-  let truoc = Array.from({ length: b.length + 1 }, (_, j) => j);
-  for (let i = 1; i <= a.length; i++) {
-    const nay = [i];
-    for (let j = 1; j <= b.length; j++) nay[j] = Math.min(truoc[j] + 1, nay[j - 1] + 1, truoc[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-    truoc = nay;
-  }
-  return truoc[b.length];
-};
 
 let amDangPhat = null;
 const phatAm = (khoa) => phatUrl(AM[khoa]);
@@ -74,23 +58,7 @@ function phatUrl(url) {
   try { window.speechSynthesis?.cancel(); amDangPhat?.pause(); amDangPhat = new Audio(url); amDangPhat.play().catch(() => {}); } catch { /* bỏ qua */ }
 };
 
-/* Danh sách bài, chia phần: content/nguPhap/index.js. */
-/* Đảo thứ tự phương án trắc nghiệm mỗi lượt: đa số câu soạn với đáp án ở vị trí A. */
-/* Dạng bài (16/10): qcm, dien, vf (đúng/sai), sap (sắp xếp từ thành câu), sua (tìm và
- * sửa lỗi). vf quy về qcm hai phương án; sua là dien có câu sai điền sẵn; sap xáo ô từ. */
-const tronPa = (ds) => ds.map((c) => {
-  if (c.loai === "vf") return { ...c, loai: "qcm", dang: "vf", pa: [tr("Đúng", "Vrai", "True"), tr("Sai", "Faux", "False")], dap: c.dung ? 0 : 1 };
-  if (c.loai === "sua") return { ...c, loai: "dien", dang: "sua" };
-  if (c.loai === "sap") {
-    const tu = c.dap[0].split(" ");
-    let thuTu = tu.map((_, i) => i);
-    for (let n = 0; n < 5 && thuTu.every((x, i) => x === i); n++) thuTu = [...thuTu].sort(() => Math.random() - 0.5);
-    return { ...c, tu, thuTu };
-  }
-  if (c.loai !== "qcm") return c;
-  const thuTu = c.pa.map((_, i) => i).sort(() => Math.random() - 0.5);
-  return { ...c, pa: thuTu.map((i) => c.pa[i]), dap: thuTu.indexOf(c.dap) };
-});
+/* Danh sách bài, chia phần: content/nguPhap/index.js. Luật chấm + xáo phương án: content/nguPhap/cham.js. */
 
 /* ─────────── Các khối lý thuyết ─────────── */
 function KhoiBang({ k }) {
@@ -270,10 +238,7 @@ export function ThucHanh({ bai, cau, tieuDe, onXong, onKetQua }) {
     const { data, error } = await supabase.rpc("bao_loi_ngu_phap", { p_ma: c.__ma ?? bai?.ma, p_cau: c.__goc ?? c.de, p_ghi_chu: baoLoi?.ghiChu ?? "" });
     setBaoLoi((x) => ({ ...x, trangThai: data?.ok ? "xong" : String(error?.message ?? "").includes("HET_LUOT") ? "het" : String(error?.message ?? "").includes("CHUA_DANG_NHAP") ? "loi" : "hong", chiTiet: error?.message ?? "" }));
   };
-  const ghepSap = (c, v) => (v ?? []).map((k) => c.tu[k]).join(" ");
-  const dungCau = (c, v) => (c.loai === "qcm" ? v === c.dap
-    : c.loai === "sap" ? c.dap.some((d) => chuanCham(d) === chuanCham(ghepSap(c, v)))
-    : v != null && c.dap.some((d) => chuanCham(d) === chuanCham(v)));
+  const dungCau = dungCauNguPhap;
   /* « gần đúng »: chỉ sai dấu thanh, hoặc câu dài sai đúng một ký tự. Vẫn tính SAI. */
   const gan = (c, v) => (c.loai === "dien" && v != null && !dungCau(c, v) && c.dap.some((d) => chuanCham(boDau(d)) === chuanCham(boDau(v))));
   const motKyTu = (c, v) => (c.loai === "dien" && v != null && !dungCau(c, v) && !gan(c, v) && c.dap.some((d) => chuanCham(d).length >= 8 && khoangCach(chuanCham(d), chuanCham(v)) === 1));

@@ -14,6 +14,7 @@ import StreakWidget from "./StreakWidget.jsx";
 import FollowingStreakWidget from "./FollowingStreakWidget.jsx";
 import KeHoachThi from "./KeHoachThi.jsx";
 import LichSapToi from "./LichSapToi.jsx";
+import { TheOnHomNay } from "../student/OnHomNay.jsx";
 import TourGioiThieu from "../../shared/TourGioiThieu.jsx";
 import { DeXuatBai, TroChoi, DeXuatTroChoi, DongDeuKyNang, chonDeXuat } from "./TrangChuKhoi.jsx";
 import { supabase } from "../../storageShim.js";
@@ -135,6 +136,8 @@ export default function StudentDashboard({
                 <KeHoachThi capGoiY={(profile?.goal || "").match(/A1|A2|B1|B2|C1/)?.[0]} />
               </Rise>
             )}
+              {/* 06/12 (Phần D chặng 2): « Ôn hôm nay », không hiện số mục. Xem thử: luôn « có mục ». */}
+              <Rise delay={145}><TheOnHomNay coMuc={chuoiFixture === undefined ? undefined : true} /></Rise>
               <Rise delay={150}>
               {/* 27/10: thẻ trắng thay dải gradient hồng (bớt một khối màu đậm tranh chỗ). */}
               <Link to="/etudiant/bai-luyen"

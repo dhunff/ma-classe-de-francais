@@ -20,7 +20,7 @@ const hamDs = dsTrong(/where loai in \(([^)]*)\)/);
 la(checkDs && checkDs.join(",") === jsDs, `CHECK của bảng khớp LOAI_SU_KIEN (${checkDs})`);
 la(hamDs && hamDs.join(",") === jsDs, `bộ lọc ghi_su_kien khớp LOAI_SU_KIEN (${hamDs})`);
 
-const KHOA_DU_LIEU = new Set(["lan", "nguon", "da_lam", "giay", "het_gio", "cau", "so_luot"]);
+const KHOA_DU_LIEU = new Set(["lan", "nguon", "da_lam", "giay", "het_gio", "cau", "so_luot", "loai", "so_muc", "so_dung"]);  // 3 khoá sau: « Ôn hôm nay » (loại mục, số mục, số đúng; số đếm, không chữ)
 const tep = [];
 const duyet = (d) => { for (const f of fs.readdirSync(d, { withFileTypes: true })) {
   const p = path.join(d, f.name);

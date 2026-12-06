@@ -48,7 +48,8 @@
     "check:dovui": "node scripts/check-do-vui.mjs",
     "check:phientoa": "node scripts/check-phien-toa.mjs",
     "check:luyentap": "node scripts/check-luyen-tap.mjs",
-    "check:lichon": "node scripts/check-lichon.mjs"
+    "check:lichon": "node scripts/check-lichon.mjs",
+    "check:onhomnay": "node scripts/check-onhomnay.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

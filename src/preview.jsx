@@ -102,6 +102,35 @@ const TANG_TRUONG_MAU = (() => {
 /* Dữ liệu GIẢ cho khối « Hồ sơ học tập » (cùng khuôn với chi_so_hoc_sinh, migration 247).
    Cố ý trộn hai trạng thái: ô dưới ngưỡng KHÔNG có gia_tri, đúng như máy chủ trả, để nhánh
    « Chưa đủ dữ liệu » thật sự được dựng ra. */
+/* « Ôn hôm nay » (06/12, Phần D chặng 2): hai câu kho (trắc nghiệm có bài đọc, câu gõ), một câu ngữ pháp
+   lấy THẬT từ bundle (để timCau tìm thấy), một thẻ bộ giáo viên, một thẻ tự ghi. Đáp án chỉ nằm trong
+   ON_DAP_AN, mà CHỈ hàm chấm giả đọc: màn hình không bao giờ thấy nó (như máy chủ thật). */
+const ON_DAP_AN = { "q-on-1": { dap: 1, chu: "le lundi", giai: "Le texte dit : « Nous sommes fermés le lundi ». Les autres jours, le musée est ouvert." },
+  "q-on-2": { dap: "allé", chu: "allé", giai: "Avec être, le participe passé s'accorde avec le sujet : je suis allé(e)." } };
+function onHomNayMau() {
+  let np = null;
+  for (const b of NP_TAT_CA) { for (const ph of npChiaPhan(b)) { np = ph.cau.find((c) => c.loai === "dien") && { ma: b.ma, cau: ph.cau.find((c) => c.loai === "dien").de }; if (np) break; } if (np) break; }
+  return { conNua: false, muc: [
+    { loai: "cau", ma: "q-on-1", han: "2026-12-06", type: "qcm", prompt: "Quel jour le musée est-il fermé ?", payload: { options: ["le dimanche", "le lundi", "le mercredi"] },
+      exercise_id: "ex-mau", title: "Lire une affiche de musée", level: "A2", reading_text: "<p>Musée des Beaux-Arts. Ouvert du mardi au dimanche, de 10 h à 18 h. Nous sommes fermés le lundi.</p>" },
+    { loai: "cau", ma: "q-on-2", han: "2026-12-06", type: "fill", prompt: "Hier, je suis ______ au cinéma avec Paul.", payload: {}, exercise_id: "ex-mau2", title: "Le passé composé avec être", level: "A2", point_gram: "passe-compose" },
+    ...(np ? [{ loai: "ngu_phap", ma: np.ma, cau: np.cau, han: "2026-12-05" }] : []),
+    { loai: "the", ma: "the-mau", han: "2026-12-06", front: "la gare", back: "nhà ga", vi_du: "Le train part de la gare à 8 h.", phien_am: "/la ɡaʁ/" },
+    { loai: "so_tu", ma: "so-tu-mau", han: "2026-12-06", front: "un billet aller-retour", back: "vé khứ hồi", ghi_chu: "" },
+  ] };
+}
+const ON_API_GIA = {
+  docMuc: async () => null,
+  chamCau: async (qid, tl, khongNho) => {
+    await new Promise((r) => setTimeout(r, 300));
+    const d = ON_DAP_AN[qid]; if (!d) return null;
+    const dung = !khongNho && (typeof d.dap === "number" ? tl === d.dap : String(tl ?? "").trim().toLowerCase() === d.dap);
+    return { correct: dung, explanation: d.giai, expected: dung ? null : d.chu };
+  },
+  chamThe: async () => ({ ok: true, han: "2026-12-07" }),
+  ghiNguPhap: async () => true,
+};
+
 const CHI_SO_MAU = {
   ok: true, user_id: "u-thu", luc: "2026-12-06T10:00:00Z",
   h1: { trang_thai: "du", so_mau: 4, nguong: 4, gia_tri: { ngay_moi_tuan: 2.8, theo_tuan: [4, 3, 3, 1] } },
@@ -255,6 +284,8 @@ import { NhanXetVietLuyen } from "./screens/practice/LoiVietAI.jsx";
 import XemKhieuNai from "./screens/teacher/XemKhieuNai.jsx";
 import TangTruong from "./screens/teacher/TangTruong.jsx";
 import HoSoHocTap from "./screens/teacher/HoSoHocTap.jsx";
+import OnHomNay from "./screens/student/OnHomNay.jsx";
+import { TAT_CA as NP_TAT_CA, chiaPhan as npChiaPhan } from "./content/nguPhap/index.js";
 import { KhoiTroiChay } from "./screens/exam/GhiAmBaiNoi.jsx";
 import TienBoVip from "./screens/student/TienBoVip.jsx";
 /* Dữ liệu giả cho Tiến bộ VIP (06/11): ngày tính lùi từ hôm nay để lịch 12 tuần luôn có nội dung. */
@@ -325,7 +356,7 @@ const VI = {
     cards: "Thẻ ghi nhớ",
     primary: "Điều hướng chính", collapse: "Thu gọn thanh bên", expand: "Mở rộng thanh bên",
     menu: "Menu", people: "Lớp của bạn", close: "Đóng menu", open_menu: "Mở menu", tips: "Sổ tay lớp",
-    path: "Lộ trình học tập", learn: "Học tập", dict: "Từ điển", duel: "Thách đấu", games: "Trò chơi", myCards: "Flashcard của tôi", faq: "Câu hỏi thường gặp", drafts: "Duyệt nháp", grammarReports: "Báo lỗi ngữ pháp", scoreAppeals: "Khiếu nại điểm AI", blocklist: "Danh sách đen", growth: "Tăng trưởng" },
+    path: "Lộ trình học tập", learn: "Học tập", review: "Ôn hôm nay", dict: "Từ điển", duel: "Thách đấu", games: "Trò chơi", myCards: "Flashcard của tôi", faq: "Câu hỏi thường gặp", drafts: "Duyệt nháp", grammarReports: "Báo lỗi ngữ pháp", scoreAppeals: "Khiếu nại điểm AI", blocklist: "Danh sách đen", growth: "Tăng trưởng" },
   search: { exercises: "Bài tập", students: "Học sinh", empty: "Không tìm thấy kết quả.", error: "Không tìm được — kiểm tra kết nối rồi thử lại.", need_login: "Đăng nhập để tìm kiếm." },
   tour: { tc1_title: "Tổng quan việc học", tc1_body: "Số bài đã nộp, điểm trung bình và số bài đang chờ — cập nhật mỗi khi bạn nộp bài.", tc2_title: "Chuỗi ngày học", tc2_body: "Mỗi ngày nộp ít nhất một bài thì chuỗi tăng một ngày. Hôm nay chưa học thì chuỗi vẫn giữ tới nửa đêm.", tc3_title: "Theo dõi bạn học", tc3_body: "Nhập @username của bạn học để xem hôm nay họ đã học chưa, và so XP ở tab Xếp hạng.", tc4_title: "Giờ học", tc4_body: "Thời gian thật từ lúc mở bài tới lúc nộp, trong 7 ngày gần nhất.", tc5_title: "Kỹ năng", tc5_body: "Điểm theo từng kỹ năng DELF — nhìn cột thấp nhất để biết nên luyện gì tiếp.", gd1_title: "Nền tối và cài đặt", gd1_body: "Bấm vào ảnh đại diện để bật chế độ nền tối cho dịu mắt khi học buổi tối, vào trang Tài khoản, hoặc xem lại các hướng dẫn này bất cứ lúc nào.", gd2_title: "Sổ tay lớp", gd2_body: "Mẹo và cấu trúc hay quên do giáo viên ghi lại — mở ra tra nhanh ngay trong lúc làm bài.", xp1_title: "Điểm kinh nghiệm (XP)", xp1_body: "Đây là ví XP của bạn. Lần đầu hoàn thành một bài, bạn nhận 10 XP cộng 1 XP cho mỗi điểm đạt được.", xp2_title: "Đổi XP lấy bài trả phí", xp2_body: "Một số bài nâng cao là bài trả phí. Nếu giáo viên cho phép đổi bằng XP, bạn có thể dùng XP của mình để mở khoá chúng thay vì trả tiền.", xp3_title: "Bắt đầu tích XP!", xp3_body: "Chọn một kỹ năng và hoàn thành bài đầu tiên để nhận những XP khởi đầu nhé. Chúc bạn học tốt!", pf1_title: "Hoàn thiện hồ sơ", pf1_body: "Chào mừng bạn đến với FRACILE! Hãy dành 1 phút điền đầy đủ thông tin để có trải nghiệm học tập tốt nhất.", pf2_title: "Tên định danh (username)", pf2_body: "Tạo một @username duy nhất cho riêng bạn. Giáo viên dùng tên này để tìm và nhận ra bạn.", pf3_title: "Lộ trình học tập", pf3_body: "Chọn trình độ hiện tại và mục tiêu DELF/DALF của bạn, để giáo viên nắm được bạn đang ở đâu và muốn đi tới đâu.", pf4_title: "Lưu thông tin", pf4_body: "Điền xong thì bấm lưu lại để bắt đầu hành trình chinh phục tiếng Pháp cùng FRACILE nhé!", fc1_title: "Lọc theo kỹ năng", fc1_body: "Phân loại các bộ thẻ theo từng kỹ năng Nghe, Đọc, Viết, Nói để tập trung ôn luyện hiệu quả hơn.", fc2_title: "Nội dung chuẩn xác", fc2_body: "Toàn bộ flashcard trên FRACILE đều do giáo viên trực tiếp biên soạn. Bấm vào một bộ để bắt đầu ôn tập ngay!", fc3_title: "Nắm rõ khối lượng", fc3_body: "Mỗi bộ hiển thị rõ số lượng thẻ. Ôn một ít mỗi ngày — lịch ôn sẽ đưa lại đúng những thẻ bạn sắp quên.", skip: "Bỏ qua", next: "Tiếp theo", back: "Quay lại", finish: "Hoàn thành", cal1_title: "Tự động đồng bộ hạn nộp", cal1_body: "Mọi bài tập giáo viên giao sẽ tự động xuất hiện tại đây, để bạn không bỏ lỡ hạn nộp nào.", cal2_title: "Chủ động lên lịch học", cal2_body: "Bạn có thể tự thêm các khung giờ tự học, ôn thi DELF hoặc nhắc nhở cá nhân để quản lý thời gian hiệu quả.", cal3_title: "Theo dõi tiến trình", cal3_body: "Dễ dàng chuyển đổi giữa các tuần để xem lại lịch sử học tập hoặc lên kế hoạch cho tương lai." },
   network: { open: "Mạng lưới", title: "Mạng lưới học tập", followers: "Người theo dõi", following: "Đang theo dõi", follow_back: "Theo dõi lại", mutual: "Theo dõi nhau", empty_followers: "Chưa ai theo dõi bạn. Chia sẻ @username của bạn với bạn học nhé.", err: "Không thực hiện được — kiểm tra kết nối rồi thử lại." },
@@ -1117,6 +1148,8 @@ function Preview() {
     ["/professeur/khieu-nai-diem", "GV: Khiếu nại điểm AI"],
     ["/professeur/tang-truong", "GV: Tăng trưởng"],
     ["/professeur/ho-so-hoc-tap", "GV: Hồ sơ học tập (chỉ số học sinh)"],
+    ["/etudiant/on-hom-nay", "Ôn hôm nay: một phiên"],
+    ["/etudiant/on-hom-nay-xong", "Ôn hôm nay: không có mục đến hạn"],
     ["/etudiant/the-lat", "Thẻ ghi nhớ — lật 3D"],
     ["/etudiant/the-bo", "Thẻ ghi nhớ — danh sách bộ"],
     ["/etudiant/neo", "Neo đáp án vào ngữ liệu"],
@@ -1299,6 +1332,8 @@ function Preview() {
             { answerId: "a3", ord: 13, prompt: "Que reproche la philosophe aux cures de « détox numérique » ?", raw: "", score: 0, max: 2, nhanXet: "", mau: "Ce sont des produits de consommation dont l'effet ne dure pas." },
           ]} /></div></>} />
           <Route path="/professeur/tang-truong" element={<><Controls /><TangTruong thu={TANG_TRUONG_MAU} /></>} />
+          <Route path="/etudiant/on-hom-nay" element={<><Controls /><OnHomNay key="phien" duLieu={onHomNayMau()} api={ON_API_GIA} /></>} />
+          <Route path="/etudiant/on-hom-nay-xong" element={<><Controls /><OnHomNay key="trong" duLieu={{ muc: [], conNua: false }} api={ON_API_GIA} /></>} />
           <Route path="/professeur/ho-so-hoc-tap" element={<><Controls /><div className="mx-auto max-w-4xl py-6"><HoSoHocTap duLieu={CHI_SO_MAU} /></div></>} />
           <Route path="/professeur/khieu-nai-diem" element={<><Controls /><XemKhieuNai thu={[
             { id: 1, trang_thai: "cho", ly_do: "Em đã hẹn ngày rõ ràng ở câu cuối nhưng tiêu chí « Tôn trọng đề » vẫn bị chấm thấp.", tieu_chi: ["consigne"], tao_luc: new Date().toISOString(), ket_qua: { ...NHAN_XET_LUYEN_MAU, cham_doi: { so_luot: 3, tong_cac_luot: [13.5, 17, 10], chua_chac: true } }, raw: BAI_LAM_MAU, consigne: "<p>Vous invitez un ami à passer des vacances chez vous. (40 mots minimum)</p>", prompt: "Écrivez votre message.", level: "A1", tieu_de: "Écriture A1 : une invitation", che_do: "practice", hoc_sinh: "Học sinh A" },
