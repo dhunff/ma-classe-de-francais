@@ -61,6 +61,7 @@ npm run check:sukien       # sự kiện học tập: loại JS ↔ CHECK ↔ h�
 npm run check:tiendo       # tiến độ Luyện tập: bảng luyen_tap_luot ↔ blob (gọi DB chỉ đọc)
 npm run check:chiso        # chỉ số học sinh: thang Viết SQL ↔ JS, không lộ số dưới ngưỡng, chỉ giáo viên (68 ca)
 npm run check:hientrang    # bản kiểm kê Phần B: tham chiếu file:dòng có thật, SQL đo chỉ đọc, không « — » (132 ca)
+npm run check:nguyentac    # nguyên tắc sư phạm Phần C: mỗi nguyên tắc có nguồn DOI, ngưỡng T6 khớp chiSo.js, luật L1 đến L10 (85 ca)
 npm run check:db           # database THẬT có khớp giả định của mã nguồn không
 ```
 
@@ -1396,6 +1397,10 @@ Nói: lô 53 (`scripts/nhap/lo53_noi_tcf*.mjs` → migration **217**), ĐỦ k�
   · `reviews` (học sinh có quyền UPDATE lịch ôn) và `ngu_phap_cau_sai` (trình duyệt tự báo đúng sai) là dữ liệu học sinh sửa được: « Ôn hôm nay » muốn dựa vào thì chuyển phần tính lịch sang máy chủ trước.
   · Nhãn: `point_gram` 7 %, `competence` 2 % (mức câu), `meta.kyNang` 56 % (mức bài); Nghe, Đọc và kho thi thử gần như trống. `xem_goi_y` có trong ràng buộc `su_kien_hoc` nhưng chưa chỗ nào ghi; « đổi đáp án » chưa có loại sự kiện.
   · Đo quyền thật bằng `pg_policies` và `has_column_privilege('authenticated', …)`: RLS « ALL » trên answers/attempts không có nghĩa là học sinh ghi được (không có quyền cột).
+- **Nguyên tắc sư phạm Phần C — 06/12** (`docs/phan-tich-C-nguyen-tac.md`; Phần C của kế hoạch đã ghi nguồn). Chỉ nghiên cứu và đo, không đổi mã. Đo lại: `scripts/do-nguyen-tac-C.sql` (`--read-only`).
+  · Phần D PHẢI theo 10 luật ở mục 3 của bản phân tích. Quan trọng nhất: L1 đáp án chỉ hiện sau khi trả lời; L4 câu sai gặp lại ở ngày KHÁC rồi giãn dần; L5 MỘT thuật toán lịch ôn ở máy chủ (hiện có hai: SM-2 `shared/sm2.js` cho Flashcard, nhân đôi tối đa 60 ngày ở 149 cho ngữ pháp); L7 xen kẽ chỉ các mục dễ lẫn, không trộn danh sách từ (Brunmair và Richter 2019: từ ngữ thì học khối tốt hơn); L9 « 85 % » là giả định từ mô hình, không phải ngưỡng chứng minh.
+  · Bản kế hoạch cũ nói quá hai chỗ, đã sửa: « đúng 70 đến 85 % » (không có nguồn cho 70 %), « trộn nhiều chủ điểm » (không đúng chung cho từ vựng). Ngưỡng T6 (0.6 / 0.9) giữ nguyên; check:nguyentac canh khớp với chiSo.js.
+  · Số đo: 810 / 1 187 lần gặp lại một câu là ngay trong ngày; 92 / 113 ngày học chỉ một kỹ năng; 141 / 310 lượt Luyện tập đúng trên 90 %; câu Dịch 0 % có lời giải. Phiếu chấm Viết ở Luyện tập không lưu vào `pe_ai_goi_y` nên số lần viết lại chưa đo được.
 - `s:mcf-submissions` vẫn giữ làm sao lưu, chưa xoá.
 
 

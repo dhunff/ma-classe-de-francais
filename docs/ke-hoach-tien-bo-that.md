@@ -60,14 +60,14 @@ Trạng thái đo ngày 06/12, chi tiết ở `phan-tich-B-hien-trang.md` mục 
 
 ## Phần C. Cách học giúp tiến bộ thật (nguyên tắc sư phạm)
 
-Các nguyên tắc dưới đây là kết luận phổ biến của nghiên cứu về trí nhớ và học ngoại ngữ, dùng làm cơ sở cho Phần D.
+Các nguyên tắc dưới đây đã kiểm nguồn ngày 06/12/2026; nguồn đầy đủ, độ chắc, số đo website và **10 luật thiết kế cho Phần D** ở `docs/phan-tich-C-nguyen-tac.md` (mục 1, 2, 3).
 
-1. **Nhớ lại, không đọc lại.** Tự trả lời câu hỏi giúp nhớ lâu hơn xem lại lời giải.
-2. **Giãn cách.** Ôn lại đúng lúc sắp quên (thuật toán SM-2 dự án đã có).
-3. **Xen kẽ.** Trộn nhiều chủ điểm khi ôn (passé composé xen imparfait) thay vì ôn hết một chủ điểm. Khó hơn nhưng đúng với cách đề thi hỏi.
-4. **Phản hồi ngay và cụ thể.** Đã có ở chấm AI; cần vòng « sửa lại » sau phản hồi.
-5. **Sản xuất ngôn ngữ.** Viết, nói, viết lại theo nhận xét; vài ngày sau kiểm tra lại đúng lỗi cũ.
-6. **Độ khó vừa sức.** Đúng khoảng 70 đến 85 % là vùng học tốt nhất; quá dễ hay quá khó đều kém.
+1. **Nhớ lại, không đọc lại.** Tự trả lời câu hỏi giúp nhớ lâu hơn học lại; tự nhớ ra (gõ, nói) mạnh hơn chọn đáp án. Độ chắc: mạnh, có với từ vựng ngoại ngữ (Dunlosky và cs., 2013; Rowland, 2014; Karpicke và Roediger, 2008).
+2. **Giãn cách.** Chia lần ôn ra nhiều ngày; muốn nhớ lâu (tới ngày thi) thì khoảng cách phải dài hơn. Độ chắc: mạnh, có với học ngoại ngữ (Cepeda và cs., 2006; Kim và Webb, 2022). SM-2 dự án đã có là một cách giãn tăng dần.
+3. **Xen kẽ.** Trộn những mục **dễ lẫn với nhau** (passé composé xen imparfait). Không áp chung cho danh sách từ: với chất liệu từ ngữ, học theo khối lại tốt hơn. Độ chắc: vừa, còn tranh cãi với ngôn ngữ (Brunmair và Richter, 2019).
+4. **Phản hồi cụ thể.** Phản hồi có ích nhất khi mang nhiều thông tin (nói vì sao sai); sửa lỗi có hiệu quả trong học ngoại ngữ, cả bài viết. Độ chắc: mạnh (Wisniewski và cs., 2020; Li, 2010; Kang và Han, 2015). Đã có ở chấm AI; cần vòng « sửa lại » sau phản hồi.
+5. **Sản xuất ngôn ngữ.** Viết, nói, viết lại theo nhận xét; vài ngày sau kiểm tra lại đúng lỗi cũ. Độ chắc: vừa, là giả thuyết được chấp nhận rộng (Swain, 1985).
+6. **Độ khó vừa sức.** Tránh bài quá dễ (gần như đúng hết) và quá khó. Con số « đúng khoảng 85 % » đến từ mô hình học máy cho bài hai lựa chọn (Wilson và cs., 2019), chưa chứng minh trên học sinh; cận « 70 % » của bản cũ chưa tìm thấy nguồn. Độ chắc: yếu, phải kiểm bằng D2.
 
 ---
 
@@ -140,7 +140,7 @@ Trên mô hình E3, chỉ vài luật rõ ràng, giải thích được:
 
 1. Điểm yếu nhất mà là nền của phần sau thì học trước.
 2. Điểm sắp quên thì vào « Ôn hôm nay ».
-3. Điểm đã vững thì chuyển câu khó hơn (giữ vùng đúng 70 đến 85 %).
+3. Điểm đã vững thì chuyển câu khó hơn (tránh ở mãi vùng đúng trên 90 %; quanh 85 % là gợi ý chưa chứng minh, xem luật L9 ở `phan-tich-C-nguyen-tac.md`).
 4. Gần ngày thi (nếu học sinh khai) thì tăng tỉ lệ đề thi thử.
 
 ---
