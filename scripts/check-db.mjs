@@ -441,6 +441,16 @@ for (const ham of ["username_available", "update_my_identity"]) {
       : `HTTP ${r.status} · ${JSON.stringify(r.body)?.slice(0, 160)}`);
 }
 
+/* ── 244: kỳ thi mục tiêu + ngày thi ── cột có (200 + rỗng với anon), hàm ghi không mở cho anon. */
+{
+  const { status, body } = await rest("profiles?select=id,ky_thi,ngay_thi&limit=1");
+  ket(status === 200 && Array.isArray(body), "244: cột profiles.ky_thi, ngay_thi có mặt",
+    body?.code === "42703" ? "chưa có cột: 244 chưa chạy" : `HTTP ${status} · ${body?.message ?? ""}`);
+  const r = await rpc("dat_muc_tieu_thi", { p_ky_thi: null, p_ngay_thi: null });
+  ket(r.body?.code === "42501", "244: dat_muc_tieu_thi có và khoá anon KHÔNG gọi được",
+    r.body?.code === "PGRST202" ? "hàm chưa có: 244 chưa chạy" : `HTTP ${r.status} · ${JSON.stringify(r.body)?.slice(0, 160)}`);
+}
+
 console.log(fail
   ? `\n${pass} đạt, ${fail} hỏng — database chưa khớp với mã nguồn`
   : `\n${pass} đạt, 0 hỏng — database khớp với mã nguồn`);

@@ -210,3 +210,32 @@ export const SU_KIEN_HO_SO = "mcf:ho-so-doi";
 function baoDoiHoSo() {
   if (typeof window !== "undefined") window.dispatchEvent(new Event(SU_KIEN_HO_SO));
 }
+
+/* ── Kỳ thi mục tiêu + ngày thi (06/12, Phần A bước 5, migration 244) ──
+ *
+ * Tuỳ chọn, tách khỏi chín trường hồ sơ: ghi qua RPC riêng `dat_muc_tieu_thi`, hàm trả
+ * biên nhận (đọc lại hai cột sau khi ghi) và ta đối chiếu trước khi báo đã lưu.
+ * Cột chưa có (244 chưa chạy) thì `coCot: false` và trang Tài khoản ẩn hai ô này. */
+export const KY_THI = ["DELF_A1", "DELF_A2", "DELF_B1", "DELF_B2", "DALF_C1", "TCF_CA", "TCF_TP"];
+
+export async function loadMucTieuThi() {
+  const { data: u } = await supabase.auth.getUser();
+  const uid = u?.user?.id;
+  if (!uid) return null;
+  const { data, error } = await supabase.from("profiles").select("ky_thi,ngay_thi").eq("id", uid).maybeSingle();
+  if (error?.code === "42703") return { coCot: false, kyThi: "", ngayThi: "" };
+  if (error) return null;
+  return { coCot: true, kyThi: data?.ky_thi || "", ngayThi: data?.ngay_thi || "" };
+}
+
+export async function luuMucTieuThi({ kyThi = "", ngayThi = "" }) {
+  const { data, error } = await supabase.rpc("dat_muc_tieu_thi", { p_ky_thi: kyThi || null, p_ngay_thi: ngayThi || null });
+  if (error?.code === "PGRST202") return { ok: false, loi: "chua_co_ham" };
+  if (error) return { ok: false, loi: "mang", chiTiet: error.message };
+  if (!data?.ok) return { ok: false, loi: data?.error || "khong_ro" };
+  /* Đối chiếu biên nhận: máy chủ phải trả đúng thứ vừa gửi. */
+  if ((data.ky_thi || "") !== (kyThi || "") || (data.ngay_thi || "") !== (ngayThi || "")) {
+    return { ok: false, loi: "khong_khop", chiTiet: JSON.stringify(data) };
+  }
+  return { ok: true };
+}

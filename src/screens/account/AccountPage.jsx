@@ -4,7 +4,7 @@ import CaiDatMail from "./CaiDatMail.jsx";
 import XoaTaiKhoan from "./XoaTaiKhoan.jsx";
 import { useT, tr } from "../../shared/i18n.jsx";
 import { Leon } from "../../shared/leon.jsx";
-import { loadHoSo, luuHoSo } from "../../shared/profileStore.js";
+import { loadHoSo, luuHoSo, loadMucTieuThi, luuMucTieuThi, KY_THI } from "../../shared/profileStore.js";
 import { emptyProfile, calculateProfileCompletion, validateProfile, LEVELS_PROFILE, GOALS_PROFILE } from "../../shared/profile.js";
 import { nhanHoSo } from "../../shared/nhanHoSo.js";
 import { Avatar } from "../../shared/avatars.jsx";
@@ -51,6 +51,16 @@ function Khoi({ Icon, mau = "bg-primary-soft text-primary", tieuDe, moTa, childr
     </section>
   );
 }
+
+/* Ngày hôm nay theo giờ MÁY người dùng (toISOString đổi sang UTC trước khi cắt, sai 7 tiếng ở VN). */
+const homNayDiaPhuong = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+
+/* Tên kỳ thi trong ô chọn. Hàm, không hằng số cấp module (tr() phải chạy lúc dựng). */
+const tenKyThiMucTieu = (k) => ({
+  DELF_A1: "DELF A1", DELF_A2: "DELF A2", DELF_B1: "DELF B1", DELF_B2: "DELF B2", DALF_C1: "DALF C1",
+  TCF_CA: "TCF Canada",
+  TCF_TP: tr("TCF tout public (TCF Pháp)", "TCF tout public", "TCF tout public"),
+}[k] || k);
 
 function Field({ label, children, className = "" }) {
   return (
@@ -116,6 +126,10 @@ export default function AccountPage({ name, role, email, emailVerified, onLogout
   }, []);
   const [loiDt, setLoiDt] = useState("");
   const [loiHoSo, setLoiHoSo] = useState("");
+  /* Kỳ thi mục tiêu + ngày thi (06/12, migration 244): tuỳ chọn. `mtGoc` là bản đã lưu, để
+     chỉ gọi máy chủ khi có đổi. null = chưa đọc được hoặc cột chưa có → ẩn hai ô. */
+  const [mt, setMt] = useState(null);
+  const mtGoc = useRef({ kyThi: "", ngayThi: "" });
   const oUsername = useRef(null);
 
   useEffect(() => {
@@ -125,10 +139,15 @@ export default function AccountPage({ name, role, email, emailVerified, onLogout
          làm hỏng luôn phía kia: PostgREST trả 42703 và HUỶ CẢ CÂU. Tách ra thì
          database chạy 046 mà chưa chạy 049 chỉ mất một nửa trang, và nửa còn
          lại nói rõ mình thiếu gì. */
-      const [hoSo, danhTinh] = await Promise.all([
+      const [hoSo, danhTinh, mucTieu] = await Promise.all([
         loadHoSo(),
         loadDanhTinh(),
+        loadMucTieuThi().catch(() => null),
       ]);
+      if (mucTieu?.coCot) {
+        mtGoc.current = { kyThi: mucTieu.kyThi, ngayThi: mucTieu.ngayThi };
+        setMt({ kyThi: mucTieu.kyThi, ngayThi: mucTieu.ngayThi });
+      }
       if (hoSo) {
         const { chuaCoCot: thieuCot, ...truong } = hoSo;
         setP({ ...emptyProfile(), ...truong });
@@ -218,6 +237,18 @@ export default function AccountPage({ name, role, email, emailVerified, onLogout
          @username trong khi thứ hỏng là ngày sinh. */
       setLoiHoSo(t(`identity.err_${kqHoSo.loi}`));
       return;
+    }
+
+    if (mt && (mt.kyThi !== mtGoc.current.kyThi || mt.ngayThi !== mtGoc.current.ngayThi)) {
+      const kqMt = await luuMucTieuThi(mt);
+      if (!kqMt.ok) {
+        setSaving(false);
+        setLoiHoSo(kqMt.loi === "ngay_thi_invalid"
+          ? tr("Ngày thi phải từ hôm nay tới 3 năm sau.", "La date d'examen doit être comprise entre aujourd'hui et dans 3 ans.", "The exam date must be between today and 3 years from now.")
+          : tr("Chưa lưu được kỳ thi mục tiêu.", "Impossible d'enregistrer l'examen visé.", "Couldn't save your target exam.") + (kqMt.chiTiet ? ` (${kqMt.chiTiet})` : ` (${kqMt.loi})`));
+        return;
+      }
+      mtGoc.current = { ...mt };
     }
 
     /* Ghi danh tính đi qua RPC `update_my_identity`, KHÔNG phải `.update()`:
@@ -486,6 +517,20 @@ export default function AccountPage({ name, role, email, emailVerified, onLogout
                       </select>
                     </Field>
                   </div>
+                  {mt && (
+                    <div className="mt-5 grid gap-5 sm:grid-cols-2">
+                      <Field label={tr("Kỳ thi mục tiêu (tuỳ chọn)", "Examen visé (facultatif)", "Target exam (optional)")}>
+                        <select className={INPUT} value={mt.kyThi} onChange={(e) => setMt({ ...mt, kyThi: e.target.value })}>
+                          <option value="">—</option>
+                          {KY_THI.map((k) => <option key={k} value={k}>{tenKyThiMucTieu(k)}</option>)}
+                        </select>
+                      </Field>
+                      <Field label={tr("Ngày thi dự kiến (tuỳ chọn)", "Date d'examen prévue (facultatif)", "Planned exam date (optional)")}>
+                        <ChonNgay className={INPUT} value={mt.ngayThi} min={homNayDiaPhuong()}
+                          onChange={(v) => setMt({ ...mt, ngayThi: v || "" })} />
+                      </Field>
+                    </div>
+                  )}
                   <div className="mt-5">
                     <Field label={t("account.school")}>
                       <input className={INPUT} value={p.school || ""} onChange={set("school")} />
