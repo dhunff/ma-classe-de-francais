@@ -34,6 +34,7 @@ import { Avatar } from "./shared/avatars.jsx";
 import { tenVN } from "./shared/display.js";
 import TourGioiThieu from "./shared/TourGioiThieu.jsx";
 import { gradeRemote } from "./shared/gradeRemote.js";
+import { useDemThoiGianCau } from "./shared/demThoiGianCau.js";
 import { phat } from "./shared/amThanh.js";
 import { Leon } from "./shared/leon.jsx";
 import HuyHieuHang from "./screens/practice/HuyHieuHang.jsx";
@@ -1295,6 +1296,8 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
   const [dangCham, setDangCham] = useState(false);
   /* Mốc mở bài — giờ học thật (migration 106): giây từ lúc mở tới lúc nộp. */
   const moLuc = useRef(Date.now());
+  /* Thời gian từng câu (06/12): gửi lên `answers.ms_spent`. Đặt lại mỗi lần làm lại / viết lại. */
+  const demCau = useDemThoiGianCau();
   const [diemMayChu, setDiemMayChu] = useState(null);  // { score, max } — điểm THẬT, xem chú thích dưới
   const [remaining, setRemaining] = useState(null);
   /* Bài mẫu của câu viết tự do: học sinh không có `q.model` (migration 022), máy chủ chỉ trả sau khi nộp. */
@@ -1307,7 +1310,7 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
   const vietLai = (qId, goiY) => {
     setBanTruoc((x) => ({ ...x, [qId]: { goiY, baiLam: answersRef.current[qId] } }));
     phat("tiep");
-    moLuc.current = Date.now();
+    moLuc.current = Date.now(); demCau.current.datLai();
     gradedRef.current = false; setGraded(false); setRemote(null); setDiemMayChu(null); setLuotId(null);
     window.scrollTo?.({ top: 0, behavior: "smooth" });
   };
@@ -1379,7 +1382,7 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
     setDangCham(true);
 
     const res = chamBang ? await chamBang(answersRef.current) : await gradeRemote(ex.id, answersRef.current,
-      { giayLam: Math.round((Date.now() - moLuc.current) / 1000) });
+      { giayLam: Math.round((Date.now() - moLuc.current) / 1000), msSpent: demCau.current.ketQua() });
     setDangCham(false);
 
     /* Máy chủ không trả lời VÀ đáp án cũng không còn ở client → không ai chấm
@@ -1439,7 +1442,7 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
 
   const retry = () => {
     phat("tiep");
-    moLuc.current = Date.now();
+    moLuc.current = Date.now(); demCau.current.datLai();
     gradedRef.current = false; setGraded(false); setAnswers({}); setRemote(null); setDiemMayChu(null); setLuotId(null);
     setDiemNoi({}); setLuotLai(Date.now()); setBanTruoc({});
   };
@@ -1490,7 +1493,7 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
     /* Đáp án ngắn (số, giờ, giá) thành ô lớn nằm ngang: bấm dễ, đỡ cuộn. Có ảnh thì giữ danh sách. */
     const oNgan = q.type === "qcm" && q.options.length >= 2 && q.options.length <= 4 && !q.optionImages?.some(Boolean) && q.options.every((o) => String(o).length <= 12);
     return (
-      <div key={q.id} id={`cau-${q.id}`} className={"mcf-card rounded-3xl border-2 border-solid bg-surface p-5 shadow-[0_6px_24px_rgba(15,23,42,0.05)] transition-colors " + (graded ? (good === true ? "border-ok" : good === false ? "border-danger" : "border-line") : daChon ? "" : "border-transparent")}
+      <div key={q.id} id={`cau-${q.id}`} data-cau-id={q.id} className={"mcf-card rounded-3xl border-2 border-solid bg-surface p-5 shadow-[0_6px_24px_rgba(15,23,42,0.05)] transition-colors " + (graded ? (good === true ? "border-ok" : good === false ? "border-danger" : "border-line") : daChon ? "" : "border-transparent")}
         style={!graded && daChon ? { borderColor: dam } : undefined}>
         <div className="mb-3 flex items-start gap-3">
           <span key={daChon ? "co" : "chua"} className={"grid h-10 w-10 shrink-0 place-items-center rounded-2xl text-base font-extrabold tabular-nums " + (graded ? (good === true ? "bg-ok text-white" : good === false ? "bg-danger text-white" : "bg-surface2 text-ink") : daChon ? "mcf-nay text-white" : "bg-surface2 text-ink")}

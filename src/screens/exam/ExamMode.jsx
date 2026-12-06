@@ -8,6 +8,7 @@ import { supabase } from "../../storageShim.js";
 import { load } from "../../shared/storage.js";
 import { loadExams, loadExam } from "../../shared/examStore.js";
 import { gradeRemote } from "../../shared/gradeRemote.js";
+import { useDemThoiGianCau } from "../../shared/demThoiGianCau.js";
 import { diemUocLuongTCF, nclcTCF, capTcfTP, diemCauTCF, SO_CAU_TCF } from "../../shared/tcfCanada.js";
 import { EXAM_STRUCTURE, LA_TCF, loaiDe, tenKyThi, sectionScore, verdict, ghiPhan, gomTheoKyNang, NGUONG_PHAN, khongCham }
   from "./examPaper.js";
@@ -735,7 +736,7 @@ export function PhanThi({ section, attemptId, attemptTheoBai = {}, answers, setA
     );
     if (chiNghe) {
       return (
-        <li className="border-0 border-b border-solid border-[#111] px-3 py-3">
+        <li className="border-0 border-b border-solid border-[#111] px-3 py-3" data-cau-id={q.id}>
           {dau}
           {q.anh && <img src={q.anh} alt={tr("Hình của câu hỏi", "Image de la question", "Question picture")} loading="lazy" className="mt-2 block max-h-56 max-w-full object-contain" />}
           <p className="m-0 mt-2 whitespace-pre-line">{q.prompt}</p>
@@ -744,7 +745,7 @@ export function PhanThi({ section, attemptId, attemptTheoBai = {}, answers, setA
       );
     }
     return (
-      <li className="grid border-0 border-b border-solid border-[#111] sm:grid-cols-2">
+      <li className="grid border-0 border-b border-solid border-[#111] sm:grid-cols-2" data-cau-id={q.id}>
         <div className="min-w-0 border-0 border-solid border-[#111] px-3 py-3 sm:border-r">
           {dau}
           {q.anh && <img src={q.anh} alt={tr("Hình của câu hỏi", "Image de la question", "Question picture")} loading="lazy" className="mt-2 block max-h-56 max-w-full object-contain" />}
@@ -885,7 +886,7 @@ export function PhanThi({ section, attemptId, attemptTheoBai = {}, answers, setA
             <li aria-hidden={false} className={`text-[22px] font-extrabold uppercase leading-none tracking-wide text-[#111] ${i ? "pt-3" : ""}`}>{q.nhom}</li>
           )}
           {laTcfDe && q.type === "qcm" ? cauTCF(q, i) : (
-          <li className="flex gap-3">
+          <li className="flex gap-3" data-cau-id={q.id}>
             {/* Bảng OUI/NON tự đánh số 1 đến 16 từng tiêu chí, không cần số câu ngoài. */}
             {q.type !== "tableau" && <span className="de-tron mt-0.5 grid h-[22px] w-[22px] shrink-0 place-items-center rounded-full text-[12px] font-bold">{i + 1}</span>}
             <div className="min-w-0 flex-1">
@@ -1296,6 +1297,10 @@ export default function ExamMode({ name, loai = "delf", gioiThieu = null }) {
      giá trị này chỉ để đọc lúc chấm, và đưa vào state sẽ khiến mỗi lần đổi bài
      render lại cả cây. */
   const attemptTheoBai = useRef({});
+  /* Thời gian từng câu (06/12) → answers.ms_spent. Một bộ đếm cho cả phần thi (nhiều bài):
+     map theo id câu nên mỗi lời gọi grade tự lấy đúng câu của bài mình. Đặt lại khi sang phần. */
+  const demCau = useDemThoiGianCau();
+  useEffect(() => { if (buoc === "thi") demCau.current.datLai(); }, [idx, buoc, demCau]);
   /* Lượt thi đang dùng (120). */
   const luotId = useRef(null);
   const [hopThoat, setHopThoat] = useState(false);
@@ -1483,9 +1488,10 @@ export default function ExamMode({ name, loai = "delf", gioiThieu = null }) {
     const dungSai = [];
     let attemptDau = null;
     const attemptPhan = [];
+    const msSpent = demCau.current.ketQua();
     for (const ex of k.exercises) {
       const r = await gradeRemote(ex.id, answers, {
-        mode: "exam", blurCount, attemptId: attemptTheoBai.current[ex.id],
+        mode: "exam", blurCount, msSpent, attemptId: attemptTheoBai.current[ex.id],
         examId: paper?.id ?? null,
       });
       if (r) { dung += r.score ?? 0; tong += r.max ?? 0; }
