@@ -196,11 +196,14 @@ function PracticeHubInner({ role = "eleve", name = "", accounts = [], onRequireL
   }, []);
 
   // 📊 Suivi des élèves (prof) : lit l'historique d'entraînement de chaque élève
+  /* 06/12: đọc bảng luyen_tap_luot theo ID tài khoản (RPC tien_do_luyen_tap, máy chủ kiểm
+     is_teacher()), như trang chi tiết học sinh. Blob theo TÊN chỉ còn cho người được mời chưa
+     đăng ký (không có id) và làm nhánh lùi khi RPC hỏng (docTienDo tự lùi). */
   const loadSuivi = async () => {
     setSuivi(null);
     const rows = [];
     await Promise.all(accounts.map(async (a) => {
-      const ph = await load(`mcf-ph-${a.name}`, {}, false);
+      const ph = a.id ? await docTienDo({ name: a.name, userId: a.id }) : await load(`mcf-ph-${a.name}`, {}, false);
       if (ph && typeof ph === "object")
         Object.entries(ph).forEach(([exId, r]) => {
           if (r && r.max) rows.push({ id: a.name + "__" + exId, student: a.name, exId,
