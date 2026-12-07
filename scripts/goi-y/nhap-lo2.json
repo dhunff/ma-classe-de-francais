@@ -1,0 +1,10 @@
+{
+  "ghi_chu": "Lô 2 (08/12/2026): câu qmuof28wy013 bị bỏ ở lô 1 vì đáp án lưu sai; 263 đã sửa đáp án thành « à ». Đáp án một ký tự nên máy KHÔNG kiểm được lộ đáp án (buocLoDapAn chỉ xét đáp án từ 2 ký tự): các bước dưới đây đã đọc tay, không bước nào viết ra giới từ đúng. dapAn chỉ để máy kiểm, KHÔNG nạp vào bảng.",
+  "cau": [
+    { "id": "qmuof28wy013", "dapAn": ["à"], "buoc": [
+      "« ______ côté de » là một cụm giới từ cố định chỉ vị trí (bên cạnh), học thuộc cả cụm chứ không ghép theo nghĩa từng từ.",
+      "Trong cụm này « côté » KHÔNG đi với mạo từ « le », nên không có gì để rút gọn thành « au » hay « du ».",
+      "So với các cụm cùng kiểu: « ___ gauche de », « ___ droite de » dùng chung một giới từ với cụm này."
+    ]}
+  ]
+}
