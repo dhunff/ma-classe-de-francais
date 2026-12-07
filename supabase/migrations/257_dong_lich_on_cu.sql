@@ -1,4 +1,4 @@
--- 257: đóng đường tự đặt lịch ôn ở trình duyệt (06/12, Phần D chặng 4). CHẠY SAU khi bản app gọi
+-- 257: đóng đường tự đặt lịch ôn ở trình duyệt (06/12, Phần D chặng 4). Đưa vào migrations 07/12 sau khi chủ dự án xác nhận ôn thẻ thật lưu được; trước đó CHẠY SAU khi bản app gọi
 -- cham_muc_on đã deploy và một lần ôn thẻ thật đã lưu được (CLAUDE.md: migration đóng đường cũ thì để
 -- ngoài thư mục migrations tới khi đường mới đã mở). Chuyển file này vào supabase/migrations rồi db push.
 --
