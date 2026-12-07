@@ -116,6 +116,8 @@ function onHomNayMau() {
       exercise_id: "ex-mau", title: "Lire une affiche de musée", level: "A2", reading_text: "<p>Musée des Beaux-Arts. Ouvert du mardi au dimanche, de 10 h à 18 h. Nous sommes fermés le lundi.</p>" },
     { loai: "cau", ma: "q-on-2", han: "2026-12-06", type: "fill", prompt: "Hier, je suis ______ au cinéma avec Paul.", payload: {}, exercise_id: "ex-mau2", title: "Le passé composé avec être", level: "A2", point_gram: "passe-compose" },
     ...(np ? [{ loai: "ngu_phap", ma: np.ma, cau: np.cau, han: "2026-12-05" }] : []),
+    /* Lỗi còn lại sau khi viết lại (chặng 5): KHÔNG có `sua`, bản đúng chỉ ở ON_LOI_VIET (hàm chấm giả). */
+    { loai: "loi_viet", ma: "00000000-0000-0000-0000-000000000001:0", han: "2026-12-06", trich: "Nous visiter le musée", giai_thich: "Động từ phải chia theo chủ ngữ « nous » ở thì hiện tại.", loai_loi: "conjugaison" },
     { loai: "the", ma: "the-mau", han: "2026-12-06", front: "la gare", back: "nhà ga", vi_du: "Le train part de la gare à 8 h.", phien_am: "/la ɡaʁ/" },
     { loai: "so_tu", ma: "so-tu-mau", han: "2026-12-06", front: "un billet aller-retour", back: "vé khứ hồi", ghi_chu: "" },
   ], kiem: [
@@ -124,8 +126,15 @@ function onHomNayMau() {
       exercise_id: "ex-mau3", title: "Raconter un dimanche", level: "A2", reading_text: "<p>Dimanche dernier, nous voulions aller au parc. Comme il pleuvait, nous sommes restés à la maison et nous avons joué aux cartes.</p>" },
   ] };
 }
+const ON_LOI_VIET = { "00000000-0000-0000-0000-000000000001:0": "Nous visitons le musée" };
 const ON_API_GIA = {
   docMuc: async () => null,
+  chamLoiViet: async (ma, tl, khongNho) => {
+    await new Promise((r) => setTimeout(r, 300));
+    const sua = ON_LOI_VIET[ma]; if (!sua) return null;
+    const dung = !khongNho && String(tl ?? "").trim().toLowerCase().replace(/[.!?]+$/, "") === sua.toLowerCase();
+    return { correct: dung, expected: sua, explanation: "" };
+  },
   chamCau: async (qid, tl, khongNho) => {
     await new Promise((r) => setTimeout(r, 300));
     const d = ON_DAP_AN[qid]; if (!d) return null;
@@ -1345,7 +1354,7 @@ function Preview() {
             { id: 2, trang_thai: "da_cham_lai", ly_do: "Bài em đủ số từ.", tieu_chi: [], tao_luc: new Date(Date.now() - 864e5).toISOString(), diem_gv: { consigne: 2.5, informer: 4, lexique: 3, morpho: 2.5, coherence: 2 }, tong_gv: 14, ghi_chu_gv: "Bài đủ ý, đã cộng thêm ở tiêu chí nội dung.", ket_qua: NHAN_XET_LUYEN_MAU, raw: BAI_LAM_MAU, consigne: "", prompt: "Écrivez votre message.", level: "A1", tieu_de: "Écriture A1 : une invitation", che_do: "exam", hoc_sinh: "Học sinh B" },
             { __po: true, __thu: true, attempt_id: "po1", trang_thai: "cho", ly_do: "Em đã nói đủ phần tranh luận ở cuối bản ghi.", tieu_chi: ["interaction"], tao_luc: new Date(Date.now() - 3600e3).toISOString(), cap: "B2", tieu_de: "DELF B2 · Đề 2", hoc_sinh: "Học sinh C", de_boc: [{ phan: "Monologue", ma: "S2", html: "<p>La photographie argentique fait son retour chez les jeunes.</p>" }], ai_goi_y: { diem: { monologue: 3, interaction: 1, lexique: 3, morpho: 3, phono: 3 }, ly_do: { interaction: "Bản ghi chỉ có phần độc thoại." }, tep: "x.m4a", chep_loi: "Je pense que les jeunes il cherche quelque chose de plus authentique.", loi: [{ trich: "les jeunes il cherche", sua: "les jeunes cherchent", loai: "accord", giai_thich: "Chủ ngữ số nhiều." }], cham_doi: { so_luot: 3, tong_cac_luot: [13, 9, 16], chua_chac: true }, troi_chay: { du_lieu: true, muc: { toc_do: "hoi_cham", ngap_ngung: "nhieu", tu_dem: "vua", lap_tu: "it" } } } },
           ]} /></>} />
-          <Route path="/etudiant/nhan-xet-ai" element={<><Controls /><div className="mx-auto max-w-2xl py-6"><NhanXetAI level="A1" rubric={grilleToRubric("A1")} mau={NHAN_XET_MAU} baiLam={BAI_LAM_MAU} /><p className="m-0 mt-8 text-sm font-bold text-soft">Câu viết tự do ở màn Luyện tập:</p><NhanXetVietLuyen baiLam={BAI_LAM_MAU} level="A1" thu={NHAN_XET_LUYEN_MAU} onVietLai={() => {}} banTruoc={{ goiY: { tong: 10, tong_toi_da: 22, loi: [{ trich: "Nous visiter", sua: "Nous visitons" }, { trich: "c'est tres", sua: "c'est très" }, { trich: "on mange la glace", sua: "on mange une glace" }] } }} /><p className="m-0 mt-8 text-sm font-bold text-soft">Độ trôi chảy bài nói (dữ liệu giả):</p><div className="rounded-xl bg-surface2 p-4"><KhoiTroiChay tc={{ du_lieu: true, muc: { toc_do: "hoi_cham", ngap_ngung: "nhieu", tu_dem: "vua", lap_tu: "it" } }} nx="Bạn nói còn chậm và dừng khá nhiều để tìm từ. Hãy chuẩn bị sẵn vài cụm mở đầu như « Je pense que… », « Ce que j'aime, c'est… » rồi luyện nói liền một mạch." /></div></div></>} />
+          <Route path="/etudiant/nhan-xet-ai" element={<><Controls /><div className="mx-auto max-w-2xl py-6"><NhanXetAI level="A1" rubric={grilleToRubric("A1")} mau={NHAN_XET_MAU} baiLam={BAI_LAM_MAU} /><p className="m-0 mt-8 text-sm font-bold text-soft">Câu viết tự do ở màn Luyện tập:</p><NhanXetVietLuyen baiLam={BAI_LAM_MAU} level="A1" thu={NHAN_XET_LUYEN_MAU} thuLan={1} batBuoc onVietLai={() => {}} /><p className="m-0 mt-8 text-sm font-bold text-soft">Bản sửa (viết lại bắt buộc, lần 2):</p><NhanXetVietLuyen baiLam={BAI_LAM_MAU} level="A1" thu={NHAN_XET_LUYEN_MAU} thuLan={2} batBuoc onVietLai={() => {}} banTruoc={{ goiY: { tong: 10, tong_toi_da: 22, loi: [{ trich: "Nous visiter", sua: "Nous visitons" }, { trich: "c'est tres", sua: "c'est très" }, { trich: "on mange la glace", sua: "on mange une glace" }] } }} /><p className="m-0 mt-8 text-sm font-bold text-soft">Độ trôi chảy bài nói (dữ liệu giả):</p><div className="rounded-xl bg-surface2 p-4"><KhoiTroiChay tc={{ du_lieu: true, muc: { toc_do: "hoi_cham", ngap_ngung: "nhieu", tu_dem: "vua", lap_tu: "it" } }} nx="Bạn nói còn chậm và dừng khá nhiều để tìm từ. Hãy chuẩn bị sẵn vài cụm mở đầu như « Je pense que… », « Ce que j'aime, c'est… » rồi luyện nói liền một mạch." /></div></div></>} />
           <Route path="/etudiant/tro-choi" element={<TroChoiMan tieuDe="Thời tiết · Màn 1" the={THE_CHOI} onXong={async (sao) => ({ sao, xp: 15 })} onDong={() => history.back()} t={t} />} />
           <Route path="/etudiant/the-lat" element={<><Controls /><TheLatThu /></>} />
           <Route path="/etudiant/the-bo" element={<><Controls /><TheBoThu /></>} />

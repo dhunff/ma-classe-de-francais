@@ -31,6 +31,12 @@ export function chuanHoaMuc(m) {
     };
   }
   if (m.loai === "ngu_phap") return { loai: "ngu_phap", ma: m.ma, cauGoc: m.cau, han: m.han, nhom: `np:${m.ma}` };
+  /* Lỗi còn lại sau khi viết lại (07/12, Phần D chặng 5, migration 258): đoạn sai + lời giải thích. Bản đúng
+     (`sua`) KHÔNG có ở đây: máy chủ chỉ trả nó sau khi chấm (cham_loi_viet), như đáp án câu hỏi (L1). */
+  if (m.loai === "loi_viet") {
+    if (!m.trich) return null;
+    return { loai: "loi_viet", ma: m.ma, han: m.han, trich: m.trich, giaiThich: m.giai_thich ?? "", loaiLoi: m.loai_loi ?? "", nhom: `lv:${m.loai_loi ?? ""}` };
+  }
   if (m.loai === "the" || m.loai === "so_tu") {
     return { loai: m.loai, ma: m.ma, han: m.han, truoc: m.front ?? "", sau: m.back ?? "", viDu: m.vi_du ?? m.ghi_chu ?? "", phienAm: m.phien_am ?? "", nhom: "the" };
   }
@@ -63,3 +69,11 @@ export async function ghiCauNguPhapOn(ma, cauGoc, dung) {
   return !error && !!data?.ok;
 }
 export const ghiCauNguPhap = ghiCauNguPhapOn;
+
+/* Mục 'loi_viet': học sinh gõ lại đoạn cho đúng, máy chủ so với bản sửa trong phiếu rồi tính lịch.
+ * Trả { correct, expected, explanation } | null khi không chấm/không lưu được (biên nhận so_dong = 1). */
+export async function chamLoiViet(ma, traLoi, khongNho = false) {
+  const { data, error } = await supabase.rpc("cham_loi_viet", { p_ma: String(ma), p_tra_loi: khongNho ? "" : String(traLoi ?? ""), p_khong_nho: !!khongNho });
+  if (error || !data?.ok || data.so_dong !== 1) return null;
+  return { correct: !!data.dung, expected: data.sua ?? "", explanation: data.giai_thich ?? "" };
+}

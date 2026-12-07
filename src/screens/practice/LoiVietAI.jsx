@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { CheckCircle2, CircleDashed, XCircle, Hash, Sparkles, Loader2, ListChecks, PenLine, ArrowRight, Award, AlertCircle, Quote, ChevronDown, TrendingUp, RotateCcw } from "lucide-react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { CheckCircle2, CircleDashed, XCircle, Hash, Sparkles, Loader2, ListChecks, PenLine, ArrowRight, Award, AlertCircle, Quote, ChevronDown, TrendingUp, RotateCcw, CircleCheck } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { LeonNoi } from "../../shared/leon.jsx";
 import { xinNhanXetLuyen } from "../../shared/chamPeAI.js";
@@ -252,10 +252,17 @@ function SoVoiBanTruoc({ ss }) {
   );
 }
 
-export function NhanXetVietLuyen({ attemptId, questionId, baiLam, level, thu, banTruoc, onVietLai }) {
+/* batBuoc (07/12, Phần D chặng 5): bài thuộc vòng viết lại bắt buộc (shared/vietLai.js › canVietLai). Bản
+   đầu thì « Viết lại theo nhận xét » là BƯỚC CHÍNH và bài chưa xong; từ bản sửa thì báo đã hoàn thành.
+   onDaCham(lanThu): báo số bản của phiếu vừa về để màn làm bài biết khi nào ghi « xong ».
+   thuLan: số bản giả cho /preview.html. */
+export function NhanXetVietLuyen({ attemptId, questionId, baiLam, level, thu, thuLan, banTruoc, onVietLai, batBuoc = false, onDaCham }) {
   const rubric = useMemo(() => thangLuyen(level), [level]);
   const ngan = chuThuan(baiLam).length < 20;
-  const [kq, setKq] = useState(thu ? { ok: true, goiY: thu } : null);
+  const [kq, setKq] = useState(thu ? { ok: true, goiY: thu, lanThu: thuLan ?? null } : null);
+  const baoRef = useRef(onDaCham);
+  baoRef.current = onDaCham;
+  useEffect(() => { if (kq?.ok && !thu) baoRef.current?.(kq.lanThu ?? null); }, [kq, thu]);
   const [lan, setLan] = useState(0);
   useEffect(() => {
     if (thu || ngan) return undefined;
@@ -310,6 +317,26 @@ export function NhanXetVietLuyen({ attemptId, questionId, baiLam, level, thu, ba
 
       <div className="grid gap-4 p-4">
         <GhiChuChamDoi chamDoi={g.cham_doi} />
+        {batBuoc && kq.lanThu === 1 && onVietLai && (
+          <div className="grid gap-2 rounded-2xl border border-solid border-warn/40 bg-warn-soft p-3">
+            <p className="m-0 flex items-start gap-2 text-[13px] font-bold leading-relaxed text-ink">
+              <RotateCcw size={16} className="mt-0.5 shrink-0 text-warn" />
+              {tr("Bước tiếp theo: viết lại bài theo nhận xét bên dưới rồi nộp lại. Bài viết chỉ tính là hoàn thành sau khi bản sửa được chấm.",
+                "Étape suivante : réécrivez votre texte d'après la correction ci-dessous, puis renvoyez-le. L'exercice n'est terminé qu'après la correction de votre version revue.",
+                "Next step: rewrite your text using the feedback below, then submit it again. The task only counts as done once your revised version is marked.")}
+            </p>
+            <button type="button" onClick={() => onVietLai(g)}
+              className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-full border-0 bg-primary px-5 py-2.5 font-sans text-sm font-extrabold text-on-primary shadow-md hover:opacity-90">
+              <PenLine size={16} /> {tr("Viết lại theo nhận xét", "Réécrire selon la correction", "Rewrite using the feedback")}
+            </button>
+          </div>
+        )}
+        {batBuoc && kq.lanThu >= 2 && (
+          <p className="m-0 flex items-center gap-2 rounded-2xl bg-ok-soft px-3 py-2.5 text-[13px] font-bold text-ok">
+            <CircleCheck size={16} className="shrink-0" />
+            {tr("Bạn đã nộp bản sửa. Bài viết này đã hoàn thành.", "Version revue rendue : l'exercice est terminé.", "Revised version submitted: this task is done.")}
+          </p>
+        )}
         {banTruoc?.goiY && <SoVoiBanTruoc ss={soSanhBanViet(banTruoc, baiLam, g)} />}
         {(g.tong_quat || g.nhan_dinh_trinh_do) && (
           <div className="grid gap-1.5 text-[13px] leading-relaxed text-ink">
@@ -355,12 +382,17 @@ export function NhanXetVietLuyen({ attemptId, questionId, baiLam, level, thu, ba
           </div>
         )}
 
-        {onVietLai && (
+        {onVietLai && (batBuoc && kq.lanThu >= 2 ? (
+          <button type="button" onClick={() => onVietLai(g)}
+            className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-full border border-solid border-line bg-surface px-4 py-2 font-sans text-sm font-bold text-soft hover:border-primary hover:text-ink">
+            <PenLine size={15} /> {tr("Viết lại thêm lần nữa", "Réécrire encore une fois", "Rewrite once more")}
+          </button>
+        ) : (
           <button type="button" onClick={() => onVietLai(g)}
             className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-full border-0 bg-primary px-5 py-2.5 font-sans text-sm font-extrabold text-on-primary shadow-md hover:opacity-90">
-            <PenLine size={16} /> {tr("Sửa bài theo nhận xét", "Réécrire selon la correction", "Rewrite using the feedback")}
+            <PenLine size={16} /> {batBuoc && kq.lanThu === 1 ? tr("Viết lại theo nhận xét", "Réécrire selon la correction", "Rewrite using the feedback") : tr("Sửa bài theo nhận xét", "Réécrire selon la correction", "Rewrite using the feedback")}
           </button>
-        )}
+        ))}
         {g.loi_leon && <LeonNoi size={60} cam={tl >= 0.7 ? "tuyet-voi" : tl >= 0.5 ? "duoc-do" : "co-len"}>{g.loi_leon}</LeonNoi>}
         <KhieuNaiDiem goiYId={kq.goiYId} criteria={tc} thu={!!thu} />
         <p className="m-0 text-[11px] text-soft">{tr("AI có thể sai. Khi chưa chắc, đối chiếu với quy tắc ngữ pháp hoặc hỏi giáo viên.", "L'IA peut se tromper. En cas de doute, vérifiez la règle ou demandez au professeur.", "The AI can be wrong. When unsure, check the rule or ask your teacher.")}</p>

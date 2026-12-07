@@ -1,13 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, CalendarCheck, CircleCheck, XCircle, Lightbulb, RotateCcw, BookOpen, Layers, PartyPopper, HelpCircle } from "lucide-react";
+import { ArrowRight, CalendarCheck, CircleCheck, XCircle, Lightbulb, RotateCcw, BookOpen, Layers, PartyPopper, HelpCircle, PenLine } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { phat } from "../../shared/amThanh.js";
 import { choTrong } from "../../shared/choTrong.jsx";
 import { ghiSuKien } from "../../shared/suKien.js";
 import { timCau } from "../../content/nguPhap/index.js";
 import { tronPa, ghepSap, dungCauNguPhap } from "../../content/nguPhap/cham.js";
-import { SO_MUC_PHIEN, NUT_THE, docMucOnHomNay, chuanHoaMuc, xepXenKe, chamCauOn, chamThe, ghiCauNguPhapOn } from "../../shared/onHomNay.js";
+import { SO_MUC_PHIEN, NUT_THE, docMucOnHomNay, chuanHoaMuc, xepXenKe, chamCauOn, chamThe, ghiCauNguPhapOn, chamLoiViet } from "../../shared/onHomNay.js";
 import { SO_KIEM_CON_NHO, kyDangVuot, chonCauKiem } from "../../shared/doKho.js";
 import { docCauKiem, docDoKho, kyCuaLuot, kyCuaMuc } from "../../shared/duLieuDoKho.js";
 
@@ -22,7 +22,7 @@ import { docCauKiem, docDoKho, kyCuaLuot, kyCuaMuc } from "../../shared/duLieuDo
  *
  * Xem thử: /preview.html → « Ôn hôm nay » (prop `duLieu` + `api` giả). */
 
-const API_THAT = { docMuc: docMucOnHomNay, chamCau: chamCauOn, chamThe, ghiNguPhap: ghiCauNguPhapOn, docKiem: docCauKiem, docDoKho };
+const API_THAT = { docMuc: docMucOnHomNay, chamCau: chamCauOn, chamThe, ghiNguPhap: ghiCauNguPhapOn, chamLoiViet, docKiem: docCauKiem, docDoKho };
 const NGUON = { nguon: "on_hom_nay" };
 
 const nutChinh = "inline-flex cursor-pointer items-center gap-2 rounded-full border-0 bg-primary px-5 py-2.5 font-sans text-sm font-bold text-on-primary transition-transform active:scale-95";
@@ -139,6 +139,44 @@ function MucCau({ muc, api, onXong }) {
       )}
 
       {kq ? <KetQua dung={kq.correct} khongNho={kq.khongNho} dapAn={kq.expected} loiGiai={kq.explanation} onTiep={() => onXong(kq.correct)} />
+        : <NutKiem onKiem={() => gui(false)} onKhongNho={() => gui(true)} dang={dang} loi={loi} />}
+    </div>
+  );
+}
+
+/* ─────────── Lỗi còn lại trong bài viết (Phần D chặng 5, migration 258) ───────────
+   Đoạn sai + lời giải thích lấy từ phiếu AI chấm bản sửa; học sinh gõ lại cho đúng. Bản đúng chỉ về sau khi
+   máy chủ chấm (L1). Không có chữ nào khác của bài viết ở đây. */
+function MucLoiViet({ muc, api, onXong }) {
+  const [tl, setTl] = useState(muc.trich);
+  const [dang, setDang] = useState(false);
+  const [kq, setKq] = useState(null);
+  const [loi, setLoi] = useState("");
+  const oNhap = useRef(null);
+  useEffect(() => { oNhap.current?.focus(); oNhap.current?.select(); }, []);
+  const gui = async (khongNho) => {
+    if (dang || kq) return;
+    if (!khongNho && (!tl.trim() || tl.trim() === muc.trich.trim())) { setLoi(tr("Sửa đoạn này trước đã.", "Corrigez d'abord ce passage.", "Correct the passage first.")); oNhap.current?.focus(); return; }
+    setDang(true); setLoi("");
+    const r = await api.chamLoiViet(muc.ma, tl, khongNho);
+    setDang(false);
+    if (!r) { setLoi(tr("Chưa chấm được. Kiểm tra mạng rồi bấm lại.", "Correction impossible. Vérifiez la connexion et réessayez.", "Could not check. Check your connection and try again.")); return; }
+    if (khongNho) ghiSuKien("xem_loi_giai", { duLieu: { ...NGUON, loai: "loi_viet" } });
+    phat(r.correct ? "dung" : "sai");
+    setKq({ ...r, khongNho });
+  };
+  return (
+    <div>
+      <p className="m-0 flex items-center gap-2 text-xs font-bold text-soft"><PenLine size={14} /> {tr("Lỗi trong bài viết của bạn", "Une erreur de votre texte", "A mistake from your writing")}</p>
+      <p className="m-0 mt-3 text-sm text-soft">{tr("Đoạn này trong bài bạn viết còn lỗi. Gõ lại cho đúng:", "Ce passage de votre texte contient une erreur. Réécrivez-le correctement :", "This passage from your text has a mistake. Retype it correctly:")}</p>
+      <p lang="fr" className="m-0 mt-2 text-xl font-bold leading-snug text-danger">{muc.trich}</p>
+      {muc.giaiThich && <p className="m-0 mt-2 flex gap-1.5 text-sm text-ink"><Lightbulb size={15} className="mt-0.5 shrink-0 text-warn" />{muc.giaiThich}</p>}
+      <input ref={oNhap} type="text" value={tl} disabled={!!kq || dang} lang="fr" autoComplete="off" autoCapitalize="off" spellCheck={false}
+        onChange={(e) => { setTl(e.target.value); setLoi(""); }}
+        onKeyDown={(e) => { if (e.key === "Enter" && !kq) { e.preventDefault(); gui(false); } }}
+        aria-label={tr("Đoạn đã sửa", "Passage corrigé", "Corrected passage")}
+        className={`mt-4 w-full rounded-2xl border-2 border-solid bg-surface px-4 py-3 font-sans text-lg text-ink outline-none focus:border-primary ${kq ? (kq.correct ? "border-ok" : "border-danger") : "border-line"}`} />
+      {kq ? <KetQua dung={kq.correct} khongNho={kq.khongNho} dapAn={kq.expected} loiGiai="" onTiep={() => onXong(kq.correct)} />
         : <NutKiem onKiem={() => gui(false)} onKhongNho={() => gui(true)} dang={dang} loi={loi} />}
     </div>
   );
@@ -372,6 +410,7 @@ export default function OnHomNay({ duLieu, api: apiThu }) {
         {trang === "phien" && muc && (
           muc.loai === "cau" ? <MucCau key={`${vt}-${muc.ma}`} muc={muc} api={api} onXong={xongMuc} />
             : muc.loai === "ngu_phap" ? <MucNguPhap key={`${vt}-${muc.ma}`} muc={muc} api={api} onXong={xongMuc} />
+            : muc.loai === "loi_viet" ? <MucLoiViet key={`${vt}-${muc.ma}`} muc={muc} api={api} onXong={xongMuc} />
               : <MucThe key={`${vt}-${muc.ma}`} muc={muc} api={api} onXong={xongMuc} />
         )}
 

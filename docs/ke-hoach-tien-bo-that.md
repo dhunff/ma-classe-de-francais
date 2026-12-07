@@ -92,6 +92,7 @@ Các nguyên tắc dưới đây đã kiểm nguồn ngày 06/12/2026; nguồn �
 
 - Nút « Sửa bài theo nhận xét » đã có; đưa thành bước bình thường: mỗi bài viết sửa lại một lần.
 - Vài ngày sau, đưa lại đúng lỗi cũ dưới dạng câu nhỏ trong « Ôn hôm nay ».
+- **Đã làm 07/12 (Phần D chặng 5, migration 258, `check:vietlai`):** bài Viết DELF ở Luyện tập (1 hoặc 2 câu tự luận) chỉ « xong » khi bản sửa được chấm; lỗi còn lại trong bản sửa thành mục `loi_viet` của « Ôn hôm nay », hạn 3 ngày sau. Thi thử, TCF và bài từ 3 câu tự luận không áp.
 
 ### D4. Gợi ý thay cho đáp án
 

@@ -58,6 +58,8 @@ import NgheMotLan from "./screens/practice/NgheMotLan.jsx";
 import { LuyenTheoCap, ChiTietKyNho, MeoKyNho, ManKhoaThuTu, capDelfDaXem } from "./screens/practice/LuyenTheoCap.jsx";
 import ChonKyThi from "./screens/practice/ChonKyThi.jsx";
 import ThanhTuu from "./screens/practice/ThanhTuu.jsx";
+import { canVietLai, trangThaiVietLai } from "./shared/vietLai.js";
+import { docBaiChoVietLai } from "./shared/chamPeAI.js";
 import { CAP_DO, CAP_TCF, capMacDinh, duongKyLon, timKyNho, kyNhoCuaBai, khoaThuTu, gopDiemNoi, baiTiepTheo, NGUONG_F } from "./shared/tienTrinhLuyenTap.js";
 
 /* ============================================================
@@ -1321,8 +1323,29 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
   /* Viết lại sau khi được chấm (09/11): { [q.id]: { goiY, baiLam } } của bản vừa chấm. Giữ nguyên
      bài làm, mở khoá ô viết; nộp lại thì phiếu mới so với bản này. « Làm lại » xoá sạch như cũ. */
   const [banTruoc, setBanTruoc] = useState({});
+  /* Viết lại BẮT BUỘC (07/12, Phần D chặng 5, migration 258). Bài viết chỉ « xong » khi mọi câu tự luận có
+     phiếu bản sửa (lan_thu ≥ 2): tới lúc đó KHÔNG gọi onFinish (không ghi lịch sử, không mở bài sau), y như
+     máy chủ không tính lượt 'cho_viet_lai'. lanThu: { [qId]: số | null } của lượt đang xem. */
+  const batBuocVietLai = canVietLai(ex) && !chamBang;
+  const [lanThu, setLanThu] = useState({});
+  const choGhiXong = useRef(null);
+  const ttVietLai = batBuocVietLai ? trangThaiVietLai(ex, lanThu) : null;
+  const vietLaiDaXong = !batBuocVietLai || ttVietLai === "xong" || ttVietLai === "khong_ro";
+  useEffect(() => {
+    if (vietLaiDaXong && choGhiXong.current) { const [d, m] = choGhiXong.current; choGhiXong.current = null; onFinish(d, m); }
+  }, [vietLaiDaXong]); // eslint-disable-line react-hooks/exhaustive-deps
+  /* Bài này đã nộp bản đầu ở lần trước mà chưa có bản sửa: nhắc lần nộp này sẽ tính là bản sửa. */
+  const [choSuaTruoc, setChoSuaTruoc] = useState(false);
+  useEffect(() => {
+    if (!batBuocVietLai || !soTu) return undefined;
+    let con = true;
+    docBaiChoVietLai().then((ds) => { if (con) setChoSuaTruoc(ds.includes(String(ex.id))); });
+    return () => { con = false; };
+  }, [ex?.id, batBuocVietLai, soTu]);
+  const baoLanThu = useCallback((qId, lan) => setLanThu((x) => ({ ...x, [qId]: lan })), []);
   const vietLai = (qId, goiY) => {
     setBanTruoc((x) => ({ ...x, [qId]: { goiY, baiLam: answersRef.current[qId] } }));
+    setLanThu({}); choGhiXong.current = null;
     phat("tiep");
     moLuc.current = Date.now(); demCau.current.datLai();
     gradedRef.current = false; setGraded(false); setRemote(null); setDiemMayChu(null); setLuotId(null);
@@ -1445,7 +1468,9 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
     /* Điểm lấy từ máy chủ khi có. Tự cộng lại ở đây là mở đường cho hai con số
        lệch nhau — màn hình hiện một đằng, lịch sử lưu một nẻo. */
     const score = kq ? kq.score : autos.reduce((n, q) => n + (isGood(q) ? 1 : 0), 0);
-    onFinish(score, kq ? kq.max : (autos.length || 0));
+    setLanThu({});
+    if (batBuocVietLai && res) choGhiXong.current = [score, kq ? kq.max : (autos.length || 0)];
+    else onFinish(score, kq ? kq.max : (autos.length || 0));
   };
   /* Đáp án của câu điền từ / chia động từ.
    *
@@ -1683,7 +1708,8 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
             )}
             {graded && !laNoi && !LA_VIET_TCF(ex) && luotId && stripHtml(a) !== "" && (
               <NhanXetVietLuyen key={`${luotId}-${q.id}`} attemptId={luotId} questionId={q.id} baiLam={a} level={ex.level}
-                banTruoc={banTruoc[q.id]} onVietLai={(g) => vietLai(q.id, g)} />
+                banTruoc={banTruoc[q.id]} onVietLai={(g) => vietLai(q.id, g)}
+                batBuoc={batBuocVietLai} onDaCham={(lan) => baoLanThu(q.id, lan)} />
             )}
             {/* 06/11: câu VIẾT không còn « đáp án gợi ý » chung của đề; AI chấm và viết lại chính bài
                 của học sinh (NhanXetVietLuyen). Câu nói vẫn giữ câu mẫu. */}
@@ -1730,6 +1756,14 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
       <div className="mx-auto max-w-6xl">
       <BocSoTu bat={soTu} ex={ex} stickyTop={zen ? FOCUS_TOP : 8}>
       {ex.consigne && <KhoiDeBai html={ex.consigne} dam={dam} />}
+      {choSuaTruoc && !graded && !Object.keys(banTruoc).length && (
+        <p className="m-0 mb-3 flex items-start gap-2 rounded-2xl bg-warn-soft px-4 py-3 text-[13px] font-semibold leading-relaxed text-ink">
+          <RotateCcw size={15} className="mt-0.5 shrink-0 text-warn" />
+          {tr("Bạn đã nộp bản đầu của bài này nhưng chưa viết lại. Viết lại, tránh những lỗi đã được chỉ ra lần trước, rồi nộp: lần này được chấm như bản sửa.",
+            "Vous avez rendu une première version sans la réécrire. Réécrivez-la d'après la correction précédente, puis renvoyez : elle sera corrigée comme version revue.",
+            "You submitted a first version but haven't rewritten it yet. Rewrite it using the previous feedback, then submit: it will be marked as your revised version.")}
+        </p>
+      )}
 
       {ex.imageUrl && (
         <div style={{ marginBottom: 16 }}>
@@ -1817,7 +1851,7 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
               className="flex cursor-pointer items-center justify-center gap-2 rounded-full border border-solid border-line bg-surface px-6 py-2.5 font-sans text-sm font-medium text-ink shadow-sm transition-all duration-200 hover:bg-surface2 hover:shadow-md active:scale-95 dark:shadow-none">
               <RotateCcw size={16} /> {t("exercise.retry")}
             </button>
-            {baiTiep && (
+            {baiTiep && vietLaiDaXong && (
               <button type="button" onClick={baiTiep.mo} title={baiTiep.title}
                 className="flex cursor-pointer items-center justify-center gap-2 rounded-full border-0 px-6 py-2.5 font-sans text-sm font-extrabold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg active:scale-95 motion-reduce:hover:translate-y-0"
                 style={{ background: dam }}>

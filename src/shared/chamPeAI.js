@@ -108,7 +108,21 @@ export async function xinNhanXetLuyen(attemptId, questionId, rubric) {
       : (CAU[ma] ?? than?.thong_bao ?? "Chưa chấm được bài lúc này. Thử lại sau ít phút.") };
   }
   if (!data?.ok) return { ok: false, ma: data?.ma ?? "KHONG_RO", thongBao: CAU[data?.ma] ?? "Chưa chấm được bài." };
-  return { ok: true, goiY: data.goi_y, goiYId: data.goi_y_id ?? null, conLai: data.con_lai };
+  return { ok: true, goiY: data.goi_y, goiYId: data.goi_y_id ?? null, conLai: data.con_lai, lanThu: await docLanThu(data.goi_y_id) };
+}
+
+/* Bản thứ mấy của phiếu (07/12, Phần D chặng 5, migration 258): trigger trên pe_ai_goi_y điền, học sinh
+   chỉ đọc. null = không đọc được (phiếu không lưu, hoặc database chưa có 258). */
+async function docLanThu(goiYId) {
+  if (!goiYId) return null;
+  const { data, error } = await supabase.from("pe_ai_goi_y").select("lan_thu").eq("id", goiYId).maybeSingle();
+  return !error && Number.isInteger(data?.lan_thu) ? data.lan_thu : null;
+}
+
+/* Bài đã nộp bản đầu mà chưa có bản sửa được chấm: [exId]. Lỗi (chưa có 258) thì []. */
+export async function docBaiChoVietLai() {
+  const { data, error } = await supabase.rpc("bai_cho_viet_lai");
+  return !error && Array.isArray(data) ? data.map(String) : [];
 }
 
 /* ── Khiếu nại điểm AI (06/11, giai đoạn 2, migration 196) ──
