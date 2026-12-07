@@ -87,6 +87,7 @@ Các nguyên tắc dưới đây đã kiểm nguồn ngày 06/12/2026; nguồn �
 - Khoảng 15 phút, mỗi 4 tuần, cùng khung đề nhưng câu khác, rút từ kho theo trình độ.
 - Là cách duy nhất trả lời « có tiến bộ thật không », và để biết phần nào của website có tác dụng.
 - Đồng thời dùng để đối chiếu mô hình thành thạo (E3) có đoán đúng không.
+- **Đã làm 07/12 (Phần D chặng 7, migration 261, `check:kiemtra`):** phần ĐỊNH KỲ, chỉ mời: 1 bài Nghe + 1 bài Đọc theo nhãn mức bài ở trình độ hồ sơ, 15 phút, mỗi 28 ngày, không lặp bài các lượt trước, chấm ở `grade` mà không ghi attempts. Học sinh chỉ thấy mức theo kỹ năng; giáo viên thấy số trong hồ sơ học sinh. Chưa làm: bài đầu vào, nhãn mức câu (chờ Phần E).
 
 ### D3. Vòng viết lại bắt buộc
 

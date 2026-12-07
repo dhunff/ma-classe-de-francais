@@ -7,6 +7,7 @@ import { C, S, LEVEL_COLORS, LEVEL_PASTEL, QTYPES, VF_OPTS } from "../../shared/
 import { load, save, del } from "../../shared/storage.js";
 import { docTienDo } from "../../shared/tienDoLuyenTap.js";
 import HoSoHocTap from "./HoSoHocTap.jsx";
+import KetQuaKiemTraGV from "./KetQuaKiemTraGV.jsx";
 import { loadPractice, saveExercise, deleteExercise } from "../../shared/exerciseStore.js";
 import { loadSubmissions, patchSubmission } from "../../shared/submissions.js";
 import { useT, tr } from "../../shared/i18n.jsx";
@@ -682,6 +683,9 @@ function StudentDossier({ acc, classes, exercises, submissions, presence, back }
 
           {/* Hồ sơ học tập (Phần A bước 6): chỉ số hành vi, thi thử, tiêu chí, độ vừa sức */}
           <HoSoHocTap userId={acc.id || null} />
+
+          {/* Kiểm tra định kỳ (Phần D chặng 7): số đúng/tổng + mức, chỉ giáo viên thấy số */}
+          <KetQuaKiemTraGV userId={acc.id || null} />
 
           {/* Activités récentes */}
           <div className="mcf-card" style={{ ...S.card }}>

@@ -145,6 +145,50 @@ const GOI_Y_GV_MAU = [
   { question_id: "gv3", trang_thai: "duyet", nguon: "giao_vien", type: "fill", prompt: "Le café ______ chaud.", answer_key: { accepted: "est" }, title: "Être ou avoir ?", level: "A1",
     buoc: ["« chaud » ở đây miêu tả cà phê như thế nào.", "Miêu tả tính chất bằng tính từ thì dùng être."] },
 ];
+/* Kiểm tra định kỳ (chặng 7): đề giả, chấm giả. Đáp án chỉ trả về SAU khi « nộp ». */
+const KT_BAI = [
+  { id: "kt-co", title: "Annonce à la gare", level: "A2", consigne: "Écoutez l'annonce et répondez aux questions.", audioUrl: "", questions: [
+    { id: "ktq1", type: "qcm", prompt: "Le train pour Lyon part de quel quai ?", options: ["Quai 2", "Quai 5", "Quai 7"] },
+    { id: "ktq2", type: "qcm", prompt: "Le retard est de…", options: ["dix minutes", "vingt minutes", "une heure"] },
+    { id: "ktq3", type: "fill", prompt: "Les voyageurs doivent ______ leur billet avant de monter." },
+    { id: "ktq4", type: "qcm", prompt: "La voiture-bar est…", options: ["fermée", "en tête du train", "en queue du train"] },
+  ] },
+  { id: "kt-ce", title: "Un nouveau jardin partagé", level: "A2", consigne: "Lisez le texte et répondez aux questions.",
+    readingText: "<p>Depuis le mois de mars, les habitants du quartier Saint-Michel ont un jardin partagé derrière la bibliothèque. Chacun peut venir le samedi matin pour planter des légumes ou des fleurs.</p><p>L'association organise aussi un atelier pour les enfants le mercredi après-midi.</p>", questions: [
+    { id: "ktq5", type: "qcm", prompt: "Où se trouve le jardin ?", options: ["Derrière la mairie", "Derrière la bibliothèque", "Près de l'école"] },
+    { id: "ktq6", type: "qcm", prompt: "Quand peut-on venir jardiner ?", options: ["Le samedi matin", "Le dimanche", "Tous les soirs"] },
+    { id: "ktq7", type: "fill", prompt: "L'atelier pour les enfants a lieu le ______ après-midi." },
+    { id: "ktq8", type: "qcm", prompt: "Qui organise l'atelier ?", options: ["La mairie", "L'école", "L'association"] },
+  ] },
+];
+const KT_DAP = { ktq1: [1, "Quai 5"], ktq2: [1, "vingt minutes"], ktq3: ["composter", "composter"], ktq4: [2, "en queue du train"],
+  ktq5: [1, "Derrière la bibliothèque"], ktq6: [0, "Le samedi matin"], ktq7: ["mercredi", "mercredi"], ktq8: [2, "L'association"] };
+const ktApiGia = (trangThai) => {
+  let nop = new Set();
+  return {
+    docTrangThai: async () => (nop.size >= 2 ? { ok: true, duoc_lam: false, muc_cuoi: { CO: "dang_len", CE: "vung" }, cap: "A2" } : trangThai),
+    batDau: async () => ({ ok: true, id: "kt1", cap: "A2", han_nop: new Date(Date.now() + 15 * 60000).toISOString(),
+      bai: [{ exercise_id: "kt-co", ky_nang: "CO", ord: 1, nop: false }, { exercise_id: "kt-ce", ky_nang: "CE", ord: 2, nop: false }] }),
+    taiBai: async () => KT_BAI,
+    cham: async (exId, tl) => {
+      await new Promise((r) => setTimeout(r, 300));
+      const bai = KT_BAI.find((b) => b.id === exId); nop.add(exId);
+      const results = {}; let dung = 0;
+      for (const q of bai.questions) {
+        const [d, chu] = KT_DAP[q.id]; const v = tl[q.id]; const lam = v != null && v !== "";
+        const ok = typeof d === "number" ? v === d : String(v ?? "").trim().toLowerCase() === d;
+        if (ok) dung++;
+        results[q.id] = { graded: true, attempted: lam, correct: ok, expected: !ok && lam ? chu : undefined, explanation: !ok && lam ? "Giải thích mẫu cho câu này." : "" };
+      }
+      const xong = nop.size >= 2;
+      return { ok: true, xong, muc: xong ? { CO: "dang_len", CE: "vung" } : null, results };
+    },
+  };
+};
+const KT_GV_MAU = [
+  { id: "l2", cap: "A2", nop_luc: "2026-12-05T09:00:00Z", ket_qua: { CO: { dung: 5, tong: 7 }, CE: { dung: 7, tong: 7 } }, muc: { CO: "dang_len", CE: "vung" } },
+  { id: "l1", cap: "A2", nop_luc: "2026-11-07T09:00:00Z", ket_qua: { CO: { dung: 3, tong: 6 } }, muc: { CO: "can_luyen" } },
+];
 const ON_LOI_VIET = { "00000000-0000-0000-0000-000000000001:0": "Nous visitons le musée" };
 const ON_API_GIA = {
   docMuc: async () => null,
@@ -320,6 +364,8 @@ import DuyetGoiY from "./screens/teacher/DuyetGoiY.jsx";
 import TangTruong from "./screens/teacher/TangTruong.jsx";
 import HoSoHocTap from "./screens/teacher/HoSoHocTap.jsx";
 import OnHomNay from "./screens/student/OnHomNay.jsx";
+import KiemTraDinhKy from "./screens/student/KiemTraDinhKy.jsx";
+import KetQuaKiemTraGV from "./screens/teacher/KetQuaKiemTraGV.jsx";
 import { TAT_CA as NP_TAT_CA, chiaPhan as npChiaPhan } from "./content/nguPhap/index.js";
 import { KhoiTroiChay } from "./screens/exam/GhiAmBaiNoi.jsx";
 import TienBoVip from "./screens/student/TienBoVip.jsx";
@@ -1186,6 +1232,9 @@ function Preview() {
     ["/professeur/ho-so-hoc-tap", "GV: Hồ sơ học tập (chỉ số học sinh)"],
     ["/etudiant/on-hom-nay", "Ôn hôm nay: một phiên"],
     ["/etudiant/on-hom-nay-xong", "Ôn hôm nay: không có mục đến hạn"],
+    ["/etudiant/kiem-tra", "Kiểm tra định kỳ: làm bài"],
+    ["/etudiant/kiem-tra-chua-toi", "Kiểm tra định kỳ: chưa tới lượt"],
+    ["/professeur/kiem-tra-gv", "GV: Kết quả kiểm tra định kỳ"],
     ["/etudiant/the-lat", "Thẻ ghi nhớ — lật 3D"],
     ["/etudiant/the-bo", "Thẻ ghi nhớ — danh sách bộ"],
     ["/etudiant/neo", "Neo đáp án vào ngữ liệu"],
@@ -1368,7 +1417,10 @@ function Preview() {
             { answerId: "a3", ord: 13, prompt: "Que reproche la philosophe aux cures de « détox numérique » ?", raw: "", score: 0, max: 2, nhanXet: "", mau: "Ce sont des produits de consommation dont l'effet ne dure pas." },
           ]} /></div></>} />
           <Route path="/professeur/tang-truong" element={<><Controls /><TangTruong thu={TANG_TRUONG_MAU} /></>} />
-          <Route path="/etudiant/on-hom-nay" element={<><Controls /><OnHomNay key="phien" duLieu={onHomNayMau()} api={ON_API_GIA} /></>} />
+          <Route path="/etudiant/on-hom-nay" element={<><Controls /><OnHomNay key="phien" duLieu={onHomNayMau()} api={ON_API_GIA} kiemTra={{ ok: true, duoc_lam: true }} /></>} />
+          <Route path="/etudiant/kiem-tra" element={<><Controls /><KiemTraDinhKy key="lam" api={ktApiGia({ ok: true, duoc_lam: true, cap: "A2", can_chon_cap: false })} /></>} />
+          <Route path="/etudiant/kiem-tra-chua-toi" element={<><Controls /><KiemTraDinhKy key="dung" api={ktApiGia({ ok: true, duoc_lam: false, cap: "A2", muc_cuoi: { CO: "can_luyen", CE: "dang_len" } })} /></>} />
+          <Route path="/professeur/kiem-tra-gv" element={<><Controls /><div className="mx-auto max-w-4xl py-6"><KetQuaKiemTraGV duLieu={KT_GV_MAU} /></div></>} />
           <Route path="/etudiant/on-hom-nay-xong" element={<><Controls /><OnHomNay key="trong" duLieu={{ muc: [], conNua: false }} api={ON_API_GIA} /></>} />
           <Route path="/professeur/ho-so-hoc-tap" element={<><Controls /><div className="mx-auto max-w-4xl py-6"><HoSoHocTap duLieu={CHI_SO_MAU} /></div></>} />
           <Route path="/professeur/goi-y" element={<><Controls /><DuyetGoiY thu={GOI_Y_GV_MAU} /></>} />

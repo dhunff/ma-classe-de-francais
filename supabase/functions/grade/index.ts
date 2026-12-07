@@ -299,6 +299,21 @@ Deno.serve(async (req) => {
       + " authHeader=" + (authHeader ? "có" : "KHÔNG CÓ")
       + " token=" + (token ? token.slice(0, 12) + "…" : "rỗng"));
   }
+  /* ── Bài kiểm tra định kỳ (07/12, Phần D chặng 7, migration 261) ──
+   * Cùng bộ chấm ở trên, nhưng KHÔNG ghi attempts / answers: lượt kiểm tra không được tính thành XP, chuỗi
+   * ngày, tiến độ Luyện tập hay lịch ôn. `_kiem_tra_nop_bai` (chỉ service_role) kiểm lượt thuộc người gọi
+   * (userId từ JWT), còn hạn, bài thuộc lượt và chưa nộp. Không trả score/max: học sinh chỉ thấy MỨC. */
+  const kiemTraId = String(body?.kiemTraId ?? "");
+  if (kiemTraId) {
+    if (!userId) return json(401, { error: "chua_dang_nhap" });
+    const kq = Object.entries(ketQua).map(([id, r]) => ({ question_id: id, correct: (r as any)?.correct === true }));
+    const { data: nb, error: eNb } = await admin.rpc("_kiem_tra_nop_bai",
+      { p_luot: kiemTraId, p_user: userId, p_ex: exerciseId, p_kq: kq });
+    if (eNb) return json(500, { error: "khong_ghi_duoc", detail: eNb.message });
+    if (!nb?.ok) return json(409, { error: nb?.ly_do || "khong_ghi_duoc" });
+    return json(200, { exerciseId, kiemTra: nb, results: ketQua });
+  }
+
   let attemptId: string | null = null;
 
   if (userId) {

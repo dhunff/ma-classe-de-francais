@@ -12,6 +12,7 @@ import { SO_KIEM_CON_NHO, kyDangVuot, chonCauKiem } from "../../shared/doKho.js"
 import { docCauKiem, docDoKho, kyCuaLuot, kyCuaMuc } from "../../shared/duLieuDoKho.js";
 import { docCauCoGoiY, xemGoiY } from "../../shared/goiYDuLieu.js";
 import NutGoiY from "../practice/NutGoiY.jsx";
+import { TheKiemTra } from "./KiemTraDinhKy.jsx";
 
 /* « Ôn hôm nay » (06/12, Phần D chặng 2). Luật ở docs/phan-tich-C-nguyen-tac.md mục 3:
  *   L1  đáp án và lời giải chỉ hiện SAU khi trả lời hoặc bấm « Không nhớ ». Câu hỏi: trình duyệt
@@ -348,7 +349,7 @@ async function docKiemCoChon(api) {
   } catch { return []; }
 }
 
-export default function OnHomNay({ duLieu, api: apiThu }) {
+export default function OnHomNay({ duLieu, api: apiThu, kiemTra: kiemTraThu }) {
   const api = apiThu ?? API_THAT;
   const [trang, setTrang] = useState("tai");     // tai | loi | phien | het | trong
   const [ds, setDs] = useState([]);
@@ -400,6 +401,9 @@ export default function OnHomNay({ duLieu, api: apiThu }) {
           <p className="m-0 text-sm text-soft">{tr("Những câu bạn từng sai, thẻ đến hạn và vài câu cũ để xem còn nhớ không.", "Vos erreurs, vos cartes à revoir et quelques anciennes questions pour vérifier que vous vous en souvenez.", "Your past mistakes, due cards and a few older questions to check you still remember.")}</p>
         </div>
       </header>
+
+      {/* Lời mời kiểm tra định kỳ (D2, chặng 7): chỉ hiện khi tới lượt hoặc đang dở. Xem thử thì dùng dữ liệu giả. */}
+      <TheKiemTra duLieu={duLieu ? (kiemTraThu ?? null) : undefined} />
 
       {trang === "phien" && (
         <div className="mt-5 h-2 overflow-hidden rounded-full bg-surface2" role="progressbar" aria-label={tr("Tiến độ phiên ôn", "Progression", "Session progress")}
