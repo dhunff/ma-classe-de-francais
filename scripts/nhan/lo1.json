@@ -1,0 +1,3405 @@
+{
+ "ghi_chu": "Lô 1 (08/12/2026): câu kỹ năng Ngữ pháp, từ vựng (MS), 540 câu, Claude đọc từng câu. Bỏ 2 câu: câu thử của giáo viên (bài « hùng đẹp zai ») và câu ordre không có nội dung (bài « TEST 1 »). Bài A1 « Le futur simple » đánh dấu lệch trình độ (A2).",
+ "cau": [
+  {
+   "id": "lo44tpms01",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "lo44tpms02",
+   "diem": [
+    "ng-noi-chon"
+   ]
+  },
+  {
+   "id": "lo44tpms03",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "lo44tpms04",
+   "diem": [
+    "ng-dai-tu-bo-ngu",
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "lo44tpms05",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "lo44tpms06",
+   "diem": [
+    "ng-dai-tu-quan-he"
+   ]
+  },
+  {
+   "id": "lo44tpms07",
+   "diem": [
+    "ng-gia-thiet",
+    "ng-conditionnel"
+   ]
+  },
+  {
+   "id": "lo44tpms08",
+   "diem": [
+    "ng-subjonctif"
+   ]
+  },
+  {
+   "id": "lo44tpms09",
+   "diem": [
+    "ng-doi-lap"
+   ]
+  },
+  {
+   "id": "lo44tpms10",
+   "diem": [
+    "ng-subjonctif"
+   ]
+  },
+  {
+   "id": "lo44tpms11",
+   "diem": [
+    "ng-doi-lap"
+   ]
+  },
+  {
+   "id": "lo44tpms12",
+   "diem": [
+    "ng-dai-tu-quan-he"
+   ]
+  },
+  {
+   "id": "lo44tpms13",
+   "diem": [
+    "ng-gian-tiep"
+   ]
+  },
+  {
+   "id": "lo44tpms14",
+   "diem": [
+    "ng-phan-tu"
+   ]
+  },
+  {
+   "id": "lo44tpms15",
+   "diem": [
+    "ng-subjonctif"
+   ]
+  },
+  {
+   "id": "lo44tpms16",
+   "diem": [
+    "ng-doi-lap",
+    "ng-subjonctif"
+   ]
+  },
+  {
+   "id": "lo44tpms17",
+   "diem": [
+    "ng-dai-tu-quan-he"
+   ]
+  },
+  {
+   "id": "lo44tpms18",
+   "diem": [
+    "ng-gia-thiet",
+    "ng-subjonctif"
+   ]
+  },
+  {
+   "id": "mriymujagq6g1l",
+   "diem": [
+    "tv-ket-hop",
+    "viet-yeu-cau"
+   ]
+  },
+  {
+   "id": "mriyoh308dy91f",
+   "diem": [
+    "tv-ket-hop",
+    "viet-yeu-cau"
+   ]
+  },
+  {
+   "id": "mriyp2s74nwpg0",
+   "diem": [
+    "tv-ket-hop",
+    "viet-yeu-cau"
+   ]
+  },
+  {
+   "id": "mriypaz9jvwrcf",
+   "diem": [
+    "tv-ket-hop",
+    "viet-yeu-cau"
+   ]
+  },
+  {
+   "id": "mriypenyecfkle",
+   "diem": [
+    "tv-ket-hop",
+    "viet-yeu-cau"
+   ]
+  },
+  {
+   "id": "mriypidqgjpa5n",
+   "diem": [
+    "tv-ket-hop",
+    "viet-yeu-cau"
+   ]
+  },
+  {
+   "id": "mriypmspfztpn2",
+   "diem": [
+    "tv-ket-hop",
+    "viet-yeu-cau"
+   ]
+  },
+  {
+   "id": "mriyprd2znq76d",
+   "diem": [
+    "tv-ket-hop",
+    "viet-yeu-cau"
+   ]
+  },
+  {
+   "id": "mriypz2ruex7le",
+   "diem": [
+    "tv-ket-hop",
+    "viet-yeu-cau"
+   ]
+  },
+  {
+   "id": "mriyq2k65cb1qq",
+   "diem": [
+    "tv-ket-hop",
+    "viet-yeu-cau"
+   ]
+  },
+  {
+   "id": "qmuof28wy000",
+   "diem": [
+    "ng-etre-avoir"
+   ]
+  },
+  {
+   "id": "qmuof28wy001",
+   "diem": [
+    "ng-etre-avoir"
+   ]
+  },
+  {
+   "id": "qmuof28wy002",
+   "diem": [
+    "ng-etre-avoir"
+   ]
+  },
+  {
+   "id": "qmuof28wy003",
+   "diem": [
+    "ng-etre-avoir"
+   ]
+  },
+  {
+   "id": "qmuof28wy004",
+   "diem": [
+    "ng-etre-avoir"
+   ]
+  },
+  {
+   "id": "qmuof28wy005",
+   "diem": [
+    "ng-etre-avoir"
+   ]
+  },
+  {
+   "id": "qmuof28wy006",
+   "diem": [
+    "ng-etre-avoir"
+   ]
+  },
+  {
+   "id": "qmuof28wy007",
+   "diem": [
+    "ng-etre-avoir"
+   ]
+  },
+  {
+   "id": "qmuof28wy008",
+   "diem": [
+    "ng-etre-avoir"
+   ]
+  },
+  {
+   "id": "qmuof28wy009",
+   "diem": [
+    "ng-etre-avoir"
+   ]
+  },
+  {
+   "id": "msfnsuegbiy4ub",
+   "diem": [
+    "ng-tuong-lai"
+   ],
+   "cap": "A2",
+   "lech": true,
+   "ghi_chu": "Futur simple (nhiều động từ bất quy tắc) thuộc A2 theo Học ngữ pháp (a2-futur); bài đang xếp A1."
+  },
+  {
+   "id": "msfnsuegz2jjkb",
+   "diem": [
+    "ng-tuong-lai"
+   ],
+   "cap": "A2",
+   "lech": true,
+   "ghi_chu": "Futur simple (nhiều động từ bất quy tắc) thuộc A2 theo Học ngữ pháp (a2-futur); bài đang xếp A1."
+  },
+  {
+   "id": "msfnsueg3rfe9g",
+   "diem": [
+    "ng-tuong-lai"
+   ],
+   "cap": "A2",
+   "lech": true,
+   "ghi_chu": "Futur simple (nhiều động từ bất quy tắc) thuộc A2 theo Học ngữ pháp (a2-futur); bài đang xếp A1."
+  },
+  {
+   "id": "msfnsueghby14i",
+   "diem": [
+    "ng-tuong-lai"
+   ],
+   "cap": "A2",
+   "lech": true,
+   "ghi_chu": "Futur simple (nhiều động từ bất quy tắc) thuộc A2 theo Học ngữ pháp (a2-futur); bài đang xếp A1."
+  },
+  {
+   "id": "msfnsuegu3leev",
+   "diem": [
+    "ng-tuong-lai"
+   ],
+   "cap": "A2",
+   "lech": true,
+   "ghi_chu": "Futur simple (nhiều động từ bất quy tắc) thuộc A2 theo Học ngữ pháp (a2-futur); bài đang xếp A1."
+  },
+  {
+   "id": "msfnsuegx5m31j",
+   "diem": [
+    "ng-tuong-lai"
+   ],
+   "cap": "A2",
+   "lech": true,
+   "ghi_chu": "Futur simple (nhiều động từ bất quy tắc) thuộc A2 theo Học ngữ pháp (a2-futur); bài đang xếp A1."
+  },
+  {
+   "id": "msfnsuegj6fb9u",
+   "diem": [
+    "ng-tuong-lai"
+   ],
+   "cap": "A2",
+   "lech": true,
+   "ghi_chu": "Futur simple (nhiều động từ bất quy tắc) thuộc A2 theo Học ngữ pháp (a2-futur); bài đang xếp A1."
+  },
+  {
+   "id": "msfnsueg5lysh9",
+   "diem": [
+    "ng-tuong-lai"
+   ],
+   "cap": "A2",
+   "lech": true,
+   "ghi_chu": "Futur simple (nhiều động từ bất quy tắc) thuộc A2 theo Học ngữ pháp (a2-futur); bài đang xếp A1."
+  },
+  {
+   "id": "msfnsuegg5uund",
+   "diem": [
+    "ng-tuong-lai"
+   ],
+   "cap": "A2",
+   "lech": true,
+   "ghi_chu": "Futur simple (nhiều động từ bất quy tắc) thuộc A2 theo Học ngữ pháp (a2-futur); bài đang xếp A1."
+  },
+  {
+   "id": "msfnsuegla68ud",
+   "diem": [
+    "ng-tuong-lai"
+   ],
+   "cap": "A2",
+   "lech": true,
+   "ghi_chu": "Futur simple (nhiều động từ bất quy tắc) thuộc A2 theo Học ngữ pháp (a2-futur); bài đang xếp A1."
+  },
+  {
+   "id": "msfnsueglr6ayc",
+   "diem": [
+    "ng-tuong-lai"
+   ],
+   "cap": "A2",
+   "lech": true,
+   "ghi_chu": "Futur simple (nhiều động từ bất quy tắc) thuộc A2 theo Học ngữ pháp (a2-futur); bài đang xếp A1."
+  },
+  {
+   "id": "msfnsuegji0k43",
+   "diem": [
+    "ng-tuong-lai"
+   ],
+   "cap": "A2",
+   "lech": true,
+   "ghi_chu": "Futur simple (nhiều động từ bất quy tắc) thuộc A2 theo Học ngữ pháp (a2-futur); bài đang xếp A1."
+  },
+  {
+   "id": "msfnsueg4wibn4",
+   "diem": [
+    "ng-tuong-lai"
+   ],
+   "cap": "A2",
+   "lech": true,
+   "ghi_chu": "Futur simple (nhiều động từ bất quy tắc) thuộc A2 theo Học ngữ pháp (a2-futur); bài đang xếp A1."
+  },
+  {
+   "id": "msfnsuegkj7omn",
+   "diem": [
+    "ng-tuong-lai"
+   ],
+   "cap": "A2",
+   "lech": true,
+   "ghi_chu": "Futur simple (nhiều động từ bất quy tắc) thuộc A2 theo Học ngữ pháp (a2-futur); bài đang xếp A1."
+  },
+  {
+   "id": "msfnsueg4whnt3",
+   "diem": [
+    "ng-tuong-lai"
+   ],
+   "cap": "A2",
+   "lech": true,
+   "ghi_chu": "Futur simple (nhiều động từ bất quy tắc) thuộc A2 theo Học ngữ pháp (a2-futur); bài đang xếp A1."
+  },
+  {
+   "id": "msfnsueg4whnt3b",
+   "diem": [
+    "ng-tuong-lai"
+   ],
+   "cap": "A2",
+   "lech": true,
+   "ghi_chu": "Futur simple (nhiều động từ bất quy tắc) thuộc A2 theo Học ngữ pháp (a2-futur); bài đang xếp A1."
+  },
+  {
+   "id": "msfnsueg2uzhbo",
+   "diem": [
+    "ng-tuong-lai"
+   ],
+   "cap": "A2",
+   "lech": true,
+   "ghi_chu": "Futur simple (nhiều động từ bất quy tắc) thuộc A2 theo Học ngữ pháp (a2-futur); bài đang xếp A1."
+  },
+  {
+   "id": "msfnsueg2uzhbob",
+   "diem": [
+    "ng-tuong-lai"
+   ],
+   "cap": "A2",
+   "lech": true,
+   "ghi_chu": "Futur simple (nhiều động từ bất quy tắc) thuộc A2 theo Học ngữ pháp (a2-futur); bài đang xếp A1."
+  },
+  {
+   "id": "msfnsueg3coikv",
+   "diem": [
+    "ng-tuong-lai"
+   ],
+   "cap": "A2",
+   "lech": true,
+   "ghi_chu": "Futur simple (nhiều động từ bất quy tắc) thuộc A2 theo Học ngữ pháp (a2-futur); bài đang xếp A1."
+  },
+  {
+   "id": "msfnsuegy9zfup",
+   "diem": [
+    "ng-tuong-lai"
+   ],
+   "cap": "A2",
+   "lech": true,
+   "ghi_chu": "Futur simple (nhiều động từ bất quy tắc) thuộc A2 theo Học ngữ pháp (a2-futur); bài đang xếp A1."
+  },
+  {
+   "id": "msfnsuegzuag62",
+   "diem": [
+    "ng-tuong-lai"
+   ],
+   "cap": "A2",
+   "lech": true,
+   "ghi_chu": "Futur simple (nhiều động từ bất quy tắc) thuộc A2 theo Học ngữ pháp (a2-futur); bài đang xếp A1."
+  },
+  {
+   "id": "msfnsuegk7g89w",
+   "diem": [
+    "ng-tuong-lai"
+   ],
+   "cap": "A2",
+   "lech": true,
+   "ghi_chu": "Futur simple (nhiều động từ bất quy tắc) thuộc A2 theo Học ngữ pháp (a2-futur); bài đang xếp A1."
+  },
+  {
+   "id": "msfo85wult88cn",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "msfo85wufq0y00",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "msfo85wunjqkl6",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "msfo85wucnw542",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "msfo85wubjvsm9",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "msfo85wu55v14e",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "msfo85wuawj1m7",
+   "diem": [
+    "ng-qua-khu",
+    "ng-phu-dinh"
+   ]
+  },
+  {
+   "id": "msfo85wuzbwx2f",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "msfo85wunnh0hm",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "msfo85wu26n4um",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "msfo85wu2gui8j",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "msfo85wuhnhok4",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "msfo85wukd7lwk",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "msfo85wuwxc052",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "msfo85wu2sxvdn",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "msfo85wu2sxvdnb",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "msfo85wuo2loyd",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "msfo85wuo2loydb",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "msfo85wut3x7rq",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "msfo85wut3x7rqb",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "msfo85wu1erq93",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "msfo85wu1erq93b",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "msfo85wu6x0dz8",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "msfo85wu6x0dz8b",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "msfo85wulw10co",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "msfo85wulw10cob",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "mrkm60ck80vv9c",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "mrkm60ckmzn5dn",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "mrkm60ckcv8n5w",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "mrkm60ckq77tei",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "mrkm60cknyp099",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "mrkm60ckdwqpg5",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "mrkm60ck0e44vp",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "mrkm60ck4o3z9s",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "mrkm60ckdojbmn",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "mrkm60ckk3xq4y",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "msfndrpnpe56p7",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfndrpogfc7am",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfndrpodp3mbn",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfndrpoku3w7e",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfndrpoh3cf29",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfndrpo56o6yj",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfndrporqdegu",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfndrpo852bx4",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfndrpojtx0pu",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfndrponqbdw5",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfndrpo3lg2w4",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfndrposlfuc4",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfndrpou89v3u",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfndrpof5gn83",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfndrpof5gn83b",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfndrpoupaznt",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfndrpow7ylxa",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfndrpoy1wyin",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfndrpo682dag",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfndrpoah1y5i",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfndrpoyjzfwj",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfndrpoyjzfwjb",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnlktn8mging",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnlktnqs5jd1",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnlktnrgcxsx",
+   "diem": [
+    "ng-hien-tai",
+    "ng-etre-avoir"
+   ]
+  },
+  {
+   "id": "msfnlktnfa8gbu",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnlktn3jq1j2",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnlktnkid03j",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnlktnfiiwpf",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnlktnxzxz33",
+   "diem": [
+    "ng-hien-tai",
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "msfnlktnxjhmvc",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnlktn1z1aal",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnlktnv30b6n",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnlktnq7fhst",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnlktndasxpo",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnlktnc437sw",
+   "diem": [
+    "ng-etre-avoir"
+   ]
+  },
+  {
+   "id": "msfnlktnc437swb",
+   "diem": [
+    "ng-etre-avoir"
+   ]
+  },
+  {
+   "id": "msfnlktn49cqwa",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnlktn49cqwab",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnlktn068rvh",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnlktn7tidjb",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnlktn7tidjbb",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnlktnysra3i",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnlktnysra3ib",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnlktniornzy",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnlktn0syws6",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnlktn0syws6b",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnib0hey70ts",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnib0hp07ika",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnib0hqmpf87",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnib0hk7jlxo",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnib0hebdwzg",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnib0h9wrfsj",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnib0h9xnvpt",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnib0hiz6pg5",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnib0hqsyk9x",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnib0h671u3p",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnib0h94ecrm",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnib0h9oqwrj",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnib0hqoem8m",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnib0himr0zn",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnib0ht91z6g",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnib0hzrn3u9",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnib0hzrn3u9b",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnib0holfcq4",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnib0hdtwabq",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnib0h28xt9c",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnib0hzvh0zo",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfnib0hzvh0zob",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "mrh3y3kppis1tx",
+   "diem": [
+    "ng-cau-hoi",
+    "tv-ket-hop"
+   ]
+  },
+  {
+   "id": "mrh405l3rudvow",
+   "diem": [
+    "ng-hien-tai",
+    "ng-noi-chon"
+   ]
+  },
+  {
+   "id": "mrh5z2sl1ksm7a",
+   "diem": [
+    "tv-ket-hop",
+    "ng-cau-hoi"
+   ]
+  },
+  {
+   "id": "mrh5zlpmuo51rk",
+   "diem": [
+    "ng-cau-hoi",
+    "tv-ket-hop"
+   ]
+  },
+  {
+   "id": "mrh5zmkfoo5wey",
+   "diem": [
+    "tv-ket-hop",
+    "ng-mao-tu"
+   ]
+  },
+  {
+   "id": "mrh5zne9w8d46g",
+   "diem": [
+    "ng-cau-hoi",
+    "tv-ket-hop"
+   ]
+  },
+  {
+   "id": "mrh5zoehf62s9k",
+   "diem": [
+    "ng-phu-dinh",
+    "ng-cau-hoi"
+   ]
+  },
+  {
+   "id": "mrh5zp0y3fcoaa",
+   "diem": [
+    "ng-cau-hoi",
+    "ng-thoi-gian"
+   ]
+  },
+  {
+   "id": "mrh5zpjyx4x204",
+   "diem": [
+    "ng-etre-avoir"
+   ]
+  },
+  {
+   "id": "mrh5zqalsyihs3",
+   "diem": [
+    "tv-ket-hop"
+   ]
+  },
+  {
+   "id": "qmvfc52yx008",
+   "diem": [
+    "ng-so-sanh"
+   ]
+  },
+  {
+   "id": "qmvfc52yx009",
+   "diem": [
+    "ng-so-sanh"
+   ]
+  },
+  {
+   "id": "qmvfc52yx00a",
+   "diem": [
+    "ng-so-sanh"
+   ]
+  },
+  {
+   "id": "qmvfc52yx00b",
+   "diem": [
+    "ng-so-sanh"
+   ]
+  },
+  {
+   "id": "qmvfc52yx00c",
+   "diem": [
+    "ng-so-sanh"
+   ]
+  },
+  {
+   "id": "qmvfc52yx00d",
+   "diem": [
+    "ng-so-sanh"
+   ]
+  },
+  {
+   "id": "qmvfc52yx00e",
+   "diem": [
+    "ng-so-sanh"
+   ]
+  },
+  {
+   "id": "qmvfc52yx00f",
+   "diem": [
+    "ng-so-sanh"
+   ]
+  },
+  {
+   "id": "qmvfc52yx000",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "qmvfc52yx001",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "qmvfc52yx002",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "qmvfc52yx003",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "qmvfc52yx004",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "qmvfc52yx005",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "qmvfc52yx006",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "qmvfc52yx007",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "qmuo5ehj200a",
+   "diem": [
+    "ng-tuong-lai"
+   ]
+  },
+  {
+   "id": "qmuo5ehj200b",
+   "diem": [
+    "ng-tuong-lai"
+   ]
+  },
+  {
+   "id": "qmuo5ehj200c",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "qmuo5ehj200d",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "qmuo5ehj200e",
+   "diem": [
+    "ng-tuong-lai"
+   ]
+  },
+  {
+   "id": "qmuo5ehj200f",
+   "diem": [
+    "ng-tuong-lai"
+   ]
+  },
+  {
+   "id": "qmuo5ehj200g",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "qmuo5ehj200h",
+   "diem": [
+    "ng-tuong-lai"
+   ]
+  },
+  {
+   "id": "qmuo5ehj200i",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "qmuo5ehj200j",
+   "diem": [
+    "ng-tuong-lai"
+   ]
+  },
+  {
+   "id": "qmuof28wy00k",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "qmuof28wy00l",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "qmuof28wy00m",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "qmuof28wy00n",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "qmuof28wy00o",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "qmuof28wy00p",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "qmuof28wy00q",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "qmuof28wy00r",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "qmuof28wy00s",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "qmuof28wy00t",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "qmuo5ehj2000",
+   "diem": [
+    "ng-mao-tu"
+   ]
+  },
+  {
+   "id": "qmuo5ehj2001",
+   "diem": [
+    "ng-mao-tu"
+   ]
+  },
+  {
+   "id": "qmuo5ehj2002",
+   "diem": [
+    "ng-mao-tu",
+    "ng-phu-dinh"
+   ]
+  },
+  {
+   "id": "qmuo5ehj2003",
+   "diem": [
+    "ng-mao-tu"
+   ]
+  },
+  {
+   "id": "qmuo5ehj2004",
+   "diem": [
+    "ng-mao-tu"
+   ]
+  },
+  {
+   "id": "qmuo5ehj2005",
+   "diem": [
+    "ng-mao-tu"
+   ]
+  },
+  {
+   "id": "qmuo5ehj2006",
+   "diem": [
+    "ng-mao-tu"
+   ]
+  },
+  {
+   "id": "qmuo5ehj2007",
+   "diem": [
+    "ng-mao-tu",
+    "ng-phu-dinh"
+   ]
+  },
+  {
+   "id": "qmuo5ehj2008",
+   "diem": [
+    "ng-mao-tu"
+   ]
+  },
+  {
+   "id": "qmuo5ehj2009",
+   "diem": [
+    "ng-mao-tu"
+   ]
+  },
+  {
+   "id": "qmuo5ehj200k",
+   "diem": [
+    "ng-dai-tu-bo-ngu"
+   ]
+  },
+  {
+   "id": "qmuo5ehj200l",
+   "diem": [
+    "ng-dai-tu-bo-ngu"
+   ]
+  },
+  {
+   "id": "qmuo5ehj200m",
+   "diem": [
+    "ng-dai-tu-bo-ngu"
+   ]
+  },
+  {
+   "id": "qmuo5ehj200n",
+   "diem": [
+    "ng-dai-tu-bo-ngu"
+   ]
+  },
+  {
+   "id": "qmuo5ehj200o",
+   "diem": [
+    "ng-dai-tu-bo-ngu"
+   ]
+  },
+  {
+   "id": "qmuo5ehj200p",
+   "diem": [
+    "ng-dai-tu-bo-ngu"
+   ]
+  },
+  {
+   "id": "qmuo5ehj200q",
+   "diem": [
+    "ng-dai-tu-bo-ngu"
+   ]
+  },
+  {
+   "id": "qmuo5ehj200r",
+   "diem": [
+    "ng-dai-tu-bo-ngu"
+   ]
+  },
+  {
+   "id": "qmuo5ehj200s",
+   "diem": [
+    "ng-dai-tu-bo-ngu"
+   ]
+  },
+  {
+   "id": "qmuo5ehj200t",
+   "diem": [
+    "ng-dai-tu-bo-ngu"
+   ]
+  },
+  {
+   "id": "msfmttikgknbpr",
+   "diem": [
+    "ng-hien-tai",
+    "ng-thoi-gian"
+   ]
+  },
+  {
+   "id": "msfmttikwm80pv",
+   "diem": [
+    "tv-ket-hop"
+   ]
+  },
+  {
+   "id": "msfmttikaxa1vu",
+   "diem": [
+    "tv-ket-hop"
+   ]
+  },
+  {
+   "id": "msfmttik9x8085",
+   "diem": [
+    "ng-cau-hoi"
+   ]
+  },
+  {
+   "id": "msfmttik24mrcd",
+   "diem": [
+    "tv-ket-hop",
+    "ng-thoi-gian"
+   ]
+  },
+  {
+   "id": "msfmttiklrb8id",
+   "diem": [
+    "tv-ket-hop",
+    "ng-thoi-gian"
+   ]
+  },
+  {
+   "id": "msfmttikwk71rs",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "msfmttik0gk7ml",
+   "diem": [
+    "ng-qua-khu",
+    "ng-thoi-gian"
+   ]
+  },
+  {
+   "id": "msfmttikfohj6p",
+   "diem": [
+    "ng-cau-hoi",
+    "tv-ket-hop"
+   ]
+  },
+  {
+   "id": "msfmttikkwmtb6",
+   "diem": [
+    "tv-ket-hop"
+   ]
+  },
+  {
+   "id": "msfmttikxx3oe4",
+   "diem": [
+    "ng-so-sanh",
+    "ng-cau-hoi"
+   ]
+  },
+  {
+   "id": "msfmttik5l2frd",
+   "diem": [
+    "ng-tuong-lai"
+   ]
+  },
+  {
+   "id": "msfmttik3n4rn7",
+   "diem": [
+    "tv-ket-hop"
+   ]
+  },
+  {
+   "id": "msfmttiluhjh31",
+   "diem": [
+    "tv-ket-hop"
+   ]
+  },
+  {
+   "id": "msfmttilln0bqz",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "msfmttil0ub08y",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "msfmttil66jf5s",
+   "diem": [
+    "ng-so-sanh",
+    "ng-cau-hoi"
+   ]
+  },
+  {
+   "id": "msfmttilwbmn7e",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "msfmttilkispm7",
+   "diem": [
+    "ng-thoi-gian"
+   ]
+  },
+  {
+   "id": "msfmttil6uw99z",
+   "diem": [
+    "ng-thoi-gian"
+   ]
+  },
+  {
+   "id": "msfmttil4ybrho",
+   "diem": [
+    "ng-noi-chon"
+   ]
+  },
+  {
+   "id": "msfmttilzhh98d",
+   "diem": [
+    "ng-hien-tai"
+   ]
+  },
+  {
+   "id": "msfmttilq9reqj",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "msfmttil9lj4j9",
+   "diem": [
+    "ng-chi-dinh-so-huu"
+   ]
+  },
+  {
+   "id": "msfmttil1vdyoj",
+   "diem": [
+    "ng-thoi-gian"
+   ]
+  },
+  {
+   "id": "msfmttildgzq2m",
+   "diem": [
+    "tv-ket-hop",
+    "ng-mao-tu"
+   ]
+  },
+  {
+   "id": "msfmttilfbou4o",
+   "diem": [
+    "ng-cau-hoi",
+    "tv-ket-hop"
+   ]
+  },
+  {
+   "id": "msfmttils8gvnm",
+   "diem": [
+    "ng-cau-hoi",
+    "ng-thoi-gian"
+   ]
+  },
+  {
+   "id": "msfmttilt7k47r",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "msfmttilvp4ci5",
+   "diem": [
+    "viet-the-loai",
+    "tv-ket-hop"
+   ]
+  },
+  {
+   "id": "msfmttil6l4w7s",
+   "diem": [
+    "ng-tinh-tu",
+    "ng-il-cest"
+   ]
+  },
+  {
+   "id": "msfmttiltdj4lf",
+   "diem": [
+    "ng-tuong-lai"
+   ]
+  },
+  {
+   "id": "qmvfc52yx00g",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmvfc52yx00h",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmvfc52yx00i",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmvfc52yx00j",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmvfc52yx00k",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmvfc52yx00l",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmvfc52yx00m",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmvfc52yx00n",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmuof28wy00u",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmuof28wy00v",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmuof28wy00w",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmuof28wy00x",
+   "diem": [
+    "ng-noi-chon"
+   ]
+  },
+  {
+   "id": "qmuof28wy00y",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmuof28wy00z",
+   "diem": [
+    "ng-noi-chon"
+   ]
+  },
+  {
+   "id": "qmuof28wy010",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmuof28wy011",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmuof28wy012",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmuof28wy013",
+   "diem": [
+    "ng-noi-chon"
+   ]
+  },
+  {
+   "id": "mrklsjisiujsok",
+   "diem": [
+    "ng-subjonctif",
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "mrklsjis7656tr",
+   "diem": [
+    "ng-doi-lap"
+   ]
+  },
+  {
+   "id": "mrklsjisk9zp70",
+   "diem": [
+    "ng-van-phong",
+    "ng-nguyen-nhan"
+   ]
+  },
+  {
+   "id": "mrklsjissdxt9f",
+   "diem": [
+    "ng-gia-thiet"
+   ]
+  },
+  {
+   "id": "mrklsjisf6hqjs",
+   "diem": [
+    "ng-tu-noi"
+   ]
+  },
+  {
+   "id": "mrklsjis7rrfhx",
+   "diem": [
+    "ng-so-sanh",
+    "ng-dai-tu-quan-he"
+   ]
+  },
+  {
+   "id": "mrklsjis685jxy",
+   "diem": [
+    "tv-nghia",
+    "ng-tu-noi"
+   ]
+  },
+  {
+   "id": "mrklsjism9chz2",
+   "diem": [
+    "ng-conditionnel",
+    "tv-ket-hop"
+   ]
+  },
+  {
+   "id": "mrklsjiszrujqh",
+   "diem": [
+    "ng-tu-noi",
+    "ng-van-phong"
+   ]
+  },
+  {
+   "id": "mrklsjis9l3ynh",
+   "diem": [
+    "ng-van-phong",
+    "ng-thoi-gian"
+   ]
+  },
+  {
+   "id": "qmvfc52yx01b",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "qmvfc52yx01c",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "qmvfc52yx01d",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "qmvfc52yx01e",
+   "diem": [
+    "ng-qua-khu",
+    "ng-gian-tiep"
+   ]
+  },
+  {
+   "id": "qmvfc52yx01f",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "qmvfc52yx01g",
+   "diem": [
+    "ng-gia-thiet",
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "qmvfc52yx01h",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "qmvfc52yx01i",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "qmuhwc8h5000",
+   "diem": [
+    "ng-subjonctif"
+   ]
+  },
+  {
+   "id": "qmuhwc8h5001",
+   "diem": [
+    "ng-subjonctif"
+   ]
+  },
+  {
+   "id": "qmuhwc8h5002",
+   "diem": [
+    "ng-subjonctif"
+   ]
+  },
+  {
+   "id": "qmuhwc8h5003",
+   "diem": [
+    "ng-subjonctif"
+   ]
+  },
+  {
+   "id": "qmuhwc8h5004",
+   "diem": [
+    "ng-subjonctif"
+   ]
+  },
+  {
+   "id": "qmuhwc8h5005",
+   "diem": [
+    "ng-subjonctif"
+   ]
+  },
+  {
+   "id": "qmuhwc8h5006",
+   "diem": [
+    "ng-subjonctif",
+    "ng-doi-lap"
+   ]
+  },
+  {
+   "id": "qmuhwc8h5007",
+   "diem": [
+    "ng-subjonctif"
+   ]
+  },
+  {
+   "id": "qmuhwc8h5008",
+   "diem": [
+    "ng-subjonctif"
+   ]
+  },
+  {
+   "id": "qmuhwc8h5009",
+   "diem": [
+    "ng-subjonctif",
+    "ng-thoi-gian"
+   ]
+  },
+  {
+   "id": "jtl8k4m",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "e6loo50",
+   "diem": [
+    "tv-nghia",
+    "ng-phu-dinh"
+   ]
+  },
+  {
+   "id": "gac4r1e",
+   "diem": [
+    "tv-ket-hop"
+   ]
+  },
+  {
+   "id": "o63qpp1",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "rb1jj0g",
+   "diem": [
+    "tv-ket-hop"
+   ]
+  },
+  {
+   "id": "t2h9vjy",
+   "diem": [
+    "tv-ket-hop"
+   ]
+  },
+  {
+   "id": "zw5huo1",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "5lcp0ss",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "s0m9r7j",
+   "diem": [
+    "ng-menh-lenh",
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "4u00rj7",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "mriey00yi6n2xo",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "mriey00yo7c5fn",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "mriey00yt1lobt",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "mriey00y97atf7",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "mriey00y91kdsp",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "mriey00yqpgbye",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "mriey00yyt123f",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "mriey00yd90903",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "mriey00yt3uwz7",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "mriey00yobkwgc",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "msd4dvalojhnxw",
+   "diem": [
+    "ng-nguyen-nhan"
+   ]
+  },
+  {
+   "id": "msd4dvalb2eiv4",
+   "diem": [
+    "ng-nguyen-nhan"
+   ]
+  },
+  {
+   "id": "msd4dval5fqmue",
+   "diem": [
+    "ng-nguyen-nhan"
+   ]
+  },
+  {
+   "id": "msd4dvald0g23w",
+   "diem": [
+    "ng-nguyen-nhan"
+   ]
+  },
+  {
+   "id": "msd4dvalufgky2",
+   "diem": [
+    "ng-nguyen-nhan"
+   ]
+  },
+  {
+   "id": "msd4dvalbtkenc",
+   "diem": [
+    "ng-nguyen-nhan"
+   ]
+  },
+  {
+   "id": "msd4dvalx8nq5d",
+   "diem": [
+    "ng-nguyen-nhan"
+   ]
+  },
+  {
+   "id": "msd4dvaljyhr01",
+   "diem": [
+    "ng-nguyen-nhan"
+   ]
+  },
+  {
+   "id": "msd4dvalg0zcc7",
+   "diem": [
+    "ng-nguyen-nhan"
+   ]
+  },
+  {
+   "id": "msd4dvalxofhho",
+   "diem": [
+    "ng-nguyen-nhan"
+   ]
+  },
+  {
+   "id": "msd4ltpy84plqu",
+   "diem": [
+    "ng-nguyen-nhan"
+   ]
+  },
+  {
+   "id": "msd4m94u0fzvpr",
+   "diem": [
+    "ng-nguyen-nhan"
+   ]
+  },
+  {
+   "id": "msd4ntexbf4hnl",
+   "diem": [
+    "ng-nguyen-nhan"
+   ]
+  },
+  {
+   "id": "msd4o61l08k9sa",
+   "diem": [
+    "ng-nguyen-nhan"
+   ]
+  },
+  {
+   "id": "msd4pcng69ytj3",
+   "diem": [
+    "ng-nguyen-nhan"
+   ]
+  },
+  {
+   "id": "msd4pvumf1kl21",
+   "diem": [
+    "ng-nguyen-nhan"
+   ]
+  },
+  {
+   "id": "msd49jb9e18ffd",
+   "diem": [
+    "ng-nguyen-nhan"
+   ]
+  },
+  {
+   "id": "msd49jb9p3502v",
+   "diem": [
+    "ng-nguyen-nhan"
+   ]
+  },
+  {
+   "id": "msd49jb9v4huk5",
+   "diem": [
+    "ng-nguyen-nhan"
+   ]
+  },
+  {
+   "id": "msd49jb9z0kxd3",
+   "diem": [
+    "ng-nguyen-nhan"
+   ]
+  },
+  {
+   "id": "msd49jb9lscnwv",
+   "diem": [
+    "ng-nguyen-nhan"
+   ]
+  },
+  {
+   "id": "msd49jb96idl94",
+   "diem": [
+    "ng-nguyen-nhan"
+   ]
+  },
+  {
+   "id": "msd49jb9k2ge5g",
+   "diem": [
+    "ng-nguyen-nhan"
+   ]
+  },
+  {
+   "id": "msd49jb93n6xt7",
+   "diem": [
+    "ng-nguyen-nhan"
+   ]
+  },
+  {
+   "id": "msd49jb9zz4ah9",
+   "diem": [
+    "ng-nguyen-nhan"
+   ]
+  },
+  {
+   "id": "msd49jb9ojwa1m",
+   "diem": [
+    "ng-nguyen-nhan"
+   ]
+  },
+  {
+   "id": "msd6141uirvkls",
+   "diem": [
+    "ng-nguyen-nhan"
+   ]
+  },
+  {
+   "id": "msd6141ucekhot",
+   "diem": [
+    "ng-nguyen-nhan"
+   ]
+  },
+  {
+   "id": "msd6141u3nr8i3",
+   "diem": [
+    "ng-nguyen-nhan",
+    "ng-subjonctif"
+   ]
+  },
+  {
+   "id": "msd6141u51ytcs",
+   "diem": [
+    "ng-nguyen-nhan",
+    "ng-subjonctif"
+   ]
+  },
+  {
+   "id": "msd6141u9m5chc",
+   "diem": [
+    "ng-nguyen-nhan"
+   ]
+  },
+  {
+   "id": "msd6141ua788t5",
+   "diem": [
+    "ng-nguyen-nhan"
+   ]
+  },
+  {
+   "id": "msd6141uf2u1y6",
+   "diem": [
+    "ng-nguyen-nhan",
+    "ng-subjonctif"
+   ]
+  },
+  {
+   "id": "msd6141u1b9vg3",
+   "diem": [
+    "ng-nguyen-nhan"
+   ]
+  },
+  {
+   "id": "msd6141uz2686m",
+   "diem": [
+    "ng-nguyen-nhan"
+   ]
+  },
+  {
+   "id": "msd6141u5xsz1l",
+   "diem": [
+    "ng-nguyen-nhan",
+    "ng-subjonctif"
+   ]
+  },
+  {
+   "id": "msd6141uweyom8",
+   "diem": [
+    "ng-nguyen-nhan"
+   ]
+  },
+  {
+   "id": "msd6141ubpopq5",
+   "diem": [
+    "ng-nguyen-nhan"
+   ]
+  },
+  {
+   "id": "msd6141un2osch",
+   "diem": [
+    "ng-nguyen-nhan",
+    "ng-subjonctif"
+   ]
+  },
+  {
+   "id": "msd6141ux2kpmv",
+   "diem": [
+    "ng-nguyen-nhan",
+    "ng-subjonctif"
+   ]
+  },
+  {
+   "id": "msd6141uohp4if",
+   "diem": [
+    "ng-nguyen-nhan",
+    "ng-subjonctif"
+   ]
+  },
+  {
+   "id": "qmuof28wy01c",
+   "diem": [
+    "ng-dai-tu-bo-ngu"
+   ]
+  },
+  {
+   "id": "qmuof28wy01d",
+   "diem": [
+    "ng-dai-tu-bo-ngu"
+   ]
+  },
+  {
+   "id": "qmuof28wy01e",
+   "diem": [
+    "ng-dai-tu-bo-ngu"
+   ]
+  },
+  {
+   "id": "qmuof28wy01f",
+   "diem": [
+    "ng-dai-tu-bo-ngu"
+   ]
+  },
+  {
+   "id": "qmuof28wy01g",
+   "diem": [
+    "ng-dai-tu-bo-ngu"
+   ]
+  },
+  {
+   "id": "qmuof28wy01h",
+   "diem": [
+    "ng-dai-tu-bo-ngu"
+   ]
+  },
+  {
+   "id": "qmuof28wy01i",
+   "diem": [
+    "ng-dai-tu-bo-ngu"
+   ]
+  },
+  {
+   "id": "qmuof28wy01j",
+   "diem": [
+    "ng-dai-tu-bo-ngu"
+   ]
+  },
+  {
+   "id": "qmuof28wy01k",
+   "diem": [
+    "ng-dai-tu-bo-ngu"
+   ]
+  },
+  {
+   "id": "qmuof28wy01l",
+   "diem": [
+    "ng-dai-tu-bo-ngu"
+   ]
+  },
+  {
+   "id": "qmuhwc8h500k",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "qmuhwc8h500l",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "qmuhwc8h500m",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "qmuhwc8h500n",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "qmuhwc8h500o",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "qmuhwc8h500p",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "qmuhwc8h500q",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "qmuhwc8h500r",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "qmuhwc8h500s",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "qmuhwc8h500t",
+   "diem": [
+    "ng-qua-khu"
+   ]
+  },
+  {
+   "id": "msett9goqmezjd",
+   "diem": [
+    "ng-subjonctif",
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "msett9gozrndtj",
+   "diem": [
+    "ng-doi-lap"
+   ]
+  },
+  {
+   "id": "msett9goa9pd7o",
+   "diem": [
+    "ng-van-phong",
+    "ng-nguyen-nhan"
+   ]
+  },
+  {
+   "id": "msett9goo9lumb",
+   "diem": [
+    "ng-gia-thiet"
+   ]
+  },
+  {
+   "id": "msett9gocrziug",
+   "diem": [
+    "ng-tu-noi",
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "msett9goylrzye",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "msett9gobib2lb",
+   "diem": [
+    "tv-nghia",
+    "ng-tu-noi"
+   ]
+  },
+  {
+   "id": "msett9goedo7wi",
+   "diem": [
+    "ng-conditionnel",
+    "tv-ket-hop"
+   ]
+  },
+  {
+   "id": "msett9go52zxu8",
+   "diem": [
+    "ng-tu-noi"
+   ]
+  },
+  {
+   "id": "msett9gprt7i38",
+   "diem": [
+    "ng-van-phong",
+    "ng-thoi-gian"
+   ]
+  },
+  {
+   "id": "qmuhwc8h5014",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmuhwc8h5015",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmuhwc8h5016",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmuhwc8h5017",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmuhwc8h5018",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmuhwc8h5019",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmuhwc8h501a",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmuhwc8h501b",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmuhwc8h501c",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmuhwc8h501d",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmvfc52yx01s",
+   "diem": [
+    "ng-phoi-hop-thi",
+    "ng-gian-tiep"
+   ]
+  },
+  {
+   "id": "qmvfc52yx01t",
+   "diem": [
+    "ng-phoi-hop-thi"
+   ]
+  },
+  {
+   "id": "qmvfc52yx01u",
+   "diem": [
+    "ng-phoi-hop-thi"
+   ]
+  },
+  {
+   "id": "qmvfc52yx01v",
+   "diem": [
+    "ng-phoi-hop-thi",
+    "ng-gian-tiep"
+   ]
+  },
+  {
+   "id": "qmvfc52yx01w",
+   "diem": [
+    "ng-phoi-hop-thi"
+   ]
+  },
+  {
+   "id": "qmvfc52yx01x",
+   "diem": [
+    "ng-phoi-hop-thi"
+   ]
+  },
+  {
+   "id": "qmvfc52yx01y",
+   "diem": [
+    "ng-phoi-hop-thi"
+   ]
+  },
+  {
+   "id": "qmvfc52yx01z",
+   "diem": [
+    "ng-phoi-hop-thi"
+   ]
+  },
+  {
+   "id": "mrkm0o709fyt7e",
+   "diem": [
+    "ng-doi-lap"
+   ]
+  },
+  {
+   "id": "mrkm0o70ufpjlx",
+   "diem": [
+    "ng-van-phong",
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "mrkm0o70rdvbf6",
+   "diem": [
+    "ng-doi-lap"
+   ]
+  },
+  {
+   "id": "mrkm0o70008w35",
+   "diem": [
+    "ng-gia-thiet"
+   ]
+  },
+  {
+   "id": "mrkm0o70i2n5kf",
+   "diem": [
+    "ng-van-phong"
+   ]
+  },
+  {
+   "id": "mrkm0o70vaegg4",
+   "diem": [
+    "ng-doi-lap",
+    "ng-van-phong"
+   ]
+  },
+  {
+   "id": "mrkm0o70vmhqtu",
+   "diem": [
+    "ng-nguyen-nhan",
+    "ng-subjonctif"
+   ]
+  },
+  {
+   "id": "mrkm0o7093wnj3",
+   "diem": [
+    "ng-tu-noi"
+   ]
+  },
+  {
+   "id": "mrkm0o70k1xybd",
+   "diem": [
+    "ng-subjonctif"
+   ]
+  },
+  {
+   "id": "mrkm0o7077h7w0",
+   "diem": [
+    "ng-gia-thiet",
+    "ng-van-phong"
+   ]
+  },
+  {
+   "id": "qmuof28wy024",
+   "diem": [
+    "ng-conditionnel",
+    "ng-gia-thiet"
+   ]
+  },
+  {
+   "id": "qmuof28wy025",
+   "diem": [
+    "ng-conditionnel"
+   ]
+  },
+  {
+   "id": "qmuof28wy026",
+   "diem": [
+    "ng-conditionnel"
+   ]
+  },
+  {
+   "id": "qmuof28wy027",
+   "diem": [
+    "ng-conditionnel"
+   ]
+  },
+  {
+   "id": "qmuof28wy028",
+   "diem": [
+    "ng-conditionnel"
+   ]
+  },
+  {
+   "id": "qmuof28wy029",
+   "diem": [
+    "ng-gia-thiet",
+    "ng-conditionnel"
+   ]
+  },
+  {
+   "id": "qmuof28wy02a",
+   "diem": [
+    "ng-conditionnel"
+   ]
+  },
+  {
+   "id": "qmuof28wy02b",
+   "diem": [
+    "ng-conditionnel"
+   ]
+  },
+  {
+   "id": "qmuof28wy02c",
+   "diem": [
+    "ng-conditionnel"
+   ]
+  },
+  {
+   "id": "qmuof28wy02d",
+   "diem": [
+    "ng-conditionnel"
+   ]
+  },
+  {
+   "id": "qmuhwc8h501e",
+   "diem": [
+    "ng-gian-tiep"
+   ]
+  },
+  {
+   "id": "qmuhwc8h501f",
+   "diem": [
+    "ng-gian-tiep"
+   ]
+  },
+  {
+   "id": "qmuhwc8h501g",
+   "diem": [
+    "ng-gian-tiep"
+   ]
+  },
+  {
+   "id": "qmuhwc8h501h",
+   "diem": [
+    "ng-gian-tiep"
+   ]
+  },
+  {
+   "id": "qmuhwc8h501i",
+   "diem": [
+    "ng-gian-tiep"
+   ]
+  },
+  {
+   "id": "qmuhwc8h501j",
+   "diem": [
+    "ng-gian-tiep"
+   ]
+  },
+  {
+   "id": "qmuhwc8h501k",
+   "diem": [
+    "ng-gian-tiep"
+   ]
+  },
+  {
+   "id": "qmuhwc8h501l",
+   "diem": [
+    "ng-gian-tiep"
+   ]
+  },
+  {
+   "id": "qmuhwc8h501m",
+   "diem": [
+    "ng-gian-tiep"
+   ]
+  },
+  {
+   "id": "qmuhwc8h501n",
+   "diem": [
+    "ng-gian-tiep"
+   ]
+  },
+  {
+   "id": "qmuhwc8h500a",
+   "diem": [
+    "ng-dai-tu-quan-he"
+   ]
+  },
+  {
+   "id": "qmuhwc8h500b",
+   "diem": [
+    "ng-dai-tu-quan-he"
+   ]
+  },
+  {
+   "id": "qmuhwc8h500c",
+   "diem": [
+    "ng-dai-tu-quan-he"
+   ]
+  },
+  {
+   "id": "qmuhwc8h500d",
+   "diem": [
+    "ng-dai-tu-quan-he"
+   ]
+  },
+  {
+   "id": "qmuhwc8h500e",
+   "diem": [
+    "ng-dai-tu-quan-he"
+   ]
+  },
+  {
+   "id": "qmuhwc8h500f",
+   "diem": [
+    "ng-dai-tu-quan-he"
+   ]
+  },
+  {
+   "id": "qmuhwc8h500g",
+   "diem": [
+    "ng-dai-tu-quan-he"
+   ]
+  },
+  {
+   "id": "qmuhwc8h500h",
+   "diem": [
+    "ng-dai-tu-quan-he"
+   ]
+  },
+  {
+   "id": "qmuhwc8h500i",
+   "diem": [
+    "ng-dai-tu-quan-he"
+   ]
+  },
+  {
+   "id": "qmuhwc8h500j",
+   "diem": [
+    "ng-dai-tu-quan-he"
+   ]
+  },
+  {
+   "id": "mrh4rnvmynpnmz",
+   "diem": [
+    "tv-cau-tao"
+   ]
+  },
+  {
+   "id": "mrh4s1gijv4bso",
+   "diem": [
+    "tv-cau-tao"
+   ]
+  },
+  {
+   "id": "mrh4se6np69u53",
+   "diem": [
+    "tv-cau-tao"
+   ]
+  },
+  {
+   "id": "mrh4si8hl6ir98",
+   "diem": [
+    "tv-cau-tao"
+   ]
+  },
+  {
+   "id": "mrh4sreiqzsb4x",
+   "diem": [
+    "tv-cau-tao"
+   ]
+  },
+  {
+   "id": "mrh4tyw4dd08l4",
+   "diem": [
+    "tv-cau-tao"
+   ]
+  },
+  {
+   "id": "mrh4u7ild9teft",
+   "diem": [
+    "tv-cau-tao"
+   ]
+  },
+  {
+   "id": "mrh4uicsau91py",
+   "diem": [
+    "tv-cau-tao"
+   ]
+  },
+  {
+   "id": "mrh4uuybxo82yr",
+   "diem": [
+    "tv-cau-tao"
+   ]
+  },
+  {
+   "id": "mrh4v1il8hsjuo",
+   "diem": [
+    "tv-cau-tao"
+   ]
+  },
+  {
+   "id": "mrh4v96e5a56qn",
+   "diem": [
+    "tv-cau-tao"
+   ]
+  },
+  {
+   "id": "mrh4vaysa3ptm6",
+   "diem": [
+    "tv-cau-tao"
+   ]
+  },
+  {
+   "id": "qmuof28wy02w",
+   "diem": [
+    "ng-phan-tu"
+   ]
+  },
+  {
+   "id": "qmuof28wy02x",
+   "diem": [
+    "ng-phan-tu"
+   ]
+  },
+  {
+   "id": "qmuof28wy02y",
+   "diem": [
+    "ng-phan-tu"
+   ]
+  },
+  {
+   "id": "qmuof28wy02z",
+   "diem": [
+    "ng-phan-tu"
+   ]
+  },
+  {
+   "id": "qmuof28wy030",
+   "diem": [
+    "ng-phan-tu"
+   ]
+  },
+  {
+   "id": "qmuof28wy031",
+   "diem": [
+    "ng-phan-tu"
+   ]
+  },
+  {
+   "id": "qmuof28wy032",
+   "diem": [
+    "ng-phan-tu"
+   ]
+  },
+  {
+   "id": "qmuof28wy033",
+   "diem": [
+    "ng-phan-tu"
+   ]
+  },
+  {
+   "id": "qmuof28wy034",
+   "diem": [
+    "ng-phan-tu"
+   ]
+  },
+  {
+   "id": "qmuof28wy035",
+   "diem": [
+    "ng-phan-tu"
+   ]
+  },
+  {
+   "id": "qmuo5ehj200u",
+   "diem": [
+    "ng-subjonctif"
+   ]
+  },
+  {
+   "id": "qmuo5ehj200v",
+   "diem": [
+    "ng-subjonctif",
+    "ng-doi-lap"
+   ]
+  },
+  {
+   "id": "qmuo5ehj200w",
+   "diem": [
+    "ng-subjonctif"
+   ]
+  },
+  {
+   "id": "qmuo5ehj200x",
+   "diem": [
+    "ng-subjonctif"
+   ]
+  },
+  {
+   "id": "qmuo5ehj200y",
+   "diem": [
+    "ng-subjonctif"
+   ]
+  },
+  {
+   "id": "qmuo5ehj200z",
+   "diem": [
+    "ng-subjonctif"
+   ]
+  },
+  {
+   "id": "qmuo5ehj2010",
+   "diem": [
+    "ng-subjonctif"
+   ]
+  },
+  {
+   "id": "qmuo5ehj2011",
+   "diem": [
+    "ng-subjonctif"
+   ]
+  },
+  {
+   "id": "qmuo5ehj2012",
+   "diem": [
+    "ng-subjonctif"
+   ]
+  },
+  {
+   "id": "qmuo5ehj2013",
+   "diem": [
+    "ng-subjonctif",
+    "ng-doi-lap"
+   ]
+  },
+  {
+   "id": "mrh5c2dp1e0wpo",
+   "diem": [
+    "tv-cau-tao"
+   ]
+  },
+  {
+   "id": "mrh5c3e3trpdmm",
+   "diem": [
+    "tv-cau-tao"
+   ]
+  },
+  {
+   "id": "mrh5c4gwvcx3q2",
+   "diem": [
+    "tv-cau-tao"
+   ]
+  },
+  {
+   "id": "mrh5c575lm4ned",
+   "diem": [
+    "tv-cau-tao"
+   ]
+  },
+  {
+   "id": "mrh5c60jz8n4js",
+   "diem": [
+    "tv-cau-tao"
+   ]
+  },
+  {
+   "id": "mrh5c6y9bnitt3",
+   "diem": [
+    "tv-cau-tao"
+   ]
+  },
+  {
+   "id": "mrh5dk3mayogb4",
+   "diem": [
+    "tv-cau-tao"
+   ]
+  },
+  {
+   "id": "mrh5dksm4n3xbt",
+   "diem": [
+    "tv-cau-tao"
+   ]
+  },
+  {
+   "id": "mrh5dlcfuatjj4",
+   "diem": [
+    "tv-cau-tao"
+   ]
+  },
+  {
+   "id": "mrh5dlsg1coa8p",
+   "diem": [
+    "tv-cau-tao"
+   ]
+  },
+  {
+   "id": "mrh5dmdhxy5rds",
+   "diem": [
+    "tv-cau-tao"
+   ]
+  },
+  {
+   "id": "mrh5dmwvfgpepn",
+   "diem": [
+    "tv-cau-tao"
+   ]
+  },
+  {
+   "id": "qmuo5ehj201e",
+   "diem": [
+    "ng-doi-lap"
+   ]
+  },
+  {
+   "id": "qmuo5ehj201f",
+   "diem": [
+    "ng-doi-lap",
+    "ng-gia-thiet"
+   ]
+  },
+  {
+   "id": "qmuo5ehj201g",
+   "diem": [
+    "ng-doi-lap"
+   ]
+  },
+  {
+   "id": "qmuo5ehj201h",
+   "diem": [
+    "ng-gia-thiet",
+    "ng-subjonctif"
+   ]
+  },
+  {
+   "id": "qmuo5ehj201i",
+   "diem": [
+    "ng-doi-lap",
+    "ng-subjonctif"
+   ]
+  },
+  {
+   "id": "qmuo5ehj201j",
+   "diem": [
+    "ng-doi-lap",
+    "ng-subjonctif"
+   ]
+  },
+  {
+   "id": "qmuo5ehj201k",
+   "diem": [
+    "ng-gia-thiet"
+   ]
+  },
+  {
+   "id": "qmuo5ehj201l",
+   "diem": [
+    "ng-gia-thiet",
+    "ng-subjonctif"
+   ]
+  },
+  {
+   "id": "qmuo5ehj201m",
+   "diem": [
+    "ng-doi-lap",
+    "ng-subjonctif"
+   ]
+  },
+  {
+   "id": "qmuo5ehj201n",
+   "diem": [
+    "ng-van-phong",
+    "ng-subjonctif"
+   ]
+  },
+  {
+   "id": "qmvfc52yx02e",
+   "diem": [
+    "ng-van-phong"
+   ]
+  },
+  {
+   "id": "qmvfc52yx02f",
+   "diem": [
+    "ng-van-phong"
+   ]
+  },
+  {
+   "id": "qmvfc52yx02g",
+   "diem": [
+    "ng-van-phong",
+    "ng-dai-tu-bo-ngu"
+   ]
+  },
+  {
+   "id": "qmvfc52yx02h",
+   "diem": [
+    "ng-van-phong"
+   ]
+  },
+  {
+   "id": "qmvfc52yx02i",
+   "diem": [
+    "ng-van-phong",
+    "ng-mao-tu"
+   ]
+  },
+  {
+   "id": "qmvfc52yx02j",
+   "diem": [
+    "ng-van-phong"
+   ]
+  },
+  {
+   "id": "qmvfc52yx02k",
+   "diem": [
+    "ng-van-phong"
+   ]
+  },
+  {
+   "id": "qmvfc52yx02l",
+   "diem": [
+    "ng-van-phong"
+   ]
+  },
+  {
+   "id": "qmuof28wy036",
+   "diem": [
+    "ng-van-phong",
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmuof28wy037",
+   "diem": [
+    "ng-van-phong",
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmuof28wy038",
+   "diem": [
+    "ng-van-phong",
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmuof28wy039",
+   "diem": [
+    "ng-van-phong",
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmuof28wy03a",
+   "diem": [
+    "ng-van-phong",
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmuof28wy03b",
+   "diem": [
+    "ng-van-phong",
+    "viet-the-loai"
+   ]
+  },
+  {
+   "id": "qmuof28wy03c",
+   "diem": [
+    "ng-van-phong",
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmuof28wy03d",
+   "diem": [
+    "ng-van-phong",
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmuof28wy03e",
+   "diem": [
+    "ng-van-phong",
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmuof28wy03f",
+   "diem": [
+    "ng-van-phong",
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmuof28wy03g",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmuof28wy03h",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmuof28wy03i",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmuof28wy03j",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmuof28wy03k",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmuof28wy03l",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmuof28wy03m",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmuof28wy03n",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmuof28wy03o",
+   "diem": [
+    "tv-nghia"
+   ]
+  },
+  {
+   "id": "qmuof28wy03p",
+   "diem": [
+    "tv-nghia"
+   ]
+  }
+ ]
+}
