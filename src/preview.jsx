@@ -186,6 +186,7 @@ const ktApiGia = (trangThai) => {
   };
 };
 const KT_GV_MAU = [
+  { id: "l3", cap: "A2", nop_luc: "2027-01-30T09:00:00Z", ket_qua: { CO: { dung: 6, tong: 6 }, CE: { dung: 5, tong: 6 } }, muc: { CO: "vung", CE: "dang_len" }, lap: ["CE"] },
   { id: "l2", cap: "A2", nop_luc: "2026-12-05T09:00:00Z", ket_qua: { CO: { dung: 5, tong: 7 }, CE: { dung: 7, tong: 7 } }, muc: { CO: "dang_len", CE: "vung" } },
   { id: "l1", cap: "A2", nop_luc: "2026-11-07T09:00:00Z", ket_qua: { CO: { dung: 3, tong: 6 } }, muc: { CO: "can_luyen" } },
 ];

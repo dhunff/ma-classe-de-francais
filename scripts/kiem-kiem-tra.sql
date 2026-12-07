@@ -1,4 +1,4 @@
--- Thử 261 (kiểm tra định kỳ) trên database thật. Mọi thứ trong một khối ROLLBACK, claim giả của học sinh THẬT
+-- Thử 261 + 262 (kiểm tra định kỳ) trên database thật. Mọi thứ trong một khối ROLLBACK, claim giả của học sinh THẬT
 -- đầu tiên (vai giáo viên để đọc số). Không gọi Edge Function: phần grade làm thì gọi thẳng _kiem_tra_nop_bai
 -- bằng vai postgres, đúng như service_role làm. Chỉ in tên ca + đạt/hỏng. Chạy SAU khi 261 đã lên:
 --   npx supabase db query --remote --yes -f scripts/kiem-kiem-tra.sql
@@ -98,7 +98,8 @@ begin
   if coalesce((v_r->>'ok')::boolean, false) then
     v_id2 := (v_r->>'id')::uuid;
     select array_agg(b->>'exercise_id') into v_cu from jsonb_array_elements(v_r->'bai') b;
-    insert into _kq values ('lượt sau không lặp bài (nên không lặp câu) của lượt trước', v_id2 <> v_id and not (v_cu && array[v_co, v_ce]));
+    insert into _kq values ('lượt sau 29 ngày không lặp bài (nên không lặp câu) của lượt trước', v_id2 <> v_id and not (v_cu && array[v_co, v_ce]));
+    insert into _kq values ('bài chưa từng rút thì lap = false (262)', not exists (select 1 from public.kiem_tra_bai where luot_id = v_id2 and lap));
     -- Hết giờ: nộp sau hạn + 2 phút bị từ chối, lượt được chốt với phần đã nộp (ở đây: chưa nộp gì → không chốt)
     update public.kiem_tra_luot set han_nop = now() - interval '3 minutes' where id = v_id2;
     v_kq := public._kiem_tra_nop_bai(v_id2, v_uid, v_cu[1], '[]'::jsonb);

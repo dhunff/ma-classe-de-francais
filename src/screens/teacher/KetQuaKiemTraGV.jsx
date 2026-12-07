@@ -36,9 +36,9 @@ export default function KetQuaKiemTraGV({ userId, duLieu = null }) {
         <ClipboardCheck size={18} className="text-primary" /> {tr("Kiểm tra định kỳ", "Bilans périodiques", "Progress checks")}
       </h3>
       <p className="m-0 mt-1 text-xs text-soft">
-        {tr("Mỗi 4 tuần, 1 bài Nghe + 1 bài Đọc ở trình độ hồ sơ, chỉ mời. Học sinh chỉ thấy mức; số đúng/tổng chỉ giáo viên thấy.",
-          "Toutes les 4 semaines, une écoute et une lecture au niveau du profil, sur invitation. L'élève ne voit que le niveau ; les chiffres sont réservés à l'enseignant.",
-          "Every 4 weeks, one listening and one reading task at the profile level, by invitation. Students only see the level; counts are for teachers.")}
+        {tr("Mỗi 4 tuần, 1 bài Nghe + 1 bài Đọc ở trình độ hồ sơ, chỉ mời. Học sinh chỉ thấy mức; số đúng/tổng chỉ giáo viên thấy. Bài chỉ được rút lại sau 56 ngày; lượt có bài lặp được đánh dấu.",
+          "Toutes les 4 semaines, une écoute et une lecture au niveau du profil, sur invitation. L'élève ne voit que le niveau ; les chiffres sont réservés à l'enseignant. Un exercice ne revient qu'après 56 jours ; les bilans qui en reprennent un sont signalés.",
+          "Every 4 weeks, one listening and one reading task at the profile level, by invitation. Students only see the level; counts are for teachers. An exercise only comes back after 56 days; checks that reuse one are flagged.")}
       </p>
       {dangTai ? (
         <p className="m-0 mt-4 flex items-center gap-2 text-sm text-soft"><Loader2 size={14} className="animate-spin" /> {tr("Đang tải…", "Chargement…", "Loading…")}</p>
@@ -61,7 +61,16 @@ export default function KetQuaKiemTraGV({ userId, duLieu = null }) {
               {ds.map((l) => (
                 <tr key={l.id} className="border-0 border-t border-solid border-line">
                   <td className="py-2 pr-3 tabular-nums text-ink">{ngay(l.nop_luc)}</td>
-                  <td className="py-2 pr-3 font-bold text-ink">{l.cap}</td>
+                  <td className="py-2 pr-3 font-bold text-ink">
+                    {l.cap}
+                    {/* 262: bài rút lại (đã gặp ở lượt cách từ 56 ngày) thì kết quả dễ cao hơn, ghi rõ để không đọc nhầm tiến bộ. */}
+                    {l.lap?.length > 0 && (
+                      <span className="ml-1.5 rounded-full bg-warn-soft px-2 py-0.5 text-xs font-bold text-warn"
+                        title={tr("Lượt này có bài học sinh đã gặp ở lượt trước", "Ce bilan reprend un exercice déjà vu", "This check reuses an exercise seen before")}>
+                        {tr("bài lặp", "déjà vu", "repeat")}: {l.lap.map((k) => tenKy(k)).join(", ")}
+                      </span>
+                    )}
+                  </td>
                   {["CO", "CE"].map((k) => {
                     const o = l.ket_qua?.[k];
                     return (

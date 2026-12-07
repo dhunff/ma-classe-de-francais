@@ -1,7 +1,8 @@
 /* check:kiemtra — bài kiểm tra định kỳ (Phần D chặng 7, D2, migration 261).
  *
- *  1. Không lặp câu của các lượt trước: bat_dau_kiem_tra loại mọi bài đã có trong kiem_tra_bai của người đó
- *     (một bài = một bộ câu; câu thuộc đúng một bài). Bài rút: kho practice, đúng trình độ + kỹ năng, máy chấm.
+ *  1. Không lặp câu của lượt gần: bài (một bài = một bộ câu) chỉ rút lại khi lần gần nhất có nó trong một lượt
+ *     của người đó cách từ 56 ngày (262, chủ dự án chọn 07/12); bài chưa từng rút đi trước; bài rút lại được đánh
+ *     dấu `lap` cho giáo viên. Bài rút: kho practice, đúng trình độ + kỹ năng, máy chấm.
  *  2. Đúng thời lượng: 15 phút, gia hạn 2 phút, chu kỳ 28 ngày, 3 lần mở / 24 giờ; JS ↔ SQL khớp; han_nop đặt ở
  *     máy chủ từ hằng số, không nhận từ trình duyệt; nộp sau hạn bị từ chối.
  *  3. Chấm ở máy chủ: _kiem_tra_nop_bai chỉ service_role; grade gọi nó với userId từ JWT, KHÔNG ghi attempts /
@@ -19,8 +20,9 @@ const la = (dk, ten) => { if (dk) dat++; else { hong++; console.log("  HỎNG:",
 const boCTSql = (s) => s.split(/\r?\n/).map((d) => d.replace(/--.*$/, "")).join("\n");
 const boCTJs = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\{\/\*[\s\S]*?\*\/\}/g, "").split(/\r?\n/).filter((d) => !/^\s*\/\//.test(d)).join("\n");
 const doc = (f) => (fs.existsSync(f) ? fs.readFileSync(f, "utf8") : "");
+/* Lấy bản định nghĩa CUỐI CÙNG của hàm (262 thay một số hàm của 261). */
 const hamTrong = (m, ten) => {
-  const i = m.indexOf(`function public.${ten}(`);
+  const i = m.lastIndexOf(`create or replace function public.${ten}(`);
   if (i < 0) return "";
   const a = m.indexOf("$$", i), b = m.indexOf("$$", a + 2);
   return m.slice(i, b + 2);
@@ -28,14 +30,23 @@ const hamTrong = (m, ten) => {
 
 const F = "supabase/migrations/261_kiem_tra_dinh_ky.sql";
 la(fs.existsSync(F), "có migration 261");
-const m = boCTSql(doc(F));
+const MIG = "supabase/migrations";
+const m = fs.readdirSync(MIG).filter((f) => /^\d+_.*\.sql$/.test(f) && parseInt(f) >= 261).sort((a, b) => parseInt(a) - parseInt(b))
+  .map((f) => boCTSql(doc(`${MIG}/${f}`))).join("\n");
+la(fs.existsSync(`${MIG}/262_kiem_tra_rut_lai.sql`), "có migration 262 (rút lại sau 56 ngày)");
 const ham = (ten) => hamTrong(m, ten);
 const batDau = ham("bat_dau_kiem_tra"), nop = ham("_kiem_tra_nop_bai"), hop = ham("_kiem_tra_bai_hop_le");
 
 /* ── 1. Không lặp ── */
-la(/not exists \(select 1 from public\.kiem_tra_bai b join public\.kiem_tra_luot l on l\.id = b\.luot_id\s+where l\.user_id = v_uid and b\.exercise_id = x\.id\)/.test(batDau),
-  "bat_dau_kiem_tra loại mọi bài đã có trong lượt trước của chính người đó");
-la(!/l\.nop_luc is not null/.test(batDau.slice(batDau.indexOf("not exists"), batDau.indexOf("not exists") + 200)), "loại cả bài của lượt chưa chốt (không chỉ lượt đã nộp)");
+const lanGan = batDau.slice(batDau.indexOf("left join lateral"), batDau.indexOf(") r on true"));
+la(/max\(l\.bat_dau\) lan from public\.kiem_tra_bai b join public\.kiem_tra_luot l on l\.id = b\.luot_id/.test(lanGan)
+  && /where l\.user_id = v_uid and b\.exercise_id = x\.id/.test(lanGan), "lần gần nhất tính trên mọi lượt của chính người đó");
+la(lanGan.length > 0 && !/nop_luc/.test(lanGan), "tính cả lượt chưa chốt (bài đã xem dù chưa nộp)");
+la(/and \(r\.lan is null or r\.lan <= now\(\) - make_interval\(days => \(v_h->>'rut_lai_ngay'\)::int\)\)/.test(batDau), "bài đã rút chỉ rút lại sau rut_lai_ngay");
+la(/order by r\.lan is not null, r\.lan asc nulls first/.test(batDau), "bài chưa từng rút đi trước, rồi tới bài rút lâu nhất");
+la(KIEM_TRA.rutLaiNgay >= 2 * KIEM_TRA.chuKyNgay, "khoảng rút lại ≥ 2 chu kỳ: lượt liền sau không trùng bài");
+la(/insert into public\.kiem_tra_bai \(luot_id, exercise_id, ky_nang, ord, lap\)/.test(batDau) && /'lap', \(select/.test(ham("kiem_tra_cua_hoc_sinh")), "bài rút lại được đánh dấu lap, giáo viên thấy");
+la(/l\.lap\?\.length > 0/.test(boCTJs(doc("src/screens/teacher/KetQuaKiemTraGV.jsx"))), "khối giáo viên hiện dấu bài lặp");
 la(/primary key \(luot_id, exercise_id\)/.test(m) && /primary key \(luot_id, question_id\)/.test(m), "khoá chính chặn trùng bài / câu trong một lượt");
 la(/public\.can_open_exercise\(x\.id\)/.test(batDau), "chỉ rút bài học sinh mở được");
 la(/x\.store = 'practice'/.test(hop) && /like p_cap \|\| '-' \|\| p_kn \|\| '-%'/.test(hop), "bài rút: kho practice, đúng trình độ + kỹ năng (meta.kyNang)");
@@ -43,7 +54,9 @@ la(/q\.type not in \('qcm', 'fill', 'conj'\)/.test(hop) && /ghiAm/.test(hop) && 
 la(/array\['CO', 'CE'\]/.test(batDau), "một lượt = một bài Nghe + một bài Đọc");
 
 /* ── 2. Thời lượng ── */
-const hang = (k) => Number((m.match(new RegExp(`'${k}', (\\d+)`)) || [])[1]);
+const mHang = ham("_kiem_tra_hang");
+const hang = (k) => Number((mHang.match(new RegExp(`'${k}', (\\d+)`)) || [])[1]);
+la(hang("rut_lai_ngay") === KIEM_TRA.rutLaiNgay && KIEM_TRA.rutLaiNgay === 56, "rút lại sau 56 ngày, JS ↔ SQL khớp");
 la(hang("phut") === KIEM_TRA.phut && KIEM_TRA.phut === 15, "15 phút, JS ↔ SQL khớp");
 la(hang("gia_han_phut") === KIEM_TRA.giaHanPhut, "gia hạn khớp JS ↔ SQL");
 la(hang("chu_ky_ngay") === KIEM_TRA.chuKyNgay && KIEM_TRA.chuKyNgay === 28, "chu kỳ 28 ngày, khớp");
