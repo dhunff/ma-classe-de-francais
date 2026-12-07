@@ -29,6 +29,7 @@ import DuyetNhap from './screens/teacher/DuyetNhap.jsx'
 import BaoLoiNguPhap from './screens/teacher/BaoLoiNguPhap.jsx'
 import XemKhieuNai from './screens/teacher/XemKhieuNai.jsx'
 import DuyetGoiY from './screens/teacher/DuyetGoiY.jsx'
+import DuyetNhanCau from './screens/teacher/DuyetNhanCau.jsx'
 import DanhSachDen from './screens/teacher/DanhSachDen.jsx'
 import TangTruong from './screens/teacher/TangTruong.jsx'
 import SoanBoThe from './screens/teacher/SoanBoThe.jsx'
@@ -310,6 +311,7 @@ function AppInner() {
               <Route path="/professeur/bao-loi-ngu-phap" element={<BaoLoiNguPhap />} />
               <Route path="/professeur/khieu-nai-diem" element={<XemKhieuNai />} />
               <Route path="/professeur/goi-y" element={<DuyetGoiY />} />
+              <Route path="/professeur/nhan-cau" element={<DuyetNhanCau />} />
               <Route path="/professeur/danh-sach-den" element={<DanhSachDen />} />
               <Route path="/professeur/tang-truong" element={<TangTruong />} />
               <Route path="/professeur/ngu-phap/:ma" element={<NguPhap />} />

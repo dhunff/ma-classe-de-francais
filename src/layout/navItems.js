@@ -3,7 +3,7 @@ import {
   House, GraduationCap, ChartNoAxesCombined, UserRound, Gamepad2,
   LayoutDashboard, BookOpen, Users, BarChart3, Dumbbell, AudioLines, TrendingUp,
   ClipboardList, CheckSquare, CalendarDays, Settings, Lightbulb, Timer, Trophy, Layers, Lightbulb as Bulb, Anchor, Inbox,
-  Map, BookA, Swords, FileCheck2, Megaphone, Flag, LifeBuoy, Scale, Ban, CalendarCheck } from "lucide-react";
+  Map, BookA, Swords, FileCheck2, Megaphone, Flag, LifeBuoy, Scale, Ban, CalendarCheck, Tags } from "lucide-react";
 
 /* « Icon » bằng CHỮ cho hai mục Thi thử (09/11, chủ dự án: « thay 2 icon này thành DELF và TCF »).
    Nhận cùng props như icon lucide (size, strokeWidth, className) để thanh bên không phải đổi gì;
@@ -43,6 +43,8 @@ export const TEACHER_NAV = [
   { to: "/professeur/khieu-nai-diem", nhom: "lop", labelKey: "nav.scoreAppeals", Icon: Scale },
   /* Duyệt gợi ý từng bước (07/12, Phần D chặng 6, migration 259): học sinh chỉ thấy bản đã duyệt. */
   { to: "/professeur/goi-y", nhom: "noi_dung", labelKey: "nav.hints", Icon: Lightbulb },
+  /* Nhãn câu hỏi (08/12, Phần E2, migration 265): kỹ năng, trình độ, điểm kiến thức; nháp chờ duyệt. */
+  { to: "/professeur/nhan-cau", nhom: "noi_dung", labelKey: "nav.questionTags", Icon: Tags },
   /* Danh sách đen: chặn email đăng nhập (09/11, migration 197). */
   { to: "/professeur/danh-sach-den", nhom: "lop", labelKey: "nav.blocklist", Icon: Ban },
   /* 07/10, theo chủ dự án: giáo viên chỉ còn quản lý học sinh, cấp quyền bài,
