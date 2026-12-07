@@ -93,7 +93,8 @@ begin
   update public.kiem_tra_luot set bat_dau = bat_dau - interval '29 days', han_nop = han_nop - interval '29 days', nop_luc = nop_luc - interval '29 days' where id = v_id;
   perform set_config('request.jwt.claims', hs, true);
   set local role authenticated;
-  v_r := public.bat_dau_kiem_tra(null);
+  -- hồ sơ trống thì học sinh chọn lại trình độ (can_chon_cap), nên truyền đúng trình độ lượt đầu
+  v_r := public.bat_dau_kiem_tra('A2');
   reset role;
   if coalesce((v_r->>'ok')::boolean, false) then
     v_id2 := (v_r->>'id')::uuid;
