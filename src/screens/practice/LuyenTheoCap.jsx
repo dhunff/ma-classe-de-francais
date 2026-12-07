@@ -6,9 +6,13 @@ import { Leon } from "../../shared/leon.jsx";
 import { phat } from "../../shared/amThanh.js";
 import { FloatingLayer } from "../../shared/ui.jsx";
 import { GHI_CHU } from "../../content/luyenTap/ghiChuKyNang.js";
-import { CAP_DO, CAP_TCF, KY_LON, tongCap, duongKyLon, dsBaiKyNho, timKyNho, NGUONG_DAT, NGUONG_F } from "../../shared/tienTrinhLuyenTap.js";
+import { CAP_DO, CAP_TCF, KY_LON, tongCap, duongKyLon, baiCuaKyNang, dsBaiKyNho, timKyNho, NGUONG_DAT, NGUONG_F } from "../../shared/tienTrinhLuyenTap.js";
 import { hangBai, hangKyNho, hangSau, tinhKyLon } from "../../shared/hangLuyenTap.js";
 import HuyHieuHang from "./HuyHieuHang.jsx";
+import GiaoTrinhA1 from "../giaoTrinh/GiaoTrinhA1.jsx";
+import { MO_GIAO_TRINH_A1 } from "../../content/giaoTrinh/a1/index.js";
+import { duBaiOnKyNang } from "../../shared/tienTrinhGiaoTrinh.js";
+import { KY_NANG } from "../../content/luyenTap/kyNang.js";
 
 /* Màn Luyện tập theo trình độ (01/11/2026): trình độ → kỹ năng lớn → kỹ năng nhỏ
  * → bài. Mọi số đếm từ `exercises` + `hist`; số bài kế hoạch (`duKien`) không hiện cho học sinh.
@@ -158,7 +162,14 @@ export function capDelfDaXem(capHoSo) {
 }
 
 /* Trang một trình độ: chọn trình độ, bước tiếp theo, bốn kỹ năng lớn. */
-export function LuyenTheoCap({ cap, capHoSo, onDoiCap, onDoiKyThi, exercises, hist, biKhoa, onMoKyNho, canhBao, laVip, onMuaVip, giaVip, onThanhTuu }) {
+export function LuyenTheoCap({ cap, capHoSo, onDoiCap, onDoiKyThi, exercises, hist, biKhoa, onMoKyNho, canhBao, laVip, onMuaVip, giaVip, onThanhTuu, onMoBaiGiaoTrinh, giaoTrinhThu }) {
+  /* Giáo trình A1 (08/12, docs/thiet-ke-giao-trinh-A1.md): A1 đi theo giáo trình thay cho cây kỹ năng.
+     « Ôn theo kỹ năng » chỉ hiện khi mọi kỹ năng nhỏ A1 có ít nhất `duKien` bài (chủ dự án 08/12).
+     MO_GIAO_TRINH_A1 còn false thì học sinh thấy cây như cũ; preview.html bật bằng `giaoTrinhThu`. */
+  const coGiaoTrinh = cap === "A1" && (MO_GIAO_TRINH_A1 || !!giaoTrinhThu);
+  const duOnKyNang = useMemo(() => duBaiOnKyNang(KY_NANG.A1, (kn) => baiCuaKyNang(kn, exercises).length), [exercises]);
+  const [onKyNang, setOnKyNang] = useState(false);
+  const laGiaoTrinh = coGiaoTrinh && !(duOnKyNang && onKyNang);
   const moiCap = useMemo(() => Object.fromEntries([...CAP_DO, CAP_TCF].map((c) => [c, tongCap(c, exercises, hist, biKhoa, laVip)])), [exercises, hist, biKhoa, laVip]);
   const laTcf = cap === CAP_TCF;
   /* Về lại DELF thì mở đúng trình độ DELF vừa xem, không nhảy về A1. */
@@ -212,6 +223,18 @@ export function LuyenTheoCap({ cap, capHoSo, onDoiCap, onDoiKyThi, exercises, hi
       </div>
       )}
 
+      {coGiaoTrinh && duOnKyNang && (
+        <div role="tablist" aria-label={tr("Cách học", "Mode", "Mode")} className="mb-4 inline-flex gap-1 rounded-full bg-surface2 p-1">
+          {[[false, tr("Giáo trình", "Parcours", "Course")], [true, tr("Ôn theo kỹ năng", "Par compétence", "By skill")]].map(([v, ten]) => (
+            <button key={ten} type="button" role="tab" aria-selected={onKyNang === v} onClick={() => { phat("bam"); setOnKyNang(v); }}
+              className={`cursor-pointer rounded-full border-0 px-4 py-1.5 font-sans text-sm font-bold ${onKyNang === v ? "bg-primary text-on-primary" : "bg-transparent text-ink"}`}>{ten}</button>
+          ))}
+        </div>
+      )}
+
+      {laGiaoTrinh ? (
+        <GiaoTrinhA1 exercises={exercises} hist={hist} biKhoa={biKhoa} laVip={laVip} onMoBai={onMoBaiGiaoTrinh} duLieu={giaoTrinhThu} />
+      ) : (<>
       {!laVip && (
         <p className="m-0 mb-4 flex items-start gap-2 text-xs font-semibold text-soft">
           <Crown size={14} className="mt-px shrink-0 text-warn" />
@@ -251,6 +274,7 @@ export function LuyenTheoCap({ cap, capHoSo, onDoiCap, onDoiKyThi, exercises, hi
           return <TheKyLon key={ky} ky={ky} m={KYN[ky]} duong={k.duong} hist={hist} onMo={onMoKyNho} onThanhTuu={onThanhTuu} />;
         })}
       </div>
+      </>)}
     </div>
   );
 }

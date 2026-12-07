@@ -360,7 +360,7 @@ ${r.error?.message ?? ""}`); return; }
 
   if (view.page === "quiz") {
     const ex = exercises.find((e) => e.id === view.exId);
-    const back = () => setView(view.kyNho ? { page: "kyNho", ma: view.kyNho } : view.tuTimKiem ? { page: "home" } : { page: "category", cat: view.cat, folder: view.folder, niveau: view.niveau });
+    const back = () => setView(view.giaoTrinh || view.tuTimKiem ? { page: "home" } : view.kyNho ? { page: "kyNho", ma: view.kyNho } : { page: "category", cat: view.cat, folder: view.folder, niveau: view.niveau });
     /* Bài mở từ ô tìm kiếm có thể không nằm trong kho luyện tập (giáo viên tìm
        thấy cả bài giao). Nói thẳng thay vì dựng một màn làm bài rỗng. */
     if (!ex) {
@@ -374,7 +374,8 @@ ${r.error?.message ?? ""}`); return; }
 
     /* Chờ có lịch sử rồi mới xét thứ tự: chưa có thì bài đã làm cũng bị tính là chưa làm. */
     if (!teacher && !loaded) return null;
-    const khoa = khoaBai(ex);
+    /* Bài mở từ Giáo trình A1 (08/12) đã qua luật của giáo trình (tienTrinhGiaoTrinh.js); thứ tự cây kỹ năng không áp. */
+    const khoa = view.giaoTrinh ? null : khoaBai(ex);
     if (khoa) {
       return (
         <>
@@ -404,7 +405,7 @@ ${r.error?.message ?? ""}`); return; }
     }
 
     /* key: sang bài tiếp theo phải dựng màn làm bài mới, không mang theo đáp án, điểm của bài trước. */
-    const tiep = teacher ? null : baiTiepTheo(ex, exercises, hist, biKhoa, fullAccess, { kyVuot: kyDangVuot(doKhoDL.luot, kyCuaLuot), doKho: doKhoDL.doKho });
+    const tiep = teacher || view.giaoTrinh ? null : baiTiepTheo(ex, exercises, hist, biKhoa, fullAccess, { kyVuot: kyDangVuot(doKhoDL.luot, kyCuaLuot), doKho: doKhoDL.doKho });
     return (
       <>
         {payFor && <PaymentModal ex={payFor} student={name} config={payCfg} onClose={() => setPayFor(null)} onUnlocked={sauKhiMoKhoa} />}
@@ -1080,7 +1081,8 @@ ${r.error?.message ?? ""}`); return; }
         <ThanhTuu exercises={exercises} hist={hist} biKhoa={biKhoa} ten={name} />
       ) : !teacher && !thuVien ? (
         <LuyenTheoCap cap={capMacDinh(capChon, capHoSo, exercises, hist)} capHoSo={capHoSo} onDoiCap={doiCap} onDoiKyThi={() => { setKyThi(null); setThuVien(false); }}
-          exercises={exercises} hist={hist} biKhoa={biKhoa} onMoKyNho={moKyNho} canhBao={canhBaoLt} laVip={fullAccess} onMuaVip={muaVip} giaVip={fmtPrice(VIP.gia)} onThanhTuu={() => setThuVien("thanhTuu")} />
+          exercises={exercises} hist={hist} biKhoa={biKhoa} onMoKyNho={moKyNho} canhBao={canhBaoLt} laVip={fullAccess} onMuaVip={muaVip} giaVip={fmtPrice(VIP.gia)} onThanhTuu={() => setThuVien("thanhTuu")}
+          onMoBaiGiaoTrinh={(ex, ma) => { if (isGuest) return requireLogin(); setView({ page: "quiz", exId: ex.id, giaoTrinh: ma }); window.scrollTo(0, 0); }} />
       ) : (
       <div id="tour-xp-grid" className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {CATS.map((cat, i) => {

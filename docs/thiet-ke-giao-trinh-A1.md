@@ -1,6 +1,6 @@
 # Thiết kế: Giáo trình DELF A1 trong Luyện thi
 
-Ngày viết: 08/12/2026. Trạng thái: **bản nháp, chờ chủ dự án duyệt**.
+Ngày viết: 08/12/2026. Trạng thái: **đã duyệt 08/12/2026** (quyết định ở mục 12), đang làm giai đoạn 1.
 Nguồn nội dung: bộ file Word ở OneDrive « Enseignement\DELF A1A2\Giao trinh on A1 » (Phần 0, Chủ đề 1 đến 3, Kiểm tra giữa chặng 1 đã soạn; Chủ đề 4 đến 9, Kiểm tra giữa chặng 2 và 3, Khối B, Khối C đang soạn).
 
 ## Mục lục
@@ -26,7 +26,8 @@ Nguồn nội dung: bộ file Word ở OneDrive « Enseignement\DELF A1A2\Giao t
 - Giáo trình gồm: Phần 0 (làm quen kỳ thi, bài xếp lớp), 9 chủ đề chia 3 chặng, mỗi chặng kết thúc bằng một bài kiểm tra giữa chặng, rồi Khối B (luyện sâu từng kỹ năng) và Khối C (đề thi thử).
 - Hai đối tượng: DELF A1 tout public [TP] và Junior [JR]. Cùng khung, khác bối cảnh ở một phần bài.
 - A2 dùng lại đúng thiết kế này khi có nội dung.
-- **Không đổi**: B1, B2, C1, TCF giữ đường đi theo kỹ năng nhỏ như hiện nay. Cây 20 kỹ năng nhỏ A1 vẫn giữ, chuyển thành chế độ phụ « Ôn theo kỹ năng ».
+- **Không đổi**: B1, B2, C1, TCF giữ đường đi theo kỹ năng nhỏ như hiện nay. Cây 20 kỹ năng nhỏ A1 vẫn giữ, chuyển thành chế độ phụ « Ôn theo kỹ năng », **ẩn cho tới khi đủ bài** (mục 12).
+- **Miễn phí:** giáo trình A1 (và A2 sau này) miễn phí toàn bộ; VIP bắt đầu từ B1.
 
 ## 2. Hiện trạng liên quan
 
@@ -44,7 +45,7 @@ Nguồn nội dung: bộ file Word ở OneDrive « Enseignement\DELF A1A2\Giao t
 
 ## 3. Trải nghiệm học sinh
 
-1. Chọn DELF A1 lần đầu: chọn đối tượng [TP] hoặc [JR] (đổi lại được trong Hồ sơ), rồi được mời làm bài xếp lớp (có thể bỏ qua).
+1. Chọn DELF A1 lần đầu: học sinh tự chọn đối tượng [TP] hoặc [JR] (đổi lại được), rồi **bắt buộc** làm bài xếp lớp trước khi vào giáo trình.
 2. Màn **Giáo trình A1**: bản đồ 3 chặng, mỗi chặng 3 chủ đề và 1 bài kiểm tra; Phần 0 ở đầu, Khối B và Khối C ở cuối. Mỗi ô có trạng thái: đã xong, đang học, chưa mở. Không hiện số đếm (quy tắc chung của dự án).
 3. Vào một chủ đề: danh sách bài học theo đúng thứ tự file Word.
 
@@ -141,7 +142,9 @@ Hàm thuần mới `src/shared/tienTrinhGiaoTrinh.js`, không gọi mạng, cùn
 
 Luật bổ sung:
 - **Không có ngõ cụt.** Như `tienTrinhLuyenTap.js`: bài chưa có nội dung, bài khoá phí, bài tự luận chờ chấm đều không chặn bước sau.
-- **Bài xếp lớp.** Kết quả cho một điểm bắt đầu (bảng quy đổi ở Phần 0, mục 8.6); mọi chủ đề trước điểm đó coi như mở, không coi là xong.
+- **Bài xếp lớp (bắt buộc).** Chưa làm thì mọi chủ đề khoá, kể cả VIP (các bài của Phần 0 vẫn mở). Kết quả cho một điểm bắt đầu (bảng quy đổi ở Phần 0, mục 8.6); mọi chủ đề trước điểm đó coi như mở, không coi là xong.
+- **Thứ tự bắt buộc với học sinh thường.** VIP được mở trước **một** bài so với bài đang tới lượt (bài đang tới lượt và bài ngay sau nó); kiểm tra cuối chủ đề và kiểm tra giữa chặng vẫn là cổng, VIP cũng phải qua.
+- **Thanh tiến độ chủ đề** (chủ dự án đồng ý 08/12): chỉ là thanh, không kèm chữ số.
 - **Đổi đối tượng [TP] ↔ [JR].** Tiến độ giữ nguyên theo `ma` bài học. Bài tập của phiên bản kia không tính lại.
 - **Chỉ ở giao diện.** Giống luật hiện nay: máy chủ không chặn theo bước, hàng rào thật vẫn là `isPremium` và `can_open_exercise`.
 
@@ -164,7 +167,7 @@ Nhớ: `npx supabase db push --remote`, rồi `npm run check:db`.
 
 | Thành phần | Vai trò |
 |---|---|
-| `LuyenTheoCap.jsx` | Khi trình độ là A1: hiện hai lựa chọn « Giáo trình » (mặc định) và « Ôn theo kỹ năng » (đường đi hiện tại) |
+| `LuyenTheoCap.jsx` | Khi trình độ là A1: hiện giáo trình. Lựa chọn « Ôn theo kỹ năng » (đường đi hiện tại) chỉ hiện khi mọi kỹ năng nhỏ A1 có ít nhất `duKien` bài |
 | `GiaoTrinhBanDo.jsx` (mới) | Bản đồ chặng và chủ đề |
 | `GiaoTrinhChuDe.jsx` (mới) | Danh sách bài học của một chủ đề, theo bốn nhóm |
 | `GiaoTrinhBai.jsx` (mới) | Đọc khối, rồi danh sách bài tập; ghi `giao_trinh_doc` khi cuộn đến cuối |
@@ -207,16 +210,18 @@ Thêm vào danh sách bộ kiểm trong `CLAUDE.md`.
 
 | Giai đoạn | Việc | Xong khi |
 |---|---|---|
-| 1. Nền | Migration, `tienTrinhGiaoTrinh.js`, tách `KhoiNoiDung.jsx`, các màn mới, `check:giaotrinh`, trang xem thử | Chạy được với dữ liệu giả trên `preview.html` |
+| 1. Nền (xong 08/12, migration 267 chờ db push) | Migration, `tienTrinhGiaoTrinh.js`, tách `KhoiNoiDung.jsx`, các màn mới, `check:giaotrinh`, trang xem thử | Chạy được với dữ liệu giả trên `preview.html` |
 | 2. Làm thử | Nhập Phần 0 và Chủ đề 1, duyệt, mở cho một nhóm học sinh thử | Học sinh đi trọn Chủ đề 1 trên web |
 | 3. Chặng 1 | Chủ đề 2, 3 và Kiểm tra giữa chặng 1 | Mở cho mọi học sinh A1 |
 | 4. Tiếp tục | Chủ đề 4 đến 9, kiểm tra giữa chặng 2 và 3, Khối B, Khối C khi soạn xong | |
 
-## 12. Câu hỏi cho chủ dự án
+## 12. Quyết định của chủ dự án (08/12/2026)
 
-1. **Miễn phí và VIP:** phần nào của giáo trình miễn phí? Gợi ý: Phần 0 và Chủ đề 1 miễn phí, còn lại theo VIP. Hay giáo trình miễn phí và VIP là phần luyện sâu (Khối B, Khối C), giống cách chia hiện nay ở Luyện tập?
-2. **Thứ tự bắt buộc:** học sinh thường có phải đi tuần tự không, hay chỉ gợi ý thứ tự? VIP có được vào thẳng như ở Luyện tập không?
-3. **Chế độ « Ôn theo kỹ năng »** cho A1: giữ hiện song song, hay ẩn cho đến khi có đủ bài?
-4. **Bài xếp lớp:** mời làm (bỏ qua được) hay bắt buộc trước khi vào giáo trình?
-5. **Đối tượng [TP] / [JR]:** học sinh tự chọn, hay suy ra từ tuổi trong hồ sơ rồi cho đổi?
-6. **Hiện tiến độ:** màn học sinh mới không có số đếm. Có muốn hiện gì không (ví dụ thanh tiến độ của chủ đề)?
+| Câu hỏi | Quyết định |
+|---|---|
+| Miễn phí và VIP | A1, A2 miễn phí; từ B1 mới VIP. Bài tập giáo trình A1 nhập với `isPremium = false`. Bài Luyện tập A1, A2 đang khoá VIP **chưa đổi** (việc riêng, chờ chủ dự án xác nhận) |
+| Thứ tự | Học sinh thường bắt buộc đi tuần tự. VIP được đi trước một bài |
+| « Ôn theo kỹ năng » | Ẩn cho tới khi đủ bài: mọi kỹ năng nhỏ A1 có ít nhất `duKien` bài |
+| Bài xếp lớp | Bắt buộc trước khi vào giáo trình |
+| [TP] / [JR] | Học sinh tự chọn, đổi lại được |
+| Hiện tiến độ | Có: thanh tiến độ của chủ đề, không chữ số |

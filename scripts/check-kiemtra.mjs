@@ -74,7 +74,8 @@ la(/revoke all on function public\._kiem_tra_nop_bai\(uuid, uuid, text, jsonb\) 
 for (const b of ["kiem_tra_luot", "kiem_tra_bai", "kiem_tra_cau"]) {
   la(new RegExp(`alter table public\\.${b} enable row level security`).test(m) && new RegExp(`revoke all on public\\.${b} from public, anon, authenticated`).test(m), `${b} bật RLS và thu mọi quyền`);
 }
-la(!/create policy/i.test(m) && !/grant [^;]* on (table )?public\.kiem_tra_/i.test(m), "không policy / grant nào trên bảng kiểm tra");
+/* 08/12: chỉ xét policy trên bảng kiem_tra_*: m gồm mọi migration từ 261, nên bảng khác (267 giao_trinh_*) có policy riêng là đúng. */
+la(!/create policy [^;]* on (table )?public\.kiem_tra_/i.test(m) && !/grant [^;]* on (table )?public\.kiem_tra_/i.test(m), "không policy / grant nào trên bảng kiểm tra");
 for (const h of ["_kiem_tra_hang", "_kiem_tra_muc", "_kiem_tra_cap", "_kiem_tra_bai_hop_le", "_kiem_tra_chot", "_kiem_tra_chi_muc"]) {
   la(new RegExp(`revoke all on function public\\.${h}\\([^)]*\\) from public, anon, authenticated`).test(m), `${h} không cho trình duyệt gọi`);
 }

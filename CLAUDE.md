@@ -69,6 +69,7 @@ npm run check:vietlai      # viết lại bắt buộc: luật chọn bài JS �
 npm run check:goiy         # gợi ý từng bước: nháp không ra trình duyệt, bước không chứa đáp án (JS ↔ 259), máy chủ ghi xem_goi_y, đúng nhờ gợi ý = q 3, 260 đúng bản sinh (84 ca)
 npm run check:kiemtra      # kiểm tra định kỳ: bài chỉ rút lại sau 56 ngày (262) và có dấu lặp, 15 phút JS ↔ 261, chỉ grade/service_role ghi, không ghi attempts, không lộ đáp án trước khi nộp, học sinh chỉ thấy mức, hồ sơ trống thì tự khai trình độ (263) (75 ca)
 npm run check:nhancau      # nhãn câu hỏi: danh sách điểm kiến thức JS ↔ 265, bảng khoá kín, chỉ giáo viên, lô nhãn đúng luật và đúng bản sinh
+npm run check:giaotrinh    # Giáo trình A1: khung (mã, nhóm, không « — »), luật tiến trình (tuần tự, VIP trước một bài không vượt cổng, xếp lớp bắt buộc, không ngõ cụt), bảng quy đổi xếp lớp, thanh tiến độ không in số
 npm run check:db           # database THẬT có khớp giả định của mã nguồn không
 ```
 
@@ -1436,6 +1437,11 @@ Nói: lô 53 (`scripts/nhap/lo53_noi_tcf*.mjs` → migration **217**), ĐỦ k�
   · Bảng `nhan_cau` (khoá kín, không khoá ngoại tới questions): ky_nang CO|CE|PE|PO|MS (suy từ `meta.kyNang` → phần thi → cột skills, `_ky_nang_bai`), cap (TCF để trống), diem 0..2 mã, cap_lech, trang_thai nhap|duyet. 265 nạp sẵn mọi câu và chép nhãn cũ point_gram/competence; trigger tạo dòng nháp cho câu mới. Chỉ giáo viên qua `ds_bai_nhan_cau`, `nhan_cau_cua_bai`, `luu_nhan_cau`, `duyet_nhan_cau_bai`.
   · Thêm mã điểm kiến thức thì sửa CẢ diemKienThuc.js và `_diem_kien_thuc()` (migration mới). Đừng đổi mã đã dùng.
   · Lô nhãn: viết `scripts/nhan/lo<N>.json` ({id, diem, cap?, lech?, ghi_chu?}), sinh migration bằng `node scripts/nhan/sinh-sql.mjs lo<N>.json <số>`; chỉ ghi dòng nháp chưa do giáo viên sửa, không tự duyệt.
+- **Giáo trình DELF A1 trong Luyện thi, giai đoạn 1 — 08/12** (thiết kế + quyết định chủ dự án: `docs/thiet-ke-giao-trinh-A1.md`; khung `content/giaoTrinh/a1/index.js`, luật thuần `shared/tienTrinhGiaoTrinh.js`, đọc ghi `shared/giaoTrinhDuLieu.js`, màn `screens/giaoTrinh/GiaoTrinhA1.jsx` + `KhoiGiaoTrinh.jsx`, migration 267, `npm run check:giaotrinh`). Quyết định 08/12: A1, A2 miễn phí (VIP từ B1); học sinh thường đi tuần tự, VIP mở trước MỘT bài nhưng không vượt cổng (bài xếp lớp, bài kiểm tra); bài xếp lớp bắt buộc, điểm (thang 40, bảng Phần 0 mục 8.6) cho nơi bắt đầu, chỉ ghi lần đầu; học sinh tự chọn [TP]/[JR]; « Ôn theo kỹ năng » (cây cũ) chỉ hiện khi mọi kỹ năng nhỏ A1 có đủ `duKien` bài; thanh tiến độ chủ đề KHÔNG in số.
+  · Cờ `MO_GIAO_TRINH_A1` (content/giaoTrinh/a1/index.js) còn **false**: học sinh vẫn thấy cây kỹ năng A1 như cũ. Bật khi Phần 0 và Chủ đề 1 đã nhập và duyệt (giai đoạn 2). Xem thử: /preview.html → « Giáo trình DELF A1 ».
+  · Khối đọc dùng chung tách khỏi NguPhap.jsx sang `shared/KhoiNoiDung.jsx` (Khoi, KhoiBang, NutNghe); khối riêng giáo trình: hoiThoai, audio (bản chép lời chỉ hiện khi đã làm bài tập của bài), hinh, mauCau, tuDanhGia.
+  · Bài mở từ giáo trình vào màn làm bài bằng `view.giaoTrinh` (PracticeHub): KHÔNG áp `khoaThuTu` của cây kỹ năng, không gợi ý « Bài tiếp theo » của cây.
+  · 267: `giao_trinh_hoc_vien`, `giao_trinh_doc`, `giao_trinh_tu_danh_gia`, ghi chỉ qua RPC `gt_dat_doi_tuong`, `gt_dat_bat_dau`, `gt_danh_dau_doc`, `gt_luu_tu_danh_gia` (trả dòng vừa ghi). **Chưa db push** lúc commit (CLI đòi `--yes`, chế độ tự động không cho): chủ dự án chạy `npx supabase db push --remote --yes` rồi `npm run check:db`, và thử RLS bằng claim giả trước khi bật cờ.
 - `s:mcf-submissions` vẫn giữ làm sao lưu, chưa xoá.
 
 

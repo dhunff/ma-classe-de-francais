@@ -54,7 +54,8 @@
     "check:vietlai": "node scripts/check-vietlai.mjs",
     "check:goiy": "node scripts/check-goiy.mjs",
     "check:nhancau": "node scripts/check-nhancau.mjs",
-    "check:kiemtra": "node scripts/check-kiemtra.mjs"
+    "check:kiemtra": "node scripts/check-kiemtra.mjs",
+    "check:giaotrinh": "node scripts/check-giao-trinh.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

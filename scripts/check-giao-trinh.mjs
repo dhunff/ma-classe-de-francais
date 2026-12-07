@@ -1,0 +1,129 @@
+#!/usr/bin/env node
+/* check:giaotrinh (08/12/2026): khung Giáo trình DELF A1 + luật tiến trình (shared/tienTrinhGiaoTrinh.js)
+ * + vài bất biến của màn hình. Lỗi đáng sợ nhất vẫn là NGÕ CỤT, và thứ hai là VIP vượt cổng. */
+import fs from "node:fs";
+import { GIAO_TRINH_A1, moiBai, MO_GIAO_TRINH_A1 } from "../src/content/giaoTrinh/a1/index.js";
+import { tienTrinhGiaoTrinh, batDauTuDiem, moDuoc, duBaiOnKyNang, idBaiTap } from "../src/shared/tienTrinhGiaoTrinh.js";
+
+let dau = 0, rot = 0;
+const ca = (ten, dung) => { if (dung) dau++; else { rot++; console.log("  RỚT:", ten); } };
+
+/* ── 1. Khung thật ── */
+const tat = moiBai();
+ca("mã bài không trùng", new Set(tat.map((x) => x.ma)).size === tat.length);
+ca("mã bài bắt đầu bằng a1-", tat.every((x) => /^a1-[a-z0-9-]+$/.test(x.ma)));
+ca("nhóm bài hợp lệ", tat.every((x) => ["khoiDong", "hoc", "luyenDe", "tongKet"].includes(x.nhom)));
+ca("loại bài hợp lệ", tat.every((x) => !x.loai || ["kiemTra", "xepLop"].includes(x.loai)));
+ca("đối tượng hợp lệ", tat.every((x) => [null, undefined, "TP", "JR"].includes(x.doiTuong)));
+ca("baiTap là mảng hoặc { TP, JR }", tat.every((x) => Array.isArray(x.baiTap) || (x.baiTap && Object.keys(x.baiTap).every((k) => ["TP", "JR"].includes(k)))));
+ca("Phần 0 có đúng một bài xếp lớp", GIAO_TRINH_A1.phan0.bai.filter((x) => x.loai === "xepLop").length === 1);
+ca("mỗi chặng có bài kiểm tra", GIAO_TRINH_A1.chang.every((ch) => ch.kiemTra?.loai === "kiemTra"));
+ca("chủ đề đã có bài thì kết thúc nhóm Học bằng đúng một bài kiểm tra", GIAO_TRINH_A1.chang.flatMap((ch) => ch.chuDe).filter((cd) => cd.bai.length).every((cd) => cd.bai.filter((x) => x.loai === "kiemTra").length === 1));
+ca("mã chủ đề a1-cd1 đến a1-cd9 theo thứ tự", GIAO_TRINH_A1.chang.flatMap((ch) => ch.chuDe.map((cd) => cd.ma)).join() === [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `a1-cd${n}`).join());
+const chuHoc = JSON.stringify(GIAO_TRINH_A1);
+ca("nội dung học không có « — »", !chuHoc.includes("—"));
+ca("cờ phát hành là boolean", typeof MO_GIAO_TRINH_A1 === "boolean");
+const idDung = tat.flatMap((x) => [...idBaiTap(x, "TP"), ...idBaiTap(x, "JR")]);
+ca("một bài tập không nằm ở hai bài học (trừ bản dùng chung TP/JR)", (() => { const m = new Map(); for (const x of tat) for (const id of new Set([...idBaiTap(x, "TP"), ...idBaiTap(x, "JR")])) m.set(id, (m.get(id) || 0) + 1); return [...m.values()].every((n) => n === 1) || idDung.length === 0; })());
+
+/* ── 2. Luật, trên một giáo trình giả ── */
+const B = (ma, them = {}) => ({ ma, nhom: "hoc", ten: ma, khoi: [], baiTap: [], doiTuong: null, ...them });
+const doc = (ma, them) => B(ma, { khoi: [{ loai: "doan", html: "<p>x</p>" }], ...them });
+const GT = {
+  phan0: { ma: "p0", bai: [doc("p0-a"), B("p0-xl", { loai: "xepLop", baiTap: ["xl"] })] },
+  chang: [
+    { ma: "c1", chuDe: [
+      { ma: "a1-cd1", bai: [doc("1a"), B("1b", { baiTap: ["e1", "e2"] }), doc("1c"), B("1kt", { loai: "kiemTra", baiTap: ["k1"], nguongDat: 0.5 })] },
+      { ma: "a1-cd2", bai: [doc("2a"), B("2trong"), doc("2tp", { doiTuong: "TP" }), doc("2jr", { doiTuong: "JR" }), B("2kt", { loai: "kiemTra", baiTap: ["k2"] })] },
+      { ma: "a1-cd3", bai: [doc("3a"), doc("3b")] },
+    ], kiemTra: B("c1kt", { loai: "kiemTra", exam: "ex1" }) },
+    { ma: "c2", chuDe: [{ ma: "a1-cd4", bai: [doc("4a")] }, { ma: "a1-cd5", bai: [doc("5a")] }, { ma: "a1-cd6", bai: [] }], kiemTra: B("c2kt", { loai: "kiemTra", exam: "ex2" }) },
+  ],
+  khoiB: { ma: "kb", bai: [doc("kb1")] },
+  khoiC: { ma: "kc", bai: [] },
+};
+const EX = ["xl", "e1", "e2", "k1", "k2"].map((id) => ({ id }));
+const lam = (id, best = 9, max = 10) => ({ [id]: { best, max, tries: 1, at: 1 } });
+const XL = lam("xl", 5, 40);
+const chay = (o = {}) => tienTrinhGiaoTrinh(GT, { exercises: EX, hist: {}, daDoc: new Set(), doiTuong: "TP", batDauTu: "a1-cd1", ...o, daDoc: new Set(o.daDoc || []) });
+const tt = (r, ma) => r.timBai(ma)?.tt;
+
+let r = chay({ hist: {} });
+ca("chưa làm gì: bài đầu Phần 0 là bài hiện tại", tt(r, "p0-a") === "hienTai" && r.hienTai?.bai.ma === "p0-a");
+ca("chưa xếp lớp: chủ đề khoá", tt(r, "1a") === "khoa" && !r.daXepLop);
+r = chay({ daDoc: ["p0-a"] });
+ca("tới bài xếp lớp: nó là cổng", tt(r, "p0-xl") === "hienTai");
+ca("VIP không vượt bài xếp lớp", tt(chay({ daDoc: ["p0-a"], laVip: true }), "1a") === "khoa");
+ca("chưa xếp lớp thì batDauTu bị bỏ qua", chay({ daDoc: ["p0-a"], batDauTu: "a1-cd3" }).batDau === null && tt(chay({ daDoc: ["p0-a"], batDauTu: "a1-cd3" }), "1a") === "khoa");
+r = chay({ daDoc: ["p0-a"], hist: XL });
+ca("xếp lớp xong: mở bài đầu chủ đề 1, bài sau khoá", tt(r, "1a") === "hienTai" && tt(r, "1b") === "khoa");
+r = chay({ daDoc: ["p0-a"], hist: XL, laVip: true });
+ca("VIP: mở trước đúng MỘT bài", tt(r, "1a") === "hienTai" && tt(r, "1b") === "mo" && tt(r, "1c") === "khoa");
+r = chay({ daDoc: ["p0-a", "1a"], hist: { ...XL, ...lam("e1") } });
+ca("bài có bài tập: làm một nửa chưa xong", tt(r, "1b") === "hienTai");
+r = chay({ daDoc: ["p0-a", "1a"], hist: { ...XL, ...lam("e1"), ...lam("e2", 3) } });
+ca("bài có bài tập: một bài F thì chưa xong", tt(r, "1b") === "hienTai" && tt(r, "1c") === "khoa");
+r = chay({ daDoc: ["p0-a", "1a"], hist: { ...XL, ...lam("e1"), ...lam("e2", 5) } });
+ca("bài có bài tập: đủ bài, không F thì xong", tt(r, "1b") === "xong" && tt(r, "1c") === "hienTai");
+ca("bài tự luận không điểm không chặn", tt(chay({ daDoc: ["p0-a", "1a"], hist: { ...XL, ...lam("e1", 0, 0), ...lam("e2", 0, 0) } }), "1b") === "xong");
+const tiepKt = { daDoc: ["p0-a", "1a", "1c"], hist: { ...XL, ...lam("e1"), ...lam("e2") } };
+r = chay({ ...tiepKt, laVip: true });
+ca("tới bài kiểm tra: VIP không mở bài sau cổng", tt(r, "1kt") === "hienTai" && tt(r, "2a") === "khoa");
+ca("kiểm tra 40 %: chưa qua", tt(chay({ ...tiepKt, hist: { ...tiepKt.hist, ...lam("k1", 4) } }), "1kt") === "hienTai");
+ca("kiểm tra đúng 50 %: qua", tt(chay({ ...tiepKt, hist: { ...tiepKt.hist, ...lam("k1", 5) } }), "1kt") === "xong");
+ca("kiểm tra không điểm máy chấm: không chặn", tt(chay({ ...tiepKt, hist: { ...tiepKt.hist, ...lam("k1", 0, 0) } }), "1kt") === "xong");
+const quaCd1 = { daDoc: [...tiepKt.daDoc, "2a"], hist: { ...tiepKt.hist, ...lam("k1") } };
+r = chay(quaCd1);
+ca("bài đang soạn không chặn, là sapCo", tt(r, "2trong") === "sapCo" && tt(r, "2tp") === "hienTai");
+ca("[TP] không thấy bài [JR]", r.timBai("2jr") === null);
+ca("[JR] không thấy bài [TP]", (() => { const j = chay({ ...quaCd1, doiTuong: "JR" }); return j.timBai("2tp") === null && tt(j, "2jr") === "hienTai"; })());
+ca("bài mọi bài tập khoá phí không chặn", tt(chay({ ...quaCd1, daDoc: [...quaCd1.daDoc, "2tp"], biKhoa: (e) => e.id === "k2" }), "2kt") === "sapCo");
+ca("kiểm tra giữa chặng theo kết quả thi thử", (() => {
+  const h = { ...quaCd1.hist, ...lam("k2") }; const d = [...quaCd1.daDoc, "2tp", "3a", "3b"];
+  const chua = chay({ daDoc: d, hist: h }); const qua = chay({ daDoc: d, hist: h, kiemTraThi: { c1kt: { dat: true } } });
+  return tt(chua, "c1kt") === "hienTai" && tt(chua, "4a") === "khoa" && tt(qua, "c1kt") === "xong" && tt(qua, "4a") === "hienTai";
+})());
+r = chay({ daDoc: ["p0-a"], hist: XL, batDauTu: "a1-cd3" });
+ca("bắt đầu từ chủ đề 3: chủ đề 1, 2 mở, không xong", tt(r, "1a") === "mo" && tt(r, "1kt") === "mo" && tt(r, "2a") === "mo" && r.chang[0].chuDe[0].tt !== "xong");
+ca("bắt đầu từ chủ đề 3: bài hiện tại ở chủ đề 3", r.hienTai?.bai.ma === "3a" && tt(r, "3b") === "khoa");
+r = chay({ daDoc: ["p0-a"], hist: XL, batDauTu: "a1-cd5" });
+ca("bắt đầu từ chủ đề 5: kiểm tra chặng 1 mở (bỏ qua), chặng 2 vẫn là cổng", tt(r, "c1kt") === "mo" && tt(r, "5a") === "hienTai" && tt(r, "c2kt") === "khoa");
+ca("khối B khoá khi chưa xong đường chính", r.khoiB.tt === "khoa");
+r = chay({ daDoc: ["p0-a"], hist: XL, batDauTu: "khoi" });
+ca("bắt đầu « khoi »: khối B, C mở, chủ đề mở", r.khoiB.tt === "mo" && r.khoiC.tt === "mo" && tt(r, "1a") === "mo" && r.hienTai === null);
+ca("thanh tiến độ chủ đề trong [0, 1]", chay(quaCd1).chang.flatMap((c) => c.chuDe).every((c) => c.tienDo >= 0 && c.tienDo <= 1));
+ca("chủ đề qua kiểm tra là xong", chay(quaCd1).chang[0].chuDe[0].tt === "xong" && chay(quaCd1).chang[0].chuDe[1].tt === "dang");
+ca("chủ đề chưa có bài là sapCo", chay(quaCd1).chang[1].chuDe[2].tt === "sapCo");
+ca("moDuoc: xong, hiện tại, mở thì được; khoá, đang soạn thì không", ["xong", "hienTai", "mo"].every((t) => moDuoc({ tt: t })) && !["khoa", "sapCo"].some((t) => moDuoc({ tt: t })) && !moDuoc(null));
+ca("không ngõ cụt: mọi bài đã đọc thì không còn bài khoá", (() => {
+  const d = ["p0-a", "1a", "1c", "2a", "2tp", "3a", "3b", "4a", "5a"];
+  const x = chay({ daDoc: d, hist: { ...XL, ...lam("e1"), ...lam("e2"), ...lam("k1"), ...lam("k2") }, kiemTraThi: { c1kt: { dat: true }, c2kt: { dat: true } } });
+  return x.hienTai === null && x.khoiB.tt === "mo";
+})());
+ca("khung thật chạy được, chưa có nội dung thì không có bài khoá", (() => { const x = tienTrinhGiaoTrinh(GIAO_TRINH_A1, { exercises: [], hist: {}, doiTuong: "JR" }); return !["khoa"].includes(x.timBai("a1-cd1-khoi-dong")?.tt) && x.timBai("a1-cd1-tv-nghe-nghiep") === null; })());
+
+/* ── 3. Bảng quy đổi bài xếp lớp (Phần 0, mục 8.6, thang 40) ── */
+const q = (d) => batDauTuDiem(d / 40);
+ca("xếp lớp 0 đến 20 → chủ đề 1", q(0) === "a1-cd1" && q(20) === "a1-cd1");
+ca("xếp lớp 21 đến 30 → chủ đề 3", q(21) === "a1-cd3" && q(30) === "a1-cd3");
+ca("xếp lớp 31 đến 36 → chủ đề 5", q(31) === "a1-cd5" && q(36) === "a1-cd5");
+ca("xếp lớp 37 đến 40 → khối B, C", q(37) === "khoi" && q(40) === "khoi");
+ca("xếp lớp không điểm → chủ đề 1", batDauTuDiem(null) === "a1-cd1");
+
+/* ── 4. « Ôn theo kỹ năng » chỉ hiện khi đủ bài ── */
+const cay = { CO: [{ ma: "x", duKien: 2 }], CE: [{ ma: "y", duKien: 1 }] };
+ca("ôn theo kỹ năng: thiếu một kỹ năng thì ẩn", !duBaiOnKyNang(cay, (k) => (k.ma === "x" ? 1 : 1)));
+ca("ôn theo kỹ năng: đủ thì hiện", duBaiOnKyNang(cay, (k) => k.duKien));
+
+/* ── 5. Màn hình ── */
+const boCT = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").split(/\r?\n/).filter((l) => !/^\s*\/\//.test(l)).join("\n");
+const man = ["GiaoTrinhA1.jsx", "KhoiGiaoTrinh.jsx"].map((f) => `src/screens/giaoTrinh/${f}`);
+ca("có đủ file màn hình", man.every((f) => fs.existsSync(f)));
+const src = man.filter((f) => fs.existsSync(f)).map((f) => boCT(fs.readFileSync(f, "utf8"))).join("\n");
+ca("thanh tiến độ không in chữ số (tienDo chỉ vào width)", !/\{[^}]*tienDo[^}]*\}\s*%|Math\.round\([^)]*tienDo|tienDo\s*\*\s*100\)\s*\}/.test(src.replace(/width:\s*`\$\{[^`]*tienDo[^`]*`/g, "")));
+ca("không gọi tr() ở cấp module trong màn giáo trình", !/^const\s+\w+\s*=\s*tr\(/m.test(src));
+ca("khối audio: bản chép lời chỉ hiện khi đã làm bài", /chepLoi[\s\S]{0,200}daLam|daLam[\s\S]{0,200}chepLoi/.test(src));
+ca("cờ phát hành được đọc ở Luyện tập", /MO_GIAO_TRINH_A1/.test(boCT(fs.readFileSync("src/screens/practice/LuyenTheoCap.jsx", "utf8"))));
+
+console.log(`check:giaotrinh: ${dau} đạt, ${rot} rớt`);
+process.exit(rot ? 1 : 0);

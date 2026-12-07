@@ -1,0 +1,142 @@
+/* Tiến trình Giáo trình DELF A1 (08/12/2026, docs/thiet-ke-giao-trinh-A1.md mục 5). Hàm thuần, không gọi mạng.
+ *
+ * Một đường duy nhất: Phần 0 → (chặng: chủ đề → chủ đề → chủ đề → kiểm tra giữa chặng) × 3 → Khối B, Khối C.
+ * Học sinh thường đi TUẦN TỰ từng bài (quyết định chủ dự án 08/12). VIP được mở trước MỘT bài so với
+ * bài đang tới lượt, nhưng không vượt cổng: bài xếp lớp và các bài kiểm tra.
+ *
+ * ══ KHÔNG ĐƯỢC CÓ NGÕ CỤT ══ (cùng nguyên tắc tienTrinhLuyenTap.js)
+ * Bài chưa có nội dung ("sapCo"), bài mọi bài tập đều khoá phí, bài tự luận chưa có điểm đều KHÔNG
+ * chặn bước sau. Khoá chỉ là giao diện: máy chủ không biết thứ tự bài.
+ *
+ * ══ BÀI XẾP LỚP BẮT BUỘC ══ Chưa làm thì mọi chủ đề khoá, kể cả VIP. Làm rồi thì `batDauTu` (mã chủ đề,
+ * hoặc "khoi" là vào thẳng Khối B, C) cho biết các chủ đề trước đó được MỞ (không coi là xong). */
+import { tiLe, biF } from "./tienTrinhLuyenTap.js";
+
+export const NGUONG_KIEM_TRA = 0.5;
+const daLam = (h) => !!h && (h.tries ?? 0) > 0;
+
+/* Bài học theo đối tượng: bỏ bài dành riêng cho phiên bản kia; baiTap có thể là mảng id dùng chung
+   hoặc { TP: [...], JR: [...] }. */
+export const idBaiTap = (bai, doiTuong) => (Array.isArray(bai.baiTap) ? bai.baiTap : bai.baiTap?.[doiTuong] || []);
+export const hopDoiTuong = (bai, doiTuong) => !bai.doiTuong || bai.doiTuong === doiTuong;
+
+/* Bảng quy đổi điểm bài xếp lớp (Phần 0, mục 8.6, thang 40) → nơi bắt đầu. Nhận tỉ lệ 0..1. */
+export function batDauTuDiem(tl) {
+  if (tl === null || tl === undefined || Number.isNaN(tl)) return "a1-cd1";
+  const d = Math.round(tl * 40);
+  if (d <= 20) return "a1-cd1";
+  if (d <= 30) return "a1-cd3";
+  if (d <= 36) return "a1-cd5";
+  return "khoi";
+}
+
+/* Trạng thái riêng một bài học, CHƯA xét vị trí trên đường đi.
+   { xong, sapCo, baiTap (đối tượng bài tập đang có), tl (tỉ lệ trung bình hoặc null) } */
+export function tinhBai(bai, ctx) {
+  const { theoId, hist, daDoc, doiTuong } = ctx;
+  const kiemTraThi = ctx.kiemTraThi || {};
+  const biKhoa = ctx.biKhoa || (() => false);
+  if (bai.exam) {
+    const kq = kiemTraThi[bai.ma];
+    return { xong: !!kq?.dat, sapCo: false, baiTap: [], tl: kq?.tl ?? null, kq };
+  }
+  const baiTap = idBaiTap(bai, doiTuong).map((id) => theoId.get(id)).filter(Boolean);
+  const coTheLam = baiTap.filter((e) => !biKhoa(e));
+  if (!baiTap.length) {
+    const coDoc = (bai.khoi || []).length > 0;
+    return { xong: coDoc && daDoc.has(bai.ma), sapCo: !coDoc, baiTap, tl: null };
+  }
+  if (!coTheLam.length) return { xong: false, sapCo: true, baiTap, tl: null, phi: true };
+  const lamXong = coTheLam.every((e) => daLam(hist[e.id]));
+  const diem = coTheLam.map((e) => tiLe(hist[e.id])).filter((x) => x !== null);
+  const tl = diem.length ? diem.reduce((a, b) => a + b, 0) / diem.length : null;
+  let xong = lamXong && !coTheLam.some((e) => biF(hist[e.id]));
+  /* Bài kiểm tra, bài xếp lớp: ngưỡng riêng trên điểm trung bình; không có điểm máy chấm thì không chặn. */
+  if (bai.loai === "kiemTra") xong = lamXong && (tl === null || tl + 1e-9 >= (bai.nguongDat ?? NGUONG_KIEM_TRA));
+  if (bai.loai === "xepLop") xong = lamXong;
+  /* Bài đọc kèm bài tập: phần đọc nằm ngay trên bài tập, làm xong bài tập là đủ, không đòi thêm cờ đã đọc. */
+  return { xong, sapCo: false, baiTap, tl };
+}
+
+const laCong = (bai) => bai.loai === "kiemTra" || bai.loai === "xepLop";
+
+/* Toàn bộ đường đi.
+   ctx: { exercises, hist, daDoc: Set<ma>, doiTuong: "TP"|"JR", batDauTu, kiemTraThi, biKhoa, laVip }
+   Mỗi bài trả thêm `tt`: "xong" | "hienTai" | "mo" | "khoa" | "sapCo". */
+export function tienTrinhGiaoTrinh(gt, ctx) {
+  const c = { ...ctx, theoId: new Map((ctx.exercises || []).map((e) => [e.id, e])), daDoc: ctx.daDoc || new Set(), hist: ctx.hist || {} };
+  const loc = (ds) => (ds || []).filter((b) => hopDoiTuong(b, c.doiTuong));
+  const chuoi = [];
+  const them = (bai, noi) => { const o = { bai, noi, ...tinhBai(bai, c) }; chuoi.push(o); return o; };
+
+  const p0 = loc(gt.phan0.bai).map((b) => them(b, { phan: "p0" }));
+  const xepLop = p0.find((o) => o.bai.loai === "xepLop");
+  const daXepLop = !xepLop || xepLop.xong;
+  const batDau = daXepLop ? c.batDauTu || null : null;
+  const maChuDe = gt.chang.flatMap((ch) => ch.chuDe.map((cd) => cd.ma));
+  /* Chủ đề trước điểm bắt đầu được bỏ qua (mở, không chặn). "khoi": bỏ qua cả đường chính. */
+  const viTriBatDau = batDau === "khoi" ? maChuDe.length : Math.max(0, maChuDe.indexOf(batDau));
+
+  const chang = gt.chang.map((ch) => {
+    const chuDe = ch.chuDe.map((cd) => {
+      const boQua = maChuDe.indexOf(cd.ma) < viTriBatDau;
+      return { cd, boQua, bai: loc(cd.bai).map((b) => them(b, { phan: "chuDe", chuDe: cd.ma, chang: ch.ma, boQua })) };
+    });
+    const boQuaChang = chuDe.every((x) => x.boQua);
+    const kiemTra = ch.kiemTra ? them(ch.kiemTra, { phan: "kiemTraChang", chang: ch.ma, boQua: boQuaChang }) : null;
+    return { ch, chuDe, kiemTra, boQua: boQuaChang };
+  });
+
+  /* Đi một lượt theo thứ tự. */
+  let hienTai = null;
+  let vipConLuot = false;
+  for (const o of chuoi) {
+    if (o.sapCo) { o.tt = "sapCo"; continue; }
+    if (o.xong) { o.tt = "xong"; continue; }
+    if (o.noi.boQua) { o.tt = "mo"; continue; }
+    if (!hienTai) {
+      o.tt = "hienTai"; hienTai = o;
+      vipConLuot = !!c.laVip && !laCong(o.bai);
+      continue;
+    }
+    if (vipConLuot) { o.tt = "mo"; vipConLuot = false; continue; }
+    o.tt = "khoa";
+  }
+
+  const tomChuDe = (x) => {
+    const coNd = x.bai.filter((o) => o.tt !== "sapCo");
+    const xongN = coNd.filter((o) => o.tt === "xong").length;
+    const kt = [...x.bai].reverse().find((o) => o.bai.loai === "kiemTra" && o.tt !== "sapCo");
+    let tt;
+    if (!coNd.length) tt = "sapCo";
+    else if (kt ? kt.tt === "xong" : xongN === coNd.length) tt = "xong";
+    else if (coNd.some((o) => o.tt === "hienTai" || o.tt === "mo" || o.tt === "xong")) tt = "dang";
+    else tt = "khoa";
+    /* Thanh tiến độ (chủ dự án 08/12): CHỈ là tỉ lệ để vẽ thanh, giao diện không in ra chữ số. */
+    return { ...x, tt, tienDo: coNd.length ? xongN / coNd.length : 0 };
+  };
+  const changTom = chang.map((x) => ({ ...x, chuDe: x.chuDe.map(tomChuDe) }));
+
+  const duongXong = !chuoi.some((o) => o.tt === "hienTai" || o.tt === "khoa");
+  const ktCuoi = changTom[changTom.length - 1]?.kiemTra;
+  const moKhoi = batDau === "khoi" || (duongXong && !!ktCuoi && ktCuoi.tt === "xong");
+  const khoi = (k) => k && { ...k, tt: moKhoi ? "mo" : "khoa", bai: loc(k.bai).map((b) => ({ bai: b, ...tinhBai(b, c), tt: moKhoi ? "mo" : "khoa" })) };
+
+  return {
+    daXepLop,
+    batDau,
+    phan0: { ...gt.phan0, bai: p0 },
+    chang: changTom,
+    khoiB: khoi(gt.khoiB),
+    khoiC: khoi(gt.khoiC),
+    hienTai,
+    timBai: (ma) => chuoi.find((o) => o.bai.ma === ma) || null,
+  };
+}
+
+/* Một bài có mở được không (để chặn cả khi mở thẳng bằng đường dẫn). */
+export const moDuoc = (o) => !!o && (o.tt === "xong" || o.tt === "hienTai" || o.tt === "mo");
+
+/* « Ôn theo kỹ năng » (cây kỹ năng nhỏ A1) chỉ hiện khi MỌI kỹ năng nhỏ có ít nhất `duKien` bài
+   (quyết định chủ dự án 08/12). `soBai(kn)` do nơi gọi đếm (baiCuaKyNang). */
+export const duBaiOnKyNang = (cayCap, soBai) => Object.values(cayCap).flat().every((kn) => soBai(kn) >= (kn.duKien || 0));

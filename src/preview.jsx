@@ -27,7 +27,7 @@
 
    Muốn kiểm loại màn đó thì dựng riêng phần giao diện với hàm truyền vào —
    như `ONhapUsername` nhận `hoiConTrong` thay vì tự import. */
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import ReactDOM from "react-dom/client";
 import ThamTu from "./screens/student/thamTu/ThamTu.jsx";
 import MotNam from "./screens/student/paris/MotNam.jsx";
@@ -432,6 +432,8 @@ const LOI_NGHE_THU = {
   phan_tich: { loai: "Bốn đoạn hội thoại ngắn", chu_de: "Hỏi đường và đi lại bằng tàu, xe buýt, taxi.", y_chinh: ["Hội thoại 1: mua vé tàu một chiều đi Lyon, 40 euro.", "Hội thoại 2: hỏi xe buýt có đến toà thị chính không."] },
 };
 import { LuyenTheoCap, ChiTietKyNho, MeoKyNho, capDelfDaXem } from "./screens/practice/LuyenTheoCap.jsx";
+import GiaoTrinhA1 from "./screens/giaoTrinh/GiaoTrinhA1.jsx";
+import { GIAO_TRINH_A1 } from "./content/giaoTrinh/a1/index.js";
 import ChonKyThi from "./screens/practice/ChonKyThi.jsx";
 import ThanhTuu from "./screens/practice/ThanhTuu.jsx";
 import { KY_NANG } from "./content/luyenTap/kyNang.js";
@@ -1181,6 +1183,53 @@ function LuyenCapThu() {
   );
 }
 
+/* Giáo trình A1 (08/12): dữ liệu GIẢ chỉ để xem bố cục. Khung thật GIAO_TRINH_A1, chép thêm vài khối đọc và
+   bài tập giả vào Phần 0 và Chủ đề 1. Ô chọn: chưa chọn bản / chưa xếp lớp / đang học chủ đề 1, VIP. */
+const BT_GT = ["gt-xl", "gt-chao-1", "gt-chao-2", "gt-kt1"].map((id) => ({ id, level: "A1", title: { "gt-xl": "Test de positionnement (40 questions)", "gt-chao-1": "Saluer et prendre congé : associer", "gt-chao-2": "Tu ou vous ? Choisir la bonne formule", "gt-kt1": "Évaluation du thème 1" }[id], questions: [{}, {}, {}] }));
+function gtThu() {
+  const gt = structuredClone(GIAO_TRINH_A1);
+  const p0 = gt.phan0.bai;
+  p0[0].khoi = [{ loai: "doan", html: "<p>Le <strong>DELF</strong> (Diplôme d'études en langue française) est un diplôme officiel du ministère français de l'Éducation nationale. Il est valable à vie.</p><h3>Bốn kỹ năng, 100 điểm</h3><p>Nghe, Đọc, Viết, Nói: mỗi phần 25 điểm. Đậu khi tổng từ 50/100 và không phần nào dưới 5/25.</p>" },
+    { loai: "luuY", ds: ["Bằng DELF <strong>không hết hạn</strong>.", "Thi A1 không cần có bằng nào trước đó."] }];
+  for (const b of p0.slice(1, 7)) b.khoi = [{ loai: "doan", html: "<p>Nội dung mẫu của bài « " + b.ten + " ».</p>" }];
+  p0[7].baiTap = ["gt-xl"];
+  const cd1 = gt.chang[0].chuDe[0].bai;
+  cd1[0].khoi = [{ loai: "hinh", src: "/leon/chao.webp", alt: "Léon chào", chuThich: "Quan sát: hai người đang làm gì?" }];
+  cd1[1].khoi = [
+    { loai: "hoiThoai", tieuDe: "À la réception", luot: [{ ai: "Réceptionniste", fr: "Bonjour madame !", vi: "Chào bà!" }, { ai: "Mme Lan", fr: "Bonjour monsieur. Je m'appelle Lan Nguyễn.", vi: "Chào ông. Tôi tên là Lan Nguyễn." }, { ai: "Réceptionniste", fr: "Enchanté. Au revoir, bonne journée !", vi: "Rất vui được gặp bà. Tạm biệt, chúc một ngày tốt lành!" }] },
+    { loai: "mauCau", tieuDe: "Chào hỏi", hang: [["Chào", "Bonjour madame.", "Salut !"], ["Hỏi thăm", "Comment allez-vous ?", "Ça va ?"], ["Tạm biệt", "Au revoir, bonne journée.", "Ciao ! À plus !"]] },
+    { loai: "audio", tieuDe: "Nghe hội thoại", url: "", chepLoi: ["Bonjour madame !", "Bonjour monsieur."] },
+  ];
+  cd1[1].baiTap = ["gt-chao-1", "gt-chao-2"];
+  cd1[cd1.length - 3].baiTap = ["gt-kt1"];
+  cd1[cd1.length - 2].khoi = [{ loai: "tuDanhGia", muc: [{ ma: "saluer", fr: "Je peux saluer et prendre congé.", vi: "Tôi chào hỏi, tạm biệt được." }, { ma: "nom", fr: "Je peux dire mon nom et l'épeler.", vi: "Tôi nói và đánh vần được tên mình." }] }];
+  for (const b of cd1.slice(2, 6)) b.khoi = [{ loai: "doan", html: "<p>Nội dung mẫu của bài « " + b.ten + " ».</p>" }];
+  return gt;
+}
+function GiaoTrinhThu() {
+  const [kieu, setKieu] = useState("dang");
+  const [vip, setVip] = useState(false);
+  const gt = useMemo(gtThu, []);
+  const p0 = GIAO_TRINH_A1.phan0.bai.slice(0, 7).map((b) => b.ma);
+  const du = {
+    chua: { hocVien: null, daDoc: new Set(), tuDanhGia: {} },
+    xepLop: { hocVien: { doi_tuong: "TP", bat_dau_tu: null }, daDoc: new Set(p0.slice(0, 7)), tuDanhGia: {} },
+    dang: { hocVien: { doi_tuong: "TP", bat_dau_tu: "a1-cd1" }, daDoc: new Set([...p0, "a1-cd1-khoi-dong"]), tuDanhGia: {} },
+  }[kieu];
+  const hist = kieu === "dang" ? { "gt-xl": { best: 14, max: 40, tries: 1, at: 1 }, "gt-chao-1": { best: 8, max: 10, tries: 1, at: 2 } } : {};
+  return (
+    <div className="mx-auto max-w-5xl p-4">
+      <div className="mb-4 flex flex-wrap gap-3 text-sm font-bold text-ink">
+        {[["chua", "Chưa chọn bản"], ["xepLop", "Tới bài xếp lớp"], ["dang", "Đang học Chủ đề 1"]].map(([k, ten]) => (
+          <label key={k} className="flex items-center gap-1.5"><input type="radio" checked={kieu === k} onChange={() => { try { sessionStorage.removeItem("mcf-gt-a1"); } catch { /* bỏ qua */ } setKieu(k); }} /> {ten}</label>
+        ))}
+        <label className="flex items-center gap-1.5"><input type="checkbox" checked={vip} onChange={(e) => setVip(e.target.checked)} /> VIP</label>
+      </div>
+      <GiaoTrinhA1 key={kieu} gt={gt} exercises={BT_GT} hist={hist} biKhoa={() => false} laVip={vip} duLieu={du} onMoBai={(ex) => alert("Mở bài: " + ex.title)} />
+    </div>
+  );
+}
+
 /* 17/11 (hồ sơ bản quyền): chụp màn hình tự động bằng trình duyệt chạy ẩn.
    ?man=/etudiant/tu-vung mở thẳng màn đó, ?vai=prof dựng vỏ giáo viên, ?chup ẩn thanh điều khiển xem thử. */
 const THAM_XT = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search);
@@ -1267,6 +1316,7 @@ function Preview() {
     ["/etudiant/xem-lai-dau", "Thách đấu: xem lại câu sai"],
     ["/etudiant/ngu-phap", "Học ngữ pháp"],
     ["/etudiant/luyen-cap", "Luyện tập theo trình độ"],
+    ["/etudiant/giao-trinh-a1", "Giáo trình DELF A1"],
     ["/professeur/theo-doi-thu", "Giáo viên: theo dõi học sinh (31 HS)"],
     ["/professeur/soan-bai-thu", "Giáo viên: soạn bài (Builder)"],
     ["/professeur/xem-de-thu", "Giáo viên: xem đề như học sinh"],
@@ -1458,6 +1508,7 @@ function Preview() {
           <Route path="/etudiant/the-bo" element={<><Controls /><TheBoThu /></>} />
           <Route path="/etudiant/neo" element={<><Controls /><NeoThu /></>} />
           <Route path="/etudiant/luyen-cap" element={<><Controls /><LuyenCapThu /></>} />
+          <Route path="/etudiant/giao-trinh-a1" element={<><Controls /><GiaoTrinhThu /></>} />
           <Route path="/professeur/chon-doan" element={<><Controls /><ChonDoanThu /></>} />
           <Route path="/etudiant/ngu-phap" element={<><Controls /><NguPhap /></>} />
           <Route path="/etudiant/tien-bo" element={<><Controls /><TienBoVip name="Minh Anh" thu={tienBoThu()} /></>} />
