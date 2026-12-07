@@ -27,6 +27,9 @@ export async function batDauKiemTra(cap) {
   try {
     const { data, error } = await supabase.rpc("bat_dau_kiem_tra", { p_cap: cap || null });
     if (error) return { ok: false, ly_do: "loi_mang", chiTiet: error.message };
+    /* Hồ sơ chưa khai trình độ (nên mới phải chọn): tự khai trình độ vừa chọn để lần sau không hỏi lại
+       (migration 263; máy chủ chỉ ghi khi hồ sơ còn trống). Hỏng thì bỏ qua, lượt vẫn chạy. */
+    if (data?.ok && cap) { try { await supabase.rpc("tu_khai_trinh_do", { p_cap: cap }); } catch { /* bỏ qua */ } }
     return data ?? { ok: false, ly_do: "loi_mang" };
   } catch (e) {
     return { ok: false, ly_do: "loi_mang", chiTiet: String(e?.message || e) };

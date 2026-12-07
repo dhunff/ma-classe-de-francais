@@ -625,7 +625,8 @@ function BaiKhoa({ bai }) {
  * 4 câu trắc nghiệm / đúng-sai ngẫu nhiên mỗi trình độ A1 → C1 (20 câu), lấy từ chính
  * ngân hàng câu luyện. Trình độ đầu tiên có dưới 3/4 câu đúng là nơi nên bắt đầu;
  * đúng hết thì gợi ý ôn C1. Kết quả lưu ở máy (localStorage) để trang chủ dùng khi
- * hồ sơ chưa có trình độ. Đây là GỢI Ý, không đổi trình độ trong hồ sơ. */
+ * hồ sơ chưa có trình độ. Từ 07/12 (migration 263): hồ sơ CHƯA khai trình độ thì kết quả được tự khai
+ * vào hồ sơ; hồ sơ đã có trình độ thì không đổi. */
 const CAP_XEP = ["A1", "A2", "B1", "B2", "C1"];
 export const KHOA_XEP = "mcf-xep-trinh-do";
 function XepTrinhDo({ goc }) {
@@ -641,6 +642,8 @@ function XepTrinhDo({ goc }) {
     const nen = yeu ? yeu.c : "C1";
     setKq({ theoCap, nen, vung: !yeu });
     try { localStorage.setItem(KHOA_XEP, JSON.stringify({ cap: nen, luc: Date.now() })); } catch { /* bỏ qua */ }
+    /* Chưa đăng nhập thì máy chủ trả null, không ghi gì. */
+    supabase.rpc("tu_khai_trinh_do", { p_cap: nen }).then(() => {}, () => {});
   };
   const dau = kq && TAT_CA.find((b) => b.cap === kq.nen);
   return (

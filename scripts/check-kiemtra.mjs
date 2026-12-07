@@ -128,5 +128,12 @@ la(/<TheKiemTra /.test(boCTJs(doc("src/screens/student/OnHomNay.jsx"))), "lời 
 la(/<KetQuaKiemTraGV userId=/.test(boCTJs(doc("src/screens/teacher/TeacherScreens.jsx"))), "khối giáo viên trong StudentDossier");
 la(/if \(!tt \|\| !\(tt\.dang_lam \|\| tt\.duoc_lam\)\) return null/.test(MAN), "lời mời chỉ hiện khi được làm hoặc đang dở (không bắt buộc)");
 
+/* ── 7. Tự khai trình độ khi hồ sơ trống (263) ── */
+const TK = hamTrong(boCTSql(doc("supabase/migrations/263_tu_khai_trinh_do.sql")), "tu_khai_trinh_do");
+la(/where id = v_uid and nullif\(btrim\(coalesce\(level, ''\)\), ''\) is null/.test(TK), "263 chỉ ghi trình độ khi hồ sơ còn trống (không đè)");
+la(/if nullif\(btrim\(coalesce\(v_cu, ''\)\), ''\) is not null then return v_cu/.test(TK), "263 hồ sơ đã có trình độ thì trả lại, không ghi");
+la(/data\?\.ok && cap\) \{ try \{ await supabase\.rpc\("tu_khai_trinh_do"/.test(boCTJs(doc("src/shared/kiemTra.js"))), "mở lượt có chọn trình độ thì tự khai vào hồ sơ");
+la(/rpc\("tu_khai_trinh_do", \{ p_cap: nen \}\)/.test(boCTJs(doc("src/screens/student/NguPhap.jsx"))), "bài xếp trình độ tự khai vào hồ sơ");
+
 console.log(`check:kiemtra  ${dat} đạt, ${hong} hỏng`);
 process.exit(hong ? 1 : 0);
