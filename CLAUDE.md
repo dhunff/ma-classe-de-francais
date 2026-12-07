@@ -66,6 +66,7 @@ npm run check:lichon       # lịch ôn chung 252: SM-2 SQL ↔ sm2.js, không c
 npm run check:onhomnay     # « Ôn hôm nay »: không đọc đáp án/lich_on, lời giải chỉ sau khi chấm, không hiện số, xen kẽ L7, 253 khớp loại câu, bảng ôn có trigger ngày học (35 ca)
 npm run check:dokho        # bài khó hơn: 3 lượt trên 90 % cùng kỹ năng lớn, cấp rồi tỉ lệ đúng chung (≥ 20 mẫu), không hiện số, 255 chỉ đọc (39 ca)
 npm run check:vietlai      # viết lại bắt buộc: luật chọn bài JS ↔ 258, chưa có bản sửa thì không xong, mục loi_viet không chép bài, không lộ bản đúng (43 ca)
+npm run check:goiy         # gợi ý từng bước: nháp không ra trình duyệt, bước không chứa đáp án (JS ↔ 259), máy chủ ghi xem_goi_y, đúng nhờ gợi ý = q 3, 260 đúng bản sinh (84 ca)
 npm run check:db           # database THẬT có khớp giả định của mã nguồn không
 ```
 
@@ -1419,6 +1420,10 @@ Nói: lô 53 (`scripts/nhap/lo53_noi_tcf*.mjs` → migration **217**), ĐỦ k�
   · Trình duyệt: PracticeWorkspace HOÃN `onFinish` (lịch sử, blob) tới khi `NhanXetVietLuyen` báo đủ lan_thu ≥ 2 (`trangThaiVietLai`); đọc lan_thu bằng select `pe_ai_goi_y` sau khi chấm. Không đọc được (chưa có 258) thì cư xử như trước.
   · Lỗi còn lại trong phiếu bản sửa (tối đa 8, đoạn trích ≤ 160 ký tự) → `lich_on` loại 'loi_viet', ma = `<id phiếu>:<vị trí>`, hạn 3 ngày sau; không chép chữ bài viết. `muc_on_hom_nay` trả đoạn sai + giải thích, KHÔNG trả `sua`; chấm ở `cham_loi_viet(ma, tra_loi, khong_nho)` (không phân biệt hoa thường, dấu câu cuối, nháy cong; dấu tiếng Pháp vẫn tính).
   · Chi phí AI: mỗi bài viết giờ tốn HAI lượt chấm (bản đầu + bản sửa), cùng hạn mức 6 lượt/ngày của cham-pe (VIP không giới hạn).
+- **Gợi ý thay đáp án, Phần D chặng 6 — 07/12** (migration 259, 260; `shared/goiY.js` luật thuần, `shared/goiYDuLieu.js`, `screens/practice/NutGoiY.jsx`, `/professeur/goi-y` = `screens/teacher/DuyetGoiY.jsx`, `npm run check:goiy`, thử DB `scripts/kiem-goi-y.sql`).
+  · `goi_y_cau` (tối đa 3 bước, nhap | duyet | bo) KHÔNG nằm trong payload, KHÔNG khoá ngoại tới questions (lưu bài có lúc xoá rồi chèn lại câu). Bảng khoá kín, không policy: học sinh chỉ qua `cau_co_goi_y(qids)` (id + số bước) và `xem_goi_y(qid, buoc)` (một bước, chỉ bản đã duyệt, bước sau đòi bước trước trong 3 giờ, 300 lần / 24 giờ). Giáo viên qua `ds_goi_y_giao_vien()` (kèm đáp án) và `luu_goi_y` (từ chối DUYỆT bản có bước chứa nguyên đáp án, `_goi_y_lo_dap_an` khớp `buocLoDapAn`).
+  · `xem_goi_y` tự ghi `su_kien_hoc` 'xem_goi_y' ở máy chủ (client không ghiSuKien loại này). Trigger `answers` và `on_tap_luot`: trả lời ĐÚNG trong 3 giờ sau khi mở gợi ý của câu → 'dung_co_goi_y' (q 3); một lần mở chỉ tính một lần trả lời (`dung_luc`). `_lich_on_ghi` 259 = 252 + một ngoại lệ: đúng nhờ gợi ý ở câu chưa có trong lịch vẫn TẠO dòng (gặp lại sau 1 ngày). Sửa `_lich_on_ghi` lần sau thì chép từ 259.
+  · Bản nháp: chọn câu bằng `scripts/goi-y/chon-cau-kho.sql` (chỉ đọc), viết vào `scripts/goi-y/nhap-lo<N>.json` (kèm `dapAn` để máy kiểm, không nạp), sinh migration bằng `node scripts/goi-y/sinh-sql.mjs nhap-lo<N>.json <số>` (chỉ 'nhap', không đè). Không viết gợi ý cho câu Nghe chưa có lời chép. Lô 1: 9 câu; câu `qmuof28wy013` (« ______ côté de la gare ») có đáp án lưu là « au » mà lời giải nói « à côté de »: chờ chủ dự án.
 - `s:mcf-submissions` vẫn giữ làm sao lưu, chưa xoá.
 
 

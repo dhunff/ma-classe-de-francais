@@ -60,6 +60,8 @@ import ChonKyThi from "./screens/practice/ChonKyThi.jsx";
 import ThanhTuu from "./screens/practice/ThanhTuu.jsx";
 import { canVietLai, trangThaiVietLai } from "./shared/vietLai.js";
 import { docBaiChoVietLai } from "./shared/chamPeAI.js";
+import NutGoiY from "./screens/practice/NutGoiY.jsx";
+import { API_GOI_Y } from "./shared/goiYDuLieu.js";
 import { CAP_DO, CAP_TCF, capMacDinh, duongKyLon, timKyNho, kyNhoCuaBai, khoaThuTu, gopDiemNoi, baiTiepTheo, NGUONG_F } from "./shared/tienTrinhLuyenTap.js";
 
 /* ============================================================
@@ -1299,7 +1301,7 @@ function HubMenu({ onEdit, onDup, onDel, onMove }) {
 /* ============ Workspace tự luyện — chấm ngay ============ */
 /* `chamBang` (23/10): hàm chấm thay cho gradeRemote, cùng hình dạng kết quả, dùng cho
    « Bài luyện của tôi » (câu ghép từ nhiều bài, chấm bằng cham-on-tap). */
-export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang = null, kyNho = null, baiTiep = null, onMuaVip = null }) {
+export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang = null, kyNho = null, baiTiep = null, onMuaVip = null, apiGoiY = API_GOI_Y }) {
   const [answers, setAnswers] = useState({});
   const [confirmCount, setConfirmCount] = useState(null);   // ⚠️ copie incomplète
   const t = useT();
@@ -1327,6 +1329,14 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
      phiếu bản sửa (lan_thu ≥ 2): tới lúc đó KHÔNG gọi onFinish (không ghi lịch sử, không mở bài sau), y như
      máy chủ không tính lượt 'cho_viet_lai'. lanThu: { [qId]: số | null } của lượt đang xem. */
   const batBuocVietLai = canVietLai(ex) && !chamBang;
+  /* Câu nào có gợi ý đã duyệt: { [qId]: số bước }. Nội dung gợi ý chỉ về khi bấm (xem_goi_y). */
+  const [goiY, setGoiY] = useState({});
+  useEffect(() => {
+    let con = true;
+    const ids = (ex.questions ?? []).filter((q) => ["qcm", "fill", "conj"].includes(q.type)).map((q) => q.id);
+    if (ids.length) apiGoiY.docCauCoGoiY(ids).then((m) => { if (con) setGoiY(m || {}); });
+    return () => { con = false; };
+  }, [ex.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const [lanThu, setLanThu] = useState({});
   const choGhiXong = useRef(null);
   const ttVietLai = batBuocVietLai ? trangThaiVietLai(ex, lanThu) : null;
@@ -1736,6 +1746,8 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
             <WrongExplanation show={graded && good === false} explanation={q.explanation || q.explication || ex.explications} />
           </div>
         )}
+        {/* Gợi ý từng bước (07/12, Phần D chặng 6, migration 259): chỉ câu có gợi ý đã duyệt, khoá khi đã nộp. */}
+        <NutGoiY qid={q.id} tong={goiY[q.id]} xem={apiGoiY.xemGoiY} khoa={graded || dangCham} mau={dam} />
       </div>
     );
   });

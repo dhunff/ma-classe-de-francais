@@ -41,6 +41,8 @@ export const TEACHER_NAV = [
   { to: "/professeur/thong-bao", nhom: "lop", labelKey: "nav.notify", Icon: Megaphone },
   /* Khiếu nại điểm AI chấm bài viết (06/11, migration 196): xem lại, chấm lại hoặc giữ nguyên. */
   { to: "/professeur/khieu-nai-diem", nhom: "lop", labelKey: "nav.scoreAppeals", Icon: Scale },
+  /* Duyệt gợi ý từng bước (07/12, Phần D chặng 6, migration 259): học sinh chỉ thấy bản đã duyệt. */
+  { to: "/professeur/goi-y", nhom: "noi_dung", labelKey: "nav.hints", Icon: Lightbulb },
   /* Danh sách đen: chặn email đăng nhập (09/11, migration 197). */
   { to: "/professeur/danh-sach-den", nhom: "lop", labelKey: "nav.blocklist", Icon: Ban },
   /* 07/10, theo chủ dự án: giáo viên chỉ còn quản lý học sinh, cấp quyền bài,

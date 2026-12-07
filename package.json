@@ -51,7 +51,8 @@
     "check:lichon": "node scripts/check-lichon.mjs",
     "check:onhomnay": "node scripts/check-onhomnay.mjs",
     "check:dokho": "node scripts/check-dokho.mjs",
-    "check:vietlai": "node scripts/check-vietlai.mjs"
+    "check:vietlai": "node scripts/check-vietlai.mjs",
+    "check:goiy": "node scripts/check-goiy.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

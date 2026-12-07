@@ -10,6 +10,8 @@ import { tronPa, ghepSap, dungCauNguPhap } from "../../content/nguPhap/cham.js";
 import { SO_MUC_PHIEN, NUT_THE, docMucOnHomNay, chuanHoaMuc, xepXenKe, chamCauOn, chamThe, ghiCauNguPhapOn, chamLoiViet } from "../../shared/onHomNay.js";
 import { SO_KIEM_CON_NHO, kyDangVuot, chonCauKiem } from "../../shared/doKho.js";
 import { docCauKiem, docDoKho, kyCuaLuot, kyCuaMuc } from "../../shared/duLieuDoKho.js";
+import { docCauCoGoiY, xemGoiY } from "../../shared/goiYDuLieu.js";
+import NutGoiY from "../practice/NutGoiY.jsx";
 
 /* « Ôn hôm nay » (06/12, Phần D chặng 2). Luật ở docs/phan-tich-C-nguyen-tac.md mục 3:
  *   L1  đáp án và lời giải chỉ hiện SAU khi trả lời hoặc bấm « Không nhớ ». Câu hỏi: trình duyệt
@@ -22,7 +24,8 @@ import { docCauKiem, docDoKho, kyCuaLuot, kyCuaMuc } from "../../shared/duLieuDo
  *
  * Xem thử: /preview.html → « Ôn hôm nay » (prop `duLieu` + `api` giả). */
 
-const API_THAT = { docMuc: docMucOnHomNay, chamCau: chamCauOn, chamThe, ghiNguPhap: ghiCauNguPhapOn, chamLoiViet, docKiem: docCauKiem, docDoKho };
+const API_THAT = { docMuc: docMucOnHomNay, chamCau: chamCauOn, chamThe, ghiNguPhap: ghiCauNguPhapOn, chamLoiViet, docKiem: docCauKiem, docDoKho,
+  docCauCoGoiY, xemGoiY };
 const NGUON = { nguon: "on_hom_nay" };
 
 const nutChinh = "inline-flex cursor-pointer items-center gap-2 rounded-full border-0 bg-primary px-5 py-2.5 font-sans text-sm font-bold text-on-primary transition-transform active:scale-95";
@@ -84,6 +87,13 @@ function MucCau({ muc, api, onXong }) {
   const [loi, setLoi] = useState("");
   const oNhap = useRef(null);
   useEffect(() => { if (q.type !== "qcm") oNhap.current?.focus(); }, [q.type]);
+  /* Gợi ý từng bước (Phần D chặng 6, migration 259). Đúng sau khi mở gợi ý → máy chủ tính 'dung_co_goi_y'. */
+  const [tongGoiY, setTongGoiY] = useState(0);
+  useEffect(() => {
+    let con = true;
+    api.docCauCoGoiY?.([q.id]).then((m) => { if (con) setTongGoiY(m?.[q.id] || 0); });
+    return () => { con = false; };
+  }, [q.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const coTl = q.type === "qcm" ? tl != null : String(tl ?? "").trim() !== "";
   const gui = async (khongNho) => {
@@ -138,6 +148,7 @@ function MucCau({ muc, api, onXong }) {
           className={`mt-4 w-full rounded-2xl border-2 border-solid bg-surface px-4 py-3 font-sans text-lg text-ink outline-none focus:border-primary ${kq ? (kq.correct ? "border-ok" : "border-danger") : "border-line"}`} />
       )}
 
+      {api.xemGoiY && <NutGoiY qid={q.id} tong={tongGoiY} xem={api.xemGoiY} khoa={!!kq || dang} />}
       {kq ? <KetQua dung={kq.correct} khongNho={kq.khongNho} dapAn={kq.expected} loiGiai={kq.explanation} onTiep={() => onXong(kq.correct)} />
         : <NutKiem onKiem={() => gui(false)} onKhongNho={() => gui(true)} dang={dang} loi={loi} />}
     </div>

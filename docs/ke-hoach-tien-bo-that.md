@@ -98,6 +98,7 @@ Các nguyên tắc dưới đây đã kiểm nguồn ngày 06/12/2026; nguồn �
 
 - Câu khó có gợi ý từng bước. Chỉ câu tự làm đúng không cần gợi ý mới tính là « đã thuộc ».
 - Đi cùng việc nâng độ khó B1, B2 đang làm dở.
+- **Đã làm 07/12 (Phần D chặng 6, migration 259, 260, `check:goiy`):** nút « Gợi ý » ở Luyện tập và « Ôn hôm nay », mở từng bước (tối đa 3), chỉ gợi ý giáo viên đã duyệt ở `/professeur/goi-y`. Đúng sau khi mở gợi ý tính là « đúng nhờ gợi ý » (q 3) và câu vẫn vào lịch ôn. Lô nháp đầu: 9 câu khó nhất có nguồn (6 câu Nghe chưa có lời chép bị bỏ qua).
 
 ---
 
