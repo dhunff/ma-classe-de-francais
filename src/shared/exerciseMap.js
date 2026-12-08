@@ -69,6 +69,9 @@ export const EX_META = [
   "audioLuyen",
   /* Cây Luyện tập theo trình độ (01/11): kỹ năng nhỏ, vòng học|on|chot, thứ tự trong kỹ năng. */
   "kyNang", "vong", "thuTu",
+  /* Giáo trình DELF A1 (08/12, docs/thiet-ke-giao-trinh-A1.md): { cap, maBai, doiTuong } của bài học
+     chứa bài tập. Thiếu ở đây thì giáo viên bấm Lưu là mất dấu bài thuộc bài học nào. */
+  "giaoTrinh",
 ];
 export const Q_COLUMNS = ["id", "type", "prompt", "explanation"];
 

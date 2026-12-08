@@ -214,10 +214,12 @@ function TrangChuDe({ x, onBack, onMoBai }) {
   );
 }
 
-function TrangBai({ o, hist, du, onBack, onMoBai, onDaDoc, onLuuTuDanhGia, onTiep }) {
+function TrangBai({ o, hist, du, doiTuong, onBack, onMoBai, onDaDoc, onLuuTuDanhGia, onTiep }) {
   const [dangGhi, setDangGhi] = useState(false);
   const [loi, setLoi] = useState(false);
-  const chiDoc = !o.baiTap.length && !o.bai.exam && (o.bai.khoi || []).length > 0;
+  // Khối gắn [TP] hoặc [JR] chỉ hiện cho bản học sinh đã chọn.
+  const khoi = (o.bai.khoi || []).filter((k) => !k.doiTuong || k.doiTuong === doiTuong);
+  const chiDoc = !o.baiTap.length && !o.bai.exam && khoi.length > 0;
   const daLamHet = o.baiTap.length > 0 && o.baiTap.every((e) => (hist[e.id]?.tries ?? 0) > 0);
   const xongDoc = async () => {
     setLoi(false); setDangGhi(true);
@@ -228,9 +230,9 @@ function TrangBai({ o, hist, du, onBack, onMoBai, onDaDoc, onLuuTuDanhGia, onTie
       <button type="button" onClick={onBack} className={`${nutPhu} justify-self-start`}><ChevronLeft size={17} /> {tr("Quay lại", "Retour", "Back")}</button>
       <h2 className="m-0 text-2xl font-extrabold text-ink">{o.bai.ten}</h2>
       {o.tt === "sapCo" && <p className="m-0 rounded-2xl bg-surface2 p-4 text-sm text-soft">{tr("Bài này đang được soạn và không chặn đường đi của bạn.", "Leçon en préparation, elle ne bloque pas la suite.", "This lesson is being prepared and doesn't block your path.")}</p>}
-      {(o.bai.khoi || []).length > 0 && (
+      {khoi.length > 0 && (
         <article className="rounded-3xl border border-solid border-line bg-surface p-5">
-          {o.bai.khoi.map((k, i) => <KhoiGT key={i} k={k} daLam={daLamHet} tuDanhGia={du.tuDanhGia[o.bai.ma]} onLuuTuDanhGia={(muc) => onLuuTuDanhGia(o.bai.ma, muc)} />)}
+          {khoi.map((k, i) => <KhoiGT key={i} k={k} daLam={daLamHet} tuDanhGia={du.tuDanhGia[o.bai.ma]} onLuuTuDanhGia={(muc) => onLuuTuDanhGia(o.bai.ma, muc)} />)}
         </article>
       )}
       {o.baiTap.length > 0 && (
@@ -349,7 +351,7 @@ export default function GiaoTrinhA1({ gt = GIAO_TRINH_A1, exercises, hist, biKho
     const o = r.timBai(viTri.ma);
     const ve = () => di(viTri.tu ? { trang: "chuDe", ma: viTri.tu } : { trang: "banDo" });
     noiDung = moDuoc(o) || o.tt === "sapCo"
-      ? <TrangBai o={o} hist={hist} du={du} onBack={ve} onMoBai={(ex) => onMoBai?.(ex, o.bai.ma)} onDaDoc={daDoc} onLuuTuDanhGia={luuTdg}
+      ? <TrangBai o={o} hist={hist} du={du} doiTuong={doiTuong} onBack={ve} onMoBai={(ex) => onMoBai?.(ex, o.bai.ma)} onDaDoc={daDoc} onLuuTuDanhGia={luuTdg}
           onTiep={() => { const sau = tienTrinhGiaoTrinh(gt, { exercises, hist, daDoc: new Set([...du.daDoc, o.bai.ma]), doiTuong, batDauTu: du.hocVien?.bat_dau_tu, kiemTraThi, biKhoa, laVip }).hienTai; di(sau ? { trang: "bai", ma: sau.bai.ma, tu: sau.noi.chuDe || null } : { trang: "banDo" }); }} />
       : <BanDo r={r} doiTuong={doiTuong} onDoiDoiTuong={() => setDoiBan(true)} onMoChuDe={(x) => di({ trang: "chuDe", ma: x.cd.ma })} onMoBai={moBai} />;
   } else {

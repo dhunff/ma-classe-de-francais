@@ -18,11 +18,33 @@ ca("đối tượng hợp lệ", tat.every((x) => [null, undefined, "TP", "JR"].
 ca("baiTap là mảng hoặc { TP, JR }", tat.every((x) => Array.isArray(x.baiTap) || (x.baiTap && Object.keys(x.baiTap).every((k) => ["TP", "JR"].includes(k)))));
 ca("Phần 0 có đúng một bài xếp lớp", GIAO_TRINH_A1.phan0.bai.filter((x) => x.loai === "xepLop").length === 1);
 ca("mỗi chặng có bài kiểm tra", GIAO_TRINH_A1.chang.every((ch) => ch.kiemTra?.loai === "kiemTra"));
+/* Id bài tập trong khung phải có bài thật trong một migration (insert vào exercises), không thì bài học
+   trỏ vào id ma: im lặng coi như chỉ có phần đọc mãi mãi. */
+{
+  const sql = fs.readdirSync("supabase/migrations").filter((f) => f.endsWith(".sql")).map((f) => fs.readFileSync(`supabase/migrations/${f}`, "utf8")).join("\n");
+  const ids = [...new Set(tat.flatMap((x) => [...idBaiTap(x, "TP"), ...idBaiTap(x, "JR")]))];
+  const ma = ids.filter((id) => !sql.includes(`insert into public.exercises (id, store`) || !new RegExp(`values \\('${id}', '`).test(sql));
+  ca(`id bài tập trong khung có bài thật trong migration${ma.length ? " (thiếu: " + ma.join(", ") + ")" : ""}`, ids.length > 0 && !ma.length);
+  ca("bài xếp lớp và bài kiểm tra Chủ đề 1 có bài tập", ["a1-p0-xep-lop", "a1-cd1-kiem-tra"].every((m) => idBaiTap(tat.find((x) => x.ma === m), "TP").length > 0));
+  ca("bài học riêng một bản chỉ dùng mảng id", tat.every((x) => !x.doiTuong || Array.isArray(x.baiTap)));
+}
 ca("chủ đề đã có bài thì kết thúc nhóm Học bằng đúng một bài kiểm tra", GIAO_TRINH_A1.chang.flatMap((ch) => ch.chuDe).filter((cd) => cd.bai.length).every((cd) => cd.bai.filter((x) => x.loai === "kiemTra").length === 1));
 ca("mã chủ đề a1-cd1 đến a1-cd9 theo thứ tự", GIAO_TRINH_A1.chang.flatMap((ch) => ch.chuDe.map((cd) => cd.ma)).join() === [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `a1-cd${n}`).join());
 const chuHoc = JSON.stringify(GIAO_TRINH_A1);
 ca("nội dung học không có « — »", !chuHoc.includes("—"));
 ca("cờ phát hành là boolean", typeof MO_GIAO_TRINH_A1 === "boolean");
+/* Phần đọc chuyển từ Word (giai đoạn 2, 08/12): bài nào cũng có khối, khối đúng loại, không lọt chỗ
+   dành cho người soạn ([HÌNH], [AUDIO], [CẦN KIỂM TRA], đáp án) và đối tượng khối hợp lệ. */
+const LOAI_KHOI = ["doan", "bang", "luuY", "loi", "vidu", "hoiThoai", "audio", "hinh", "mauCau", "tuDanhGia", "luyenNoi", "chuCai", "dau", "ipa"];
+const daNhap = [...GIAO_TRINH_A1.phan0.bai, ...GIAO_TRINH_A1.chang[0].chuDe[0].bai].filter((b) => !b.loai);
+ca("Phần 0 và Chủ đề 1: mọi bài học thường có phần đọc", daNhap.every((b) => b.khoi.length > 0));
+const moiKhoi = tat.flatMap((b) => b.khoi.map((k) => ({ b, k })));
+ca("khối có loại hợp lệ", moiKhoi.every(({ k }) => LOAI_KHOI.includes(k.loai)));
+ca("đối tượng của khối hợp lệ", moiKhoi.every(({ k }) => [undefined, "TP", "JR"].includes(k.doiTuong)));
+ca("khối không đè bài một đối tượng bằng đối tượng kia", moiKhoi.every(({ b, k }) => !b.doiTuong || !k.doiTuong || b.doiTuong === k.doiTuong));
+ca("phần đọc không lọt chỗ dành cho người soạn", !/\[HÌNH|\[AUDIO|CẦN KIỂM TRA|Phụ lục giáo viên|Đáp án các bài/.test(JSON.stringify(moiKhoi.map(({ k }) => k))));
+ca("hội thoại có lượt lời, bảng có hàng", moiKhoi.every(({ k }) => (k.loai !== "hoiThoai" || k.luot.length > 0) && (k.loai !== "bang" || k.hang.length > 0)));
+ca("tự đánh giá có mã mục không trùng", moiKhoi.filter(({ k }) => k.loai === "tuDanhGia").every(({ k }) => new Set(k.muc.map((m) => m.ma)).size === k.muc.length));
 const idDung = tat.flatMap((x) => [...idBaiTap(x, "TP"), ...idBaiTap(x, "JR")]);
 ca("một bài tập không nằm ở hai bài học (trừ bản dùng chung TP/JR)", (() => { const m = new Map(); for (const x of tat) for (const id of new Set([...idBaiTap(x, "TP"), ...idBaiTap(x, "JR")])) m.set(id, (m.get(id) || 0) + 1); return [...m.values()].every((n) => n === 1) || idDung.length === 0; })());
 
@@ -100,7 +122,15 @@ ca("không ngõ cụt: mọi bài đã đọc thì không còn bài khoá", (() 
   const x = chay({ daDoc: d, hist: { ...XL, ...lam("e1"), ...lam("e2"), ...lam("k1"), ...lam("k2") }, kiemTraThi: { c1kt: { dat: true }, c2kt: { dat: true } } });
   return x.hienTai === null && x.khoiB.tt === "mo";
 })());
-ca("khung thật chạy được, chưa có nội dung thì không có bài khoá", (() => { const x = tienTrinhGiaoTrinh(GIAO_TRINH_A1, { exercises: [], hist: {}, doiTuong: "JR" }); return !["khoa"].includes(x.timBai("a1-cd1-khoi-dong")?.tt) && x.timBai("a1-cd1-tv-nghe-nghiep") === null; })());
+ca("khung thật: học sinh mới bắt đầu ở bài đầu Phần 0, Chủ đề 1 còn khoá, JR không thấy bài nghề nghiệp", (() => {
+  const x = tienTrinhGiaoTrinh(GIAO_TRINH_A1, { exercises: [], hist: {}, doiTuong: "JR" });
+  return x.hienTai?.bai.ma === "a1-p0-delf-la-gi" && x.timBai("a1-cd1-khoi-dong")?.tt === "khoa" && x.timBai("a1-cd1-tv-nghe-nghiep") === null;
+})());
+ca("khung thật: đọc hết Phần 0 và Chủ đề 1 thì không còn ngõ cụt trước Chủ đề 2", (() => {
+  const doc = moiBai().map((b) => b.ma);
+  const x = tienTrinhGiaoTrinh(GIAO_TRINH_A1, { exercises: [], hist: {}, doiTuong: "TP", daDoc: new Set(doc), batDauTu: "a1-cd1" });
+  return x.timBai("a1-cd1-tong-ket")?.tt === "xong" && x.chang[0].chuDe[0].tt === "xong";
+})());
 
 /* ── 3. Bảng quy đổi bài xếp lớp (Phần 0, mục 8.6, thang 40) ── */
 const q = (d) => batDauTuDiem(d / 40);

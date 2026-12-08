@@ -13,11 +13,20 @@
  *
  * Nội dung học không dùng « — » (quy tắc 7 của CLAUDE.md); check:giaotrinh canh. */
 
+import { KHOI_P0 } from "./docP0.js";
+import { KHOI_CD1 } from "./docCd1.js";
+import { BAI_TAP_A1 } from "./baiTapA1.js";
+
 /* Giai đoạn 1 (08/12): khung + màn hình, chưa có nội dung. Còn false thì học sinh vẫn thấy cây kỹ
    năng A1 như cũ; bật khi Phần 0 và Chủ đề 1 đã nhập và duyệt (giai đoạn 2 của bản thiết kế). */
 export const MO_GIAO_TRINH_A1 = false;
 
-const b = (ma, nhom, ten, them = {}) => ({ ma, nhom, ten, khoi: [], baiTap: [], doiTuong: null, ...them });
+/* Phần đọc chuyển từ file Word (scripts/giao-trinh/chuyen-doc.cjs), theo mã bài. Khối có `doiTuong`
+   chỉ hiện cho bản đó. */
+const KHOI = { ...KHOI_P0, ...KHOI_CD1 };
+
+/* Id bài tập sinh bởi scripts/nhap/gt_a1.mjs --ids (baiTapA1.js). */
+const b = (ma, nhom, ten, them = {}) => ({ ma, nhom, ten, khoi: KHOI[ma] || [], baiTap: BAI_TAP_A1[ma] || [], doiTuong: null, ...them });
 
 /* Bài học chuẩn của một chủ đề đã có dàn ý (mục 1 đến 11 của file Word; mục 12 đáp án thành lời giải,
    mục 13 phụ lục giáo viên không lên web). */
