@@ -1441,7 +1441,7 @@ Nói: lô 53 (`scripts/nhap/lo53_noi_tcf*.mjs` → migration **217**), ĐỦ k�
   · Cờ `MO_GIAO_TRINH_A1` (content/giaoTrinh/a1/index.js) còn **false**: học sinh vẫn thấy cây kỹ năng A1 như cũ. Bật khi Phần 0 và Chủ đề 1 đã nhập và duyệt (giai đoạn 2). Xem thử: /preview.html → « Giáo trình DELF A1 ».
   · Khối đọc dùng chung tách khỏi NguPhap.jsx sang `shared/KhoiNoiDung.jsx` (Khoi, KhoiBang, NutNghe); khối riêng giáo trình: hoiThoai, audio (bản chép lời chỉ hiện khi đã làm bài tập của bài), hinh, mauCau, tuDanhGia.
   · Bài mở từ giáo trình vào màn làm bài bằng `view.giaoTrinh` (PracticeHub): KHÔNG áp `khoaThuTu` của cây kỹ năng, không gợi ý « Bài tiếp theo » của cây.
-  · 267: `giao_trinh_hoc_vien`, `giao_trinh_doc`, `giao_trinh_tu_danh_gia`, ghi chỉ qua RPC `gt_dat_doi_tuong`, `gt_dat_bat_dau`, `gt_danh_dau_doc`, `gt_luu_tu_danh_gia` (trả dòng vừa ghi). **Chưa db push** lúc commit (CLI đòi `--yes`, chế độ tự động không cho): chủ dự án chạy `npx supabase db push --remote --yes` rồi `npm run check:db`, và thử RLS bằng claim giả trước khi bật cờ.
+  · 267: `giao_trinh_hoc_vien`, `giao_trinh_doc`, `giao_trinh_tu_danh_gia`, ghi chỉ qua RPC `gt_dat_doi_tuong`, `gt_dat_bat_dau`, `gt_danh_dau_doc`, `gt_luu_tu_danh_gia` (trả dòng vừa ghi). Đã lên production 08/12 (chủ dự án push; `check:db` 33/33). Quyền đã thử bằng `scripts/kiem-giao-trinh.sql` (claim giả, rollback): 28/28 ca đạt. Chạy lại khi sửa 267 hoặc RPC: `npx supabase db query --remote --yes -f scripts/kiem-giao-trinh.sql`.
 - `s:mcf-submissions` vẫn giữ làm sao lưu, chưa xoá.
 
 
