@@ -53,6 +53,14 @@ export function tinhBai(bai, ctx) {
   let xong = lamXong && !coTheLam.some((e) => biF(hist[e.id]));
   /* Bài kiểm tra, bài xếp lớp: ngưỡng riêng trên điểm trung bình; không có điểm máy chấm thì không chặn. */
   if (bai.loai === "kiemTra") xong = lamXong && (tl === null || tl + 1e-9 >= (bai.nguongDat ?? NGUONG_KIEM_TRA));
+  /* Bài kiểm tra chia theo kỹ năng (mỗi bài tập một kỹ năng, `nguongKyNang`: 5/25 = 0,2 như DELF):
+     mỗi kỹ năng có điểm phải qua ngưỡng riêng; ngưỡng TỔNG (`nguongDat`) chỉ xét khi đã có điểm đủ
+     `soKyNang` kỹ năng. Chưa đủ phần (Nghe chờ audio, Viết không có điểm máy chấm) thì chỉ xét từng
+     kỹ năng (chủ dự án quyết 08/12). */
+  if (bai.loai === "kiemTra" && bai.nguongKyNang != null) {
+    const duPhan = diem.length >= (bai.soKyNang ?? Infinity);
+    xong = lamXong && diem.every((x) => x + 1e-9 >= bai.nguongKyNang) && (!duPhan || tl + 1e-9 >= (bai.nguongDat ?? NGUONG_KIEM_TRA));
+  }
   if (bai.loai === "xepLop") xong = lamXong;
   /* Bài đọc kèm bài tập: phần đọc nằm ngay trên bài tập, làm xong bài tập là đủ, không đòi thêm cờ đã đọc. */
   return { xong, sapCo: false, baiTap, tl };

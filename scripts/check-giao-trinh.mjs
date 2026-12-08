@@ -98,6 +98,17 @@ ca("tới bài kiểm tra: VIP không mở bài sau cổng", tt(r, "1kt") === "h
 ca("kiểm tra 40 %: chưa qua", tt(chay({ ...tiepKt, hist: { ...tiepKt.hist, ...lam("k1", 4) } }), "1kt") === "hienTai");
 ca("kiểm tra đúng 50 %: qua", tt(chay({ ...tiepKt, hist: { ...tiepKt.hist, ...lam("k1", 5) } }), "1kt") === "xong");
 ca("kiểm tra không điểm máy chấm: không chặn", tt(chay({ ...tiepKt, hist: { ...tiepKt.hist, ...lam("k1", 0, 0) } }), "1kt") === "xong");
+/* Ngưỡng từng kỹ năng (Kiểm tra giữa chặng 1): mỗi bài tập là một kỹ năng, 5/25 mỗi kỹ năng; ngưỡng tổng chỉ khi đủ soKyNang. */
+{
+  const GK = { ...GT, chang: [{ ...GT.chang[0], chuDe: [{ ma: "a1-cd1", bai: [B("kn", { loai: "kiemTra", baiTap: ["e1", "e2"], nguongDat: 0.5, nguongKyNang: 0.2, soKyNang: 3 })] }, ...GT.chang[0].chuDe.slice(1)] }, ...GT.chang.slice(1)] };
+  const c = (h) => tienTrinhGiaoTrinh(GK, { exercises: EX, hist: { ...XL, ...h }, daDoc: new Set(["p0-a"]), doiTuong: "TP", batDauTu: "a1-cd1" }).timBai("kn")?.tt;
+  ca("kiểm tra theo kỹ năng: chưa đủ phần, mỗi kỹ năng từ 5/25 là qua dù trung bình dưới 50 %", c({ ...lam("e1", 5, 25), ...lam("e2", 6, 25) }) === "xong");
+  ca("kiểm tra theo kỹ năng: một kỹ năng dưới 5/25 thì chưa qua", c({ ...lam("e1", 4, 25), ...lam("e2", 25, 25) }) === "hienTai");
+  ca("kiểm tra theo kỹ năng: kỹ năng không có điểm máy chấm không chặn", c({ ...lam("e1", 5, 25), ...lam("e2", 0, 0) }) === "xong");
+  const GK3 = JSON.parse(JSON.stringify(GK)); GK3.chang[0].chuDe[0].bai[0].soKyNang = 2;
+  const c3 = (h) => tienTrinhGiaoTrinh(GK3, { exercises: EX, hist: { ...XL, ...h }, daDoc: new Set(["p0-a"]), doiTuong: "TP", batDauTu: "a1-cd1" }).timBai("kn")?.tt;
+  ca("kiểm tra theo kỹ năng: đủ phần thì xét thêm tổng từ 50 %", c3({ ...lam("e1", 5, 25), ...lam("e2", 6, 25) }) === "hienTai" && c3({ ...lam("e1", 10, 25), ...lam("e2", 15, 25) }) === "xong");
+}
 const quaCd1 = { daDoc: [...tiepKt.daDoc, "2a"], hist: { ...tiepKt.hist, ...lam("k1") } };
 r = chay(quaCd1);
 ca("bài đang soạn không chặn, là sapCo", tt(r, "2trong") === "sapCo" && tt(r, "2tp") === "hienTai");

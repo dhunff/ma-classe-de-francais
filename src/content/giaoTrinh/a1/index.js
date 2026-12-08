@@ -137,7 +137,7 @@ export const GIAO_TRINH_A1 = {
   },
   chang: [
     { ma: "a1-c1", ten: "Chặng 1", chuDe: [CD1, CD2, CD3],
-      kiemTra: b("a1-c1-kiem-tra", "tongKet", "Kiểm tra giữa chặng 1", { loai: "kiemTra", nguongDat: 0.5 }) },
+      kiemTra: b("a1-c1-kiem-tra", "tongKet", "Kiểm tra giữa chặng 1", { loai: "kiemTra", nguongDat: 0.5, nguongKyNang: 0.2, soKyNang: 4 }) },
     { ma: "a1-c2", ten: "Chặng 2", chuDe: [cdMoi(4, "Nourriture", "Ăn uống, mua sắm"), cdMoi(5, "Ville", "Thành phố"), cdMoi(6, "Logement", "Nhà ở")],
       kiemTra: b("a1-c2-kiem-tra", "tongKet", "Kiểm tra giữa chặng 2", { loai: "kiemTra", nguongDat: 0.5 }) },
     { ma: "a1-c3", ten: "Chặng 3", chuDe: [cdMoi(7, "Loisirs", "Giải trí"), cdMoi(8, "Vêtements, santé", "Quần áo, sức khoẻ"), cdMoi(9, "Projets", "Dự định")],

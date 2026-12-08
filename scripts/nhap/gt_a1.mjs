@@ -707,7 +707,9 @@ CHUA_AUDIO.push("CD3 TV4 (xếp thứ tự một ngày, nhiều thứ tự đún
 /* ── Bài kiểm tra giữa chặng 1 (a1_kt1.cjs) ──
  * Ba bài mỗi phiên bản: Đọc (30 phút, 25 đơn vị như barème: câu 2 điểm có heSo 2), Viết (phiếu +
  * tin nhắn 40 từ, 30 phút), Nói (ghi âm: 8 câu phần 1 + 6 thẻ phần 2). Nghe chờ audio.
- * Câu có hình đổi thành QCM chữ; câu trả lời dài thành QCM; câu « 2 điểm, 1 mỗi ý » thành một QCM 2 điểm. */
+ * Câu có hình GIỮ hình (chủ dự án 08/12): phương án là hình (optionImages), chữ chỉ là A, B, C; hình người
+ * vẽ ở scripts/giao-trinh/hinh-kt1.mjs, con vật và hoạt động lấy Icons8 bộ « color » (khoá ở icons8.json).
+ * Câu trả lời dài thành QCM; câu « 2 điểm, 1 mỗi ý » tách thành hai câu 1 điểm. */
 {
   NG = KT1; MA = "a1-c1"; CD = "Chặng 1";
   const h1 = (re) => { const i = NG.findIndex((e) => e.k === "h1" && re.test(e.x)); if (i < 0) throw new Error("Không thấy " + re); return i; };
@@ -732,56 +734,68 @@ CHUA_AUDIO.push("CD3 TV4 (xếp thứ tự một ngày, nhiều thứ tự đún
   const de = (n, k, dt) => `Document ${n}. ${cauDt(exTu(DOC[n - 1]).items[k], dt)}`;
   const ABC = (n, k, dt) => abcTach(cauDt(exTu(DOC[n - 1]).items[k], dt));
   const hai = (q) => ({ ...q, heSo: 2 });
+  // Phương án là hình: [[mô tả, url]]; xoay như qcmXoay rồi mới gắn chữ A, B, C.
+  const I8 = (id) => `https://img.icons8.com/?id=${id}&format=png&size=192`;
+  const H = (ten) => `/images/gt-a1/${ten}.svg`;
+  const qcmHinh = (prompt, ds, dung) => {
+    const id = `${exId}q${String(soCau + 1).padStart(2, "0")}`;
+    const k = [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % ds.length;
+    const o = [...ds.slice(k), ...ds.slice(0, k)];
+    const q = qcm(prompt, o.map((_, i) => "ABC"[i]), o.indexOf(ds[dung]), `Đáp án: ${ds[dung][0]}`);
+    return { ...q, optionImages: o.map((x) => x[1]), heSo: 2 };
+  };
   const gio = (h) => { const [a, b] = h.split(" h "); const ra = [`${a} h ${b}`, `${a}h${b}`, `${a} h${b}`, `${a}h ${b}`, `${a} heures ${b}`]; return [...ra, ...ra.map((x) => "à " + x)]; };
   const gioChan = (a) => [`${a} h`, `${a}h`, `${a} heures`, `à ${a} h`, `à ${a}h`, `à ${a} heures`];
-  const NGUOI = { TP: ["Un homme grand, aux cheveux bruns, avec une barbe, un manteau gris et un sac à dos noir.", "Un homme grand et chauve, avec un manteau gris.", "Un homme petit, aux cheveux bruns, avec une barbe et un manteau noir."],
-    JR: ["Une petite fille aux cheveux longs et blonds avec deux tresses, un manteau rose et des lunettes.", "Une petite fille aux cheveux courts et blonds, avec un manteau rose.", "Une petite fille aux cheveux bruns avec deux tresses et des lunettes."] };
-  const THU = ["Un petit chat noir.", "Un gros chien.", "Un lapin blanc."];
+  const NGUOI = { TP: [["un homme grand, aux cheveux bruns, avec une barbe, un manteau gris et un sac à dos noir", H("kt1-tp-a")], ["un homme grand et chauve, avec un manteau gris", H("kt1-tp-b")], ["un homme petit, aux cheveux bruns, avec une barbe et un manteau noir", H("kt1-tp-c")]],
+    JR: [["une petite fille aux cheveux longs et blonds avec deux tresses, un manteau rose et des lunettes", H("kt1-jr-a")], ["une petite fille aux cheveux courts et blonds, avec un manteau rose", H("kt1-jr-b")], ["une petite fille aux cheveux bruns avec deux tresses et des lunettes", H("kt1-jr-c")]] };
+  const THU = [["un petit chat noir", I8(16017)], ["un gros chien", I8(16018)], ["un lapin blanc", I8(16082)]];
   const cauDoc = {
     TP: () => [
       qcm(`Document 1. ${ABC(1, 0, "TP").de}`, ABC(1, 0, "TP").pa, 1),
       dien(de(1, 1, "TP"), ["italien", "Il est italien"]),
-      hai(qcmXoay(de(1, 2, "TP"), THU, 0)),
+      qcmHinh(de(1, 2, "TP"), THU, 0),
       dien(de(1, 3, "TP"), ["À Nantes", "Nantes", "Ils habitent à Nantes"]),
       qcmXoay(de(1, 4, "TP"), ["De venir chez eux en juillet.", "De travailler dans son lycée.", "De visiter Nantes avec sa sœur."], 0),
       qcm(`Document 2. ${ABC(2, 0, "TP").de}`, ABC(2, 0, "TP").pa, 1),
       qcmXoay(de(2, 1, "TP"), ["Elle est à l'hôpital.", "Elle travaille tard.", "Elle est à Marseille."], 0),
       dien(de(2, 2, "TP"), gio("16 h 50")),
-      hai(qcmXoay(de(2, 3, "TP"), NGUOI.TP, 0)),
+      qcmHinh(de(2, 3, "TP"), NGUOI.TP, 0),
       dien(de(2, 4, "TP"), ["25 ans", "vingt-cinq ans", "Il a 25 ans", "Il a vingt-cinq ans", "25"]),
       qcmXoay(de(3, 0, "TP"), ["Non, il est fermé le dimanche.", "Oui, de 8 h à 20 h.", "Oui, de 6 h 30 à 22 h."], 0),
       dien(de(3, 1, "TP"), [...gioChan(20), "à vingt heures", "Il ferme à 20 h"]),
-      hai(qcmXoay(de(3, 2, "TP"), ["La natation.", "Le yoga.", "La zumba."], 0)),
+      qcmHinh(de(3, 2, "TP"), [["la natation", I8(16954)], ["le yoga", I8(16959)], ["la zumba", I8(16883)]], 0),
       dien(de(3, 3, "TP"), ["35 € par mois", "35 €", "35 euros", "35 euros par mois", "35 €/mois", "trente-cinq euros", "35"]),
       qcmXoay(de(3, 4, "TP"), ["Une photo et une pièce d'identité.", "Un certificat médical et une photo.", "Une carte d'étudiant."], 0),
       dien(de(4, 0, "TP"), ["japonaise", "Elle est japonaise", "japonais"]),
       dien(de(4, 1, "TP"), ["architecte", "Elle est architecte"]),
       dien(de(4, 2, "TP"), ["Depuis 2 ans", "Depuis deux ans", "2 ans", "deux ans"]),
       dien(de(4, 3, "TP"), ["Un", "1", "un enfant", "1 enfant", "un fils", "Elle a un fils", "Un fils de 3 ans", "Elle a un enfant"]),
-      hai(qcmXoay(de(4, 4, "TP").replace("Il / Elle est", "Elle est"), ["Le mardi soir et le samedi matin.", "Le mardi matin et le samedi soir.", "Le lundi soir et le dimanche matin."], 0)),
+      dien("Document 4. Elle est disponible le mardi : à quel moment ?", ["le soir", "le mardi soir", "après 19 h", "le soir après 19 h", "le mardi soir après 19 h", "soir", "après 19h", "le soir, après 19 h"]),
+      dien("Document 4. Elle est disponible quel autre jour ?", ["le samedi matin", "samedi matin", "le samedi", "samedi"]),
       qcmXoay(de(4, 5, "TP").replace("il / elle", "elle"), ["Une personne pour parler français une heure par semaine.", "Un professeur de japonais.", "Un appartement à Lyon."], 0),
     ],
     JR: () => [
       qcm(`Document 1. ${ABC(1, 0, "JR").de}`, ABC(1, 0, "JR").pa, 1),
       dien(de(1, 1, "JR"), ["Sa demi-sœur", "Sa demi-soeur", "C'est sa demi-sœur", "C'est sa demi-soeur", "demi-sœur", "La demi-sœur de Théo"]),
-      hai(qcmXoay(de(1, 2, "JR"), THU, 1)),
+      qcmHinh(de(1, 2, "JR"), THU, 1),
       dien(de(1, 3, "JR"), ["À Paris", "Paris", "Il habite à Paris"]),
       qcmXoay(de(1, 4, "JR"), ["Tu as des frères et sœurs ?", "Tu as un chien ?", "Tu habites où ?"], 0),
       qcm(`Document 2. ${ABC(2, 0, "JR").de}`, ABC(2, 0, "JR").pa, 1),
       qcmXoay(de(2, 1, "JR"), ["Elle a un contrôle de maths.", "Elle est malade.", "Elle travaille tard."], 0),
       dien(de(2, 2, "JR"), gio("16 h 30")),
-      hai(qcmXoay(de(2, 3, "JR"), NGUOI.JR, 0)),
+      qcmHinh(de(2, 3, "JR"), NGUOI.JR, 0),
       dien(de(2, 4, "JR"), ["Timide", "Elle est timide"]),
       dien(de(3, 0, "JR"), ["Le jeudi", "jeudi", "Il a lieu le jeudi"]),
       dien(de(3, 1, "JR"), gio("17 h 30")),
-      hai(qcmXoay(de(3, 2, "JR"), ["Le club échecs.", "Le club photo.", "La chorale."], 0)),
+      qcmHinh(de(3, 2, "JR"), [["le club échecs", I8(16448)], ["le club photo", I8(13075)], ["la chorale", I8(11852)]], 0),
       dien(de(3, 3, "JR"), ["Elle est gratuite", "gratuite", "gratuit", "C'est gratuit", "rien", "0 €"]),
       qcmXoay(de(3, 4, "JR"), ["Auprès de Mme Dupont, bureau 3.", "Au CDI.", "Au gymnase."], 0),
       dien(de(4, 0, "JR"), ["belge", "Il est belge"]),
       dien(de(4, 1, "JR"), ["En troisième", "troisième", "3e", "en 3e", "Il est en troisième"]),
       dien(de(4, 2, "JR"), ["À Liège", "Liège", "Il habite à Liège"]),
       dien(de(4, 3, "JR"), ["Trois", "3", "trois frères et sœurs", "3 frères et sœurs", "Un frère et deux sœurs", "un frère et deux soeurs", "Il a trois frères et sœurs"]),
-      hai(qcmXoay(de(4, 4, "JR").replace("Il / Elle est", "Il est"), ["Le mercredi après-midi et le dimanche.", "Le mercredi matin et le samedi.", "Le lundi après-midi et le dimanche."], 0)),
+      dien("Document 4. Il est disponible le mercredi : à quel moment ?", ["l'après-midi", "le mercredi après-midi", "après-midi", "l'aprèm"]),
+      dien("Document 4. Il est disponible quel autre jour ?", ["le dimanche", "dimanche"]),
       qcmXoay(de(4, 5, "JR").replace("il / elle", "il"), ["Un correspondant vietnamien pour échanger des messages en français.", "Un club de basket.", "Un professeur d'anglais."], 0),
     ],
   };
@@ -871,13 +885,17 @@ const j = (x) => (x == null ? "null" : q(JSON.stringify(x)) + "::jsonb");
 const thamSo = (ten) => process.argv.find((x) => x.startsWith(`--${ten}=`))?.split("=")[1];
 const chi = thamSo("chi")?.split(",");
 const soMig = thamSo("so") || "268";
+// --thay=id1,id2 --so=271: bài nháp ĐÃ có trên production (migration cũ chạy rồi, on conflict do nothing
+// không sửa được): xoá câu hỏi cũ rồi chèn bộ mới. Chỉ dùng khi bài còn là nháp, chưa có lượt làm.
+const thay = thamSo("thay")?.split(",");
 const ra = [
-  `-- ${soMig}: Giáo trình DELF A1. Bài tập ${chi ? chi.join(", ") : "Phần 0 và Chủ đề 1"} dạng NHÁP (sinh bởi scripts/nhap/gt_a1.mjs${chi ? ` --chi=${chi.join(",")}` : ""}).`,
-  "-- Duyệt và xuất bản ở /professeur/duyet-nhap; id cố định nên chạy lại không nhân đôi (on conflict do nothing).",
+  thay ? `-- ${soMig}: Giáo trình DELF A1. Thay câu hỏi của bài nháp ${thay.join(", ")} (sinh bởi scripts/nhap/gt_a1.mjs --thay=${thay.join(",")}).`
+    : `-- ${soMig}: Giáo trình DELF A1. Bài tập ${chi ? chi.join(", ") : "Phần 0 và Chủ đề 1"} dạng NHÁP (sinh bởi scripts/nhap/gt_a1.mjs${chi ? ` --chi=${chi.join(",")}` : ""}).`,
+  thay ? "-- Chỉ cho bài còn là nháp: bài đã có lượt làm thì dừng cả migration." : "-- Duyệt và xuất bản ở /professeur/duyet-nhap; id cố định nên chạy lại không nhân đôi (on conflict do nothing).",
   "begin;",
 ];
 for (const [i, b] of BAI.entries()) {
-  if (chi && !chi.some((c) => b.bai.startsWith(c + "-"))) continue;
+  if (thay ? !thay.includes(b.id) : chi && !chi.some((c) => b.bai.startsWith(c + "-"))) continue;
   const ex = {
     id: b.id, title: `[NHÁP] ${b.ten}`, level: "A1", skills: [b.ghiAm ? "Production orale" : b.questions.some((x) => x.type === "open" || x.type === "formulaire") && b.questions.every((x) => x.type === "open" || x.type === "formulaire") ? "Production écrite" : b.van ? "Lecture" : "Grammaire"],
     audioUrl: "", imageUrl: "", consigne: b.consigne ? `<p>${b.consigne}</p>` : "", readingText: b.van || "", questions: b.questions,
@@ -890,6 +908,12 @@ for (const [i, b] of BAI.entries()) {
   const cot = Object.keys(exRow);
   const gt = cot.map((k) => (k === "meta" ? j(exRow[k]) : Array.isArray(exRow[k]) ? `array[${exRow[k].map(q).join(",")}]::text[]` : typeof exRow[k] === "number" ? exRow[k] : q(exRow[k])));
   const dong = qRows.map((x) => `(${q(x.id)}, ${q(x.exercise_id)}, ${x.ord}, ${q(x.type)}, ${q(x.prompt)}, ${j(x.payload)}, ${j(x.answer_key)}, ${q(x.explanation)})`).join(",\n  ");
+  if (thay) {
+    ra.push(`do $$ begin if exists (select 1 from public.attempts where exercise_id = ${q(b.id)}) then raise exception 'Bài ${b.id} đã có lượt làm, không thay câu hỏi'; end if; end $$;`);
+    ra.push(`delete from public.questions where exercise_id = ${q(b.id)};`);
+    ra.push(`insert into public.questions (id, exercise_id, ord, type, prompt, payload, answer_key, explanation) values\n  ${dong};`);
+    continue;
+  }
   ra.push(`insert into public.exercises (${cot.join(", ")}) values (${gt.join(", ")}) on conflict (id) do nothing;`);
   ra.push(`insert into public.questions (id, exercise_id, ord, type, prompt, payload, answer_key, explanation) values\n  ${dong}\non conflict (id) do nothing;`);
 }

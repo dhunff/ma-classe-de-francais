@@ -6,7 +6,7 @@ export const KHOI_KT1 = {
  "a1-c1-kiem-tra": [
   {
    "loai": "doan",
-   "html": "<p>Bài kiểm tra này gom cả <strong>Chủ đề 1, 2, 3</strong> theo đúng format DELF A1, để bạn quen với áp lực phòng thi và biết cần ôn lại gì trước khi sang Chủ đề 4.</p><p>Có ba phần, làm theo thứ tự: <strong>Đọc</strong> (30 phút, bốn tài liệu), <strong>Viết</strong> (30 phút: điền phiếu, rồi viết tin nhắn ít nhất 40 từ), <strong>Nói</strong> (ghi âm: trả lời câu hỏi về bản thân, rồi đặt câu hỏi cho giám khảo từ các thẻ). Phần Nghe sẽ được thêm khi có audio.</p><p>Phần Đọc được chấm tự động, phần Nói được AI cho điểm từng câu; bài Viết là tự luận nên chưa tính vào điều kiện đạt. <strong>Đạt khi điểm trung bình các phần có điểm từ 50 %.</strong> Như bản chấm chính thức, chính tả không bị trừ nếu câu trả lời hiểu được.</p>"
+   "html": "<p>Bài kiểm tra này gom cả <strong>Chủ đề 1, 2, 3</strong> theo đúng format DELF A1, để bạn quen với áp lực phòng thi và biết cần ôn lại gì trước khi sang Chủ đề 4.</p><p>Có ba phần, làm theo thứ tự: <strong>Đọc</strong> (30 phút, bốn tài liệu), <strong>Viết</strong> (30 phút: điền phiếu, rồi viết tin nhắn ít nhất 40 từ), <strong>Nói</strong> (ghi âm: trả lời câu hỏi về bản thân, rồi đặt câu hỏi cho giám khảo từ các thẻ). Phần Nghe sẽ được thêm khi có audio.</p><p>Phần Đọc được chấm tự động, phần Nói được AI cho điểm từng câu; bài Viết là tự luận nên chưa có điểm máy chấm. <strong>Đạt khi mỗi phần có điểm đạt từ 5/25</strong>, như điều kiện từng kỹ năng của DELF. Khi đủ cả bốn phần có điểm, cần thêm tổng từ 50/100. Như bản chấm chính thức, chính tả không bị trừ nếu câu trả lời hiểu được.</p>"
   },
   {
    "loai": "doan",
