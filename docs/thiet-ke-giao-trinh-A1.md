@@ -219,7 +219,7 @@ Thêm vào danh sách bộ kiểm trong `CLAUDE.md`.
 
 | Câu hỏi | Quyết định |
 |---|---|
-| Miễn phí và VIP | A1, A2 miễn phí; từ B1 mới VIP. Bài tập giáo trình A1 nhập với `isPremium = false`. Bài Luyện tập A1, A2 đang khoá VIP **chưa đổi** (việc riêng, chờ chủ dự án xác nhận) |
+| Miễn phí và VIP | A1, A2 miễn phí; từ B1 mới VIP. Bài tập giáo trình A1 nhập với `isPremium = false`. Bài Luyện tập A1, A2 đang khoá VIP **giữ nguyên** (chủ dự án xác nhận 08/12) |
 | Thứ tự | Học sinh thường bắt buộc đi tuần tự. VIP được đi trước một bài |
 | « Ôn theo kỹ năng » | Ẩn cho tới khi đủ bài: mọi kỹ năng nhỏ A1 có ít nhất `duKien` bài |
 | Bài xếp lớp | Bắt buộc trước khi vào giáo trình |
