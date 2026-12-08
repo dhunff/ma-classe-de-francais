@@ -15,6 +15,8 @@
 
 import { KHOI_P0 } from "./docP0.js";
 import { KHOI_CD1 } from "./docCd1.js";
+import { KHOI_CD2 } from "./docCd2.js";
+import { KHOI_CD3 } from "./docCd3.js";
 import { BAI_TAP_A1 } from "./baiTapA1.js";
 
 /* Giai đoạn 1 (08/12): khung + màn hình, chưa có nội dung. Còn false thì học sinh vẫn thấy cây kỹ
@@ -23,7 +25,7 @@ export const MO_GIAO_TRINH_A1 = false;
 
 /* Phần đọc chuyển từ file Word (scripts/giao-trinh/chuyen-doc.cjs), theo mã bài. Khối có `doiTuong`
    chỉ hiện cho bản đó. */
-const KHOI = { ...KHOI_P0, ...KHOI_CD1 };
+const KHOI = { ...KHOI_P0, ...KHOI_CD1, ...KHOI_CD2, ...KHOI_CD3 };
 
 /* Id bài tập sinh bởi scripts/nhap/gt_a1.mjs --ids (baiTapA1.js). */
 const b = (ma, nhom, ten, them = {}) => ({ ma, nhom, ten, khoi: KHOI[ma] || [], baiTap: BAI_TAP_A1[ma] || [], doiTuong: null, ...them });
@@ -59,6 +61,61 @@ const CD1 = {
   ],
 };
 
+/* Từ Chủ đề 2: mục 7 luyện hai dạng đề (trọng tâm + kỹ năng phụ), mục 8 « Ôn lại » chủ đề trước. */
+const CD2 = {
+  ma: "a1-cd2", ten: "Famille", tenVi: "Gia đình",
+  bai: [
+    b("a1-cd2-khoi-dong", "khoiDong", "Khởi động, kiểm tra đầu vào"),
+    b("a1-cd2-tv-gia-dinh", "hoc", "Các thành viên trong gia đình"),
+    b("a1-cd2-tv-hon-nhan", "hoc", "Tình trạng hôn nhân"),
+    b("a1-cd2-tv-ngoai-hinh", "hoc", "Ngoại hình"),
+    b("a1-cd2-tv-tinh-cach", "hoc", "Tính cách"),
+    b("a1-cd2-tv-vat-nuoi", "hoc", "Vật nuôi"),
+    b("a1-cd2-tv-ban-be", "hoc", "Bạn bè và người xung quanh"),
+    b("a1-cd2-np-so-huu", "hoc", "Tính từ sở hữu"),
+    b("a1-cd2-np-mao-tu", "hoc", "Mạo từ và phủ định « pas de »"),
+    b("a1-cd2-np-tinh-tu", "hoc", "Hợp giống và số của tính từ"),
+    b("a1-cd2-np-vi-tri", "hoc", "Vị trí tính từ"),
+    b("a1-cd2-np-cest", "hoc", "C'est / il est; số từ 70 đến 100"),
+    b("a1-cd2-giao-tiep", "hoc", "Giao tiếp: hội thoại, mẫu câu, đóng vai"),
+    b("a1-cd2-ngu-am", "hoc", "Ngữ âm và chính tả"),
+    b("a1-cd2-doc-hieu", "hoc", "Đọc hiểu theo chủ đề"),
+    b("a1-cd2-de-doc", "luyenDe", "Đọc: thư mời, tin nhắn, email"),
+    b("a1-cd2-de-noi-1", "luyenDe", "Nói phần 1: câu hỏi về gia đình"),
+    b("a1-cd2-on-lai", "tongKet", "Ôn lại Chủ đề 1"),
+    b("a1-cd2-kiem-tra", "tongKet", "Bài kiểm tra cuối chủ đề", { loai: "kiemTra", nguongDat: 0.5 }),
+    b("a1-cd2-tu-danh-gia", "tongKet", "Tự đánh giá"),
+    b("a1-cd2-tong-ket", "tongKet", "Phiếu tổng kết"),
+  ],
+};
+
+const CD3 = {
+  ma: "a1-cd3", ten: "Vie quotidienne", tenVi: "Cuộc sống hằng ngày",
+  bai: [
+    b("a1-cd3-khoi-dong", "khoiDong", "Khởi động, kiểm tra đầu vào"),
+    b("a1-cd3-tv-gio", "hoc", "Giờ"),
+    b("a1-cd3-tv-ngay", "hoc", "Buổi trong ngày và ngày trong tuần"),
+    b("a1-cd3-tv-hoat-dong", "hoc", "Hoạt động hằng ngày"),
+    b("a1-cd3-tv-viec-nha", "hoc", "Công việc nhà"),
+    b("a1-cd3-tv-thoi-gian-bieu", "hoc", "Thời gian biểu"),
+    b("a1-cd3-tv-tan-suat", "hoc", "Trạng từ tần suất"),
+    b("a1-cd3-np-er-doi", "hoc", "Động từ -er có biến đổi chính tả"),
+    b("a1-cd3-np-phan-than", "hoc", "Động từ phản thân"),
+    b("a1-cd3-np-faire-aller", "hoc", "Faire, aller, prendre ở hiện tại"),
+    b("a1-cd3-np-hoi-gio", "hoc", "Hỏi giờ và hỏi tần suất"),
+    b("a1-cd3-np-gioi-tu", "hoc", "Giới từ thời gian"),
+    b("a1-cd3-giao-tiep", "hoc", "Giao tiếp: hội thoại, mẫu câu, đóng vai"),
+    b("a1-cd3-ngu-am", "hoc", "Ngữ âm và chính tả"),
+    b("a1-cd3-doc-hieu", "hoc", "Đọc hiểu theo chủ đề"),
+    b("a1-cd3-de-nghe", "luyenDe", "Nghe: tin nhắn thoại"),
+    b("a1-cd3-de-doc", "luyenDe", "Đọc: lịch hoạt động"),
+    b("a1-cd3-on-lai", "tongKet", "Ôn lại Chủ đề 1 và 2"),
+    b("a1-cd3-kiem-tra", "tongKet", "Bài kiểm tra cuối chủ đề", { loai: "kiemTra", nguongDat: 0.5 }),
+    b("a1-cd3-tu-danh-gia", "tongKet", "Tự đánh giá"),
+    b("a1-cd3-tong-ket", "tongKet", "Phiếu tổng kết"),
+  ],
+};
+
 /* Chủ đề chưa soạn: chỉ có tên, trang chủ đề hiện « Đang soạn ». */
 const cdMoi = (so, ten, tenVi) => ({ ma: `a1-cd${so}`, ten, tenVi, bai: [] });
 
@@ -78,7 +135,7 @@ export const GIAO_TRINH_A1 = {
     ],
   },
   chang: [
-    { ma: "a1-c1", ten: "Chặng 1", chuDe: [CD1, cdMoi(2, "Famille", "Gia đình"), cdMoi(3, "Vie quotidienne", "Cuộc sống hằng ngày")],
+    { ma: "a1-c1", ten: "Chặng 1", chuDe: [CD1, CD2, CD3],
       kiemTra: b("a1-c1-kiem-tra", "tongKet", "Kiểm tra giữa chặng 1", { loai: "kiemTra", nguongDat: 0.5 }) },
     { ma: "a1-c2", ten: "Chặng 2", chuDe: [cdMoi(4, "Nourriture", "Ăn uống, mua sắm"), cdMoi(5, "Ville", "Thành phố"), cdMoi(6, "Logement", "Nhà ở")],
       kiemTra: b("a1-c2-kiem-tra", "tongKet", "Kiểm tra giữa chặng 2", { loai: "kiemTra", nguongDat: 0.5 }) },

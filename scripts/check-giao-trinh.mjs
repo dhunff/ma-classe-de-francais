@@ -25,7 +25,7 @@ ca("mỗi chặng có bài kiểm tra", GIAO_TRINH_A1.chang.every((ch) => ch.kie
   const ids = [...new Set(tat.flatMap((x) => [...idBaiTap(x, "TP"), ...idBaiTap(x, "JR")]))];
   const ma = ids.filter((id) => !sql.includes(`insert into public.exercises (id, store`) || !new RegExp(`values \\('${id}', '`).test(sql));
   ca(`id bài tập trong khung có bài thật trong migration${ma.length ? " (thiếu: " + ma.join(", ") + ")" : ""}`, ids.length > 0 && !ma.length);
-  ca("bài xếp lớp và bài kiểm tra Chủ đề 1 có bài tập", ["a1-p0-xep-lop", "a1-cd1-kiem-tra"].every((m) => idBaiTap(tat.find((x) => x.ma === m), "TP").length > 0));
+  ca("bài xếp lớp và bài kiểm tra Chủ đề 1 đến 3 có bài tập", ["a1-p0-xep-lop", "a1-cd1-kiem-tra", "a1-cd2-kiem-tra", "a1-cd3-kiem-tra"].every((m) => idBaiTap(tat.find((x) => x.ma === m), "TP").length > 0));
   ca("bài học riêng một bản chỉ dùng mảng id", tat.every((x) => !x.doiTuong || Array.isArray(x.baiTap)));
 }
 ca("chủ đề đã có bài thì kết thúc nhóm Học bằng đúng một bài kiểm tra", GIAO_TRINH_A1.chang.flatMap((ch) => ch.chuDe).filter((cd) => cd.bai.length).every((cd) => cd.bai.filter((x) => x.loai === "kiemTra").length === 1));
@@ -36,8 +36,10 @@ ca("cờ phát hành là boolean", typeof MO_GIAO_TRINH_A1 === "boolean");
 /* Phần đọc chuyển từ Word (giai đoạn 2, 08/12): bài nào cũng có khối, khối đúng loại, không lọt chỗ
    dành cho người soạn ([HÌNH], [AUDIO], [CẦN KIỂM TRA], đáp án) và đối tượng khối hợp lệ. */
 const LOAI_KHOI = ["doan", "bang", "luuY", "loi", "vidu", "hoiThoai", "audio", "hinh", "mauCau", "tuDanhGia", "luyenNoi", "chuCai", "dau", "ipa"];
-const daNhap = [...GIAO_TRINH_A1.phan0.bai, ...GIAO_TRINH_A1.chang[0].chuDe[0].bai].filter((b) => !b.loai);
-ca("Phần 0 và Chủ đề 1: mọi bài học thường có phần đọc", daNhap.every((b) => b.khoi.length > 0));
+// Chủ đề 2, 3 (08/12): mục « Ôn lại » chỉ có bài tập, không có phần đọc, nên nhận bài có bài tập thay cho phần đọc.
+const daNhap = [...GIAO_TRINH_A1.phan0.bai, ...GIAO_TRINH_A1.chang[0].chuDe.slice(0, 3).flatMap((cd) => cd.bai)].filter((b) => !b.loai);
+ca("Phần 0, Chủ đề 1 đến 3: mọi bài học thường có phần đọc hoặc bài tập", daNhap.every((b) => b.khoi.length > 0 || idBaiTap(b, "TP").length + idBaiTap(b, "JR").length > 0));
+ca("Phần 0, Chủ đề 1 đến 3: chỉ bài Ôn lại được thiếu phần đọc", daNhap.filter((b) => !b.khoi.length).every((b) => /-on-lai$/.test(b.ma)));
 const moiKhoi = tat.flatMap((b) => b.khoi.map((k) => ({ b, k })));
 ca("khối có loại hợp lệ", moiKhoi.every(({ k }) => LOAI_KHOI.includes(k.loai)));
 ca("đối tượng của khối hợp lệ", moiKhoi.every(({ k }) => [undefined, "TP", "JR"].includes(k.doiTuong)));

@@ -32,6 +32,31 @@ const CAU_HINH = {
       8: "a1-cd1-kiem-tra", 9: null, 10: "a1-cd1-tu-danh-gia", 11: "a1-cd1-tong-ket", 12: null, 13: null,
     },
   },
+  // CĐ2, CĐ3: mục 8 là « Ôn lại » (có bài tập riêng), mục 9 là bài kiểm tra (chỉ phần dẫn lên trang).
+  cd2: {
+    nguon: "a1_cd2.cjs", ten: "KHOI_CD2",
+    ban: {
+      0: "a1-cd2-khoi-dong", 1: "a1-cd2-khoi-dong",
+      "2.1": "a1-cd2-tv-gia-dinh", "2.2": "a1-cd2-tv-hon-nhan", "2.3": "a1-cd2-tv-ngoai-hinh", "2.4": "a1-cd2-tv-tinh-cach",
+      "2.5": "a1-cd2-tv-vat-nuoi", "2.6": "a1-cd2-tv-ban-be", "2.7": null,
+      "3.1": "a1-cd2-np-so-huu", "3.2": "a1-cd2-np-mao-tu", "3.3": "a1-cd2-np-tinh-tu", "3.4": "a1-cd2-np-vi-tri", "3.5": "a1-cd2-np-cest",
+      4: "a1-cd2-giao-tiep", 5: "a1-cd2-ngu-am", 6: "a1-cd2-doc-hieu",
+      "7.1": "a1-cd2-de-doc", "7.2": "a1-cd2-de-noi-1",
+      8: "a1-cd2-on-lai", 9: "a1-cd2-kiem-tra", 10: "a1-cd2-tu-danh-gia", 11: "a1-cd2-tong-ket", 12: null, 13: null,
+    },
+  },
+  cd3: {
+    nguon: "a1_cd3.cjs", ten: "KHOI_CD3",
+    ban: {
+      0: "a1-cd3-khoi-dong", 1: "a1-cd3-khoi-dong",
+      "2.1": "a1-cd3-tv-gio", "2.2": "a1-cd3-tv-ngay", "2.3": "a1-cd3-tv-hoat-dong", "2.4": "a1-cd3-tv-viec-nha",
+      "2.5": "a1-cd3-tv-thoi-gian-bieu", "2.6": "a1-cd3-tv-tan-suat", "2.7": null,
+      "3.1": "a1-cd3-np-er-doi", "3.2": "a1-cd3-np-phan-than", "3.3": "a1-cd3-np-faire-aller", "3.4": "a1-cd3-np-hoi-gio", "3.5": "a1-cd3-np-gioi-tu",
+      4: "a1-cd3-giao-tiep", 5: "a1-cd3-ngu-am", 6: "a1-cd3-doc-hieu",
+      "7.1": "a1-cd3-de-nghe", "7.2": "a1-cd3-de-doc",
+      8: "a1-cd3-on-lai", 9: "a1-cd3-kiem-tra", 10: "a1-cd3-tu-danh-gia", 11: "a1-cd3-tong-ket", 12: null, 13: null,
+    },
+  },
 };
 
 const ma = process.argv[2];
