@@ -31,6 +31,7 @@ const P0 = docNguon("a1_p0.cjs");
 const CD1 = docNguon("a1_cd1.cjs");
 const CD2 = docNguon("a1_cd2.cjs");
 const CD3 = docNguon("a1_cd3.cjs");
+const KT1 = docNguon("a1_kt1.cjs");
 
 /* ── Đọc nguồn ── */
 const tron = (s) => String(s ?? "").replace(/\*\*/g, "").replace(/(^|[\s(«])_(?!_)/g, "$1").replace(/(?<!_)_(?=$|[\s.,;:!?)»])/g, "").replace(/§U/g, "_").trim();
@@ -702,6 +703,114 @@ bt("ÔL2", "gta1cd3ol2", "a1-cd3-on-lai", "Ôn: một người trong gia đình 
 }
 for (const [k, ma] of [["TV2", "CD3-VOC-01"], ["NA1", "CD3-PHON-01"], ["NA2", "CD3-PHON-02"], ["Bài nghe 1 đến 3 (a1-cd3-de-nghe)", "CD3-CO-01..03"]]) CHUA_AUDIO.push(`CD3 ${k}: chờ audio ${ma}`);
 CHUA_AUDIO.push("CD3 TV4 (xếp thứ tự một ngày, nhiều thứ tự đúng) và NA3 (đánh dấu nối âm) không chuyển: chỉ hợp làm trên lớp");
+
+/* ── Bài kiểm tra giữa chặng 1 (a1_kt1.cjs) ──
+ * Ba bài mỗi phiên bản: Đọc (30 phút, 25 đơn vị như barème: câu 2 điểm có heSo 2), Viết (phiếu +
+ * tin nhắn 40 từ, 30 phút), Nói (ghi âm: 8 câu phần 1 + 6 thẻ phần 2). Nghe chờ audio.
+ * Câu có hình đổi thành QCM chữ; câu trả lời dài thành QCM; câu « 2 điểm, 1 mỗi ý » thành một QCM 2 điểm. */
+{
+  NG = KT1; MA = "a1-c1"; CD = "Chặng 1";
+  const h1 = (re) => { const i = NG.findIndex((e) => e.k === "h1" && re.test(e.x)); if (i < 0) throw new Error("Không thấy " + re); return i; };
+  const h2Sau = (i0, re) => { const i = NG.findIndex((e, k) => k > i0 && e.k === "h2" && re.test(e.x)); if (i < 0) throw new Error("Không thấy " + re); return i; };
+  const exTu = (i0) => NG.find((e, k) => k > i0 && e.k === "ex");
+  // « [TP] a / [JR] b (1 point) » → đề của bản dt, bỏ điểm và chỗ [HÌNH: …]
+  const cauDt = (it, dt) => {
+    let s = tron(it).replace(/\s*\(\d+ points?\)\s*$/, "").replace(/^\[HÌNH:[^\]]*\]\s*/, "");
+    if (s.includes("[JR]")) { const [tp, jr] = s.split(/\s*\/\s*\[JR\]\s*/); s = dt === "TP" ? tp.replace(/^\[TP\]\s*/, "") : jr; }
+    return s.trim();
+  };
+  // Đoạn « **[TP]** _…_ » ngay sau mục; `tach`: văn bản nằm ở đoạn KẾ TIẾP (lời dẫn + văn bản) hay cùng dòng.
+  const doanDt = (i0, dt) => { for (let j = i0 + 1; NG[j]?.k === "p"; j++) { const s = tron(NG[j].x); if (s.startsWith(`[${dt}]`)) return { s: s.slice(dt.length + 2).trim(), j }; } throw new Error("Không thấy " + dt); };
+  const ceI = h1(/^2\. Compréhension des écrits/);
+  const DOC = [1, 2, 3, 4].map((n) => h2Sau(ceI, new RegExp(`^Bài ${n} `)));
+  const vanDoc = (dt) => DOC.map((i, k) => {
+    let loiDan, van;
+    if (k === 0 || k === 2) { const d = doanDt(i, dt); loiDan = d.s; van = tron(NG[d.j + 1].x); }
+    else { loiDan = tron(NG[i + 1].x); van = doanDt(i, dt).s; }
+    return `<p><strong>Document ${k + 1}.</strong> <em>${loiDan}</em></p><p>${van}</p>`;
+  }).join("");
+  const de = (n, k, dt) => `Document ${n}. ${cauDt(exTu(DOC[n - 1]).items[k], dt)}`;
+  const ABC = (n, k, dt) => abcTach(cauDt(exTu(DOC[n - 1]).items[k], dt));
+  const hai = (q) => ({ ...q, heSo: 2 });
+  const gio = (h) => { const [a, b] = h.split(" h "); const ra = [`${a} h ${b}`, `${a}h${b}`, `${a} h${b}`, `${a}h ${b}`, `${a} heures ${b}`]; return [...ra, ...ra.map((x) => "à " + x)]; };
+  const gioChan = (a) => [`${a} h`, `${a}h`, `${a} heures`, `à ${a} h`, `à ${a}h`, `à ${a} heures`];
+  const NGUOI = { TP: ["Un homme grand, aux cheveux bruns, avec une barbe, un manteau gris et un sac à dos noir.", "Un homme grand et chauve, avec un manteau gris.", "Un homme petit, aux cheveux bruns, avec une barbe et un manteau noir."],
+    JR: ["Une petite fille aux cheveux longs et blonds avec deux tresses, un manteau rose et des lunettes.", "Une petite fille aux cheveux courts et blonds, avec un manteau rose.", "Une petite fille aux cheveux bruns avec deux tresses et des lunettes."] };
+  const THU = ["Un petit chat noir.", "Un gros chien.", "Un lapin blanc."];
+  const cauDoc = {
+    TP: () => [
+      qcm(`Document 1. ${ABC(1, 0, "TP").de}`, ABC(1, 0, "TP").pa, 1),
+      dien(de(1, 1, "TP"), ["italien", "Il est italien"]),
+      hai(qcmXoay(de(1, 2, "TP"), THU, 0)),
+      dien(de(1, 3, "TP"), ["À Nantes", "Nantes", "Ils habitent à Nantes"]),
+      qcmXoay(de(1, 4, "TP"), ["De venir chez eux en juillet.", "De travailler dans son lycée.", "De visiter Nantes avec sa sœur."], 0),
+      qcm(`Document 2. ${ABC(2, 0, "TP").de}`, ABC(2, 0, "TP").pa, 1),
+      qcmXoay(de(2, 1, "TP"), ["Elle est à l'hôpital.", "Elle travaille tard.", "Elle est à Marseille."], 0),
+      dien(de(2, 2, "TP"), gio("16 h 50")),
+      hai(qcmXoay(de(2, 3, "TP"), NGUOI.TP, 0)),
+      dien(de(2, 4, "TP"), ["25 ans", "vingt-cinq ans", "Il a 25 ans", "Il a vingt-cinq ans", "25"]),
+      qcmXoay(de(3, 0, "TP"), ["Non, il est fermé le dimanche.", "Oui, de 8 h à 20 h.", "Oui, de 6 h 30 à 22 h."], 0),
+      dien(de(3, 1, "TP"), [...gioChan(20), "à vingt heures", "Il ferme à 20 h"]),
+      hai(qcmXoay(de(3, 2, "TP"), ["La natation.", "Le yoga.", "La zumba."], 0)),
+      dien(de(3, 3, "TP"), ["35 € par mois", "35 €", "35 euros", "35 euros par mois", "35 €/mois", "trente-cinq euros", "35"]),
+      qcmXoay(de(3, 4, "TP"), ["Une photo et une pièce d'identité.", "Un certificat médical et une photo.", "Une carte d'étudiant."], 0),
+      dien(de(4, 0, "TP"), ["japonaise", "Elle est japonaise", "japonais"]),
+      dien(de(4, 1, "TP"), ["architecte", "Elle est architecte"]),
+      dien(de(4, 2, "TP"), ["Depuis 2 ans", "Depuis deux ans", "2 ans", "deux ans"]),
+      dien(de(4, 3, "TP"), ["Un", "1", "un enfant", "1 enfant", "un fils", "Elle a un fils", "Un fils de 3 ans", "Elle a un enfant"]),
+      hai(qcmXoay(de(4, 4, "TP").replace("Il / Elle est", "Elle est"), ["Le mardi soir et le samedi matin.", "Le mardi matin et le samedi soir.", "Le lundi soir et le dimanche matin."], 0)),
+      qcmXoay(de(4, 5, "TP").replace("il / elle", "elle"), ["Une personne pour parler français une heure par semaine.", "Un professeur de japonais.", "Un appartement à Lyon."], 0),
+    ],
+    JR: () => [
+      qcm(`Document 1. ${ABC(1, 0, "JR").de}`, ABC(1, 0, "JR").pa, 1),
+      dien(de(1, 1, "JR"), ["Sa demi-sœur", "Sa demi-soeur", "C'est sa demi-sœur", "C'est sa demi-soeur", "demi-sœur", "La demi-sœur de Théo"]),
+      hai(qcmXoay(de(1, 2, "JR"), THU, 1)),
+      dien(de(1, 3, "JR"), ["À Paris", "Paris", "Il habite à Paris"]),
+      qcmXoay(de(1, 4, "JR"), ["Tu as des frères et sœurs ?", "Tu as un chien ?", "Tu habites où ?"], 0),
+      qcm(`Document 2. ${ABC(2, 0, "JR").de}`, ABC(2, 0, "JR").pa, 1),
+      qcmXoay(de(2, 1, "JR"), ["Elle a un contrôle de maths.", "Elle est malade.", "Elle travaille tard."], 0),
+      dien(de(2, 2, "JR"), gio("16 h 30")),
+      hai(qcmXoay(de(2, 3, "JR"), NGUOI.JR, 0)),
+      dien(de(2, 4, "JR"), ["Timide", "Elle est timide"]),
+      dien(de(3, 0, "JR"), ["Le jeudi", "jeudi", "Il a lieu le jeudi"]),
+      dien(de(3, 1, "JR"), gio("17 h 30")),
+      hai(qcmXoay(de(3, 2, "JR"), ["Le club échecs.", "Le club photo.", "La chorale."], 0)),
+      dien(de(3, 3, "JR"), ["Elle est gratuite", "gratuite", "gratuit", "C'est gratuit", "rien", "0 €"]),
+      qcmXoay(de(3, 4, "JR"), ["Auprès de Mme Dupont, bureau 3.", "Au CDI.", "Au gymnase."], 0),
+      dien(de(4, 0, "JR"), ["belge", "Il est belge"]),
+      dien(de(4, 1, "JR"), ["En troisième", "troisième", "3e", "en 3e", "Il est en troisième"]),
+      dien(de(4, 2, "JR"), ["À Liège", "Liège", "Il habite à Liège"]),
+      dien(de(4, 3, "JR"), ["Trois", "3", "trois frères et sœurs", "3 frères et sœurs", "Un frère et deux sœurs", "un frère et deux soeurs", "Il a trois frères et sœurs"]),
+      hai(qcmXoay(de(4, 4, "JR").replace("Il / Elle est", "Il est"), ["Le mercredi après-midi et le dimanche.", "Le mercredi matin et le samedi.", "Le lundi après-midi et le dimanche."], 0)),
+      qcmXoay(de(4, 5, "JR").replace("il / elle", "il"), ["Un correspondant vietnamien pour échanger des messages en français.", "Un club de basket.", "Un professeur d'anglais."], 0),
+    ],
+  };
+  const TEN_DT = { TP: "tout public", JR: "Junior" };
+  for (const dt of ["TP", "JR"]) them({ id: `gta1kt1doc${dt.toLowerCase()}`, bai: "a1-c1-kiem-tra", dt, ten: `${CD} · Kiểm tra giữa chặng: Đọc (${TEN_DT[dt]})`, timeLimit: 30,
+    consigne: "Répondez aux questions en cochant la bonne réponse ou en écrivant l'information demandée. Bốn tài liệu ở trên, 30 phút cho cả phần.", van: vanDoc(dt), cau: cauDoc[dt] });
+
+  // Viết: phiếu (bảng hai cột TP / JR) + tin nhắn, bài mẫu lấy từ mục 5.3.
+  const peI = h1(/^3\. Production écrite/);
+  const b1 = h2Sau(peI, /^Bài 1/), b2 = h2Sau(peI, /^Bài 2/);
+  const bangPhieu = NG.find((e, k) => k > b1 && e.k === "table");
+  const mauI = (dt) => { const i = NG.findIndex((e) => e.k === "h3" && e.x.startsWith(`Bài mẫu [${dt}]`)); return tron(NG[i + 1].x); };
+  for (const [c, dt] of [[0, "TP"], [1, "JR"]]) them({ id: `gta1kt1viet${dt.toLowerCase()}`, bai: "a1-c1-kiem-tra", dt, ten: `${CD} · Kiểm tra giữa chặng: Viết (${TEN_DT[dt]})`, timeLimit: 30,
+    consigne: "Hai bài, 30 phút. Bài 1: điền phiếu (thông tin có thể tưởng tượng nhưng phải hợp lý). Bài 2: viết tin nhắn, ít nhất 40 từ.",
+    cau: () => [phieu(doanDt(b1, dt).s, bangPhieu.rows.map((r) => tron(r[c]).replace(/\s*:\s*_*$/, ""))), viet(doanDt(b2, dt).s, mauI(dt))] });
+
+  // Nói: phần 1 lấy 8 trong 10 câu (bỏ « épeler » và câu thứ 7, đề cho chọn 6 đến 8); phần 2: 6 thẻ.
+  const poI = h1(/^4\. Production orale/);
+  const boHoi = (dt) => { const i = NG.findIndex((e, k) => k > poI && e.k === "h3" && e.x.includes(`[${dt}]`)); const ds = exTu(i).items.map(tron); if (ds.length !== 10) throw new Error("Bộ câu hỏi Nói lệch " + dt); return ds.filter((_, k) => k !== 1 && k !== 6); };
+  // Thẻ 1 đến 4 có « Profession ? [TP] / Classe ? [JR] »: hỏi giám khảo « classe » thì lạ, nên cả hai bản dùng Nationalité và Âge.
+  const THE = { TP: [["Nationalité ?", "Quelle est votre nationalité ?"], ["Âge ?", "Quel âge avez-vous ?"]] };
+  THE.JR = THE.TP;
+  const theChung = [["Frères et sœurs ?", "Vous avez des frères et sœurs ?"], ["Animal ?", "Vous avez un animal ?"], ["Réveil ?", "À quelle heure est-ce que vous vous réveillez ?"], ["Ménage ?", "Qui fait le ménage chez vous ?"]];
+  for (const dt of ["TP", "JR"]) them({ id: `gta1kt1noi${dt.toLowerCase()}`, bai: "a1-c1-kiem-tra", dt, ghiAm: true, ten: `${CD} · Kiểm tra giữa chặng: Nói (${TEN_DT[dt]})`,
+    consigne: "Phần 1 (Entretien dirigé): trả lời câu hỏi của giám khảo bằng câu trọn vẹn. Phần 2 (Échange d'informations): với mỗi thẻ, đặt MỘT câu hỏi cho giám khảo (dùng vous, có động từ).",
+    cau: () => [...boHoi(dt).map((x) => viet(`Phần 1. ${x}`)), ...[...THE[dt], ...theChung].map(([t, m]) => viet(`Phần 2. Posez une question à l'examinateur avec la carte : « ${t} »`, m))] });
+
+  CHUA_AUDIO.push("KT1 Nghe (25 điểm): bài 1 đến 3 chờ audio KT1-CO-01..03 TP/JR, bài 4 chờ audio KT1-CO-04 và 6 hình");
+}
 
 /* ── Tự kiểm ── */
 const loi = [];

@@ -17,6 +17,7 @@ import { KHOI_P0 } from "./docP0.js";
 import { KHOI_CD1 } from "./docCd1.js";
 import { KHOI_CD2 } from "./docCd2.js";
 import { KHOI_CD3 } from "./docCd3.js";
+import { KHOI_KT1 } from "./docKt1.js";
 import { BAI_TAP_A1 } from "./baiTapA1.js";
 
 /* Giai đoạn 1 (08/12): khung + màn hình, chưa có nội dung. Còn false thì học sinh vẫn thấy cây kỹ
@@ -25,7 +26,7 @@ export const MO_GIAO_TRINH_A1 = false;
 
 /* Phần đọc chuyển từ file Word (scripts/giao-trinh/chuyen-doc.cjs), theo mã bài. Khối có `doiTuong`
    chỉ hiện cho bản đó. */
-const KHOI = { ...KHOI_P0, ...KHOI_CD1, ...KHOI_CD2, ...KHOI_CD3 };
+const KHOI = { ...KHOI_P0, ...KHOI_CD1, ...KHOI_CD2, ...KHOI_CD3, ...KHOI_KT1 };
 
 /* Id bài tập sinh bởi scripts/nhap/gt_a1.mjs --ids (baiTapA1.js). */
 const b = (ma, nhom, ten, them = {}) => ({ ma, nhom, ten, khoi: KHOI[ma] || [], baiTap: BAI_TAP_A1[ma] || [], doiTuong: null, ...them });
