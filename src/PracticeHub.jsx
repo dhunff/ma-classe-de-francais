@@ -34,7 +34,7 @@ import TabLuyenTap from "./screens/practice/TabLuyenTap.jsx";
 import { VIP, goiVip, vipConHan } from "./shared/vip.js";
 import PremiumLockCard from "./screens/student/PremiumLockCard.jsx";
 import DoiXpModal from "./screens/practice/DoiXpModal.jsx";
-import { docXp, baoXpDoi } from "./shared/xp.js";
+import { docXp, baoXpDoi, docXpVuaNhan } from "./shared/xp.js";
 import { Avatar } from "./shared/avatars.jsx";
 import { tenVN } from "./shared/display.js";
 import TourGioiThieu from "./shared/TourGioiThieu.jsx";
@@ -52,7 +52,7 @@ import { ghiSuKien, datBaiDangMo } from "./shared/suKien.js";
 import { NhanXetVietLuyen, GoiYVietLai } from "./screens/practice/LoiVietAI.jsx";
 import NhanXetTCF from "./screens/exam/NhanXetTCF.jsx";
 import { supabase } from "./storageShim.js";
-import { Lock } from "lucide-react";
+import { Lock, Zap } from "lucide-react";
 import { anhMacDinh } from "./shared/anhMacDinh.js";
 import { choTrong } from "./shared/choTrong.jsx";
 import OTraLoi from "./screens/practice/OTraLoi.jsx";
@@ -1353,6 +1353,15 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
   const [baiMau, setBaiMau] = useState({});
   /* Lượt làm máy chủ vừa ghi (06/11): AI nhận xét câu viết tự do tìm bài theo lượt này. */
   const [luotId, setLuotId] = useState(null);
+  /* XP lượt này (10/12, chủ dự án: « hiện số XP trên màn kết thúc bài tập »): chỉ khi máy chủ đã ghi lượt
+     (có attemptId) và người làm đăng nhập; null = chưa biết / không hiện. */
+  const [xpLuot, setXpLuot] = useState(null);
+  useEffect(() => {
+    if (!luotId) { setXpLuot(null); return undefined; }
+    let con = true;
+    docXpVuaNhan().then((r) => { if (con) setXpLuot(r); });
+    return () => { con = false; };
+  }, [luotId]);
   /* Viết lại sau khi được chấm (09/11): { [q.id]: { goiY, baiLam } } của bản vừa chấm. Giữ nguyên
      bài làm, mở khoá ô viết; nộp lại thì phiếu mới so với bản này. « Làm lại » xoá sạch như cũ. */
   const [banTruoc, setBanTruoc] = useState({});
@@ -1847,6 +1856,14 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
               {graded === "timeout" && <p className="m-0 mb-1 text-sm font-bold">{t("exercise.timeout")}</p>}
               <p className="m-0 text-2xl font-extrabold leading-tight">{tongDiem > 0 ? t("exercise.score_result", { score, total: tongDiem }) : t("exercise.finished")}</p>
               {perfect && <p className="m-0 mt-1 text-sm font-semibold">{t("exercise.perfect")}</p>}
+              {xpLuot?.xp > 0 && (
+                <p className="m-0 mt-2 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-sm font-extrabold text-warn shadow-sm">
+                  <Zap size={15} className="fill-current" /> +{xpLuot.xp} XP
+                </p>
+              )}
+              {xpLuot && xpLuot.xp === 0 && xpLuot.biCat > 0 && (
+                <p className="m-0 mt-2 text-xs font-semibold opacity-90">{tr("Hôm nay bạn đã nhận đủ XP, mai làm tiếp nhé.", "Plafond d'XP du jour atteint, à demain !", "Daily XP limit reached, see you tomorrow!")}</p>
+              )}
             </div>
             <HuyHieuHang hang={hangTuTiLe(tiLeDiem)} size={64} />
           </div>

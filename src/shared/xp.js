@@ -13,6 +13,14 @@ import { supabase } from "../storageShim.js";
 export const SU_KIEN_XP = "fracile:xp-doi";
 export const baoXpDoi = () => { try { window.dispatchEvent(new Event(SU_KIEN_XP)); } catch { /* bỏ qua */ } };
 
+/* XP vừa cộng cho lượt nộp (migration 278): → { xp, bi_cat } | null. Máy chủ tính theo giờ của nó. */
+export async function docXpVuaNhan() {
+  try {
+    const { data, error } = await supabase.rpc("xp_vua_nhan");
+    return error || !data ? null : { xp: Number(data.xp) || 0, biCat: Number(data.bi_cat) || 0 };
+  } catch { return null; }
+}
+
 export async function docXp() {
   try {
     const { data, error } = await supabase.rpc("get_my_xp");
