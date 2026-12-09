@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { motion, MotionConfig, useReducedMotion } from "framer-motion";
-import { ArrowRight, ChevronLeft, Check, Lock, LockOpen, Play, Flag, BookOpen, GraduationCap, Users, Trophy, Layers, ClipboardCheck, X, Sparkles, RotateCcw } from "lucide-react";
+import { ArrowRight, ChevronLeft, Check, Lock, LockOpen, Play, Flag, BookOpen, GraduationCap, Users, Trophy, Layers, ClipboardCheck, X, RotateCcw } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { phat } from "../../shared/amThanh.js";
 import { Leon } from "../../shared/leon.jsx";
@@ -180,14 +180,15 @@ function ThongBaoMoKhoa({ ten, loai, onVao, onDong }) {
 }
 const nutPhu = "inline-flex cursor-pointer items-center gap-1 rounded-full border border-solid border-line bg-surface py-2 pl-2.5 pr-4 font-sans text-sm font-bold text-ink transition-colors hover:border-primary hover:text-primary";
 
-/* 10/12 (chủ dự án: « cái hoàn thành bài tập trông đơn điệu quá, thiết kế lại, cả những cái tương tự »):
-   huy hiệu xong có vòng sáng + đốm lấp lánh, dòng xong nền xanh nhạt (DONG_XONG), nhãn dạng chip. */
-const DONG_XONG = "border border-solid border-ok/25 bg-ok-soft/50 hover:bg-ok-soft";
+/* 10/12 (chủ dự án: « cái hoàn thành bài tập trông đơn điệu quá », lần hai: « vẫn đơn điệu, bỏ ngôi sao »):
+   dòng xong = thẻ nền chuyển xanh nhạt → trắng, vạch xanh bên trái (DONG_XONG + VachXong), huy hiệu ô vuông
+   nổi kiểu nút bấm, dòng phụ « Hoàn thành » chữ xanh. Không đốm lấp lánh. */
+const DONG_XONG = "relative overflow-hidden border border-solid border-ok/20 bg-gradient-to-r from-ok-soft via-ok-soft/40 to-surface hover:border-ok/50";
+const VachXong = () => <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-ok" />;
 function DauBai({ tt }) {
   if (tt === "xong") return (
-    <span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ok text-white shadow-md ring-4 ring-ok-soft">
-      <Check size={17} strokeWidth={3} />
-      <Sparkles aria-hidden size={12} className="absolute -right-1.5 -top-1.5 fill-current text-warn" />
+    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-ok text-white shadow-[inset_0_-3px_0_rgba(0,0,0,0.18),0_4px_10px_-4px_rgba(0,0,0,0.35)]">
+      <Check size={18} strokeWidth={3.5} />
     </span>
   );
   if (tt === "hienTai") return <span className="mcf-lt-nhip grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary text-on-primary"><Play size={13} className="ml-0.5 fill-current" /></span>;
@@ -205,11 +206,7 @@ function NhanBai({ tt }) {
 }
 
 function ChipXong() {
-  return (
-    <span className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-surface px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-ok shadow-sm">
-      <Check size={11} strokeWidth={3.5} /> {tr("Hoàn thành", "Terminé", "Completed")}
-    </span>
-  );
+  return <span className="block text-xs font-extrabold text-ok">{tr("Hoàn thành", "Terminé", "Completed")}</span>;
 }
 
 /* Thanh tiến độ: chỉ vẽ, không in số (aria-label nói bằng chữ, cũng không có số). */
@@ -489,6 +486,7 @@ function DongBai({ o, k = 0, onMo }) {
     <motion.li initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3, delay: Math.min(0.03 * k, 0.4), ease: EASE }}>
       <button type="button" onClick={() => onMo(o)}
         className={`group flex w-full cursor-pointer items-center gap-3 rounded-2xl px-3 py-2.5 text-left font-sans transition-[background-color,transform] duration-200 hover:translate-x-1 ${o.tt === "xong" ? DONG_XONG : `border-0 hover:bg-surface2 ${o.tt === "hienTai" ? "bg-primary-soft" : "bg-transparent"}`}`}>
+        {o.tt === "xong" && <VachXong />}
         <DauBai tt={o.tt} />
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-bold text-ink">{o.bai.ten}</span>
@@ -566,6 +564,7 @@ function TrangBai({ o, hist, du, doiTuong, onBack, onMoBai, onDaDoc, onLuuTuDanh
                 <li key={ex.id}>
                   <button type="button" onClick={() => onMoBai(ex)}
                     className={`group flex w-full cursor-pointer items-center gap-3 rounded-2xl px-3 py-2.5 text-left font-sans transition-colors ${daLam && !kem ? DONG_XONG : "border-0 bg-transparent hover:bg-surface2"}`}>
+                    {daLam && !kem && <VachXong />}
                     <DauBai tt={daLam && !kem ? "xong" : "hienTai"} />
                     <span className="min-w-0 flex-1">
                       <span lang="fr" className="block text-sm font-bold text-ink">{ex.title}</span>

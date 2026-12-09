@@ -4,6 +4,7 @@ import { PhatAm } from "../screens/student/NgheNoi.jsx";
 import { supabase } from "../storageShim.js";
 import { tr } from "./i18n.jsx";
 import { phat } from "./amThanh.js";
+import { baoXpDoi } from "./xp.js";
 import { CHU_CAI, DAU, IPA } from "../content/nguPhap/nhapMon.js";
 import AM from "../content/nguPhap/amThanh.json";
 import AM_VD from "../content/nguPhap/amThanhViDu.json";
@@ -129,19 +130,42 @@ function dungBaiNho(nhom, tatCa) {
     return { t, xuoi, pa: tron([t, ...nhieu]) };
   });
 }
-function BaiNhoNhom({ nhom, tatCa, onXong, laCuoi }) {
+/* Mã nhóm cho XP (migration 277): băm nội dung tiếng Pháp của nhóm, nên cùng một nhóm ở đâu cũng một mã. */
+const maNhom = (nhom) => {
+  let h = 5381;
+  for (const ch of nhom.map((t) => t.phap).join("|")) h = ((h * 33) ^ ch.charCodeAt(0)) >>> 0;
+  return `g-${h.toString(36)}-${nhom.length}`;
+};
+async function ghiBaiNho(nhom, dung) {
+  try {
+    const { data, error } = await supabase.rpc("ghi_bai_nho", { p_ma: maNhom(nhom), p_dung: dung, p_tong: nhom.length });
+    if (error || !data?.ok) return 0;
+    if (data.xp > 0) baoXpDoi();
+    return data.xp;
+  } catch { return 0; }
+}
+function BaiNhoNhom({ nhom, tatCa, onXong, laCuoi, nhanCot = { laNghia: true } }) {
   const [lan, setLan] = useState(0);
+  const [xp, setXp] = useState(0);
   const ds = React.useMemo(() => dungBaiNho(nhom, tatCa), [lan]); // eslint-disable-line react-hooks/exhaustive-deps
   const [k, setK] = useState(0);
   const [chon, setChon] = useState(null);
   const [sai, setSai] = useState([]);
   const c = ds[k];
   useEffect(() => { if (c?.xuoi) docVaCho(c.t.am); }, [k, lan]); // eslint-disable-line react-hooks/exhaustive-deps
-  const lamLai = () => { setLan((x) => x + 1); setK(0); setChon(null); setSai([]); };
+  /* Làm xong một lượt: ghi lên máy chủ (cộng XP lần đầu mỗi nhóm; khách hay lỗi mạng thì thôi, không báo). */
+  useEffect(() => {
+    if (c || !ds.length) return undefined;
+    let con = true;
+    ghiBaiNho(nhom, ds.length - sai.length).then((n) => { if (con) setXp(n); });
+    return () => { con = false; };
+  }, [!c, lan]); // eslint-disable-line react-hooks/exhaustive-deps
+  const lamLai = () => { setLan((x) => x + 1); setK(0); setChon(null); setSai([]); setXp(0); };
   if (!c) {
     return (
       <div className="rounded-2xl border border-solid border-line bg-surface2 p-4 text-center">
         <p className="m-0 text-base font-extrabold text-ink">{sai.length ? tr("Gần được rồi! Ôn thêm mấy từ này nhé:", "Presque ! Révisez encore ces mots :", "Almost! Review these words:") : tr("Tuyệt vời, nhóm này bạn nhớ hết rồi!", "Bravo, vous connaissez tout ce groupe !", "Great, you know this whole group!")}</p>
+        {xp > 0 && <p className="m-0 mt-2 inline-flex items-center gap-1 rounded-full bg-warn-soft px-3 py-1 text-sm font-extrabold text-warn">+{xp} XP</p>}
         {sai.length > 0 && (
           <ul className="m-0 mx-auto mt-3 grid max-w-md list-none gap-1.5 p-0 text-left">
             {sai.map((t) => (
@@ -175,11 +199,11 @@ function BaiNhoNhom({ nhom, tatCa, onXong, laCuoi }) {
           <>
             <NutNghe cau={c.t.am} />
             <span lang="fr" className="text-lg font-extrabold text-ink">{c.t.phap}</span>
-            <span className="text-sm text-soft">{tr("nghĩa là gì?", "veut dire… ?", "means…?")}</span>
+            <span className="text-sm text-soft">{nhanCot.laNghia || !nhanCot.doi ? tr("nghĩa là gì?", "veut dire… ?", "means…?") : `→ ${nhanCot.doi}?`}</span>
           </>
         ) : (
           <>
-            <span className="text-sm text-soft">{tr("Tiếng Pháp của", "En français :", "In French:")}</span>
+            <span className="text-sm text-soft">{nhanCot.laNghia || !nhanCot.phap ? tr("Tiếng Pháp của", "En français :", "In French:") : `${nhanCot.phap}:`}</span>
             <span className="text-lg font-extrabold text-ink">« {c.t.nghia} »</span>
           </>
         )}
@@ -231,8 +255,9 @@ function BangTuongTac({ k }) {
   const dsTatCa = cotChinh >= 0 ? phap.map((h, i) => (h[cotChinh] ? [i, cotChinh, h[cotChinh]] : null)).filter(Boolean) : [];
   const cotNghia = new Set(cot.map((c, j) => (typeof c === "string" && /nghĩa|tiếng việt/i.test(c) ? j : -1)).filter((j) => j >= 0));
 
-  /* Chia nhóm: chỉ bảng từ (có cột nghĩa) đủ dài. `doan` = [đầu, cuối) theo chỉ số dòng gốc. */
-  const chiaNhom = cotNghia.size > 0 && dsTatCa.length >= NHOM_TU_MIN;
+  /* Chia nhóm: MỌI bảng từ NHOM_TU_MIN dòng (10/12 chiều, chủ dự án: « chia ra thành các phần với tất cả
+     bài tập còn lại, chưa thấy chia hết »; trước chỉ bảng có cột nghĩa). `doan` = [đầu, cuối) theo dòng gốc. */
+  const chiaNhom = hang.length >= NHOM_TU_MIN;
   const soNhom = chiaNhom ? Math.ceil(hang.length / NHOM_TU) : 1;
   const doan = Array.from({ length: soNhom }, (_, g) => [Math.round((g * hang.length) / soNhom), Math.round(((g + 1) * hang.length) / soNhom)]);
   const [nhom, setNhom] = useState(0);
@@ -243,11 +268,15 @@ function BangTuongTac({ k }) {
   const trongNhom = (i) => i >= dau && i < cuoi;
   const dsDoc = dsTatCa.filter(([i]) => trongNhom(i));
   const coChe = cotNghia.size > 0 && dsDoc.length >= 3;
-  /* Từ cho bài nhỏ: chữ tiếng Pháp hiển thị, câu để đọc, nghĩa (cột nghĩa đầu tiên). */
-  const jNghia = [...cotNghia][0];
-  const tuCua = (a, b) => dsTatCa.filter(([i]) => i >= a && i < b)
+  /* Từ cho bài nhỏ: ô tiếng Pháp (cột chính) ghép với cột nghĩa; bảng không có cột nghĩa thì ghép với cột
+     khác đầu tiên có chữ ở phần lớn dòng (quốc gia → quốc tịch, chức năng ↔ mẫu câu…). Không có thì không có bài. */
+  const coChu = (j) => hang.filter((h) => String(h[j] ?? "").trim()).length >= hang.length * 0.6;
+  const jNghia = [...cotNghia].find((j) => j !== cotChinh)
+    ?? Array.from({ length: soCot }, (_, j) => j).find((j) => j !== cotChinh && coChu(j));
+  const nhanCot = { phap: String(cot[cotChinh] ?? "").trim(), doi: String(cot[jNghia] ?? "").trim(), laNghia: cotNghia.has(jNghia) };
+  const tuCua = (a, b) => (jNghia == null ? [] : dsTatCa.filter(([i]) => i >= a && i < b)
     .map(([i, , am]) => ({ phap: String(hang[i][cotChinh]).trim(), am, nghia: String(hang[i][jNghia] ?? "").trim() }))
-    .filter((t) => t.phap && t.nghia);
+    .filter((t) => t.phap && t.nghia));
   const tuTatCa = chiaNhom ? tuCua(0, hang.length) : [];
   const tuNhom = chiaNhom && !caBang ? tuCua(dau, cuoi) : [];
   const sangNhom = (g) => {
@@ -297,7 +326,7 @@ function BangTuongTac({ k }) {
         </div>
       )}
       {lamBai && tuNhom.length >= 2 ? (
-        <BaiNhoNhom key={`${nhom}`} nhom={tuNhom} tatCa={tuTatCa} laCuoi={nhom >= soNhom - 1}
+        <BaiNhoNhom key={`${nhom}`} nhom={tuNhom} tatCa={tuTatCa} nhanCot={nhanCot} laCuoi={nhom >= soNhom - 1}
           onXong={() => (nhom < soNhom - 1 ? sangNhom(nhom + 1) : (sangNhom(nhom), setCaBang(true)))} />
       ) : <>
       <div className="mb-2 flex flex-wrap items-center gap-2">
@@ -362,7 +391,7 @@ function BangTuongTac({ k }) {
       </div>
       {chiaNhom && !caBang && (
         <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
-          <p className="m-0 mr-auto text-xs font-semibold text-soft">{tr("Nghe, đọc theo, rồi làm bài nhỏ để nhớ nhóm này.", "Écoutez, répétez, puis faites le mini-exercice.", "Listen, repeat, then do the quick check.")}</p>
+          <p className="m-0 mr-auto text-xs font-semibold text-soft">{tuNhom.length >= 2 ? tr("Nghe, đọc theo, rồi làm bài nhỏ để nhớ nhóm này.", "Écoutez, répétez, puis faites le mini-exercice.", "Listen, repeat, then do the quick check.") : tr("Đọc kỹ nhóm này rồi sang nhóm sau.", "Lisez bien ce groupe avant de continuer.", "Read this group carefully before moving on.")}</p>
           {tuNhom.length >= 2 ? (
             <button type="button" onClick={() => { luot.current++; dungDoc(); setChay(false); setDang(null); setLamBai(true); }}
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-0 bg-primary px-4 py-2 font-sans text-sm font-extrabold text-on-primary hover:opacity-90">
