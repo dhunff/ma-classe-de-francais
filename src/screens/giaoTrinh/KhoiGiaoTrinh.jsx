@@ -105,7 +105,8 @@ export function KhoiGT({ k, daLam = false, tuDanhGia, onLuuTuDanhGia }) {
   if (k.loai === "hoiThoai") return <HoiThoai k={k} />;
   if (k.loai === "audio") return <AudioGT k={k} daLam={daLam} />;
   if (k.loai === "hinh") return <Hinh k={k} />;
-  if (k.loai === "mauCau") return <KhoiBang k={{ tieuDe: k.tieuDe, cot: [tr("Chức năng", "Fonction", "Function"), tr("Lịch sự (vous)", "Formel (vous)", "Formal (vous)"), tr("Thân mật (tu)", "Familier (tu)", "Informal (tu)")], hang: k.hang }} />;
+  if (k.loai === "mauCau") return <KhoiBang k={{ tieuDe: k.tieuDe, cot: [tr("Chức năng", "Fonction", "Function"), tr("Lịch sự (vous)", "Formel (vous)", "Formal (vous)"), tr("Thân mật (tu)", "Familier (tu)", "Informal (tu)")], hang: k.hang }} tuongTac />;
+  if (k.loai === "bang") return <KhoiBang k={k} tuongTac />;
   if (k.loai === "tuDanhGia") return <TuDanhGia k={k} giaTri={tuDanhGia} onLuu={onLuuTuDanhGia} />;
   return <Khoi k={k} />;
 }

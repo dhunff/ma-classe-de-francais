@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Volume2, AlertTriangle, Lightbulb, Mic } from "lucide-react";
+import { Volume2, AlertTriangle, Lightbulb, Mic, Play, Square, EyeOff, Eye } from "lucide-react";
 import { PhatAm } from "../screens/student/NgheNoi.jsx";
 import { supabase } from "../storageShim.js";
 import { tr } from "./i18n.jsx";
@@ -40,10 +40,48 @@ export function phatUrl(url) {
   if (!url) return;
   try { window.speechSynthesis?.cancel(); amDangPhat?.pause(); amDangPhat = new Audio(url); amDangPhat.play().catch(() => {}); } catch { /* bỏ qua */ }
 };
+/* Đọc một câu và chờ đọc xong (dùng cho « Nghe lần lượt »). Không đọc được thì trả về ngay. */
+function docVaCho(cau) {
+  return new Promise((xongThat) => {
+    // Có trình duyệt không bắn onend (không có giọng fr, tab nền): hết hạn thì tự đi tiếp.
+    let da = false;
+    const han = setTimeout(() => xong(), 2500 + cau.length * 110);
+    function xong() { if (da) return; da = true; clearTimeout(han); xongThat(); }
+    const url = AM_VD[cau];
+    try {
+      if (url) {
+        window.speechSynthesis?.cancel(); amDangPhat?.pause();
+        amDangPhat = new Audio(url); amDangPhat.onended = xong; amDangPhat.onerror = xong;
+        amDangPhat.play().catch(xong); return;
+      }
+      const s = window.speechSynthesis; if (!s) { xong(); return; }
+      amDangPhat?.pause(); s.cancel();
+      const u = new window.SpeechSynthesisUtterance(cau); u.lang = "fr-FR"; u.rate = 0.9;
+      const giong = s.getVoices().find((v) => /^fr/i.test(v.lang)); if (giong) u.voice = giong;
+      u.onend = xong; u.onerror = xong; s.speak(u);
+    } catch { xong(); }
+  });
+}
+const dungDoc = () => { try { window.speechSynthesis?.cancel(); amDangPhat?.pause(); } catch { /* bỏ qua */ } };
+
+/* Ô bảng nào là tiếng Pháp (09/12, bảng giáo trình bấm nghe được). Chữ riêng của tiếng Việt
+ * (ă đ ơ ư, dấu thanh) thì không phải; ô trộn « Thân mật: Salut, Léo ! » thì lấy vế sau dấu « : ». */
+const VIET = /[ăđơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹáíóúýãõìòĩũ]/i;
+const CO_CHU = /[a-zàâçéèêëîïôûùüÿœæ]{2,}/i;
+export function cauPhap(o) {
+  if (typeof o !== "string") return null;
+  const t = o.trim();
+  if (!t || !CO_CHU.test(t)) return null;
+  if (!VIET.test(t)) return t;
+  const i = t.lastIndexOf(": ");
+  const sau = i >= 0 ? t.slice(i + 2).trim() : "";
+  return sau && CO_CHU.test(sau) && !VIET.test(sau) ? sau : null;
+}
 
 
 /* ─────────── Các khối lý thuyết ─────────── */
-export function KhoiBang({ k }) {
+export function KhoiBang({ k, tuongTac = false }) {
+  if (tuongTac) return <BangTuongTac k={k} />;
   return (
     <div className="my-4">
       {k.tieuDe && <p className="m-0 mb-2 text-sm font-extrabold text-ink">{k.tieuDe}</p>}
@@ -58,6 +96,117 @@ export function KhoiBang({ k }) {
                 {h.map((o, j) => <td key={j} className="border-0 border-b border-solid border-line px-3 py-2 text-ink last:border-b-0">{o}</td>)}
               </tr>
             ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+/* Bảng giáo trình có tương tác (09/12, chủ dự án: « cần các bạn học tương tác được »):
+ * ô tiếng Pháp bấm là nghe; « Nghe lần lượt » đọc cột tiếng Pháp từ trên xuống, tô dòng đang đọc;
+ * « Che nghĩa » làm mờ cột nghĩa, bấm từng ô để lật xem (tự kiểm tra). */
+function BangTuongTac({ k }) {
+  const [dang, setDang] = useState(null);   // "i:j" ô đang đọc
+  const [chay, setChay] = useState(false);
+  const [che, setChe] = useState(false);
+  const [mo, setMo] = useState(() => new Set());
+  const luot = React.useRef(0);
+  useEffect(() => () => { luot.current++; dungDoc(); }, []);
+  const hang = k.hang || [];
+  const cot = k.cot || [];
+  // Ô lẻ có thể nhận nhầm (« Xin chào (ban ngày) » không có chữ riêng tiếng Việt), nên xét theo CỘT:
+  // cột có từ 60 % ô là tiếng Pháp thì mọi ô Pháp trong đó nghe được; cột khác chỉ nhận vế sau « : ».
+  const tho = hang.map((h) => h.map(cauPhap));
+  const soO = (j) => hang.filter((h) => typeof h[j] === "string" && h[j].trim()).length;
+  const cotPhap = (j) => { const n = soO(j); return n > 0 && tho.filter((h) => h[j]).length / n >= 0.6; };
+  const phap = tho.map((h, i) => h.map((c, j) => (!c ? null : cotPhap(j) ? c : (c !== String(hang[i][j]).trim() ? c : null))));
+  // Cột tiếng Pháp chính: cột có nhiều ô tiếng Pháp nhất; « Nghe lần lượt » đọc cột này.
+  const soCot = Math.max(0, ...hang.map((h) => h.length));
+  const demCot = Array.from({ length: soCot }, (_, j) => phap.filter((h) => h[j]).length);
+  const cotChinh = demCot.indexOf(Math.max(0, ...demCot));
+  const dsDoc = cotChinh >= 0 ? phap.map((h, i) => (h[cotChinh] ? [i, cotChinh, h[cotChinh]] : null)).filter(Boolean) : [];
+  const cotNghia = new Set(cot.map((c, j) => (typeof c === "string" && /nghĩa|tiếng việt/i.test(c) ? j : -1)).filter((j) => j >= 0));
+  const coChe = cotNghia.size > 0 && dsDoc.length >= 3;
+
+  const ngheLanLuot = async () => {
+    if (chay) { luot.current++; dungDoc(); setChay(false); setDang(null); return; }
+    const toi = ++luot.current;
+    setChay(true);
+    for (const [i, j, cau] of dsDoc) {
+      if (luot.current !== toi) return;
+      setDang(`${i}:${j}`);
+      await docVaCho(cau);
+      await new Promise((r) => setTimeout(r, 450));
+    }
+    if (luot.current === toi) { setChay(false); setDang(null); }
+  };
+  const nghe1 = (i, j, cau) => {
+    luot.current++; setChay(false);
+    setDang(`${i}:${j}`);
+    const toi = luot.current;
+    docVaCho(cau).then(() => { if (luot.current === toi) setDang(null); });
+  };
+
+  return (
+    <div className="my-4">
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+        {k.tieuDe && <p className="m-0 mr-auto text-sm font-extrabold text-ink">{k.tieuDe}</p>}
+        {dsDoc.length >= 2 && (
+          <button type="button" onClick={ngheLanLuot} aria-pressed={chay}
+            className={"inline-flex cursor-pointer items-center gap-1.5 rounded-full border-0 px-3 py-1.5 font-sans text-xs font-bold " + (chay ? "bg-primary text-on-primary" : "bg-primary-soft text-primary hover:bg-primary hover:text-on-primary")}>
+            {chay ? <Square size={12} /> : <Play size={12} />} {chay ? tr("Dừng", "Arrêter", "Stop") : tr("Nghe lần lượt", "Tout écouter", "Play all")}
+          </button>
+        )}
+        {coChe && (
+          <button type="button" onClick={() => { setChe((v) => !v); setMo(new Set()); }} aria-pressed={che}
+            className={"inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-solid px-3 py-1.5 font-sans text-xs font-bold " + (che ? "border-primary bg-primary-soft text-primary" : "border-line bg-surface text-ink hover:border-primary")}>
+            {che ? <Eye size={13} /> : <EyeOff size={13} />} {che ? tr("Hiện nghĩa", "Afficher le sens", "Show meaning") : tr("Che nghĩa để tự kiểm tra", "Masquer le sens", "Hide meaning")}
+          </button>
+        )}
+      </div>
+      <div className="overflow-x-auto rounded-2xl border border-solid border-line">
+        <table className="w-full border-collapse text-sm">
+          {cot.some(Boolean) && (
+            <thead><tr>{cot.map((c, i) => <th key={i} className="border-0 border-b border-solid border-line bg-surface2 px-3 py-2 text-left font-bold text-ink">{c}</th>)}</tr></thead>
+          )}
+          <tbody>
+            {hang.map((h, i) => {
+              const dongDang = dang?.startsWith(`${i}:`);
+              return (
+                <tr key={i} className={"align-top transition-colors duration-200 " + (dongDang ? "bg-primary-soft/60" : "")}>
+                  {h.map((o, j) => {
+                    const cau = phap[i][j];
+                    const khoa = `${i}:${j}`;
+                    const bi = che && cotNghia.has(j) && !mo.has(khoa);
+                    const td = "border-0 border-b border-solid border-line px-3 py-2 text-ink last:border-b-0";
+                    if (bi) return (
+                      <td key={j} className={td}>
+                        <button type="button" onClick={() => setMo((s) => new Set(s).add(khoa))} aria-label={tr("Lật xem nghĩa", "Voir le sens", "Reveal meaning")}
+                          className="w-full cursor-pointer rounded-lg border border-dashed border-line bg-surface2 px-2 py-1 text-left font-sans text-xs font-bold text-soft hover:border-primary hover:text-primary">
+                          {tr("Bấm để xem", "Toucher pour voir", "Tap to reveal")}
+                        </button>
+                      </td>
+                    );
+                    if (!cau) return <td key={j} className={td}>{o}</td>;
+                    const laCaO = cau === String(o).trim();
+                    return (
+                      <td key={j} className={td}>
+                        {laCaO ? (
+                          <button type="button" onClick={() => nghe1(i, j, cau)} title={tr("Nghe", "Écouter", "Listen")}
+                            className={"group inline-flex cursor-pointer items-start gap-1.5 rounded-lg border-0 bg-transparent p-0 text-left font-sans text-sm " + (dang === khoa ? "font-bold text-primary" : "text-ink hover:text-primary")}>
+                            <span className={"mt-0.5 inline-grid h-5 w-5 shrink-0 place-items-center rounded-full " + (dang === khoa ? "bg-primary text-on-primary" : "bg-primary-soft text-primary group-hover:bg-primary group-hover:text-on-primary")}><Volume2 size={11} /></span>
+                            <span lang="fr">{o}</span>
+                          </button>
+                        ) : (
+                          <>{o}<NutNghe cau={cau} /></>
+                        )}
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
