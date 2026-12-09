@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Volume2, AlertTriangle, Lightbulb, Mic, Play, Square, EyeOff, Eye } from "lucide-react";
+import { Volume2, AlertTriangle, Lightbulb, Mic, Play, Square, EyeOff, Eye, ArrowRight, Check } from "lucide-react";
 import { PhatAm } from "../screens/student/NgheNoi.jsx";
 import { supabase } from "../storageShim.js";
 import { tr } from "./i18n.jsx";
@@ -105,7 +105,14 @@ export function KhoiBang({ k, tuongTac = false }) {
 
 /* Bảng giáo trình có tương tác (09/12, chủ dự án: « cần các bạn học tương tác được »):
  * ô tiếng Pháp bấm là nghe; « Nghe lần lượt » đọc cột tiếng Pháp từ trên xuống, tô dòng đang đọc;
- * « Che nghĩa » làm mờ cột nghĩa, bấm từng ô để lật xem (tự kiểm tra). */
+ * « Che nghĩa » làm mờ cột nghĩa, bấm từng ô để lật xem (tự kiểm tra).
+ *
+ * 10/12 (chủ dự án: « dàn trải như này thì học sinh sao nhớ hết được, phải chia dần dần ra »): bảng từ từ
+ * NHOM_TU_MIN dòng có tiếng Pháp trở lên chia thành nhóm khoảng NHOM_TU dòng (chia đều). Mỗi lần chỉ hiện
+ * một nhóm; nghe, che nghĩa áp cho nhóm đang học; « Nhóm tiếp » sang nhóm sau, học hết thì « Ôn cả bảng ».
+ * Nhãn nhóm chỉ là « Nhóm 1, 2… », không hiện số từ (luật không tự thêm số đếm). */
+const NHOM_TU = 6;
+const NHOM_TU_MIN = 9;
 function BangTuongTac({ k }) {
   const [dang, setDang] = useState(null);   // "i:j" ô đang đọc
   const [chay, setChay] = useState(false);
@@ -125,9 +132,25 @@ function BangTuongTac({ k }) {
   const soCot = Math.max(0, ...hang.map((h) => h.length));
   const demCot = Array.from({ length: soCot }, (_, j) => phap.filter((h) => h[j]).length);
   const cotChinh = demCot.indexOf(Math.max(0, ...demCot));
-  const dsDoc = cotChinh >= 0 ? phap.map((h, i) => (h[cotChinh] ? [i, cotChinh, h[cotChinh]] : null)).filter(Boolean) : [];
+  const dsTatCa = cotChinh >= 0 ? phap.map((h, i) => (h[cotChinh] ? [i, cotChinh, h[cotChinh]] : null)).filter(Boolean) : [];
   const cotNghia = new Set(cot.map((c, j) => (typeof c === "string" && /nghĩa|tiếng việt/i.test(c) ? j : -1)).filter((j) => j >= 0));
+
+  /* Chia nhóm: chỉ bảng từ (có cột nghĩa) đủ dài. `doan` = [đầu, cuối) theo chỉ số dòng gốc. */
+  const chiaNhom = cotNghia.size > 0 && dsTatCa.length >= NHOM_TU_MIN;
+  const soNhom = chiaNhom ? Math.ceil(hang.length / NHOM_TU) : 1;
+  const doan = Array.from({ length: soNhom }, (_, g) => [Math.round((g * hang.length) / soNhom), Math.round(((g + 1) * hang.length) / soNhom)]);
+  const [nhom, setNhom] = useState(0);
+  const [caBang, setCaBang] = useState(false);
+  const [daHoc, setDaHoc] = useState(() => new Set([0]));
+  const [dau, cuoi] = !chiaNhom || caBang ? [0, hang.length] : doan[nhom];
+  const trongNhom = (i) => i >= dau && i < cuoi;
+  const dsDoc = dsTatCa.filter(([i]) => trongNhom(i));
   const coChe = cotNghia.size > 0 && dsDoc.length >= 3;
+  const sangNhom = (g) => {
+    luot.current++; dungDoc(); setChay(false); setDang(null);
+    setChe(false); setMo(new Set()); setCaBang(false); setNhom(g);
+    setDaHoc((s) => new Set(s).add(g));
+  };
 
   const ngheLanLuot = async () => {
     if (chay) { luot.current++; dungDoc(); setChay(false); setDang(null); return; }
@@ -150,8 +173,26 @@ function BangTuongTac({ k }) {
 
   return (
     <div className="my-4">
+      {k.tieuDe && <p className="m-0 mb-2 text-sm font-extrabold text-ink">{k.tieuDe}</p>}
+      {chiaNhom && (
+        <div className="mb-3 flex flex-wrap items-center gap-1.5" role="tablist" aria-label={tr("Các nhóm từ", "Groupes de mots", "Word groups")}>
+          {doan.map((_, g) => {
+            const bat = !caBang && g === nhom;
+            const xong = daHoc.has(g) && g !== nhom;
+            return (
+              <button key={g} type="button" role="tab" aria-selected={bat} onClick={() => sangNhom(g)}
+                className={"inline-flex cursor-pointer items-center gap-1 rounded-full border border-solid px-3 py-1.5 font-sans text-xs font-extrabold " + (bat ? "border-primary bg-primary text-on-primary" : xong ? "border-ok bg-ok-soft text-ok" : "border-line bg-surface text-soft hover:border-primary hover:text-primary")}>
+                {xong && <Check size={12} strokeWidth={3} />}{tr(`Nhóm ${g + 1}`, `Groupe ${g + 1}`, `Group ${g + 1}`)}
+              </button>
+            );
+          })}
+          <button type="button" role="tab" aria-selected={caBang} onClick={() => { luot.current++; dungDoc(); setChay(false); setDang(null); setChe(false); setMo(new Set()); setCaBang(true); }}
+            className={"inline-flex cursor-pointer items-center gap-1 rounded-full border border-solid px-3 py-1.5 font-sans text-xs font-extrabold " + (caBang ? "border-primary bg-primary text-on-primary" : "border-line bg-surface text-soft hover:border-primary hover:text-primary")}>
+            {tr("Ôn cả bảng", "Tout réviser", "Review all")}
+          </button>
+        </div>
+      )}
       <div className="mb-2 flex flex-wrap items-center gap-2">
-        {k.tieuDe && <p className="m-0 mr-auto text-sm font-extrabold text-ink">{k.tieuDe}</p>}
         {dsDoc.length >= 2 && (
           <button type="button" onClick={ngheLanLuot} aria-pressed={chay}
             className={"inline-flex cursor-pointer items-center gap-1.5 rounded-full border-0 px-3 py-1.5 font-sans text-xs font-bold " + (chay ? "bg-primary text-on-primary" : "bg-primary-soft text-primary hover:bg-primary hover:text-on-primary")}>
@@ -172,6 +213,7 @@ function BangTuongTac({ k }) {
           )}
           <tbody>
             {hang.map((h, i) => {
+              if (!trongNhom(i)) return null;
               const dongDang = dang?.startsWith(`${i}:`);
               return (
                 <tr key={i} className={"align-top transition-colors duration-200 " + (dongDang ? "bg-primary-soft/60" : "")}>
@@ -210,6 +252,15 @@ function BangTuongTac({ k }) {
           </tbody>
         </table>
       </div>
+      {chiaNhom && !caBang && (
+        <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
+          <p className="m-0 mr-auto text-xs font-semibold text-soft">{tr("Nghe, đọc theo, rồi che nghĩa tự kiểm tra trước khi sang nhóm sau.", "Écoutez, répétez, puis masquez le sens pour vous tester avant de continuer.", "Listen, repeat, then hide the meanings to test yourself before moving on.")}</p>
+          <button type="button" onClick={() => (nhom < soNhom - 1 ? sangNhom(nhom + 1) : (sangNhom(nhom), setCaBang(true)))}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-0 bg-primary px-4 py-2 font-sans text-sm font-extrabold text-on-primary hover:opacity-90">
+            {nhom < soNhom - 1 ? tr("Nhóm tiếp", "Groupe suivant", "Next group") : tr("Ôn cả bảng", "Tout réviser", "Review all")} <ArrowRight size={15} />
+          </button>
+        </div>
+      )}
     </div>
   );
 }
