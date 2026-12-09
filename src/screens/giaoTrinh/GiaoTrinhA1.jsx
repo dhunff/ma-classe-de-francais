@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { motion, MotionConfig } from "framer-motion";
 import { ArrowRight, ChevronLeft, Check, Lock, LockOpen, Play, Flag, BookOpen, GraduationCap, Users, Trophy, Layers, ClipboardCheck } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { phat } from "../../shared/amThanh.js";
@@ -23,6 +24,62 @@ const NHOM = () => [
   ["luyenDe", tr("Luyện đề DELF", "Entraînement DELF", "DELF practice")],
   ["tongKet", tr("Tổng kết", "Bilan", "Wrap-up")],
 ];
+/* Hình minh hoạ và màu từng chủ đề (09/12, chủ dự án « thiết kế hơi đơn điệu »). Hình: Icons8 bộ
+ * « color » (cùng bộ với Học từ vựng, khoá ở icons8.json), id lấy từ công cụ tìm của Icons8. Màu
+ * gradient Tailwind cố định là ngoại lệ có chủ ý như thẻ chủ đề ở TuVung.jsx: dải màu nhận diện chủ đề,
+ * chữ trên nó luôn trắng. Chủ đề thêm sau mà chưa có ở đây thì dùng MAC_DINH. */
+const I8 = (id) => `https://img.icons8.com/?id=${id}&format=png&size=160`;
+const CHU_DE_HINH = {
+  "a1-cd1": { mau: "from-sky-500 to-blue-600", hinh: [["17608", "hộ chiếu"], ["12208", "bắt tay"], ["19964", "thẻ tên"]] },
+  "a1-cd2": { mau: "from-rose-500 to-pink-600", hinh: [["107438", "bánh sinh nhật"], ["12131", "gia đình"], ["17048", "xe đẩy em bé"]] },
+  "a1-cd3": { mau: "from-amber-500 to-orange-600", hinh: [["13026", "đồng hồ báo thức"], ["30001", "cà phê"], ["12776", "lịch"]] },
+  "a1-cd4": { mau: "from-emerald-500 to-green-600", hinh: [["13304", "quả táo"], ["36769", "bánh sừng bò"], ["13014", "xe đẩy siêu thị"]] },
+  "a1-cd5": { mau: "from-indigo-500 to-violet-600", hinh: [["15137", "xe buýt"], ["13246", "toà nhà"], ["15199", "đèn giao thông"]] },
+  "a1-cd6": { mau: "from-teal-500 to-cyan-600", hinh: [["12279", "chìa khoá"], ["12830", "ghế sofa"], ["12839", "giường"]] },
+  "a1-cd7": { mau: "from-fuchsia-500 to-purple-600", hinh: [["12203", "đàn ghi-ta"], ["CEik28xST8XJ", "rạp phim"], ["16897", "bóng đá"]] },
+  "a1-cd8": { mau: "from-red-500 to-rose-600", hinh: [["16596", "áo sơ mi"], ["14843", "nhiệt kế"], ["17618", "giày"]] },
+  "a1-cd9": { mau: "from-cyan-500 to-sky-600", hinh: [["17622", "va li"], ["21023", "máy bay"], ["13781", "bản đồ"]] },
+};
+const MAC_DINH = { mau: "from-blue-500 to-indigo-600", hinh: [] };
+const hinhCua = (ma) => CHU_DE_HINH[ma] || MAC_DINH;
+const EASE = [0.22, 1, 0.36, 1];
+const LO_XO = { type: "spring", stiffness: 360, damping: 24 };
+/* Ba hình xếp quạt; rê chuột thì xoè ra (variants « nghi » / « mo » do thẻ cha điều khiển). */
+const quat = (h = 1) => [
+  { nghi: { rotate: -12, x: -46 * h, y: 6 }, mo: { rotate: -20, x: -66 * h, y: -4 } },
+  { nghi: { rotate: 0, x: 0, y: 0, scale: 1 }, mo: { rotate: 0, x: 0, y: -10, scale: 1.08 } },
+  { nghi: { rotate: 12, x: 46 * h, y: 6 }, mo: { rotate: 20, x: 66 * h, y: -4 } },
+];
+const QUAT = quat(), QUAT_TO = quat(1.55);
+
+function QuatHinh({ ma, to = false }) {
+  const ds = hinhCua(ma).hinh;
+  if (!ds.length) return null;
+  return (
+    <span aria-hidden className={`relative grid w-full place-items-center ${to ? "h-28" : "h-[88px]"}`}>
+      {ds.map(([id, alt], j) => (
+        <motion.span key={id} variants={(to ? QUAT_TO : QUAT)[j]} transition={LO_XO} className="absolute" style={{ zIndex: j === 1 ? 2 : 1 }}>
+          <span className={`grid place-items-center rounded-2xl bg-white shadow-[0_10px_24px_rgba(15,23,42,0.22)] ${j === 1 ? (to ? "h-24 w-24" : "h-[72px] w-[72px]") : (to ? "h-[72px] w-[72px]" : "h-14 w-14")}`}>
+            <img src={I8(id)} alt={alt} loading="lazy" draggable={false}
+              className={j === 1 ? (to ? "h-16 w-16" : "h-12 w-12") : (to ? "h-12 w-12" : "h-9 w-9")}
+              onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} />
+          </span>
+        </motion.span>
+      ))}
+    </span>
+  );
+}
+
+/* Lớp trang trí chung của các dải màu: hai vòng tròn mờ + lưới chấm. */
+function NenTrangTri() {
+  return (
+    <>
+      <span aria-hidden className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full bg-white/15 transition-transform duration-500 group-hover:scale-125" />
+      <span aria-hidden className="pointer-events-none absolute -bottom-14 -left-10 h-32 w-32 rounded-full bg-black/10" />
+      <span aria-hidden className="pointer-events-none absolute inset-0 opacity-20 [background-image:radial-gradient(rgba(255,255,255,0.7)_1px,transparent_1px)] [background-size:16px_16px] [mask-image:linear-gradient(to_left,black,transparent_75%)]" />
+    </>
+  );
+}
 const nutPhu = "inline-flex cursor-pointer items-center gap-1 rounded-full border border-solid border-line bg-surface py-2 pl-2.5 pr-4 font-sans text-sm font-bold text-ink transition-colors hover:border-primary hover:text-primary";
 
 function DauBai({ tt }) {
@@ -46,7 +103,7 @@ function ThanhTienDo({ x, nen = "bg-surface2", mau = "bg-primary" }) {
   const nhan = x >= 1 ? tr("Đã xong", "Terminé", "Done") : x > 0 ? tr("Đang học", "En cours", "In progress") : tr("Chưa bắt đầu", "Pas commencé", "Not started");
   return (
     <span role="img" aria-label={nhan} className={`block h-2 w-full overflow-hidden rounded-full ${nen}`}>
-      <span className={`block h-full rounded-full ${mau} transition-[width] duration-500`} style={{ width: `${x * 100}%` }} />
+      <motion.span className={`block h-full rounded-full ${mau}`} initial={{ width: 0 }} animate={{ width: `${x * 100}%` }} transition={{ duration: 0.8, delay: 0.25, ease: EASE }} />
     </span>
   );
 }
@@ -79,34 +136,85 @@ function ChonDoiTuong({ onChon, dangLuu, loi }) {
   );
 }
 
-function TheChuDe({ x, so, onMo }) {
-  const khoa = x.tt === "khoa";
+/* Nhãn trạng thái chủ đề trên dải màu (chữ, không số). */
+function NhanChuDe({ tt }) {
+  const [chu, lop] = {
+    dang: [tr("Đang học", "En cours", "In progress"), "bg-white text-ink"],
+    xong: [tr("Đã xong", "Terminé", "Done"), "bg-white text-ok"],
+    khoa: [tr("Chưa mở", "Verrouillé", "Locked"), "bg-black/25 text-white"],
+    sapCo: [tr("Đang soạn", "En préparation", "Being prepared"), "bg-black/25 text-white"],
+  }[tt] || [tr("Đã mở", "Ouvert", "Open"), "bg-white/90 text-ink"];
   return (
-    <button type="button" onClick={() => onMo(x)}
-      className={`flex w-full cursor-pointer flex-col gap-2 rounded-2xl border border-solid p-4 text-left font-sans transition-colors ${x.tt === "dang" ? "border-primary bg-primary-soft" : "border-line bg-surface hover:border-primary"}`}>
-      <span className="flex items-center gap-2">
-        <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-extrabold ${x.tt === "xong" ? "bg-ok text-white" : khoa || x.tt === "sapCo" ? "bg-surface2 text-soft" : "bg-primary text-on-primary"}`}>
-          {x.tt === "xong" ? <Check size={16} strokeWidth={3} /> : khoa ? <Lock size={14} /> : so}
-        </span>
-        <span className="min-w-0 flex-1">
-          <span lang="fr" className="block text-base font-extrabold leading-tight text-ink">{x.cd.ten}</span>
-          <span className="block text-xs text-soft">{tenVi(x.cd)}</span>
-        </span>
-      </span>
-      {x.tt === "sapCo" ? <span className="text-xs font-semibold text-soft">{tr("Đang soạn", "En préparation", "Being prepared")}</span> : <ThanhTienDo x={x.tienDo} />}
-    </button>
+    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold backdrop-blur ${lop}`}>
+      {tt === "dang" && <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60" /><span className="relative inline-flex h-2 w-2 rounded-full bg-primary" /></span>}
+      {tt === "xong" && <Check size={12} strokeWidth={3} />}
+      {tt === "khoa" && <Lock size={11} />}
+      {chu}
+    </span>
   );
 }
 
-function DongCong({ o, ten, Icon, onMo }) {
-  if (!o) return null;
+function TheChuDe({ x, so, k, onMo }) {
+  const tat = x.tt === "khoa" || x.tt === "sapCo";
+  const dang = x.tt === "dang";
   return (
-    <button type="button" onClick={() => onMo(o)}
-      className="flex w-full cursor-pointer items-center gap-3 rounded-2xl border border-dashed border-line-strong bg-surface px-4 py-3 text-left font-sans hover:border-primary">
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-warn-soft text-warn"><Icon size={18} /></span>
-      <span className="min-w-0 flex-1"><span className="block text-sm font-extrabold text-ink">{ten}</span><NhanBai tt={o.tt} /></span>
-      <DauBai tt={o.tt} />
-    </button>
+    <motion.div initial={{ opacity: 0, y: 22, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.45, delay: 0.06 * k, ease: EASE }} className="h-full">
+      <motion.button type="button" onClick={() => onMo(x)} initial="nghi" animate="nghi" whileHover={tat ? undefined : "mo"} whileFocus={tat ? undefined : "mo"} whileTap={{ scale: 0.98 }}
+        variants={{ nghi: { y: 0 }, mo: { y: -5 } }} transition={LO_XO}
+        className={`group relative flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-3xl border-0 bg-surface p-0 text-left font-sans shadow-sm transition-shadow duration-300 hover:shadow-xl ${dang ? "ring-2 ring-primary ring-offset-2 ring-offset-bg" : "ring-1 ring-line"}`}>
+        <span className={`relative block overflow-hidden bg-gradient-to-br ${hinhCua(x.cd.ma).mau} px-4 pb-3 pt-3 text-white ${tat ? "saturate-[.45]" : ""}`}>
+          <NenTrangTri />
+          <span className="relative flex items-center justify-between">
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-white/25 text-sm font-extrabold backdrop-blur">{so}</span>
+            <NhanChuDe tt={x.tt} />
+          </span>
+          <span className={`relative mt-1 block ${tat ? "opacity-75" : ""}`}><QuatHinh ma={x.cd.ma} /></span>
+        </span>
+        <span className="flex flex-1 flex-col gap-3 p-4">
+          <span className="flex items-end gap-2">
+            <span className="min-w-0 flex-1">
+              <span lang="fr" className="block text-lg font-extrabold leading-tight text-ink">{x.cd.ten}</span>
+              <span className="block text-xs text-soft">{tenVi(x.cd)}</span>
+            </span>
+            {!tat && (
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface2 text-ink transition-all duration-300 group-hover:translate-x-1 group-hover:bg-primary group-hover:text-on-primary">
+                <ArrowRight size={16} />
+              </span>
+            )}
+          </span>
+          {x.tt !== "sapCo" && <span className="mt-auto block"><ThanhTienDo x={x.tienDo} mau={x.tt === "xong" ? "bg-ok" : "bg-primary"} /></span>}
+        </span>
+      </motion.button>
+    </motion.div>
+  );
+}
+
+/* Cổng kiểm tra giữa chặng: dải ngang màu hổ phách, lá cờ phấp phới khi đã mở. */
+function DongCong({ o, ten, k = 0, onMo }) {
+  if (!o) return null;
+  const mo = o.tt === "hienTai" || o.tt === "mo" || o.tt === "xong";
+  return (
+    <motion.button type="button" onClick={() => onMo(o)} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: 0.06 * k, ease: EASE }}
+      whileHover={{ y: -2 }} whileTap={{ scale: 0.99 }}
+      className={`group relative flex w-full cursor-pointer items-center gap-3 overflow-hidden rounded-2xl border-0 px-4 py-3 text-left font-sans shadow-sm transition-shadow hover:shadow-md ${o.tt === "xong" ? "bg-ok-soft" : mo ? "bg-warn-soft" : "bg-surface2"}`}>
+      <span aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-1/2 opacity-30 [background-image:repeating-linear-gradient(135deg,transparent_0_10px,rgba(255,255,255,0.6)_10px_20px)]" />
+      <motion.span className={`relative grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-white shadow-md bg-gradient-to-br ${o.tt === "xong" ? "from-emerald-500 to-green-600" : mo ? "from-amber-400 to-orange-500" : "from-slate-400 to-slate-500"}`}
+        animate={o.tt === "hienTai" ? { rotate: [0, -8, 8, -4, 0] } : { rotate: 0 }} transition={o.tt === "hienTai" ? { duration: 1.6, repeat: Infinity, repeatDelay: 2.4 } : {}}>
+        {o.tt === "xong" ? <Trophy size={20} /> : mo ? <Flag size={20} /> : <ClipboardCheck size={20} />}
+      </motion.span>
+      <span className="relative min-w-0 flex-1"><span className="block text-sm font-extrabold text-ink">{ten}</span><NhanBai tt={o.tt} /></span>
+      <span className="relative"><DauBai tt={o.tt} /></span>
+    </motion.button>
+  );
+}
+
+/* Đoạn đường nối giữa hai chặng: vạch đứt với một chấm chạy xuống (trang trí). */
+function DuongNoi() {
+  return (
+    <div aria-hidden className="relative mx-auto -my-2 h-10 w-0.5">
+      <span className="absolute inset-0 border-0 border-l-2 border-dashed border-line-strong" />
+      <motion.span className="absolute -left-[3px] h-2 w-2 rounded-full bg-primary" animate={{ top: ["0%", "85%"], opacity: [0, 1, 0] }} transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }} />
+    </div>
   );
 }
 
@@ -114,25 +222,39 @@ function BanDo({ r, doiTuong, onDoiDoiTuong, onMoChuDe, onMoBai }) {
   const tiep = r.hienTai;
   return (
     <div className="grid gap-5">
-      <div className="mcf-cau-vao flex flex-wrap items-center gap-3">
-        <h2 className="m-0 flex-1 text-xl font-extrabold text-ink">{tr("Giáo trình DELF A1", "Parcours DELF A1", "DELF A1 course")}</h2>
-        <span className="rounded-full bg-primary-soft px-3 py-1 text-xs font-extrabold text-primary">{doiTuong === "JR" ? "Junior" : "Tout public"}</span>
-        <button type="button" onClick={onDoiDoiTuong} className="cursor-pointer rounded-full border-0 bg-transparent px-2 py-1 font-sans text-xs font-bold text-primary hover:underline">{tr("Đổi bản", "Changer", "Switch")}</button>
-      </div>
-
-      {tiep ? (
-        <button type="button" onClick={() => onMoBai(tiep)}
-          className="mcf-cau-vao group flex w-full cursor-pointer flex-wrap items-center gap-4 rounded-3xl border border-solid border-line bg-surface p-4 text-left font-sans shadow-sm transition-shadow hover:shadow-md">
-          <Leon cam="lam-viec" size={64} className="shrink-0" />
-          <span className="min-w-[12rem] flex-1">
-            <span className="block text-xs font-bold uppercase tracking-wide text-primary">{tr("Bài tiếp theo của bạn", "Votre prochaine leçon", "Your next lesson")}</span>
-            <span className="mt-0.5 block text-lg font-extrabold leading-snug text-ink">{tiep.bai.ten}</span>
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-2xl bg-primary px-5 py-3 text-sm font-extrabold text-on-primary">
-            {tr("Học tiếp", "Continuer", "Continue")} <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
-          </span>
-        </button>
-      ) : null}
+      <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE }}
+        className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-blue-600 via-indigo-600 to-violet-600 p-5 text-white shadow-[0_20px_50px_-20px_rgba(49,46,129,0.6)] sm:p-6">
+        <NenTrangTri />
+        {/* Ba hình bay nhẹ phía phải, lấy từ ba chủ đề đầu (trang trí). */}
+        <span aria-hidden className="pointer-events-none absolute inset-y-0 right-4 hidden w-56 sm:block">
+          {["a1-cd1", "a1-cd4", "a1-cd7"].map((ma, j) => (
+            <motion.span key={ma} className={`absolute grid h-14 w-14 place-items-center rounded-2xl bg-white shadow-lg ${["right-36 top-5", "right-16 top-14", "right-2 top-3"][j]}`}
+              initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: 1, y: [0, -8, 0], rotate: [j % 2 ? -6 : 6, j % 2 ? 4 : -4, j % 2 ? -6 : 6] }}
+              transition={{ opacity: { duration: 0.4, delay: 0.2 + j * 0.1 }, scale: { ...LO_XO, delay: 0.2 + j * 0.1 }, y: { duration: 3.4 + j * 0.6, repeat: Infinity, ease: "easeInOut" }, rotate: { duration: 5 + j, repeat: Infinity, ease: "easeInOut" } }}>
+              <img src={I8(CHU_DE_HINH[ma].hinh[1][0])} alt="" className="h-9 w-9" />
+            </motion.span>
+          ))}
+        </span>
+        <div className="relative flex flex-wrap items-center gap-2">
+          <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-extrabold backdrop-blur">{doiTuong === "JR" ? "Junior" : "Tout public"}</span>
+          <button type="button" onClick={onDoiDoiTuong} className="cursor-pointer rounded-full border-0 bg-transparent px-2 py-1 font-sans text-xs font-bold text-white/90 underline-offset-2 hover:underline">{tr("Đổi bản", "Changer", "Switch")}</button>
+        </div>
+        <h2 className="relative m-0 mt-2 text-2xl font-extrabold sm:text-3xl">{tr("Giáo trình DELF A1", "Parcours DELF A1", "DELF A1 course")}</h2>
+        <p className="relative m-0 mt-1 max-w-md text-sm text-white/85">{tr("Đi từng bước, từ câu chào đầu tiên tới ngày thi.", "Pas à pas, du premier bonjour jusqu'à l'examen.", "Step by step, from your first hello to exam day.")}</p>
+        {tiep ? (
+          <motion.button type="button" onClick={() => onMoBai(tiep)} whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }} transition={LO_XO}
+            className="group relative mt-4 flex w-full max-w-xl cursor-pointer flex-wrap items-center gap-3 rounded-2xl border-0 bg-white p-3 text-left font-sans text-ink shadow-lg">
+            <Leon cam="lam-viec" size={52} className="shrink-0" />
+            <span className="min-w-[10rem] flex-1">
+              <span className="block text-[11px] font-bold uppercase tracking-wide text-primary">{tr("Bài tiếp theo của bạn", "Votre prochaine leçon", "Your next lesson")}</span>
+              <span className="mt-0.5 block text-base font-extrabold leading-snug">{tiep.bai.ten}</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-sm font-extrabold text-on-primary">
+              {tr("Học tiếp", "Continuer", "Continue")} <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
+            </span>
+          </motion.button>
+        ) : null}
+      </motion.div>
 
       {/* Xếp lớp xong thì Phần 0 thu lại một dòng (vẫn mở ra đọc lại được), để bản đồ chặng lên đầu. */}
       <details open={!r.daXepLop} className="group rounded-3xl border border-solid border-line bg-surface p-4">
@@ -142,43 +264,68 @@ function BanDo({ r, doiTuong, onDoiDoiTuong, onMoChuDe, onMoBai }) {
           <ChevronLeft size={18} className="-rotate-90 text-soft transition-transform group-open:rotate-90" />
         </summary>
         <ol className="m-0 mt-3 grid list-none gap-1 p-0">
-          {r.phan0.bai.map((o) => <DongBai key={o.bai.ma} o={o} onMo={onMoBai} />)}
+          {r.phan0.bai.map((o, j) => <DongBai key={o.bai.ma} o={o} k={j} onMo={onMoBai} />)}
         </ol>
         {!r.daXepLop && <p className="m-0 mt-3 text-xs font-semibold text-soft">{tr("Làm bài kiểm tra xếp lớp để mở các chủ đề.", "Faites le test de positionnement pour ouvrir les thèmes.", "Take the placement test to open the topics.")}</p>}
       </details>
 
-      {r.chang.map((ch, i) => (
-        <section key={ch.ch.ma} className="rounded-3xl border border-solid border-line bg-surface p-4">
-          <h3 className="m-0 mb-3 text-base font-extrabold text-ink">{tr(`Chặng ${i + 1}`, `Étape ${i + 1}`, `Stage ${i + 1}`)}</h3>
-          <div className="grid gap-3 md:grid-cols-3">
-            {ch.chuDe.map((x, j) => <TheChuDe key={x.cd.ma} x={x} so={i * 3 + j + 1} onMo={onMoChuDe} />)}
-          </div>
-          <div className="mt-3">
-            <DongCong o={ch.kiemTra} ten={ch.kiemTra?.bai.ten} Icon={ClipboardCheck} onMo={onMoBai} />
-          </div>
-        </section>
-      ))}
+      {r.chang.map((ch, i) => {
+        const xongChang = ch.chuDe.every((x) => x.tt === "xong") && (!ch.kiemTra || ch.kiemTra.tt === "xong");
+        const dangChang = ch.chuDe.some((x) => x.tt === "dang");
+        return (
+          <React.Fragment key={ch.ch.ma}>
+            {i > 0 && <DuongNoi />}
+            <motion.section initial={{ opacity: 0, y: 26 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.08 * i, ease: EASE }}
+              className="relative overflow-hidden rounded-[28px] border border-solid border-line bg-surface p-4 sm:p-5">
+              <div className="mb-4 flex items-center gap-3">
+                <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-lg font-extrabold shadow-sm ${xongChang ? "bg-ok text-white" : dangChang ? "bg-primary text-on-primary" : "bg-surface2 text-soft"}`}>
+                  {xongChang ? <Check size={20} strokeWidth={3} /> : i + 1}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-xs font-bold uppercase tracking-wide text-soft">{tr(`Chặng ${i + 1}`, `Étape ${i + 1}`, `Stage ${i + 1}`)}</span>
+                  <span lang="fr" className="block text-base font-extrabold text-ink">{ch.chuDe.map((x) => x.cd.ten).join(" · ")}</span>
+                </span>
+                {dangChang && <span className="hidden rounded-full bg-primary-soft px-3 py-1 text-xs font-extrabold text-primary sm:inline">{tr("Bạn đang ở đây", "Vous êtes ici", "You are here")}</span>}
+              </div>
+              <div className="grid gap-4 md:grid-cols-3">
+                {ch.chuDe.map((x, j) => <TheChuDe key={x.cd.ma} x={x} so={i * 3 + j + 1} k={i * 3 + j} onMo={onMoChuDe} />)}
+              </div>
+              <div className="mt-4">
+                <DongCong o={ch.kiemTra} ten={ch.kiemTra?.bai.ten} k={i * 3 + 3} onMo={onMoBai} />
+              </div>
+            </motion.section>
+          </React.Fragment>
+        );
+      })}
 
-      <div className="grid gap-3 md:grid-cols-2">
-        {[[r.khoiB, Layers], [r.khoiC, Trophy]].filter(([k]) => k).map(([k, Icon]) => (
-          <div key={k.ma} className="flex items-center gap-3 rounded-3xl border border-solid border-line bg-surface p-4">
-            <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl ${k.tt === "mo" ? "bg-primary text-on-primary" : "bg-surface2 text-soft"}`}>{k.tt === "mo" ? <Icon size={20} /> : <Lock size={18} />}</span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-base font-extrabold text-ink">{k.ten} · {tenVi(k)}</span>
-              <span className="block text-xs text-soft">{k.tt === "mo" ? (k.bai.length ? tr("Đã mở", "Ouvert", "Open") : tr("Đang soạn", "En préparation", "Being prepared")) : tr("Mở sau Kiểm tra giữa chặng 3", "Après l'évaluation de l'étape 3", "Opens after the stage 3 test")}</span>
-            </span>
-          </div>
-        ))}
+      <div className="grid gap-4 md:grid-cols-2">
+        {[[r.khoiB, Layers, "from-violet-500 to-indigo-700"], [r.khoiC, Trophy, "from-orange-500 to-rose-600"]].filter(([k]) => k).map(([k, Icon, mau], j) => {
+          const mo = k.tt === "mo";
+          return (
+            <motion.div key={k.ma} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: 0.3 + 0.08 * j, ease: EASE }}
+              className={`group relative flex items-center gap-4 overflow-hidden rounded-3xl bg-gradient-to-br p-5 text-white shadow-md ${mo ? mau : "from-slate-500 to-slate-700"}`}>
+              <NenTrangTri />
+              <motion.span className="relative grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/20 backdrop-blur" whileHover={{ rotate: -8, scale: 1.06 }} transition={LO_XO}>
+                {mo ? <Icon size={26} /> : <Lock size={22} />}
+              </motion.span>
+              <span className="relative min-w-0 flex-1">
+                <span className="block text-base font-extrabold">{k.ten}</span>
+                <span className="block text-sm font-semibold text-white/90">{tenVi(k)}</span>
+                <span className="mt-1 block text-xs text-white/80">{mo ? (k.bai.length ? tr("Đã mở", "Ouvert", "Open") : tr("Đang soạn", "En préparation", "Being prepared")) : tr("Mở sau Kiểm tra giữa chặng 3", "Après l'évaluation de l'étape 3", "Opens after the stage 3 test")}</span>
+              </span>
+            </motion.div>
+          );
+        })}
       </div>
     </div>
   );
 }
 
-function DongBai({ o, onMo }) {
+function DongBai({ o, k = 0, onMo }) {
   return (
-    <li>
+    <motion.li initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3, delay: Math.min(0.03 * k, 0.4), ease: EASE }}>
       <button type="button" onClick={() => onMo(o)}
-        className={`flex w-full cursor-pointer items-center gap-3 rounded-2xl border-0 bg-transparent px-3 py-2 text-left font-sans transition-colors hover:bg-surface2 ${o.tt === "hienTai" ? "bg-primary-soft" : ""}`}>
+        className={`group flex w-full cursor-pointer items-center gap-3 rounded-2xl border-0 bg-transparent px-3 py-2 text-left font-sans transition-[background-color,transform] duration-200 hover:translate-x-1 hover:bg-surface2 ${o.tt === "hienTai" ? "bg-primary-soft" : ""}`}>
         <DauBai tt={o.tt} />
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-bold text-ink">{o.bai.ten}</span>
@@ -186,7 +333,7 @@ function DongBai({ o, onMo }) {
         </span>
         {(o.bai.loai === "kiemTra" || o.bai.loai === "xepLop") && <Flag size={15} className="shrink-0 text-warn" />}
       </button>
-    </li>
+    </motion.li>
   );
 }
 
@@ -194,20 +341,30 @@ function TrangChuDe({ x, onBack, onMoBai }) {
   return (
     <div className="grid gap-4">
       <button type="button" onClick={onBack} className={`${nutPhu} justify-self-start`}><ChevronLeft size={17} /> {tr("Giáo trình", "Parcours", "Course")}</button>
-      <header className="rounded-3xl bg-primary p-5 text-on-primary">
-        <p className="m-0 text-xs font-bold uppercase tracking-wide opacity-90">{tenVi(x.cd)}</p>
-        <h2 lang="fr" className="m-0 mt-1 text-2xl font-extrabold">{x.cd.ten}</h2>
-        <div className="mt-3"><ThanhTienDo x={x.tienDo} nen="bg-white/30" mau="bg-white" /></div>
-      </header>
+      <motion.header initial="nghi" animate="nghi" whileHover="mo"
+        className={`group relative grid items-center gap-2 overflow-hidden rounded-[28px] bg-gradient-to-br ${hinhCua(x.cd.ma).mau} p-5 text-white shadow-[0_20px_50px_-20px_rgba(15,23,42,0.5)] sm:grid-cols-[1fr_auto] sm:p-6`}>
+        <NenTrangTri />
+        <div className="relative">
+          <p className="m-0 text-xs font-bold uppercase tracking-wide text-white/90">{tenVi(x.cd)}</p>
+          <h2 lang="fr" className="m-0 mt-1 text-3xl font-extrabold">{x.cd.ten}</h2>
+          <div className="mt-4 max-w-sm"><ThanhTienDo x={x.tienDo} nen="bg-white/30" mau="bg-white" /></div>
+        </div>
+        <motion.div className="relative w-72 justify-self-center" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ ...LO_XO, delay: 0.1 }}>
+          <QuatHinh ma={x.cd.ma} to />
+        </motion.div>
+      </motion.header>
       {x.tt === "sapCo" && <p className="m-0 rounded-2xl bg-surface2 p-4 text-sm text-soft">{tr("Chủ đề này đang được soạn. Bạn học các chủ đề khác trước nhé.", "Ce thème est en préparation.", "This topic is being prepared.")}</p>}
-      {NHOM().map(([nhom, ten]) => {
+      {NHOM().map(([nhom, ten], k) => {
         const ds = x.bai.filter((o) => o.bai.nhom === nhom);
         if (!ds.length) return null;
         return (
-          <section key={nhom} className="rounded-3xl border border-solid border-line bg-surface p-3">
-            <h3 className="m-0 mb-1 px-3 pt-1 text-sm font-extrabold uppercase tracking-wide text-soft">{ten}</h3>
-            <ol className="m-0 grid list-none gap-1 p-0">{ds.map((o) => <DongBai key={o.bai.ma} o={o} onMo={onMoBai} />)}</ol>
-          </section>
+          <motion.section key={nhom} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: 0.1 + 0.07 * k, ease: EASE }}
+            className="rounded-3xl border border-solid border-line bg-surface p-3">
+            <h3 className="m-0 mb-1 flex items-center gap-2 px-3 pt-1 text-sm font-extrabold uppercase tracking-wide text-soft">
+              <span className={`h-2 w-2 rounded-full bg-gradient-to-br ${hinhCua(x.cd.ma).mau}`} />{ten}
+            </h3>
+            <ol className="m-0 grid list-none gap-1 p-0">{ds.map((o, j) => <DongBai key={o.bai.ma} o={o} k={j} onMo={onMoBai} />)}</ol>
+          </motion.section>
         );
       })}
     </div>
@@ -357,7 +514,11 @@ export default function GiaoTrinhA1({ gt = GIAO_TRINH_A1, exercises, hist, biKho
   } else {
     noiDung = <BanDo r={r} doiTuong={doiTuong} onDoiDoiTuong={() => setDoiBan(true)} onMoChuDe={(x) => { phat("bam"); di({ trang: "chuDe", ma: x.cd.ma }); }} onMoBai={moBai} />;
   }
+  /* Chuyển trang (bản đồ → chủ đề → bài): trượt vào, không có hiệu ứng thoát (khung thoát dở nằm lại
+     khi tab ngừng vẽ, xem bẫy rAF trong CLAUDE.md). Tắt theo cài đặt « giảm chuyển động » của máy. */
+  const khoaTrang = `${viTri.trang}:${viTri.ma || ""}`;
   return (
+    <MotionConfig reducedMotion="user">
     <div>
       {canhBao && r.hienTai && (
         <div role="status" className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl bg-warn-soft p-3 text-sm text-ink">
@@ -367,7 +528,10 @@ export default function GiaoTrinhA1({ gt = GIAO_TRINH_A1, exercises, hist, biKho
             className="cursor-pointer rounded-xl border-0 bg-primary px-3 py-1.5 font-sans text-xs font-extrabold text-on-primary">{tr("Tới bài đó", "Y aller", "Go there")}</button>
         </div>
       )}
-      {noiDung}
+      <motion.div key={khoaTrang} initial={{ opacity: 0, x: viTri.trang === "banDo" ? -18 : 18 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.35, ease: EASE }}>
+        {noiDung}
+      </motion.div>
     </div>
+    </MotionConfig>
   );
 }
