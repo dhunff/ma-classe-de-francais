@@ -9,7 +9,7 @@ import { docSoTu, themTu, xoaTu, suaDoanTo } from "../../shared/soTu.js";
 import { baoLoiBai, LOAI_BAO_LOI } from "../../shared/baoLoiBai.js";
 import { SU_KIEN_HOI_LEON } from "../../shared/HoiLeon.jsx";
 
-/* Màn làm bài ĐỌC chia đôi (09/12, theo chủ dự án: lấy BỐ CỤC và TÍNH NĂNG của một màn luyện đọc mẫu,
+/* Màn làm bài ĐỌC (và NGHE, 09/12 chiều) chia đôi (09/12, theo chủ dự án: lấy BỐ CỤC và TÍNH NĂNG của một màn luyện đọc mẫu,
  * không lấy nhận diện của trang đó). Dùng cho mọi bài có văn bản đọc ở Luyện tập, giáo trình và bài được
  * giao; thi thử giữ tờ đề riêng.
  *
@@ -18,6 +18,9 @@ import { SU_KIEN_HOI_LEON } from "../../shared/HoiLeon.jsx";
  *   thân        : văn bản | vạch kéo | câu hỏi, cuộn độc lập; bảng Ghi chú trượt ra thành cột thứ ba.
  *                 Điện thoại: hai tab Văn bản / Câu hỏi.
  *   thanh dưới  : lưới câu · tên bài + « Đã làm » (dòng này màn cũ đã có) · dải số câu · nút phải.
+ *
+ * Bài NGHE (theo chủ dự án, cùng ngày): `thanhNghe` (AudioBar) ở đầu cột trái, `phuTrai` dưới văn bản
+ * (lời nghe và phân tích sau khi nộp, LoiNgheBai), `tenTrai` đổi tên tab điện thoại thành « Bài nghe ».
  *
  * Màn này CHỈ là khung: chấm, nộp, đồng hồ, khoá thứ tự, viết lại vẫn ở nơi gọi (PracticeWorkspace,
  * Taking). Nơi gọi truyền `cau` = [{ id, loai, xong, dung?, node }] với node là thẻ câu đã dựng sẵn.
@@ -102,6 +105,7 @@ function ChamMau({ mau, to = false }) {
 export default function ManDoc({
   ex, luu = false, dam = "var(--mcf-primary)", cau = [], remaining = null, daNop = false,
   onThoat, moTaThoat = null, tenPhan, dongDaLam = null, nutPhai = null, dauCauHoi = null, cuoiCauHoi = null, apiBaoLoi = baoLoiBai,
+  thanhNghe = null, phuTrai = null, tenTrai = null,
 }) {
   const vanRef = useRef(null);       // văn bản đọc
   const cauRef = useRef(null);       // khối câu hỏi
@@ -399,7 +403,7 @@ export default function ManDoc({
 
       {/* ── Tab điện thoại ── */}
       <div className="flex shrink-0 gap-1 border-0 border-b border-solid border-line bg-surface p-1.5 lg:hidden" role="tablist">
-        {[["van", tr("Văn bản", "Texte", "Text")], ["cau", tr("Câu hỏi", "Questions", "Questions")]].map(([v, n]) => (
+        {[["van", tenTrai ?? tr("Văn bản", "Texte", "Text")], ["cau", tr("Câu hỏi", "Questions", "Questions")]].map(([v, n]) => (
           <button key={v} type="button" role="tab" aria-selected={tab === v} onClick={() => setTab(v)}
             className={"h-9 flex-1 cursor-pointer rounded-xl border-0 font-sans text-sm font-bold " + (tab === v ? "bg-primary-soft text-primary" : "bg-transparent text-soft")}>{n}</button>
         ))}
@@ -409,22 +413,26 @@ export default function ManDoc({
 
       {/* ── Thân ── */}
       <div className="relative flex min-h-0 flex-1">
-        <div ref={chiaRef} className="flex min-h-0 min-w-0 flex-1" style={{ "--chia": `${chia}%` }}>
-          <section aria-label={tr("Văn bản", "Texte", "Text")}
-            className={(tab === "van" ? "flex" : "hidden") + " min-h-0 min-w-0 flex-1 flex-col lg:flex lg:flex-none lg:basis-[var(--chia)]"}>
-            <div className="mcf-scroll min-h-0 flex-1 overflow-y-auto"
+        <div ref={chiaRef} className="flex min-h-0 min-w-0 flex-1 flex-col lg:flex-row" style={{ "--chia": `${chia}%` }}>
+          {/* Bài nghe: thanh nghe nằm đầu cột trái và KHÔNG ẩn theo tab trên điện thoại (đang ở tab Câu hỏi vẫn
+              điều khiển được audio); chỉ phần cuộn bên dưới nó (lời nghe sau khi nộp) theo tab. */}
+          <section aria-label={tenTrai ?? tr("Văn bản", "Texte", "Text")}
+            className={(tab === "van" ? "flex flex-1" : thanhNghe ? "flex flex-none" : "hidden") + " min-h-0 min-w-0 flex-col lg:flex lg:flex-none lg:basis-[var(--chia)]"}>
+            {thanhNghe && <div className="shrink-0 px-3 py-3 sm:px-5 lg:px-8 lg:pb-0 lg:pt-6 [&>*]:!mb-0">{thanhNghe}</div>}
+            <div className={"mcf-scroll min-h-0 flex-1 overflow-y-auto" + (thanhNghe && tab !== "van" ? " max-lg:hidden" : "")}
               onContextMenu={(e) => e.preventDefault()} onCopy={(e) => e.preventDefault()} onCut={(e) => e.preventDefault()} onDragStart={(e) => e.preventDefault()}>
               <div className="mx-auto max-w-3xl px-5 py-6 sm:px-8">
-                {ex.audioUrl && (
+                {ex.audioUrl && !thanhNghe && (
                   <audio controls controlsList="nodownload noplaybackrate" onContextMenu={(e) => e.preventDefault()} src={ex.audioLuyen || ex.audioUrl} className="mb-4 w-full" />
                 )}
                 {ex.imageUrl && <img src={ex.imageUrl} alt="" className="mb-4 block w-full rounded-2xl border border-solid border-line object-contain" />}
                 <h1 lang="fr" className="m-0 mb-4 font-display text-2xl font-extrabold leading-tight text-ink" style={{ textWrap: "balance" }}>{ex.title}</h1>
                 {/* Nội dung do giáo viên soạn, cùng mức tin cậy với consigne vốn đã dựng bằng HTML. */}
                 <div ref={vanRef} lang="fr">
-                  {laHtml
+                  {!ex.readingText ? null : laHtml
                     ? <div className="mcf-van-ban text-ink" style={{ lineHeight: 1.85, fontSize: 16.5 * kVan }} dangerouslySetInnerHTML={{ __html: ex.readingText }} />
                     : <div className="text-ink" style={{ whiteSpace: "pre-wrap", lineHeight: 1.85, fontSize: 16 * kVan }}>{ex.readingText}</div>}
+                  {phuTrai && <div style={{ zoom: kVan }}>{phuTrai}</div>}
                 </div>
               </div>
             </div>

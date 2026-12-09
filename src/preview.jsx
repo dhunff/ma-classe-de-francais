@@ -1212,7 +1212,8 @@ function LuyenCapThu() {
       <label className="mb-4 flex items-center gap-2 text-sm font-bold text-ink"><input type="checkbox" checked={loiNghe} onChange={(e) => setLoiNghe(e.target.checked)} /> Lời nghe và phân tích</label>
       {loiNghe && <LoiNgheBai key={String(vipThu)} exId="thu" onMuaVip={() => {}} thu={vipThu ? LOI_NGHE_THU : { khoa: "vip" }} cau={CAU_NGHE_THU} />}
       {lamBai && <React.Suspense fallback={null}><PracticeWorkspaceThu key={`${baiDoc}${baiNoi}${baiTcf}${baiDocDai}`} ex={baiDocDai ? BAI_DOC_DAI : baiTcf ? BAI_TCF_THU : baiNoi ? BAI_NOI_THU : baiDoc ? BAI_DOC_THU : BAI_THU} back={() => setLamBai(false)} onFinish={() => {}} chamBang={baiDocDai ? chamDocThu : chamThu}
-        apiBaoLoi={async () => ({ ok: true })} apiGoiY={API_GOI_Y_GIA} kyNho="A1-CO-1" baiTiep={{ title: "Bài thử tiếp theo", mo: () => setLamBai(false) }} /></React.Suspense>}
+        apiBaoLoi={async () => ({ ok: true })}
+        loiNgheThu={!baiDocDai && !baiTcf && !baiNoi && !baiDoc ? LOI_NGHE_THU : undefined} apiGoiY={API_GOI_Y_GIA} kyNho="A1-CO-1" baiTiep={{ title: "Bài thử tiếp theo", mo: () => setLamBai(false) }} /></React.Suspense>}
       {lamBai ? null :      <>
       {ma && <div className="mb-4"><MeoKyNho ma={ma} /></div>}
       {ma ? <ChiTietKyNho ma={ma} exercises={ids} hist={hist} biKhoa={biKhoa} onBack={() => { setBaoKhoa(null); setMa(null); }} onMoKyNho={moBuoc} canhBao={baoKhoa} laVip={vipThu} onMuaVip={() => {}} giaVip="99.000 ₫" onLam={() => {}} renderThe={the} />

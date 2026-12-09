@@ -70,7 +70,9 @@ const Khuc = ({ ds, dangMo, onMo }) => ds.map((k, i) => (k.so
 const boThe = (h) => (h || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 
 /* `thu`: dữ liệu dựng sẵn cho trang xem thử (preview.html), bỏ qua rpc. `cau`: câu hỏi của bài, để tô đáp án. */
-export default function LoiNgheBai({ exId, onMuaVip, thu, cau, dapAn }) {
+/* `truocNop` (09/12, màn Nghe chia đôi): cột trái hiện chỗ dành cho lời nghe từ lúc làm bài. Khi đó KHÔNG
+   bao giờ in lời nghe (giáo viên đọc được cả trước khi nộp), chỉ báo bài có lời nghe và ai xem được. */
+export default function LoiNgheBai({ exId, onMuaVip, thu, cau, dapAn, truocNop = false }) {
   const [kq, setKq] = useState(thu);
   const [mo, setMo] = useState(null); // { p: số đoạn, so: [số câu] }
   useEffect(() => {
@@ -81,7 +83,21 @@ export default function LoiNgheBai({ exId, onMuaVip, thu, cau, dapAn }) {
   }, [exId, thu]);
 
   if (kq === undefined) return <p className="m-0 mt-4 text-center text-sm text-soft"><Loader2 size={14} className="inline animate-spin" /> {tr("Đang tải lời nghe…", "Chargement de la transcription…", "Loading transcript…")}</p>;
-  if (!kq || kq.khoa === "chua_nop") return null;
+  if (!kq) return null;
+  if (truocNop) {
+    return (
+      <section className="mt-5 flex items-start gap-3 rounded-3xl border border-dashed border-line bg-surface2 p-5 text-left">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary">{kq.khoa === "vip" ? <Crown size={18} /> : <Headphones size={18} />}</span>
+        <div className="min-w-0">
+          <p className="m-0 text-sm font-extrabold text-ink">{tr("Lời nghe và phân tích bài", "Transcription et analyse", "Transcript and analysis")}</p>
+          <p className="m-0 mt-1 text-sm text-soft">{kq.khoa === "vip"
+            ? tr("Bài này có lời nghe. Tài khoản VIP đọc được ở cột này sau khi nộp bài.", "Ce document a une transcription, lisible ici après envoi pour les comptes VIP.", "This recording has a transcript; VIP accounts can read it here after submitting.")
+            : tr("Lời nghe sẽ hiện ở cột này ngay khi bạn nộp bài, kèm chỗ chứa đáp án từng câu.", "La transcription apparaîtra ici dès l'envoi, avec l'emplacement de chaque réponse.", "The transcript will appear here once you submit, showing where each answer is.")}</p>
+        </div>
+      </section>
+    );
+  }
+  if (kq.khoa === "chua_nop") return null;
 
   if (kq.khoa === "vip") {
     return (

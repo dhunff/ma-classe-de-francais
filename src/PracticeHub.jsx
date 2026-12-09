@@ -25,6 +25,7 @@ import FocusShell, { FOCUS_TOP } from "./screens/practice/FocusShell.jsx";
 import { BocSoTu } from "./screens/practice/SoTuMoi.jsx";
 import KhoiDeBai from "./screens/practice/KhoiDeBai.jsx";
 import ManDoc, { HangChon } from "./screens/practice/ManDoc.jsx";
+import AudioBar from "./screens/practice/AudioBar.jsx";
 import { TuVungBai, GiaiThichBai } from "./screens/practice/TaiLieuBai.jsx";
 import Builder from "./screens/teacher/Builder.jsx";
 import PaymentModal from "./screens/student/PaymentModal.jsx";
@@ -1304,7 +1305,7 @@ function HubMenu({ onEdit, onDup, onDel, onMove }) {
 /* ============ Workspace tự luyện — chấm ngay ============ */
 /* `chamBang` (23/10): hàm chấm thay cho gradeRemote, cùng hình dạng kết quả, dùng cho
    « Bài luyện của tôi » (câu ghép từ nhiều bài, chấm bằng cham-on-tap). */
-export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang = null, kyNho = null, baiTiep = null, onMuaVip = null, apiGoiY = API_GOI_Y, apiBaoLoi = undefined }) {
+export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang = null, kyNho = null, baiTiep = null, onMuaVip = null, apiGoiY = API_GOI_Y, apiBaoLoi = undefined, loiNgheThu = undefined }) {
   const [answers, setAnswers] = useState({});
   const [confirmCount, setConfirmCount] = useState(null);   // ⚠️ copie incomplète
   const t = useT();
@@ -1546,7 +1547,11 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
   const laNoi = !!ex.ghiAm;
   /* Màn Đọc chia đôi (09/12, ManDoc): mọi bài Đọc có văn bản. Bài nói dùng readingText làm thẻ tình huống
      (Nói A2 PO-3), giữ màn cũ. */
-  const laManDoc = !!ex.readingText && !laNoi && exSkills(ex).includes("Lecture");
+  /* 09/12 chiều (chủ dự án): bài Nghe có audio chung cũng dùng màn chia đôi: audio cột trái, nộp xong lời
+     nghe hiện ngay cạnh câu hỏi. Bài Nghe TCF chỉ có audio từng câu (`q.audio`) giữ màn cũ. */
+  const laNgheChia = !laNoi && !!(ex.audioLuyen || ex.audioUrl) && exSkills(ex).includes("Écoute");
+  const laManDoc = laNgheChia || (!!ex.readingText && !laNoi && exSkills(ex).includes("Lecture"));
+  const coLoiNghe = !!ex.audioUrl && (soTu || loiNgheThu !== undefined);
   const doiChamNoi = Object.values(diemNoi).includes("cho");
   const canLam = laNoi ? autos : ex.questions;
   const mauKn = exSkills(ex).includes("Production orale") ? MAU_NOI : CATS.find((c) => c.skill === catOf(ex));
@@ -1839,7 +1844,7 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
             )}
           </div>}
           {/* Lời nghe và phân tích (04/11): chỉ VIP, server tự kiểm (rpc xem_loi_nghe). */}
-          {ex.audioUrl && soTu && <div className="w-full max-w-3xl"><LoiNgheBai exId={ex.id} onMuaVip={onMuaVip} cau={canLam} dapAn={dapAnQcm} /></div>}
+          {ex.audioUrl && soTu && !laManDoc && <div className="w-full max-w-3xl"><LoiNgheBai exId={ex.id} onMuaVip={onMuaVip} cau={canLam} dapAn={dapAnQcm} /></div>}
           </div>
         </div>
   ) : null;
@@ -1853,6 +1858,11 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
   if (laManDoc) {
     return (
       <ManDoc ex={ex} luu={soTu} dam={dam} remaining={!graded ? remaining : null} daNop={!!graded} onThoat={back} apiBaoLoi={apiBaoLoi}
+        thanhNghe={laNgheChia ? <AudioBar src={ex.audioLuyen || ex.audioUrl} stickyTop={0} nen={mauKn.dai} dam={dam} /> : null}
+        tenTrai={laNgheChia ? tr("Bài nghe", "Document", "Recording") : null}
+        phuTrai={laNgheChia && coLoiNghe
+          ? <LoiNgheBai key={graded ? "da-nop" : "chua-nop"} exId={ex.id} onMuaVip={onMuaVip} cau={canLam} dapAn={dapAnQcm} truocNop={!graded} thu={loiNgheThu} />
+          : null}
         cau={ex.questions.map((q, i) => ({ id: q.id, loai: q.type, xong: isQuestionAnswered(q, answers), dung: graded && autoQ(q) ? isGood(q) : undefined, node: questionCards[i] }))}
         tenPhan={ex.title}
         dongDaLam={moiCau.length > 0 ? tr(`Đã làm ${soCauXong} / ${moiCau.length}`, `${soCauXong} / ${moiCau.length} réponses`, `${soCauXong} / ${moiCau.length} answered`) : null}

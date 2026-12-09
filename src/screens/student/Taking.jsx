@@ -16,6 +16,7 @@ import FocusShell, { FOCUS_TOP } from "../practice/FocusShell.jsx";
 import { BocSoTu } from "../practice/SoTuMoi.jsx";
 import KhoiDeBai from "../practice/KhoiDeBai.jsx";
 import ManDoc from "../practice/ManDoc.jsx";
+import AudioBar from "../practice/AudioBar.jsx";
 import RichTextEditor from "../../editor/RichTextEditor.jsx";
 import { BookOpen, GraduationCap, MoreVertical, Pencil, Copy, Trash2, RotateCcw, Image as ImageIcon, X, Phone, Calendar, Target, Briefcase, ChevronLeft, TrendingUp, Clock, CheckCircle } from "lucide-react";
 import { BarChart, Bar, LineChart, Line, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from "recharts";
@@ -211,9 +212,12 @@ function Taking({ ex, name, setSubmissions, done }) {
   ));
 
   /* Bài Đọc có văn bản: màn chia đôi (09/12, ManDoc), cùng nháp tự lưu, đồng hồ, nộp như màn cũ. */
-  if (ex.readingText && exSkills(ex).includes("Lecture")) {
+  const ngheChia = !!(ex.audioLuyen || ex.audioUrl) && exSkills(ex).includes("Écoute");
+  if (ngheChia || (ex.readingText && exSkills(ex).includes("Lecture"))) {
     return (
       <ManDoc ex={ex} luu remaining={locked ? null : remaining} daNop={locked} onThoat={done} moTaThoat={t("quit_draft")}
+        thanhNghe={ngheChia ? <AudioBar src={ex.audioLuyen || ex.audioUrl} stickyTop={0} /> : null}
+        tenTrai={ngheChia ? tr("Bài nghe", "Document", "Recording") : null}
         cau={ex.questions.map((q, i) => ({ id: q.id, loai: q.type, xong: isQuestionAnswered(q, answers), node: questionCards[i] }))}
         tenPhan={ex.title}
         dongDaLam={`${t("taking.answered")} ${answeredCount} / ${ex.questions.length}` + (savedAt ? ` · ${tr("đã lưu nháp", "brouillon enregistré", "draft saved")} ${savedAt.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}` : "")}
