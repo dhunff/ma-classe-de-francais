@@ -113,6 +113,102 @@ export function KhoiBang({ k, tuongTac = false }) {
  * Nhãn nhóm chỉ là « Nhóm 1, 2… », không hiện số từ (luật không tự thêm số đếm). */
 const NHOM_TU = 6;
 const NHOM_TU_MIN = 9;
+
+/* Bài nhỏ sau mỗi nhóm từ (10/12, chủ dự án: « thêm bài tập nhỏ sau mỗi nhóm từ »). Tự sinh từ chính các
+ * dòng của nhóm: mỗi từ một câu, xen kẽ « nghe/đọc tiếng Pháp → chọn nghĩa » và « nghĩa → chọn tiếng Pháp »,
+ * bốn phương án (nhiễu lấy trong nhóm trước, thiếu thì lấy cả bảng). Chọn là chấm ngay, sai thì hiện đáp án.
+ * Cuối bài KHÔNG hiện điểm số (luật không tự thêm số đếm): đúng hết thì khen, sai thì liệt kê từ cần ôn
+ * kèm « Làm lại ». Câu đọc tiếng Pháp tự phát âm. */
+const tron = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+function dungBaiNho(nhom, tatCa) {
+  return tron(nhom).map((t, k) => {
+    const xuoi = k % 2 === 0;   // true: Pháp → nghĩa
+    const khac = (ds) => ds.filter((x) => x !== t && (xuoi ? x.nghia !== t.nghia : x.phap !== t.phap));
+    const nhieu = tron(khac(nhom)).slice(0, 3);
+    if (nhieu.length < 3) nhieu.push(...tron(khac(tatCa).filter((x) => !nhieu.includes(x))).slice(0, 3 - nhieu.length));
+    return { t, xuoi, pa: tron([t, ...nhieu]) };
+  });
+}
+function BaiNhoNhom({ nhom, tatCa, onXong, laCuoi }) {
+  const [lan, setLan] = useState(0);
+  const ds = React.useMemo(() => dungBaiNho(nhom, tatCa), [lan]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [k, setK] = useState(0);
+  const [chon, setChon] = useState(null);
+  const [sai, setSai] = useState([]);
+  const c = ds[k];
+  useEffect(() => { if (c?.xuoi) docVaCho(c.t.am); }, [k, lan]); // eslint-disable-line react-hooks/exhaustive-deps
+  const lamLai = () => { setLan((x) => x + 1); setK(0); setChon(null); setSai([]); };
+  if (!c) {
+    return (
+      <div className="rounded-2xl border border-solid border-line bg-surface2 p-4 text-center">
+        <p className="m-0 text-base font-extrabold text-ink">{sai.length ? tr("Gần được rồi! Ôn thêm mấy từ này nhé:", "Presque ! Révisez encore ces mots :", "Almost! Review these words:") : tr("Tuyệt vời, nhóm này bạn nhớ hết rồi!", "Bravo, vous connaissez tout ce groupe !", "Great, you know this whole group!")}</p>
+        {sai.length > 0 && (
+          <ul className="m-0 mx-auto mt-3 grid max-w-md list-none gap-1.5 p-0 text-left">
+            {sai.map((t) => (
+              <li key={t.phap} className="flex items-center gap-2 rounded-xl bg-surface px-3 py-2 text-sm">
+                <NutNghe cau={t.am} /><span lang="fr" className="font-bold text-ink">{t.phap}</span><span className="text-soft">: {t.nghia}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="mt-4 flex flex-wrap justify-center gap-2">
+          {sai.length > 0 && <button type="button" onClick={lamLai} className="cursor-pointer rounded-xl border border-solid border-line bg-surface px-4 py-2 font-sans text-sm font-extrabold text-ink hover:border-primary">{tr("Làm lại", "Recommencer", "Try again")}</button>}
+          <button type="button" onClick={onXong} className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-0 bg-primary px-4 py-2 font-sans text-sm font-extrabold text-on-primary hover:opacity-90">
+            {laCuoi ? tr("Ôn cả bảng", "Tout réviser", "Review all") : tr("Nhóm tiếp", "Groupe suivant", "Next group")} <ArrowRight size={15} />
+          </button>
+        </div>
+      </div>
+    );
+  }
+  const traLoi = (x) => {
+    if (chon) return;
+    setChon(x);
+    const dung = x === c.t;
+    phat(dung ? "dung" : "sai");
+    if (!dung) setSai((s) => [...s, c.t]);
+  };
+  return (
+    <div className="rounded-2xl border border-solid border-line bg-surface2 p-4">
+      <p className="m-0 text-xs font-extrabold uppercase tracking-wide text-soft">{tr("Bài nhỏ", "Mini-exercice", "Quick check")}</p>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        {c.xuoi ? (
+          <>
+            <NutNghe cau={c.t.am} />
+            <span lang="fr" className="text-lg font-extrabold text-ink">{c.t.phap}</span>
+            <span className="text-sm text-soft">{tr("nghĩa là gì?", "veut dire… ?", "means…?")}</span>
+          </>
+        ) : (
+          <>
+            <span className="text-sm text-soft">{tr("Tiếng Pháp của", "En français :", "In French:")}</span>
+            <span className="text-lg font-extrabold text-ink">« {c.t.nghia} »</span>
+          </>
+        )}
+      </div>
+      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+        {c.pa.map((x) => {
+          const laDung = x === c.t;
+          const mau = !chon ? "border-line bg-surface text-ink hover:border-primary" : laDung ? "border-ok bg-ok-soft text-ok" : x === chon ? "border-danger bg-danger-soft text-danger" : "border-line bg-surface text-soft";
+          return (
+            <button key={x.phap + x.nghia} type="button" onClick={() => traLoi(x)} disabled={!!chon && !laDung && x !== chon}
+              lang={c.xuoi ? undefined : "fr"}
+              className={"flex cursor-pointer items-center gap-2 rounded-xl border border-solid px-3 py-2.5 text-left font-sans text-sm font-bold disabled:cursor-default " + mau}>
+              {chon && laDung && <Check size={15} strokeWidth={3} className="shrink-0" />}
+              <span>{c.xuoi ? x.nghia : x.phap}</span>
+            </button>
+          );
+        })}
+      </div>
+      {chon && (
+        <div className="mt-3 flex justify-end">
+          <button type="button" autoFocus onClick={() => { if (!c.xuoi) docVaCho(c.t.am); setChon(null); setK((x) => x + 1); }}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-0 bg-primary px-4 py-2 font-sans text-sm font-extrabold text-on-primary hover:opacity-90">
+            {tr("Tiếp", "Suivant", "Next")} <ArrowRight size={15} />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
 function BangTuongTac({ k }) {
   const [dang, setDang] = useState(null);   // "i:j" ô đang đọc
   const [chay, setChay] = useState(false);
@@ -142,12 +238,20 @@ function BangTuongTac({ k }) {
   const [nhom, setNhom] = useState(0);
   const [caBang, setCaBang] = useState(false);
   const [daHoc, setDaHoc] = useState(() => new Set([0]));
+  const [lamBai, setLamBai] = useState(false);   // đang làm bài nhỏ của nhóm hiện tại
   const [dau, cuoi] = !chiaNhom || caBang ? [0, hang.length] : doan[nhom];
   const trongNhom = (i) => i >= dau && i < cuoi;
   const dsDoc = dsTatCa.filter(([i]) => trongNhom(i));
   const coChe = cotNghia.size > 0 && dsDoc.length >= 3;
+  /* Từ cho bài nhỏ: chữ tiếng Pháp hiển thị, câu để đọc, nghĩa (cột nghĩa đầu tiên). */
+  const jNghia = [...cotNghia][0];
+  const tuCua = (a, b) => dsTatCa.filter(([i]) => i >= a && i < b)
+    .map(([i, , am]) => ({ phap: String(hang[i][cotChinh]).trim(), am, nghia: String(hang[i][jNghia] ?? "").trim() }))
+    .filter((t) => t.phap && t.nghia);
+  const tuTatCa = chiaNhom ? tuCua(0, hang.length) : [];
+  const tuNhom = chiaNhom && !caBang ? tuCua(dau, cuoi) : [];
   const sangNhom = (g) => {
-    luot.current++; dungDoc(); setChay(false); setDang(null);
+    luot.current++; dungDoc(); setChay(false); setDang(null); setLamBai(false);
     setChe(false); setMo(new Set()); setCaBang(false); setNhom(g);
     setDaHoc((s) => new Set(s).add(g));
   };
@@ -186,12 +290,16 @@ function BangTuongTac({ k }) {
               </button>
             );
           })}
-          <button type="button" role="tab" aria-selected={caBang} onClick={() => { luot.current++; dungDoc(); setChay(false); setDang(null); setChe(false); setMo(new Set()); setCaBang(true); }}
+          <button type="button" role="tab" aria-selected={caBang} onClick={() => { luot.current++; dungDoc(); setChay(false); setDang(null); setChe(false); setMo(new Set()); setLamBai(false); setCaBang(true); }}
             className={"inline-flex cursor-pointer items-center gap-1 rounded-full border border-solid px-3 py-1.5 font-sans text-xs font-extrabold " + (caBang ? "border-primary bg-primary text-on-primary" : "border-line bg-surface text-soft hover:border-primary hover:text-primary")}>
             {tr("Ôn cả bảng", "Tout réviser", "Review all")}
           </button>
         </div>
       )}
+      {lamBai && tuNhom.length >= 2 ? (
+        <BaiNhoNhom key={`${nhom}`} nhom={tuNhom} tatCa={tuTatCa} laCuoi={nhom >= soNhom - 1}
+          onXong={() => (nhom < soNhom - 1 ? sangNhom(nhom + 1) : (sangNhom(nhom), setCaBang(true)))} />
+      ) : <>
       <div className="mb-2 flex flex-wrap items-center gap-2">
         {dsDoc.length >= 2 && (
           <button type="button" onClick={ngheLanLuot} aria-pressed={chay}
@@ -254,13 +362,21 @@ function BangTuongTac({ k }) {
       </div>
       {chiaNhom && !caBang && (
         <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
-          <p className="m-0 mr-auto text-xs font-semibold text-soft">{tr("Nghe, đọc theo, rồi che nghĩa tự kiểm tra trước khi sang nhóm sau.", "Écoutez, répétez, puis masquez le sens pour vous tester avant de continuer.", "Listen, repeat, then hide the meanings to test yourself before moving on.")}</p>
-          <button type="button" onClick={() => (nhom < soNhom - 1 ? sangNhom(nhom + 1) : (sangNhom(nhom), setCaBang(true)))}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-0 bg-primary px-4 py-2 font-sans text-sm font-extrabold text-on-primary hover:opacity-90">
-            {nhom < soNhom - 1 ? tr("Nhóm tiếp", "Groupe suivant", "Next group") : tr("Ôn cả bảng", "Tout réviser", "Review all")} <ArrowRight size={15} />
-          </button>
+          <p className="m-0 mr-auto text-xs font-semibold text-soft">{tr("Nghe, đọc theo, rồi làm bài nhỏ để nhớ nhóm này.", "Écoutez, répétez, puis faites le mini-exercice.", "Listen, repeat, then do the quick check.")}</p>
+          {tuNhom.length >= 2 ? (
+            <button type="button" onClick={() => { luot.current++; dungDoc(); setChay(false); setDang(null); setLamBai(true); }}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-0 bg-primary px-4 py-2 font-sans text-sm font-extrabold text-on-primary hover:opacity-90">
+              {tr("Làm bài nhỏ", "Mini-exercice", "Quick check")} <ArrowRight size={15} />
+            </button>
+          ) : (
+            <button type="button" onClick={() => (nhom < soNhom - 1 ? sangNhom(nhom + 1) : (sangNhom(nhom), setCaBang(true)))}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-0 bg-primary px-4 py-2 font-sans text-sm font-extrabold text-on-primary hover:opacity-90">
+              {nhom < soNhom - 1 ? tr("Nhóm tiếp", "Groupe suivant", "Next group") : tr("Ôn cả bảng", "Tout réviser", "Review all")} <ArrowRight size={15} />
+            </button>
+          )}
         </div>
       )}
+      </>}
     </div>
   );
 }
