@@ -3,7 +3,7 @@ import {
   House, GraduationCap, ChartNoAxesCombined, UserRound, Gamepad2,
   LayoutDashboard, BookOpen, Users, BarChart3, Dumbbell, AudioLines, TrendingUp,
   ClipboardList, CheckSquare, CalendarDays, Settings, Lightbulb, Timer, Trophy, Layers, Lightbulb as Bulb, Anchor, Inbox,
-  Map, BookA, Swords, FileCheck2, Megaphone, Flag, LifeBuoy, Scale, Ban, CalendarCheck, Tags } from "lucide-react";
+  Map, BookA, Swords, FileCheck2, Megaphone, Flag, LifeBuoy, Scale, Ban, Tags } from "lucide-react";
 
 /* « Icon » bằng CHỮ cho hai mục Thi thử (09/11, chủ dự án: « thay 2 icon này thành DELF và TCF »).
    Nhận cùng props như icon lucide (size, strokeWidth, className) để thanh bên không phải đổi gì;
@@ -99,8 +99,8 @@ export const STUDENT_NAV = [
   { to: "/etudiant/ngu-phap", nhom: "hoc", labelKey: "nav.learn", Icon: GraduationCap, khop: ["/etudiant/ngu-phap", "/etudiant/tu-vung", "/etudiant/lo-trinh", "/etudiant/nghe-noi", "/etudiant/the-cua-toi"] },
   /* Từ điển tra nhanh — nguồn là thẻ flashcard công khai (TuDien.jsx). */
   /* Thách đấu bạn bè — đứng ngay sau Lộ trình vì cùng là phần game. */
-  /* « Ôn hôm nay » (06/12, Phần D chặng 2; chủ dự án: thẻ trang chủ + mục menu riêng nhóm « hoc »). */
-  { to: "/etudiant/on-hom-nay", nhom: "hoc", labelKey: "nav.review", Icon: CalendarCheck },
+  /* « Ôn hôm nay » (06/12) RỜI thanh bên 10/12 (chủ dự án: « chỉ để ở trang chủ thôi »): vào bằng thẻ ở
+     trang chủ; route /etudiant/on-hom-nay giữ nguyên (ngoại lệ khai ở check-nav.mjs). */
   { to: "/etudiant/tro-choi", nhom: "hoc", labelKey: "nav.games", Icon: Gamepad2, khop: ["/etudiant/tro-choi", "/etudiant/thach-dau", "/etudiant/bo-the"] },
   /* 15/11 (chủ dự án): « Flashcard của tôi » (tự tạo thẻ + Sổ từ, ôn SM-2) tách khỏi trò Flashcard thành mục riêng. */
   /* 16/11 (chủ dự án): mục này rút gọn thành « Flashcard » và vào làm một TAB của « Học tập »
@@ -154,8 +154,10 @@ export const THU_TU_NHOM = { prof: ["chinh", "tong", "lop", "noi_dung"], eleve: 
    Của tôi = tiến độ và tài khoản. Thứ tự trong nhóm theo danh sách dưới,
    mục không có tên ở đây giữ thứ tự gốc của mảng, xếp sau. */
 const THU_TU_MUC_HS = [
-  "/etudiant/dashboard", "/etudiant/ngu-phap", "/etudiant/nghe-noi", "/etudiant/devoirs", "/etudiant/examen", "/etudiant/tcf-canada", "/etudiant/tcf-phap",
+  "/etudiant/dashboard", "/etudiant/ngu-phap", "/etudiant/nghe-noi", "/etudiant/examen", "/etudiant/tcf-canada", "/etudiant/tcf-phap",
   "/etudiant/entrainement", "/etudiant/bo-the", "/etudiant/tro-choi", "/etudiant/thach-dau", "/etudiant/the-cua-toi",
+  /* 10/12 (chủ dự án): « Bài tập được giao » ở CUỐI nhóm « Học & luyện ». */
+  "/etudiant/devoirs",
   "/etudiant/tien-bo", "/etudiant/calendrier", "/etudiant/compte", "/etudiant/faq",
 ];
 const viTriMuc = (to) => { const i = THU_TU_MUC_HS.indexOf(to); return i < 0 ? 999 : i; };

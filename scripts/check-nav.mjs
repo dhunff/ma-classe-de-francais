@@ -110,6 +110,8 @@ const CO_Y_KHONG_CO_MUC = {
     "Tab « Từ vựng » của mục « Học tập » (10/11): vào bằng HocTapTab.jsx; `khop` của mục Học tập gồm đường này.",
   "/etudiant/tu-vung/:ma":
     "Trang một chủ đề từ vựng (10/11): mở từ danh sách chủ đề ở /etudiant/tu-vung.",
+  "/etudiant/on-hom-nay":
+    "« Ôn hôm nay » rời thanh bên 10/12 (chủ dự án): vào bằng thẻ ở trang chủ học sinh.",
   "/etudiant/progression":
     "« Ma progression » đã rời menu theo yêu cầu; route giữ lại để không mất màn hình.",
   "/etudiant/resultats":
