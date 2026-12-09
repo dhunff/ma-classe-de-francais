@@ -1215,6 +1215,11 @@ function GiaoTrinhThu() {
         ))}
         <label className="flex items-center gap-1.5"><input type="checkbox" checked={vip} onChange={(e) => setVip(e.target.checked)} /> VIP</label>
         <label className="flex items-center gap-1.5"><input type="checkbox" checked={jr} onChange={(e) => setJr(e.target.checked)} /> Junior</label>
+        {/* Xem lại hiệu ứng mở khoá: quên danh sách đã mừng, về « Tới bài xếp lớp » rồi mở Chủ đề 1. */}
+        <button type="button" onClick={() => {
+          try { sessionStorage.removeItem("mcf-gt-a1"); localStorage.setItem("mcf-gt-a1-da-mo", "[]"); } catch { /* bỏ qua */ }
+          setKieu("xepLop"); setTimeout(() => setKieu("dang"), 900);
+        }} className="cursor-pointer rounded-full border-0 bg-primary px-3 py-1 font-sans text-xs font-extrabold text-on-primary">Xem lại hiệu ứng mở khoá</button>
       </div>
       <GiaoTrinhA1 key={kieu + dt} gt={gt} exercises={BT_GT} hist={hist} biKhoa={() => false} laVip={vip} duLieu={du} onMoBai={(ex) => alert("Mở bài: " + ex.title)} />
     </div>
