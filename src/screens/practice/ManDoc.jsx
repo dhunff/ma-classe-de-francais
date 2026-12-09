@@ -7,7 +7,7 @@ import {
 import { tr } from "../../shared/i18n.jsx";
 import { docSoTu, themTu, xoaTu, suaDoanTo } from "../../shared/soTu.js";
 import { baoLoiBai, LOAI_BAO_LOI } from "../../shared/baoLoiBai.js";
-import { SU_KIEN_HOI_LEON } from "../../shared/HoiLeon.jsx";
+import HoiLeon from "../../shared/HoiLeon.jsx";
 
 /* Màn làm bài ĐỌC (và NGHE, 09/12 chiều) chia đôi (09/12, theo chủ dự án: lấy BỐ CỤC và TÍNH NĂNG của một màn luyện đọc mẫu,
  * không lấy nhận diện của trang đó). Dùng cho mọi bài có văn bản đọc ở Luyện tập, giáo trình và bài được
@@ -105,7 +105,7 @@ function ChamMau({ mau, to = false }) {
 export default function ManDoc({
   ex, luu = false, dam = "var(--mcf-primary)", cau = [], remaining = null, daNop = false,
   onThoat, moTaThoat = null, tenPhan, dongDaLam = null, nutPhai = null, dauCauHoi = null, cuoiCauHoi = null, apiBaoLoi = baoLoiBai,
-  thanhNghe = null, phuTrai = null, tenTrai = null,
+  thanhNghe = null, phuTrai = null, tenTrai = null, leon = true,
 }) {
   const vanRef = useRef(null);       // văn bản đọc
   const cauRef = useRef(null);       // khối câu hỏi
@@ -118,6 +118,9 @@ export default function ManDoc({
   const [thanh, setThanh] = useState(null);       // { chu, ngu, x, y }
   const [soan, setSoan] = useState(null);         // { chu, ghiChu, id? }
   const [moGhiChu, setMoGhiChu] = useState(false);
+  /* Léon nằm trong bảng ghi chú (09/12): tab 'ghi' | 'leon'; cauLeon = { cau, n } gửi luôn khi n đổi. */
+  const [tabGC, setTabGC] = useState("ghi");
+  const [cauLeon, setCauLeon] = useState(null);
   const [mo, setMo] = useState(null);             // popover đang mở: 'mau' | 'co' | 'luoi' | null
   const [co, setCo] = useState(() => { const v = docLS("mcf-doc-co", null); return v && CO_CHU[v.k] ? v : { k: 1, vung: "ca" }; });
   const [moBaoLoi, setMoBaoLoi] = useState(false);
@@ -191,6 +194,7 @@ export default function ManDoc({
   };
   const moSoan = (chu) => {
     const cu = daToCua(chu);
+    setTabGC("ghi");
     setSoan({ chu, ghiChu: cu?.ghi_chu ?? "", id: cu?.id });
     setMoGhiChu(true);
   };
@@ -203,8 +207,9 @@ export default function ManDoc({
     const cauHoi = ngu && ngu !== chu
       ? tr(`Trong câu « ${ngu} », « ${chu} » nghĩa là gì?`, `Dans la phrase « ${ngu} », que signifie « ${chu} » ?`, `In the sentence "${ngu}", what does "${chu}" mean?`)
       : tr(`« ${chu} » nghĩa là gì?`, `Que signifie « ${chu} » ?`, `What does "${chu}" mean?`);
-    window.dispatchEvent(new CustomEvent(SU_KIEN_HOI_LEON, { detail: { cau: cauHoi } }));
-    setBaoNhanh(tr("Câu hỏi đã điền sẵn trong Hỏi Léon: xem lại rồi bấm gửi.", "La question est prête dans « Demander à Léon » : relisez puis envoyez.", "The question is ready in Ask Léon: check it, then send."));
+    if (!leon) return;
+    setMoGhiChu(true); setTabGC("leon"); setSoan(null);
+    setCauLeon((x) => ({ cau: cauHoi, n: (x?.n ?? 0) + 1 }));
   };
   const ghiSoTu = async (chu) => {
     if (await ghiDong({ loai: "tu", tu: chu.slice(0, 120) })) setBaoNhanh(tr("Đã ghi vào sổ từ.", "Ajouté au carnet.", "Added to your word list."));
@@ -322,8 +327,8 @@ export default function ManDoc({
   const congCuTrai = [
     { ma: "but", Icon: Highlighter, tieuDe: tr("Bút tô", "Surligneur", "Highlighter"), moTa: tr("Bật rồi quét chữ là tô luôn bằng màu đang chọn.", "Activez-le, puis sélectionnez du texte pour le surligner.", "Turn on, then select text to highlight it at once.") },
     { ma: "ghi", Icon: StickyNote, tieuDe: tr("Ghi chú", "Notes", "Notes"), moTa: tr("Bật rồi quét chữ là mở ô ghi chú cho đoạn đó.", "Activez-le, puis sélectionnez un passage pour l'annoter.", "Turn on, then select a passage to add a note.") },
-    { ma: "tra", Icon: Languages, tieuDe: tr("Tra nghĩa", "Sens d'un mot", "Look up"), moTa: tr("Bật rồi quét một từ là hỏi Léon nghĩa của từ đó trong câu.", "Activez-le, puis sélectionnez un mot pour demander son sens à Léon.", "Turn on, then select a word to ask Léon what it means here."), chu: tr("Tra nghĩa", "Sens", "Look up") },
-  ];
+    leon && { ma: "tra", Icon: Languages, tieuDe: tr("Tra nghĩa", "Sens d'un mot", "Look up"), moTa: tr("Bật rồi quét một từ là hỏi Léon nghĩa của từ đó trong câu.", "Activez-le, puis sélectionnez un mot pour demander son sens à Léon.", "Turn on, then select a word to ask Léon what it means here."), chu: tr("Tra nghĩa", "Sens", "Look up") },
+  ].filter(Boolean);
 
   /* Cột trước (bên trái máy tính) mang độ rộng kéo được. Bài đọc: văn bản | câu hỏi. Bài nghe (09/12, chủ dự án:
      « câu ngay dưới audio bên trái, trans bên phải »): thanh nghe + câu hỏi | lời nghe. */
@@ -503,13 +508,22 @@ export default function ManDoc({
         {/* ── Bảng ghi chú: cột thứ ba (máy tính), phủ lên trên (điện thoại) ── */}
         {moGhiChu && (
           <aside aria-label={tr("Ghi chú", "Notes", "Notes")}
-            className="absolute inset-y-0 right-0 z-20 flex w-full max-w-sm flex-col border-0 border-l border-solid border-line bg-surface shadow-xl lg:static lg:z-auto lg:w-80 lg:shadow-none">
-            <div className="flex shrink-0 items-center justify-between border-0 border-b border-solid border-line px-4 py-3">
-              <span className="rounded-full bg-primary-soft px-3 py-1 text-sm font-extrabold text-primary">{tr("Ghi chú", "Notes", "Notes")}</span>
+            className="absolute inset-y-0 right-0 z-20 flex w-full max-w-sm flex-col border-0 border-l border-solid border-line bg-surface shadow-xl lg:static lg:z-auto lg:w-96 lg:shadow-none">
+            <div className="flex shrink-0 items-center justify-between gap-2 border-0 border-b border-solid border-line px-4 py-3">
+              {leon ? (
+                <div className="flex gap-1 rounded-full bg-surface2 p-1" role="tablist">
+                  {[["ghi", tr("Ghi chú", "Notes", "Notes")], ["leon", tr("Hỏi Léon", "Léon", "Ask Léon")]].map(([v, n]) => (
+                    <button key={v} type="button" role="tab" aria-selected={tabGC === v} onClick={() => setTabGC(v)}
+                      className={"h-8 cursor-pointer rounded-full border-0 px-3.5 font-sans text-sm font-extrabold " + (tabGC === v ? "bg-primary-soft text-primary" : "bg-transparent text-soft hover:text-ink")}>{n}</button>
+                  ))}
+                </div>
+              ) : <span className="rounded-full bg-primary-soft px-3 py-1 text-sm font-extrabold text-primary">{tr("Ghi chú", "Notes", "Notes")}</span>}
               <button type="button" onClick={() => { setMoGhiChu(false); setSoan(null); }} aria-label={tr("Đóng", "Fermer", "Close")}
                 className="grid h-8 w-8 cursor-pointer place-items-center rounded-full border-0 bg-surface2 text-ink"><X size={16} /></button>
             </div>
-            <div className="mcf-scroll min-h-0 flex-1 overflow-y-auto px-4 py-4">
+            {/* Léon luôn gắn khi bảng mở (ẩn bằng CSS ở tab Ghi chú) để không mất câu đang chờ trả lời. */}
+            {leon && <div className={(tabGC === "leon" ? "flex" : "hidden") + " min-h-0 flex-1 flex-col"}><HoiLeon nhung cauGui={cauLeon} /></div>}
+            <div className={"mcf-scroll min-h-0 flex-1 overflow-y-auto px-4 py-4" + (leon && tabGC === "leon" ? " hidden" : "")}>
               {soan && (
                 <form className="mb-4 rounded-2xl border border-solid border-line bg-surface2 p-3" onSubmit={(e) => { e.preventDefault(); luuSoan(); }}>
                   <p lang="fr" className="m-0 mb-2 border-0 border-l-4 border-solid pl-2 text-sm italic text-ink" style={{ borderColor: MAU_DAC[mau] }}>« {soan.chu} »</p>
@@ -619,7 +633,7 @@ export default function ManDoc({
           ))}
           <span aria-hidden className="mx-1 h-5 w-px bg-white/25" />
           <button type="button" className={nutThanh} onClick={() => { moSoan(thanh.chu); window.getSelection()?.removeAllRanges(); setThanh(null); }}><StickyNote size={14} />{tr("Ghi chú", "Note", "Note")}</button>
-          <button type="button" className={nutThanh} onClick={() => { traNghia(thanh.chu, thanh.ngu); window.getSelection()?.removeAllRanges(); setThanh(null); }}><Languages size={14} />{tr("Tra nghĩa", "Sens", "Look up")}</button>
+          {leon && <button type="button" className={nutThanh} onClick={() => { traNghia(thanh.chu, thanh.ngu); window.getSelection()?.removeAllRanges(); setThanh(null); }}><Languages size={14} />{tr("Tra nghĩa", "Sens", "Look up")}</button>}
           {thanh.chu.length <= 120 && (
             <button type="button" className={nutThanh + " max-sm:hidden"} onClick={() => { ghiSoTu(thanh.chu); window.getSelection()?.removeAllRanges(); setThanh(null); }}><BookMarked size={14} />{tr("Sổ từ", "Carnet", "Words")}</button>
           )}

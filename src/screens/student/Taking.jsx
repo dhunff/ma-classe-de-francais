@@ -215,7 +215,7 @@ function Taking({ ex, name, setSubmissions, done }) {
   const ngheChia = !!(ex.audioLuyen || ex.audioUrl) && exSkills(ex).includes("Écoute");
   if (ngheChia || (ex.readingText && exSkills(ex).includes("Lecture"))) {
     return (
-      <ManDoc ex={ex} luu remaining={locked ? null : remaining} daNop={locked} onThoat={done} moTaThoat={t("quit_draft")}
+      <ManDoc ex={ex} luu leon={false} remaining={locked ? null : remaining} daNop={locked} onThoat={done} moTaThoat={t("quit_draft")}
         thanhNghe={ngheChia ? <AudioBar src={ex.audioLuyen || ex.audioUrl} stickyTop={0} /> : null}
         tenTrai={ngheChia ? tr("Lời nghe", "Transcription", "Transcript") : null}
         cau={ex.questions.map((q, i) => ({ id: q.id, loai: q.type, xong: isQuestionAnswered(q, answers), node: questionCards[i] }))}

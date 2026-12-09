@@ -25,7 +25,12 @@ export const SU_KIEN_HOI_LEON = "mcf-hoi-leon";
  * 18/11 (chủ dự án): câu hỏi gợi ý bấm là gửi (content/goiYLeon.js, theo trình độ hồ sơ và trang đang mở),
  * « câu hỏi tiếp theo » dưới mỗi câu trả lời, chuyển động (framer-motion, tắt khi giảm chuyển động), chủ đề
  * màu đổi được (bộ biến --l-… ở base.css, nhớ ở localStorage `mcf-leon-theme`) và cỡ chữ (`mcf-leon-co`).
- * Câu gợi ý tính vào hạn mức như câu tự gõ. `thu`: dữ liệu giả cho /preview.html, bỏ qua mọi lời gọi mạng. */
+ * Câu gợi ý tính vào hạn mức như câu tự gõ. `thu`: dữ liệu giả cho /preview.html, bỏ qua mọi lời gọi mạng.
+ *
+ * 09/12 (chủ dự án: « để Léon ở trong phần ghi chú, tra nghĩa gì cho luôn vào phần ghi chú, còn làm bài thì
+ * ẩn chatbot »): `nhung` dựng khung chat NẰM TRONG bảng ghi chú của màn làm bài (ManDoc), luôn mở, không nút
+ * nổi, không nút đóng. `cauGui` = { cau, n }: mỗi lần n đổi là GỬI LUÔN câu đó (Tra nghĩa). Bản nổi tự ẩn
+ * khi có màn làm bài ([data-man-doc]) và không nghe sự kiện SU_KIEN_HOI_LEON lúc đó. */
 
 const DAP_STICKER = {
   chao: "chao", "tam-biet": "tam-biet", buon: "co-len", gian: "xin-loi", "xin-loi": "ok",
@@ -139,10 +144,10 @@ function GoiY({ nhom, onChon, gon = false }) {
   );
 }
 
-export default function HoiLeon({ thu = null }) {
+export default function HoiLeon({ thu = null, nhung = false, cauGui = null }) {
   const lang = useContext(LangCtx);
   const loc = useLocation();
-  const [mo, setMo] = useState(!!thu?.mo);
+  const [mo, setMo] = useState(nhung || !!thu?.mo);
   const [tin, setTin] = useState(thu ? thu.tin ?? [] : null);      // null = chưa nạp
   const [go, setGo] = useState("");
   const [cho, setCho] = useState(false);
@@ -171,24 +176,35 @@ export default function HoiLeon({ thu = null }) {
 
   /* Theo dõi chế độ làm bài tập trung. */
   useEffect(() => {
-    const xem = () => setFocus(!!document.querySelector(".mcf-focus, [data-che-do-thi]"));
+    if (nhung) return undefined;
+    const xem = () => setFocus(!!(document.querySelector(".mcf-focus, [data-che-do-thi]") || document.querySelector("[data-man-doc]")));
     xem();
     const ob = new MutationObserver(xem);
     ob.observe(document.body, { childList: true, subtree: true });
     return () => ob.disconnect();
-  }, []);
+  }, [nhung]);
 
   /* « Tra nghĩa » ở màn làm bài Đọc (09/12): mở khung, ĐIỀN SẴN câu hỏi vào ô gõ nhưng không tự gửi,
      để học sinh xem lại rồi mới tốn một lượt hỏi. */
   useEffect(() => {
+    if (nhung) return undefined;
     const nghe = (e) => {
       const cau = String(e?.detail?.cau ?? "").slice(0, 500);
-      if (!cau) return;
+      if (!cau || document.querySelector("[data-man-doc]")) return;
       setGo(cau); setMo(true); setMoGoiY(false); setMoSticker(false);
     };
     window.addEventListener(SU_KIEN_HOI_LEON, nghe);
     return () => window.removeEventListener(SU_KIEN_HOI_LEON, nghe);
-  }, []);
+  }, [nhung]);
+
+  /* Bản nhúng: Tra nghĩa gửi luôn câu hỏi (gui định nghĩa sau return sớm nên đi qua ref). */
+  const guiRef = useRef(null);
+  const daGuiN = useRef(null);   // chặn gửi lặp (StrictMode chạy hiệu ứng hai lần lúc gắn)
+  useEffect(() => {
+    if (!nhung || !cauGui?.cau || daGuiN.current === cauGui.n) return;
+    daGuiN.current = cauGui.n;
+    guiRef.current?.(String(cauGui.cau).slice(0, 1000));
+  }, [nhung, cauGui?.n]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (thu || !mo || tin !== null) return undefined;
@@ -211,7 +227,7 @@ export default function HoiLeon({ thu = null }) {
 
   const nhomGoiY = useMemo(() => goiYTheoTrang(loc.pathname, level), [loc.pathname, level, lang]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!thu && (loc.pathname.startsWith("/etudiant/examen") || focus)) return null;
+  if (!thu && !nhung && (loc.pathname.startsWith("/etudiant/examen") || focus)) return null;
 
   const mo_ = () => {
     setMo((v) => !v);
@@ -242,6 +258,8 @@ export default function HoiLeon({ thu = null }) {
     setCho(false);
   };
 
+  guiRef.current = gui;
+
   const guiSticker = (id) => {
     setMoSticker(false);
     setTin((t) => [...(t ?? []), { ai: "hs", sticker: id, moi: true }, { ai: "leon", sticker: DAP_STICKER[id] ?? id, moi: true }]);
@@ -263,10 +281,11 @@ export default function HoiLeon({ thu = null }) {
     <MotionConfig reducedMotion="user">
       <AnimatePresence>
         {mo && (
-          <motion.section key="khung" role="dialog" aria-label={tr("Hỏi Léon", "Demande à Léon", "Ask Léon")} data-chu-de={chuDe}
-            initial={{ opacity: 0, scale: 0.6, y: 40 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.7, y: 30 }}
+          <motion.section key="khung" role={nhung ? "region" : "dialog"} aria-label={tr("Hỏi Léon", "Demande à Léon", "Ask Léon")} data-chu-de={chuDe}
+            initial={nhung ? false : { opacity: 0, scale: 0.6, y: 40 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.7, y: 30 }}
             transition={{ type: "spring", stiffness: 380, damping: 30 }} style={{ transformOrigin: "100% 100%", "--l-co": CO_CHU[co] ?? CO_CHU.vua }}
-            className="leon-chat fixed inset-0 z-[55] flex flex-col overflow-hidden shadow-[0_20px_60px_rgb(0,0,0,0.25)] sm:inset-auto sm:bottom-24 sm:right-4 sm:h-[min(600px,calc(100dvh-8rem))] sm:w-[min(400px,calc(100vw-2rem))] sm:rounded-3xl">
+            className={nhung ? "leon-chat flex h-full min-h-0 flex-col overflow-hidden"
+              : "leon-chat fixed inset-0 z-[55] flex flex-col overflow-hidden shadow-[0_20px_60px_rgb(0,0,0,0.25)] sm:inset-auto sm:bottom-24 sm:right-4 sm:h-[min(600px,calc(100dvh-8rem))] sm:w-[min(400px,calc(100vw-2rem))] sm:rounded-3xl"}>
             <header className="relative flex items-center gap-3 px-4 py-3 text-[var(--l-chu-dau)]" style={{ background: "linear-gradient(135deg, var(--l-dau1), var(--l-dau2))" }}>
               <motion.span initial={{ rotate: -12, scale: 0.8 }} animate={{ rotate: 0, scale: 1 }} transition={{ type: "spring", stiffness: 300, damping: 12, delay: 0.1 }}>
                 <Leon cam="dau" size={42} />
@@ -281,8 +300,8 @@ export default function HoiLeon({ thu = null }) {
               </div>
               <button type="button" onClick={() => setMoCaiDat((v) => !v)} aria-label={tr("Giao diện khung chat", "Apparence du chat", "Chat appearance")} aria-expanded={moCaiDat}
                 className="grid h-8 w-8 cursor-pointer place-items-center rounded-full border-0 bg-white/15 text-[var(--l-chu-dau)] hover:bg-white/25"><Settings2 size={16} /></button>
-              <button type="button" onClick={() => setMo(false)} aria-label={tr("Đóng", "Fermer", "Close")}
-                className="grid h-8 w-8 cursor-pointer place-items-center rounded-full border-0 bg-white/15 text-[var(--l-chu-dau)] hover:bg-white/25"><X size={16} /></button>
+              {!nhung && <button type="button" onClick={() => setMo(false)} aria-label={tr("Đóng", "Fermer", "Close")}
+                className="grid h-8 w-8 cursor-pointer place-items-center rounded-full border-0 bg-white/15 text-[var(--l-chu-dau)] hover:bg-white/25"><X size={16} /></button>}
 
               <AnimatePresence>
                 {moCaiDat && (
@@ -398,7 +417,7 @@ export default function HoiLeon({ thu = null }) {
         )}
       </AnimatePresence>
       {/* Nút mở: ô cửa tròn có vòng ba màu quay chậm, đầu Léon nhô lên khỏi mép trên. */}
-      <div className={`fixed bottom-5 right-4 z-[55] ${mo ? "hidden sm:block" : "block"}`}>
+      {!nhung && <div className={`fixed bottom-5 right-4 z-[55] ${mo ? "hidden sm:block" : "block"}`}>
         <AnimatePresence>
           {!mo && (chao || re) && (
             <motion.div key="chao" initial={{ opacity: 0, scale: 0.6, x: 12 }} animate={{ opacity: 1, scale: 1, x: 0 }} exit={{ opacity: 0, scale: 0.7, x: 8 }}
@@ -420,7 +439,7 @@ export default function HoiLeon({ thu = null }) {
           </motion.span>
           {moiHomNay && !mo && <span aria-hidden className="leon-diem-moi absolute -right-2 top-2.5 z-10 h-4 w-4 rounded-full border-2 border-solid border-white bg-danger" />}
         </motion.button>
-      </div>
+      </div>}
     </MotionConfig>
   );
 }
