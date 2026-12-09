@@ -21,9 +21,9 @@ import { KHOI_CD4 } from "./docCd4.js";
 import { KHOI_KT1 } from "./docKt1.js";
 import { BAI_TAP_A1 } from "./baiTapA1.js";
 
-/* Giai đoạn 1 (08/12): khung + màn hình, chưa có nội dung. Còn false thì học sinh vẫn thấy cây kỹ
-   năng A1 như cũ; bật khi Phần 0 và Chủ đề 1 đã nhập và duyệt (giai đoạn 2 của bản thiết kế). */
-export const MO_GIAO_TRINH_A1 = false;
+/* Bật 09/12 (chủ dự án). Đặt false thì học sinh lại thấy cây kỹ
+   năng A1 như cũ thay cho giáo trình. */
+export const MO_GIAO_TRINH_A1 = true;
 
 /* Phần đọc chuyển từ file Word (scripts/giao-trinh/chuyen-doc.cjs), theo mã bài. Khối có `doiTuong`
    chỉ hiện cho bản đó. */
