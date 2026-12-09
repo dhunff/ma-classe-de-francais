@@ -438,7 +438,7 @@ ${r.error?.message ?? ""}`); return; }
     return (
       <>
         {payFor && <PaymentModal ex={payFor} student={name} config={payCfg} onClose={() => setPayFor(null)} onUnlocked={sauKhiMoKhoa} />}
-        <PracticeWorkspace key={ex.id} ex={ex} back={back} soTu={role === "eleve" && !!name} kyNho={view.kyNho || kyNhoCuaBai(ex)}
+        <PracticeWorkspace key={ex.id} ex={ex} back={back} toanMan={!teacher} soTu={role === "eleve" && !!name} kyNho={view.kyNho || kyNhoCuaBai(ex)}
           onFinish={(score, max) => saveHist(ex.id, score, max)}
           onMuaVip={fullAccess ? null : () => setPayFor(goiVip(t("vip.pay_title")))}
           baiTiep={tiep && { title: tiep.title, mo: () => { setView({ page: "quiz", kyNho: kyNhoCuaBai(tiep), exId: tiep.id }); window.scrollTo(0, 0); } }} />
@@ -1332,7 +1332,7 @@ function HubMenu({ onEdit, onDup, onDel, onMove }) {
 /* ============ Workspace tự luyện — chấm ngay ============ */
 /* `chamBang` (23/10): hàm chấm thay cho gradeRemote, cùng hình dạng kết quả, dùng cho
    « Bài luyện của tôi » (câu ghép từ nhiều bài, chấm bằng cham-on-tap). */
-export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang = null, kyNho = null, baiTiep = null, onMuaVip = null, apiGoiY = API_GOI_Y, apiBaoLoi = undefined, loiNgheThu = undefined }) {
+export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang = null, kyNho = null, baiTiep = null, onMuaVip = null, apiGoiY = API_GOI_Y, apiBaoLoi = undefined, loiNgheThu = undefined, toanMan = false }) {
   const [answers, setAnswers] = useState({});
   const [confirmCount, setConfirmCount] = useState(null);   // ⚠️ copie incomplète
   const t = useT();
@@ -1396,7 +1396,9 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
   const [diemNoi, setDiemNoi] = useState({});
   const [luotLai, setLuotLai] = useState(0);
   const baoDiem = useCallback((id, d) => setDiemNoi((x) => ({ ...x, [id]: d })), []);
-  const [zen, setZen] = useState(false); // 🧘 chế độ tập trung
+  /* `toanMan` (10/12, chủ dự án: « khi làm bài tập ở thẻ luyện thi không hiện sidebar »): vào thẳng chế độ
+     tập trung (phủ kín, không thanh bên); nút « Quay lại » ở thanh trên rời bài thay vì về giao diện có thanh bên. */
+  const [zen, setZen] = useState(toanMan); // 🧘 chế độ tập trung
   const [imgZoom, setImgZoom] = useState(false); // 🔍 lightbox ảnh đề bài
   const answersRef = useRef(answers); answersRef.current = answers;
   const gradedRef = useRef(false);
@@ -1933,12 +1935,14 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
           {kyNho && <MeoKyNho ma={kyNho} />}
         </div>
       )}
-    <FocusShell zen={zen} setZen={setZen} title={ex.title}
+    <FocusShell zen={zen} setZen={setZen} title={ex.title} onThoat={toanMan ? back : null}
+      hoiRoi={!graded && canLam.length - getUnansweredQuestionsCount(answers, canLam) > 0}
       meta={[ex.level, exSkills(ex).join(" + "), tr(`${ex.questions.length} câu`, `${ex.questions.length} questions`, `${ex.questions.length} questions`), ex.timeLimit && !graded ? tr(`Thời gian làm bài: ${ex.timeLimit} phút`, `Temps limite : ${ex.timeLimit} min`, `Time limit: ${ex.timeLimit} min`) : null]}
       answered={canLam.length - getUnansweredQuestionsCount(answers, canLam)} total={canLam.length}
       remaining={!graded ? remaining : null} mau={{ nen: mauKn.dai, dam, Icon: mauKn.Icon }}>
       {/* Thu vào giữa, chừa hai bên (23/10, theo chủ dự án). */}
       <div className="mx-auto max-w-6xl">
+      {toanMan && kyNho && <div className="mb-4"><MeoKyNho ma={kyNho} /></div>}
       <BocSoTu bat={soTu} ex={ex} stickyTop={zen ? FOCUS_TOP : 8}>
       {ex.consigne && <KhoiDeBai html={ex.consigne} dam={dam} />}
       {choSuaTruoc && !graded && !Object.keys(banTruoc).length && (

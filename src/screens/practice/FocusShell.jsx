@@ -63,13 +63,15 @@ function DauBaiMau({ mau, title, meta, answered, total, onTapTrung }) {
   );
 }
 
-export default function FocusShell({ zen, setZen, title, meta = [], answered, total, remaining, mau = null, children }) {
+/* `onThoat` (10/12): màn luôn toàn màn hình (Luyện thi). Nút thanh trên thành « Quay lại » và rời bài;
+   KHÔNG gắn Escape vào đó (bấm nhầm là mất bài đang làm). */
+export default function FocusShell({ zen, setZen, title, meta = [], answered, total, remaining, mau = null, onThoat = null, hoiRoi = false, children }) {
   useEffect(() => {
-    if (!zen) return;
+    if (!zen || onThoat) return;
     const k = (e) => { if (e.key === "Escape") setZen(false); };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
-  }, [zen, setZen]);
+  }, [zen, setZen, onThoat]);
 
   if (!zen && mau) {
     return <div><DauBaiMau mau={mau} title={title} meta={meta} answered={answered} total={total} onTapTrung={() => setZen(true)} />{children}</div>;
@@ -124,10 +126,17 @@ export default function FocusShell({ zen, setZen, title, meta = [], answered, to
             </span>
           )}
           <NutTieng />
-          <button type="button" onClick={() => setZen(false)} title="Échap"
-            className="h-9 shrink-0 cursor-pointer rounded-full border-0 bg-ink px-4 font-sans text-sm font-bold text-bg transition-opacity hover:opacity-85">
-            {tr("Thoát", "Quitter", "Exit")}
-          </button>
+          {onThoat ? (
+            <button type="button" onClick={() => { if (hoiRoi && !window.confirm(tr("Rời bài? Câu trả lời đang làm sẽ không được lưu.", "Quitter ? Vos réponses ne seront pas enregistrées.", "Leave? Your answers won't be saved."))) return; onThoat(); }}
+              className="h-9 shrink-0 cursor-pointer rounded-full border-0 bg-ink px-4 font-sans text-sm font-bold text-bg transition-opacity hover:opacity-85">
+              {tr("Quay lại", "Retour", "Back")}
+            </button>
+          ) : (
+            <button type="button" onClick={() => setZen(false)} title="Échap"
+              className="h-9 shrink-0 cursor-pointer rounded-full border-0 bg-ink px-4 font-sans text-sm font-bold text-bg transition-opacity hover:opacity-85">
+              {tr("Thoát", "Quitter", "Exit")}
+            </button>
+          )}
         </div>
       </header>
       <div className="mx-auto max-w-6xl px-4 pb-24 pt-6">{children}</div>
