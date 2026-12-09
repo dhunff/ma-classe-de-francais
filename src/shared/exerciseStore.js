@@ -31,14 +31,22 @@ import { fromRows, toRows } from "./exerciseMap.js";
    trên 5). */
 const CO_TRANG = 1000;
 
+/* 10/12 (chủ dự án: « vào phần luyện thi load lâu »): trang đầu xin kèm TỔNG số dòng, các trang còn lại
+   tải SONG SONG thay vì lần lượt (6 trang câu hỏi × ~0,6 s nối đuôi nhau). `query(opts)` nhận opts của
+   .select() để thêm { count: "exact" } ở trang đầu. Thứ tự giữ đúng vì order() xác định và ghép theo trang. */
 async function layHet(query) {
-  const rows = [];
-  for (let tu = 0; ; tu += CO_TRANG) {
-    const { data, error } = await query().range(tu, tu + CO_TRANG - 1);
+  const dau = await query({ count: "exact" }).range(0, CO_TRANG - 1);
+  if (dau.error) return { rows: [], error: dau.error };
+  const rows = [...(dau.data || [])];
+  const tong = dau.count ?? rows.length;
+  if (rows.length < CO_TRANG || tong <= CO_TRANG) return { rows, error: null };
+  const trang = [];
+  for (let tu = CO_TRANG; tu < tong; tu += CO_TRANG) trang.push(query().range(tu, tu + CO_TRANG - 1));
+  for (const { data, error } of await Promise.all(trang)) {
     if (error) return { rows, error };
     rows.push(...(data || []));
-    if (!data || data.length < CO_TRANG) return { rows, error: null };
   }
+  return { rows, error: null };
 }
 
 /* Lần tải gần nhất của GIÁO VIÊN có thiếu dữ liệu ẩn (đáp án / neo) không.
@@ -52,7 +60,7 @@ let thieuDuLieuAn = null;
 export async function loadExercises(store) {
   thieuDuLieuAn = null;
   const [exRes, qRes] = await Promise.all([
-    layHet(() => supabase.from("exercises").select("*").eq("store", store)
+    layHet((o) => supabase.from("exercises").select("*", o).eq("store", store)
       .order("created_at", { ascending: true }).order("id", { ascending: true })),
     /* LIỆT KÊ CỘT, KHÔNG DÙNG `*`.
      *
@@ -63,8 +71,11 @@ export async function loadExercises(store) {
      *
      * Đã dính đúng một lần, ngay sau khi chạy 022. Bài học: khi khoá quyền ở
      * mức CỘT thì mọi `select("*")` trên bảng đó thành quả bom hẹn giờ. */
-    layHet(() => supabase.from("questions")
-      .select("id, exercise_id, ord, type, prompt, payload, explanation, competence, point_gram")
+    /* Chỉ câu của bài thuộc kho này (10/12): trước đây đọc HẾT bảng questions (5 600 câu, cả thi thử)
+       cho mọi kho. `exercises!inner(store)` lọc ở máy chủ; khoá `exercises` thừa trên mỗi dòng bị bỏ qua. */
+    layHet((o) => supabase.from("questions")
+      .select("id, exercise_id, ord, type, prompt, payload, explanation, competence, point_gram, exercises!inner(store)", o)
+      .eq("exercises.store", store)
       .order("ord", { ascending: true }).order("id", { ascending: true })),
   ]);
   if (exRes.error) return [];

@@ -193,13 +193,16 @@ function PracticeHubInner({ role = "eleve", name = "", accounts = [], onRequireL
       /* Không còn bước chuẩn hoá thủ công: `exerciseFromRow` đã bảo đảm
          questions luôn là mảng, còn title/level có DEFAULT NOT NULL trong
          lược đồ (migration 010). Bài hỏng không lọt tới đây được nữa. */
-      setExercises(await loadPractice());
-      const rawCats = await load("mcf-custom-cats", []);
+      /* 10/12: bốn lần đọc chạy SONG SONG (trước đây nối đuôi nhau, màn « Luyện thi » chờ lâu). */
+      const [kho, rawCats, rawFolders, tienDo] = await Promise.all([
+        loadPractice(), load("mcf-custom-cats", []), load("mcf-folders", []),
+        /* 06/12: đọc bảng luyen_tap_luot qua RPC, blob chỉ là nhánh lùi (shared/tienDoLuyenTap.js). */
+        name ? docTienDo({ name }) : null,
+      ]);
+      setExercises(kho);
       setCats(Array.isArray(rawCats) ? rawCats.filter((c) => typeof c === "string" && c.trim()) : []);
-      const rawFolders = await load("mcf-folders", []);
       setFolders(Array.isArray(rawFolders) ? rawFolders : []);
-      /* 06/12: đọc bảng luyen_tap_luot qua RPC, blob chỉ là nhánh lùi (shared/tienDoLuyenTap.js). */
-      if (name) setHist(await docTienDo({ name }));
+      if (name) setHist(tienDo);
       if (role === "eleve" && name) docDoKho().then(setDoKhoDL);
       setLoaded(true);
     })();
