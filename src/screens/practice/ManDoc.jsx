@@ -121,7 +121,7 @@ export default function ManDoc({
   const [mo, setMo] = useState(null);             // popover đang mở: 'mau' | 'co' | 'luoi' | null
   const [co, setCo] = useState(() => { const v = docLS("mcf-doc-co", null); return v && CO_CHU[v.k] ? v : { k: 1, vung: "ca" }; });
   const [moBaoLoi, setMoBaoLoi] = useState(false);
-  const [tab, setTab] = useState("van");          // điện thoại: 'van' | 'cau'
+  const [tab, setTab] = useState(thanhNghe ? "cau" : "van");   // điện thoại: 'van' | 'cau'
   const [chia, setChia] = useState(() => { const v = Number(docLS("mcf-doc-chia", 50)); return v >= 30 && v <= 70 ? v : 50; });
   const [cauDang, setCauDang] = useState(cau[0]?.id ?? null);
   const [toi, setToi] = useState(() => typeof document !== "undefined" && document.documentElement.classList.contains("mcf-dark-root"));
@@ -325,6 +325,87 @@ export default function ManDoc({
     { ma: "tra", Icon: Languages, tieuDe: tr("Tra nghĩa", "Sens d'un mot", "Look up"), moTa: tr("Bật rồi quét một từ là hỏi Léon nghĩa của từ đó trong câu.", "Activez-le, puis sélectionnez un mot pour demander son sens à Léon.", "Turn on, then select a word to ask Léon what it means here."), chu: tr("Tra nghĩa", "Sens", "Look up") },
   ];
 
+  /* Cột trước (bên trái máy tính) mang độ rộng kéo được. Bài đọc: văn bản | câu hỏi. Bài nghe (09/12, chủ dự án:
+     « câu ngay dưới audio bên trái, trans bên phải »): thanh nghe + câu hỏi | lời nghe. */
+  /* Bài nghe không có gì cho cột lời nghe (bài được giao chưa chấm, khách): một cột, không tab. */
+  const motCot = !!thanhNghe && !phuTrai;
+  const coTruoc = motCot ? " lg:flex-1" : " lg:flex-none lg:basis-[var(--chia)]";
+  const cotVan = (
+    <section key="van" aria-label={tenTrai ?? tr("Văn bản", "Texte", "Text")}
+      className={(tab === "van" ? "flex" : "hidden") + " min-h-0 min-w-0 flex-1 flex-col lg:flex" + (thanhNghe ? " bg-surface2" : coTruoc)}>
+      <div className="mcf-scroll min-h-0 flex-1 overflow-y-auto"
+        onContextMenu={(e) => e.preventDefault()} onCopy={(e) => e.preventDefault()} onCut={(e) => e.preventDefault()} onDragStart={(e) => e.preventDefault()}>
+        <div className="mx-auto max-w-3xl px-5 py-6 sm:px-8">
+          {ex.audioUrl && !thanhNghe && (
+            <audio controls controlsList="nodownload noplaybackrate" onContextMenu={(e) => e.preventDefault()} src={ex.audioLuyen || ex.audioUrl} className="mb-4 w-full" />
+          )}
+          {ex.imageUrl && <img src={ex.imageUrl} alt="" className="mb-4 block w-full rounded-2xl border border-solid border-line object-contain" />}
+          <h1 lang="fr" className="m-0 mb-4 font-display text-2xl font-extrabold leading-tight text-ink" style={{ textWrap: "balance" }}>{ex.title}</h1>
+          {/* Nội dung do giáo viên soạn, cùng mức tin cậy với consigne vốn đã dựng bằng HTML. */}
+          <div ref={vanRef} lang="fr">
+            {!ex.readingText ? null : laHtml
+              ? <div className="mcf-van-ban text-ink" style={{ lineHeight: 1.85, fontSize: 16.5 * kVan }} dangerouslySetInnerHTML={{ __html: ex.readingText }} />
+              : <div className="text-ink" style={{ whiteSpace: "pre-wrap", lineHeight: 1.85, fontSize: 16 * kVan }}>{ex.readingText}</div>}
+            {phuTrai && <div className="[&>section:first-child]:mt-0" style={{ zoom: kVan }}>{phuTrai}</div>}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+  const vach = (
+    <div key="vach" role="separator" aria-orientation="vertical" aria-label={tr("Kéo để đổi độ rộng hai cột", "Glisser pour redimensionner", "Drag to resize")}
+      aria-valuenow={chia} aria-valuemin={30} aria-valuemax={70} tabIndex={0} onPointerDown={keo}
+      onKeyDown={(e) => { if (e.key === "ArrowLeft") setChia((x) => Math.max(30, x - 5)); if (e.key === "ArrowRight") setChia((x) => Math.min(70, x + 5)); }}
+      className="group relative hidden w-3 shrink-0 cursor-col-resize touch-none bg-transparent lg:block">
+      <span className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-line transition-colors group-hover:bg-primary" />
+      <span className="absolute left-1/2 top-1/2 h-10 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-line-strong transition-colors group-hover:bg-primary" />
+    </div>
+  );
+  /* Bài nghe: thanh nghe nằm đầu cột câu hỏi và KHÔNG ẩn theo tab trên điện thoại (đang đọc lời nghe vẫn
+     điều khiển được audio); chỉ phần câu hỏi cuộn bên dưới nó theo tab. */
+  const cotCau = (
+    <section key="cau" aria-label={tr("Câu hỏi", "Questions", "Questions")}
+      className={(tab === "cau" ? "flex flex-1" : thanhNghe ? "flex flex-none" : "hidden") + " min-h-0 min-w-0 flex-col lg:flex" + (thanhNghe ? coTruoc : " flex-1 bg-surface2")}>
+      {thanhNghe && <div className="shrink-0 px-3 py-3 sm:px-5 lg:px-6 lg:pb-0 lg:pt-5 [&>*]:!mb-0">{thanhNghe}</div>}
+      <div ref={cuonCauRef} className={"mcf-scroll min-h-0 flex-1 overflow-y-auto" + (thanhNghe && tab !== "cau" ? " max-lg:hidden" : "")}>
+        <div ref={cauRef} className="mx-auto max-w-3xl px-4 py-5 sm:px-6" style={{ zoom: kCau }}>
+          {dauCauHoi}
+          {ex.consigne && (
+            <div className="mb-5 flex items-start gap-3 rounded-2xl border border-solid border-line bg-surface px-4 py-3">
+              <Lightbulb size={18} className="mt-0.5 shrink-0 text-warn" />
+              <div className="min-w-0">
+                <p className="m-0 text-xs font-extrabold uppercase tracking-wide text-soft">{tr("Hướng dẫn làm bài", "Consigne", "Instructions")}</p>
+                <div lang="fr" className="mt-1 text-[15px] font-semibold leading-relaxed text-ink [&_p]:m-0" dangerouslySetInnerHTML={{ __html: ex.consigne }} />
+              </div>
+            </div>
+          )}
+          {nhom.map((g) => {
+            const a = g.cau[0].so, b = g.cau[g.cau.length - 1].so;
+            return (
+              <section key={`${g.loai}-${a}`} className="mb-6">
+                <div className="mb-3 flex flex-wrap items-center gap-2">
+                  <span className="rounded-full bg-primary-soft px-3 py-1 text-sm font-extrabold text-primary">
+                    {b > a ? tr(`Câu ${a} - ${b}`, `Questions ${a} - ${b}`, `Questions ${a} - ${b}`) : tr(`Câu ${a}`, `Question ${a}`, `Question ${a}`)}
+                  </span>
+                  {nhanLoai[g.loai] && <span className="text-sm font-semibold text-soft">{nhanLoai[g.loai]}</span>}
+                </div>
+                <div className="grid gap-4">
+                  {g.cau.map((c) => (
+                    <div key={c.id} id={`doc-cau-${c.id}`} data-doc-cau={c.id} className="scroll-mt-4"
+                      onFocusCapture={() => setCauDang(c.id)} onPointerDown={() => setCauDang(c.id)}>
+                      {c.node}
+                    </div>
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+          {cuoiCauHoi}
+        </div>
+      </div>
+    </section>
+  );
+
   return (
     <div data-man-doc className="fixed inset-0 z-50 flex flex-col bg-bg text-ink">
       <style>{MAU.map((m) => `::highlight(mcf-doc-${m}){background-color:${MAU_NEN[m]};color:inherit}`).join("")
@@ -401,9 +482,11 @@ export default function ManDoc({
         </div>
       </header>
 
-      {/* ── Tab điện thoại ── */}
-      <div className="flex shrink-0 gap-1 border-0 border-b border-solid border-line bg-surface p-1.5 lg:hidden" role="tablist">
-        {[["van", tenTrai ?? tr("Văn bản", "Texte", "Text")], ["cau", tr("Câu hỏi", "Questions", "Questions")]].map(([v, n]) => (
+      {/* ── Tab điện thoại ── Bài nghe: cột câu hỏi (có thanh nghe) đứng trước, lời nghe sau. */}
+      <div className={(motCot ? "hidden" : "flex") + " shrink-0 gap-1 border-0 border-b border-solid border-line bg-surface p-1.5 lg:hidden"} role="tablist">
+        {(thanhNghe
+          ? [["cau", tr("Câu hỏi", "Questions", "Questions")], ["van", tenTrai ?? tr("Lời nghe", "Transcription", "Transcript")]]
+          : [["van", tenTrai ?? tr("Văn bản", "Texte", "Text")], ["cau", tr("Câu hỏi", "Questions", "Questions")]]).map(([v, n]) => (
           <button key={v} type="button" role="tab" aria-selected={tab === v} onClick={() => setTab(v)}
             className={"h-9 flex-1 cursor-pointer rounded-xl border-0 font-sans text-sm font-bold " + (tab === v ? "bg-primary-soft text-primary" : "bg-transparent text-soft")}>{n}</button>
         ))}
@@ -414,77 +497,7 @@ export default function ManDoc({
       {/* ── Thân ── */}
       <div className="relative flex min-h-0 flex-1">
         <div ref={chiaRef} className="flex min-h-0 min-w-0 flex-1 flex-col lg:flex-row" style={{ "--chia": `${chia}%` }}>
-          {/* Bài nghe: thanh nghe nằm đầu cột trái và KHÔNG ẩn theo tab trên điện thoại (đang ở tab Câu hỏi vẫn
-              điều khiển được audio); chỉ phần cuộn bên dưới nó (lời nghe sau khi nộp) theo tab. */}
-          <section aria-label={tenTrai ?? tr("Văn bản", "Texte", "Text")}
-            className={(tab === "van" ? "flex flex-1" : thanhNghe ? "flex flex-none" : "hidden") + " min-h-0 min-w-0 flex-col lg:flex lg:flex-none lg:basis-[var(--chia)]"}>
-            {thanhNghe && <div className="shrink-0 px-3 py-3 sm:px-5 lg:px-8 lg:pb-0 lg:pt-6 [&>*]:!mb-0">{thanhNghe}</div>}
-            <div className={"mcf-scroll min-h-0 flex-1 overflow-y-auto" + (thanhNghe && tab !== "van" ? " max-lg:hidden" : "")}
-              onContextMenu={(e) => e.preventDefault()} onCopy={(e) => e.preventDefault()} onCut={(e) => e.preventDefault()} onDragStart={(e) => e.preventDefault()}>
-              <div className="mx-auto max-w-3xl px-5 py-6 sm:px-8">
-                {ex.audioUrl && !thanhNghe && (
-                  <audio controls controlsList="nodownload noplaybackrate" onContextMenu={(e) => e.preventDefault()} src={ex.audioLuyen || ex.audioUrl} className="mb-4 w-full" />
-                )}
-                {ex.imageUrl && <img src={ex.imageUrl} alt="" className="mb-4 block w-full rounded-2xl border border-solid border-line object-contain" />}
-                <h1 lang="fr" className="m-0 mb-4 font-display text-2xl font-extrabold leading-tight text-ink" style={{ textWrap: "balance" }}>{ex.title}</h1>
-                {/* Nội dung do giáo viên soạn, cùng mức tin cậy với consigne vốn đã dựng bằng HTML. */}
-                <div ref={vanRef} lang="fr">
-                  {!ex.readingText ? null : laHtml
-                    ? <div className="mcf-van-ban text-ink" style={{ lineHeight: 1.85, fontSize: 16.5 * kVan }} dangerouslySetInnerHTML={{ __html: ex.readingText }} />
-                    : <div className="text-ink" style={{ whiteSpace: "pre-wrap", lineHeight: 1.85, fontSize: 16 * kVan }}>{ex.readingText}</div>}
-                  {phuTrai && <div style={{ zoom: kVan }}>{phuTrai}</div>}
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <div role="separator" aria-orientation="vertical" aria-label={tr("Kéo để đổi độ rộng hai cột", "Glisser pour redimensionner", "Drag to resize")}
-            aria-valuenow={chia} aria-valuemin={30} aria-valuemax={70} tabIndex={0} onPointerDown={keo}
-            onKeyDown={(e) => { if (e.key === "ArrowLeft") setChia((x) => Math.max(30, x - 5)); if (e.key === "ArrowRight") setChia((x) => Math.min(70, x + 5)); }}
-            className="group relative hidden w-3 shrink-0 cursor-col-resize touch-none bg-transparent lg:block">
-            <span className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-line transition-colors group-hover:bg-primary" />
-            <span className="absolute left-1/2 top-1/2 h-10 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-line-strong transition-colors group-hover:bg-primary" />
-          </div>
-
-          <section aria-label={tr("Câu hỏi", "Questions", "Questions")}
-            className={(tab === "cau" ? "flex" : "hidden") + " min-h-0 min-w-0 flex-1 flex-col bg-surface2 lg:flex"}>
-            <div ref={cuonCauRef} className="mcf-scroll min-h-0 flex-1 overflow-y-auto">
-              <div ref={cauRef} className="mx-auto max-w-3xl px-4 py-5 sm:px-6" style={{ zoom: kCau }}>
-                {dauCauHoi}
-                {ex.consigne && (
-                  <div className="mb-5 flex items-start gap-3 rounded-2xl border border-solid border-line bg-surface px-4 py-3">
-                    <Lightbulb size={18} className="mt-0.5 shrink-0 text-warn" />
-                    <div className="min-w-0">
-                      <p className="m-0 text-xs font-extrabold uppercase tracking-wide text-soft">{tr("Hướng dẫn làm bài", "Consigne", "Instructions")}</p>
-                      <div lang="fr" className="mt-1 text-[15px] font-semibold leading-relaxed text-ink [&_p]:m-0" dangerouslySetInnerHTML={{ __html: ex.consigne }} />
-                    </div>
-                  </div>
-                )}
-                {nhom.map((g) => {
-                  const a = g.cau[0].so, b = g.cau[g.cau.length - 1].so;
-                  return (
-                    <section key={`${g.loai}-${a}`} className="mb-6">
-                      <div className="mb-3 flex flex-wrap items-center gap-2">
-                        <span className="rounded-full bg-primary-soft px-3 py-1 text-sm font-extrabold text-primary">
-                          {b > a ? tr(`Câu ${a} - ${b}`, `Questions ${a} - ${b}`, `Questions ${a} - ${b}`) : tr(`Câu ${a}`, `Question ${a}`, `Question ${a}`)}
-                        </span>
-                        {nhanLoai[g.loai] && <span className="text-sm font-semibold text-soft">{nhanLoai[g.loai]}</span>}
-                      </div>
-                      <div className="grid gap-4">
-                        {g.cau.map((c) => (
-                          <div key={c.id} id={`doc-cau-${c.id}`} data-doc-cau={c.id} className="scroll-mt-4"
-                            onFocusCapture={() => setCauDang(c.id)} onPointerDown={() => setCauDang(c.id)}>
-                            {c.node}
-                          </div>
-                        ))}
-                      </div>
-                    </section>
-                  );
-                })}
-                {cuoiCauHoi}
-              </div>
-            </div>
-          </section>
+          {motCot ? cotCau : thanhNghe ? <>{cotCau}{vach}{cotVan}</> : <>{cotVan}{vach}{cotCau}</>}
         </div>
 
         {/* ── Bảng ghi chú: cột thứ ba (máy tính), phủ lên trên (điện thoại) ── */}

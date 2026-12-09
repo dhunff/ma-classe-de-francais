@@ -217,7 +217,7 @@ function Taking({ ex, name, setSubmissions, done }) {
     return (
       <ManDoc ex={ex} luu remaining={locked ? null : remaining} daNop={locked} onThoat={done} moTaThoat={t("quit_draft")}
         thanhNghe={ngheChia ? <AudioBar src={ex.audioLuyen || ex.audioUrl} stickyTop={0} /> : null}
-        tenTrai={ngheChia ? tr("Bài nghe", "Document", "Recording") : null}
+        tenTrai={ngheChia ? tr("Lời nghe", "Transcription", "Transcript") : null}
         cau={ex.questions.map((q, i) => ({ id: q.id, loai: q.type, xong: isQuestionAnswered(q, answers), node: questionCards[i] }))}
         tenPhan={ex.title}
         dongDaLam={`${t("taking.answered")} ${answeredCount} / ${ex.questions.length}` + (savedAt ? ` · ${tr("đã lưu nháp", "brouillon enregistré", "draft saved")} ${savedAt.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}` : "")}

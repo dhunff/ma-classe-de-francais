@@ -1859,7 +1859,7 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
     return (
       <ManDoc ex={ex} luu={soTu} dam={dam} remaining={!graded ? remaining : null} daNop={!!graded} onThoat={back} apiBaoLoi={apiBaoLoi}
         thanhNghe={laNgheChia ? <AudioBar src={ex.audioLuyen || ex.audioUrl} stickyTop={0} nen={mauKn.dai} dam={dam} /> : null}
-        tenTrai={laNgheChia ? tr("Bài nghe", "Document", "Recording") : null}
+        tenTrai={laNgheChia ? tr("Lời nghe", "Transcription", "Transcript") : null}
         phuTrai={laNgheChia && coLoiNghe
           ? <LoiNgheBai key={graded ? "da-nop" : "chua-nop"} exId={ex.id} onMuaVip={onMuaVip} cau={canLam} dapAn={dapAnQcm} truocNop={!graded} thu={loiNgheThu} />
           : null}
