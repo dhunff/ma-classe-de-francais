@@ -1,7 +1,8 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
-import { motion, MotionConfig } from "framer-motion";
-import { ArrowRight, ChevronLeft, Check, Lock, LockOpen, Play, Flag, BookOpen, GraduationCap, Users, Trophy, Layers, ClipboardCheck } from "lucide-react";
+import { motion, MotionConfig, useReducedMotion } from "framer-motion";
+import { ArrowRight, ChevronLeft, Check, Lock, LockOpen, Play, Flag, BookOpen, GraduationCap, Users, Trophy, Layers, ClipboardCheck, X } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { phat } from "../../shared/amThanh.js";
 import { Leon } from "../../shared/leon.jsx";
@@ -80,6 +81,103 @@ function NenTrangTri() {
     </>
   );
 }
+/* ── Mở khoá (09/12, chủ dự án) ──
+ * Mục vừa mở (chủ đề, kiểm tra giữa chặng, khối B/C) so với danh sách ĐÃ MỪNG lưu trên máy
+ * (localStorage). Lần đầu chưa có danh sách thì ghi lặng lẽ, không mừng mọi thứ đang mở sẵn. Mỗi
+ * mục mừng một lần trên một máy; chỉ là tiện ích hiển thị, không phải hàng rào tiến trình. */
+const KHOA_DA_MO = "mcf-gt-a1-da-mo";
+const dsDangMo = (r) => [
+  ...r.chang.flatMap((ch) => [
+    ...ch.chuDe.filter((x) => x.tt !== "khoa" && x.tt !== "sapCo").map((x) => `cd:${x.cd.ma}`),
+    ...(ch.kiemTra && moDuoc(ch.kiemTra) ? [`kt:${ch.kiemTra.bai.ma}`] : []),
+  ]),
+  ...[r.khoiB, r.khoiC].filter((k) => k && k.tt === "mo").map((k) => `k:${k.ma}`),
+];
+function useVuaMo(r) {
+  const hien = dsDangMo(r);
+  const khoa = hien.join("|");
+  const [vuaMo, setVuaMo] = useState(null);
+  useEffect(() => {
+    let cu = null;
+    try { cu = JSON.parse(localStorage.getItem(KHOA_DA_MO)); } catch { /* bỏ qua */ }
+    const luu = (ds) => { try { localStorage.setItem(KHOA_DA_MO, JSON.stringify(ds)); } catch { /* bỏ qua */ } };
+    if (!Array.isArray(cu)) { luu(hien); return; }
+    const moi = hien.filter((k) => !cu.includes(k));
+    if (!moi.length) return;
+    luu([...new Set([...cu, ...hien])]);
+    setVuaMo(moi[0]);
+  }, [khoa]); // eslint-disable-line react-hooks/exhaustive-deps
+  return [vuaMo, () => setVuaMo(null)];
+}
+
+/* Pháo giấy bắn ra từ một điểm. Hướng và tầm bay tính từ chỉ số (góc vàng), không ngẫu nhiên. */
+const MAU_GIAY = ["bg-amber-400", "bg-rose-500", "bg-sky-500", "bg-emerald-500", "bg-violet-500", "bg-pink-400"];
+function PhaoGiay({ tre = 0, so = 22 }) {
+  return (
+    <span aria-hidden className="pointer-events-none absolute left-1/2 top-1/3 z-30">
+      {Array.from({ length: so }, (_, i) => {
+        const g = (i * 137.5 * Math.PI) / 180;
+        const xa = 80 + ((i * 53) % 90);
+        return (
+          <motion.span key={i} className={`absolute block h-2.5 w-1.5 rounded-[2px] ${MAU_GIAY[i % MAU_GIAY.length]}`}
+            initial={{ x: 0, y: 0, opacity: 0, rotate: 0 }}
+            animate={{ x: Math.cos(g) * xa, y: [0, Math.sin(g) * xa * 0.7 - 50, Math.sin(g) * xa * 0.7 + 110], opacity: [0, 1, 1, 0], rotate: 300 + ((i * 47) % 360) }}
+            transition={{ duration: 1.7, delay: tre + (i % 5) * 0.03, ease: "easeOut" }} />
+        );
+      })}
+    </span>
+  );
+}
+/* Vòng sáng toả ra quanh mục vừa mở. */
+function VongSang({ tre = 0, bo = "rounded-3xl" }) {
+  return (
+    <motion.span aria-hidden className={`pointer-events-none absolute inset-0 z-20 border-4 border-solid border-primary ${bo}`}
+      initial={{ opacity: 0, scale: 1 }} animate={{ opacity: [0, 0.9, 0], scale: [1, 1.06, 1.12] }}
+      transition={{ duration: 1.1, delay: tre, repeat: 2, repeatDelay: 0.25 }} />
+  );
+}
+/* Chạy hiệu ứng khi `bat` chuyển sang true: cuộn tới phần tử, phát âm, trả về pha 0 → 3. */
+function useMoKhoa(bat, ref) {
+  const giam = useReducedMotion();
+  const [pha, setPha] = useState(3);
+  useEffect(() => {
+    if (!bat) return undefined;
+    setPha(0);
+    ref.current?.scrollIntoView({ behavior: giam ? "auto" : "smooth", block: "center" });
+    const t = [setTimeout(() => { setPha(1); phat("moKhoa"); }, 750), setTimeout(() => setPha(2), 1350), setTimeout(() => setPha(3), 2700)];
+    return () => t.forEach(clearTimeout);
+  }, [bat]); // eslint-disable-line react-hooks/exhaustive-deps
+  return [pha, giam];
+}
+
+/* Bóng thoại của Léon báo mục vừa mở, dính đáy màn hình (portal ra body: cha có transform làm kẹt `fixed`). */
+function ThongBaoMoKhoa({ ten, loai, onVao, onDong }) {
+  useEffect(() => { const t = setTimeout(onDong, 10000); return () => clearTimeout(t); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const tieuDe = loai === "cd" ? tr("Mở khoá chủ đề mới!", "Nouveau thème débloqué !", "New topic unlocked!")
+    : loai === "kt" ? tr("Bài kiểm tra giữa chặng đã mở!", "Évaluation débloquée !", "Stage test unlocked!")
+    : tr("Mở khoá phần mới!", "Nouvelle partie débloquée !", "New section unlocked!");
+  return createPortal(
+    <motion.div role="status" initial={{ opacity: 0, y: 40, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ ...LO_XO, delay: 1.5 }}
+      className="fixed inset-x-3 bottom-5 z-50 mx-auto flex max-w-md items-center gap-3 rounded-3xl border border-solid border-line bg-surface p-3 pr-4 shadow-[0_20px_50px_-15px_rgba(15,23,42,0.45)]">
+      <motion.span className="shrink-0" initial={{ rotate: -12, scale: 0.6 }} animate={{ rotate: [-12, 8, -4, 0], scale: 1 }} transition={{ duration: 0.8, delay: 1.6 }}>
+        <Leon cam="yeah" size={56} />
+      </motion.span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-xs font-extrabold uppercase tracking-wide text-primary">{tieuDe}</span>
+        <span lang="fr" className="block truncate text-base font-extrabold text-ink">{ten}</span>
+      </span>
+      {onVao && (
+        <button type="button" onClick={() => { onDong(); onVao(); }}
+          className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-xl border-0 bg-primary px-3 py-2 font-sans text-sm font-extrabold text-on-primary">
+          {tr("Vào học", "Y aller", "Start")} <ArrowRight size={15} />
+        </button>
+      )}
+      <button type="button" onClick={onDong} aria-label={tr("Đóng", "Fermer", "Close")}
+        className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-soft hover:bg-surface2"><X size={16} /></button>
+    </motion.div>,
+    document.body,
+  );
+}
 const nutPhu = "inline-flex cursor-pointer items-center gap-1 rounded-full border border-solid border-line bg-surface py-2 pl-2.5 pr-4 font-sans text-sm font-bold text-ink transition-colors hover:border-primary hover:text-primary";
 
 function DauBai({ tt }) {
@@ -154,19 +252,34 @@ function NhanChuDe({ tt }) {
   );
 }
 
-function TheChuDe({ x, so, k, onMo }) {
-  const tat = x.tt === "khoa" || x.tt === "sapCo";
+function TheChuDe({ x, so, k, onMo, vuaMo }) {
+  const ref = useRef(null);
+  const [pha, giam] = useMoKhoa(vuaMo, ref);
+  // Lúc đang mừng (pha 0, 1) thẻ còn trông như chưa mở: nhạt màu, có ổ khoá; pha 2 bung quạt hình.
+  const tat = x.tt === "khoa" || x.tt === "sapCo" || pha < 2;
   const dang = x.tt === "dang";
   return (
-    <motion.div initial={{ opacity: 0, y: 22, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.45, delay: 0.06 * k, ease: EASE }} className="h-full">
-      <motion.button type="button" onClick={() => onMo(x)} initial="nghi" animate="nghi" whileHover={tat ? undefined : "mo"} whileFocus={tat ? undefined : "mo"} whileTap={{ scale: 0.98 }}
+    <motion.div ref={ref} initial={{ opacity: 0, y: 22, scale: 0.96 }} animate={pha === 2 && !giam ? { opacity: 1, y: [0, -10, 0], scale: [1, 1.04, 1] } : { opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: pha === 2 ? 0.6 : 0.45, delay: pha < 3 ? 0 : 0.06 * k, ease: EASE }} className="relative h-full">
+      {vuaMo && pha < 3 && !giam && <VongSang tre={0.6} />}
+      {vuaMo && pha >= 1 && pha < 3 && !giam && <PhaoGiay />}
+      <motion.button type="button" onClick={() => onMo(x)} initial="nghi" animate={pha === 2 ? "mo" : "nghi"} whileHover={tat ? undefined : "mo"} whileFocus={tat ? undefined : "mo"} whileTap={{ scale: 0.98 }}
         variants={{ nghi: { y: 0 }, mo: { y: -5 } }} transition={LO_XO}
         className={`group relative flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-3xl border-0 bg-surface p-0 text-left font-sans shadow-sm transition-shadow duration-300 hover:shadow-xl ${dang ? "ring-2 ring-primary ring-offset-2 ring-offset-bg" : "ring-1 ring-line"}`}>
-        <span className={`relative block overflow-hidden bg-gradient-to-br ${hinhCua(x.cd.ma).mau} px-4 pb-3 pt-3 text-white ${tat ? "saturate-[.45]" : ""}`}>
+        <span className={`relative block overflow-hidden bg-gradient-to-br ${hinhCua(x.cd.ma).mau} px-4 pb-3 pt-3 text-white transition-[filter] duration-700 ${tat ? "saturate-[.45]" : ""}`}>
           <NenTrangTri />
+          {vuaMo && pha < 2 && !giam && (
+            <motion.span className="absolute inset-0 z-10 grid place-items-center bg-black/15" initial={{ opacity: 1 }} animate={{ opacity: pha === 1 ? 0 : 1 }} transition={{ delay: 0.35, duration: 0.3 }}>
+              <motion.span className="grid h-16 w-16 place-items-center rounded-2xl bg-white text-ink shadow-xl"
+                animate={pha === 0 ? { rotate: [0, -14, 14, -10, 10, -4, 0] } : { y: -46, scale: 1.2, rotate: 0 }}
+                transition={pha === 0 ? { duration: 0.7 } : { duration: 0.5, ease: EASE }}>
+                {pha === 0 ? <Lock size={28} /> : <LockOpen size={28} className="text-primary" />}
+              </motion.span>
+            </motion.span>
+          )}
           <span className="relative flex items-center justify-between">
             <span className="grid h-8 w-8 place-items-center rounded-full bg-white/25 text-sm font-extrabold backdrop-blur">{so}</span>
-            <NhanChuDe tt={x.tt} />
+            <NhanChuDe tt={pha < 2 ? "khoa" : x.tt} />
           </span>
           <span className={`relative mt-1 block ${tat ? "opacity-75" : ""}`}><QuatHinh ma={x.cd.ma} /></span>
         </span>
@@ -190,11 +303,16 @@ function TheChuDe({ x, so, k, onMo }) {
 }
 
 /* Cổng kiểm tra giữa chặng: dải ngang màu hổ phách, lá cờ phấp phới khi đã mở. */
-function DongCong({ o, ten, k = 0, onMo }) {
+function DongCong({ o, ten, k = 0, onMo, vuaMo }) {
+  const ref = useRef(null);
+  const [pha, giam] = useMoKhoa(vuaMo, ref);
   if (!o) return null;
   const mo = o.tt === "hienTai" || o.tt === "mo" || o.tt === "xong";
   return (
-    <motion.button type="button" onClick={() => onMo(o)} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: 0.06 * k, ease: EASE }}
+    <div ref={ref} className="relative">
+    {vuaMo && pha < 3 && !giam && <VongSang tre={0.5} bo="rounded-2xl" />}
+    {vuaMo && pha >= 1 && pha < 3 && !giam && <PhaoGiay so={16} />}
+    <motion.button type="button" onClick={() => onMo(o)} initial={{ opacity: 0, y: 14 }} animate={pha === 2 && !giam ? { opacity: 1, y: [0, -6, 0] } : { opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: pha < 3 ? 0 : 0.06 * k, ease: EASE }}
       whileHover={{ y: -2 }} whileTap={{ scale: 0.99 }}
       className={`group relative flex w-full cursor-pointer items-center gap-3 overflow-hidden rounded-2xl border-0 px-4 py-3 text-left font-sans shadow-sm transition-shadow hover:shadow-md ${o.tt === "xong" ? "bg-ok-soft" : mo ? "bg-warn-soft" : "bg-surface2"}`}>
       <span aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-1/2 opacity-30 [background-image:repeating-linear-gradient(135deg,transparent_0_10px,rgba(255,255,255,0.6)_10px_20px)]" />
@@ -205,6 +323,7 @@ function DongCong({ o, ten, k = 0, onMo }) {
       <span className="relative min-w-0 flex-1"><span className="block text-sm font-extrabold text-ink">{ten}</span><NhanBai tt={o.tt} /></span>
       <span className="relative"><DauBai tt={o.tt} /></span>
     </motion.button>
+    </div>
   );
 }
 
@@ -220,6 +339,11 @@ function DuongNoi() {
 
 function BanDo({ r, doiTuong, onDoiDoiTuong, onMoChuDe, onMoBai }) {
   const tiep = r.hienTai;
+  const [vuaMo, xongMung] = useVuaMo(r);
+  const [loaiMo, maMo] = vuaMo ? [vuaMo.split(":")[0], vuaMo.slice(vuaMo.indexOf(":") + 1)] : [];
+  const cdMo = loaiMo === "cd" ? r.chang.flatMap((c) => c.chuDe).find((x) => x.cd.ma === maMo) : null;
+  const ktMo = loaiMo === "kt" ? r.chang.map((c) => c.kiemTra).find((o) => o?.bai.ma === maMo) : null;
+  const khoiMo = loaiMo === "k" ? [r.khoiB, r.khoiC].find((x) => x?.ma === maMo) : null;
   return (
     <div className="grid gap-5">
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE }}
@@ -288,10 +412,10 @@ function BanDo({ r, doiTuong, onDoiDoiTuong, onMoChuDe, onMoBai }) {
                 {dangChang && <span className="hidden rounded-full bg-primary-soft px-3 py-1 text-xs font-extrabold text-primary sm:inline">{tr("Bạn đang ở đây", "Vous êtes ici", "You are here")}</span>}
               </div>
               <div className="grid gap-4 md:grid-cols-3">
-                {ch.chuDe.map((x, j) => <TheChuDe key={x.cd.ma} x={x} so={i * 3 + j + 1} k={i * 3 + j} onMo={onMoChuDe} />)}
+                {ch.chuDe.map((x, j) => <TheChuDe key={x.cd.ma} x={x} so={i * 3 + j + 1} k={i * 3 + j} onMo={onMoChuDe} vuaMo={cdMo === x} />)}
               </div>
               <div className="mt-4">
-                <DongCong o={ch.kiemTra} ten={ch.kiemTra?.bai.ten} k={i * 3 + 3} onMo={onMoBai} />
+                <DongCong o={ch.kiemTra} ten={ch.kiemTra?.bai.ten} k={i * 3 + 3} onMo={onMoBai} vuaMo={!!ktMo && ktMo === ch.kiemTra} />
               </div>
             </motion.section>
           </React.Fragment>
@@ -302,7 +426,8 @@ function BanDo({ r, doiTuong, onDoiDoiTuong, onMoChuDe, onMoBai }) {
         {[[r.khoiB, Layers, "from-violet-500 to-indigo-700"], [r.khoiC, Trophy, "from-orange-500 to-rose-600"]].filter(([k]) => k).map(([k, Icon, mau], j) => {
           const mo = k.tt === "mo";
           return (
-            <motion.div key={k.ma} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: 0.3 + 0.08 * j, ease: EASE }}
+            <KhoiMoKhoa key={k.ma} vuaMo={khoiMo === k}>
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: 0.3 + 0.08 * j, ease: EASE }}
               className={`group relative flex items-center gap-4 overflow-hidden rounded-3xl bg-gradient-to-br p-5 text-white shadow-md ${mo ? mau : "from-slate-500 to-slate-700"}`}>
               <NenTrangTri />
               <motion.span className="relative grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/20 backdrop-blur" whileHover={{ rotate: -8, scale: 1.06 }} transition={LO_XO}>
@@ -314,9 +439,28 @@ function BanDo({ r, doiTuong, onDoiDoiTuong, onMoChuDe, onMoBai }) {
                 <span className="mt-1 block text-xs text-white/80">{mo ? (k.bai.length ? tr("Đã mở", "Ouvert", "Open") : tr("Đang soạn", "En préparation", "Being prepared")) : tr("Mở sau Kiểm tra giữa chặng 3", "Après l'évaluation de l'étape 3", "Opens after the stage 3 test")}</span>
               </span>
             </motion.div>
+            </KhoiMoKhoa>
           );
         })}
       </div>
+      {vuaMo && (cdMo || ktMo || khoiMo) && (
+        <ThongBaoMoKhoa loai={loaiMo} onDong={xongMung}
+          ten={cdMo ? cdMo.cd.ten : ktMo ? ktMo.bai.ten : `${khoiMo.ten} · ${tenVi(khoiMo)}`}
+          onVao={cdMo ? () => onMoChuDe(cdMo) : ktMo ? () => onMoBai(ktMo) : null} />
+      )}
+    </div>
+  );
+}
+
+/* Bọc khối B/C để mừng lúc vừa mở (vòng sáng + pháo giấy). */
+function KhoiMoKhoa({ vuaMo, children }) {
+  const ref = useRef(null);
+  const [pha, giam] = useMoKhoa(vuaMo, ref);
+  return (
+    <div ref={ref} className="relative">
+      {vuaMo && pha < 3 && !giam && <VongSang tre={0.5} />}
+      {vuaMo && pha >= 1 && pha < 3 && !giam && <PhaoGiay so={18} />}
+      {children}
     </div>
   );
 }
