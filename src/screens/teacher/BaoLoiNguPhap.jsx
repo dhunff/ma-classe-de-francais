@@ -1,16 +1,36 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Flag, Check, RotateCcw, ExternalLink, Pencil } from "lucide-react";
 import { supabase } from "../../storageShim.js";
 import { tr } from "../../shared/i18n.jsx";
 import { TAT_CA, timCau, laySua, napSuaNguPhap } from "../../content/nguPhap/index.js";
 import SuaCauNguPhap from "./SuaCauNguPhap.jsx";
+import BaoLoiBaiLuyen from "./BaoLoiBaiLuyen.jsx";
 
 /* « Báo lỗi ngữ pháp » (16/10, migration 149): học sinh bấm « Báo lỗi câu này » ở
  * phần luyện tập của Học ngữ pháp; giáo viên xem, sửa nội dung trong mã nguồn
  * (src/content/nguPhap), rồi đánh dấu đã xử lý. Không có nút xoá: báo cáo là dấu
  * vết, đánh dấu xong là đủ. */
+/* 09/12: màn có hai tab. « Ngữ pháp » là phần cũ dưới đây; « Bài luyện » là báo lỗi / góp ý
+ * từ màn làm bài Đọc (BaoLoiBaiLuyen, migration 274). Tab nằm ở ?tab=bai để link thẳng được. */
 export default function BaoLoiNguPhap() {
+  const [tim, setTim] = useSearchParams();
+  const tab = tim.get("tab") === "bai" ? "bai" : "ngu_phap";
+  return (
+    <div className="mx-auto max-w-4xl px-4 pb-24 pt-6">
+      <h1 className="m-0 flex items-center gap-2 text-2xl font-extrabold text-ink"><Flag size={22} className="text-primary" /> {tr("Báo lỗi & góp ý", "Signalements", "Reports")}</h1>
+      <div role="tablist" className="mt-4 inline-flex gap-1 rounded-full bg-surface2 p-1">
+        {[["ngu_phap", tr("Học ngữ pháp", "Grammaire", "Grammar")], ["bai", tr("Bài luyện", "Exercices", "Exercises")]].map(([k, nhan]) => (
+          <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTim(k === "bai" ? { tab: "bai" } : {}, { replace: true })}
+            className={`h-9 cursor-pointer rounded-full border-0 px-4 font-sans text-sm font-bold ${tab === k ? "bg-surface text-ink shadow-sm" : "bg-transparent text-soft hover:text-ink"}`}>{nhan}</button>
+        ))}
+      </div>
+      <div className="mt-4">{tab === "bai" ? <BaoLoiBaiLuyen /> : <BaoLoiNguPhapDs />}</div>
+    </div>
+  );
+}
+
+function BaoLoiNguPhapDs() {
   const [ds, setDs] = useState(null);
   const [loi, setLoi] = useState("");
   const [loc, setLoc] = useState("mo");          // mo | xong | tat
@@ -38,9 +58,8 @@ export default function BaoLoiNguPhap() {
   const soMo = (ds ?? []).filter((r) => !r.da_xu_ly).length;
 
   return (
-    <div className="mx-auto max-w-4xl px-4 pb-24 pt-6">
-      <h1 className="m-0 flex items-center gap-2 text-2xl font-extrabold text-ink"><Flag size={22} className="text-primary" /> {tr("Báo lỗi ngữ pháp", "Signalements de grammaire", "Grammar reports")}</h1>
-      <p className="m-0 mt-1 text-sm text-soft">{tr("Câu luyện trong « Học ngữ pháp » bị học sinh báo sai. Bấm « Sửa câu » để sửa ngay, rồi đánh dấu đã xử lý.", "Exercices signalés dans « Grammaire ». Cliquez sur « Modifier », puis marquez comme traité.", "Exercises reported in Grammar. Click Edit to fix, then mark as handled.")}</p>
+    <div>
+      <p className="m-0 text-sm text-soft">{tr("Câu luyện trong « Học ngữ pháp » bị học sinh báo sai. Bấm « Sửa câu » để sửa ngay, rồi đánh dấu đã xử lý.", "Exercices signalés dans « Grammaire ». Cliquez sur « Modifier », puis marquez comme traité.", "Exercises reported in Grammar. Click Edit to fix, then mark as handled.")}</p>
 
       <div className="mt-5 flex flex-wrap gap-2">
         {[["mo", tr(`Chưa xử lý (${soMo})`, `À traiter (${soMo})`, `Open (${soMo})`)], ["xong", tr("Đã xử lý", "Traités", "Handled")], ["tat", tr("Tất cả", "Tous", "All")]].map(([k, t]) => (

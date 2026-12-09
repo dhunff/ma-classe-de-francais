@@ -61,7 +61,11 @@ function Teacher({ exercises, setExercises, submissions, setSubmissions, account
   const [view, setView] = useState(routeView || "list");
   /* 07/10: « Thư viện luyện tập » không còn mục menu riêng mà là tab thứ hai
      của trang Bài tập — một chỗ quản lý mọi bài. */
-  const [khoBai, setKhoBai] = useState("giao");
+  /* Mở thẳng một bài qua state `moBai` (màn Báo lỗi bài, 09/12) thì vào ngay tab thư viện:
+     PracticeHub bên trong đọc cùng state đó để mở bài. */
+  const viTriTeacher = useLocation();
+  const [khoBai, setKhoBai] = useState(() => (viTriTeacher.state?.moBai ? "luyen" : "giao"));
+  useEffect(() => { if (viTriTeacher.state?.moBai) setKhoBai("luyen"); }, [viTriTeacher.state]);
   const navigate = useNavigate();
   useEffect(() => { if (routeView) setView(routeView); }, [routeView]);
   // 📣 Annonces
