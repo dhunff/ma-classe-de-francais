@@ -11,7 +11,7 @@ import { load, save } from "./shared/storage.js";
 import { docTienDo } from "./shared/tienDoLuyenTap.js";
 import { docDoKho, kyCuaLuot } from "./shared/duLieuDoKho.js";
 import { kyDangVuot } from "./shared/doKho.js";
-import { loadPractice, loadExercises, saveExercise, deleteExercise, patchExerciseMeta, clearFolder } from "./shared/exerciseStore.js";
+import { loadPractice, loadPracticeNhe, taiCauHoiBai, loadExercises, saveExercise, deleteExercise, patchExerciseMeta, clearFolder } from "./shared/exerciseStore.js";
 import { exSkills } from "./shared/exercises.js";
 import { WrongExplanation } from "./shared/ui.jsx";
 import { useT, tr } from "./shared/i18n.jsx";
@@ -188,6 +188,21 @@ function PracticeHubInner({ role = "eleve", name = "", accounts = [], onRequireL
   }, [viTri.key]); // eslint-disable-line react-hooks/exhaustive-deps
   const [draft, setDraft] = useState(null);
 
+  /* Mở bài từ kho nhẹ (10/12): tải đủ câu hỏi của bài rồi thay vào danh sách. `loiTaiCau` = id bài lỗi mạng. */
+  const [loiTaiCau, setLoiTaiCau] = useState(null);
+  const exMoNhe = view.page === "quiz" ? exercises.find((e) => e.id === view.exId && e.__nhe) : null;
+  useEffect(() => {
+    if (!exMoNhe) return undefined;
+    let con = true;
+    setLoiTaiCau(null);
+    taiCauHoiBai(exMoNhe.id).then((qs) => {
+      if (!con) return;
+      if (qs === null) { setLoiTaiCau(exMoNhe.id); return; }
+      setExercises((ds) => ds.map((e) => (e.id === exMoNhe.id ? { ...e, questions: qs, __nhe: undefined } : e)));
+    });
+    return () => { con = false; };
+  }, [exMoNhe?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     (async () => {
       /* Không còn bước chuẩn hoá thủ công: `exerciseFromRow` đã bảo đảm
@@ -195,7 +210,7 @@ function PracticeHubInner({ role = "eleve", name = "", accounts = [], onRequireL
          lược đồ (migration 010). Bài hỏng không lọt tới đây được nữa. */
       /* 10/12: bốn lần đọc chạy SONG SONG (trước đây nối đuôi nhau, màn « Luyện thi » chờ lâu). */
       const [kho, rawCats, rawFolders, tienDo] = await Promise.all([
-        loadPractice(), load("mcf-custom-cats", []), load("mcf-folders", []),
+        teacher ? loadPractice() : loadPracticeNhe(), load("mcf-custom-cats", []), load("mcf-folders", []),
         /* 06/12: đọc bảng luyen_tap_luot qua RPC, blob chỉ là nhánh lùi (shared/tienDoLuyenTap.js). */
         name ? docTienDo({ name }) : null,
       ]);
@@ -312,7 +327,7 @@ function PracticeHubInner({ role = "eleve", name = "", accounts = [], onRequireL
   const sauKhiMoKhoa = async () => {
     napHoSo();
     window.dispatchEvent(new Event("fracile:vip-doi"));   // huy hiệu VIP ở ảnh đại diện
-    const [acc, kho] = await Promise.all([loadAccess(), loadPractice()]);
+    const [acc, kho] = await Promise.all([loadAccess(), teacher ? loadPractice() : loadPracticeNhe({ moi: true })]);
     setAccess(acc);
     setExercises(kho);
   };
@@ -403,6 +418,15 @@ ${r.error?.message ?? ""}`); return; }
      *
      * Giáo viên và học sinh có quyền vẫn nhận đủ câu hỏi, nên không rơi vào
      * nhánh này. */
+    /* Kho nhẹ: chờ tải đủ câu của bài (tường phí xét được cả trước đó: RLS giấu luôn mã câu). */
+    if (ex.__nhe && (ex.questions?.length ?? 0) > 0) {
+      return loiTaiCau === ex.id ? (
+        <div style={{ ...S.card, textAlign: "center" }}>
+          <p style={{ color: C.soft, marginTop: 0 }}>{tr("Chưa tải được câu hỏi của bài. Kiểm tra mạng rồi thử lại.", "Impossible de charger les questions. Vérifiez la connexion.", "Couldn't load the questions. Check your connection.")}</p>
+          <button style={S.btn(false)} onClick={back}>← {t("back")}</button>
+        </div>
+      ) : <p style={{ color: C.soft, textAlign: "center" }}>{t("loading")}</p>;
+    }
     const bịKhoá = ex && isPremium(ex) && (ex.questions?.length ?? 0) === 0;
     if (bịKhoá) {
       return <PremiumLockCard ex={ex} onBack={back} onBuy={() => setPayFor(ex)}

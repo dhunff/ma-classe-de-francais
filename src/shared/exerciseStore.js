@@ -57,7 +57,11 @@ async function layHet(query) {
  * « ĐỪNG lưu lúc này » — một lời dặn nằm ở chỗ giáo viên không bao giờ nhìn. */
 let thieuDuLieuAn = null;
 
-export async function loadExercises(store) {
+/* `nhe` (10/12, chủ dự án: « vẫn chậm, làm luôn phần tải câu hỏi khi mở bài »): câu hỏi chỉ về mã, thứ tự,
+   loại (đủ để đếm câu, ghi loại bài, xét tường phí vì RLS vẫn giấu câu của bài chưa mua). Mỗi câu mang
+   `__nhe`, bài mang `__nhe: true`; mở bài thì gọi `taiCauHoiBai(id)` lấy đủ. KHÔNG dùng cho giáo viên
+   (họ cần đáp án, neo để lưu bài) và KHÔNG được lưu một bài còn `__nhe` (saveExercise từ chối). */
+export async function loadExercises(store, { nhe = false } = {}) {
   thieuDuLieuAn = null;
   const [exRes, qRes] = await Promise.all([
     layHet((o) => supabase.from("exercises").select("*", o).eq("store", store)
@@ -74,7 +78,7 @@ export async function loadExercises(store) {
     /* Chỉ câu của bài thuộc kho này (10/12): trước đây đọc HẾT bảng questions (5 600 câu, cả thi thử)
        cho mọi kho. `exercises!inner(store)` lọc ở máy chủ; khoá `exercises` thừa trên mỗi dòng bị bỏ qua. */
     layHet((o) => supabase.from("questions")
-      .select("id, exercise_id, ord, type, prompt, payload, explanation, competence, point_gram, exercises!inner(store)", o)
+      .select(nhe ? "id, exercise_id, ord, type, exercises!inner(store)" : "id, exercise_id, ord, type, prompt, payload, explanation, competence, point_gram, exercises!inner(store)", o)
       .eq("exercises.store", store)
       .order("ord", { ascending: true }).order("id", { ascending: true })),
   ]);
@@ -94,6 +98,10 @@ export async function loadExercises(store) {
    * Học sinh không gọi RPC này. Không phải vì hàm sẽ trả 0 dòng (nó có trả),
    * mà để khỏi tốn một vòng mạng cho mỗi lần mở thư viện. */
   const rows = qRes.rows;
+  if (nhe) {
+    for (const r of rows) r.payload = { __nhe: true };
+    return fromRows(exRes.rows, rows).map((e) => ({ ...e, __nhe: true }));
+  }
   if (await laGiaoVien()) {
     const ids = exRes.rows.map((e) => e.id);
     if (ids.length) {
@@ -172,6 +180,33 @@ async function laGiaoVien() {
 }
 
 export const loadPractice = () => loadExercises("practice");
+/* Kho luyện tập bản nhẹ cho học sinh, khách (xem `nhe` ở loadExercises).
+   Nhớ tạm 3 phút theo người đang đăng nhập (RLS mỗi người thấy khác nhau): trang chủ tải một lần, mở
+   « Luyện thi » dùng lại ngay. `moi: true` bỏ bộ nhớ (vừa mua bài). Lỗi thì không giữ lại. */
+const NHO_NHE_MS = 3 * 60 * 1000;
+let nhoNhe = null;   // { ai, luc, hua }
+/* Vừa mở khoá (mua bài, VIP): RLS giờ trả câu của bài đó, bỏ bộ nhớ để lần đọc sau thấy. */
+if (typeof window !== "undefined") window.addEventListener("fracile:vip-doi", () => { nhoNhe = null; });
+export async function loadPracticeNhe({ moi = false } = {}) {
+  let ai = "khach";
+  try { ai = (await supabase.auth.getSession()).data?.session?.user?.id ?? "khach"; } catch { /* coi như khách */ }
+  if (!moi && nhoNhe && nhoNhe.ai === ai && Date.now() - nhoNhe.luc < NHO_NHE_MS) return nhoNhe.hua;
+  const hua = loadExercises("practice", { nhe: true });
+  nhoNhe = { ai, luc: Date.now(), hua };
+  hua.then((ds) => { if (!ds?.length && nhoNhe?.hua === hua) nhoNhe = null; }, () => { if (nhoNhe?.hua === hua) nhoNhe = null; });
+  return hua;
+}
+
+/* Đủ câu hỏi của MỘT bài (mở bài từ kho nhẹ). Trả mảng câu theo thứ tự, hoặc null khi lỗi mạng.
+   Mảng rỗng với bài trả phí = RLS chặn, màn làm bài hiện tường phí như trước. */
+export async function taiCauHoiBai(exId) {
+  const { data, error } = await supabase.from("questions")
+    .select("id, exercise_id, ord, type, prompt, payload, explanation, competence, point_gram")
+    .eq("exercise_id", exId).order("ord", { ascending: true }).order("id", { ascending: true });
+  if (error) return null;
+  for (const r of data ?? []) if (r.type === "ordre") (r.payload ?? (r.payload = {})).__daXao = true;
+  return fromRows([{ id: exId }], data ?? [])[0]?.questions ?? [];
+}
 export const loadAssignments = () => loadExercises("assignment");
 
 /* Lưu MỘT bài tập cùng toàn bộ câu hỏi của nó.
@@ -191,6 +226,10 @@ export async function saveExercise(exercise, store) {
     return { ok: false, error: { message:
       `Chưa tải được ${thieuDuLieuAn} của thư viện — lưu lúc này sẽ XOÁ chúng khỏi bài. `
       + "Tải lại trang (Ctrl+F5) rồi thử lại." } };
+  }
+  /* Bài từ kho nhẹ chỉ có mã + loại câu: lưu là xoá trắng nội dung câu hỏi. */
+  if (exercise?.__nhe || (exercise?.questions ?? []).some((q) => q?.__nhe)) {
+    return { ok: false, error: { message: "Bài chưa tải đủ câu hỏi, không lưu được. Tải lại trang rồi thử lại." } };
   }
   let exRow, qRows;
   try { ({ exRow, qRows } = toRows(exercise, store)); }

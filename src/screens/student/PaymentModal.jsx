@@ -110,7 +110,8 @@ export default function PaymentModal({ ex, student, config, onClose, onUnlocked 
       setPaid(true);
       /* Chờ một nhịp để học sinh kịp thấy dấu tích, rồi mới đóng. Đóng ngay
          thì họ không biết vì sao modal biến mất. */
-      setTimeout(() => { if (!cancelled) { onUnlocked?.(ex); onClose(); } }, 1600);
+      /* Sự kiện chung (10/12): bỏ bộ nhớ tạm kho luyện tập (exerciseStore), cập nhật huy hiệu VIP. */
+      setTimeout(() => { if (!cancelled) { window.dispatchEvent(new Event("fracile:vip-doi")); onUnlocked?.(ex); onClose(); } }, 1600);
     };
 
     check();

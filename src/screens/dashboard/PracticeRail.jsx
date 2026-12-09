@@ -8,7 +8,7 @@ import { Card, EmptyState } from "./parts.jsx";
 import { LEVEL_COLORS, LEVEL_PASTEL } from "../../shared/tokens.js";
 import { exSkills } from "../../shared/exercises.js";
 import { docTienDo } from "../../shared/tienDoLuyenTap.js";
-import { loadPractice } from "../../shared/exerciseStore.js";
+import { loadPracticeNhe } from "../../shared/exerciseStore.js";
 
 /* Băng chuyền "Mới ra · Luyện tập" — dùng chung cho trang chủ chung và cho
    trang tổng quan của học sinh.
@@ -215,7 +215,8 @@ export function usePracticeStore(preset) {
   useEffect(() => {
     if (preset) return;
     let off = false;
-    loadPractice().then((raw) => {
+    /* Bản nhẹ (10/12): ở đây chỉ cần số câu; cùng bộ nhớ tạm với màn « Luyện thi ». */
+    loadPracticeNhe().then((raw) => {
       if (!off) setLoaded(Array.isArray(raw) ? raw : []);
     }).catch(() => { if (!off) setLoaded([]); });
     return () => { off = true; };
