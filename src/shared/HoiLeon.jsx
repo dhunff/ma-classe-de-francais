@@ -9,6 +9,9 @@ import { baoHetLuot } from "./HetLuot.jsx";
 import { Leon, BangSticker, nhanSticker } from "./leon.jsx";
 import { goiYTheoTrang, cauTiepTheo } from "../content/goiYLeon.js";
 
+/* Sự kiện mở Hỏi Léon kèm câu điền sẵn: window.dispatchEvent(new CustomEvent(SU_KIEN_HOI_LEON, { detail: { cau } })). */
+export const SU_KIEN_HOI_LEON = "mcf-hoi-leon";
+
 /* Hỏi Léon (09/10): khung chat nổi góc phải dưới, chỉ cho học sinh.
  *
  * Ẩn ở màn thi thử và khi đang làm bài (FocusShell gắn .mcf-focus lên body):
@@ -173,6 +176,18 @@ export default function HoiLeon({ thu = null }) {
     const ob = new MutationObserver(xem);
     ob.observe(document.body, { childList: true, subtree: true });
     return () => ob.disconnect();
+  }, []);
+
+  /* « Tra nghĩa » ở màn làm bài Đọc (09/12): mở khung, ĐIỀN SẴN câu hỏi vào ô gõ nhưng không tự gửi,
+     để học sinh xem lại rồi mới tốn một lượt hỏi. */
+  useEffect(() => {
+    const nghe = (e) => {
+      const cau = String(e?.detail?.cau ?? "").slice(0, 500);
+      if (!cau) return;
+      setGo(cau); setMo(true); setMoGoiY(false); setMoSticker(false);
+    };
+    window.addEventListener(SU_KIEN_HOI_LEON, nghe);
+    return () => window.removeEventListener(SU_KIEN_HOI_LEON, nghe);
   }, []);
 
   useEffect(() => {

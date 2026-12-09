@@ -176,6 +176,12 @@ function AppInner() {
     if (typeof document === "undefined") return;
     document.documentElement.classList.toggle("mcf-dark-root", !!dark);
   }, [dark]);
+  /* Nút « Bản tối » trên thanh màn làm bài Đọc (09/12) phát sự kiện này, không tự giữ bản tối riêng. */
+  useEffect(() => {
+    const doi = () => toggleTheme();
+    window.addEventListener("mcf-doi-giao-dien", doi);
+    return () => window.removeEventListener("mcf-doi-giao-dien", doi);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Hồ sơ học sinh — Dashboard đọc mục tiêu DELF từ đây.
   // Cửa đăng nhập bật lên khi khách bấm vào việc cần tài khoản.

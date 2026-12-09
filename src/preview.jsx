@@ -1116,6 +1116,28 @@ const BAI_DOC_THU = {
     { id: "d2", type: "tableau", prompt: "Le mardi, Emma a ce cours ?", colonnes: [{ id: "k", titre: "Mardi" }], criteres: [{ id: "a", texte: "français" }, { id: "b", texte: "anglais" }] },
   ],
 };
+/* 09/12: bài Đọc dài để xem màn chia đôi (ManDoc). Văn bản tự soạn cho trang xem thử. */
+const BAI_DOC_DAI = {
+  id: "thu-bai-doc-dai", title: "Lecture B1 : des arbres pour rafraîchir la ville", level: "B1", skills: ["Lecture"], skill: "Lecture", timeLimit: 20,
+  consigne: "<p>Lisez l'article, puis répondez aux questions.</p>",
+  readingText: "<p>Chaque été, les grandes villes deviennent de véritables fours. Le béton et l'asphalte absorbent la chaleur pendant la journée et la rendent la nuit, si bien que la température ne baisse presque plus après le coucher du soleil. Les spécialistes appellent ce phénomène « îlot de chaleur urbain ».</p>"
+    + "<p>Pour lutter contre ce problème, de nombreuses municipalités ont choisi une solution simple : planter des arbres. Un arbre adulte peut faire baisser la température de l'air de deux à trois degrés autour de lui, grâce à son ombre mais aussi à l'eau qu'il rejette par ses feuilles. À Lyon, par exemple, la ville a planté plus de dix mille arbres en cinq ans, surtout dans les cours d'école et sur les places.</p>"
+    + "<p>Cependant, planter ne suffit pas. Les jeunes arbres ont besoin de beaucoup d'eau pendant leurs trois premières années, et beaucoup meurent faute d'entretien. Certains habitants se plaignent aussi des feuilles qui tombent en automne ou des racines qui abîment les trottoirs. Les services municipaux doivent donc choisir avec soin les espèces : on préfère aujourd'hui des arbres qui résistent à la sécheresse plutôt que des espèces décoratives.</p>"
+    + "<p>Les chercheurs rappellent enfin que les arbres ne remplaceront jamais une réflexion plus large sur la ville. Moins de voitures, des toits clairs qui renvoient la lumière et des bâtiments mieux isolés restent indispensables. Mais pour les habitants, l'effet est immédiat : une rue ombragée redevient un lieu où l'on a envie de marcher.</p>",
+  questions: [
+    { id: "dd1", type: "qcm", prompt: "Selon l'article, pourquoi fait-il encore chaud la nuit en ville ?", options: ["Parce que le vent ne souffle pas.", "Parce que les matériaux rendent la chaleur stockée le jour.", "Parce que les habitants utilisent la climatisation."] },
+    { id: "dd2", type: "qcm", prompt: "Un arbre adulte peut faire baisser la température de…", options: ["un degré", "deux à trois degrés", "cinq degrés"] },
+    { id: "dd3", type: "qcm", prompt: "Où Lyon a-t-elle surtout planté ses arbres ?", options: ["Le long des autoroutes", "Dans les cours d'école et sur les places", "Dans les jardins privés"] },
+    { id: "dd4", type: "vf", prompt: "Les jeunes arbres ont besoin de peu d'eau.", answer: 1 },
+    { id: "dd5", type: "vf", prompt: "Tous les habitants sont satisfaits des nouveaux arbres.", answer: 1 },
+    { id: "dd6", type: "vf", prompt: "La ville de Lyon a dépensé dix millions d'euros pour ce projet.", answer: 2 },
+    { id: "dd7", type: "fill", prompt: "Les spécialistes parlent d'« îlot de ______ urbain ».", accepted: "chaleur" },
+  ],
+};
+const chamDocThu = async (tl) => ({
+  score: 5, max: 7,
+  results: Object.fromEntries(BAI_DOC_DAI.questions.map((q, i) => [q.id, { correct: i % 3 !== 2 && tl[q.id] != null, expected: q.type === "qcm" ? q.options[1] : q.type === "vf" ? q.answer : q.accepted ?? null }])),
+});
 const BAI_NOI_THU = {
   id: "thu-bai-noi", title: "Oral A1 : à la boulangerie", level: "A1", skills: ["Production orale"], ghiAm: true,
   consigne: "<p>Vous jouez le client. Regardez les prix. Enregistrez-vous : dites chaque phrase de votre rôle.</p>",
@@ -1142,6 +1164,7 @@ function LuyenCapThu() {
   const [baiDoc, setBaiDoc] = useState(false);
   const [baiTcf, setBaiTcf] = useState(false);
   const [baiNoi, setBaiNoi] = useState(false);
+  const [baiDocDai, setBaiDocDai] = useState(false);
   const moBuoc = (o) => (o.buoc === "khoa" ? setBaoKhoa("Làm xong bước trước để mở bước này.") : (setBaoKhoa(null), setMa(o.kn.ma)));
   const ids = Object.values(KY_NANG).flatMap((c) => Object.values(c).flat()).flatMap((k) => k.bai.map((id) => ({ id, level: k.ma.slice(0, 2), title: "Écoute " + k.ma.slice(0, 2) + " : bài mẫu " + id.slice(-4), questions: [{}, {}, {}, {}, {}], price: 19000, vong: "hoc" })));
   for (const [i, v] of [[1, "on"]]) { const e = ids.find((x) => x.id === KY_NANG.B1.CO[1].bai[i]); if (e) e.vong = v; }
@@ -1168,11 +1191,13 @@ function LuyenCapThu() {
       <label className="mb-4 flex items-center gap-2 text-sm font-bold text-ink"><input type="checkbox" checked={vipThu} onChange={(e) => setVipThu(e.target.checked)} /> Xem như VIP</label>
       <label className="mb-4 flex items-center gap-2 text-sm font-bold text-ink"><input type="checkbox" checked={lamBai} onChange={(e) => setLamBai(e.target.checked)} /> Xem màn làm bài</label>
       <label className="mb-4 flex items-center gap-2 text-sm font-bold text-ink"><input type="checkbox" checked={baiDoc} onChange={(e) => setBaiDoc(e.target.checked)} /> Bài đọc</label>
+      <label className="mb-4 flex items-center gap-2 text-sm font-bold text-ink"><input type="checkbox" checked={baiDocDai} onChange={(e) => setBaiDocDai(e.target.checked)} /> Bài đọc dài (màn chia đôi)</label>
       <label className="mb-4 flex items-center gap-2 text-sm font-bold text-ink"><input type="checkbox" checked={baiTcf} onChange={(e) => setBaiTcf(e.target.checked)} /> Bài nghe TCF</label>
       <label className="mb-4 flex items-center gap-2 text-sm font-bold text-ink"><input type="checkbox" checked={baiNoi} onChange={(e) => setBaiNoi(e.target.checked)} /> Bài nói</label>
       <label className="mb-4 flex items-center gap-2 text-sm font-bold text-ink"><input type="checkbox" checked={loiNghe} onChange={(e) => setLoiNghe(e.target.checked)} /> Lời nghe và phân tích</label>
       {loiNghe && <LoiNgheBai key={String(vipThu)} exId="thu" onMuaVip={() => {}} thu={vipThu ? LOI_NGHE_THU : { khoa: "vip" }} cau={CAU_NGHE_THU} />}
-      {lamBai && <React.Suspense fallback={null}><PracticeWorkspaceThu key={`${baiDoc}${baiNoi}${baiTcf}`} ex={baiTcf ? BAI_TCF_THU : baiNoi ? BAI_NOI_THU : baiDoc ? BAI_DOC_THU : BAI_THU} back={() => setLamBai(false)} onFinish={() => {}} chamBang={chamThu} apiGoiY={API_GOI_Y_GIA} kyNho="A1-CO-1" baiTiep={{ title: "Bài thử tiếp theo", mo: () => setLamBai(false) }} /></React.Suspense>}
+      {lamBai && <React.Suspense fallback={null}><PracticeWorkspaceThu key={`${baiDoc}${baiNoi}${baiTcf}${baiDocDai}`} ex={baiDocDai ? BAI_DOC_DAI : baiTcf ? BAI_TCF_THU : baiNoi ? BAI_NOI_THU : baiDoc ? BAI_DOC_THU : BAI_THU} back={() => setLamBai(false)} onFinish={() => {}} chamBang={baiDocDai ? chamDocThu : chamThu}
+        apiBaoLoi={async () => ({ ok: true })} apiGoiY={API_GOI_Y_GIA} kyNho="A1-CO-1" baiTiep={{ title: "Bài thử tiếp theo", mo: () => setLamBai(false) }} /></React.Suspense>}
       {lamBai ? null :      <>
       {ma && <div className="mb-4"><MeoKyNho ma={ma} /></div>}
       {ma ? <ChiTietKyNho ma={ma} exercises={ids} hist={hist} biKhoa={biKhoa} onBack={() => { setBaoKhoa(null); setMa(null); }} onMoKyNho={moBuoc} canhBao={baoKhoa} laVip={vipThu} onMuaVip={() => {}} giaVip="99.000 ₫" onLam={() => {}} renderThe={the} />
@@ -1248,6 +1273,11 @@ function Preview() {
 
   const toggleDark = () =>
     setDark((d) => { document.documentElement.classList.toggle("mcf-dark-root", !d); return !d; });
+  /* Nút « Bản tối » của màn làm bài Đọc phát sự kiện này, như ở App. */
+  useEffect(() => {
+    window.addEventListener("mcf-doi-giao-dien", toggleDark);
+    return () => window.removeEventListener("mcf-doi-giao-dien", toggleDark);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const exercises = empty ? [] : EXERCISES;
   const submissions = empty ? [] : SUBMISSIONS;

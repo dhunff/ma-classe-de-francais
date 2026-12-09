@@ -1,0 +1,708 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import {
+  X, Highlighter, StickyNote, Languages, PanelRight, Flag, Moon, Sun, LayoutGrid, Lightbulb, Trash2, Eraser,
+  BookMarked, ChevronDown, Check, Pencil, Type, CheckCircle2, XCircle,
+} from "lucide-react";
+import { tr } from "../../shared/i18n.jsx";
+import { docSoTu, themTu, xoaTu, suaDoanTo } from "../../shared/soTu.js";
+import { baoLoiBai, LOAI_BAO_LOI } from "../../shared/baoLoiBai.js";
+import { SU_KIEN_HOI_LEON } from "../../shared/HoiLeon.jsx";
+
+/* Màn làm bài ĐỌC chia đôi (09/12, theo chủ dự án: lấy BỐ CỤC và TÍNH NĂNG của một màn luyện đọc mẫu,
+ * không lấy nhận diện của trang đó). Dùng cho mọi bài có văn bản đọc ở Luyện tập, giáo trình và bài được
+ * giao; thi thử giữ tờ đề riêng.
+ *
+ *   thanh trên  : thoát · màu tô, bút tô, ghi chú, tra nghĩa · « Làm bài » + đồng hồ · ghi chú, cỡ chữ,
+ *                 báo lỗi, bản tối (mỗi nút có lời giải thích hai dòng khi rê chuột)
+ *   thân        : văn bản | vạch kéo | câu hỏi, cuộn độc lập; bảng Ghi chú trượt ra thành cột thứ ba.
+ *                 Điện thoại: hai tab Văn bản / Câu hỏi.
+ *   thanh dưới  : lưới câu · tên bài + « Đã làm » (dòng này màn cũ đã có) · dải số câu · nút phải.
+ *
+ * Màn này CHỈ là khung: chấm, nộp, đồng hồ, khoá thứ tự, viết lại vẫn ở nơi gọi (PracticeWorkspace,
+ * Taking). Nơi gọi truyền `cau` = [{ id, loai, xong, dung?, node }] với node là thẻ câu đã dựng sẵn.
+ *
+ * Tô màu bằng CSS Custom Highlight API như SoTuMoi (KHÔNG chèn <mark>: văn bản dựng bằng
+ * dangerouslySetInnerHTML, sửa DOM ở đó là có ngày React ghi đè). Đoạn tô và ghi chú lưu ở bảng
+ * so_tu (loai 'to', cột mau, ghi_chu; migration 274) khi `luu`; không `luu` (khách, giáo viên, trang
+ * xem thử) thì chỉ giữ trong phiên. */
+
+const MAU = ["vang", "xanh", "hong", "tim"];
+/* Màu tô cố ý viết thẳng (như SoTuMoi): nền bán trong suốt nằm dưới chữ, đọc được ở cả bản sáng lẫn tối. */
+const MAU_NEN = { vang: "rgb(250 204 21 / .45)", xanh: "rgb(56 189 248 / .38)", hong: "rgb(244 114 182 / .38)", tim: "rgb(167 139 250 / .42)" };
+/* Chấm màu đặc cho nút chọn (nền bán trong suốt trông đục trên thanh tối). */
+const MAU_DAC = { vang: "#FACC15", xanh: "#38BDF8", hong: "#F472B6", tim: "#A78BFA" };
+const TEN_MAU = () => ({ vang: tr("Vàng", "Jaune", "Yellow"), xanh: tr("Xanh", "Bleu", "Blue"), hong: tr("Hồng", "Rose", "Pink"), tim: tr("Tím", "Violet", "Purple") });
+const CO_CHU = [0.9, 1, 1.15, 1.3];
+const TEN_CO = () => [tr("Nhỏ", "Petit", "Small"), tr("Vừa", "Moyen", "Medium"), tr("Lớn", "Grand", "Large"), tr("Rất lớn", "Très grand", "Extra large")];
+const LA_HTML = /<\/?(p|strong|em|b|i|u|br|ul|ol|li|h[1-6]|span|div|img|table)\b[^>]*>/i;
+
+const docLS = (k, md) => { try { const v = localStorage.getItem(k); return v == null ? md : JSON.parse(v); } catch { return md; } };
+const ghiLS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* trình duyệt chặn lưu trữ */ } };
+const coHighlight = () => typeof CSS !== "undefined" && "highlights" in CSS && typeof window.Highlight !== "undefined";
+const giamChuyenDong = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+function timRange(goc, chuoi) {
+  const ra = [];
+  if (!goc || !chuoi) return ra;
+  const w = document.createTreeWalker(goc, NodeFilter.SHOW_TEXT);
+  for (let n = w.nextNode(); n; n = w.nextNode()) {
+    const s = n.nodeValue; let i = s.indexOf(chuoi);
+    while (i !== -1) {
+      const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + chuoi.length); ra.push(r);
+      i = s.indexOf(chuoi, i + chuoi.length);
+    }
+  }
+  return ra;
+}
+
+/* Câu chứa đoạn vừa quét, để Léon hiểu nghĩa theo ngữ cảnh. */
+function cauChua(range, chu) {
+  const goc = range?.startContainer?.parentElement?.closest("p, li, td, th, div, h1, h2, h3, h4");
+  const doan = (goc?.textContent ?? "").replace(/\s+/g, " ").trim();
+  if (!doan) return "";
+  const cau = doan.split(/(?<=[.!?…])\s+/).find((c) => c.includes(chu)) ?? doan;
+  return cau.length > 220 ? "" : cau;
+}
+
+/* Nhãn khối câu theo dạng câu. */
+const NHAN_LOAI = () => ({
+  qcm: tr("Chọn đáp án đúng", "Choisissez la bonne réponse", "Choose the correct answer"),
+  vf: tr("Đúng, sai hay không có thông tin", "Vrai, faux ou on ne sait pas", "True, false or not given"),
+  fill: tr("Điền vào chỗ trống", "Complétez", "Fill in the blanks"),
+  conj: tr("Chia động từ", "Conjuguez", "Conjugate"),
+  tableau: tr("Đánh dấu OUI hoặc NON", "Cochez OUI ou NON", "Tick OUI or NON"),
+  ordre: tr("Sắp xếp lại cho đúng thứ tự", "Remettez dans l'ordre", "Put in order"),
+  open: tr("Viết câu trả lời", "Rédigez votre réponse", "Write your answer"),
+  apparier: tr("Ghép cặp", "Associez", "Match"),
+  formulaire: tr("Điền phiếu", "Remplissez le formulaire", "Fill in the form"),
+});
+
+/* Nút có lời giải thích hai dòng (tiêu đề + mô tả) khi rê chuột hoặc chọn bằng bàn phím. */
+function NutGiai({ tieuDe, moTa, onClick, bat = false, canTrai = false, children, className = "", ...con }) {
+  return (
+    <span className="group relative inline-flex">
+      <button type="button" onClick={onClick} aria-pressed={bat} aria-label={tieuDe}
+        className={"grid h-9 min-w-9 cursor-pointer place-items-center rounded-xl border-0 px-2 font-sans text-sm font-bold transition-colors "
+          + (bat ? "bg-primary-soft text-primary" : "bg-transparent text-soft hover:bg-surface2 hover:text-ink") + " " + className} {...con}>
+        {children}
+      </button>
+      <span role="tooltip" className={"pointer-events-none absolute top-full z-[70] mt-2 hidden w-60 rounded-xl bg-ink px-3 py-2 text-left shadow-lg group-hover:block group-focus-within:block " + (canTrai ? "left-0" : "right-0")}>
+        <span className="block text-[13px] font-extrabold text-bg">{tieuDe}</span>
+        <span className="mt-0.5 block text-xs font-medium leading-snug text-bg opacity-80">{moTa}</span>
+      </span>
+    </span>
+  );
+}
+
+function ChamMau({ mau, to = false }) {
+  return <span aria-hidden className={"block shrink-0 rounded-full border border-solid border-line " + (to ? "h-5 w-5" : "h-4 w-4")} style={{ background: MAU_DAC[mau] }} />;
+}
+
+export default function ManDoc({
+  ex, luu = false, dam = "var(--mcf-primary)", cau = [], remaining = null, daNop = false,
+  onThoat, moTaThoat = null, tenPhan, dongDaLam = null, nutPhai = null, dauCauHoi = null, cuoiCauHoi = null, apiBaoLoi = baoLoiBai,
+}) {
+  const vanRef = useRef(null);       // văn bản đọc
+  const cauRef = useRef(null);       // khối câu hỏi
+  const cuonCauRef = useRef(null);   // khung cuộn câu hỏi
+  const chiaRef = useRef(null);      // vùng hai cột (đo khi kéo vạch)
+  const [ds, setDs] = useState([]);  // dòng so_tu của bài: đoạn tô, ghi chú, từ trong sổ
+  const [mau, setMau] = useState(() => (MAU.includes(docLS("mcf-doc-mau", "vang")) ? docLS("mcf-doc-mau", "vang") : "vang"));
+  const [cheDo, setCheDo] = useState(null);       // null | 'but' | 'ghi' | 'tra'
+  const cheDoRef = useRef(null); cheDoRef.current = cheDo;
+  const [thanh, setThanh] = useState(null);       // { chu, ngu, x, y }
+  const [soan, setSoan] = useState(null);         // { chu, ghiChu, id? }
+  const [moGhiChu, setMoGhiChu] = useState(false);
+  const [mo, setMo] = useState(null);             // popover đang mở: 'mau' | 'co' | 'luoi' | null
+  const [co, setCo] = useState(() => { const v = docLS("mcf-doc-co", null); return v && CO_CHU[v.k] ? v : { k: 1, vung: "ca" }; });
+  const [moBaoLoi, setMoBaoLoi] = useState(false);
+  const [tab, setTab] = useState("van");          // điện thoại: 'van' | 'cau'
+  const [chia, setChia] = useState(() => { const v = Number(docLS("mcf-doc-chia", 50)); return v >= 30 && v <= 70 ? v : 50; });
+  const [cauDang, setCauDang] = useState(cau[0]?.id ?? null);
+  const [toi, setToi] = useState(() => typeof document !== "undefined" && document.documentElement.classList.contains("mcf-dark-root"));
+  const [loi, setLoi] = useState("");
+  const [baoNhanh, setBaoNhanh] = useState("");
+
+  useEffect(() => ghiLS("mcf-doc-mau", mau), [mau]);
+  useEffect(() => ghiLS("mcf-doc-co", co), [co]);
+  useEffect(() => ghiLS("mcf-doc-chia", chia), [chia]);
+  useEffect(() => { if (!baoNhanh) return undefined; const t = setTimeout(() => setBaoNhanh(""), 3200); return () => clearTimeout(t); }, [baoNhanh]);
+
+  /* Bản tối đi theo App (class trên <html>), nút chỉ phát sự kiện. */
+  useEffect(() => {
+    const ob = new MutationObserver(() => setToi(document.documentElement.classList.contains("mcf-dark-root")));
+    ob.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => ob.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!luu) return undefined;
+    let con = true;
+    docSoTu(ex.id).then((d) => { if (con) d ? setDs(d) : setLoi(tr("Không đọc được đoạn tô và ghi chú đã lưu.", "Impossible de lire vos surlignages et notes.", "Could not load your highlights and notes.")); });
+    return () => { con = false; };
+  }, [ex.id, luu]);
+
+  /* Tô lại sau MỖI lần dựng: câu hỏi dựng lại thì text node cũ mất, range theo. */
+  useEffect(() => {
+    if (!coHighlight()) return;
+    const goc = [vanRef.current, cauRef.current];
+    const tim = (chuoi) => goc.flatMap((g) => timRange(g, chuoi));
+    for (const m of MAU) CSS.highlights.set(`mcf-doc-${m}`, new window.Highlight(...ds.filter((d) => d.loai === "to" && (d.mau || "vang") === m).flatMap((d) => tim(d.tu))));
+    CSS.highlights.set("mcf-doc-ghi", new window.Highlight(...ds.filter((d) => d.loai === "to" && d.ghi_chu).flatMap((d) => tim(d.tu))));
+    CSS.highlights.set("mcf-doc-tu", new window.Highlight(...ds.filter((d) => d.loai === "tu").flatMap((d) => tim(d.tu))));
+  });
+  useEffect(() => () => { if (coHighlight()) for (const k of [...MAU.map((m) => `mcf-doc-${m}`), "mcf-doc-ghi", "mcf-doc-tu"]) CSS.highlights.delete(k); }, []);
+
+  /* ── Ghi, sửa, xoá đoạn tô ── */
+  const ghiDong = useCallback(async (dong) => {
+    setLoi("");
+    if (!luu) { const d = { id: `tam-${Date.now()}-${Math.random()}`, exercise_id: ex.id, nghia: null, ghi_chu: null, mau: null, ...dong }; setDs((x) => [d, ...x]); return d; }
+    const d = await themTu({ exerciseId: ex.id, tenBai: ex.title, loai: dong.loai, tu: dong.tu, ghiChu: dong.ghi_chu, mau: dong.mau });
+    if (!d) { setLoi(tr("Chưa lưu được, thử lại nhé.", "Échec de l'enregistrement, réessayez.", "Could not save, try again.")); return null; }
+    setDs((x) => [d, ...x]);
+    return d;
+  }, [ex.id, ex.title, luu]);
+
+  const suaDong = async (id, moi) => {
+    setLoi("");
+    if (luu && !String(id).startsWith("tam-")) {
+      const d = await suaDoanTo(id, { ghiChu: moi.ghi_chu, mau: moi.mau });
+      if (!d) { setLoi(tr("Chưa lưu được, thử lại nhé.", "Échec de l'enregistrement, réessayez.", "Could not save, try again.")); return false; }
+    }
+    setDs((x) => x.map((d) => (d.id === id ? { ...d, ...moi } : d)));
+    return true;
+  };
+
+  const xoaDong = async (id) => {
+    if (luu && !String(id).startsWith("tam-") && !(await xoaTu(id))) { setLoi(tr("Chưa xoá được, thử lại nhé.", "Échec de la suppression.", "Could not delete.")); return; }
+    setDs((x) => x.filter((d) => d.id !== id));
+  };
+
+  const daToCua = (chu) => ds.find((d) => d.loai === "to" && d.tu === chu);
+  const to = async (chu, m = mau) => {
+    const cu = daToCua(chu);
+    if (cu) { if ((cu.mau || "vang") !== m) await suaDong(cu.id, { mau: m }); return; }
+    await ghiDong({ loai: "to", tu: chu.slice(0, 300), mau: m });
+  };
+  const moSoan = (chu) => {
+    const cu = daToCua(chu);
+    setSoan({ chu, ghiChu: cu?.ghi_chu ?? "", id: cu?.id });
+    setMoGhiChu(true);
+  };
+  const luuSoan = async () => {
+    if (!soan) return;
+    const ok = soan.id ? await suaDong(soan.id, { ghi_chu: soan.ghiChu.trim() || null }) : !!(await ghiDong({ loai: "to", tu: soan.chu.slice(0, 300), mau, ghi_chu: soan.ghiChu.trim() || null }));
+    if (ok) setSoan(null);
+  };
+  const traNghia = (chu, ngu) => {
+    const cauHoi = ngu && ngu !== chu
+      ? tr(`Trong câu « ${ngu} », « ${chu} » nghĩa là gì?`, `Dans la phrase « ${ngu} », que signifie « ${chu} » ?`, `In the sentence "${ngu}", what does "${chu}" mean?`)
+      : tr(`« ${chu} » nghĩa là gì?`, `Que signifie « ${chu} » ?`, `What does "${chu}" mean?`);
+    window.dispatchEvent(new CustomEvent(SU_KIEN_HOI_LEON, { detail: { cau: cauHoi } }));
+    setBaoNhanh(tr("Câu hỏi đã điền sẵn trong Hỏi Léon: xem lại rồi bấm gửi.", "La question est prête dans « Demander à Léon » : relisez puis envoyez.", "The question is ready in Ask Léon: check it, then send."));
+  };
+  const ghiSoTu = async (chu) => {
+    if (await ghiDong({ loai: "tu", tu: chu.slice(0, 120) })) setBaoNhanh(tr("Đã ghi vào sổ từ.", "Ajouté au carnet.", "Added to your word list."));
+  };
+
+  /* Quét chữ trong văn bản hoặc câu hỏi → thanh thao tác, hoặc làm ngay theo chế độ đang bật. */
+  useEffect(() => {
+    let hen = null;
+    const xet = () => {
+      const sel = window.getSelection();
+      const chu = sel?.toString().replace(/\s+/g, " ").trim();
+      const trong = (n) => [vanRef.current, cauRef.current].some((g) => g && g.contains(n));
+      if (!chu || chu.length > 300 || !sel.rangeCount || !trong(sel.anchorNode) || !trong(sel.focusNode)) { setThanh(null); return; }
+      const range = sel.getRangeAt(0);
+      const r = range.getBoundingClientRect();
+      const ngu = cauChua(range, chu);
+      const cd = cheDoRef.current;
+      if (cd) {
+        sel.removeAllRanges(); setThanh(null);
+        if (cd === "but") to(chu); else if (cd === "ghi") moSoan(chu); else traNghia(chu, ngu);
+        return;
+      }
+      setThanh({ chu, ngu, x: r.left + r.width / 2, y: r.top, duoi: r.bottom });
+    };
+    const sau = () => { clearTimeout(hen); hen = setTimeout(xet, 0); };
+    /* Điện thoại: tay cầm chọn chữ không phát touchend sau khi kéo, nên nghe selectionchange (chờ tay dừng). */
+    const cham = window.matchMedia?.("(pointer: coarse)").matches;
+    const doi = () => { clearTimeout(hen); hen = setTimeout(xet, 450); };
+    document.addEventListener("mouseup", sau);
+    document.addEventListener("keyup", sau);
+    if (cham) document.addEventListener("selectionchange", doi);
+    return () => { clearTimeout(hen); document.removeEventListener("mouseup", sau); document.removeEventListener("keyup", sau); document.removeEventListener("selectionchange", doi); };
+  }); // dựng lại mỗi lần để `to`, `moSoan` thấy ds mới nhất
+
+  /* Vừa nộp: kết quả nằm đầu khung câu hỏi, đưa học sinh tới đó. */
+  useEffect(() => {
+    if (!daNop) return;
+    setTab("cau");
+    cuonCauRef.current?.scrollTo({ top: 0, behavior: giamChuyenDong() ? "auto" : "smooth" });
+  }, [daNop]);
+
+  /* Bấm ra ngoài thì đóng popover (màu, cỡ chữ, lưới câu). */
+  useEffect(() => {
+    if (!mo) return undefined;
+    const ngoai = (e) => { if (!e.target.closest?.("[data-pop]")) setMo(null); };
+    document.addEventListener("pointerdown", ngoai);
+    return () => document.removeEventListener("pointerdown", ngoai);
+  }, [mo]);
+
+  useEffect(() => {
+    const k = (e) => { if (e.key === "Escape") { setMo(null); setThanh(null); setMoBaoLoi(false); } };
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, []);
+
+  /* Câu đang xem: câu đầu tiên còn nằm trong nửa trên khung câu hỏi. */
+  useEffect(() => {
+    const goc = cuonCauRef.current;
+    if (!goc || typeof IntersectionObserver === "undefined") return undefined;
+    const thay = new Map();
+    const ob = new IntersectionObserver((es) => {
+      for (const e of es) thay.set(e.target.dataset.docCau, e.isIntersecting);
+      const dau = cau.find((c) => thay.get(String(c.id)));
+      if (dau) setCauDang(dau.id);
+    }, { root: goc, rootMargin: "0px 0px -55% 0px" });
+    goc.querySelectorAll("[data-doc-cau]").forEach((n) => ob.observe(n));
+    return () => ob.disconnect();
+  }, [cau.map((c) => c.id).join("|")]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const toiCau = (id) => {
+    setTab("cau"); setMo(null);
+    requestAnimationFrame(() => document.getElementById(`doc-cau-${id}`)?.scrollIntoView({ block: "start", behavior: giamChuyenDong() ? "auto" : "smooth" }));
+    setCauDang(id);
+  };
+  const toiDoan = (chu) => {
+    const trongVan = timRange(vanRef.current, chu)[0];
+    const r = trongVan ?? timRange(cauRef.current, chu)[0];
+    if (!r) return;
+    setTab(trongVan ? "van" : "cau");
+    requestAnimationFrame(() => r.startContainer.parentElement?.scrollIntoView({ block: "center", behavior: giamChuyenDong() ? "auto" : "smooth" }));
+  };
+
+  /* Vạch kéo đổi độ rộng hai cột (máy tính). */
+  const keo = (e) => {
+    const goc = chiaRef.current;
+    if (!goc) return;
+    e.preventDefault();
+    const rect = goc.getBoundingClientRect();
+    const di = (ev) => setChia(Math.round(Math.min(70, Math.max(30, ((ev.clientX - rect.left) / rect.width) * 100))));
+    const thoi = () => { window.removeEventListener("pointermove", di); window.removeEventListener("pointerup", thoi); document.body.style.userSelect = ""; };
+    document.body.style.userSelect = "none";
+    window.addEventListener("pointermove", di);
+    window.addEventListener("pointerup", thoi);
+  };
+
+  const nhom = useMemo(() => {
+    const ra = [];
+    cau.forEach((c, i) => {
+      const cuoi = ra[ra.length - 1];
+      if (cuoi && cuoi.loai === c.loai) cuoi.cau.push({ ...c, so: i + 1 });
+      else ra.push({ loai: c.loai, cau: [{ ...c, so: i + 1 }] });
+    });
+    return ra;
+  }, [cau]);
+
+  const kVan = co.vung === "cau" ? 1 : CO_CHU[co.k];
+  const kCau = co.vung === "van" ? 1 : CO_CHU[co.k];
+  const laHtml = LA_HTML.test(String(ex.readingText ?? ""));
+  const ghiChu = ds.filter((d) => d.loai === "to" && d.ghi_chu);
+  const doanTo = ds.filter((d) => d.loai === "to" && !d.ghi_chu);
+  const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  const nhanLoai = NHAN_LOAI();
+  const tenMau = TEN_MAU();
+  const nutThanh = "inline-flex cursor-pointer items-center gap-1.5 rounded-lg border-0 bg-transparent px-2.5 py-1.5 font-sans text-xs font-bold text-bg hover:bg-white/15";
+  const congCuTrai = [
+    { ma: "but", Icon: Highlighter, tieuDe: tr("Bút tô", "Surligneur", "Highlighter"), moTa: tr("Bật rồi quét chữ là tô luôn bằng màu đang chọn.", "Activez-le, puis sélectionnez du texte pour le surligner.", "Turn on, then select text to highlight it at once.") },
+    { ma: "ghi", Icon: StickyNote, tieuDe: tr("Ghi chú", "Notes", "Notes"), moTa: tr("Bật rồi quét chữ là mở ô ghi chú cho đoạn đó.", "Activez-le, puis sélectionnez un passage pour l'annoter.", "Turn on, then select a passage to add a note.") },
+    { ma: "tra", Icon: Languages, tieuDe: tr("Tra nghĩa", "Sens d'un mot", "Look up"), moTa: tr("Bật rồi quét một từ là hỏi Léon nghĩa của từ đó trong câu.", "Activez-le, puis sélectionnez un mot pour demander son sens à Léon.", "Turn on, then select a word to ask Léon what it means here."), chu: tr("Tra nghĩa", "Sens", "Look up") },
+  ];
+
+  return (
+    <div data-man-doc className="fixed inset-0 z-50 flex flex-col bg-bg text-ink">
+      <style>{MAU.map((m) => `::highlight(mcf-doc-${m}){background-color:${MAU_NEN[m]};color:inherit}`).join("")
+        + "::highlight(mcf-doc-ghi){text-decoration:underline 2px dotted currentColor;text-underline-offset:4px}"
+        + "::highlight(mcf-doc-tu){text-decoration:underline 2px rgb(14 165 233);text-underline-offset:3px}"}</style>
+
+      {/* ── Thanh trên ── */}
+      <header className="relative flex h-14 shrink-0 items-center gap-1.5 border-0 border-b border-solid border-line bg-surface px-2 sm:gap-2 sm:px-3">
+        <NutGiai tieuDe={tr("Thoát", "Quitter", "Exit")} moTa={moTaThoat ?? tr("Về danh sách bài. Câu trả lời chưa nộp sẽ không được lưu.", "Retour à la liste. Les réponses non envoyées ne sont pas gardées.", "Back to the list. Unsubmitted answers are not kept.")} onClick={onThoat} canTrai
+          className="border border-solid border-line">
+          <X size={18} />
+        </NutGiai>
+        <div className="ml-1 hidden items-center gap-0.5 rounded-2xl border border-solid border-line p-0.5 md:flex">
+          <span data-pop className="relative inline-flex">
+            <NutGiai tieuDe={tr("Màu tô", "Couleur", "Colour")} moTa={tr("Chọn màu cho bút tô và cho nút tô trên thanh thao tác.", "Choisissez la couleur du surligneur.", "Choose the highlighter colour.")} canTrai
+              onClick={() => setMo((x) => (x === "mau" ? null : "mau"))} bat={mo === "mau"} aria-haspopup="true">
+              <span className="flex items-center gap-1"><ChamMau mau={mau} /><ChevronDown size={13} /></span>
+            </NutGiai>
+            {mo === "mau" && (
+              <div className="absolute left-0 top-full z-[70] mt-2 flex gap-1 rounded-2xl border border-solid border-line bg-surface p-2 shadow-lg">
+                {MAU.map((m) => (
+                  <button key={m} type="button" onClick={() => { setMau(m); setMo(null); }} aria-label={tenMau[m]} title={tenMau[m]}
+                    className={"grid h-9 w-9 cursor-pointer place-items-center rounded-xl border-0 " + (m === mau ? "bg-surface2" : "bg-transparent hover:bg-surface2")}>
+                    <span className="grid h-6 w-6 place-items-center rounded-full" style={{ background: MAU_DAC[m], color: "#111827" /* dấu chọn tối trên chấm màu sáng, cả bản tối */ }}>{m === mau && <Check size={13} />}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </span>
+          {congCuTrai.map(({ ma, Icon, tieuDe, moTa, chu }) => (
+            <NutGiai key={ma} tieuDe={tieuDe} moTa={moTa} canTrai bat={cheDo === ma} onClick={() => setCheDo((x) => (x === ma ? null : ma))}>
+              <span className="flex items-center gap-1.5"><Icon size={17} />{chu && <span className="hidden text-xs uppercase tracking-wide xl:inline">{chu}</span>}</span>
+            </NutGiai>
+          ))}
+        </div>
+
+        <div className="flex min-w-0 flex-1 items-center justify-center gap-2">
+          <p className="m-0 truncate text-sm font-extrabold text-ink">{daNop ? tr("Xem lại", "Correction", "Review") : tr("Làm bài", "En cours", "In progress")}</p>
+          {remaining != null && !daNop && (
+            <span className={"shrink-0 rounded-lg px-2 py-1 text-sm font-extrabold tabular-nums " + (remaining <= 60 ? "bg-danger-soft text-danger" : "bg-surface2 text-ink")}>{fmt(remaining)}</span>
+          )}
+        </div>
+
+        <div className="flex shrink-0 items-center gap-0.5">
+          <NutGiai tieuDe={tr("Highlight / Ghi chú", "Surlignage / Notes", "Highlight / Notes")} moTa={tr("Mở bảng ghi chú và các đoạn đã tô của bài này.", "Ouvrir vos notes et passages surlignés.", "Open your notes and highlighted passages.")}
+            bat={moGhiChu} onClick={() => setMoGhiChu((x) => !x)}><PanelRight size={18} /></NutGiai>
+          <span data-pop className="relative inline-flex">
+            <NutGiai tieuDe={tr("Cỡ chữ", "Taille du texte", "Text size")} moTa={tr("Chọn cỡ chữ và vùng áp dụng.", "Choisir la taille et la zone concernée.", "Choose the size and where it applies.")}
+              bat={mo === "co"} onClick={() => setMo((x) => (x === "co" ? null : "co"))}><Type size={18} /></NutGiai>
+            {mo === "co" && (
+              <div className="absolute right-0 top-full z-[70] mt-2 w-64 rounded-2xl border border-solid border-line bg-surface p-3 shadow-lg">
+                <p className="m-0 mb-2 text-xs font-extrabold uppercase tracking-wide text-soft">{tr("Cỡ chữ", "Taille", "Size")}</p>
+                <div className="grid grid-cols-4 gap-1">
+                  {CO_CHU.map((k, i) => (
+                    <button key={k} type="button" onClick={() => setCo((x) => ({ ...x, k: i }))} title={TEN_CO()[i]} aria-pressed={co.k === i}
+                      className={"h-10 cursor-pointer rounded-xl border-0 font-sans font-extrabold " + (co.k === i ? "bg-primary text-on-primary" : "bg-surface2 text-ink hover:bg-primary-soft")}
+                      style={{ fontSize: 12 + i * 2.5 }}>A</button>
+                  ))}
+                </div>
+                <p className="m-0 mb-2 mt-3 text-xs font-extrabold uppercase tracking-wide text-soft">{tr("Áp dụng cho", "Appliquer à", "Apply to")}</p>
+                <div className="grid grid-cols-3 gap-1 rounded-xl bg-surface2 p-1">
+                  {[["van", tr("Văn bản", "Texte", "Text")], ["cau", tr("Câu hỏi", "Questions", "Questions")], ["ca", tr("Cả hai", "Les deux", "Both")]].map(([v, n]) => (
+                    <button key={v} type="button" onClick={() => setCo((x) => ({ ...x, vung: v }))} aria-pressed={co.vung === v}
+                      className={"h-8 cursor-pointer rounded-lg border-0 font-sans text-xs font-bold " + (co.vung === v ? "bg-surface text-ink shadow-sm" : "bg-transparent text-soft")}>{n}</button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </span>
+          <NutGiai tieuDe={tr("Báo lỗi / Góp ý", "Signaler / Suggérer", "Report / Feedback")} moTa={tr("Gửi phản hồi về câu hỏi hoặc bài này cho FRACILE.", "Envoyer un retour sur une question ou cet exercice.", "Send feedback about a question or this exercise.")}
+            onClick={() => setMoBaoLoi(true)}><Flag size={18} /></NutGiai>
+          <NutGiai tieuDe={toi ? tr("Bản sáng", "Mode clair", "Light mode") : tr("Bản tối", "Mode sombre", "Dark mode")} moTa={tr("Đổi màu nền cho dễ đọc. Áp cho cả ứng dụng.", "Changer le fond pour mieux lire. S'applique partout.", "Switch the background for easier reading. Applies everywhere.")}
+            onClick={() => window.dispatchEvent(new CustomEvent("mcf-doi-giao-dien"))}>{toi ? <Sun size={18} /> : <Moon size={18} />}</NutGiai>
+        </div>
+      </header>
+
+      {/* ── Tab điện thoại ── */}
+      <div className="flex shrink-0 gap-1 border-0 border-b border-solid border-line bg-surface p-1.5 lg:hidden" role="tablist">
+        {[["van", tr("Văn bản", "Texte", "Text")], ["cau", tr("Câu hỏi", "Questions", "Questions")]].map(([v, n]) => (
+          <button key={v} type="button" role="tab" aria-selected={tab === v} onClick={() => setTab(v)}
+            className={"h-9 flex-1 cursor-pointer rounded-xl border-0 font-sans text-sm font-bold " + (tab === v ? "bg-primary-soft text-primary" : "bg-transparent text-soft")}>{n}</button>
+        ))}
+      </div>
+
+      {loi && <p className="m-0 shrink-0 bg-danger-soft px-4 py-2 text-sm font-semibold text-danger">{loi}</p>}
+
+      {/* ── Thân ── */}
+      <div className="relative flex min-h-0 flex-1">
+        <div ref={chiaRef} className="flex min-h-0 min-w-0 flex-1" style={{ "--chia": `${chia}%` }}>
+          <section aria-label={tr("Văn bản", "Texte", "Text")}
+            className={(tab === "van" ? "flex" : "hidden") + " min-h-0 min-w-0 flex-1 flex-col lg:flex lg:flex-none lg:basis-[var(--chia)]"}>
+            <div className="mcf-scroll min-h-0 flex-1 overflow-y-auto"
+              onContextMenu={(e) => e.preventDefault()} onCopy={(e) => e.preventDefault()} onCut={(e) => e.preventDefault()} onDragStart={(e) => e.preventDefault()}>
+              <div className="mx-auto max-w-3xl px-5 py-6 sm:px-8">
+                {ex.audioUrl && (
+                  <audio controls controlsList="nodownload noplaybackrate" onContextMenu={(e) => e.preventDefault()} src={ex.audioLuyen || ex.audioUrl} className="mb-4 w-full" />
+                )}
+                {ex.imageUrl && <img src={ex.imageUrl} alt="" className="mb-4 block w-full rounded-2xl border border-solid border-line object-contain" />}
+                <h1 lang="fr" className="m-0 mb-4 font-display text-2xl font-extrabold leading-tight text-ink" style={{ textWrap: "balance" }}>{ex.title}</h1>
+                {/* Nội dung do giáo viên soạn, cùng mức tin cậy với consigne vốn đã dựng bằng HTML. */}
+                <div ref={vanRef} lang="fr">
+                  {laHtml
+                    ? <div className="mcf-van-ban text-ink" style={{ lineHeight: 1.85, fontSize: 16.5 * kVan }} dangerouslySetInnerHTML={{ __html: ex.readingText }} />
+                    : <div className="text-ink" style={{ whiteSpace: "pre-wrap", lineHeight: 1.85, fontSize: 16 * kVan }}>{ex.readingText}</div>}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <div role="separator" aria-orientation="vertical" aria-label={tr("Kéo để đổi độ rộng hai cột", "Glisser pour redimensionner", "Drag to resize")}
+            aria-valuenow={chia} aria-valuemin={30} aria-valuemax={70} tabIndex={0} onPointerDown={keo}
+            onKeyDown={(e) => { if (e.key === "ArrowLeft") setChia((x) => Math.max(30, x - 5)); if (e.key === "ArrowRight") setChia((x) => Math.min(70, x + 5)); }}
+            className="group relative hidden w-3 shrink-0 cursor-col-resize touch-none bg-transparent lg:block">
+            <span className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-line transition-colors group-hover:bg-primary" />
+            <span className="absolute left-1/2 top-1/2 h-10 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-line-strong transition-colors group-hover:bg-primary" />
+          </div>
+
+          <section aria-label={tr("Câu hỏi", "Questions", "Questions")}
+            className={(tab === "cau" ? "flex" : "hidden") + " min-h-0 min-w-0 flex-1 flex-col bg-surface2 lg:flex"}>
+            <div ref={cuonCauRef} className="mcf-scroll min-h-0 flex-1 overflow-y-auto">
+              <div ref={cauRef} className="mx-auto max-w-3xl px-4 py-5 sm:px-6" style={{ zoom: kCau }}>
+                {dauCauHoi}
+                {ex.consigne && (
+                  <div className="mb-5 flex items-start gap-3 rounded-2xl border border-solid border-line bg-surface px-4 py-3">
+                    <Lightbulb size={18} className="mt-0.5 shrink-0 text-warn" />
+                    <div className="min-w-0">
+                      <p className="m-0 text-xs font-extrabold uppercase tracking-wide text-soft">{tr("Hướng dẫn làm bài", "Consigne", "Instructions")}</p>
+                      <div lang="fr" className="mt-1 text-[15px] font-semibold leading-relaxed text-ink [&_p]:m-0" dangerouslySetInnerHTML={{ __html: ex.consigne }} />
+                    </div>
+                  </div>
+                )}
+                {nhom.map((g) => {
+                  const a = g.cau[0].so, b = g.cau[g.cau.length - 1].so;
+                  return (
+                    <section key={`${g.loai}-${a}`} className="mb-6">
+                      <div className="mb-3 flex flex-wrap items-center gap-2">
+                        <span className="rounded-full bg-primary-soft px-3 py-1 text-sm font-extrabold text-primary">
+                          {b > a ? tr(`Câu ${a} - ${b}`, `Questions ${a} - ${b}`, `Questions ${a} - ${b}`) : tr(`Câu ${a}`, `Question ${a}`, `Question ${a}`)}
+                        </span>
+                        {nhanLoai[g.loai] && <span className="text-sm font-semibold text-soft">{nhanLoai[g.loai]}</span>}
+                      </div>
+                      <div className="grid gap-4">
+                        {g.cau.map((c) => (
+                          <div key={c.id} id={`doc-cau-${c.id}`} data-doc-cau={c.id} className="scroll-mt-4"
+                            onFocusCapture={() => setCauDang(c.id)} onPointerDown={() => setCauDang(c.id)}>
+                            {c.node}
+                          </div>
+                        ))}
+                      </div>
+                    </section>
+                  );
+                })}
+                {cuoiCauHoi}
+              </div>
+            </div>
+          </section>
+        </div>
+
+        {/* ── Bảng ghi chú: cột thứ ba (máy tính), phủ lên trên (điện thoại) ── */}
+        {moGhiChu && (
+          <aside aria-label={tr("Ghi chú", "Notes", "Notes")}
+            className="absolute inset-y-0 right-0 z-20 flex w-full max-w-sm flex-col border-0 border-l border-solid border-line bg-surface shadow-xl lg:static lg:z-auto lg:w-80 lg:shadow-none">
+            <div className="flex shrink-0 items-center justify-between border-0 border-b border-solid border-line px-4 py-3">
+              <span className="rounded-full bg-primary-soft px-3 py-1 text-sm font-extrabold text-primary">{tr("Ghi chú", "Notes", "Notes")}</span>
+              <button type="button" onClick={() => { setMoGhiChu(false); setSoan(null); }} aria-label={tr("Đóng", "Fermer", "Close")}
+                className="grid h-8 w-8 cursor-pointer place-items-center rounded-full border-0 bg-surface2 text-ink"><X size={16} /></button>
+            </div>
+            <div className="mcf-scroll min-h-0 flex-1 overflow-y-auto px-4 py-4">
+              {soan && (
+                <form className="mb-4 rounded-2xl border border-solid border-line bg-surface2 p-3" onSubmit={(e) => { e.preventDefault(); luuSoan(); }}>
+                  <p lang="fr" className="m-0 mb-2 border-0 border-l-4 border-solid pl-2 text-sm italic text-ink" style={{ borderColor: MAU_DAC[mau] }}>« {soan.chu} »</p>
+                  <textarea autoFocus value={soan.ghiChu} maxLength={300} rows={3} onChange={(e) => setSoan((x) => ({ ...x, ghiChu: e.target.value }))}
+                    placeholder={tr("Nội dung ghi chú…", "Votre note…", "Your note…")}
+                    className="block w-full resize-y rounded-xl border border-solid border-line bg-surface px-3 py-2 font-sans text-sm text-ink" />
+                  <div className="mt-2 flex justify-end gap-2">
+                    <button type="button" onClick={() => setSoan(null)} className="h-9 cursor-pointer rounded-xl border-0 bg-transparent px-3 font-sans text-sm font-bold text-soft hover:text-ink">{tr("Huỷ", "Annuler", "Cancel")}</button>
+                    <button type="submit" disabled={!soan.ghiChu.trim()} className="h-9 cursor-pointer rounded-xl border-0 bg-primary px-4 font-sans text-sm font-bold text-on-primary disabled:cursor-default disabled:opacity-50">{tr("Lưu ghi chú", "Enregistrer", "Save note")}</button>
+                  </div>
+                </form>
+              )}
+
+              {ghiChu.length > 0 ? (
+                <ul className="m-0 grid list-none gap-2 p-0">
+                  {ghiChu.map((d) => (
+                    <li key={d.id} className="rounded-2xl border border-solid border-line p-3">
+                      <button type="button" onClick={() => toiDoan(d.tu)} className="block w-full cursor-pointer border-0 bg-transparent p-0 text-left font-sans">
+                        <span lang="fr" className="block border-0 border-l-4 border-solid pl-2 text-xs italic text-soft" style={{ borderColor: MAU_DAC[d.mau || "vang"] }}>« {d.tu} »</span>
+                        <span className="mt-1.5 block whitespace-pre-line break-words text-sm text-ink">{d.ghi_chu}</span>
+                      </button>
+                      <div className="mt-2 flex justify-end gap-1">
+                        <button type="button" onClick={() => setSoan({ chu: d.tu, ghiChu: d.ghi_chu, id: d.id })} title={tr("Sửa", "Modifier", "Edit")}
+                          className="grid h-8 w-8 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-soft hover:bg-surface2 hover:text-ink"><Pencil size={14} /></button>
+                        <button type="button" onClick={() => xoaDong(d.id)} title={tr("Xoá", "Supprimer", "Delete")}
+                          className="grid h-8 w-8 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-soft hover:bg-danger-soft hover:text-danger"><Trash2 size={14} /></button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : !soan && (
+                <div className="flex flex-col items-center px-2 pt-6 text-center">
+                  <span className="grid h-12 w-12 place-items-center rounded-2xl bg-primary-soft text-primary"><StickyNote size={22} /></span>
+                  <p className="m-0 mt-3 text-base font-extrabold text-ink">{tr("Chưa có ghi chú", "Aucune note", "No notes yet")}</p>
+                  <p className="m-0 mt-1 text-sm text-soft">{tr("Ghi chú đã lưu sẽ hiện ở đây để bạn xem lại và chỉnh sửa.", "Vos notes apparaîtront ici pour les relire et les modifier.", "Saved notes appear here so you can review and edit them.")}</p>
+                  <ol className="m-0 mt-4 grid w-full list-none gap-2 rounded-2xl bg-surface2 p-3 text-left">
+                    {[tr("Quét đoạn bạn muốn ghi chú trong bài đọc.", "Sélectionnez le passage à annoter.", "Select the passage you want to note."),
+                      tr("Trên thanh thao tác vừa hiện ra, chọn Ghi chú rồi nhập nội dung.", "Dans la barre qui apparaît, choisissez Note puis écrivez.", "In the bar that appears, choose Note and type it.")].map((b, i) => (
+                      <li key={i} className="flex gap-2 text-sm text-ink">
+                        <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-surface text-[11px] font-extrabold text-soft">{i + 1}</span>{b}
+                      </li>
+                    ))}
+                  </ol>
+                  <p className="m-0 mt-3 text-xs text-soft">{tr("Muốn ghi chú liên tục? Bật Ghi chú trên thanh công cụ trước khi quét.", "Plusieurs notes d'affilée ? Activez Notes dans la barre d'outils avant de sélectionner.", "Many notes in a row? Turn on Notes in the toolbar before selecting.")}</p>
+                </div>
+              )}
+
+              {doanTo.length > 0 && (
+                <div className="mt-6">
+                  <p className="m-0 mb-2 text-xs font-extrabold uppercase tracking-wide text-soft">{tr("Đoạn đã tô", "Passages surlignés", "Highlighted passages")}</p>
+                  <ul className="m-0 grid list-none gap-1.5 p-0">
+                    {doanTo.map((d) => (
+                      <li key={d.id} className="flex items-center gap-2 rounded-xl px-2 py-1.5 hover:bg-surface2">
+                        <ChamMau mau={d.mau || "vang"} />
+                        <button type="button" onClick={() => toiDoan(d.tu)} lang="fr" className="min-w-0 flex-1 cursor-pointer truncate border-0 bg-transparent p-0 text-left font-sans text-sm text-ink">{d.tu}</button>
+                        <button type="button" onClick={() => moSoan(d.tu)} title={tr("Thêm ghi chú", "Ajouter une note", "Add a note")}
+                          className="grid h-7 w-7 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-soft hover:text-ink"><StickyNote size={13} /></button>
+                        <button type="button" onClick={() => xoaDong(d.id)} title={tr("Bỏ tô", "Effacer", "Remove")}
+                          className="grid h-7 w-7 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-soft hover:text-danger"><Eraser size={13} /></button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {!luu && <p className="m-0 mt-6 text-xs text-soft">{tr("Ghi chú ở chế độ này chỉ giữ tới khi rời bài.", "Ici, les notes ne sont gardées que jusqu'à la sortie.", "In this mode, notes are kept only until you leave.")}</p>}
+            </div>
+          </aside>
+        )}
+      </div>
+
+      {/* ── Thanh dưới ── chừa bên phải cho nút Léon nổi. */}
+      <footer className="relative flex h-16 shrink-0 items-center gap-2 border-0 border-t border-solid border-line bg-surface pl-2 pr-[4.75rem] sm:gap-3 sm:pl-3" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
+        <span data-pop className="relative inline-flex">
+          <button type="button" onClick={() => setMo((x) => (x === "luoi" ? null : "luoi"))} aria-label={tr("Danh sách câu", "Liste des questions", "Question list")} aria-expanded={mo === "luoi"}
+            className={"grid h-10 w-10 cursor-pointer place-items-center rounded-xl border-0 " + (mo === "luoi" ? "bg-primary-soft text-primary" : "bg-transparent text-soft hover:bg-surface2")}><LayoutGrid size={19} /></button>
+          {mo === "luoi" && (
+            <div className="absolute bottom-full left-0 z-[70] mb-2 w-72 rounded-2xl border border-solid border-line bg-surface p-3 shadow-lg">
+              <div className="grid grid-cols-6 gap-1.5">
+                {cau.map((c, i) => <NutSo key={c.id} c={c} so={i + 1} dang={c.id === cauDang} daNop={daNop} dam={dam} onClick={() => toiCau(c.id)} to />)}
+              </div>
+            </div>
+          )}
+        </span>
+        <div className="hidden min-w-0 max-w-[15rem] sm:block">
+          <p lang="fr" className="m-0 truncate text-sm font-extrabold text-ink">{tenPhan ?? ex.title}</p>
+          {dongDaLam && <p className="m-0 truncate text-xs text-soft">{dongDaLam}</p>}
+        </div>
+        <nav aria-label={tr("Số câu", "Questions", "Questions")} className="hidden min-w-0 flex-1 justify-center md:flex">
+          <div className="no-scrollbar flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-solid border-line p-1">
+            {cau.map((c, i) => <NutSo key={c.id} c={c} so={i + 1} dang={c.id === cauDang} daNop={daNop} dam={dam} onClick={() => toiCau(c.id)} />)}
+          </div>
+        </nav>
+        <div className="ml-auto flex shrink-0 items-center gap-2">{nutPhai}</div>
+      </footer>
+
+      {/* ── Thanh thao tác khi quét chữ ── */}
+      {thanh && createPortal(
+        <div onMouseDown={(e) => e.preventDefault()} role="toolbar"
+          className="fixed z-[60] flex -translate-x-1/2 -translate-y-full items-center gap-0.5 rounded-xl bg-ink p-1 shadow-lg"
+          style={{ left: Math.max(150, Math.min(window.innerWidth - 150, thanh.x)), top: Math.max(56, thanh.y - 8) }}>
+          {MAU.map((m) => (
+            <button key={m} type="button" onClick={() => { to(thanh.chu, m); setMau(m); window.getSelection()?.removeAllRanges(); setThanh(null); }}
+              aria-label={tr(`Tô ${tenMau[m]}`, `Surligner en ${tenMau[m]}`, `Highlight ${tenMau[m]}`)} title={tenMau[m]}
+              className="grid h-8 w-7 cursor-pointer place-items-center rounded-lg border-0 bg-transparent hover:bg-white/15">
+              <span className="block h-4 w-4 rounded-full" style={{ background: MAU_DAC[m] }} />
+            </button>
+          ))}
+          <span aria-hidden className="mx-1 h-5 w-px bg-white/25" />
+          <button type="button" className={nutThanh} onClick={() => { moSoan(thanh.chu); window.getSelection()?.removeAllRanges(); setThanh(null); }}><StickyNote size={14} />{tr("Ghi chú", "Note", "Note")}</button>
+          <button type="button" className={nutThanh} onClick={() => { traNghia(thanh.chu, thanh.ngu); window.getSelection()?.removeAllRanges(); setThanh(null); }}><Languages size={14} />{tr("Tra nghĩa", "Sens", "Look up")}</button>
+          {thanh.chu.length <= 120 && (
+            <button type="button" className={nutThanh + " max-sm:hidden"} onClick={() => { ghiSoTu(thanh.chu); window.getSelection()?.removeAllRanges(); setThanh(null); }}><BookMarked size={14} />{tr("Sổ từ", "Carnet", "Words")}</button>
+          )}
+          {daToCua(thanh.chu) && (
+            <button type="button" className={nutThanh} onClick={() => { xoaDong(daToCua(thanh.chu).id); window.getSelection()?.removeAllRanges(); setThanh(null); }}><Eraser size={14} />{tr("Bỏ tô", "Effacer", "Remove")}</button>
+          )}
+        </div>, document.body)}
+
+      {baoNhanh && createPortal(
+        <p role="status" className="fixed bottom-24 left-1/2 z-[60] m-0 -translate-x-1/2 rounded-xl bg-ink px-4 py-2.5 text-sm font-semibold text-bg shadow-lg">{baoNhanh}</p>, document.body)}
+
+      {moBaoLoi && <BaoLoi ex={ex} cau={cau} cauDang={cauDang} api={apiBaoLoi} onDong={() => setMoBaoLoi(false)} />}
+    </div>
+  );
+}
+
+/* Một phương án dạng radio, có nền khi chọn (09/12). tt: null | 'dung' | 'sai' | 'dapAn' (sau khi chấm). */
+export function HangChon({ chon, tt = null, khoa = false, onChon, nhan = null, children }) {
+  const xanh = tt === "dung" || tt === "dapAn";
+  const nen = xanh ? "bg-ok-soft" : tt === "sai" ? "bg-danger-soft" : chon ? "bg-primary-soft" : "bg-transparent" + (khoa ? "" : " hover:bg-surface2");
+  const vong = xanh ? "border-ok bg-ok" : tt === "sai" ? "border-danger bg-danger" : chon ? "border-primary bg-primary" : "border-line-strong bg-surface";
+  return (
+    <button type="button" role="radio" aria-checked={!!chon} disabled={khoa} onClick={onChon}
+      className={"flex w-full items-center gap-3 rounded-xl border-0 px-3 py-2.5 text-left font-sans text-[15px] leading-snug text-ink transition-colors " + nen + (khoa ? " cursor-default" : " cursor-pointer")}>
+      <span aria-hidden className={"grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full border-2 border-solid " + vong}>
+        {(chon || xanh) && <span className="block h-1.5 w-1.5 rounded-full bg-surface" />}
+      </span>
+      {nhan && <span className="w-4 shrink-0 text-xs font-extrabold text-soft">{nhan}</span>}
+      <span className={"min-w-0 flex-1 " + (chon ? "font-semibold" : "")}>{children}</span>
+      {xanh ? <CheckCircle2 size={17} className="shrink-0 text-ok" /> : tt === "sai" ? <XCircle size={17} className="shrink-0 text-danger" /> : null}
+    </button>
+  );
+}
+
+function NutSo({ c, so, dang, daNop, dam, onClick, to = false }) {
+  const mauChu = daNop && c.dung === true ? "bg-ok-soft text-ok" : daNop && c.dung === false ? "bg-danger-soft text-danger" : c.xong ? "bg-primary-soft text-primary" : "bg-transparent text-soft hover:bg-surface2";
+  return (
+    <button type="button" onClick={onClick} aria-current={dang ? "true" : undefined}
+      aria-label={tr(`Tới câu ${so}`, `Aller à la question ${so}`, `Go to question ${so}`)}
+      className={"grid shrink-0 cursor-pointer place-items-center rounded-full border-0 font-sans text-xs font-bold tabular-nums transition-colors " + (to ? "h-9 w-full rounded-xl" : "h-8 w-8") + " " + (dang ? "text-white" : mauChu)}
+      style={dang ? { background: dam } : undefined}>{so}</button>
+  );
+}
+
+/* Báo lỗi / góp ý: về cả bài hoặc một câu. Ghi qua RPC bao_loi_bai (migration 274). */
+function BaoLoi({ ex, cau, cauDang, api, onDong }) {
+  const [ve, setVe] = useState(cauDang ?? "");
+  const [loai, setLoai] = useState("sai_dap_an");
+  const [ghiChu, setGhiChu] = useState("");
+  const [tt, setTt] = useState(null);   // null | 'dang' | 'xong' | 'het' | 'dang_nhap' | 'loi'
+  const tenLoai = { sai_de: tr("Sai đề", "Énoncé erroné", "Wrong prompt"), sai_dap_an: tr("Sai đáp án", "Réponse erronée", "Wrong answer"), chinh_ta: tr("Lỗi chính tả", "Faute de frappe", "Typo"), gop_y: tr("Góp ý", "Suggestion", "Suggestion"), khac: tr("Khác", "Autre", "Other") };
+  const gui = async () => {
+    setTt("dang");
+    const r = await api({ exerciseId: ex.id, questionId: ve || null, loai, ghiChu: ghiChu.trim() });
+    setTt(r.ok ? "xong" : r.ly_do);
+  };
+  return createPortal(
+    <div className="fixed inset-0 z-[60] grid place-items-center bg-black/40 p-4" onClick={onDong}>
+      <div role="dialog" aria-modal="true" aria-label={tr("Báo lỗi / Góp ý", "Signaler / Suggérer", "Report / Feedback")} onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-md rounded-3xl bg-surface p-5 shadow-2xl">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="m-0 text-lg font-extrabold text-ink">{tr("Báo lỗi / Góp ý", "Signaler / Suggérer", "Report / Feedback")}</h2>
+          <button type="button" onClick={onDong} aria-label={tr("Đóng", "Fermer", "Close")} className="grid h-8 w-8 cursor-pointer place-items-center rounded-full border-0 bg-surface2 text-ink"><X size={16} /></button>
+        </div>
+        {tt === "xong" ? (
+          <div className="text-center">
+            <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-ok-soft text-ok"><Check size={22} /></span>
+            <p className="m-0 mt-3 text-sm font-semibold text-ink">{tr("Cảm ơn bạn! Giáo viên sẽ xem phản hồi này.", "Merci ! Un enseignant va lire votre retour.", "Thank you! A teacher will read your feedback.")}</p>
+            <button type="button" onClick={onDong} className="mt-4 h-10 cursor-pointer rounded-xl border-0 bg-primary px-5 font-sans text-sm font-bold text-on-primary">{tr("Đóng", "Fermer", "Close")}</button>
+          </div>
+        ) : (
+          <form onSubmit={(e) => { e.preventDefault(); if (ghiChu.trim() && tt !== "dang") gui(); }}>
+            <label className="block text-xs font-extrabold uppercase tracking-wide text-soft">
+              {tr("Về", "Concerne", "About")}
+              <select value={ve} onChange={(e) => setVe(e.target.value)}
+                className="mt-1.5 block w-full rounded-xl border border-solid border-line bg-surface px-3 py-2 font-sans text-sm font-semibold normal-case tracking-normal text-ink">
+                <option value="">{tr("Cả bài", "Tout l'exercice", "Whole exercise")}</option>
+                {cau.map((c, i) => <option key={c.id} value={c.id}>{tr(`Câu ${i + 1}`, `Question ${i + 1}`, `Question ${i + 1}`)}</option>)}
+              </select>
+            </label>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {LOAI_BAO_LOI.map((l) => (
+                <button key={l} type="button" onClick={() => setLoai(l)} aria-pressed={loai === l}
+                  className={"h-8 cursor-pointer rounded-full border border-solid px-3 font-sans text-xs font-bold " + (loai === l ? "border-primary bg-primary-soft text-primary" : "border-line bg-surface text-soft hover:text-ink")}>{tenLoai[l]}</button>
+              ))}
+            </div>
+            <textarea value={ghiChu} maxLength={1000} rows={4} onChange={(e) => setGhiChu(e.target.value)}
+              placeholder={tr("Mô tả ngắn lỗi hoặc góp ý của bạn…", "Décrivez brièvement le problème ou votre idée…", "Briefly describe the problem or your idea…")}
+              className="mt-3 block w-full resize-y rounded-xl border border-solid border-line bg-surface px-3 py-2 font-sans text-sm text-ink" />
+            {tt && tt !== "dang" && (
+              <p className="m-0 mt-2 text-xs font-bold text-danger">
+                {tt === "het" ? tr("Bạn đã gửi 20 phản hồi trong 24 giờ.", "20 signalements en 24 h atteints.", "20 reports in 24 h reached.")
+                  : tt === "dang_nhap" ? tr("Cần đăng nhập để gửi.", "Connexion requise.", "Please sign in to send.")
+                  : tr("Chưa gửi được, thử lại nhé.", "Échec de l'envoi, réessayez.", "Could not send, try again.")}
+              </p>
+            )}
+            <div className="mt-4 flex justify-end gap-2">
+              <button type="button" onClick={onDong} className="h-10 cursor-pointer rounded-xl border-0 bg-transparent px-4 font-sans text-sm font-bold text-soft hover:text-ink">{tr("Huỷ", "Annuler", "Cancel")}</button>
+              <button type="submit" disabled={!ghiChu.trim() || tt === "dang"} className="h-10 cursor-pointer rounded-xl border-0 bg-primary px-5 font-sans text-sm font-bold text-on-primary disabled:cursor-default disabled:opacity-50">
+                {tt === "dang" ? tr("Đang gửi…", "Envoi…", "Sending…") : tr("Gửi", "Envoyer", "Send")}
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
+    </div>, document.body);
+}

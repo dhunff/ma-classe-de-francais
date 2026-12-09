@@ -15,6 +15,7 @@ import SplitPane from "../practice/SplitPane.jsx";
 import FocusShell, { FOCUS_TOP } from "../practice/FocusShell.jsx";
 import { BocSoTu } from "../practice/SoTuMoi.jsx";
 import KhoiDeBai from "../practice/KhoiDeBai.jsx";
+import ManDoc from "../practice/ManDoc.jsx";
 import RichTextEditor from "../../editor/RichTextEditor.jsx";
 import { BookOpen, GraduationCap, MoreVertical, Pencil, Copy, Trash2, RotateCcw, Image as ImageIcon, X, Phone, Calendar, Target, Briefcase, ChevronLeft, TrendingUp, Clock, CheckCircle } from "lucide-react";
 import { BarChart, Bar, LineChart, Line, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from "recharts";
@@ -208,6 +209,32 @@ function Taking({ ex, name, setSubmissions, done }) {
       )}
     </div>
   ));
+
+  /* Bài Đọc có văn bản: màn chia đôi (09/12, ManDoc), cùng nháp tự lưu, đồng hồ, nộp như màn cũ. */
+  if (ex.readingText && exSkills(ex).includes("Lecture")) {
+    return (
+      <ManDoc ex={ex} luu remaining={locked ? null : remaining} daNop={locked} onThoat={done} moTaThoat={t("quit_draft")}
+        cau={ex.questions.map((q, i) => ({ id: q.id, loai: q.type, xong: isQuestionAnswered(q, answers), node: questionCards[i] }))}
+        tenPhan={ex.title}
+        dongDaLam={`${t("taking.answered")} ${answeredCount} / ${ex.questions.length}` + (savedAt ? ` · ${tr("đã lưu nháp", "brouillon enregistré", "draft saved")} ${savedAt.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}` : "")}
+        dauCauHoi={<>
+          {locked && <p className="m-0 mb-4 rounded-2xl bg-danger-soft px-4 py-3 text-sm font-bold text-danger">{tr("Hết giờ: bài của bạn đã được nộp tự động.", "Temps écoulé : ta copie a été rendue automatiquement.", "Time's up: your work was submitted automatically.")}</p>}
+          {err && <p className="m-0 mb-4 rounded-2xl bg-danger-soft px-4 py-3 text-sm font-bold text-danger">{err}</p>}
+        </>}
+        nutPhai={!locked && (
+          <>
+            <button type="button" disabled={saving}
+              onClick={() => { const n = getUnansweredQuestionsCount(answers, ex.questions); if (n > 0) setConfirmCount(n); else submit(); }}
+              className="h-10 shrink-0 cursor-pointer rounded-xl border-0 bg-primary px-5 font-sans text-sm font-bold text-on-primary transition-opacity hover:opacity-90 disabled:opacity-60">
+              {saving ? t("sending") : t("submit_copy")}
+            </button>
+            {confirmCount != null && (
+              <ConfirmSubmitModal count={confirmCount} onCancel={() => setConfirmCount(null)} onConfirm={() => { setConfirmCount(null); submit(); }} />
+            )}
+          </>
+        )} />
+    );
+  }
 
   return (
     <FocusShell zen={zen} setZen={setZen} title={ex.title}
