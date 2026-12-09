@@ -17,6 +17,7 @@ import { KHOI_P0 } from "./docP0.js";
 import { KHOI_CD1 } from "./docCd1.js";
 import { KHOI_CD2 } from "./docCd2.js";
 import { KHOI_CD3 } from "./docCd3.js";
+import { KHOI_CD4 } from "./docCd4.js";
 import { KHOI_KT1 } from "./docKt1.js";
 import { BAI_TAP_A1 } from "./baiTapA1.js";
 
@@ -26,7 +27,7 @@ export const MO_GIAO_TRINH_A1 = false;
 
 /* Phần đọc chuyển từ file Word (scripts/giao-trinh/chuyen-doc.cjs), theo mã bài. Khối có `doiTuong`
    chỉ hiện cho bản đó. */
-const KHOI = { ...KHOI_P0, ...KHOI_CD1, ...KHOI_CD2, ...KHOI_CD3, ...KHOI_KT1 };
+const KHOI = { ...KHOI_P0, ...KHOI_CD1, ...KHOI_CD2, ...KHOI_CD3, ...KHOI_CD4, ...KHOI_KT1 };
 
 /* Id bài tập sinh bởi scripts/nhap/gt_a1.mjs --ids (baiTapA1.js). */
 const b = (ma, nhom, ten, them = {}) => ({ ma, nhom, ten, khoi: KHOI[ma] || [], baiTap: BAI_TAP_A1[ma] || [], doiTuong: null, ...them });
@@ -117,6 +118,35 @@ const CD3 = {
   ],
 };
 
+const CD4 = {
+  ma: "a1-cd4", ten: "Nourriture", tenVi: "Ăn uống, mua sắm",
+  bai: [
+    b("a1-cd4-khoi-dong", "khoiDong", "Khởi động, kiểm tra đầu vào"),
+    b("a1-cd4-tv-rau-qua", "hoc", "Rau và quả"),
+    b("a1-cd4-tv-thit-ca", "hoc", "Thịt, cá, trứng, sữa và đồ khô"),
+    b("a1-cd4-tv-do-uong", "hoc", "Đồ uống và đồ ngọt"),
+    b("a1-cd4-tv-nha-hang", "hoc", "Nhà hàng, quán cà phê, căng tin"),
+    b("a1-cd4-tv-cua-hang", "hoc", "Cửa hàng và người bán"),
+    b("a1-cd4-tv-don-vi", "hoc", "Bao bì và đơn vị"),
+    b("a1-cd4-tv-tien", "hoc", "Tiền và giá"),
+    b("a1-cd4-tv-so-thich", "hoc", "Sở thích ăn uống"),
+    b("a1-cd4-np-bo-phan", "hoc", "Mạo từ bộ phận du, de la, de l', des"),
+    b("a1-cd4-np-pas-de", "hoc", "Phủ định với pas de"),
+    b("a1-cd4-np-so-luong", "hoc", "Từ chỉ số lượng và đơn vị"),
+    b("a1-cd4-np-vouloir", "hoc", "Manger, boire, prendre, vouloir, pouvoir"),
+    b("a1-cd4-np-combien", "hoc", "Combien và số 100 đến 1 000"),
+    b("a1-cd4-giao-tiep", "hoc", "Giao tiếp: hội thoại, mẫu câu, đóng vai"),
+    b("a1-cd4-ngu-am", "hoc", "Ngữ âm và chính tả"),
+    b("a1-cd4-doc-hieu", "hoc", "Đọc hiểu theo chủ đề"),
+    b("a1-cd4-de-noi-3", "luyenDe", "Nói phần 3: dialogue simulé"),
+    b("a1-cd4-de-nghe", "luyenDe", "Nghe: thông báo trong cửa hàng"),
+    b("a1-cd4-on-lai", "tongKet", "Ôn lại Chủ đề 1 đến 3"),
+    b("a1-cd4-kiem-tra", "tongKet", "Bài kiểm tra cuối chủ đề", { loai: "kiemTra", nguongDat: 0.5 }),
+    b("a1-cd4-tu-danh-gia", "tongKet", "Tự đánh giá"),
+    b("a1-cd4-tong-ket", "tongKet", "Phiếu tổng kết"),
+  ],
+};
+
 /* Chủ đề chưa soạn: chỉ có tên, trang chủ đề hiện « Đang soạn ». */
 const cdMoi = (so, ten, tenVi) => ({ ma: `a1-cd${so}`, ten, tenVi, bai: [] });
 
@@ -138,7 +168,7 @@ export const GIAO_TRINH_A1 = {
   chang: [
     { ma: "a1-c1", ten: "Chặng 1", chuDe: [CD1, CD2, CD3],
       kiemTra: b("a1-c1-kiem-tra", "tongKet", "Kiểm tra giữa chặng 1", { loai: "kiemTra", nguongDat: 0.5, nguongKyNang: 0.2, soKyNang: 4 }) },
-    { ma: "a1-c2", ten: "Chặng 2", chuDe: [cdMoi(4, "Nourriture", "Ăn uống, mua sắm"), cdMoi(5, "Ville", "Thành phố"), cdMoi(6, "Logement", "Nhà ở")],
+    { ma: "a1-c2", ten: "Chặng 2", chuDe: [CD4, cdMoi(5, "Ville", "Thành phố"), cdMoi(6, "Logement", "Nhà ở")],
       kiemTra: b("a1-c2-kiem-tra", "tongKet", "Kiểm tra giữa chặng 2", { loai: "kiemTra", nguongDat: 0.5 }) },
     { ma: "a1-c3", ten: "Chặng 3", chuDe: [cdMoi(7, "Loisirs", "Giải trí"), cdMoi(8, "Vêtements, santé", "Quần áo, sức khoẻ"), cdMoi(9, "Projets", "Dự định")],
       kiemTra: b("a1-c3-kiem-tra", "tongKet", "Kiểm tra giữa chặng 3", { loai: "kiemTra", nguongDat: 0.5 }) },

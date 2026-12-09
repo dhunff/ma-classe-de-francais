@@ -31,6 +31,7 @@ const P0 = docNguon("a1_p0.cjs");
 const CD1 = docNguon("a1_cd1.cjs");
 const CD2 = docNguon("a1_cd2.cjs");
 const CD3 = docNguon("a1_cd3.cjs");
+const CD4 = docNguon("a1_cd4.cjs");
 const KT1 = docNguon("a1_kt1.cjs");
 
 /* ── Đọc nguồn ── */
@@ -717,6 +718,194 @@ bt("ÔL2", "gta1cd3ol2", "a1-cd3-on-lai", "Ôn: một người trong gia đình 
 }
 for (const [k, ma] of [["TV2", "CD3-VOC-01"], ["NA1", "CD3-PHON-01"], ["NA2", "CD3-PHON-02"], ["Bài nghe 1 đến 3 (a1-cd3-de-nghe)", "CD3-CO-01..03"]]) CHUA_AUDIO.push(`CD3 ${k}: chờ audio ${ma}`);
 CHUA_AUDIO.push("CD3 TV4 (xếp thứ tự một ngày, nhiều thứ tự đúng) và NA3 (đánh dấu nối âm) không chuyển: chỉ hợp làm trên lớp");
+
+/* ===== CHỦ ĐỀ 4 (Nourriture et courses) ===== */
+NG = CD4; MA = "a1-cd4"; CD = "Nourriture";
+// Số viết bằng chữ: chính tả 1990 nối gạch mọi số ghép (« deux-cent-cinquante »), nhận cả hai cách.
+const so1990 = (v) => [v, v.replace(/(?<=\p{L}) (?=\p{L})/gu, "-")];
+bt("Kiểm tra đầu vào", "gta1cd4dauvao", "a1-cd4-khoi-dong", "Bạn đã biết gì?", "abc", { consigne: "Chọn đáp án đúng. Làm lại bài này trước bài kiểm tra cuối chủ đề để so sánh." });
+bt("TV1", "gta1cd4tv1", "a1-cd4-tv-thit-ca", "Nhìn hình, chọn từ", (ex, dap) => {
+  // Hình Icons8 bộ « color », theo thứ tự đề: baguette, phô mai, cà chua, cá, chai nước, táo, trứng, gà quay, bánh sừng bò, sữa.
+  const HINH = [36767, 12888, 18102, 12881, 13322, 13304, 12882, 33471, 36769, 12874];
+  const alt = ["bánh mì que", "phô mai", "cà chua", "cá", "chai nước", "quả táo", "trứng", "gà quay", "bánh sừng bò", "chai sữa"];
+  return tuEx.abc(ex, dap).map((q, i) => ({ ...q, doc: `<img src="${I8(HINH[i])}" alt="${alt[i]}" width="96" height="96" />` }));
+}, { consigne: "Nhìn hình, chọn từ đúng (có mạo từ)." });
+bt("TV3", "gta1cd4tv3", "a1-cd4-tv-cua-hang", "Mua ở đâu?", "dien");
+bt("TV4", "gta1cd4tv4", "a1-cd4-tv-don-vi", "Chọn đơn vị", "dien");
+bt("TV5", "gta1cd4tv5", "a1-cd4-tv-tien", "Đọc giá", (ex, dap) => ex.items.map((it, i) => dien(tron(it), so1990(dapAn(dap)[i].v))));
+bt("TV6", "gta1cd4tv6", "a1-cd4-tv-so-thich", "Tìm từ lạc nhóm", (ex, dap) => ex.items.map((it, i) => { const d = dapAn(dap)[i]; return qcm("Từ nào lạc nhóm?", tron(it).split(" • "), d.v, loiGiai(d.v, d.chu)); }),
+  { consigne: "Chọn từ lạc nhóm." });
+bt("TV7", "gta1cd4tv7", "a1-cd4-tv-nha-hang", "Hoàn thành thực đơn", "dien", { consigne: "Hoàn thành thực đơn của nhà hàng « Chez Lili » với: entrée, plat, dessert, boisson, menu." });
+bt("TV8", "gta1cd4tv8", "a1-cd4-tv-cua-hang", "Danh sách đi chợ", (ex, dap) => [viet(tron(ex.instr), mauViet(dap))]);
+
+bt("NP1.1", "gta1cd4np11", "a1-cd4-np-bo-phan", "Chọn mạo từ bộ phận", "chon");
+bt("NP1.2", "gta1cd4np12", "a1-cd4-np-bo-phan", "Mạo từ bộ phận hay mạo từ xác định?", "dien");
+bt("NP1.3", "gta1cd4np13", "a1-cd4-np-bo-phan", "Từ thích đến ăn", "dien");
+bt("NP1.4", "gta1cd4np14", "a1-cd4-np-bo-phan", "Bữa sáng của em", (ex, dap) => [viet(tron(ex.instr), mauViet(dap))]);
+
+bt("NP2.1", "gta1cd4np21", "a1-cd4-np-pas-de", "Đúng hay sai?", (ex, dap) => ex.items.map((it, i) => {
+  const v = dapAn(dap)[i].v; const dung = v.startsWith("V");
+  return qcm(`Câu này đúng hay sai? ${tron(it)}`, [DS, SAI], dung ? 0 : 1, dung ? "Đáp án: Đúng." : `Đáp án: Sai. Câu đúng: ${v.replace(/^F:\s*/, "")}`);
+}), { consigne: "Câu viết đúng hay sai?" });
+bt("NP2.2", "gta1cd4np22", "a1-cd4-np-pas-de", "Điền de, d', le, la, les", "dien");
+bt("NP2.3", "gta1cd4np23", "a1-cd4-np-pas-de", "Trả lời phủ định", "dien", { them: { 6: ["n'avons pas d'œufs"] }, consigne: "Répondez négativement. Viết phần sau « Non, »." });
+bt("NP2.4", "gta1cd4np24", "a1-cd4-np-pas-de", "Thói quen ăn uống", (ex, dap) => [viet(tron(ex.instr), mauViet(dap))]);
+
+bt("NP3.1", "gta1cd4np31", "a1-cd4-np-so-luong", "Chọn từ chỉ số lượng", "chon");
+bt("NP3.2", "gta1cd4np32", "a1-cd4-np-so-luong", "de, d' hay không cần?", (ex, dap) => ex.items.map((it, i) => {
+  const v = dapAn(dap)[i].v; const pa = ["de", "d'", "∅ (không cần)"];
+  return qcm(tron(it), pa, v === "∅" ? 2 : pa.indexOf(v), v === "∅" ? "Đáp án: không cần. Sau số đếm hoặc quelques thì không có de." : `Đáp án: ${v}.`);
+}), { consigne: "Chọn de, d' hoặc không cần gì." });
+bt("NP3.3", "gta1cd4np33", "a1-cd4-np-so-luong", "Viết lại với từ chỉ số lượng", (ex, dap) => ex.items.map((it, i) => dien(`${tron(it)} → ___`, [dapAn(dap)[i].v.replace(/\.$/, "")])),
+  { consigne: "Réécrivez avec le mot entre parenthèses. Viết cả câu." });
+bt("NP3.4", "gta1cd4np34", "a1-cd4-np-so-luong", "Công thức của em", (ex, dap) => [viet(tron(ex.instr), mauViet(dap))]);
+
+bt("NP4.1", "gta1cd4np41", "a1-cd4-np-vouloir", "Chọn dạng đúng của động từ", "chon");
+bt("NP4.2", "gta1cd4np42", "a1-cd4-np-vouloir", "Chia vouloir, pouvoir, boire, prendre", "dien");
+bt("NP4.3", "gta1cd4np43", "a1-cd4-np-vouloir", "Nói lịch sự hơn", (ex, dap) => ex.items.map((it, i) => viet(tron(it), dapAn(dap)[i].v.split(" / ")[0])),
+  { consigne: "Viết lại câu cho lịch sự hơn với je voudrais, j'aimerais hoặc vous pouvez." });
+bt("NP4.4", "gta1cd4np44", "a1-cd4-np-vouloir", "Ở quán cà phê", (ex, dap) => [viet(tron(ex.instr), mauViet(dap))]);
+
+bt("NP5.1", "gta1cd4np51", "a1-cd4-np-combien", "Chọn cách viết số đúng", (ex, dap) => ex.items.map((it, i) => {
+  const s = tron(it); const m = s.match(/^(.*?)\s*:\s*\((.*)\)$/);
+  if (!m) throw new Error("NP5.1 lệch: " + s);
+  return qcm(`${m[1]} = ___`, m[2].split(" / ").map((x) => x.trim()), dapAn(dap)[i].v);
+}), { consigne: "Chọn cách viết đúng." });
+bt("NP5.2", "gta1cd4np52", "a1-cd4-np-combien", "Viết số bằng chữ", (ex, dap) => ex.items.map((it, i) => dien(tron(it), so1990(dapAn(dap)[i].v))));
+bt("NP5.3", "gta1cd4np53", "a1-cd4-np-combien", "Đặt câu hỏi với combien", (ex, dap) => {
+  const themNp53 = { 1: ["Combien coûte le kilo de cerises ?", "Les cerises coûtent combien ?"], 2: ["Combien de baguettes voulez-vous ?", "Tu veux combien de baguettes ?"], 3: ["Ça fait combien ?", "Je vous dois combien ?"],
+    4: ["Combien d'élèves il y a ?", "Combien y a-t-il d'élèves ?"], 5: ["Vous achetez combien d'œufs ?", "Combien d'œufs tu achètes ?"], 6: ["Le menu coûte combien ?", "C'est combien, le menu ?"],
+    7: ["Combien d'enfants a-t-elle ?", "Combien d'enfants elle a ?"], 8: ["Le vélo coûte combien ?", "C'est combien, le vélo ?"], 9: ["Vous prenez combien de croissants ?", "Combien de croissants tu prends ?"], 10: ["Le livre coûte combien ?", "C'est combien, le livre ?"] };
+  return ex.items.map((it, i) => dien(`${tron(it.replace(/\*\*(.*?)\*\*/, "« $1 »"))} → ___`, [...dapAn(dap)[i].v.split(" / "), ...(themNp53[i + 1] || [])]));
+}, { consigne: "Đặt câu hỏi cho phần trong « »." });
+bt("NP5.4", "gta1cd4np54", "a1-cd4-np-combien", "Giá ở nước em", (ex, dap) => [viet(tron(ex.instr), mauViet(dap))]);
+
+ht("HT 4.1", "gta1cd4ht41", /^4\.1/, "Hội thoại: ở hàng rau quả", "TP", () => [
+  dien("Qu'est-ce que Hoa achète d'abord ?", ["Un kilo de tomates", "un kilo de tomates", "des tomates", "Elle achète un kilo de tomates"]),
+  dien("Combien coûte une barquette de fraises ?", ["Quatre euros", "4 euros", "4 €", "4€", "quatre"]),
+  qcmXoay("Pourquoi Hoa n'achète pas de mangues ?", ["La marchande n'a pas de mangues.", "Les mangues sont trop chères.", "Hoa n'aime pas les mangues."], 0),
+  dien("Combien de pêches achète-t-elle ?", ["Quatre", "4", "quatre pêches", "4 pêches"]),
+  qcmXoay("Hoa paie combien ? Combien de monnaie reçoit-elle ?", ["Neuf euros ; elle reçoit un euro.", "Dix euros ; elle ne reçoit rien.", "Huit euros ; elle reçoit deux euros."], 0)]);
+ht("HT 4.2", "gta1cd4ht42", /^4\.2/, "Hội thoại: gọi món ở nhà hàng", "TP", () => [
+  dien("La table est pour combien de personnes ?", ["Pour deux personnes", "deux personnes", "deux", "2", "2 personnes", "pour 2 personnes"]),
+  dien("Combien coûte le menu de Mme Duval ?", ["Dix-huit euros", "18 euros", "18 €", "18€", "dix-huit"]),
+  qcmXoay("Qu'est-ce que Mme Duval prend comme plat ?", ["Le poisson avec du riz.", "Un steak frites.", "La soupe à l'oignon."], 0),
+  qcmXoay("M. Duval prend une entrée ?", ["Non, il ne prend pas d'entrée.", "Oui, la soupe à l'oignon.", "Oui, une salade."], 0),
+  qcmXoay("Qu'est-ce qu'ils boivent ?", ["Une carafe d'eau et deux verres de vin rouge.", "Une bouteille d'eau minérale.", "Deux jus d'orange."], 0)]);
+ht("HT 4.3", "gta1cd4ht43", /^4\.3/, "Hội thoại: ở căng tin", "JR", () => [
+  qcmXoay("Pourquoi Mai ne prend pas la salade ?", ["Elle n'aime pas les carottes.", "Elle est végétarienne.", "Il n'y a plus de salade."], 0),
+  dien("Qu'est-ce que Mai prend comme plat ?", ["Du poulet avec des frites", "du poulet frites", "le poulet avec des frites", "poulet frites", "du poulet"]),
+  qcmXoay("Pourquoi Léo prend les pâtes ?", ["Il ne mange pas de viande.", "Il adore les pâtes.", "Il n'y a plus de poulet."], 0),
+  qcmXoay("Léo mange du poisson ?", ["Oui, mais pas de viande.", "Non, jamais.", "Seulement le vendredi."], 0),
+  dien("La cantine ferme à quelle heure ?", ["À 13 h 15", "13 h 15", "13h15", "à 13h15", "À une heure et quart"])]);
+ht("HT 4.4", "gta1cd4ht44", /^4\.4/, "Hội thoại: ở quầy rạp phim", "JR", () => [
+  dien("Combien coûte le grand pop-corn ?", ["Sept euros", "7 euros", "7 €", "7€", "sept"]),
+  qcmXoay("Quelle taille Nina choisit-elle ?", ["Moyen.", "Petit.", "Grand."], 0),
+  qcmXoay("Le pop-corn est sucré ou salé ?", ["Sucré.", "Salé.", "On ne sait pas."], 0),
+  qcmXoay("Pourquoi Nina ne prend pas de jus de pomme ?", ["Il n'y a plus de jus.", "C'est trop cher.", "Elle préfère le coca."], 0),
+  qcmXoay("Nina paie comment ?", ["Par carte.", "Avec un billet de dix euros.", "En pièces."], 0)]);
+
+{
+  const sauH2 = (re) => { const i = NG.findIndex((e) => e.k === "h2" && re.test(e.x)); if (i < 0) throw new Error("Không thấy " + re); return i; };
+  dh("6.1 [TP]", "gta1cd4dh61tp", /^6\.1 \[TP\]/, "Đọc: tờ khuyến mãi siêu thị", "TP", () => [
+    dien("Les promotions durent combien de jours ?", ["Cinq jours", "5 jours", "cinq", "5"]),
+    dien("Combien coûte un kilo de tomates pendant la promotion ?", ["1,99 €", "1,99 euro", "1,99", "1,99€", "un euro quatre-vingt-dix-neuf"]),
+    dien("Les tomates sont combien d'habitude ?", ["2,90 €", "2,90", "2,90€", "deux euros quatre-vingt-dix"]),
+    qcmXoay("Vous achetez deux steaks hachés. Vous en avez combien ?", ["Trois : le troisième est gratuit.", "Deux.", "Quatre."], 0),
+    dien("Il y a combien de yaourts dans un paquet ?", ["Huit", "8", "8 yaourts", "huit yaourts"]),
+    dien("La livraison est gratuite à partir de combien ?", ["50 €", "50 euros", "50", "À partir de 50 €", "cinquante euros", "50 € d'achats"]),
+    qcmXoay("Vrai ou faux : le magasin est fermé le dimanche.", ["Faux : il est ouvert le dimanche de 9 h à 12 h 30.", "Vrai : il est ouvert du lundi au samedi.", "Vrai : il ferme à 20 h."], 0),
+    dien("À quelle heure le magasin ferme-t-il le samedi ?", ["À 20 h", "20 h", "20h", "à 20h", "à 20 heures"])]);
+  const iJr = sauH2(/^6\.1 \[JR\]/);
+  const bangJr = NG.find((e, k) => k > iJr && e.k === "table"), loiJr = NG.find((e, k) => k > iJr && e.k === "p");
+  dh("6.1 [JR]", "gta1cd4dh61jr", null, "Đọc: thực đơn căng tin trong tuần", "JR", () => [
+    qcmXoay("Qu'est-ce qu'on mange le lundi comme plat ?", ["Du poulet rôti et des haricots verts.", "Du poisson pané et du riz.", "Des lasagnes."], 0),
+    dien("Quel jour il y a du poisson ?", ["Le mardi", "mardi"]),
+    qcmXoay("Pourquoi il n'y a pas de menu le mercredi ?", ["Il n'y a pas de cantine le mercredi.", "Le chef est malade.", "C'est un jour végétarien."], 0),
+    dien("Quel jour il y a un gâteau ?", ["Le jeudi", "jeudi"]),
+    qcmXoay("Un élève végétarien peut manger à la cantine tous les jours ?", ["Oui : un repas végétarien est possible chaque jour.", "Non : seulement le jeudi.", "Non : il doit apporter son repas."], 0),
+    dien("Combien coûte un repas pour un élève ?", ["3,50 €", "3,50", "3,50€", "3,50 euros", "trois euros cinquante"]),
+    qcmXoay("On peut prendre combien de pain ?", ["Autant qu'on veut.", "Un morceau.", "Deux morceaux."], 0),
+    dien("La cantine ferme à quelle heure ?", ["À 13 h 30", "13 h 30", "13h30", "à 13h30", "à une heure et demie"])],
+    `<p><strong>Menu de la cantine</strong></p>${bangHtml(bangJr)}<p>${tron(loiJr.x)}</p>`);
+  dh("6.2 [TP]", "gta1cd4dh62tp", /^6\.2 \[TP\]/, "Đọc: công thức salade de chèvre chaud", "TP", () => [
+    dien("Cette recette est pour combien de personnes ?", ["Pour 2 personnes", "2 personnes", "deux personnes", "2", "deux"]),
+    dien("On prépare ce plat en combien de temps (préparation et cuisson) ?", ["20 minutes", "vingt minutes", "20 min", "en 20 minutes"]),
+    dien("Il faut combien de tomates ?", ["Deux", "2", "2 tomates", "deux tomates"]),
+    dien("On coupe le fromage en combien de morceaux ?", ["En quatre morceaux", "quatre", "4", "4 morceaux", "quatre morceaux"]),
+    dien("Le pain cuit où ?", ["Au four", "dans le four", "four"]),
+    qcmXoay("Avec quoi on fait la sauce ?", ["De l'huile d'olive, du vinaigre et du sel.", "Du fromage et du pain.", "Des tomates et de la salade."], 0),
+    qcmXoay("Qui ne peut pas manger ce plat ?", ["Les personnes allergiques au lait.", "Les végétariens.", "Les enfants."], 0)]);
+  dh("6.2 [JR]", "gta1cd4dh62jr", /^6\.2 \[JR\]/, "Đọc: email rủ đi picnic", "JR", () => [
+    dien("Le pique-nique est quel jour ?", ["Samedi", "le samedi", "C'est samedi"]),
+    qcmXoay("Le rendez-vous est où et à quelle heure ?", ["Devant la grande fontaine du parc, à 12 h.", "À l'entrée du parc, à 14 h.", "Chez Camille, à midi et demie."], 0),
+    qcmXoay("Qu'est-ce que Camille apporte ?", ["Des sandwichs et des chips.", "Un gâteau au chocolat.", "Des fruits et une couverture."], 0),
+    qcmXoay("Qu'est-ce que Lucas doit apporter ?", ["Des boissons : de l'eau ou du jus de fruits.", "Une grande couverture.", "Des sandwichs au fromage."], 0),
+    qcmXoay("Lucas peut apporter du coca ?", ["Non : « Pas de soda, s'il te plaît ».", "Oui, c'est sa boisson préférée.", "Oui, avec de l'eau."], 0),
+    qcmXoay("Pourquoi Camille fait des sandwichs au fromage ?", ["Parce qu'Inès ne mange pas de porc.", "Parce qu'Hugo est végétarien.", "Parce qu'il n'y a plus de jambon."], 0),
+    dien("Ils doivent répondre quand ?", ["Avant jeudi", "jeudi", "avant le jeudi"])]);
+}
+
+/* Luyện đề Nói phần 3: mỗi tình huống một bài ghi âm. Tờ giá thành danh sách trong văn bản, mỗi lời của
+   giám khảo một lượt ghi âm; bài nói mẫu nằm ở phần đọc (đọc sau khi đã tự nói). */
+{
+  const tinh = (ma) => {
+    const i = NG.findIndex((e) => e.k === "h3" && e.x === ma);
+    if (i < 0) throw new Error("Không thấy tình huống " + ma);
+    const [the, gia, gk] = [1, 2, 3].map((k) => tron(NG[i + k].x));
+    const m = gia.match(/^\[HÌNH: ([^:]*):\s*(.*)\]$/);
+    if (!m || !the.startsWith("Thẻ thí sinh:") || !gk.startsWith("Giám khảo")) throw new Error("Tình huống lệch " + ma);
+    const dsGia = m[2].split(/\s*(?:•|\/)\s*/).filter(Boolean);
+    return { the: the.replace(/^Thẻ thí sinh:\s*/, ""), tieuDe: m[1], dsGia, gk: gk.replace(/^Giám khảo \(gợi ý lời thoại\):\s*/, "").split(" • ") };
+  };
+  const noi3 = (id, ma, ten, dt) => {
+    const t = tinh(ma);
+    them({ id, bai: "a1-cd4-de-noi-3", dt, ghiAm: true, ten: `${CD} · ${ten}`,
+      consigne: "Đọc thẻ thí sinh và tờ giá. Với mỗi lời của giám khảo, ghi âm câu trả lời: chào, nói số lượng, hỏi giá, trả tiền, cảm ơn. Bạn có tiền giấy 5, 10, 20 euro và tiền xu.",
+      van: `<p><strong>Carte du candidat.</strong> <em>${t.the}</em></p><p><strong>${t.tieuDe.charAt(0).toUpperCase() + t.tieuDe.slice(1)}</strong></p><ul>${t.dsGia.map((x) => `<li>${x}</li>`).join("")}</ul>`,
+      cau: () => t.gk.map((x) => viet(`L'examinateur : ${x}`)) });
+  };
+  noi3("gta1cd4noi3tp1", "Bài 1 [TP] (au marché)", "Nói phần 3: au marché", "TP");
+  noi3("gta1cd4noi3tp2", "Bài 2 [TP] (à la boulangerie)", "Nói phần 3: à la boulangerie", "TP");
+  noi3("gta1cd4noi3tp3", "Bài 3 [TP] (au restaurant)", "Nói phần 3: au restaurant", "TP");
+  noi3("gta1cd4noi3jr1", "Bài 1 [JR] (à la cantine)", "Nói phần 3: à la cantine", "JR");
+  noi3("gta1cd4noi3jr2", "Bài 2 [JR] (au magasin de cadeaux)", "Nói phần 3: au magasin de cadeaux", "JR");
+  noi3("gta1cd4noi3jr3", "Bài 3 [JR] (au stand du cinéma)", "Nói phần 3: au stand du cinéma", "JR");
+}
+
+bt("ÔL1", "gta1cd4ol1", "a1-cd4-on-lai", "Ôn tổng hợp Chủ đề 1 đến 3", (ex, dap) => {
+  const d = dapAn(dap);
+  return ex.items.flatMap((it, i) => {
+    const s = tron(it);
+    if (i === 1) return tungO([["Ma sœur est ___ (grand) et blonde.", ["grande"]], ["Ma sœur est grande et ___ (blond).", ["blonde"]]]);
+    if (i === 11) return tungO([["Je travaille ___ lundi au vendredi.", ["du"]], ["Je travaille du lundi ___ vendredi.", ["au"]]]);
+    if (i === 16) return tungO([["C'est un garçon ___ (sportif) et gentil.", ["sportif"]], ["C'est un garçon sportif et ___ (gentil).", ["gentil"]]]);
+    if ((s.match(/___/g) || []).length !== 1) throw new Error("ÔL1 câu nhiều ô chưa tách: " + s);
+    return [dien(s, d[i].v.split(" / ").map((x) => x.trim()))];
+  });
+}, { consigne: "Complétez. Mỗi câu một chỗ trống." });
+
+/* Bài kiểm tra cuối chủ đề 4: B, C, D (25 phút). Phần A (nghe) chờ audio. */
+{
+  const B = exSau(/^B\. Từ vựng và ngữ pháp/);
+  const dB = [["du"], ["de"], ["de"], ["les"], ["buvons"], ["veux"], ["peuvent"], so1990("trois cent cinquante"), ["boucherie"]];
+  them({ id: "gta1cd4kt", bai: "a1-cd4-kiem-tra", ten: `${CD} · Bài kiểm tra cuối chủ đề`, timeLimit: 25,
+    consigne: "Ba phần: Từ vựng và ngữ pháp, Đọc (văn bản bên trên), Viết. Phần Nghe sẽ được thêm khi có audio. Đạt từ 50% thì sang phần tiếp theo.",
+    van: `<p><strong>Phần C.</strong> ${vanSau(NG, /^C\. Đọc/)[0]}</p>`,
+    cau: () => [
+      ...B.items.map((it, i) => dien(`Từ vựng và ngữ pháp. ${tron(it)}`, dB[i])),
+      dien("Đọc. Combien coûte une baguette ?", ["1,20 €", "1,20", "1,20€", "un euro vingt", "1,20 euro"]),
+      dien("Đọc. Vous achetez 5 croissants. Vous avez combien de croissants ?", ["Six", "6", "six croissants", "6 croissants"]),
+      dien("Đọc. La boulangerie est fermée quel jour ?", ["Le mardi", "mardi"]),
+      dien("Đọc. Elle ferme à quelle heure ?", ["À 19 h 30", "19 h 30", "19h30", "à 19h30", "à sept heures et demie"]),
+      dien("Đọc. La tarte est pour combien de personnes ?", ["Six", "6", "six personnes", "6 personnes", "pour six personnes"]),
+      viet("Viết. Vous organisez un repas d'anniversaire. Écrivez un message à un(e) ami(e) (30 à 40 mots) : il / elle achète quoi, combien, où ; vous préparez quoi."),
+    ] });
+  if (B.items.length !== dB.length) throw new Error("KT CD4 phần B đổi số câu");
+  CHUA_AUDIO.push("gta1cd4kt: phần A (nghe, 6 điểm) chờ audio CD4-TEST-01");
+}
+for (const [k, ma] of [["TV2", "CD4-VOC-01"], ["NA1", "CD4-PHON-01"], ["NA2", "CD4-PHON-02"], ["NA3", "CD4-PHON-03"], ["Dictée 5.3", "CD4-PHON-04"], ["Bài nghe 1, 2 (a1-cd4-de-nghe)", "CD4-CO-01..02 TP/JR"]]) CHUA_AUDIO.push(`CD4 ${k}: chờ audio ${ma}`);
+CHUA_AUDIO.push("CD4 4.6 (đóng vai hai người) không chuyển: chỉ hợp làm trên lớp");
 
 /* ── Bài kiểm tra giữa chặng 1 (a1_kt1.cjs) ──
  * Ba bài mỗi phiên bản: Đọc (30 phút, 25 đơn vị như barème: câu 2 điểm có heSo 2), Viết (phiếu +
