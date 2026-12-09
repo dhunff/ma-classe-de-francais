@@ -380,17 +380,20 @@ function BanDo({ r, doiTuong, onDoiDoiTuong, onMoChuDe, onMoBai }) {
         ) : null}
       </motion.div>
 
-      {/* Xếp lớp xong thì Phần 0 thu lại một dòng (vẫn mở ra đọc lại được), để bản đồ chặng lên đầu. */}
-      <details open={!r.daXepLop} className="group rounded-3xl border border-solid border-line bg-surface p-4">
+      {/* « Làm quen kỳ thi » (Phần 0) LUÔN thu một dòng, bấm mới mở (10/12, chủ dự án: « đừng để phần 0,
+          để thành làm quen kỳ thi thôi, ấn vào mới hiện »). Chưa xếp lớp thì lời nhắc nằm ngay dưới tên. */}
+      <details className="group rounded-3xl border border-solid border-line bg-surface p-4">
         <summary className="flex cursor-pointer list-none items-center gap-2 text-base font-extrabold text-ink">
           {r.daXepLop && <span className="grid h-7 w-7 place-items-center rounded-full bg-ok text-white"><Check size={14} strokeWidth={3} /></span>}
-          <span className="flex-1">{tr("Phần 0 · Làm quen kỳ thi", "Partie 0 · Découvrir le DELF A1", "Part 0 · Getting to know the exam")}</span>
+          <span className="min-w-0 flex-1">
+            {tr("Làm quen kỳ thi", "Découvrir le DELF A1", "Getting to know the exam")}
+            {!r.daXepLop && <span className="mt-0.5 block text-xs font-semibold text-soft">{tr("Làm bài kiểm tra xếp lớp để mở các chủ đề.", "Faites le test de positionnement pour ouvrir les thèmes.", "Take the placement test to open the topics.")}</span>}
+          </span>
           <ChevronLeft size={18} className="-rotate-90 text-soft transition-transform group-open:rotate-90" />
         </summary>
         <ol className="m-0 mt-3 grid list-none gap-1 p-0">
           {r.phan0.bai.map((o, j) => <DongBai key={o.bai.ma} o={o} k={j} onMo={onMoBai} />)}
         </ol>
-        {!r.daXepLop && <p className="m-0 mt-3 text-xs font-semibold text-soft">{tr("Làm bài kiểm tra xếp lớp để mở các chủ đề.", "Faites le test de positionnement pour ouvrir les thèmes.", "Take the placement test to open the topics.")}</p>}
       </details>
 
       {r.chang.map((ch, i) => {
