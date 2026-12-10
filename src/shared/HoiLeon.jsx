@@ -144,6 +144,17 @@ function GoiY({ nhom, onChon, gon = false }) {
   );
 }
 
+/* 10/12 (chủ dự án gửi chatbot-transparent.webm): nút mở dùng hoạt ảnh chú chó thay đầu Léon tĩnh.
+   public/leon/cho-hoi.webm là VP9 có kênh trong suốt (cắt phần đầu + áo, 176 px, ~110 KB). Safari không vẽ
+   kênh trong suốt của VP9 nên Safari và người bật « giảm chuyển động » thấy ảnh tĩnh cho-hoi.webp. */
+const LA_SAFARI = typeof navigator !== "undefined" && /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
+function ChoHoi({ size }) {
+  const tinh = LA_SAFARI || (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+  if (tinh) return <img src="/leon/cho-hoi.webp" width={size} height={size} alt="" draggable={false} className="block" />;
+  return <video src="/leon/cho-hoi.webm" poster="/leon/cho-hoi.webp" width={size} height={size} autoPlay muted loop playsInline
+    disablePictureInPicture aria-hidden className="pointer-events-none block" />;
+}
+
 export default function HoiLeon({ thu = null, nhung = false, cauGui = null }) {
   const lang = useContext(LangCtx);
   const loc = useLocation();
@@ -416,7 +427,7 @@ export default function HoiLeon({ thu = null, nhung = false, cauGui = null }) {
           </motion.section>
         )}
       </AnimatePresence>
-      {/* Nút mở: ô cửa tròn có vòng ba màu quay chậm, đầu Léon nhô lên khỏi mép trên. */}
+      {/* Nút mở: ô cửa tròn có vòng ba màu quay chậm, chú chó hoạt hình (10/12) nhô tai lên khỏi mép trên. */}
       {!nhung && <div className={`fixed bottom-5 right-4 z-[55] ${mo ? "hidden sm:block" : "block"}`}>
         <AnimatePresence>
           {!mo && (chao || re) && (
@@ -435,7 +446,7 @@ export default function HoiLeon({ thu = null, nhung = false, cauGui = null }) {
           <span aria-hidden className="absolute inset-[4px] rounded-full bg-surface" />
           <motion.span aria-hidden variants={{ re: { y: -6, rotate: -6 } }} transition={{ type: "spring", stiffness: 380, damping: 14 }}
             className="leon-dau absolute inset-x-[4px] bottom-[4px] grid h-[86px] place-items-end justify-center">
-            <Leon cam="mim-cuoi" size={76} alt="" className="leon-lac block" />
+            <ChoHoi size={76} />
           </motion.span>
           {moiHomNay && !mo && <span aria-hidden className="leon-diem-moi absolute -right-2 top-2.5 z-10 h-4 w-4 rounded-full border-2 border-solid border-white bg-danger" />}
         </motion.button>
