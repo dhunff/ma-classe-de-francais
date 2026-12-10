@@ -1,0 +1,162 @@
+/* Phân tích một bảng giáo trình thành danh sách từ cho bài nhỏ (10/12, tách khỏi BangTuongTac trong
+ * shared/KhoiNoiDung.jsx). Hàm THUẦN, không React, không i18n: BangTuongTac và script rà soát
+ * scripts/giao-trinh/ra-bai-nho.mjs gọi cùng một đường, nên kết quả rà soát đúng với thứ học sinh thấy.
+ *
+ * Mỗi từ: { phap, am, nghia, dong, loai?, the?, viDu? }
+ *  · phap: ô cột tiếng Pháp chính; am: phần đọc được (cauPhap); nghia: ô cột nghĩa / cột đối.
+ *  · loai + the: dùng cho dạng « Xếp vào nhóm » (loai = tên ô đích, the = chữ trên thẻ).
+ *  · viDu = { cau, truoc, khop, sau }: câu ví dụ trong bảng chứa đúng từ đó (dạng « Điền vào câu »). */
+
+/* Ô bảng nào là tiếng Pháp (09/12, bảng giáo trình bấm nghe được). Chữ riêng của tiếng Việt
+ * (ă đ ơ ư, dấu thanh) thì không phải; ô trộn « Thân mật: Salut, Léo ! » thì lấy vế sau dấu « : ». */
+const VIET = /[ăđơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹáíóúýãõìòĩũ]/i;
+const CO_CHU = /[a-zàâçéèêëîïôûùüÿœæ]{2,}/i;
+export function cauPhap(o) {
+  if (typeof o !== "string") return null;
+  const t = o.trim();
+  if (!t || !CO_CHU.test(t)) return null;
+  if (!VIET.test(t)) return t;
+  const i = t.lastIndexOf(": ");
+  const sau = i >= 0 ? t.slice(i + 2).trim() : "";
+  if (sau && CO_CHU.test(sau) && !VIET.test(sau)) return sau;
+  return tachGop(t)?.phap || null;
+}
+/* Ô gộp từ + nghĩa (10/12): « se réveiller: thức giấc », « vent (gió) ». Vế tiếng Pháp đứng TRƯỚC,
+   nghĩa tiếng Việt đứng sau dấu « : » hoặc trong ngoặc cuối ô. Không phải dạng đó thì null. */
+export function tachGop(o) {
+  if (typeof o !== "string") return null;
+  const t = o.trim();
+  let m = /^(.+?):\s+(.+)$/.exec(t) || /^(.+?)\s*\(([^()]+)\)$/.exec(t);
+  if (!m) return null;
+  const phap = m[1].trim(), nghia = m[2].trim();
+  if (!CO_CHU.test(phap) || VIET.test(phap) || !VIET.test(nghia)) return null;
+  return { phap, nghia };
+}
+
+/* ─── Chuẩn hoá để so chữ ─── */
+export const boDau = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "");
+export const chuan = (s) => String(s ?? "").toLowerCase()
+  .replace(/[’‘`´]/g, "'").replace(/œ/g, "oe").replace(/æ/g, "ae")
+  .replace(/\s+/g, " ").replace(/\s*[!?.…]+\s*$/, "").replace(/\s+([,;:])/g, "$1").trim();
+const MAO_TU = /^(le|la|les|un|une|des)\s+|^l'\s*/i;
+export const boMaoTuChu = (s) => String(s).replace(MAO_TU, "");
+/* Các cách viết trong một ô: « À plus tard / À plus » → hai biến thể, bỏ dấu câu cuối. */
+export const bienThe = (phap) => String(phap).split(/\s+\/\s+/).map((s) => s.replace(/\s*[!?.…]+$/, "").trim()).filter(Boolean);
+
+/* Chấm câu gõ: "dung" | "dau" (chỉ sai dấu) | "maoTu" (thiếu mạo từ) | "sai". */
+export function chamGo(go, t) {
+  const g = chuan(go);
+  if (!g) return "sai";
+  const ds = [...bienThe(t.phap), t.phap];
+  for (const v of ds) if (chuan(v) === g) return "dung";
+  for (const v of ds) if (boDau(chuan(v)) === boDau(g)) return "dau";
+  for (const v of ds) {
+    const b = chuan(boMaoTuChu(v));
+    if (b !== chuan(v) && boDau(b) === boDau(g)) return "maoTu";
+  }
+  return "sai";
+}
+
+/* Chữ dùng cho « Ghép chữ »: biến thể ngắn nhất, tối đa 24 chữ cái. Không có thì từ đó không ghép. */
+const demChu = (s) => s.replace(/\s+/g, "").length;
+export function chuGhep(t) {
+  const v = bienThe(t.phap).filter((x) => demChu(x) >= 2 && demChu(x) <= 24).sort((a, b) => demChu(a) - demChu(b))[0];
+  return v || null;
+}
+
+/* Tìm biến thể của từ nằm trong câu ví dụ (không phân biệt hoa thường, phải đứng riêng một chữ). */
+const LA_CHU = /[a-zàâçéèêëîïôûùüÿœæ0-9]/i;
+function timTrongCau(cau, t) {
+  const thap = cau.toLowerCase();
+  const ds = bienThe(t.phap).map((v) => v.replace(/[,;:]$/, "")).filter((v) => v.length >= 2).sort((a, b) => b.length - a.length);
+  for (const v of ds) {
+    const i = thap.indexOf(v.toLowerCase());
+    if (i < 0) continue;
+    const truocKy = cau[i - 1], sauKy = cau[i + v.length];
+    if ((truocKy && LA_CHU.test(truocKy)) || (sauKy && LA_CHU.test(sauKy))) continue;
+    if (chuan(cau) === chuan(v)) continue;   // câu chỉ là chính từ đó thì không có gì để điền
+    return { cau, truoc: cau.slice(0, i), khop: cau.slice(i, i + v.length), sau: cau.slice(i + v.length) };
+  }
+  return null;
+}
+
+/* Bảng → các thông số BangTuongTac cần + danh sách từ. `k` = { cot, hang }. */
+export function phanTichBang(k) {
+  const hang = k.hang || [];
+  const cot = k.cot || [];
+  // Ô lẻ có thể nhận nhầm (« Xin chào (ban ngày) » không có chữ riêng tiếng Việt), nên xét theo CỘT:
+  // cột có từ 60 % ô là tiếng Pháp thì mọi ô Pháp trong đó nghe được; cột khác chỉ nhận vế sau « : ».
+  const tho = hang.map((h) => h.map(cauPhap));
+  const soO = (j) => hang.filter((h) => typeof h[j] === "string" && h[j].trim()).length;
+  const cotPhap = (j) => { const n = soO(j); return n > 0 && tho.filter((h) => h[j]).length / n >= 0.6; };
+  const phap = tho.map((h, i) => h.map((c, j) => (!c ? null : cotPhap(j) ? c : (c !== String(hang[i][j]).trim() ? c : null))));
+  // Cột tiếng Pháp chính: cột có nhiều ô tiếng Pháp nhất; « Nghe lần lượt » đọc cột này.
+  const soCot = Math.max(0, ...hang.map((h) => h.length));
+  const demCot = Array.from({ length: soCot }, (_, j) => phap.filter((h) => h[j]).length);
+  const cotChinh = demCot.indexOf(Math.max(0, ...demCot));
+  const dsTatCa = cotChinh >= 0 ? phap.map((h, i) => (h[cotChinh] ? [i, cotChinh, h[cotChinh]] : null)).filter(Boolean) : [];
+  const cotNghia = new Set(cot.map((c, j) => (typeof c === "string" && /nghĩa|tiếng việt/i.test(c) ? j : -1)).filter((j) => j >= 0));
+  /* Từ cho bài nhỏ: ô tiếng Pháp (cột chính) ghép với cột nghĩa; bảng không có cột nghĩa thì ghép với cột
+     khác đầu tiên có chữ ở phần lớn dòng (quốc gia → quốc tịch, chức năng ↔ mẫu câu…). Không có thì không có bài. */
+  const coChu = (j) => hang.filter((h) => String(h[j] ?? "").trim()).length >= hang.length * 0.6;
+  const jNghia = [...cotNghia].find((j) => j !== cotChinh)
+    ?? Array.from({ length: soCot }, (_, j) => j).find((j) => j !== cotChinh && coChu(j));
+  const nhanCot = { phap: String(cot[cotChinh] ?? "").trim(), doi: String(cot[jNghia] ?? "").trim(), laNghia: cotNghia.has(jNghia), doiPhap: jNghia != null && cotPhap(jNghia) };
+
+  /* Bảng ô gộp (mỗi ô « từ: nghĩa », cột là nhóm: buổi sáng / trong ngày, [ɑ̃] / [ɔ̃]…): mỗi ô là một từ,
+     tên cột là ô đích của « Xếp vào nhóm ». Dùng khi ít nhất nửa số ô có chữ là ô gộp. */
+  const oCoChu = hang.flatMap((h) => h.filter((o) => typeof o === "string" && o.trim()));
+  const gop = hang.flatMap((h, i) => h.map((o, j) => { const g = tachGop(o); return g ? { ...g, am: g.phap, dong: i, cot: j } : null; }).filter(Boolean));
+  if (gop.length >= 3 && gop.length >= oCoChu.length * 0.5) {
+    const tenCot = (j) => String(cot[j] ?? "").trim();
+    const nhom = [...new Set(gop.map((t) => tenCot(t.cot)))].filter(Boolean);
+    const coXep = nhom.length >= 2 && nhom.length <= 3 && gop.every((t) => tenCot(t.cot));
+    const tuGop = gop.map(({ cot: j, ...t }) => (coXep ? { ...t, loai: tenCot(j), the: t.phap } : t));
+    return { hang, cot, phap, soCot, cotChinh, dsTatCa, cotNghia, jNghia, nhanCot: { phap: "", doi: "", laNghia: true, doiPhap: false }, tuGoc: tuGop, xep: coXep ? { kieu: "cot", o: nhom } : null, gop: true };
+  }
+
+  const tuGoc = jNghia == null ? [] : dsTatCa
+    .map(([i, , am]) => ({ phap: String(hang[i][cotChinh]).trim(), am, nghia: String(hang[i][jNghia] ?? "").trim(), dong: i }))
+    .filter((t) => t.phap && t.nghia);
+
+  /* Câu ví dụ: ô ở cột khác (không phải cột chính, không phải cột nghĩa) có câu tiếng Pháp chứa đúng từ. */
+  for (const t of tuGoc) {
+    for (let j = 0; j < soCot && !t.viDu; j++) {
+      if (j === cotChinh || j === jNghia) continue;
+      const c = phap[t.dong][j];
+      if (c) t.viDu = timTrongCau(c, t) || undefined;
+    }
+    if (!t.viDu) delete t.viDu;
+  }
+
+  /* « Xếp vào nhóm »: cần một cách phân loại có sẵn trong bảng, thử lần lượt:
+     1. mạo từ le / la / les ở đầu từ (bảng danh từ, quốc gia);
+     2. một cột khác có 2 đến 3 giá trị lặp lại (ví dụ cột « Giống »: nam / nữ);
+     3. cột đối cũng là tiếng Pháp (quốc gia ↔ quốc tịch): thẻ là ô của một trong hai cột, ô đích là tên cột. */
+  let xep = null;
+  const coMaoTu = tuGoc.map((t) => (/^(le|la|les)\s+/i.exec(t.phap)?.[1] || "").toLowerCase());
+  const demMt = {}; coMaoTu.forEach((m) => { if (m) demMt[m] = (demMt[m] || 0) + 1; });
+  const nhomMt = Object.keys(demMt).filter((m) => demMt[m] >= 2);
+  if (tuGoc.length && nhomMt.length >= 2 && coMaoTu.filter(Boolean).length >= tuGoc.length * 0.6) {
+    const thuTu = ["le", "la", "les"].filter((m) => nhomMt.includes(m));
+    xep = { kieu: "maoTu", o: thuTu };
+    tuGoc.forEach((t, x) => { if (thuTu.includes(coMaoTu[x])) { t.loai = coMaoTu[x]; t.the = t.phap.replace(/^(le|la|les)\s+/i, ""); } });
+  }
+  if (!xep) {
+    for (let j = 0; j < soCot && !xep; j++) {
+      if (j === cotChinh || j === jNghia) continue;
+      const gt = tuGoc.map((t) => String(hang[t.dong][j] ?? "").trim());
+      if (gt.filter(Boolean).length < tuGoc.length * 0.8) continue;
+      const dem = {}; gt.forEach((v) => { if (v) dem[v] = (dem[v] || 0) + 1; });
+      const o = Object.keys(dem);
+      if (o.length < 2 || o.length > 3 || o.some((v) => dem[v] < 2 || v.length > 30)) continue;
+      xep = { kieu: "cot", o };
+      tuGoc.forEach((t, x) => { if (gt[x]) { t.loai = gt[x]; t.the = t.phap; } });
+    }
+  }
+  if (!xep && jNghia != null && cotPhap(jNghia) && nhanCot.phap && nhanCot.doi) {
+    xep = { kieu: "haiCot", o: [nhanCot.phap, nhanCot.doi] };
+  }
+
+  return { hang, cot, phap, soCot, cotChinh, dsTatCa, cotNghia, jNghia, nhanCot, tuGoc, xep };
+}

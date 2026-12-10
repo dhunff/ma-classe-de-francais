@@ -1,0 +1,28 @@
+import React, { useState } from "react";
+import { tr } from "../i18n.jsx";
+import { NutNghe } from "../docCau.jsx";
+import { KhungDang, NutTiep, ChamTienDo } from "./chung.jsx";
+import { bienThe } from "./phanTichBang.js";
+import { LuotNoi } from "../../screens/student/noiTuVung.jsx";
+
+/* Dạng 8, nói theo: chỉ có khi đã đăng nhập, trình duyệt có bộ nhận giọng (Web Speech API) và học
+ * sinh chưa tắt phần nói ở « Học từ vựng » (BaiNho kiểm). Dùng lại lượt nói của « Học từ vựng »
+ * (noiTuVung.jsx: soCau, không dấu, gần theo âm, đạt từ 75 %, không hiện điểm). Không dùng
+ * cham-phat-am vì PhatAm cần câu có audio mẫu trong cau_luyen và trừ hạn mức 20 lượt/ngày.
+ * Không bắt buộc: « Bỏ qua » luôn có, và nói chưa đạt KHÔNG tính là sai (máy nhận giọng hay nghe nhầm). */
+export default function NoiTheo({ tu, onXong, hoiLai }) {
+  const [k, setK] = useState(0);
+  const [xong, setXong] = useState(null);
+  const t = tu[k];
+  const tiep = () => { if (k + 1 >= tu.length) onXong([]); else { setXong(null); setK(k + 1); } };
+  return (
+    <KhungDang ten={tr("Nói theo", "Répétez", "Say it")} hoiLai={hoiLai}
+      huongDan={tr("Nghe mẫu rồi đọc to từ này. Không tiện nói thì bấm « Bỏ qua ».", "Écoutez puis dites le mot à voix haute. Sinon, passez.", "Listen, then say the word aloud. Or skip.")}>
+      <ChamTienDo tong={tu.length} dang={k} />
+      <p className="m-0 mb-2 flex items-center text-sm text-soft">{t.nghia}<NutNghe cau={t.am} /></p>
+      <LuotNoi key={k} kieu="tu" mau={bienThe(t.phap)[0] || t.phap} xong={xong} dangMo
+        onDat={() => setXong("dat")} onBoQua={() => setXong("bo")} />
+      {xong && <NutTiep onClick={tiep} />}
+    </KhungDang>
+  );
+}

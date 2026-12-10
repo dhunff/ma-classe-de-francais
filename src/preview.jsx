@@ -1239,15 +1239,16 @@ function GiaoTrinhThu() {
   const [kieu, setKieu] = useState("dang");
   const [vip, setVip] = useState(false);
   const [jr, setJr] = useState(false);
+  const [moHet, setMoHet] = useState(false);   // đọc xong cả Chủ đề 1: để thử bài nhỏ ở mọi bài (10/12)
   const gt = useMemo(gtThu, []);
   const p0 = GIAO_TRINH_A1.phan0.bai.slice(0, 7).map((b) => b.ma);
   const dt = jr ? "JR" : "TP";
   const du = {
     chua: { hocVien: null, daDoc: new Set(), tuDanhGia: {} },
     xepLop: { hocVien: { doi_tuong: dt, bat_dau_tu: null }, daDoc: new Set(p0.slice(0, 7)), tuDanhGia: {} },
-    dang: { hocVien: { doi_tuong: dt, bat_dau_tu: "a1-cd1" }, daDoc: new Set([...p0, "a1-cd1-khoi-dong"]), tuDanhGia: {} },
+    dang: { hocVien: { doi_tuong: dt, bat_dau_tu: "a1-cd1" }, daDoc: new Set([...p0, "a1-cd1-khoi-dong", ...(moHet ? gt.chang[0].chuDe[0].bai.map((b) => b.ma) : [])]), tuDanhGia: {} },
   }[kieu];
-  const hist = kieu === "dang" ? { "gt-xl": { best: 14, max: 40, tries: 1, at: 1 }, "gt-chao-1": { best: 8, max: 10, tries: 1, at: 2 } } : {};
+  const hist = kieu === "dang" ? { "gt-xl": { best: 14, max: 40, tries: 1, at: 1 }, "gt-chao-1": { best: 8, max: 10, tries: 1, at: 2 }, ...(moHet ? { "gt-chao-2": { best: 9, max: 10, tries: 1, at: 3 } } : {}) } : {};
   return (
     <div className="mx-auto max-w-5xl p-4">
       <div className="mb-4 flex flex-wrap gap-3 text-sm font-bold text-ink">
@@ -1256,13 +1257,14 @@ function GiaoTrinhThu() {
         ))}
         <label className="flex items-center gap-1.5"><input type="checkbox" checked={vip} onChange={(e) => setVip(e.target.checked)} /> VIP</label>
         <label className="flex items-center gap-1.5"><input type="checkbox" checked={jr} onChange={(e) => setJr(e.target.checked)} /> Junior</label>
+        <label className="flex items-center gap-1.5"><input type="checkbox" checked={moHet} onChange={(e) => setMoHet(e.target.checked)} /> Đã đọc cả Chủ đề 1</label>
         {/* Xem lại hiệu ứng mở khoá: quên danh sách đã mừng, về « Tới bài xếp lớp » rồi mở Chủ đề 1. */}
         <button type="button" onClick={() => {
           try { sessionStorage.removeItem("mcf-gt-a1"); localStorage.setItem("mcf-gt-a1-da-mo", "[]"); } catch { /* bỏ qua */ }
           setKieu("xepLop"); setTimeout(() => setKieu("dang"), 900);
         }} className="cursor-pointer rounded-full border-0 bg-primary px-3 py-1 font-sans text-xs font-extrabold text-on-primary">Xem lại hiệu ứng mở khoá</button>
       </div>
-      <GiaoTrinhA1 key={kieu + dt} gt={gt} exercises={BT_GT} hist={hist} biKhoa={() => false} laVip={vip} duLieu={du} onMoBai={(ex) => alert("Mở bài: " + ex.title)} />
+      <GiaoTrinhA1 key={kieu + dt + moHet} gt={gt} exercises={BT_GT} hist={hist} biKhoa={() => false} laVip={vip} duLieu={du} onMoBai={(ex) => alert("Mở bài: " + ex.title)} />
     </div>
   );
 }

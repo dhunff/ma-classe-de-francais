@@ -1,0 +1,98 @@
+import React, { useMemo, useRef, useState } from "react";
+import { Check } from "lucide-react";
+import { tr } from "../i18n.jsx";
+import { phat } from "../amThanh.js";
+import { docCau } from "../docCau.jsx";
+import { KhungDang, NutTiep } from "./chung.jsx";
+import { khoa, tron } from "./chonDang.js";
+
+/* Dạng 5, xếp vào nhóm: chỉ có khi bảng có cách phân loại (phanTichBang: mạo từ le/la/les, cột có
+ * 2 đến 3 giá trị lặp lại, hoặc hai cột tiếng Pháp như quốc gia | quốc tịch). Mỗi thẻ mang `loai`
+ * (ô đích) và `the` (chữ trên thẻ). Kéo thẻ thả vào ô (pointer events, không thư viện), hoặc bấm thẻ
+ * rồi bấm ô. Đúng thì thẻ vào ô, sai thì rung và tính sai cho từ đó. */
+export default function XepNhom({ tu, o, onXong, hoiLai }) {
+  const the = useMemo(() => tron(tu), [tu]);
+  const [chon, setChon] = useState(null);
+  const [vao, setVao] = useState({});         // khoa → ô
+  const [rung, setRung] = useState(null);
+  const [sai, setSai] = useState([]);
+  const [keo, setKeo] = useState(null);       // { k, dx, dy }
+  const keoRef = useRef(null);
+
+  const tha = (t, oDich) => {
+    setChon(null);
+    if (t.loai === oDich) {
+      phat("dung");
+      setVao((v) => ({ ...v, [khoa(t)]: oDich }));
+    } else {
+      phat("sai");
+      setRung(khoa(t)); setTimeout(() => setRung(null), 450);
+      setSai((s) => (s.some((x) => khoa(x) === khoa(t)) ? s : [...s, t]));
+    }
+  };
+  const bamThe = (t) => { docCau(t.the === t.phap ? t.am : t.the); setChon((c) => (c === t ? null : t)); };
+
+  /* Kéo thả: đè quá 6 px mới tính là kéo, không thì là một lần bấm: pointerup gọi bamThe. */
+  const xuong = (e, t) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    keoRef.current = { t, x: e.clientX, y: e.clientY, dang: false };
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  };
+  const di = (e) => {
+    const d = keoRef.current; if (!d) return;
+    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (!d.dang && Math.hypot(dx, dy) < 6) return;
+    d.dang = true;
+    setKeo({ k: khoa(d.t), dx, dy });
+  };
+  const len = (e) => {
+    const d = keoRef.current; keoRef.current = null;
+    if (!d) return;
+    setKeo(null);
+    if (!d.dang) { bamThe(d.t); return; }
+    const duoi = document.elementsFromPoint(e.clientX, e.clientY).find((el) => el.dataset?.oXep);
+    if (duoi) tha(d.t, duoi.dataset.oXep);
+  };
+
+  const conLai = the.filter((t) => !vao[khoa(t)]);
+  return (
+    <KhungDang ten={tr("Xếp vào nhóm", "Classez", "Sort into groups")} hoiLai={hoiLai}
+      huongDan={tr("Kéo mỗi thẻ vào đúng ô, hoặc bấm thẻ rồi bấm ô.", "Glissez chaque carte dans la bonne case, ou touchez la carte puis la case.", "Drag each card into its box, or tap the card then the box.")}>
+      <div lang="fr" className="flex min-h-[48px] flex-wrap gap-2 rounded-xl bg-surface p-2">
+        {conLai.map((t) => {
+          const k = khoa(t);
+          const dangKeo = keo?.k === k;
+          // Bàn phím (Enter, Space) và trình đọc màn hình bấm bằng sự kiện click có detail 0; bấm chuột,
+          // chạm thì đã xử lý ở pointerup nên onClick bỏ qua.
+          return (
+            <button key={k} type="button" aria-pressed={chon === t}
+              onPointerDown={(e) => xuong(e, t)} onPointerMove={di} onPointerUp={len} onPointerCancel={() => { keoRef.current = null; setKeo(null); }}
+              onClick={(e) => { if (e.detail === 0) bamThe(t); }}
+              style={dangKeo ? { transform: `translate(${keo.dx}px, ${keo.dy}px)`, pointerEvents: "none", zIndex: 10, position: "relative" } : undefined}
+              className={"cursor-grab touch-none select-none rounded-xl border-2 border-solid px-3 py-2 font-sans text-sm font-bold "
+                + (dangKeo ? "border-primary bg-primary-soft text-primary shadow-lg " : chon === t ? "border-primary bg-primary-soft text-primary " : "border-line bg-surface2 text-ink hover:border-primary ")
+                + (rung === k ? "mcf-rung border-danger" : "")}>
+              {t.the}
+            </button>
+          );
+        })}
+        {!conLai.length && <span className="flex items-center gap-1.5 px-1 py-1.5 text-sm font-bold text-ok"><Check size={15} strokeWidth={3} /> {tr("Xếp xong!", "Terminé !", "All sorted!")}</span>}
+      </div>
+      <div className={"mt-3 grid gap-2 " + (o.length === 3 ? "sm:grid-cols-3" : "grid-cols-2")}>
+        {o.map((ten) => (
+          <button key={ten} type="button" data-o-xep={ten} onClick={() => chon && tha(chon, ten)}
+            className={"flex min-h-[96px] cursor-pointer flex-col items-stretch gap-1.5 rounded-xl border-2 border-dashed p-2 text-left font-sans "
+              + (chon ? "border-primary bg-primary-soft/40" : "border-line bg-surface")}>
+            <span className="pointer-events-none text-center text-sm font-extrabold text-ink">{ten}</span>
+            {the.filter((t) => vao[khoa(t)] === ten).map((t) => (
+              <span key={khoa(t)} lang="fr" className="pointer-events-none flex items-center gap-1 rounded-lg bg-ok-soft px-2 py-1 text-xs font-bold text-ok">
+                <Check size={12} strokeWidth={3} className="shrink-0" />{t.the}
+              </span>
+            ))}
+          </button>
+        ))}
+      </div>
+      {!conLai.length && <NutTiep onClick={() => onXong(sai)} />}
+    </KhungDang>
+  );
+}

@@ -1,0 +1,143 @@
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowRight, X } from "lucide-react";
+import { supabase } from "../../storageShim.js";
+import { tr } from "../i18n.jsx";
+import { baoXpDoi } from "../xp.js";
+import { NutNghe } from "../docCau.jsx";
+import { lapLuot, lapHoiLai, khoa, tron } from "./chonDang.js";
+import { chuGhep } from "./phanTichBang.js";
+import { coNhanGiong, docTatNoi } from "../../screens/student/noiTuVung.jsx";
+import NoiCap from "./NoiCap.jsx";
+import NgheChon from "./NgheChon.jsx";
+import GhepChu from "./GhepChu.jsx";
+import GoLai from "./GoLai.jsx";
+import XepNhom from "./XepNhom.jsx";
+import DienCau from "./DienCau.jsx";
+import LatThe from "./LatThe.jsx";
+import NoiTheo from "./NoiTheo.jsx";
+
+/* Bài nhỏ sau mỗi nhóm từ (10/12; trước đó chỉ một dãy trắc nghiệm 4 phương án, chủ dự án: « đơn điệu,
+ * khó nhớ »). Một lượt = chuỗi 4 đến 6 hoạt động khác dạng (lập ở chonDang.js), rồi « Nói theo » nếu có
+ * micro, rồi hỏi lại từ sai bằng dạng khác. « Làm lại » lập lượt mới: đổi thứ tự và đổi dạng.
+ *
+ * XP giữ nguyên như trước: gọi `ghiBaiNho` MỘT lần khi xong cả lượt; p_dung = số từ đúng ngay từ đầu
+ * (không sai ở hoạt động nào), p_tong = số từ của nhóm; `maNhom` băm nội dung tiếng Pháp của nhóm
+ * (migration 277 chỉ cộng lần đầu mỗi mã). KHÔNG hiện điểm số: đúng hết thì khen, sai thì liệt kê từ. */
+
+/* Mã nhóm cho XP (migration 277): băm nội dung tiếng Pháp của nhóm, nên cùng một nhóm ở đâu cũng một mã. */
+export const maNhom = (nhom) => {
+  let h = 5381;
+  for (const ch of nhom.map((t) => t.phap).join("|")) h = ((h * 33) ^ ch.charCodeAt(0)) >>> 0;
+  return `g-${h.toString(36)}-${nhom.length}`;
+};
+async function ghiBaiNho(nhom, dung) {
+  try {
+    const { data, error } = await supabase.rpc("ghi_bai_nho", { p_ma: maNhom(nhom), p_dung: dung, p_tong: nhom.length });
+    if (error || !data?.ok) return 0;
+    if (data.xp > 0) baoXpDoi();
+    return data.xp;
+  } catch { return 0; }
+}
+
+const DANG = { noi: NoiCap, lat: LatThe, nghe: NgheChon, doc: NgheChon, xep: XepNhom, dien: DienCau, ghep: GhepChu, go: GoLai, noiTheo: NoiTheo };
+
+export default function BaiNho({ nhom: nhomVao, tatCa: tatCaVao, nhanCot = { laNghia: true }, xep = null, onXong, nhanTiep, onThoat }) {
+  const [lan, setLan] = useState(0);
+  /* Giữ nguyên danh sách từ trong cả lượt: bảng cha có thể dựng lại mảng mới mỗi lần vẽ (mauCau), mà
+     phương án nhiễu tính theo `nhom` thì không được xáo lại giữa chừng. */
+  const nhom = useMemo(() => nhomVao, [lan]); // eslint-disable-line react-hooks/exhaustive-deps
+  const tatCa = useMemo(() => tatCaVao, [lan]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [idx, setIdx] = useState(0);
+  const [sai, setSai] = useState(() => new Map());        // khoa → { t, dang: Set }
+  const [hoiLai, setHoiLai] = useState(null);
+  const [xp, setXp] = useState(0);
+  const [coNoi, setCoNoi] = useState(false);
+  const tatCaDu = tatCa?.length ? tatCa : nhom;
+  const ke = useMemo(() => lapLuot(nhom, { xep, lan }).filter((h) => h.tu.length), [lan]); // eslint-disable-line react-hooks/exhaustive-deps
+  const tuNoi = useMemo(() => tron(nhom).sort((a, b) => (chuGhep(a) ? 0 : 1) - (chuGhep(b) ? 0 : 1)).slice(0, 2), [lan]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /* « Nói theo » chỉ khi đã đăng nhập và có bộ nhận giọng; chốt trước khi tới cuối phần chính để
+     không xô lệch thứ tự hoạt động. */
+  const idxRef = useRef(0);
+  idxRef.current = idx;
+  useEffect(() => {
+    if (!coNhanGiong() || docTatNoi()) return undefined;
+    let con = true;
+    supabase.auth.getSession().then(({ data }) => { if (con && data?.session && idxRef.current < ke.length - 1) setCoNoi(true); }).catch(() => {});
+    return () => { con = false; };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const chinh = coNoi ? [...ke, { dang: "noiTheo", tu: tuNoi }] : ke;
+  const ds = hoiLai ? [...chinh, ...hoiLai] : chinh;
+  const h = ds[idx];
+  const xong = !!hoiLai && idx >= ds.length;
+
+  /* Xong cả lượt: ghi lên máy chủ (cộng XP lần đầu mỗi nhóm; khách hay lỗi mạng thì thôi, không báo). */
+  useEffect(() => {
+    if (!xong) return undefined;
+    let con = true;
+    ghiBaiNho(nhom, nhom.filter((t) => !sai.has(khoa(t))).length).then((n) => { if (con) setXp(n); });
+    return () => { con = false; };
+  }, [xong, lan]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const xongHoatDong = (tuSai) => {
+    const moi = new Map(sai);
+    for (const t of tuSai || []) {
+      const k = khoa(t);
+      const goc = nhom.find((x) => khoa(x) === k) || t;
+      const cu = moi.get(k);
+      moi.set(k, { t: goc, dang: new Set([...(cu?.dang || []), h.dang]) });
+    }
+    setSai(moi);
+    const sau = idx + 1;
+    if (!hoiLai && sau >= chinh.length) setHoiLai(lapHoiLai(moi));
+    setIdx(sau);
+  };
+  const lamLai = () => { setLan((x) => x + 1); setIdx(0); setSai(new Map()); setHoiLai(null); setXp(0); };
+
+  if (xong) {
+    const dsSai = [...sai.values()].map((x) => x.t);
+    return (
+      <div className="rounded-2xl border border-solid border-line bg-surface2 p-4 text-center">
+        <p className="m-0 text-base font-extrabold text-ink">{dsSai.length ? tr("Gần được rồi! Ôn thêm mấy từ này nhé:", "Presque ! Révisez encore ces mots :", "Almost! Review these words:") : tr("Tuyệt vời, nhóm này bạn nhớ hết rồi!", "Bravo, vous connaissez tout ce groupe !", "Great, you know this whole group!")}</p>
+        {xp > 0 && <p className="m-0 mt-2 inline-flex items-center gap-1 rounded-full bg-warn-soft px-3 py-1 text-sm font-extrabold text-warn">+{xp} XP</p>}
+        {dsSai.length > 0 && (
+          <ul className="m-0 mx-auto mt-3 grid max-w-md list-none gap-1.5 p-0 text-left">
+            {dsSai.map((t) => (
+              <li key={khoa(t)} className="flex items-center gap-2 rounded-xl bg-surface px-3 py-2 text-sm">
+                <NutNghe cau={t.am} /><span lang="fr" className="font-bold text-ink">{t.phap}</span><span className="text-soft">: {t.nghia}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="mt-4 flex flex-wrap justify-center gap-2">
+          <button type="button" onClick={lamLai} className="cursor-pointer rounded-xl border border-solid border-line bg-surface px-4 py-2 font-sans text-sm font-extrabold text-ink hover:border-primary">{tr("Làm lại", "Recommencer", "Try again")}</button>
+          <button type="button" autoFocus onClick={onXong} className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-0 bg-primary px-4 py-2 font-sans text-sm font-extrabold text-on-primary hover:opacity-90">
+            {nhanTiep} <ArrowRight size={15} />
+          </button>
+        </div>
+      </div>
+    );
+  }
+  if (!h) return null;
+  const Dang = DANG[h.dang];
+  const tong = ds.length + (hoiLai ? 0 : 1);   // chưa biết phần hỏi lại thì chừa một đoạn để thanh không đầy sớm
+  return (
+    <div className="rounded-2xl border border-solid border-line bg-surface2 p-4">
+      <div className="mb-3 flex items-center gap-3">
+        <p className="m-0 shrink-0 text-xs font-extrabold uppercase tracking-wide text-soft">{tr("Bài nhỏ", "Mini-exercice", "Quick check")}</p>
+        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-line" role="progressbar" aria-label={tr("Tiến độ bài nhỏ", "Progression", "Progress")}>
+          <div className="h-full rounded-full bg-primary transition-all duration-500" style={{ width: `${(idx / tong) * 100}%` }} />
+        </div>
+        {onThoat && (
+          <button type="button" onClick={onThoat} aria-label={tr("Về bảng", "Retour au tableau", "Back to the table")} title={tr("Về bảng", "Retour au tableau", "Back to the table")}
+            className="inline-grid h-7 w-7 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-soft hover:bg-surface hover:text-ink">
+            <X size={16} />
+          </button>
+        )}
+      </div>
+      <Dang key={`${lan}-${idx}`} tu={h.tu} o={h.o} nhom={nhom} tatCa={tatCaDu} nhanCot={nhanCot} hoiLai={h.hoiLai}
+        kieu={h.dang === "doc" ? "doc" : "nghe"} onXong={xongHoatDong} />
+    </div>
+  );
+}

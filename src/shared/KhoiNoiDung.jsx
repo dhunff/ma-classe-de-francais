@@ -4,81 +4,19 @@ import { PhatAm } from "../screens/student/NgheNoi.jsx";
 import { supabase } from "../storageShim.js";
 import { tr } from "./i18n.jsx";
 import { phat } from "./amThanh.js";
-import { baoXpDoi } from "./xp.js";
 import { CHU_CAI, DAU, IPA } from "../content/nguPhap/nhapMon.js";
 import AM from "../content/nguPhap/amThanh.json";
-import AM_VD from "../content/nguPhap/amThanhViDu.json";
+import { NutNghe, phatUrl, docVaCho, dungDoc } from "./docCau.jsx";
+import { cauPhap, phanTichBang } from "./baiNho/phanTichBang.js";
+import BaiNho from "./baiNho/BaiNho.jsx";
+
+export { NutNghe, phatUrl, cauPhap };
 
 /* Khối nội dung đọc dùng chung (tách khỏi NguPhap.jsx 08/12/2026): « Học ngữ pháp » và
  * « Giáo trình » (screens/giaoTrinh) dựng cùng một kiểu khối, nên chỉ có MỘT chỗ để sửa.
  * Khối riêng của giáo trình (hội thoại, audio, hình, mẫu câu) nằm ở screens/giaoTrinh/KhoiGiaoTrinh.jsx. */
 
-let amDangPhat = null;
 const phatAm = (khoa) => phatUrl(AM[khoa]);
-/* Âm thanh câu ví dụ / câu đúng A1–A2 (17/10, scripts/ngu-phap/tao-am-vidu.mjs):
-   tra theo chính câu tiếng Pháp. Câu chưa có file (28/11, chủ dự án: « có loa mà không
-   bấm được ») thì đọc bằng giọng fr-FR của trình duyệt; trình duyệt không có thì bấm không ra tiếng. */
-function docBangTrinhDuyet(cau) {
-  try {
-    const s = window.speechSynthesis; if (!s) return;
-    amDangPhat?.pause(); s.cancel();
-    const u = new window.SpeechSynthesisUtterance(cau); u.lang = "fr-FR"; u.rate = 0.9;
-    const giong = s.getVoices().find((v) => /^fr/i.test(v.lang)); if (giong) u.voice = giong;
-    s.speak(u);
-  } catch { /* không hỗ trợ */ }
-}
-export function NutNghe({ cau }) {
-  const url = AM_VD[cau];
-  if (!cau) return null;
-  return (
-    <button type="button" onClick={() => (url ? phatUrl(url) : docBangTrinhDuyet(cau))} aria-label={tr("Nghe câu này", "Écouter", "Listen")} title={tr("Nghe câu này", "Écouter", "Listen")}
-      className="ml-1.5 inline-grid h-6 w-6 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-primary-soft align-middle text-primary hover:bg-primary hover:text-on-primary">
-      <Volume2 size={13} />
-    </button>
-  );
-}
-export function phatUrl(url) {
-  if (!url) return;
-  try { window.speechSynthesis?.cancel(); amDangPhat?.pause(); amDangPhat = new Audio(url); amDangPhat.play().catch(() => {}); } catch { /* bỏ qua */ }
-};
-/* Đọc một câu và chờ đọc xong (dùng cho « Nghe lần lượt »). Không đọc được thì trả về ngay. */
-function docVaCho(cau) {
-  return new Promise((xongThat) => {
-    // Có trình duyệt không bắn onend (không có giọng fr, tab nền): hết hạn thì tự đi tiếp.
-    let da = false;
-    const han = setTimeout(() => xong(), 2500 + cau.length * 110);
-    function xong() { if (da) return; da = true; clearTimeout(han); xongThat(); }
-    const url = AM_VD[cau];
-    try {
-      if (url) {
-        window.speechSynthesis?.cancel(); amDangPhat?.pause();
-        amDangPhat = new Audio(url); amDangPhat.onended = xong; amDangPhat.onerror = xong;
-        amDangPhat.play().catch(xong); return;
-      }
-      const s = window.speechSynthesis; if (!s) { xong(); return; }
-      amDangPhat?.pause(); s.cancel();
-      const u = new window.SpeechSynthesisUtterance(cau); u.lang = "fr-FR"; u.rate = 0.9;
-      const giong = s.getVoices().find((v) => /^fr/i.test(v.lang)); if (giong) u.voice = giong;
-      u.onend = xong; u.onerror = xong; s.speak(u);
-    } catch { xong(); }
-  });
-}
-const dungDoc = () => { try { window.speechSynthesis?.cancel(); amDangPhat?.pause(); } catch { /* bỏ qua */ } };
-
-/* Ô bảng nào là tiếng Pháp (09/12, bảng giáo trình bấm nghe được). Chữ riêng của tiếng Việt
- * (ă đ ơ ư, dấu thanh) thì không phải; ô trộn « Thân mật: Salut, Léo ! » thì lấy vế sau dấu « : ». */
-const VIET = /[ăđơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹáíóúýãõìòĩũ]/i;
-const CO_CHU = /[a-zàâçéèêëîïôûùüÿœæ]{2,}/i;
-export function cauPhap(o) {
-  if (typeof o !== "string") return null;
-  const t = o.trim();
-  if (!t || !CO_CHU.test(t)) return null;
-  if (!VIET.test(t)) return t;
-  const i = t.lastIndexOf(": ");
-  const sau = i >= 0 ? t.slice(i + 2).trim() : "";
-  return sau && CO_CHU.test(sau) && !VIET.test(sau) ? sau : null;
-}
-
 
 /* ─────────── Các khối lý thuyết ─────────── */
 export function KhoiBang({ k, tuongTac = false }) {
@@ -115,124 +53,11 @@ export function KhoiBang({ k, tuongTac = false }) {
 const NHOM_TU = 6;
 const NHOM_TU_MIN = 9;
 
-/* Bài nhỏ sau mỗi nhóm từ (10/12, chủ dự án: « thêm bài tập nhỏ sau mỗi nhóm từ »). Tự sinh từ chính các
- * dòng của nhóm: mỗi từ một câu, xen kẽ « nghe/đọc tiếng Pháp → chọn nghĩa » và « nghĩa → chọn tiếng Pháp »,
- * bốn phương án (nhiễu lấy trong nhóm trước, thiếu thì lấy cả bảng). Chọn là chấm ngay, sai thì hiện đáp án.
- * Cuối bài KHÔNG hiện điểm số (luật không tự thêm số đếm): đúng hết thì khen, sai thì liệt kê từ cần ôn
- * kèm « Làm lại ». Câu đọc tiếng Pháp tự phát âm. */
-const tron = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
-function dungBaiNho(nhom, tatCa) {
-  return tron(nhom).map((t, k) => {
-    const xuoi = k % 2 === 0;   // true: Pháp → nghĩa
-    const khac = (ds) => ds.filter((x) => x !== t && (xuoi ? x.nghia !== t.nghia : x.phap !== t.phap));
-    const nhieu = tron(khac(nhom)).slice(0, 3);
-    if (nhieu.length < 3) nhieu.push(...tron(khac(tatCa).filter((x) => !nhieu.includes(x))).slice(0, 3 - nhieu.length));
-    return { t, xuoi, pa: tron([t, ...nhieu]) };
-  });
-}
-/* Mã nhóm cho XP (migration 277): băm nội dung tiếng Pháp của nhóm, nên cùng một nhóm ở đâu cũng một mã. */
-const maNhom = (nhom) => {
-  let h = 5381;
-  for (const ch of nhom.map((t) => t.phap).join("|")) h = ((h * 33) ^ ch.charCodeAt(0)) >>> 0;
-  return `g-${h.toString(36)}-${nhom.length}`;
-};
-async function ghiBaiNho(nhom, dung) {
-  try {
-    const { data, error } = await supabase.rpc("ghi_bai_nho", { p_ma: maNhom(nhom), p_dung: dung, p_tong: nhom.length });
-    if (error || !data?.ok) return 0;
-    if (data.xp > 0) baoXpDoi();
-    return data.xp;
-  } catch { return 0; }
-}
-function BaiNhoNhom({ nhom, tatCa, onXong, laCuoi, nhanCot = { laNghia: true } }) {
-  const [lan, setLan] = useState(0);
-  const [xp, setXp] = useState(0);
-  const ds = React.useMemo(() => dungBaiNho(nhom, tatCa), [lan]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [k, setK] = useState(0);
-  const [chon, setChon] = useState(null);
-  const [sai, setSai] = useState([]);
-  const c = ds[k];
-  useEffect(() => { if (c?.xuoi) docVaCho(c.t.am); }, [k, lan]); // eslint-disable-line react-hooks/exhaustive-deps
-  /* Làm xong một lượt: ghi lên máy chủ (cộng XP lần đầu mỗi nhóm; khách hay lỗi mạng thì thôi, không báo). */
-  useEffect(() => {
-    if (c || !ds.length) return undefined;
-    let con = true;
-    ghiBaiNho(nhom, ds.length - sai.length).then((n) => { if (con) setXp(n); });
-    return () => { con = false; };
-  }, [!c, lan]); // eslint-disable-line react-hooks/exhaustive-deps
-  const lamLai = () => { setLan((x) => x + 1); setK(0); setChon(null); setSai([]); setXp(0); };
-  if (!c) {
-    return (
-      <div className="rounded-2xl border border-solid border-line bg-surface2 p-4 text-center">
-        <p className="m-0 text-base font-extrabold text-ink">{sai.length ? tr("Gần được rồi! Ôn thêm mấy từ này nhé:", "Presque ! Révisez encore ces mots :", "Almost! Review these words:") : tr("Tuyệt vời, nhóm này bạn nhớ hết rồi!", "Bravo, vous connaissez tout ce groupe !", "Great, you know this whole group!")}</p>
-        {xp > 0 && <p className="m-0 mt-2 inline-flex items-center gap-1 rounded-full bg-warn-soft px-3 py-1 text-sm font-extrabold text-warn">+{xp} XP</p>}
-        {sai.length > 0 && (
-          <ul className="m-0 mx-auto mt-3 grid max-w-md list-none gap-1.5 p-0 text-left">
-            {sai.map((t) => (
-              <li key={t.phap} className="flex items-center gap-2 rounded-xl bg-surface px-3 py-2 text-sm">
-                <NutNghe cau={t.am} /><span lang="fr" className="font-bold text-ink">{t.phap}</span><span className="text-soft">: {t.nghia}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-        <div className="mt-4 flex flex-wrap justify-center gap-2">
-          {sai.length > 0 && <button type="button" onClick={lamLai} className="cursor-pointer rounded-xl border border-solid border-line bg-surface px-4 py-2 font-sans text-sm font-extrabold text-ink hover:border-primary">{tr("Làm lại", "Recommencer", "Try again")}</button>}
-          <button type="button" onClick={onXong} className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-0 bg-primary px-4 py-2 font-sans text-sm font-extrabold text-on-primary hover:opacity-90">
-            {laCuoi ? tr("Ôn cả bảng", "Tout réviser", "Review all") : tr("Nhóm tiếp", "Groupe suivant", "Next group")} <ArrowRight size={15} />
-          </button>
-        </div>
-      </div>
-    );
-  }
-  const traLoi = (x) => {
-    if (chon) return;
-    setChon(x);
-    const dung = x === c.t;
-    phat(dung ? "dung" : "sai");
-    if (!dung) setSai((s) => [...s, c.t]);
-  };
-  return (
-    <div className="rounded-2xl border border-solid border-line bg-surface2 p-4">
-      <p className="m-0 text-xs font-extrabold uppercase tracking-wide text-soft">{tr("Bài nhỏ", "Mini-exercice", "Quick check")}</p>
-      <div className="mt-2 flex flex-wrap items-center gap-2">
-        {c.xuoi ? (
-          <>
-            <NutNghe cau={c.t.am} />
-            <span lang="fr" className="text-lg font-extrabold text-ink">{c.t.phap}</span>
-            <span className="text-sm text-soft">{nhanCot.laNghia || !nhanCot.doi ? tr("nghĩa là gì?", "veut dire… ?", "means…?") : `→ ${nhanCot.doi}?`}</span>
-          </>
-        ) : (
-          <>
-            <span className="text-sm text-soft">{nhanCot.laNghia || !nhanCot.phap ? tr("Tiếng Pháp của", "En français :", "In French:") : `${nhanCot.phap}:`}</span>
-            <span className="text-lg font-extrabold text-ink">« {c.t.nghia} »</span>
-          </>
-        )}
-      </div>
-      <div className="mt-3 grid gap-2 sm:grid-cols-2">
-        {c.pa.map((x) => {
-          const laDung = x === c.t;
-          const mau = !chon ? "border-line bg-surface text-ink hover:border-primary" : laDung ? "border-ok bg-ok-soft text-ok" : x === chon ? "border-danger bg-danger-soft text-danger" : "border-line bg-surface text-soft";
-          return (
-            <button key={x.phap + x.nghia} type="button" onClick={() => traLoi(x)} disabled={!!chon && !laDung && x !== chon}
-              lang={c.xuoi ? undefined : "fr"}
-              className={"flex cursor-pointer items-center gap-2 rounded-xl border border-solid px-3 py-2.5 text-left font-sans text-sm font-bold disabled:cursor-default " + mau}>
-              {chon && laDung && <Check size={15} strokeWidth={3} className="shrink-0" />}
-              <span>{c.xuoi ? x.nghia : x.phap}</span>
-            </button>
-          );
-        })}
-      </div>
-      {chon && (
-        <div className="mt-3 flex justify-end">
-          <button type="button" autoFocus onClick={() => { if (!c.xuoi) docVaCho(c.t.am); setChon(null); setK((x) => x + 1); }}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-0 bg-primary px-4 py-2 font-sans text-sm font-extrabold text-on-primary hover:opacity-90">
-            {tr("Tiếp", "Suivant", "Next")} <ArrowRight size={15} />
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
+/* Bài nhỏ (10/12): từ một dạng trắc nghiệm thành chuỗi nhiều hoạt động khác dạng, ở shared/baiNho/
+ * (BaiNho.jsx chạy lượt, chonDang.js chọn dạng, phanTichBang.js rút từ khỏi bảng). Áp cho MỌI bảng có
+ * cột tiếng Pháp ghép được với cột nghĩa/cột đối: bảng chia nhóm có bài sau mỗi nhóm + « Ôn tập tổng hợp »
+ * ở « Ôn cả bảng »; bảng 3 đến 8 dòng (không chia nhóm) có nút « Làm bài nhỏ » dưới bảng. */
+const TU_TOI_THIEU_BANG_NGAN = 3;
 function BangTuongTac({ k }) {
   const [dang, setDang] = useState(null);   // "i:j" ô đang đọc
   const [chay, setChay] = useState(false);
@@ -240,20 +65,7 @@ function BangTuongTac({ k }) {
   const [mo, setMo] = useState(() => new Set());
   const luot = React.useRef(0);
   useEffect(() => () => { luot.current++; dungDoc(); }, []);
-  const hang = k.hang || [];
-  const cot = k.cot || [];
-  // Ô lẻ có thể nhận nhầm (« Xin chào (ban ngày) » không có chữ riêng tiếng Việt), nên xét theo CỘT:
-  // cột có từ 60 % ô là tiếng Pháp thì mọi ô Pháp trong đó nghe được; cột khác chỉ nhận vế sau « : ».
-  const tho = hang.map((h) => h.map(cauPhap));
-  const soO = (j) => hang.filter((h) => typeof h[j] === "string" && h[j].trim()).length;
-  const cotPhap = (j) => { const n = soO(j); return n > 0 && tho.filter((h) => h[j]).length / n >= 0.6; };
-  const phap = tho.map((h, i) => h.map((c, j) => (!c ? null : cotPhap(j) ? c : (c !== String(hang[i][j]).trim() ? c : null))));
-  // Cột tiếng Pháp chính: cột có nhiều ô tiếng Pháp nhất; « Nghe lần lượt » đọc cột này.
-  const soCot = Math.max(0, ...hang.map((h) => h.length));
-  const demCot = Array.from({ length: soCot }, (_, j) => phap.filter((h) => h[j]).length);
-  const cotChinh = demCot.indexOf(Math.max(0, ...demCot));
-  const dsTatCa = cotChinh >= 0 ? phap.map((h, i) => (h[cotChinh] ? [i, cotChinh, h[cotChinh]] : null)).filter(Boolean) : [];
-  const cotNghia = new Set(cot.map((c, j) => (typeof c === "string" && /nghĩa|tiếng việt/i.test(c) ? j : -1)).filter((j) => j >= 0));
+  const { hang, cot, phap, dsTatCa, cotNghia, nhanCot, tuGoc, xep } = React.useMemo(() => phanTichBang(k), [k]);
 
   /* Chia nhóm: MỌI bảng từ NHOM_TU_MIN dòng (10/12 chiều, chủ dự án: « chia ra thành các phần với tất cả
      bài tập còn lại, chưa thấy chia hết »; trước chỉ bảng có cột nghĩa). `doan` = [đầu, cuối) theo dòng gốc. */
@@ -263,22 +75,18 @@ function BangTuongTac({ k }) {
   const [nhom, setNhom] = useState(0);
   const [caBang, setCaBang] = useState(false);
   const [daHoc, setDaHoc] = useState(() => new Set([0]));
-  const [lamBai, setLamBai] = useState(false);   // đang làm bài nhỏ của nhóm hiện tại
+  const [lamBai, setLamBai] = useState(false);   // false | "nhom" | "tongHop" | "bang"
   const [dau, cuoi] = !chiaNhom || caBang ? [0, hang.length] : doan[nhom];
   const trongNhom = (i) => i >= dau && i < cuoi;
   const dsDoc = dsTatCa.filter(([i]) => trongNhom(i));
   const coChe = cotNghia.size > 0 && dsDoc.length >= 3;
-  /* Từ cho bài nhỏ: ô tiếng Pháp (cột chính) ghép với cột nghĩa; bảng không có cột nghĩa thì ghép với cột
-     khác đầu tiên có chữ ở phần lớn dòng (quốc gia → quốc tịch, chức năng ↔ mẫu câu…). Không có thì không có bài. */
-  const coChu = (j) => hang.filter((h) => String(h[j] ?? "").trim()).length >= hang.length * 0.6;
-  const jNghia = [...cotNghia].find((j) => j !== cotChinh)
-    ?? Array.from({ length: soCot }, (_, j) => j).find((j) => j !== cotChinh && coChu(j));
-  const nhanCot = { phap: String(cot[cotChinh] ?? "").trim(), doi: String(cot[jNghia] ?? "").trim(), laNghia: cotNghia.has(jNghia) };
-  const tuCua = (a, b) => (jNghia == null ? [] : dsTatCa.filter(([i]) => i >= a && i < b)
-    .map(([i, , am]) => ({ phap: String(hang[i][cotChinh]).trim(), am, nghia: String(hang[i][jNghia] ?? "").trim() }))
-    .filter((t) => t.phap && t.nghia));
-  const tuTatCa = chiaNhom ? tuCua(0, hang.length) : [];
+  const tuCua = (a, b) => tuGoc.filter((t) => t.dong >= a && t.dong < b);
+  const tuTatCa = tuGoc;
   const tuNhom = chiaNhom && !caBang ? tuCua(dau, cuoi) : [];
+  /* Bài đang làm: "nhom" (sau mỗi nhóm), "tongHop" (Ôn cả bảng của bảng chia nhóm), "bang" (bảng ngắn). */
+  const tuBai = lamBai === "nhom" ? tuNhom : lamBai ? tuTatCa : [];
+  const coBaiNgan = !chiaNhom && tuTatCa.length >= TU_TOI_THIEU_BANG_NGAN;
+  const moBai = (loai) => { luot.current++; dungDoc(); setChay(false); setDang(null); setLamBai(loai); };
   const sangNhom = (g) => {
     luot.current++; dungDoc(); setChay(false); setDang(null); setLamBai(false);
     setChe(false); setMo(new Set()); setCaBang(false); setNhom(g);
@@ -325,9 +133,10 @@ function BangTuongTac({ k }) {
           </button>
         </div>
       )}
-      {lamBai && tuNhom.length >= 2 ? (
-        <BaiNhoNhom key={`${nhom}`} nhom={tuNhom} tatCa={tuTatCa} nhanCot={nhanCot} laCuoi={nhom >= soNhom - 1}
-          onXong={() => (nhom < soNhom - 1 ? sangNhom(nhom + 1) : (sangNhom(nhom), setCaBang(true)))} />
+      {lamBai && tuBai.length >= 2 ? (
+        <BaiNho key={`${lamBai}-${nhom}`} nhom={tuBai} tatCa={tuTatCa} nhanCot={nhanCot} xep={xep} onThoat={() => setLamBai(false)}
+          nhanTiep={lamBai !== "nhom" ? tr("Về bảng", "Retour au tableau", "Back to the table") : nhom >= soNhom - 1 ? tr("Ôn cả bảng", "Tout réviser", "Review all") : tr("Nhóm tiếp", "Groupe suivant", "Next group")}
+          onXong={() => (lamBai !== "nhom" ? setLamBai(false) : nhom < soNhom - 1 ? sangNhom(nhom + 1) : (sangNhom(nhom), setCaBang(true)))} />
       ) : <>
       <div className="mb-2 flex flex-wrap items-center gap-2">
         {dsDoc.length >= 2 && (
@@ -393,7 +202,7 @@ function BangTuongTac({ k }) {
         <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
           <p className="m-0 mr-auto text-xs font-semibold text-soft">{tuNhom.length >= 2 ? tr("Nghe, đọc theo, rồi làm bài nhỏ để nhớ nhóm này.", "Écoutez, répétez, puis faites le mini-exercice.", "Listen, repeat, then do the quick check.") : tr("Đọc kỹ nhóm này rồi sang nhóm sau.", "Lisez bien ce groupe avant de continuer.", "Read this group carefully before moving on.")}</p>
           {tuNhom.length >= 2 ? (
-            <button type="button" onClick={() => { luot.current++; dungDoc(); setChay(false); setDang(null); setLamBai(true); }}
+            <button type="button" onClick={() => moBai("nhom")}
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-0 bg-primary px-4 py-2 font-sans text-sm font-extrabold text-on-primary hover:opacity-90">
               {tr("Làm bài nhỏ", "Mini-exercice", "Quick check")} <ArrowRight size={15} />
             </button>
@@ -403,6 +212,17 @@ function BangTuongTac({ k }) {
               {nhom < soNhom - 1 ? tr("Nhóm tiếp", "Groupe suivant", "Next group") : tr("Ôn cả bảng", "Tout réviser", "Review all")} <ArrowRight size={15} />
             </button>
           )}
+        </div>
+      )}
+      {((chiaNhom && caBang && tuTatCa.length >= 2) || coBaiNgan) && (
+        <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
+          <p className="m-0 mr-auto text-xs font-semibold text-soft">{chiaNhom
+            ? tr("Ôn lại từ của mọi nhóm trong một lượt bài nhỏ.", "Révisez les mots de tous les groupes en un mini-exercice.", "Review the words of every group in one quick check.")
+            : tr("Nghe, đọc theo, rồi làm bài nhỏ để nhớ bảng này.", "Écoutez, répétez, puis faites le mini-exercice.", "Listen, repeat, then do the quick check.")}</p>
+          <button type="button" onClick={() => moBai(chiaNhom ? "tongHop" : "bang")}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-0 bg-primary px-4 py-2 font-sans text-sm font-extrabold text-on-primary hover:opacity-90">
+            {chiaNhom ? tr("Ôn tập tổng hợp", "Révision générale", "Mixed review") : tr("Làm bài nhỏ", "Mini-exercice", "Quick check")} <ArrowRight size={15} />
+          </button>
         </div>
       )}
       </>}

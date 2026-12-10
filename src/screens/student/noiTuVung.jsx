@@ -47,7 +47,7 @@ const chamCau = (cau, nghe) => {
 };
 
 /* Một lượt nói. `kieu` "tu" | "cau"; `xong` null | "dat" | "bo". */
-function LuotNoi({ kieu, mau, xong, dangMo, onDat, onBoQua }) {
+export function LuotNoi({ kieu, mau, xong, dangMo, onDat, onBoQua }) {
   const [tt, setTT] = useState("cho");           // cho | nghe | xong
   const [kq, setKq] = useState(null);
   const [tam, setTam] = useState(null);          // kết quả tạm trong lúc đang nghe
