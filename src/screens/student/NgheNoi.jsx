@@ -21,7 +21,11 @@ import HocTapTab from "./HocTapTab.jsx";
 
 const CAP = ["A1", "A2", "B1", "B2", "C1"];
 const DAU = ["é", "è", "ê", "à", "â", "ç", "î", "ï", "ô", "û", "ù", "ë", "œ"];
-const mauDiem = (d) => (d == null ? "bg-surface2 text-soft" : d >= 0.9 ? "bg-ok text-white" : d >= 0.6 ? "bg-amber-400 text-amber-950" : "bg-danger text-white");
+/* Mốc « đạt »: chép chính tả, điền từ 90 %; phát âm 70 % (10/12, chủ dự án: nói giống tầm 70 % là được, và máy
+   chấm phát âm đã so gần đúng theo âm từng từ). Mốc giữa: 60 % / 50 %. */
+const nguongDat = (kieu) => (kieu === "phat_am" ? 0.7 : 0.9);
+const nguongGiua = (kieu) => (kieu === "phat_am" ? 0.5 : 0.6);
+const mauDiem = (d, kieu) => (d == null ? "bg-surface2 text-soft" : d >= nguongDat(kieu) ? "bg-ok text-white" : d >= nguongGiua(kieu) ? "bg-amber-400 text-amber-950" : "bg-danger text-white");
 
 function TuDaSo({ kq }) {
   return (
@@ -286,7 +290,7 @@ export function PhatAm({ cau, onXong, anNghe = false }) {
           : tr("Chưa chấm được lần này. Thử lại sau ít phút nhé.", "Échec de l'analyse, réessayez.", "Couldn't analyse it, try again."));
       return;
     }
-    setKq(d); setTT("xong"); phat(d.diem >= 0.9 ? "thang" : d.diem >= 0.6 ? "dung" : "nop");
+    setKq(d); setTT("xong"); phat(d.diem >= nguongDat("phat_am") ? "thang" : d.diem >= nguongGiua("phat_am") ? "dung" : "nop");
     onXong(d.diem);
   };
 
@@ -317,7 +321,7 @@ export function PhatAm({ cau, onXong, anNghe = false }) {
       {kq && (
         <div className="mcf-cau-vao grid gap-3 rounded-2xl border border-solid border-line bg-surface2 p-4">
           <div className="flex items-center gap-3">
-            <Leon cam={kq.diem >= 0.9 ? "yeah" : kq.diem >= 0.6 ? "duoc-do" : "co-len"} size={64} className="mcf-nay shrink-0" />
+            <Leon cam={kq.diem >= nguongDat("phat_am") ? "yeah" : kq.diem >= nguongGiua("phat_am") ? "duoc-do" : "co-len"} size={64} className="mcf-nay shrink-0" />
             <div>
               <p className="m-0 text-2xl font-extrabold tabular-nums text-ink">{kq.dung}/{kq.tong} <span className="text-sm font-bold text-soft">{tr("từ máy nghe ra đúng", "mots reconnus", "words recognised")}</span></p>
               {kq.con_lai != null && <p className="m-0 text-xs text-soft">{tr(`Còn ${kq.con_lai} lượt hôm nay`, `Encore ${kq.con_lai} essai(s) aujourd'hui`, `${kq.con_lai} tries left today`)}</p>}
@@ -363,7 +367,7 @@ export default function NgheNoi() {
   const loc = useMemo(() => (ds || []).filter((c) => c.loai === loaiCau && c.cap === cap), [ds, loaiCau, cap]);
   const dCau = (id) => diem.get(`${kieu}:${id}`);
   const cau = dang != null ? loc[dang] : null;
-  const xongCap = loc.filter((c) => (dCau(c.id) ?? 0) >= 0.9).length;
+  const xongCap = loc.filter((c) => (dCau(c.id) ?? 0) >= nguongDat(kieu)).length;
   const ghiDiem = (d) => setDiem((m) => { const k = `${kieu}:${cau.id}`; return new Map(m).set(k, Math.max(m.get(k) ?? 0, d)); });
 
   return (
@@ -429,7 +433,7 @@ export default function NgheNoi() {
               <li key={c.id} className="mcf-cau-vao" style={{ animationDelay: `${i * 40}ms` }}>
                 <button type="button" onClick={() => { phat("bam"); setDang(i); }}
                   className="flex w-full cursor-pointer items-center gap-3 rounded-2xl border border-solid border-line bg-surface p-3.5 text-left font-sans transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md">
-                  <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl text-sm font-extrabold tabular-nums ${mauDiem(d)}`}>
+                  <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl text-sm font-extrabold tabular-nums ${mauDiem(d, kieu)}`}>
                     {d != null ? `${Math.round(d * 100)}` : i + 1}
                   </span>
                   <span className="min-w-0 flex-1">

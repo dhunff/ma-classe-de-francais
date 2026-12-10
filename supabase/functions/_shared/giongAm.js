@@ -66,7 +66,8 @@ export function giongAm(mau, nghe) {
 
 /* Câu ví dụ (10/12, chủ dự án: « nới luôn phần nói câu ví dụ như vậy »): căn câu mẫu với câu nghe được bằng LCS
    như soCau, nhưng hai từ được coi là khớp khi chuỗi âm giống từ 70 % (« neuf » khớp « œuf », « frigot » khớp
-   « frigo »). Từ nói THÊM không bị trừ. → { tu: [{ goc, viet, khop: "dung" | "thieu" }], dung, tong, diem } */
+   « frigo »). Từ nói THÊM không bị trừ (chỉ liệt kê ở `thua`). Dùng chung cho Học từ (trình duyệt) và
+   Edge Function cham-phat-am (Nghe & Nói). → { tu: [{ goc, viet, khop: "dung" | "thieu" }], dung, tong, diem, thua } */
 export const NGUONG_TU_GAN = 0.7;
 export function soCauGan(mau, nghe) {
   const a = tachTu(mau), b = tachTu(nghe);
@@ -75,14 +76,15 @@ export function soCauGan(mau, nghe) {
   const khop = (i, j) => aa[i] === bb[j] || giongChuoi(aa[i], bb[j]) >= NGUONG_TU_GAN;
   const L = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
   for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = khop(i, j) ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
-  const tu = [];
+  const tu = [], thua = [];
   let i = 0, j = 0;
   while (i < n && j < m) {
     if (khop(i, j)) { tu.push({ goc: a[i], viet: b[j], khop: "dung" }); i++; j++; }
     else if (L[i + 1][j] >= L[i][j + 1]) { tu.push({ goc: a[i], viet: "", khop: "thieu" }); i++; }
-    else j++;
+    else thua.push(b[j++]);
   }
   while (i < n) tu.push({ goc: a[i++], viet: "", khop: "thieu" });
+  while (j < m) thua.push(b[j++]);
   const dung = tu.filter((t) => t.khop === "dung").length;
-  return { tu, dung, tong: n, diem: n ? Math.round((dung / n) * 1000) / 1000 : 0 };
+  return { tu, dung, tong: n, diem: n ? Math.round((dung / n) * 1000) / 1000 : 0, thua };
 }

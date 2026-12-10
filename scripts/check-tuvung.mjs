@@ -3,7 +3,7 @@
 // và bộ sinh bài tập (mỗi từ được hỏi, 4 phương án khác nhau, đáp án đúng chỗ).
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
-import { giongAm, soCauGan } from "../src/shared/giongAm.js";
+import { giongAm, soCauGan } from "../supabase/functions/_shared/giongAm.js";
 import { CHU_DE_TU_VUNG, taoBaiTap, maoTu, boMaoTu, giongTu, chuanGo, goDung, MAO_TU } from "../src/content/tuVung/index.js";
 
 const lucide = createRequire(import.meta.url)("lucide-react");
@@ -102,6 +102,12 @@ ca("câu: « neuf » được tính là khớp « œuf »", soCauGan(CAU_MAU, "i
 for (const nghe of ["il y a des œufs", "bonjour je m'appelle Paul"])
   ca(`câu « ${nghe} » KHÔNG đạt`, soCauGan(CAU_MAU, nghe).diem < NGUONG_NOI, String(soCauGan(CAU_MAU, nghe).diem));
 const noi = readFileSync("src/screens/student/noiTuVung.jsx", "utf8");
+// Nghe & Nói (10/12): cham-phat-am lấy điểm có lợi hơn giữa soCau và soCauGan; màn hình coi phát âm đạt từ 70 %.
+const pa = readFileSync("supabase/functions/cham-phat-am/index.ts", "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+ca("cham-phat-am chấm cả bằng soCauGan", /soCauGan\(cau\.cau, chu\)/.test(pa) && /kg\.diem > k0\.diem \? kg : k0/.test(pa));
+ca("soCauGan trả thua (màn Nghe & Nói đọc kq.thua)", Array.isArray(soCauGan("un œuf", "un œuf frais").thua) && soCauGan("un œuf", "un œuf frais").thua.includes("frais"));
+const nn = readFileSync("src/screens/student/NgheNoi.jsx", "utf8");
+ca("Nghe & Nói: phát âm đạt từ 70 %", /kieu === "phat_am" \? 0\.7 : 0\.9/.test(nn) && /nguongDat\(kieu\)\)\.length/.test(nn));
 ca("noiTuVung chấm câu bằng soCauGan", /soCauGan\(cau, n\)/.test(noi));
 ca("noiTuVung dùng giongAm và ngưỡng từ 0.7", /giongAm\(/.test(noi) && /NGUONG_TU = 0\.7/.test(noi));
 

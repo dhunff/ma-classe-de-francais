@@ -16,6 +16,7 @@ import { CORS, json } from "../_shared/cors.ts";
 import { tranVip } from "../_shared/tranVip.ts";
 // @ts-ignore — JS thuần
 import { soCau } from "../_shared/soCau.js";
+import { soCauGan } from "../_shared/giongAm.js";
 
 const HAN_MUC = 20;
 const TRAN_BYTE = 4 * 1024 * 1024;
@@ -74,7 +75,11 @@ Deno.serve(async (req) => {
     return json(502, { ok: false, ma: "KHONG_GOI_DUOC", chi_tiet: String(e).slice(0, 200) });
   }
 
-  const kq = soCau(cau.cau, chu, { dau: false, amGan: true });
+  /* 10/12 (chủ dự án: « nới luôn phần phát âm ở Nghe & Nói »): lấy cách chấm có lợi hơn giữa soCau (khớp
+     nguyên từ) và soCauGan (mỗi từ khớp khi giống theo âm từ 70 %, từ nói thêm không trừ). */
+  const k0 = soCau(cau.cau, chu, { dau: false, amGan: true });
+  const kg = soCauGan(cau.cau, chu);
+  const kq = kg.diem > k0.diem ? kg : k0;
   if (!laThu) await admin.from("cau_luyen_ket_qua").insert({ user_id: userId, cau_id: cau.id, diem: kq.diem, chu: chu.slice(0, 600), kieu: "phat_am" });
   return json(200, { ok: true, chu, ...kq, con_lai: laVip ? null : Math.max(0, HAN_MUC - (daDung ?? 0) - 1), vip: laVip });
 });
