@@ -1,6 +1,10 @@
 import React from "react";
 
-/* Ảnh đại diện: tám con vật vẽ bằng SVG, có chớp mắt và ngoe nguẩy tai.
+/* Ảnh đại diện. Từ 10/12/2026 khung chọn chỉ còn NĂM con vật bằng ảnh
+ * (public/avatars/*.webp, chủ dự án gửi). Phần SVG bên dưới là bản cũ, giữ để
+ * vẽ cho người đã chọn sáu con kia; ghi chú dưới đây nói về bản cũ đó.
+ *
+ * Bản cũ: tám con vật vẽ bằng SVG, có chớp mắt và ngoe nguẩy tai.
  *
  * ══ VÌ SAO KHÔNG PHẢI FILE .GIF ══
  *
@@ -42,20 +46,18 @@ const Mat = ({ x1, x2, y, r = 3, f = "#241C18" }) => (
 );
 
 const CON_VAT = {
-  renard: {
-    ten: { vi: "Cáo", fr: "Renard", en: "Fox" }, nen: "#FDE8D2",
-    ve: (
-      <>
-        <path className="mcf-av-ear" d="M14 26 L18 8 L31 20 Z" fill="#E8722F" />
-        <path className="mcf-av-ear" d="M50 26 L46 8 L33 20 Z" fill="#E8722F" />
-        <ellipse cx="32" cy="36" rx="21" ry="18" fill="#F08B3D" />
-        <path d="M32 54c-9 0-16-6-18-13 5 6 11 8 18 8s13-2 18-8c-2 7-9 13-18 13Z" fill="#FFF3E6" />
-        <Mat x1={24} x2={40} y={33} />
-        <path d="M29 41h6l-3 4Z" fill="#3B2A22" />
-      </>
-    ),
-  },
+  /* Năm con vật vẽ (10/12/2026, chủ dự án gửi ảnh): ảnh ở public/avatars/,
+     cắt từ bảng nhân vật, 256 px. Thứ tự này là thứ tự trong khung chọn. */
+  chat: { ten: { vi: "Mèo", fr: "Chat", en: "Cat" }, nen: "#C9CDEB", anh: "/avatars/chat.webp" },
+  renard: { ten: { vi: "Cáo", fr: "Renard", en: "Fox" }, nen: "#CFE0BC", anh: "/avatars/renard.webp" },
+  chien: { ten: { vi: "Chó", fr: "Chien", en: "Dog" }, nen: "#B9DCEF", anh: "/avatars/chien.webp" },
+  herisson: { ten: { vi: "Nhím", fr: "Hérisson", en: "Hedgehog" }, nen: "#EBD3B0", anh: "/avatars/herisson.webp" },
+  canard: { ten: { vi: "Vịt", fr: "Canard", en: "Duck" }, nen: "#F5AE98", anh: "/avatars/canard.webp" },
+
+  /* Sáu con SVG cũ (`cu`): KHÔNG còn trong khung chọn, giữ để người đã chọn
+     trước 10/12 vẫn thấy ảnh của mình thay vì bị đổi ngầm. */
   chouette: {
+    cu: true,
     ten: { vi: "Cú", fr: "Chouette", en: "Owl" }, nen: "#E4E7F5",
     ve: (
       <>
@@ -68,20 +70,8 @@ const CON_VAT = {
       </>
     ),
   },
-  chat: {
-    ten: { vi: "Mèo", fr: "Chat", en: "Cat" }, nen: "#E9E3DC",
-    ve: (
-      <>
-        <path className="mcf-av-ear" d="M15 25 L17 10 L29 19 Z" fill="#8A7F76" />
-        <path className="mcf-av-ear" d="M49 25 L47 10 L35 19 Z" fill="#8A7F76" />
-        <ellipse cx="32" cy="36" rx="21" ry="18" fill="#9C9089" />
-        <Mat x1={24} x2={40} y={34} />
-        <path d="M29 41h6l-3 3Z" fill="#4A3B36" />
-        <path d="M8 38h12M8 43h12M44 38h12M44 43h12" stroke="#4A3B36" strokeWidth="1.4" strokeLinecap="round" opacity=".55" />
-      </>
-    ),
-  },
   grenouille: {
+    cu: true,
     ten: { vi: "Ếch", fr: "Grenouille", en: "Frog" }, nen: "#DDF2DC",
     ve: (
       <>
@@ -96,6 +86,7 @@ const CON_VAT = {
     ),
   },
   panda: {
+    cu: true,
     ten: { vi: "Gấu trúc", fr: "Panda", en: "Panda" }, nen: "#E7E7EA",
     ve: (
       <>
@@ -110,6 +101,7 @@ const CON_VAT = {
     ),
   },
   abeille: {
+    cu: true,
     ten: { vi: "Ong", fr: "Abeille", en: "Bee" }, nen: "#FCF1CE",
     ve: (
       <>
@@ -125,6 +117,7 @@ const CON_VAT = {
     ),
   },
   lapin: {
+    cu: true,
     ten: { vi: "Thỏ", fr: "Lapin", en: "Rabbit" }, nen: "#F7E6EC",
     ve: (
       <>
@@ -139,6 +132,7 @@ const CON_VAT = {
     ),
   },
   pingouin: {
+    cu: true,
     ten: { vi: "Chim cánh cụt", fr: "Pingouin", en: "Penguin" }, nen: "#DCEAF3",
     ve: (
       <>
@@ -153,7 +147,7 @@ const CON_VAT = {
   },
 };
 
-export const DS_AVATAR = Object.keys(CON_VAT);
+export const DS_AVATAR = Object.keys(CON_VAT).filter((k) => !CON_VAT[k].cu);
 export const AVATAR_MAC_DINH = "renard";
 
 export const tenConVat = (khoa, lang = "vi") =>
@@ -202,6 +196,9 @@ export function Avatar({ khoa, ten, size = 96, dungYen = false, className = "" }
              Referer của một tên miền lạ. */
           ? <img src={khoa} alt="" width={size} height={size} referrerPolicy="no-referrer"
                  onError={() => setAnhHong(true)} className="h-full w-full object-cover" />
+        : con?.anh
+          ? <img src={con.anh} alt={tenConVat(khoa)} width={size} height={size} draggable={false}
+                 className="h-full w-full object-cover" />
         : con
           ? (
             <svg viewBox="0 0 64 64" width={size} height={size} role="img"
