@@ -3,6 +3,7 @@
 // và bộ sinh bài tập (mỗi từ được hỏi, 4 phương án khác nhau, đáp án đúng chỗ).
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
+import { giongAm } from "../src/shared/giongAm.js";
 import { CHU_DE_TU_VUNG, taoBaiTap, maoTu, boMaoTu, giongTu, chuanGo, goDung, MAO_TU } from "../src/content/tuVung/index.js";
 
 const lucide = createRequire(import.meta.url)("lucide-react");
@@ -84,6 +85,15 @@ ca("gõ: sai mạo từ là sai", !goDung("la chat", { fr: "le chat" }));
 ca("gõ: thiếu dấu là sai", !goDung("l'ecole", { fr: "l'école" }));
 ca("chuanGo rỗng", chuanGo(null) === "");
 ca("boMaoTu", boMaoTu("le croissant") === "croissant" && boMaoTu("l'œuf") === "œuf" && boMaoTu("les ciseaux") === "ciseaux");
+
+// Nói theo (10/12): so gần đúng theo âm, ngưỡng 70 %. « l'œuf » nghe ra « le neuf » phải đạt; từ khác hẳn thì không.
+const NGUONG_NOI = 0.7;
+for (const [mau, nghe] of [["œuf", "neuf"], ["œuf", "le neuf"], ["œuf", "œufs"], ["l'œuf", "l'oeuf"], ["œuf", "un œuf"], ["croissant", "croissants"], ["gâteau", "gâteaux"], ["sandwich", "sandouiche"]])
+  ca(`nói « ${mau} » nghe ra « ${nghe} » thì đạt`, giongAm(mau, nghe) >= NGUONG_NOI, String(giongAm(mau, nghe)));
+for (const [mau, nghe] of [["œuf", "chat"], ["œuf", "merci"], ["croissant", "pain"], ["lait", "bonjour"]])
+  ca(`nói « ${mau} » nghe ra « ${nghe} » thì KHÔNG đạt`, giongAm(mau, nghe) < NGUONG_NOI, String(giongAm(mau, nghe)));
+const noi = readFileSync("src/screens/student/noiTuVung.jsx", "utf8");
+ca("noiTuVung dùng giongAm và ngưỡng từ 0.7", /giongAm\(/.test(noi) && /NGUONG_TU = 0\.7/.test(noi));
 
 console.log(`\n${dat} đạt, ${hong} hỏng`);
 process.exit(hong ? 1 : 0);

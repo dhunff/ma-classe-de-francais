@@ -7,7 +7,7 @@ import { LuotNoi } from "../../screens/student/noiTuVung.jsx";
 
 /* Dạng 8, nói theo: chỉ có khi đã đăng nhập, trình duyệt có bộ nhận giọng (Web Speech API) và học
  * sinh chưa tắt phần nói ở « Học từ vựng » (BaiNho kiểm). Dùng lại lượt nói của « Học từ vựng »
- * (noiTuVung.jsx: soCau, không dấu, gần theo âm, đạt từ 75 %, không hiện điểm). Không dùng
+ * (noiTuVung.jsx: soCau, không dấu, gần theo âm và gần đúng theo âm (shared/giongAm.js), đạt từ 70 %, không hiện điểm). Không dùng
  * cham-phat-am vì PhatAm cần câu có audio mẫu trong cau_luyen và trừ hạn mức 20 lượt/ngày.
  * Không bắt buộc: « Bỏ qua » luôn có, và nói chưa đạt KHÔNG tính là sai (máy nhận giọng hay nghe nhầm). */
 export default function NoiTheo({ tu, onXong, hoiLai }) {

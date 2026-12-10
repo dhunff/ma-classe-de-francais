@@ -5,6 +5,7 @@ import { tr } from "../../shared/i18n.jsx";
 import { phat } from "../../shared/amThanh.js";
 import { soCau } from "../../../supabase/functions/_shared/soCau.js";
 import { boMaoTu } from "../../content/tuVung/index.js";
+import { giongAm } from "../../shared/giongAm.js";
 
 /* « Nói theo » trong bước Học từ (11/11, theo chủ dự án): mỗi từ có hai lượt nói, TỪ (kèm mạo
  * từ) rồi CÂU VÍ DỤ. Nói đạt hoặc bấm « Bỏ qua » thì lượt đó xong; xong cả hai thì từ được tính
@@ -17,7 +18,8 @@ import { boMaoTu } from "../../content/tuVung/index.js";
  * 16/11 (chủ dự án): tô màu NGAY trên câu mẫu trong lúc đọc (kết quả tạm của bộ nhận giọng): từ
  * nào máy nghe ra thì xanh liền; đọc đủ mọi từ thì TỰ DỪNG, không phải bấm; ngừng nói thì bộ nhận
  * giọng cũng tự dừng. Dừng xong, từ chưa nghe ra chuyển đỏ.
- * Từ: đạt khi máy nghe ra đủ ≥ 75 % (được bỏ mạo từ, vì máy hay nuốt « le », « la »).
+ * Từ: đạt khi ≥ 70 % (được bỏ mạo từ, vì máy hay nuốt « le », « la »). Từ 10/12 (chủ dự án: « l'œuf nói
+ * mà không nhận ra ») còn so GẦN ĐÚNG theo âm (shared/giongAm.js): máy nghe ra « neuf » cho « œuf » vẫn đạt.
  * Câu: đạt khi ≥ 70 %. */
 
 const LopNhan = () => (typeof window === "undefined" ? null : window.SpeechRecognition || window.webkitSpeechRecognition || null);
@@ -27,13 +29,17 @@ const KHOA_TAT = "mcf-tv-tat-noi";
 export const docTatNoi = () => { try { return localStorage.getItem(KHOA_TAT) === "1"; } catch { return false; } };
 export const ghiTatNoi = (v) => { try { if (v) localStorage.setItem(KHOA_TAT, "1"); else localStorage.removeItem(KHOA_TAT); } catch { /* bỏ qua */ } };
 
+const NGUONG_TU = 0.7, NGUONG_CAU = 0.7;
 const chamTu = (fr, nghe) => {
   let tot = null;
   for (const n of nghe) {
     const du = soCau(fr, n, { dau: false, amGan: true });
     const goc = soCau(boMaoTu(fr), n, { dau: false, amGan: true });
-    const diem = Math.max(du.diem, goc.diem);
-    if (!tot || diem > tot.diem) tot = { ...du, diem, chu: n };
+    const am = Math.max(giongAm(fr, n), giongAm(boMaoTu(fr), n));
+    const diem = Math.max(du.diem, goc.diem, am);
+    /* Đạt nhờ so theo âm thì tô mọi từ xanh, đừng để từ mẫu đỏ trong khi báo đúng. */
+    const tu = am >= NGUONG_TU && am > Math.max(du.diem, goc.diem) ? du.tu.map((t) => ({ ...t, khop: "dung" })) : du.tu;
+    if (!tot || diem > tot.diem) tot = { ...du, tu, diem, chu: n };
   }
   return tot;
 };
@@ -94,7 +100,7 @@ export function LuotNoi({ kieu, mau, xong, dangMo, onDat, onBoQua }) {
       if (moiNhat && !nghe.includes(moiNhat)) nghe.push(moiNhat);
       if (!nghe.length) { setTT("cho"); setTam(null); setLoi(tr("Chưa nghe thấy gì. Bấm micro rồi nói to, rõ hơn nhé.", "Rien entendu. Parlez plus fort.", "Didn't hear anything. Speak up.")); return; }
       const k = cham(mau, nghe);
-      const dat = k.diem >= (kieu === "tu" ? 0.75 : 0.7);
+      const dat = k.diem >= (kieu === "tu" ? NGUONG_TU : NGUONG_CAU);
       setKq({ ...k, dat }); setTam(null); setTT("xong");
       phat(dat ? "dung" : "sai");
       if (dat) onDat();
