@@ -1156,7 +1156,7 @@ const chamDocThu = async (tl) => ({
   results: Object.fromEntries(BAI_DOC_DAI.questions.map((q, i) => [q.id, { correct: i % 3 !== 2 && tl[q.id] != null, expected: q.type === "qcm" ? q.options[1] : q.type === "vf" ? q.answer : q.accepted ?? null }])),
 });
 const BAI_NOI_THU = {
-  id: "thu-bai-noi", title: "Oral A1 : à la boulangerie", level: "A1", skills: ["Production orale"], ghiAm: true,
+  id: "thu-bai-noi", title: "Oral A1 : à la boulangerie", level: "A1", skills: ["Production orale"], ghiAm: true, kyNang: "A1-PO-3",
   consigne: "<p>Vous jouez le client. Regardez les prix. Enregistrez-vous : dites chaque phrase de votre rôle.</p>",
   readingText: '<div class="mcf-bang"><table><thead><tr><th>Produit</th><th>Prix</th></tr></thead><tbody><tr><td>une baguette</td><td>1 €</td></tr><tr><td>un croissant</td><td>1,20 €</td></tr></tbody></table></div>',
   questions: [
@@ -1164,6 +1164,21 @@ const BAI_NOI_THU = {
     { id: "n2", type: "open", prompt: "Tu as vu la rue ?", audioMau: "/thu.mp3" },
     { id: "n3", type: "qcm", prompt: "Vous entrez dans un magasin le matin.", options: ["Bonjour madame.", "Au revoir madame."] },
   ],
+};
+/* Giám khảo AI giả (10/12): đủ ba bước của Edge Function giam-khao, không gọi mạng, không có giọng đọc. */
+const GK_LOI = ["Boulangerie Martin, bonjour ! Qu'est-ce que je vous sers ?", "Ah, désolée, il n'y a plus de baguettes. Vous voulez autre chose ?", "D'accord. Un croissant, c'est 1,20 €. Et avec ça ?", "Voilà. Merci, au revoir !"];
+const apiGkThu = async (b) => {
+  await new Promise((r) => setTimeout(r, 400));
+  if (b.viec === "bat_dau") { apiGkThu.n = 0; return { ok: true, phienId: "thu", kieu: "nhap_vai", cap: "A1", replique: GK_LOI[0], audio: "", fin: false }; }
+  if (b.viec === "luot") { apiGkThu.n += 1; return { ok: true, chep_loi: b.chu ?? "Bonjour madame, je voudrais une baguette.", replique: GK_LOI[Math.min(apiGkThu.n, 3)], audio: "", fin: apiGkThu.n >= 3 }; }
+  return { ok: true, ket_qua: {
+    diem: { dialogue: 3, politesse: 3, lexique: 2, morpho: 1.5, phono: 2 }, tong: { tong: 11.5, toiDa: 17 },
+    ly_do: { dialogue: "Bạn hỏi mua được và đổi sang món khác khi hết bánh.", politesse: "Chào, cảm ơn, tạm biệt đầy đủ.", lexique: "Đủ từ cho tình huống, còn lặp « je veux ».", morpho: "Thiếu mạo từ ở « je voudrais croissant ».", phono: "Một vài từ máy chép lệch, có thể do phát âm chưa rõ." },
+    tong_quat: "Bạn giữ được cuộc mua bán tới cuối và lịch sự. Lần sau dùng « je voudrais » thay cho « je veux » và nhớ mạo từ.",
+    loi: [{ trich: "je voudrais croissant", sua: "je voudrais un croissant", loai: "article", giai_thich: "Danh từ đếm được cần mạo từ." }],
+    cau_hay: [{ cau: "Alors, je vais prendre un croissant, s'il vous plaît.", khi_nao: "khi người bán báo hết món bạn muốn" }],
+    cham_doi: { so_luot: 2, chua_chac: false },
+  } };
 };
 /* Bài Viết (màn chia đôi, 10/12): đề bên trái, khung viết bên phải. */
 const BAI_VIET_THU = {
@@ -1226,6 +1241,7 @@ function LuyenCapThu() {
       {loiNghe && <LoiNgheBai key={String(vipThu)} exId="thu" onMuaVip={() => {}} thu={vipThu ? LOI_NGHE_THU : { khoa: "vip" }} cau={CAU_NGHE_THU} />}
       {lamBai && <React.Suspense fallback={null}><PracticeWorkspaceThu key={`${baiDoc}${baiNoi}${baiTcf}${baiDocDai}${baiViet}`} ex={baiViet ? BAI_VIET_THU : baiDocDai ? BAI_DOC_DAI : baiTcf ? BAI_TCF_THU : baiNoi ? BAI_NOI_THU : baiDoc ? BAI_DOC_THU : BAI_THU} back={() => setLamBai(false)} onFinish={() => {}} chamBang={baiDocDai ? chamDocThu : chamThu}
         apiBaoLoi={async () => ({ ok: true })}
+        apiGiamKhao={apiGkThu}
         loiNgheThu={!baiViet && !baiDocDai && !baiTcf && !baiNoi && !baiDoc ? LOI_NGHE_THU : undefined} apiGoiY={API_GOI_Y_GIA} kyNho="A1-CO-1" toanMan baiTiep={{ title: "Bài thử tiếp theo", mo: () => setLamBai(false) }} /></React.Suspense>}
       {lamBai ? null :      <>
       {ma && <div className="mb-4"><MeoKyNho ma={ma} /></div>}

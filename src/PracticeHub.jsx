@@ -25,6 +25,8 @@ import FocusShell, { FOCUS_TOP } from "./screens/practice/FocusShell.jsx";
 import { BocSoTu } from "./screens/practice/SoTuMoi.jsx";
 import KhoiDeBai from "./screens/practice/KhoiDeBai.jsx";
 import ManDoc, { HangChon, DeBaiViet } from "./screens/practice/ManDoc.jsx";
+import DoiDapGiamKhao from "./screens/practice/DoiDapGiamKhao.jsx";
+import { kieuCuaBai } from "../supabase/functions/_shared/giamKhao.js";
 import AudioBar from "./screens/practice/AudioBar.jsx";
 import { TuVungBai, GiaiThichBai } from "./screens/practice/TaiLieuBai.jsx";
 import Builder from "./screens/teacher/Builder.jsx";
@@ -1332,7 +1334,7 @@ function HubMenu({ onEdit, onDup, onDel, onMove }) {
 /* ============ Workspace tự luyện — chấm ngay ============ */
 /* `chamBang` (23/10): hàm chấm thay cho gradeRemote, cùng hình dạng kết quả, dùng cho
    « Bài luyện của tôi » (câu ghép từ nhiều bài, chấm bằng cham-on-tap). */
-export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang = null, kyNho = null, baiTiep = null, onMuaVip = null, apiGoiY = API_GOI_Y, apiBaoLoi = undefined, loiNgheThu = undefined, toanMan = false }) {
+export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang = null, kyNho = null, baiTiep = null, onMuaVip = null, apiGoiY = API_GOI_Y, apiBaoLoi = undefined, loiNgheThu = undefined, toanMan = false, apiGiamKhao = null }) {
   const [answers, setAnswers] = useState({});
   const [confirmCount, setConfirmCount] = useState(null);   // ⚠️ copie incomplète
   const t = useT();
@@ -1403,6 +1405,8 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
   };
   /* Điểm từng câu nói: { [q.id]: "cho" | số | null }. luotLai: mốc bấm Làm lại, bản ghi cũ hơn không tính. */
   const [diemNoi, setDiemNoi] = useState({});
+  /* Bài Nói có kiểu đối đáp: « Từng câu » (ghi âm từng câu, có điểm bài) hay « Giám khảo AI » (DoiDapGiamKhao). */
+  const [cheDoGk, setCheDoGk] = useState(false);
   const [luotLai, setLuotLai] = useState(0);
   const baoDiem = useCallback((id, d) => setDiemNoi((x) => ({ ...x, [id]: d })), []);
   /* `toanMan` (10/12, chủ dự án: « khi làm bài tập ở thẻ luyện thi không hiện sidebar »): vào thẳng chế độ
@@ -1590,14 +1594,23 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
   const laNgheChia = !laNoi && !!(ex.audioLuyen || ex.audioUrl) && exSkills(ex).includes("Écoute");
   /* 10/12 (chủ dự án: « phần Viết cũng bố cục như nghe với đọc »): bài Viết có câu viết tự do cũng dùng
      ManDoc: cột trái là đề bài (consigne, tài liệu, ảnh), cột phải là khung viết. */
-  const laVietChia = !laNoi && !laNgheChia && exSkills(ex).includes("Production écrite") && ex.questions.some((q) => q.type === "open");
-  const laManDoc = laNgheChia || laVietChia || (!!ex.readingText && !laNoi && exSkills(ex).includes("Lecture"));
+  /* 10/12 tối: phần CHUẨN BỊ của bài Nói B2 (PO-1, PO-2: viết, không ghi âm) đi cùng nhánh này. */
+  const laVietChia = !laNoi && !laNgheChia && (exSkills(ex).includes("Production écrite") || exSkills(ex).includes("Production orale")) && ex.questions.some((q) => q.type === "open");
+  /* 10/12 tối (chủ dự án: « đưa bài Nói sang màn chia đôi »): bài ghi âm cũng dùng ManDoc. Cột trái là đề, thẻ
+     tình huống hoặc tài liệu (`DeBaiViet`), cột phải là các câu, mỗi câu một bộ ghi âm; bài nhập vai, trò
+     chuyện, tranh luận có thêm chế độ đối đáp với giám khảo AI (DoiDapGiamKhao). */
+  const laNoiChia = laNoi;
+  const coGiamKhao = laNoi && !!kieuCuaBai(ex);
+  const dangGk = coGiamKhao && cheDoGk && !graded;
+  const laManDoc = laNgheChia || laVietChia || laNoiChia || (!!ex.readingText && !laNoi && exSkills(ex).includes("Lecture"));
   const coLoiNghe = !!ex.audioUrl && (soTu || loiNgheThu !== undefined);
   const doiChamNoi = Object.values(diemNoi).includes("cho");
   const canLam = laNoi ? autos : ex.questions;
   const mauKn = exSkills(ex).includes("Production orale") ? MAU_NOI : CATS.find((c) => c.skill === catOf(ex));
   const dam = mauKn.dam;
-  const moiCau = canLam.map((q) => ({ id: q.id, xong: isQuestionAnswered(q, answers) }));
+  /* Câu nói tính là đã làm khi đã có bản ghi (diemNoi có khoá, kể cả đang chấm). */
+  const xongCau = (q) => (laNoi && q.type === "open" ? q.id in diemNoi : isQuestionAnswered(q, answers));
+  const moiCau = (laNoi ? ex.questions : canLam).map((q) => ({ id: q.id, xong: xongCau(q) }));
   const soCauXong = moiCau.filter((c) => c.xong).length;
   const toiCau = (id) => document.getElementById(`cau-${id}`)?.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   const tiLeDiem = graded && tongDiem > 0 ? score / tongDiem : null;
@@ -1908,19 +1921,30 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
     return (
       <ManDoc ex={ex} luu={soTu} dam={dam} remaining={!graded ? remaining : null} daNop={!!graded} onThoat={back} apiBaoLoi={apiBaoLoi}
         thanhNghe={laNgheChia ? <AudioBar src={ex.audioLuyen || ex.audioUrl} stickyTop={0} nen={mauKn.dai} dam={dam} /> : null}
-        tenTrai={laNgheChia ? tr("Lời nghe", "Transcription", "Transcript") : laVietChia ? tr("Đề bài", "Sujet", "Task") : null}
-        tenPhai={laVietChia ? tr("Bài làm", "Votre copie", "Your answer") : null}
-        anHuongDan={laVietChia}
-        deTrai={laVietChia ? <DeBaiViet ex={ex} dam={dam} /> : null}
+        tenTrai={laNgheChia ? tr("Lời nghe", "Transcription", "Transcript") : laVietChia || laNoiChia ? tr("Đề bài", "Sujet", "Task") : null}
+        tenPhai={laVietChia ? tr("Bài làm", "Votre copie", "Your answer") : laNoiChia ? tr("Bài nói", "À l'oral", "Speaking") : null}
+        anHuongDan={laVietChia || laNoiChia}
+        deTrai={laVietChia || laNoiChia ? <DeBaiViet ex={ex} dam={dam} /> : null}
         phuTrai={laNgheChia && coLoiNghe
           ? <LoiNgheBai key={graded ? "da-nop" : "chua-nop"} exId={ex.id} onMuaVip={onMuaVip} cau={canLam} dapAn={dapAnQcm} truocNop={!graded} thu={loiNgheThu} />
           : null}
-        cau={ex.questions.map((q, i) => ({ id: q.id, loai: q.type, xong: isQuestionAnswered(q, answers), dung: graded && autoQ(q) ? isGood(q) : undefined, node: questionCards[i] }))}
+        cau={dangGk ? [] : ex.questions.map((q, i) => ({ id: q.id, loai: laNoi && q.type === "open" ? "noi" : q.type, xong: xongCau(q), dung: graded && autoQ(q) ? isGood(q) : undefined, node: questionCards[i] }))}
         tenPhan={ex.title}
         dongDaLam={moiCau.length > 0 ? tr(`Đã làm ${soCauXong} / ${moiCau.length}`, `${soCauXong} / ${moiCau.length} réponses`, `${soCauXong} / ${moiCau.length} answered`) : null}
         dauCauHoi={<>
           {theKetQua}
-          {kyNho && !graded && <div className="mb-4"><MeoKyNho ma={kyNho} /></div>}
+          {kyNho && !graded && !dangGk && <div className="mb-4"><MeoKyNho ma={kyNho} /></div>}
+          {coGiamKhao && !graded && (
+            <div role="tablist" className="mb-4 inline-flex rounded-xl bg-surface2 p-1">
+              {[[false, tr("Từng câu", "Question par question", "One by one")], [true, tr("Giám khảo AI", "Examinateur IA", "AI examiner")]].map(([gt, nhan]) => (
+                <button key={String(gt)} type="button" role="tab" aria-selected={cheDoGk === gt} onClick={() => setCheDoGk(gt)}
+                  className={"cursor-pointer rounded-lg border-0 px-3 py-1.5 font-sans text-sm font-bold " + (cheDoGk === gt ? "bg-surface text-ink shadow-sm" : "bg-transparent text-soft")}>
+                  {nhan}
+                </button>
+              ))}
+            </div>
+          )}
+          {dangGk && <DoiDapGiamKhao ex={ex} mau={dam} dangNhap={soTu || !!apiGiamKhao} {...(apiGiamKhao ? { api: apiGiamKhao } : {})} />}
           {laVietChia && choSuaTruoc && !graded && !Object.keys(banTruoc).length && (
             <p className="m-0 mb-4 flex items-start gap-2 rounded-2xl bg-warn-soft px-4 py-3 text-[13px] font-semibold leading-relaxed text-ink">
               <RotateCcw size={15} className="mt-0.5 shrink-0 text-warn" />
@@ -1930,12 +1954,12 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
             </p>
           )}
         </>}
-        nutPhai={!graded ? (
+        nutPhai={dangGk ? null : !graded ? (
           <>
-            <button type="button" disabled={dangCham} onClick={nopBai}
+            <button type="button" disabled={dangCham || doiChamNoi} onClick={nopBai}
               className="h-10 shrink-0 rounded-xl border-0 px-4 font-sans text-sm font-extrabold text-white shadow-md transition-transform hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 sm:px-5"
-              style={{ background: dam, opacity: dangCham ? 0.6 : 1, cursor: dangCham ? "wait" : "pointer" }}>
-              {dangCham ? tr("Đang chấm…", "Correction en cours…", "Grading…") : tr("Nộp bài", "Envoyer", "Submit")}
+              style={{ background: dam, opacity: dangCham || doiChamNoi ? 0.6 : 1, cursor: dangCham || doiChamNoi ? "wait" : "pointer" }}>
+              {dangCham || doiChamNoi ? tr("Đang chấm…", "Correction en cours…", "Grading…") : laNoi ? tr("Hoàn thành bài", "Terminer", "Finish") : tr("Nộp bài", "Envoyer", "Submit")}
             </button>
             {confirmCount != null && (
               <ConfirmSubmitModal count={confirmCount} onCancel={() => setConfirmCount(null)} onConfirm={() => { setConfirmCount(null); grade(false); }} />

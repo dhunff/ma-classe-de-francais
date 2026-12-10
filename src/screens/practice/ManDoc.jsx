@@ -77,6 +77,7 @@ const NHAN_LOAI = () => ({
   tableau: tr("Đánh dấu OUI hoặc NON", "Cochez OUI ou NON", "Tick OUI or NON"),
   ordre: tr("Sắp xếp lại cho đúng thứ tự", "Remettez dans l'ordre", "Put in order"),
   open: tr("Viết câu trả lời", "Rédigez votre réponse", "Write your answer"),
+  noi: tr("Ghi âm câu trả lời", "Enregistrez votre réponse", "Record your answer"),
   apparier: tr("Ghép cặp", "Associez", "Match"),
   formulaire: tr("Điền phiếu", "Remplissez le formulaire", "Fill in the form"),
 });

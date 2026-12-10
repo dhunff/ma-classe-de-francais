@@ -1,0 +1,246 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+ * GIÁM KHẢO AI ĐỐI ĐÁP (10/12) — bài Nói ở Luyện tập
+ * ═══════════════════════════════════════════════════════════════════════════
+ *
+ * Ba việc, chọn bằng `viec` trong body:
+ *   · bat_dau  { exerciseId }                 → tạo phiên, giám khảo nói câu mở đầu
+ *   · luot     { phienId, audio (base64), duoi } hoặc { phienId, chu } (gõ thay khi không có micro)
+ *                                              → chép lời thí sinh, giám khảo đáp
+ *   · cham     { phienId }                    → chấm cả phiên theo grille PO, hai giám khảo độc lập
+ *
+ * Luật hành xử của giám khảo, lời nhắc, phép kiểm: _shared/giamKhao.js (check:giamkhao). Ở đây chỉ có
+ * quyền, hạn mức, chép lời, gọi mô hình và ghi bảng `giam_khao_phien` (migration 282).
+ *
+ * ══ AN TOÀN ══
+ * · Bài phải là bài luyện tập người gọi MỞ ĐƯỢC (can_open_exercise bằng chính JWT của họ) và có kiểu
+ *   đối đáp (kieuCuaBai). Đề đọc từ database, không nhận từ client.
+ * · Bản ghi âm KHÔNG lưu: gửi thẳng tới whisper rồi bỏ; chỉ bản chép lời nằm trong phiên.
+ * · Lời thí sinh chỉ là dữ liệu: lời nhắc dặn bỏ qua mọi yêu cầu trong đó, và câu giám khảo trả về
+ *   phải qua kiemLoiGiamKhao (không tiếng Việt, không chữa lỗi, không chấm giữa chừng, không lộ vai).
+ * · Hạn mức: 3 phiên mới / 24 giờ cho học sinh thường, VIP qua tranVip. Một phiên tối đa TRAN_LUOT lượt.
+ *
+ * Biến môi trường: OPENAI_API_KEY; GK_AI_MODEL (mặc định như PE_AI_MODEL, rồi gpt-6-luna),
+ * GK_TTS_MODEL (mặc định gpt-4o-mini-tts), PO_STT_MODEL (mặc định whisper-1).
+ */
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.112.4";
+import { CORS, json } from "../_shared/cors.ts";
+import { tranVip } from "../_shared/tranVip.ts";
+// @ts-ignore — JS thuần, dùng chung với trình duyệt và scripts/check-giamkhao.mjs
+import { kieuCuaBai, soLuot, TRAN_LUOT, loiNhacGiamKhao, kiemLoiGiamKhao, loiNhacChamPhien, tongPhien, tieuChiPhien } from "../_shared/giamKhao.js";
+// @ts-ignore
+import { gopDiemPO } from "../_shared/gopDiemPO.js";
+// @ts-ignore
+import { goiMoHinh } from "../_shared/loiNhacPE.js";
+// @ts-ignore
+import { locLoi } from "../_shared/loiViet.js";
+// @ts-ignore
+import { doTroiChay, dongTroiChay, GOI_Y_CHEP_TU_DEM } from "../_shared/troiChay.js";
+
+const HAN_MUC_PHIEN = 3;
+const TRAN_BYTE = 8 * 1024 * 1024;
+const DUOI = new Set(["webm", "mp4", "m4a", "mp3", "wav", "mpeg"]); // OpenAI KHÔNG nhận ogg (nhan-xet-noi)
+const TOC = { A1: 0.85, A2: 0.92, B1: 1, B2: 1.05, C1: 1.08 } as Record<string, number>;
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  if (req.method !== "POST") return json(405, { ok: false, ma: "SAI_PHUONG_THUC" });
+  const KHOA = Deno.env.get("OPENAI_API_KEY");
+  if (!KHOA) return json(503, { ok: false, ma: "CHUA_CAU_HINH_KHOA" });
+
+  const authHeader = req.headers.get("Authorization") ?? "";
+  const token = authHeader.replace(/^Bearer\s+/i, "");
+  if (!token) return json(401, { ok: false, ma: "CHUA_DANG_NHAP" });
+  const url = Deno.env.get("SUPABASE_URL")!;
+  const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const { data: u } = await admin.auth.getUser(token);
+  const userId = u?.user?.id;
+  if (!userId) return json(401, { ok: false, ma: "CHUA_DANG_NHAP" });
+
+  let than: any = null;
+  try { than = await req.json(); } catch { /* kiểm dưới */ }
+  const viec = String(than?.viec ?? "");
+  const model = Deno.env.get("GK_AI_MODEL") || Deno.env.get("PE_AI_MODEL") || "gpt-6-luna";
+
+  /* Đọc đề từ database: tiêu đề, consigne, tình huống (reading_text), các câu của bài. */
+  const docDe = async (exerciseId: string) => {
+    const { data: ex } = await admin.from("exercises").select("id, title, level, consigne, reading_text, store, meta").eq("id", exerciseId).maybeSingle();
+    if (!ex || ex.store !== "practice") return null;
+    const { data: qs } = await admin.from("questions").select("prompt, ord").eq("exercise_id", exerciseId).order("ord");
+    return { ex, de: { tieuDe: ex.title, consigne: ex.consigne, tinhHuong: ex.reading_text, cauHoi: (qs ?? []).map((q: any) => q.prompt).filter(Boolean).slice(0, 10) } };
+  };
+
+  /* Một lượt giám khảo: gọi mô hình, kiểm, gọi lại MỘT lần nếu hỏng; rồi đọc thành tiếng. */
+  const luotGiamKhao = async (cap: string, kieu: string, de: any, luot: any[]) => {
+    const { heThong, nguoiDung } = loiNhacGiamKhao({ cap, kieu, de, luot });
+    let kq: any = null;
+    for (let lan = 0; lan < 2 && !kq?.ok; lan++) {
+      const r: any = await goiMoHinh({ model, khoa: KHOA, heThong, nguoiDung, maxTok: 600, effort: "low" });
+      if (r.ok) kq = kiemLoiGiamKhao(r.tho);
+    }
+    if (!kq?.ok) return null;
+    let audio = "";
+    try {
+      const r = await fetch("https://api.openai.com/v1/audio/speech", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${KHOA}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: Deno.env.get("GK_TTS_MODEL") || "gpt-4o-mini-tts", voice: kieu === "nhap_vai" ? "coral" : "sage",
+          input: kq.replique, response_format: "mp3", speed: TOC[cap] ?? 1,
+          instructions: kieu === "nhap_vai"
+            ? "Parle en français de France, comme le personnage d'un jeu de rôle, ton naturel et vivant, débit clair."
+            : "Parle en français de France, comme un examinateur du DELF : ton calme, neutre et bienveillant, débit clair.",
+        }),
+      });
+      if (r.ok) {
+        const bin = new Uint8Array(await r.arrayBuffer());
+        let s = ""; for (let i = 0; i < bin.length; i += 0x8000) s += String.fromCharCode(...bin.subarray(i, i + 0x8000));
+        audio = btoa(s);
+      }
+    } catch { /* không đọc được thì vẫn hiện chữ */ }
+    return { replique: kq.replique, fin: kq.fin, audio };
+  };
+
+  const capCua = (ex: any) => String(ex.level ?? "B1");
+
+  // ── bat_dau ──
+  if (viec === "bat_dau") {
+    const exerciseId = String(than?.exerciseId ?? "");
+    const asCaller = createClient(url, Deno.env.get("SUPABASE_ANON_KEY") ?? "", { global: { headers: { Authorization: authHeader } } });
+    const { data: duocMo } = await asCaller.rpc("can_open_exercise", { ex_id: exerciseId });
+    if (duocMo !== true) return json(403, { ok: false, ma: "KHONG_MO_DUOC_BAI" });
+    const d = await docDe(exerciseId);
+    const kieu = d ? kieuCuaBai({ meta: d.ex.meta }) : null;
+    if (!d || !kieu) return json(400, { ok: false, ma: "BAI_KHONG_CO_DOI_DAP" });
+
+    const { data: hs } = await admin.from("profiles").select("vip_den").eq("id", userId).maybeSingle();
+    const laVip = !!hs?.vip_den && new Date(hs.vip_den).getTime() > Date.now();
+    const { count } = await admin.from("giam_khao_phien").select("id", { count: "exact", head: true })
+      .eq("user_id", userId).gte("created_at", new Date(Date.now() - 24 * 3600_000).toISOString());
+    if (!laVip && (count ?? 0) >= HAN_MUC_PHIEN) return json(429, { ok: false, ma: "HET_LUOT", han_muc: HAN_MUC_PHIEN });
+    if (laVip) { const tran = await tranVip(admin, userId, "giam-khao"); if (tran) return tran; }
+
+    const cap = capCua(d.ex);
+    const gk = await luotGiamKhao(cap, kieu, d.de, []);
+    if (!gk) return json(502, { ok: false, ma: "AI_TRA_LOI_LOI" });
+    const luot = [{ ai: "gk", chu: gk.replique }];
+    const { data: ph, error } = await admin.from("giam_khao_phien")
+      .insert({ user_id: userId, exercise_id: exerciseId, cap, kieu, luot }).select("id").single();
+    if (error || !ph) return json(500, { ok: false, ma: "LUU_LOI", chi_tiet: error?.message });
+    return json(200, { ok: true, phienId: ph.id, kieu, cap, so_luot: soLuot(kieu, cap), replique: gk.replique, audio: gk.audio, fin: false });
+  }
+
+  // Hai việc sau cần một phiên của CHÍNH người gọi.
+  const phienId = String(than?.phienId ?? "");
+  const { data: ph } = await admin.from("giam_khao_phien").select("*").eq("id", phienId).eq("user_id", userId).maybeSingle();
+  if (!ph) return json(404, { ok: false, ma: "KHONG_THAY_PHIEN" });
+
+  // ── luot ──
+  if (viec === "luot") {
+    if (ph.trang_thai !== "dang") return json(409, { ok: false, ma: "PHIEN_DA_KET_THUC" });
+    const luot: any[] = Array.isArray(ph.luot) ? ph.luot : [];
+    const soHs = luot.filter((l) => l.ai === "hs").length;
+    if (soHs >= Math.min(TRAN_LUOT, soLuot(ph.kieu, ph.cap))) return json(409, { ok: false, ma: "HET_LUOT_TRONG_PHIEN" });
+
+    let chu = "", words: any[] | null = null, go = false;
+    if (typeof than?.audio === "string" && than.audio) {
+      const duoi = String(than?.duoi ?? "webm").toLowerCase();
+      if (!DUOI.has(duoi)) return json(400, { ok: false, ma: "DINH_DANG_KHONG_HO_TRO" });
+      let bin: Uint8Array;
+      try { bin = Uint8Array.from(atob(than.audio), (c) => c.charCodeAt(0)); } catch { return json(400, { ok: false, ma: "AUDIO_HONG" }); }
+      if (bin.length > TRAN_BYTE) return json(413, { ok: false, ma: "BAN_GHI_QUA_LON" });
+      const modelStt = Deno.env.get("PO_STT_MODEL") || "whisper-1";
+      const fd = new FormData();
+      fd.append("file", new File([bin], `luot.${duoi}`), `luot.${duoi}`);
+      fd.append("model", modelStt);
+      fd.append("language", "fr");
+      if (modelStt === "whisper-1") {
+        fd.append("response_format", "verbose_json");
+        fd.append("timestamp_granularities[]", "word");
+        fd.append("prompt", GOI_Y_CHEP_TU_DEM);
+      }
+      const r = await fetch("https://api.openai.com/v1/audio/transcriptions", { method: "POST", headers: { authorization: `Bearer ${KHOA}` }, body: fd }).catch(() => null);
+      if (!r?.ok) return json(502, { ok: false, ma: "AI_TRA_LOI_LOI", buoc: "chep_loi" });
+      const kq: any = await r.json().catch(() => null);
+      chu = String(kq?.text ?? "").trim();
+      const gon = (x: string) => x.toLowerCase().replace(/[^\p{L}]/gu, "");
+      if (gon(chu).includes(gon(GOI_Y_CHEP_TU_DEM))) chu = "";
+      words = Array.isArray(kq?.words) ? kq.words.map((w: any) => ({ word: w.word, start: w.start, end: w.end })) : null;
+    } else if (typeof than?.chu === "string") {
+      chu = than.chu.replace(/\s+/g, " ").trim().slice(0, 1500);
+      go = true;
+    }
+    /* Không nghe được gì: không tính là một lượt, để thí sinh nói lại. */
+    if (!go && chu.length < 2) return json(422, { ok: false, ma: "KHONG_NGHE_RO" });
+    if (go && chu.length < 1) return json(400, { ok: false, ma: "TRONG" });
+
+    const moi = [...luot, { ai: "hs", chu: chu.slice(0, 3000), ...(go ? { go: true } : {}), ...(words ? { words: words.slice(0, 1500) } : {}) }];
+    const het = moi.filter((l) => l.ai === "hs").length >= soLuot(ph.kieu, ph.cap);
+    const d = await docDe(ph.exercise_id);
+    if (!d) return json(404, { ok: false, ma: "KHONG_THAY_BAI" });
+    const gk = await luotGiamKhao(ph.cap, ph.kieu, d.de, moi.map(({ ai, chu }) => ({ ai, chu })));
+    if (!gk) {
+      /* Giám khảo hỏng: vẫn giữ lời thí sinh vừa nói để không mất lượt. */
+      await admin.from("giam_khao_phien").update({ luot: moi, cap_nhat: new Date().toISOString() }).eq("id", ph.id);
+      return json(502, { ok: false, ma: "AI_TRA_LOI_LOI", chep_loi: chu });
+    }
+    const ketThuc = het || (gk.fin && moi.filter((l) => l.ai === "hs").length >= 3);
+    const luotMoi = [...moi, { ai: "gk", chu: gk.replique }];
+    await admin.from("giam_khao_phien").update({ luot: luotMoi, trang_thai: ketThuc ? "xong" : "dang", cap_nhat: new Date().toISOString() }).eq("id", ph.id);
+    return json(200, { ok: true, chep_loi: chu, replique: gk.replique, audio: gk.audio, fin: ketThuc });
+  }
+
+  // ── cham ──
+  if (viec === "cham") {
+    if (ph.ket_qua) return json(200, { ok: true, ket_qua: ph.ket_qua, da_co: true });
+    const luot: any[] = Array.isArray(ph.luot) ? ph.luot : [];
+    const loiHs = luot.filter((l) => l.ai === "hs");
+    if (loiHs.length < 2) return json(400, { ok: false, ma: "PHIEN_QUA_NGAN", thong_bao: "Cần ít nhất hai lượt trả lời để chấm." });
+    const d = await docDe(ph.exercise_id);
+    if (!d) return json(404, { ok: false, ma: "KHONG_THAY_BAI" });
+
+    /* Độ trôi chảy: nối các lượt nói thành một dòng thời gian liền (mỗi lượt sau bắt đầu 0,3 s sau lượt
+       trước), để khoảng lặng GIỮA hai lượt không bị tính là ngập ngừng. Lượt gõ thì bỏ. */
+    let lech = 0; const tu: any[] = [];
+    for (const l of loiHs) {
+      if (!Array.isArray(l.words) || !l.words.length) continue;
+      const dau = l.words[0].start ?? 0;
+      for (const w of l.words) tu.push({ word: w.word, start: w.start - dau + lech, end: w.end - dau + lech });
+      lech = tu[tu.length - 1].end + 0.3;
+    }
+    const troiChay: any = tu.length >= 20 ? doTroiChay(tu, ["TCF", "TCF_TP"].includes(ph.cap) ? "B1" : ph.cap) : { du_lieu: false };
+    const dongTC = troiChay.du_lieu ? dongTroiChay(troiChay) : "";
+
+    const { heThong, heThongDiem, nguoiDung } = loiNhacChamPhien({ cap: ph.cap, kieu: ph.kieu, de: d.de, luot: luot.map(({ ai, chu }) => ({ ai, chu })), dongTroiChay: dongTC });
+    const goi = (h: string, maxTok: number) => goiMoHinh({ model, khoa: KHOA, heThong: h, nguoiDung, maxTok, effort: "low" });
+    const [l1, l2]: any[] = await Promise.all([goi(heThong, 3000), heThongDiem ? goi(heThongDiem, 600) : Promise.resolve({ ok: false })]);
+    if (!l1.ok) return json(502, { ok: false, ma: "AI_TRA_LOI_LOI", buoc: "cham" });
+    const kq: any = l1.tho;
+    const tieuChi = tieuChiPhien(ph.cap, ph.kieu).map((c: any) => c.id);
+    let diem: any = null, chamDoi: any = null;
+    if (tieuChi.length) {
+      const cacLuot: any[] = [kq, ...(l2.ok ? [l2.tho] : [])];
+      let gop: any = gopDiemPO(ph.cap, cacLuot);
+      if (gop.can_luot_ba) { const l3: any = await goi(heThongDiem!, 600); if (l3.ok) { cacLuot.push(l3.tho); gop = gopDiemPO(ph.cap, cacLuot); } }
+      diem = Object.fromEntries(tieuChi.filter((id) => typeof gop.diem[id] === "number").map((id) => [id, gop.diem[id]]));
+      if (Object.keys(diem).length !== tieuChi.length) return json(502, { ok: false, ma: "AI_TRA_VE_SAI_KHUON" });
+      chamDoi = { so_luot: gop.so_luot, lech_lon_nhat: gop.lech_lon_nhat, chua_chac: gop.chua_chac };
+    }
+    const chuoi = (x: unknown, n: number) => (typeof x === "string" ? x.trim().slice(0, n) : "");
+    const lyDo: Record<string, string> = {};
+    for (const id of tieuChi) if (typeof kq.ly_do?.[id] === "string") lyDo[id] = chuoi(kq.ly_do[id], 400);
+    const vanHs = loiHs.map((l) => l.chu).join("\n");
+    const ketQua = {
+      ...(diem ? { diem, ly_do: lyDo, tong: tongPhien(ph.cap, ph.kieu, diem), cham_doi: chamDoi } : { muc: /^(A1|A2|B1|B2|C1|C2)$/.test(kq.muc) ? kq.muc : null }),
+      tong_quat: chuoi(kq.tong_quat, 1200),
+      loi: locLoi(kq.loi, vanHs).loi.filter((l: any) => l.loai !== "orthographe" && l.loai !== "ponctuation").slice(0, 8),
+      cau_hay: (Array.isArray(kq.cau_hay) ? kq.cau_hay : []).map((x: any) => ({ cau: chuoi(x?.cau, 300), khi_nao: chuoi(x?.khi_nao, 200) })).filter((x: any) => x.cau).slice(0, 3),
+      co_go: loiHs.some((l) => l.go),
+      ...(troiChay.du_lieu ? { troi_chay: troiChay } : {}),
+      model,
+    };
+    await admin.from("giam_khao_phien").update({ ket_qua: ketQua, trang_thai: "xong", cap_nhat: new Date().toISOString() }).eq("id", ph.id);
+    return json(200, { ok: true, ket_qua: ketQua });
+  }
+
+  return json(400, { ok: false, ma: "VIEC_KHONG_HOP_LE" });
+});
