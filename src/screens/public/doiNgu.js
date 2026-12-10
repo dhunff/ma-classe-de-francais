@@ -62,4 +62,11 @@ export const DOI_NGU = [
     gioiThieu: "Xây và vận hành FRACILE: trình soạn đề, bộ máy thi thử, "
       + "và đường chấm bài.",
   },
+  {
+    /* 10/12, chủ dự án thêm: giáo viên, người soạn đề. Chưa có ảnh (thẻ hiện chữ cái đầu)
+       và chưa có bằng cấp: chỉ ghi vai trò chủ dự án cung cấp. */
+    ten: "Trần Đoàn Hải Yến",
+    chucDanh: "Teacher & Exam Writer",
+    gioiThieu: "Giảng dạy và soạn đề luyện thi cho FRACILE.",
+  },
 ];
