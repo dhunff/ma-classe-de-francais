@@ -109,6 +109,13 @@ ca("soCauGan trả thua (màn Nghe & Nói đọc kq.thua)", Array.isArray(soCauG
 const nn = readFileSync("src/screens/student/NgheNoi.jsx", "utf8");
 ca("Nghe & Nói: phát âm đạt từ 70 %", /kieu === "phat_am" \? 0\.7 : 0\.9/.test(nn) && /nguongDat\(kieu\)\)\.length/.test(nn));
 ca("noiTuVung chấm câu bằng soCauGan", /soCauGan\(cau, n\)/.test(noi));
+// 10/12: đọc từ không theo thứ tự vẫn tô xanh từ đúng; thuật ngữ C2 nghe lệch vẫn đạt; nghe liên tục để không chốt giữa chừng.
+{ const k = soCauGan("L'abus d'engrais azoté pollue les nappes phréatiques.", "nappes phréatiques pollue azoté engrais");
+  const xanh = k.tu.filter((t) => t.khop === "dung").map((t) => t.goc);
+  ca("đọc lộn thứ tự: từ đúng vẫn xanh", ["engrais", "azoté", "pollue", "nappes", "phréatiques"].every((w) => xanh.includes(w)), xanh.join(",")); }
+ca("« l'engrais azoté » nghe ra « l'engrais à Zoé » thì đạt", giongAm("l'engrais azoté", "l'engrais à Zoé") >= NGUONG_NOI);
+ca("« l'engrais azoté » nghe ra « les engrais azotés » thì đạt", soCauGan("l'engrais azoté", "les engrais azotés").diem >= NGUONG_NOI);
+ca("nhận giọng chạy liên tục, tự dừng khi im lặng", /r\.continuous = true/.test(noi) && /henDung\(/.test(noi));
 ca("noiTuVung dùng giongAm và ngưỡng từ 0.7", /giongAm\(/.test(noi) && /NGUONG_TU = 0\.7/.test(noi));
 
 console.log(`\n${dat} đạt, ${hong} hỏng`);

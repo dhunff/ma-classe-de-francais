@@ -35,11 +35,14 @@ const chamTu = (fr, nghe) => {
   for (const n of nghe) {
     const du = soCau(fr, n, { dau: false, amGan: true });
     const goc = soCau(boMaoTu(fr), n, { dau: false, amGan: true });
-    /* Cụm nhiều từ (bài nhỏ Giáo trình: « nous sommes », « comment allez-vous ») còn được chấm từng từ theo âm. */
-    const am = Math.max(giongAm(fr, n), giongAm(boMaoTu(fr), n), soCauGan(fr, n).diem);
-    const diem = Math.max(du.diem, goc.diem, am);
-    /* Đạt nhờ so theo âm thì tô mọi từ xanh, đừng để từ mẫu đỏ trong khi báo đúng. */
-    const tu = am >= NGUONG_TU && am > Math.max(du.diem, goc.diem) ? du.tu.map((t) => ({ ...t, khop: "dung" })) : du.tu;
+    /* Cụm nhiều từ (bài nhỏ Giáo trình: « nous sommes », thuật ngữ C1, C2: « l'engrais azoté ») còn được chấm từng
+       từ theo âm, không cần đúng thứ tự (soCauGan): từ nào nghe ra thì tô xanh từ đó. */
+    const g = soCauGan(fr, n);
+    const ca = Math.max(giongAm(fr, n), giongAm(boMaoTu(fr), n));
+    const diem = Math.max(du.diem, goc.diem, ca, g.diem);
+    /* Đạt nhờ so cả cụm theo âm thì tô mọi từ xanh, đừng để từ mẫu đỏ trong khi báo đúng. */
+    const tu = ca >= NGUONG_TU && ca >= g.diem && ca > Math.max(du.diem, goc.diem) ? du.tu.map((t) => ({ ...t, khop: "dung" }))
+      : g.diem > du.diem ? g.tu : du.tu;
     if (!tot || diem > tot.diem) tot = { ...du, tu, diem, chu: n };
   }
   return tot;
@@ -70,7 +73,11 @@ export function LuotNoi({ kieu, mau, xong, dangMo, onDat, onBoQua }) {
     if (!L) return;
     setLoi(""); setKq(null); setTam(null);
     const r = new L();
-    r.lang = "fr-FR"; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
+    /* continuous: thuật ngữ dài (C1, C2: « l'engrais azoté ») hay bị ngập ngừng giữa hai từ; chế độ một lượt thì bộ
+       nhận giọng chốt ngay sau từ đầu và học sinh bị chấm thiếu (10/12). Nghe tiếp, tự dừng khi im lặng một lúc. */
+    r.lang = "fr-FR"; r.interimResults = true; r.maxAlternatives = 5; r.continuous = true;
+    let hen = null;
+    const henDung = (ms) => { clearTimeout(hen); hen = setTimeout(() => { if (rec.current === r) { try { r.stop(); } catch { /* bỏ qua */ } } }, ms); };
     const cham = kieu === "tu" ? chamTu : chamCau;
     let nghe = [], moiNhat = "";
     let hong = false;
@@ -85,6 +92,7 @@ export function LuotNoi({ kieu, mau, xong, dangMo, onDat, onBoQua }) {
       if (!moiNhat) return;
       const k = cham(mau, [moiNhat]);
       setTam(k);
+      henDung(kieu === "tu" ? 1800 : 2500);
       /* Đã nghe ra đủ mọi từ: dừng luôn, không chờ khoảng lặng. */
       if (k.tu.length && k.tu.every((t) => t.khop !== "thieu")) { try { r.stop(); } catch { /* bỏ qua */ } }
     };
@@ -99,6 +107,7 @@ export function LuotNoi({ kieu, mau, xong, dangMo, onDat, onBoQua }) {
             : tr("Chưa nghe được lần này, thử lại nhé.", "Échec, réessayez.", "Didn't work, try again."));
     };
     r.onend = () => {
+      clearTimeout(hen);
       rec.current = null;
       if (hong) return;
       if (moiNhat && !nghe.includes(moiNhat)) nghe.push(moiNhat);

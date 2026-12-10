@@ -64,27 +64,30 @@ export function giongAm(mau, nghe) {
   return Math.round(tot * 1000) / 1000;
 }
 
-/* Câu ví dụ (10/12, chủ dự án: « nới luôn phần nói câu ví dụ như vậy »): căn câu mẫu với câu nghe được bằng LCS
-   như soCau, nhưng hai từ được coi là khớp khi chuỗi âm giống từ 70 % (« neuf » khớp « œuf », « frigot » khớp
-   « frigo »). Từ nói THÊM không bị trừ (chỉ liệt kê ở `thua`). Dùng chung cho Học từ (trình duyệt) và
-   Edge Function cham-phat-am (Nghe & Nói). → { tu: [{ goc, viet, khop: "dung" | "thieu" }], dung, tong, diem, thua } */
+/* Câu ví dụ (10/12, chủ dự án: « nới luôn phần nói câu ví dụ như vậy », rồi « đọc từ không theo thứ tự nhưng
+   đúng thì vẫn bôi xanh »): mỗi từ của câu mẫu tìm một từ CHƯA DÙNG trong câu nghe được, ở BẤT KỲ vị trí nào,
+   khớp khi chuỗi âm giống từ 70 % (« neuf » khớp « œuf »); ưu tiên từ giống nhất, rồi từ gần vị trí dự kiến.
+   Từ nói THÊM không bị trừ (chỉ liệt kê ở `thua`). Dùng chung cho Học từ (trình duyệt) và Edge Function
+   cham-phat-am (Nghe & Nói). → { tu: [{ goc, viet, khop: "dung" | "thieu" }], dung, tong, diem, thua } */
 export const NGUONG_TU_GAN = 0.7;
 export function soCauGan(mau, nghe) {
   const a = tachTu(mau), b = tachTu(nghe);
   const aa = a.map(amTu), bb = b.map(amTu);
   const n = a.length, m = b.length;
-  const khop = (i, j) => aa[i] === bb[j] || giongChuoi(aa[i], bb[j]) >= NGUONG_TU_GAN;
-  const L = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
-  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = khop(i, j) ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
-  const tu = [], thua = [];
-  let i = 0, j = 0;
-  while (i < n && j < m) {
-    if (khop(i, j)) { tu.push({ goc: a[i], viet: b[j], khop: "dung" }); i++; j++; }
-    else if (L[i + 1][j] >= L[i][j + 1]) { tu.push({ goc: a[i], viet: "", khop: "thieu" }); i++; }
-    else thua.push(b[j++]);
+  /* Ghép tham lam trên MỌI cặp (từ mẫu, từ nghe), cặp tốt nhất trước: trùng nguyên chữ > trùng chuỗi âm > giống
+     theo âm; hoà thì cặp gần vị trí dự kiến hơn. Nhờ vậy « les » không bị « l' » đứng trước giành mất. */
+  const chu = (w) => w.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/['’]/g, "");
+  const cap = [];
+  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) {
+    const g = chu(a[i]) === chu(b[j]) ? 3 : aa[i] === bb[j] ? 2 : giongChuoi(aa[i], bb[j]);
+    if (g < NGUONG_TU_GAN) continue;
+    cap.push({ i, j, g, lech: Math.abs(j - (m > 1 && n > 1 ? (i * (m - 1)) / (n - 1) : 0)) });
   }
-  while (i < n) tu.push({ goc: a[i++], viet: "", khop: "thieu" });
-  while (j < m) thua.push(b[j++]);
+  cap.sort((x, y) => y.g - x.g || x.lech - y.lech);
+  const ghep = new Array(n).fill(-1), daDung = new Array(m).fill(false);
+  for (const c of cap) if (ghep[c.i] < 0 && !daDung[c.j]) { ghep[c.i] = c.j; daDung[c.j] = true; }
+  const tu = a.map((goc, i) => (ghep[i] < 0 ? { goc, viet: "", khop: "thieu" } : { goc, viet: b[ghep[i]], khop: "dung" }));
+  const thua = b.filter((_, j) => !daDung[j]);
   const dung = tu.filter((t) => t.khop === "dung").length;
   return { tu, dung, tong: n, diem: n ? Math.round((dung / n) * 1000) / 1000 : 0, thua };
 }
