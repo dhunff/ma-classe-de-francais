@@ -89,7 +89,15 @@ export function phanTichBang(k) {
   const tho = hang.map((h) => h.map(cauPhap));
   const soO = (j) => hang.filter((h) => typeof h[j] === "string" && h[j].trim()).length;
   const cotPhap = (j) => { const n = soO(j); return n > 0 && tho.filter((h) => h[j]).length / n >= 0.6; };
-  const phap = tho.map((h, i) => h.map((c, j) => (!c ? null : cotPhap(j) ? c : (c !== String(hang[i][j]).trim() ? c : null))));
+  // Cột không phải tiếng Pháp: nhận vế SAU « : » (« Thân mật: Salut, Léo ! ») và vế TRƯỚC « : » không
+  // có chữ số (« les parents: bố mẹ »). KHÔNG nhận dạng ngoặc đơn ở cột đó: vế trước thường là tiếng Việt
+  // không mang dấu riêng (« Chào (gặp hoặc chia tay) », « em bé (luôn giống đực) »), và « Bài 1: … ».
+  const nhanMotVe = (o, c) => {
+    const t = String(o).trim();
+    if (t.endsWith(c) && /:\s*$/.test(t.slice(0, t.length - c.length))) return true;
+    return t.startsWith(c) && /^:\s/.test(t.slice(c.length)) && !/\d/.test(c);
+  };
+  const phap = tho.map((h, i) => h.map((c, j) => (!c ? null : cotPhap(j) ? c : (nhanMotVe(hang[i][j], c) ? c : null))));
   // Cột tiếng Pháp chính: cột có nhiều ô tiếng Pháp nhất; « Nghe lần lượt » đọc cột này.
   const soCot = Math.max(0, ...hang.map((h) => h.length));
   const demCot = Array.from({ length: soCot }, (_, j) => phap.filter((h) => h[j]).length);

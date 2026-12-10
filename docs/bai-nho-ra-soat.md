@@ -3,7 +3,7 @@
 Sinh bởi `node scripts/giao-trinh/ra-bai-nho.mjs` (dùng đúng phanTichBang + lapLuot của giao diện). Chỉ xét bảng từ 3 dòng.
 Chưa có giáo trình A2 trong `src/content/giaoTrinh/` nên chưa rà A2.
 
-Tổng: 114 bảng, 97 bảng có bài nhỏ, 17 bảng không có.
+Tổng: 114 bảng, 96 bảng có bài nhỏ, 18 bảng không có.
 
 | Bảng | Số dòng | Bài nhỏ | Chi tiết / lý do |
 |---|---|---|---|
@@ -11,7 +11,7 @@ Tổng: 114 bảng, 97 bảng có bài nhỏ, 17 bảng không có.
 | a1-cd1-khoi-dong #2 (docCd1.js, KHOI_CD1) | 5 | có | bảng ngắn; ghép « Tiếng Pháp » ↔ « Tiếng Việt »; dạng: noi, nghe, ghep, go, lat |
 | a1-cd1-tv-chao-hoi #0 (docCd1.js, KHOI_CD1) | 17 | có | 3 nhóm + tổng hợp; ghép « Tiếng Pháp » ↔ « Nghĩa »; dạng: noi, dien, nghe, ghep, go, lat; có câu ví dụ |
 | a1-cd1-tv-lich-su #0 (docCd1.js, KHOI_CD1) | 10 | có | 2 nhóm + tổng hợp; ghép « Tiếng Pháp » ↔ « Nghĩa »; dạng: noi, nghe, ghep, go, lat |
-| a1-cd1-tv-chu-cai #0 (docCd1.js, KHOI_CD1) | 13 | không | dưới 2 dòng vừa có tiếng Pháp vừa có ô ghép |
+| a1-cd1-tv-chu-cai #0 (docCd1.js, KHOI_CD1) | 13 | không | không có cột tiếng Pháp |
 | a1-cd1-tv-chu-cai #1 (docCd1.js, KHOI_CD1) | 11 | có | 2 nhóm + tổng hợp; ghép « Tên tiếng Pháp » ↔ « Dấu / ký hiệu »; dạng: noi, dien, nghe, ghep, go, lat; có câu ví dụ |
 | a1-cd1-tv-so #0 (docCd1.js, KHOI_CD1) | 6 | có | bảng ngắn; ghép « 0 à 16 » ↔ « 17 à 39 »; dạng: noi, nghe, xep, ghep, go, lat; xếp theo haiCot |
 | a1-cd1-tv-quoc-gia #0 (docCd1.js, KHOI_CD1) | 25 | có | 5 nhóm + tổng hợp; ghép « Quốc gia » ↔ « Quốc tịch (nam / nữ) »; dạng: noi, nghe, xep, ghep, go, lat; xếp theo maoTu |
@@ -116,7 +116,7 @@ Tổng: 114 bảng, 97 bảng có bài nhỏ, 17 bảng không có.
 | a1-p0-de-mau #2 (docP0.js, KHOI_P0) | 4 | có | bảng ngắn; ghép « Bài » ↔ « Nhiệm vụ trong đề mẫu »; dạng: noi, nghe, ghep, go, lat |
 | a1-p0-de-mau #4 (docP0.js, KHOI_P0) | 4 | có | bảng ngắn; ghép « Bài » ↔ « Nhiệm vụ trong đề mẫu »; dạng: noi, nghe, ghep, go, lat |
 | a1-p0-ngay-thi #4 (docP0.js, KHOI_P0) | 25 | có | 5 nhóm + tổng hợp; ghép « Tiếng Pháp » ↔ « Nghĩa »; dạng: noi, nghe, ghep, go, lat |
-| a1-p0-sinh-ton #1 (docP0.js, KHOI_P0) | 13 | có | 0 nhóm + tổng hợp; ghép « Đọc gần giống » ↔ « Chữ »; dạng:  |
+| a1-p0-sinh-ton #1 (docP0.js, KHOI_P0) | 13 | không | không có cột tiếng Pháp |
 | a1-p0-sinh-ton #4 (docP0.js, KHOI_P0) | 16 | có | 3 nhóm + tổng hợp; ghép « Chữ » ↔ « Số »; dạng: noi, nghe, ghep, go, lat |
 | a1-p0-sinh-ton #7 (docP0.js, KHOI_P0) | 4 | có | bảng ngắn; ghép « Từ » ↔ « Nhóm »; dạng: lat, noi, nghe, go |
 | a1-p0-sinh-ton #9 (docP0.js, KHOI_P0) | 7 | có | bảng ngắn; ghép « Cách đọc » ↔ « Nghĩa »; dạng: noi, nghe, ghep, go, lat |

@@ -7,7 +7,7 @@ import { phat } from "./amThanh.js";
 import { CHU_CAI, DAU, IPA } from "../content/nguPhap/nhapMon.js";
 import AM from "../content/nguPhap/amThanh.json";
 import { NutNghe, phatUrl, docVaCho, dungDoc } from "./docCau.jsx";
-import { cauPhap, phanTichBang } from "./baiNho/phanTichBang.js";
+import { cauPhap, phanTichBang, tachGop } from "./baiNho/phanTichBang.js";
 import BaiNho from "./baiNho/BaiNho.jsx";
 
 export { NutNghe, phatUrl, cauPhap };
@@ -177,20 +177,29 @@ function BangTuongTac({ k }) {
                       </td>
                     );
                     if (!cau) return <td key={j} className={td}>{o}</td>;
-                    const laCaO = cau === String(o).trim();
-                    return (
-                      <td key={j} className={td}>
-                        {laCaO ? (
-                          <button type="button" onClick={() => nghe1(i, j, cau)} title={tr("Nghe", "Écouter", "Listen")}
-                            className={"group inline-flex cursor-pointer items-start gap-1.5 rounded-lg border-0 bg-transparent p-0 text-left font-sans text-sm " + (dang === khoa ? "font-bold text-primary" : "text-ink hover:text-primary")}>
-                            <span className={"mt-0.5 inline-grid h-5 w-5 shrink-0 place-items-center rounded-full " + (dang === khoa ? "bg-primary text-on-primary" : "bg-primary-soft text-primary group-hover:bg-primary group-hover:text-on-primary")}><Volume2 size={11} /></span>
-                            <span lang="fr">{o}</span>
-                          </button>
-                        ) : (
-                          <>{o}<NutNghe cau={cau} /></>
-                        )}
-                      </td>
+                    const chuO = String(o).trim();
+                    // Nút nghe dùng chung: cả ô tiếng Pháp, hoặc vế tiếng Pháp của ô gộp.
+                    const nutNghe = (chu) => (
+                      <button type="button" onClick={() => nghe1(i, j, cau)} title={tr("Nghe", "Écouter", "Listen")}
+                        className={"group inline-flex cursor-pointer items-start gap-1.5 rounded-lg border-0 bg-transparent p-0 text-left font-sans text-sm " + (dang === khoa ? "font-bold text-primary" : "text-ink hover:text-primary")}>
+                        <span className={"mt-0.5 inline-grid h-5 w-5 shrink-0 place-items-center rounded-full " + (dang === khoa ? "bg-primary text-on-primary" : "bg-primary-soft text-primary group-hover:bg-primary group-hover:text-on-primary")}><Volume2 size={11} /></span>
+                        <span lang="fr">{chu}</span>
+                      </button>
                     );
+                    if (cau === chuO) return <td key={j} className={td}>{nutNghe(o)}</td>;
+                    // Ô gộp « se réveiller: thức giấc », « vent (gió) »: nút nghe ở NGAY vế tiếng Pháp,
+                    // nghĩa chữ nhạt phía sau (trước đây nút nằm sau cả ô, sau phần tiếng Việt).
+                    const gop = tachGop(chuO);
+                    if (gop && gop.phap === cau) {
+                      const haiCham = /^(.+?):\s+(.+)$/.test(chuO);
+                      return (
+                        <td key={j} className={td}>
+                          {nutNghe(gop.phap)}
+                          <span className="text-soft">{haiCham ? `: ${gop.nghia}` : ` (${gop.nghia})`}</span>
+                        </td>
+                      );
+                    }
+                    return <td key={j} className={td}>{o}<NutNghe cau={cau} /></td>;
                   })}
                 </tr>
               );
