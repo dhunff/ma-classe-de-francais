@@ -83,7 +83,7 @@ ca("kiểm quyền mở bài bằng JWT người gọi", /rpc\("can_open_exercis
 ca("không nhận phiếu chấm hay điểm từ client", !/than\?\.(ket_qua|diem|luot)\b/.test(ham));
 ca("phiên phải của chính người gọi", /\.eq\("user_id", userId\)/.test(ham));
 ca("câu giám khảo đi qua bộ lọc", /kiemLoiGiamKhao\(/.test(ham));
-const mig = readFileSync("supabase/migrations/282_giam_khao_phien.sql", "utf8");
+const mig = readFileSync("supabase/migrations/283_giam_khao_phien.sql", "utf8");
 ca("bảng thu quyền ghi của trình duyệt", /revoke insert, update, delete, truncate on public\.giam_khao_phien from authenticated/.test(mig) && /revoke all on public\.giam_khao_phien from anon/.test(mig));
 ca("bảng không có policy ghi", !/for (insert|update|delete|all)/i.test(mig));
 const ui = boChuThich(readFileSync("src/screens/practice/DoiDapGiamKhao.jsx", "utf8"));

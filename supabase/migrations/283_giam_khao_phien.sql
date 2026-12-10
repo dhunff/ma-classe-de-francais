@@ -1,4 +1,4 @@
--- 282 (10/12/2026, chủ dự án: « cho AI đóng vai giám khảo đối đáp thật, nhưng phải được train để trở thành
+-- 283 (10/12/2026, chủ dự án: « cho AI đóng vai giám khảo đối đáp thật, nhưng phải được train để trở thành
 -- giám khảo chấm thi »). Bảng phiên đối đáp với giám khảo AI ở bài Nói Luyện tập.
 --
 -- Một dòng mỗi phiên: các lượt lời (giám khảo / thí sinh, bản CHÉP LỜI, kèm mốc thời gian từng từ để đo độ

@@ -9,7 +9,7 @@
  *   · cham     { phienId }                    → chấm cả phiên theo grille PO, hai giám khảo độc lập
  *
  * Luật hành xử của giám khảo, lời nhắc, phép kiểm: _shared/giamKhao.js (check:giamkhao). Ở đây chỉ có
- * quyền, hạn mức, chép lời, gọi mô hình và ghi bảng `giam_khao_phien` (migration 282).
+ * quyền, hạn mức, chép lời, gọi mô hình và ghi bảng `giam_khao_phien` (migration 283).
  *
  * ══ AN TOÀN ══
  * · Bài phải là bài luyện tập người gọi MỞ ĐƯỢC (can_open_exercise bằng chính JWT của họ) và có kiểu
