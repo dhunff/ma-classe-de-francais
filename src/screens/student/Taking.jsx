@@ -15,7 +15,7 @@ import SplitPane from "../practice/SplitPane.jsx";
 import FocusShell, { FOCUS_TOP } from "../practice/FocusShell.jsx";
 import { BocSoTu } from "../practice/SoTuMoi.jsx";
 import KhoiDeBai from "../practice/KhoiDeBai.jsx";
-import ManDoc from "../practice/ManDoc.jsx";
+import ManDoc, { DeBaiViet } from "../practice/ManDoc.jsx";
 import AudioBar from "../practice/AudioBar.jsx";
 import RichTextEditor from "../../editor/RichTextEditor.jsx";
 import { BookOpen, GraduationCap, MoreVertical, Pencil, Copy, Trash2, RotateCcw, Image as ImageIcon, X, Phone, Calendar, Target, Briefcase, ChevronLeft, TrendingUp, Clock, CheckCircle } from "lucide-react";
@@ -148,6 +148,11 @@ function Taking({ ex, name, setSubmissions, done }) {
     }
   };
 
+  /* Bài Đọc có văn bản, bài Nghe có audio chung, bài Viết có câu tự luận: màn chia đôi (ManDoc),
+     cùng nháp tự lưu, đồng hồ, nộp như màn cũ. Viết (10/12): đề bên trái, khung viết cao bên phải. */
+  const ngheChia = !!(ex.audioLuyen || ex.audioUrl) && exSkills(ex).includes("Écoute");
+  const vietChia = !ngheChia && exSkills(ex).includes("Production écrite") && ex.questions.some((q) => q.type === "open");
+
   const questionCards = ex.questions.map((q, i) => (
     <div key={q.id} className={"mcf-card rounded-3xl border border-solid bg-surface p-5 shadow-[0_6px_24px_rgba(15,23,42,0.05)] transition-colors " + (isQuestionAnswered(q, answers[q.id]) ? "border-primary/40" : "border-line")}>
       <div className="mb-3.5 flex items-start gap-3">
@@ -204,20 +209,21 @@ function Taking({ ex, name, setSubmissions, done }) {
           )}
         </div>
       ) : q.type === "open" ? (
-        <KhungViet value={answers[q.id] || ""} readOnly={locked} onChange={(html) => setAnswers({ ...answers, [q.id]: html })} />
+        <KhungViet cao={vietChia} value={answers[q.id] || ""} readOnly={locked} onChange={(html) => setAnswers({ ...answers, [q.id]: html })} />
       ) : (
         <OTraLoi value={answers[q.id] || ""} disabled={locked} onChange={(v) => setAnswers({ ...answers, [q.id]: v })} />
       )}
     </div>
   ));
 
-  /* Bài Đọc có văn bản: màn chia đôi (09/12, ManDoc), cùng nháp tự lưu, đồng hồ, nộp như màn cũ. */
-  const ngheChia = !!(ex.audioLuyen || ex.audioUrl) && exSkills(ex).includes("Écoute");
-  if (ngheChia || (ex.readingText && exSkills(ex).includes("Lecture"))) {
+  if (ngheChia || vietChia || (ex.readingText && exSkills(ex).includes("Lecture"))) {
     return (
       <ManDoc ex={ex} luu leon={false} remaining={locked ? null : remaining} daNop={locked} onThoat={done} moTaThoat={t("quit_draft")}
         thanhNghe={ngheChia ? <AudioBar src={ex.audioLuyen || ex.audioUrl} stickyTop={0} /> : null}
-        tenTrai={ngheChia ? tr("Lời nghe", "Transcription", "Transcript") : null}
+        tenTrai={ngheChia ? tr("Lời nghe", "Transcription", "Transcript") : vietChia ? tr("Đề bài", "Sujet", "Task") : null}
+        tenPhai={vietChia ? tr("Bài làm", "Votre copie", "Your answer") : null}
+        anHuongDan={vietChia}
+        deTrai={vietChia ? <DeBaiViet ex={ex} /> : null}
         cau={ex.questions.map((q, i) => ({ id: q.id, loai: q.type, xong: isQuestionAnswered(q, answers), node: questionCards[i] }))}
         tenPhan={ex.title}
         dongDaLam={`${t("taking.answered")} ${answeredCount} / ${ex.questions.length}` + (savedAt ? ` · ${tr("đã lưu nháp", "brouillon enregistré", "draft saved")} ${savedAt.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}` : "")}

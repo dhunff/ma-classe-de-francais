@@ -1093,6 +1093,8 @@ const mockPendingTasks = [
 /* Màn làm bài: chỉ nạp khi bấm xem vì PracticeHub chạm storageShim. Chấm bằng hàm giả,
    không gọi máy chủ. Đủ dạng hay gặp: đáp án ngắn, đáp án dài, Đúng/Sai, điền từ. */
 const PracticeWorkspaceThu = React.lazy(() => import("./PracticeHub.jsx").then((m) => ({ default: m.PracticeWorkspace })));
+/* 10/12: màn làm bài được giao (Taking). Nháp, nộp đi qua storage thật: ở trang xem thử (khách) chúng hỏng im lặng. */
+const TakingThu = React.lazy(() => import("./screens/student/Taking.jsx"));
 const BAI_THU = {
   id: "thu-man-lam-bai", title: "Écoute A1 : quelle heure est-il ?", level: "A1", skills: ["Écoute"], skill: "Écoute", audioUrl: "/thu.mp3",
   consigne: "<p>Écoutez le document, puis répondez aux questions.</p>",
@@ -1187,6 +1189,7 @@ function LuyenCapThu() {
   const [baiNoi, setBaiNoi] = useState(false);
   const [baiDocDai, setBaiDocDai] = useState(false);
   const [baiViet, setBaiViet] = useState(false);
+  const [baiGiao, setBaiGiao] = useState(false);
   const moBuoc = (o) => (o.buoc === "khoa" ? setBaoKhoa("Làm xong bước trước để mở bước này.") : (setBaoKhoa(null), setMa(o.kn.ma)));
   const ids = Object.values(KY_NANG).flatMap((c) => Object.values(c).flat()).flatMap((k) => k.bai.map((id) => ({ id, level: k.ma.slice(0, 2), title: "Écoute " + k.ma.slice(0, 2) + " : bài mẫu " + id.slice(-4), questions: [{}, {}, {}, {}, {}], price: 19000, vong: "hoc" })));
   for (const [i, v] of [[1, "on"]]) { const e = ids.find((x) => x.id === KY_NANG.B1.CO[1].bai[i]); if (e) e.vong = v; }
@@ -1217,6 +1220,8 @@ function LuyenCapThu() {
       <label className="mb-4 flex items-center gap-2 text-sm font-bold text-ink"><input type="checkbox" checked={baiTcf} onChange={(e) => setBaiTcf(e.target.checked)} /> Bài nghe TCF</label>
       <label className="mb-4 flex items-center gap-2 text-sm font-bold text-ink"><input type="checkbox" checked={baiNoi} onChange={(e) => setBaiNoi(e.target.checked)} /> Bài nói</label>
       <label className="mb-4 flex items-center gap-2 text-sm font-bold text-ink"><input type="checkbox" checked={baiViet} onChange={(e) => setBaiViet(e.target.checked)} /> Bài viết (màn chia đôi)</label>
+      <label className="mb-4 flex items-center gap-2 text-sm font-bold text-ink"><input type="checkbox" checked={baiGiao} onChange={(e) => setBaiGiao(e.target.checked)} /> Bài viết được giao (Taking)</label>
+      {baiGiao && <React.Suspense fallback={null}><TakingThu ex={{ ...BAI_VIET_THU, id: "giao-thu" }} name="Linh" setSubmissions={() => {}} done={() => setBaiGiao(false)} /></React.Suspense>}
       <label className="mb-4 flex items-center gap-2 text-sm font-bold text-ink"><input type="checkbox" checked={loiNghe} onChange={(e) => setLoiNghe(e.target.checked)} /> Lời nghe và phân tích</label>
       {loiNghe && <LoiNgheBai key={String(vipThu)} exId="thu" onMuaVip={() => {}} thu={vipThu ? LOI_NGHE_THU : { khoa: "vip" }} cau={CAU_NGHE_THU} />}
       {lamBai && <React.Suspense fallback={null}><PracticeWorkspaceThu key={`${baiDoc}${baiNoi}${baiTcf}${baiDocDai}${baiViet}`} ex={baiViet ? BAI_VIET_THU : baiDocDai ? BAI_DOC_DAI : baiTcf ? BAI_TCF_THU : baiNoi ? BAI_NOI_THU : baiDoc ? BAI_DOC_THU : BAI_THU} back={() => setLamBai(false)} onFinish={() => {}} chamBang={baiDocDai ? chamDocThu : chamThu}

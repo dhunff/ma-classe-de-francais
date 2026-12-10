@@ -24,7 +24,7 @@ import SplitPane from "./screens/practice/SplitPane.jsx";
 import FocusShell, { FOCUS_TOP } from "./screens/practice/FocusShell.jsx";
 import { BocSoTu } from "./screens/practice/SoTuMoi.jsx";
 import KhoiDeBai from "./screens/practice/KhoiDeBai.jsx";
-import ManDoc, { HangChon } from "./screens/practice/ManDoc.jsx";
+import ManDoc, { HangChon, DeBaiViet } from "./screens/practice/ManDoc.jsx";
 import AudioBar from "./screens/practice/AudioBar.jsx";
 import { TuVungBai, GiaiThichBai } from "./screens/practice/TaiLieuBai.jsx";
 import Builder from "./screens/teacher/Builder.jsx";
@@ -1911,20 +1911,7 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
         tenTrai={laNgheChia ? tr("Lời nghe", "Transcription", "Transcript") : laVietChia ? tr("Đề bài", "Sujet", "Task") : null}
         tenPhai={laVietChia ? tr("Bài làm", "Votre copie", "Your answer") : null}
         anHuongDan={laVietChia}
-        deTrai={laVietChia ? (
-          <>
-            {ex.consigne && (
-              <div className="rounded-2xl border border-solid border-line bg-surface px-5 py-4">
-                <span className="inline-block rounded-full px-2.5 py-0.5 text-xs font-extrabold text-white" style={{ background: dam }}>{tr("Đề bài", "Sujet", "Task")}</span>
-                {/* Nội dung do giáo viên soạn, cùng mức tin cậy với KhoiDeBai. */}
-                <div className="mt-2 text-[16.5px] leading-relaxed text-ink [&_p]:m-0 [&_p+p]:mt-2" dangerouslySetInnerHTML={{ __html: ex.consigne }} />
-              </div>
-            )}
-            {ex.readingText && (/<[a-z][^>]*>/i.test(ex.readingText)
-              ? <div className="mcf-van-ban mt-5 text-ink" style={{ lineHeight: 1.85, fontSize: 16.5 }} dangerouslySetInnerHTML={{ __html: ex.readingText }} />
-              : <div className="mt-5 text-ink" style={{ whiteSpace: "pre-wrap", lineHeight: 1.85, fontSize: 16 }}>{ex.readingText}</div>)}
-          </>
-        ) : null}
+        deTrai={laVietChia ? <DeBaiViet ex={ex} dam={dam} /> : null}
         phuTrai={laNgheChia && coLoiNghe
           ? <LoiNgheBai key={graded ? "da-nop" : "chua-nop"} exId={ex.id} onMuaVip={onMuaVip} cau={canLam} dapAn={dapAnQcm} truocNop={!graded} thu={loiNgheThu} />
           : null}

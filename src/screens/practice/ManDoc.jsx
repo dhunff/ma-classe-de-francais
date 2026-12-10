@@ -102,6 +102,27 @@ function ChamMau({ mau, to = false }) {
   return <span aria-hidden className={"block shrink-0 rounded-full border border-solid border-line " + (to ? "h-5 w-5" : "h-4 w-4")} style={{ background: MAU_DAC[mau] }} />;
 }
 
+/* Cột trái của bài VIẾT ở màn chia đôi (Luyện tập và bài được giao dùng chung): đề trong khung « Đề bài »,
+   ảnh minh hoạ, rồi tài liệu kèm (readingText) nếu có. Nội dung do giáo viên soạn, cùng mức tin cậy với KhoiDeBai. */
+export function DeBaiViet({ ex, dam = "var(--mcf-primary)" }) {
+  return (
+    <>
+      {ex.consigne && (
+        <div className="rounded-2xl border border-solid border-line bg-surface px-5 py-4">
+          <span className="inline-block rounded-full px-2.5 py-0.5 text-xs font-extrabold text-white" style={{ background: dam }}>{tr("Đề bài", "Sujet", "Task")}</span>
+          <div className="mt-2 text-[16.5px] leading-relaxed text-ink [&_p]:m-0 [&_p+p]:mt-2" dangerouslySetInnerHTML={{ __html: ex.consigne }} />
+        </div>
+      )}
+      {ex.imageUrl && (
+        <img src={ex.imageUrl} alt="" className="mt-5 block w-full rounded-2xl border border-solid border-line object-contain" />
+      )}
+      {ex.readingText && (/<[a-z][^>]*>/i.test(ex.readingText)
+        ? <div className="mcf-van-ban mt-5 text-ink" style={{ lineHeight: 1.85, fontSize: 16.5 }} dangerouslySetInnerHTML={{ __html: ex.readingText }} />
+        : <div className="mt-5 text-ink" style={{ whiteSpace: "pre-wrap", lineHeight: 1.85, fontSize: 16 }}>{ex.readingText}</div>)}
+    </>
+  );
+}
+
 export default function ManDoc({
   ex, luu = false, dam = "var(--mcf-primary)", cau = [], remaining = null, daNop = false,
   onThoat, moTaThoat = null, tenPhan, dongDaLam = null, nutPhai = null, dauCauHoi = null, cuoiCauHoi = null, apiBaoLoi = baoLoiBai,
