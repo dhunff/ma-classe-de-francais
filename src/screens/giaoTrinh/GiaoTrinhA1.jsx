@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { motion, MotionConfig, useReducedMotion } from "framer-motion";
-import { ArrowRight, ChevronLeft, Check, Lock, LockOpen, Play, Flag, BookOpen, GraduationCap, Users, Trophy, Layers, ClipboardCheck, X, RotateCcw } from "lucide-react";
+import { ArrowRight, ChevronLeft, Check, Lock, LockOpen, Play, Flag, BookOpen, GraduationCap, Users, Trophy, Layers, ClipboardCheck, X, RotateCcw, Download } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { phat } from "../../shared/amThanh.js";
 import { Leon } from "../../shared/leon.jsx";
@@ -11,6 +11,7 @@ import { tienTrinhGiaoTrinh, moDuoc, batDauTuDiem } from "../../shared/tienTrinh
 import { tiLe } from "../../shared/tienTrinhLuyenTap.js";
 import { docGiaoTrinh, datDoiTuong, datBatDau, danhDauDoc, luuTuDanhGia } from "../../shared/giaoTrinhDuLieu.js";
 import { KhoiGT } from "./KhoiGiaoTrinh.jsx";
+import PhieuTongKet from "./PhieuTongKet.jsx";
 
 /* Giáo trình DELF A1 trong Luyện thi (08/12/2026, docs/thiet-ke-giao-trinh-A1.md).
  * Bản đồ chặng → trang chủ đề → trang bài học. Luật mở bài ở shared/tienTrinhGiaoTrinh.js.
@@ -532,8 +533,11 @@ function TrangChuDe({ x, onBack, onMoBai }) {
   );
 }
 
-function TrangBai({ o, hist, du, doiTuong, onBack, onMoBai, onDaDoc, onLuuTuDanhGia, onTiep }) {
+function TrangBai({ o, hist, du, doiTuong, chuDe, soCd, onBack, onMoBai, onDaDoc, onLuuTuDanhGia, onTiep }) {
   const [dangGhi, setDangGhi] = useState(false);
+  const [moPhieu, setMoPhieu] = useState(false);
+  // Bài « Phiếu tổng kết » của chủ đề: tải bản PDF, kèm chứng nhận khi đã xong cả chủ đề (PhieuTongKet.jsx).
+  const laPhieu = !!chuDe && o.bai.ma.endsWith("-tong-ket");
   const [loi, setLoi] = useState(false);
   // Khối gắn [TP] hoặc [JR] chỉ hiện cho bản học sinh đã chọn.
   const khoi = (o.bai.khoi || []).filter((k) => !k.doiTuong || k.doiTuong === doiTuong);
@@ -553,6 +557,18 @@ function TrangBai({ o, hist, du, doiTuong, onBack, onMoBai, onDaDoc, onLuuTuDanh
           {khoi.map((k, i) => <KhoiGT key={i} k={k} daLam={daLamHet} tuDanhGia={du.tuDanhGia[o.bai.ma]} onLuuTuDanhGia={(muc) => onLuuTuDanhGia(o.bai.ma, muc)} />)}
         </article>
       )}
+      {laPhieu && khoi.length > 0 && (
+        <button type="button" onClick={() => { phat("bam"); setMoPhieu(true); }}
+          className="group flex w-full cursor-pointer items-center gap-3 rounded-3xl border border-solid border-primary/30 bg-primary-soft p-4 text-left font-sans transition-colors hover:border-primary">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-primary text-on-primary"><Download size={20} /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-base font-extrabold text-ink">{tr("Tải phiếu tổng kết (PDF)", "Télécharger la fiche bilan (PDF)", "Download the summary sheet (PDF)")}</span>
+            <span className="block text-sm text-soft">{tr("In ra để ôn, kèm chứng nhận mang tên bạn khi đã xong cả chủ đề.", "À imprimer pour réviser, avec votre certificat une fois le thème terminé.", "Print it to revise, with your certificate once the topic is done.")}</span>
+          </span>
+          <ArrowRight size={18} className="shrink-0 text-primary" />
+        </button>
+      )}
+      {moPhieu && <PhieuTongKet soCd={soCd} chuDe={chuDe} bai={o} khoi={khoi} onDong={() => setMoPhieu(false)} />}
       {o.baiTap.length > 0 && (
         <section className="rounded-3xl border border-solid border-line bg-surface p-3">
           <h3 className="m-0 mb-1 px-3 pt-1 text-sm font-extrabold uppercase tracking-wide text-soft">{tr("Bài tập", "Exercices", "Exercises")}</h3>
@@ -663,7 +679,8 @@ export default function GiaoTrinhA1({ gt = GIAO_TRINH_A1, exercises, hist, biKho
   if (!du) return <p className="m-0 text-sm text-soft">{tr("Đang tải giáo trình…", "Chargement du parcours…", "Loading the course…")}</p>;
   if (!doiTuong || doiBan) return <ChonDoiTuong onChon={chonDoiTuong} dangLuu={dangLuu} loi={loiLuu} />;
 
-  const timChuDe = (ma) => r.chang.flatMap((c) => c.chuDe).find((x) => x.cd.ma === ma);
+  const dsChuDe = r.chang.flatMap((c) => c.chuDe);
+  const timChuDe = (ma) => dsChuDe.find((x) => x.cd.ma === ma);
   /* Mở một bài: bài khoá không mở, nói rõ phải làm gì trước (không disabled câm). */
   const [canhBao, setCanhBao] = [viTri.canhBao, (c) => di({ ...viTri, canhBao: c })];
   const moBai = (o) => {
@@ -678,7 +695,7 @@ export default function GiaoTrinhA1({ gt = GIAO_TRINH_A1, exercises, hist, biKho
     const o = r.timBai(viTri.ma);
     const ve = () => di(viTri.tu ? { trang: "chuDe", ma: viTri.tu } : { trang: "banDo" });
     noiDung = moDuoc(o) || o.tt === "sapCo"
-      ? <TrangBai o={o} hist={hist} du={du} doiTuong={doiTuong} onBack={ve} onMoBai={(ex) => onMoBai?.(ex, o.bai.ma)} onDaDoc={daDoc} onLuuTuDanhGia={luuTdg}
+      ? <TrangBai o={o} hist={hist} du={du} doiTuong={doiTuong} chuDe={o.noi.chuDe ? timChuDe(o.noi.chuDe) : null} soCd={dsChuDe.findIndex((x) => x.cd.ma === o.noi.chuDe) + 1} onBack={ve} onMoBai={(ex) => onMoBai?.(ex, o.bai.ma)} onDaDoc={daDoc} onLuuTuDanhGia={luuTdg}
           onTiep={() => { const sau = tienTrinhGiaoTrinh(gt, { exercises, hist, daDoc: new Set([...du.daDoc, o.bai.ma]), doiTuong, batDauTu: du.hocVien?.bat_dau_tu, kiemTraThi, biKhoa, laVip }).hienTai; di(sau ? { trang: "bai", ma: sau.bai.ma, tu: sau.noi.chuDe || null } : { trang: "banDo" }); }} />
       : <BanDo r={r} doiTuong={doiTuong} onDoiDoiTuong={() => setDoiBan(true)} onMoChuDe={(x) => di({ trang: "chuDe", ma: x.cd.ma })} onMoBai={moBai} />;
   } else {
