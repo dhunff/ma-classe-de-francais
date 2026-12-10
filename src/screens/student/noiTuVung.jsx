@@ -5,7 +5,7 @@ import { tr } from "../../shared/i18n.jsx";
 import { phat } from "../../shared/amThanh.js";
 import { soCau } from "../../../supabase/functions/_shared/soCau.js";
 import { boMaoTu } from "../../content/tuVung/index.js";
-import { giongAm } from "../../shared/giongAm.js";
+import { giongAm, soCauGan } from "../../shared/giongAm.js";
 
 /* « Nói theo » trong bước Học từ (11/11, theo chủ dự án): mỗi từ có hai lượt nói, TỪ (kèm mạo
  * từ) rồi CÂU VÍ DỤ. Nói đạt hoặc bấm « Bỏ qua » thì lượt đó xong; xong cả hai thì từ được tính
@@ -20,7 +20,7 @@ import { giongAm } from "../../shared/giongAm.js";
  * giọng cũng tự dừng. Dừng xong, từ chưa nghe ra chuyển đỏ.
  * Từ: đạt khi ≥ 70 % (được bỏ mạo từ, vì máy hay nuốt « le », « la »). Từ 10/12 (chủ dự án: « l'œuf nói
  * mà không nhận ra ») còn so GẦN ĐÚNG theo âm (shared/giongAm.js): máy nghe ra « neuf » cho « œuf » vẫn đạt.
- * Câu: đạt khi ≥ 70 %. */
+ * Câu: đạt khi ≥ 70 % số từ; từ 10/12 mỗi từ khớp khi giống theo âm từ 70 % (soCauGan), từ nói thêm không trừ. */
 
 const LopNhan = () => (typeof window === "undefined" ? null : window.SpeechRecognition || window.webkitSpeechRecognition || null);
 export const coNhanGiong = () => !!LopNhan();
@@ -46,7 +46,10 @@ const chamTu = (fr, nghe) => {
 const chamCau = (cau, nghe) => {
   let tot = null;
   for (const n of nghe) {
-    const k = soCau(cau, n, { dau: false, amGan: true });
+    /* Lấy cách chấm có lợi hơn: soCau (khớp nguyên từ) hoặc soCauGan (từng từ giống theo âm từ 70 %). */
+    const k0 = soCau(cau, n, { dau: false, amGan: true });
+    const g = soCauGan(cau, n);
+    const k = g.diem > k0.diem ? { ...k0, tu: g.tu, dung: g.dung, diem: g.diem } : k0;
     if (!tot || k.diem > tot.diem) tot = { ...k, chu: n };
   }
   return tot;

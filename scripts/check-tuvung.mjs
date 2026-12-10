@@ -3,7 +3,7 @@
 // và bộ sinh bài tập (mỗi từ được hỏi, 4 phương án khác nhau, đáp án đúng chỗ).
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
-import { giongAm } from "../src/shared/giongAm.js";
+import { giongAm, soCauGan } from "../src/shared/giongAm.js";
 import { CHU_DE_TU_VUNG, taoBaiTap, maoTu, boMaoTu, giongTu, chuanGo, goDung, MAO_TU } from "../src/content/tuVung/index.js";
 
 const lucide = createRequire(import.meta.url)("lucide-react");
@@ -92,7 +92,14 @@ for (const [mau, nghe] of [["œuf", "neuf"], ["œuf", "le neuf"], ["œuf", "œuf
   ca(`nói « ${mau} » nghe ra « ${nghe} » thì đạt`, giongAm(mau, nghe) >= NGUONG_NOI, String(giongAm(mau, nghe)));
 for (const [mau, nghe] of [["œuf", "chat"], ["œuf", "merci"], ["croissant", "pain"], ["lait", "bonjour"]])
   ca(`nói « ${mau} » nghe ra « ${nghe} » thì KHÔNG đạt`, giongAm(mau, nghe) < NGUONG_NOI, String(giongAm(mau, nghe)));
+const CAU_MAU = "Il y a un œuf dans le frigo.";
+for (const nghe of ["il y a un neuf dans le frigo", "il y a un oeuf dans le frigot", "il a un œuf dans frigo"])
+  ca(`câu « ${nghe} » đạt`, soCauGan(CAU_MAU, nghe).diem >= NGUONG_NOI, String(soCauGan(CAU_MAU, nghe).diem));
+ca("câu: « neuf » được tính là khớp « œuf »", soCauGan(CAU_MAU, "il y a un neuf dans le frigo").tu.find((t) => t.goc === "œuf")?.khop === "dung");
+for (const nghe of ["il y a des œufs", "bonjour je m'appelle Paul"])
+  ca(`câu « ${nghe} » KHÔNG đạt`, soCauGan(CAU_MAU, nghe).diem < NGUONG_NOI, String(soCauGan(CAU_MAU, nghe).diem));
 const noi = readFileSync("src/screens/student/noiTuVung.jsx", "utf8");
+ca("noiTuVung chấm câu bằng soCauGan", /soCauGan\(cau, n\)/.test(noi));
 ca("noiTuVung dùng giongAm và ngưỡng từ 0.7", /giongAm\(/.test(noi) && /NGUONG_TU = 0\.7/.test(noi));
 
 console.log(`\n${dat} đạt, ${hong} hỏng`);
