@@ -63,10 +63,11 @@ export const DOI_NGU = [
       + "và đường chấm bài.",
   },
   {
-    /* 10/12, chủ dự án thêm: giáo viên, người soạn đề. Chưa có ảnh (thẻ hiện chữ cái đầu)
-       và chưa có bằng cấp: chỉ ghi vai trò chủ dự án cung cấp. */
+    /* 10/12, chủ dự án thêm: giáo viên, người soạn đề; ảnh chủ dự án gửi cùng ngày (cắt vuông 512 px).
+       Chưa có bằng cấp: chỉ ghi vai trò chủ dự án cung cấp. */
     ten: "Trần Đoàn Hải Yến",
     chucDanh: "Teacher & Exam Writer",
+    anh: "/images/avatar-yen.jpg",
     gioiThieu: "Giảng dạy và soạn đề luyện thi cho FRACILE.",
   },
 ];
