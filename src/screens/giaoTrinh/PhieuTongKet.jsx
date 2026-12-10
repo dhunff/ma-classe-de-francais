@@ -7,7 +7,7 @@ import { supabase } from "../../storageShim.js";
 /* Phiếu tổng kết in thành PDF (10/12/2026, chủ dự án: « phiếu này cho học sinh, làm bản pdf đẹp, có chứng
  * nhận hoàn thành đầy đủ »). Nút ở bài « Phiếu tổng kết » của mỗi chủ đề Giáo trình A1.
  *
- * Trang 1: bảng « Cần nhớ » của bài, mỗi dòng một thẻ, ý ngăn bằng « • » tách thành từng dòng.
+ * Trang 1: các mục của khối `tomTat` (ví dụ tiếng Pháp + giải thích, bảng chia động từ, ghi chú), mỗi mục một thẻ.
  * Trang 2: chứng nhận có tên học sinh, CHỈ khi mọi bài của chủ đề (trừ chính phiếu này và bài đang soạn)
  * đã xong. Chưa đủ thì khung xem trước nói còn những bài nào, không in trang chứng nhận.
  *
@@ -51,7 +51,10 @@ function DauTrang({ soCd, cd }) {
 }
 
 function TrangPhieu({ soCd, cd, khoi, ten, ngay }) {
-  const bang = khoi.filter((k) => k.loai === "bang" || k.loai === "mauCau");
+  /* Khối `tomTat` (mục có ví dụ, bảng chia, ghi chú). Bài cũ còn dạng bảng thì mỗi dòng thành một mục,
+     ý ngăn « • » thành từng dòng. */
+  const muc = khoi.flatMap((k) => (k.loai === "tomTat" ? k.muc || []
+    : k.loai === "bang" ? (k.hang || []).map((h) => ({ ten: h[0], y: tachY(h.slice(1).filter(Boolean).join(" • ")).map((x) => [x]) })) : []));
   return (
     <section className="mcf-pk-trang">
       <DauTrang soCd={soCd} cd={cd} />
@@ -60,22 +63,20 @@ function TrangPhieu({ soCd, cd, khoi, ten, ngay }) {
           <h2>{tr("Phiếu tổng kết", "Fiche bilan", "Summary sheet")}</h2>
           <p>{ten ? <><b>{ten}</b> · </> : null}{ngay}</p>
         </div>
-        {bang.map((k, bi) => (
-          <div key={bi}>
-            {k.tieuDe && <h3 className="mcf-pk-tieu">{k.tieuDe}</h3>}
-            <div className="mcf-pk-luoi">
-              {(k.hang || []).map((h, i) => {
-                const y = tachY(h.slice(1).filter(Boolean).join(" • "));
-                return (
-                  <div key={i} className="mcf-pk-the">
-                    <p className="mcf-pk-muc"><span>{i + 1}</span>{h[0]}</p>
-                    <ul>{y.map((x, j) => <li key={j}>{x}</li>)}</ul>
-                  </div>
-                );
-              })}
+        <div className="mcf-pk-luoi">
+          {muc.map((m, i) => (
+            <div key={i} className={`mcf-pk-the${m.chia ? " rong" : ""}`}>
+              <p className="mcf-pk-muc"><span>{i + 1}</span>{m.ten}</p>
+              {m.chia && (
+                <table className="mcf-pk-chia"><tbody>
+                  {m.chia.map(([dt, dang], j) => <tr key={j}><th>{dt}</th><td lang="fr">{dang}</td></tr>)}
+                </tbody></table>
+              )}
+              {m.y && <ul>{m.y.map(([fr, vi], j) => <li key={j}><b lang="fr">{fr}</b>{vi && <em>{vi}</em>}</li>)}</ul>}
+              {m.ghi && <p className="mcf-pk-ghi">{m.ghi}</p>}
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
         <p className="mcf-pk-meo">{tr("Đọc lại phiếu này trước bài kiểm tra cuối chủ đề và bài kiểm tra giữa chặng. Che cột phải, tự nói lại từng mục.", "Relisez cette fiche avant les évaluations. Cachez la colonne de droite et redites chaque point.", "Reread this sheet before the tests. Cover the right side and say each point again.")}</p>
       </div>
       <div className="mcf-pk-chan"><span>FRACILE · fracile.vn</span><span>{tr("Phiếu tổng kết", "Fiche bilan", "Summary sheet")}</span></div>

@@ -1744,44 +1744,156 @@ export const KHOI_CD2 = {
  ],
  "a1-cd2-tong-ket": [
   {
-   "loai": "bang",
-   "cot": [
-    "Mục",
-    "Ghi nhớ"
-   ],
-   "hang": [
-    [
-     "Tính từ sở hữu",
-     "mon / ma / mes • ton / ta / tes • son / sa / ses • notre / nos • votre / vos • leur / leurs. Hợp với vật sở hữu. mon amie (nguyên âm)"
-    ],
-    [
-     "Mạo từ",
-     "un / une / des (lần đầu) • le / la / l' / les (xác định, sau aimer) • pas de / pas d' (sau phủ định)"
-    ],
-    [
-     "Tính từ giống cái",
-     "+e • -eux → -euse • -if → -ive • -eur → -euse • -ien → -ienne • beau/belle, vieux/vieille, nouveau/nouvelle, gentil/gentille, blanc/blanche, roux/rousse, long/longue"
-    ],
-    [
-     "Vị trí",
-     "Đa số sau danh từ. BAGS trước: beau, joli, jeune, vieux, nouveau, bon, gentil, grand, petit, gros"
-    ],
-    [
-     "C'est / il est",
-     "C'est + tên, mạo từ + danh từ • Il / Elle est + tính từ, nghề (không mạo từ), quốc tịch"
-    ],
-    [
-     "Số 70 đến 100",
-     "soixante-dix, soixante et onze... quatre-vingts, quatre-vingt-un... quatre-vingt-dix... cent"
-    ],
-    [
-     "Tả người",
-     "Il est grand. • Elle a les cheveux longs / les yeux bleus. • Il porte des lunettes. • Il a une barbe."
-    ],
-    [
-     "Ngữ âm",
-     "petit / petite: phụ âm cuối đọc ở giống cái • le [ə] / les [e]"
-    ]
+   "loai": "tomTat",
+   "muc": [
+    {
+     "ten": "Tính từ sở hữu",
+     "chia": [
+      [
+       "của tôi",
+       "mon · ma · mes"
+      ],
+      [
+       "của bạn",
+       "ton · ta · tes"
+      ],
+      [
+       "của anh ấy, chị ấy",
+       "son · sa · ses"
+      ],
+      [
+       "của chúng tôi",
+       "notre · nos"
+      ],
+      [
+       "của các bạn, của ngài",
+       "votre · vos"
+      ],
+      [
+       "của họ",
+       "leur · leurs"
+      ]
+     ],
+     "ghi": "Chọn theo giống và số của VẬT được sở hữu, không theo người sở hữu. Trước nguyên âm dùng mon: mon amie."
+    },
+    {
+     "ten": "Mạo từ",
+     "y": [
+      [
+       "J'ai un frère et une sœur.",
+       "un, une, des: nhắc đến lần đầu"
+      ],
+      [
+       "J'aime le chocolat.",
+       "le, la, l', les: đã xác định, và sau aimer"
+      ],
+      [
+       "Je n'ai pas de chat.",
+       "pas de, pas d': sau phủ định"
+      ]
+     ]
+    },
+    {
+     "ten": "Tính từ giống cái",
+     "y": [
+      [
+       "grand → grande",
+       "thêm -e"
+      ],
+      [
+       "heureux → heureuse",
+       "-eux → -euse"
+      ],
+      [
+       "sportif → sportive",
+       "-if → -ive"
+      ],
+      [
+       "travailleur → travailleuse",
+       "-eur → -euse"
+      ],
+      [
+       "italien → italienne",
+       "-ien → -ienne"
+      ]
+     ],
+     "ghi": "Bất quy tắc cần thuộc: beau → belle, vieux → vieille, nouveau → nouvelle, gentil → gentille, blanc → blanche, roux → rousse, long → longue."
+    },
+    {
+     "ten": "Vị trí tính từ",
+     "y": [
+      [
+       "un pull rouge",
+       "đa số đứng sau danh từ"
+      ],
+      [
+       "une petite maison",
+       "nhóm BAGS đứng trước danh từ"
+      ]
+     ],
+     "ghi": "Nhóm BAGS: beau, joli, jeune, vieux, nouveau, bon, gentil, grand, petit, gros."
+    },
+    {
+     "ten": "C'est hay Il / Elle est",
+     "y": [
+      [
+       "C'est Marie. • C'est un médecin.",
+       "C'est + tên, hoặc mạo từ + danh từ"
+      ],
+      [
+       "Il est grand. • Elle est médecin. • Il est français.",
+       "Il / Elle est + tính từ, nghề (không mạo từ), quốc tịch"
+      ]
+     ]
+    },
+    {
+     "ten": "Số từ 70 đến 100",
+     "y": [
+      [
+       "70 soixante-dix • 71 soixante et onze"
+      ],
+      [
+       "80 quatre-vingts • 81 quatre-vingt-un"
+      ],
+      [
+       "90 quatre-vingt-dix • 100 cent"
+      ]
+     ]
+    },
+    {
+     "ten": "Tả người",
+     "y": [
+      [
+       "Il est grand et mince.",
+       "dáng người"
+      ],
+      [
+       "Elle a les cheveux longs et les yeux bleus.",
+       "tóc, mắt: dùng avoir"
+      ],
+      [
+       "Il porte des lunettes.",
+       "đeo kính"
+      ],
+      [
+       "Il a une barbe.",
+       "có râu"
+      ]
+     ]
+    },
+    {
+     "ten": "Phát âm",
+     "y": [
+      [
+       "petit / petite",
+       "phụ âm cuối chỉ đọc ở giống cái"
+      ],
+      [
+       "le / les",
+       "le [ə] khác les [e]"
+      ]
+     ]
+    }
    ]
   }
  ]

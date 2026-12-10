@@ -101,12 +101,53 @@ function TuDanhGia({ k, giaTri, onLuu }) {
   );
 }
 
+/* Phiếu tổng kết (10/12, chủ dự án: bảng « Cần nhớ | Nội dung » nhồi ý bằng « • » đọc không ra gì).
+   Khối `tomTat` { muc: [{ ten, y: [[tiếng Pháp, giải thích?]], chia: [[động từ, dạng chia]], ghi }] }: mỗi mục
+   một thẻ, ví dụ tiếng Pháp có nút nghe, giải thích chữ nhạt; động từ chia thành bảng nhỏ. Không chia nhóm,
+   không bài nhỏ: đây là trang ôn lại. Bản PDF (PhieuTongKet.jsx) đọc cùng dữ liệu. */
+const nghePhap = (c) => (/[[\]]/.test(c) ? null : c);   // phiên âm [ɑ̃] đọc lên vô nghĩa
+function TomTat({ k }) {
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      {(k.muc || []).map((m, i) => (
+        <section key={i} className={`rounded-2xl border border-solid border-line bg-surface p-4 ${m.chia ? "sm:col-span-2" : ""}`}>
+          <h3 className="m-0 mb-2 flex items-center gap-2 text-base font-extrabold text-ink">
+            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-primary-soft text-xs text-primary">{i + 1}</span>{m.ten}
+          </h3>
+          {m.chia && (
+            <div className="grid gap-1.5">
+              {m.chia.map(([dt, dang], j) => (
+                <div key={j} className="grid gap-0.5 rounded-xl bg-surface2 px-3 py-2 sm:grid-cols-[9rem_1fr] sm:gap-3">
+                  <span className="text-sm font-extrabold text-primary">{dt}</span>
+                  <span lang="fr" className="text-sm text-ink">{dang}<NutNghe cau={dang} /></span>
+                </div>
+              ))}
+            </div>
+          )}
+          {m.y && (
+            <ul className="m-0 grid list-none gap-2 p-0">
+              {m.y.map(([fr, vi], j) => (
+                <li key={j} className="leading-snug">
+                  <span lang="fr" className="text-sm font-bold text-ink">{fr}</span>{nghePhap(fr) && <NutNghe cau={fr} />}
+                  {vi && <span className="block text-xs text-soft">{vi}</span>}
+                </li>
+              ))}
+            </ul>
+          )}
+          {m.ghi && <p className="m-0 mt-2.5 rounded-xl bg-warn-soft px-3 py-2 text-xs leading-relaxed text-ink">{m.ghi}</p>}
+        </section>
+      ))}
+    </div>
+  );
+}
+
 export function KhoiGT({ k, daLam = false, tuDanhGia, onLuuTuDanhGia }) {
   if (k.loai === "hoiThoai") return <HoiThoai k={k} />;
   if (k.loai === "audio") return <AudioGT k={k} daLam={daLam} />;
   if (k.loai === "hinh") return <Hinh k={k} />;
   if (k.loai === "mauCau") return <KhoiBang k={{ tieuDe: k.tieuDe, cot: [tr("Chức năng", "Fonction", "Function"), tr("Lịch sự (vous)", "Formel (vous)", "Formal (vous)"), tr("Thân mật (tu)", "Familier (tu)", "Informal (tu)")], hang: k.hang }} tuongTac />;
   if (k.loai === "bang") return <KhoiBang k={k} tuongTac />;
+  if (k.loai === "tomTat") return <TomTat k={k} />;
   if (k.loai === "tuDanhGia") return <TuDanhGia k={k} giaTri={tuDanhGia} onLuu={onLuuTuDanhGia} />;
   return <Khoi k={k} />;
 }

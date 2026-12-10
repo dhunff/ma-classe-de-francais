@@ -1709,48 +1709,182 @@ export const KHOI_CD3 = {
  ],
  "a1-cd3-tong-ket": [
   {
-   "loai": "bang",
-   "cot": [
-    "Mục",
-    "Ghi nhớ"
-   ],
-   "hang": [
-    [
-     "Giờ",
-     "et quart (15) • et demie (30) • moins le quart (45) • midi, minuit • giờ 24 h trong thông báo: quatorze heures trente"
-    ],
-    [
-     "-er biến đổi",
-     "nous mangeons • nous commençons • j'achète / nous achetons • je préfère / nous préférons • je m'appelle / nous nous appelons"
-    ],
-    [
-     "Phản thân",
-     "je me, tu te, il se, nous nous, vous vous, ils se + động từ • m' t' s' trước nguyên âm • je ne me lève pas"
-    ],
-    [
-     "faire, aller, prendre",
-     "fais, fais, fait, faisons, faites, font • vais, vas, va, allons, allez, vont • prends, prends, prend, prenons, prenez, prennent"
-    ],
-    [
-     "Đi đâu, làm gì",
-     "aller au / à la / à l' / aux / chez • faire du / de la / de l' • en bus, à pied, à vélo"
-    ],
-    [
-     "Tần suất",
-     "toujours > souvent > parfois > rarement > ne... jamais • sau động từ • ne... jamais de"
-    ],
-    [
-     "Giới từ thời gian",
-     "à 8 h • de 9 h à 17 h • du lundi au vendredi • le lundi (mọi thứ hai) / lundi (thứ hai này) • en mai, en été, au printemps"
-    ],
-    [
-     "Hẹn",
-     "Tu es libre... ? • On se retrouve à quelle heure, où ? • D'accord / Désolé(e), je ne peux pas • Plutôt à... ?"
-    ],
-    [
-     "Ngữ âm",
-     "tu [y] khác tout [u] • nous‿nous‿habillons"
-    ]
+   "loai": "tomTat",
+   "muc": [
+    {
+     "ten": "Nói giờ",
+     "y": [
+      [
+       "sept heures et quart",
+       "7 h 15"
+      ],
+      [
+       "sept heures et demie",
+       "7 h 30"
+      ],
+      [
+       "huit heures moins le quart",
+       "7 h 45"
+      ],
+      [
+       "midi • minuit",
+       "12 giờ trưa, 12 giờ đêm"
+      ],
+      [
+       "quatorze heures trente",
+       "giờ 24 h, dùng trong thông báo, lịch tàu xe"
+      ]
+     ]
+    },
+    {
+     "ten": "Động từ -er biến đổi chính tả",
+     "y": [
+      [
+       "nous mangeons",
+       "-ger: thêm e trước -ons"
+      ],
+      [
+       "nous commençons",
+       "-cer: c thành ç trước -ons"
+      ],
+      [
+       "j'achète, nous achetons",
+       "e thành è ở je, tu, il, ils"
+      ],
+      [
+       "je préfère, nous préférons",
+       "é thành è ở je, tu, il, ils"
+      ],
+      [
+       "je m'appelle, nous nous appelons",
+       "gấp đôi l ở je, tu, il, ils"
+      ]
+     ]
+    },
+    {
+     "ten": "Động từ phản thân",
+     "chia": [
+      [
+       "se lever",
+       "je me lève, tu te lèves, il se lève, nous nous levons, vous vous levez, ils se lèvent"
+      ]
+     ],
+     "ghi": "Trước nguyên âm: m', t', s' (je m'habille). Phủ định bao cả đại từ: je ne me lève pas."
+    },
+    {
+     "ten": "faire, aller, prendre",
+     "chia": [
+      [
+       "faire",
+       "je fais, tu fais, il fait, nous faisons, vous faites, ils font"
+      ],
+      [
+       "aller",
+       "je vais, tu vas, il va, nous allons, vous allez, ils vont"
+      ],
+      [
+       "prendre",
+       "je prends, tu prends, il prend, nous prenons, vous prenez, ils prennent"
+      ]
+     ]
+    },
+    {
+     "ten": "Đi đâu, làm gì",
+     "y": [
+      [
+       "aller au cinéma, à la piscine, à l'école, aux toilettes",
+       "à + le = au, à + les = aux"
+      ],
+      [
+       "aller chez Paul",
+       "đến nhà ai"
+      ],
+      [
+       "faire du sport, de la natation, de l'escalade",
+       "faire + du, de la, de l'"
+      ],
+      [
+       "en bus • à pied • à vélo",
+       "phương tiện"
+      ]
+     ]
+    },
+    {
+     "ten": "Tần suất",
+     "y": [
+      [
+       "toujours > souvent > parfois > rarement > ne... jamais",
+       "từ luôn luôn đến không bao giờ"
+      ],
+      [
+       "Je vais souvent au cinéma.",
+       "đứng sau động từ"
+      ],
+      [
+       "Je ne fais jamais de sport.",
+       "sau ne... jamais dùng de"
+      ]
+     ]
+    },
+    {
+     "ten": "Giới từ thời gian",
+     "y": [
+      [
+       "à 8 h",
+       "lúc"
+      ],
+      [
+       "de 9 h à 17 h",
+       "từ... đến..."
+      ],
+      [
+       "du lundi au vendredi",
+       "từ thứ hai đến thứ sáu"
+      ],
+      [
+       "le lundi • lundi",
+       "mọi thứ hai • thứ hai này"
+      ],
+      [
+       "en mai, en été, au printemps",
+       "tháng, mùa"
+      ]
+     ]
+    },
+    {
+     "ten": "Hẹn gặp",
+     "y": [
+      [
+       "Tu es libre samedi ?",
+       "rủ"
+      ],
+      [
+       "On se retrouve à quelle heure ? Où ?",
+       "hẹn giờ, hẹn chỗ"
+      ],
+      [
+       "D'accord ! • Désolé(e), je ne peux pas.",
+       "nhận lời • từ chối"
+      ],
+      [
+       "Plutôt à 18 h ?",
+       "đề nghị giờ khác"
+      ]
+     ]
+    },
+    {
+     "ten": "Phát âm",
+     "y": [
+      [
+       "tu / tout",
+       "tu [y] khác tout [u]"
+      ],
+      [
+       "nous‿nous‿habillons",
+       "nối âm"
+      ]
+     ]
+    }
    ]
   }
  ]

@@ -37,13 +37,16 @@ ca("nội dung học không có « — »", !chuHoc.includes("—"));
 ca("cờ phát hành là boolean", typeof MO_GIAO_TRINH_A1 === "boolean");
 /* Phần đọc chuyển từ Word (giai đoạn 2, 08/12): bài nào cũng có khối, khối đúng loại, không lọt chỗ
    dành cho người soạn ([HÌNH], [AUDIO], [CẦN KIỂM TRA], đáp án) và đối tượng khối hợp lệ. */
-const LOAI_KHOI = ["doan", "bang", "luuY", "loi", "vidu", "hoiThoai", "audio", "hinh", "mauCau", "tuDanhGia", "luyenNoi", "chuCai", "dau", "ipa"];
+const LOAI_KHOI = ["doan", "bang", "luuY", "loi", "vidu", "hoiThoai", "audio", "hinh", "mauCau", "tuDanhGia", "luyenNoi", "chuCai", "dau", "ipa", "tomTat"];
 // Chủ đề 2, 3 (08/12): mục « Ôn lại » chỉ có bài tập, không có phần đọc, nên nhận bài có bài tập thay cho phần đọc.
 const daNhap = [...GIAO_TRINH_A1.phan0.bai, ...GIAO_TRINH_A1.chang[0].chuDe.slice(0, 3).flatMap((cd) => cd.bai)].filter((b) => !b.loai);
 ca("Phần 0, Chủ đề 1 đến 3: mọi bài học thường có phần đọc hoặc bài tập", daNhap.every((b) => b.khoi.length > 0 || idBaiTap(b, "TP").length + idBaiTap(b, "JR").length > 0));
 ca("Phần 0, Chủ đề 1 đến 3: chỉ bài Ôn lại được thiếu phần đọc", daNhap.filter((b) => !b.khoi.length).every((b) => /-on-lai$/.test(b.ma)));
 const moiKhoi = tat.flatMap((b) => b.khoi.map((k) => ({ b, k })));
 ca("khối có loại hợp lệ", moiKhoi.every(({ k }) => LOAI_KHOI.includes(k.loai)));
+// Phiếu tổng kết (10/12): khối tomTat, mỗi mục có tên và ít nhất một ví dụ hoặc một dòng chia; không còn ý nhồi « • » trong ô.
+const tomTat = moiKhoi.filter(({ k }) => k.loai === "tomTat").map(({ k }) => k);
+ca("khối tomTat: mục có tên + nội dung", tomTat.length > 0 && tomTat.every((k) => (k.muc || []).every((m) => m.ten && ((m.y || []).length || (m.chia || []).length))));
 ca("đối tượng của khối hợp lệ", moiKhoi.every(({ k }) => [undefined, "TP", "JR"].includes(k.doiTuong)));
 ca("khối không đè bài một đối tượng bằng đối tượng kia", moiKhoi.every(({ b, k }) => !b.doiTuong || !k.doiTuong || b.doiTuong === k.doiTuong));
 ca("phần đọc không lọt chỗ dành cho người soạn", !/\[HÌNH|\[AUDIO|CẦN KIỂM TRA|Phụ lục giáo viên|Đáp án các bài/.test(JSON.stringify(moiKhoi.map(({ k }) => k))));

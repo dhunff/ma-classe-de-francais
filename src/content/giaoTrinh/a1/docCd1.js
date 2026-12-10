@@ -2526,48 +2526,169 @@ export const KHOI_CD1 = {
  ],
  "a1-cd1-tong-ket": [
   {
-   "loai": "bang",
-   "cot": [
-    "Cần nhớ",
-    "Nội dung"
-   ],
-   "hang": [
-    [
-     "Chào",
-     "Bonjour • Bonsoir • Salut • Au revoir • À bientôt • Enchanté(e)"
-    ],
-    [
-     "Động từ",
-     "être: suis, es, est, sommes, êtes, sont • avoir: ai, as, a, avons, avez, ont • s'appeler: m'appelle, t'appelles, s'appelle, nous appelons, vous appelez, s'appellent • -er: -e, -es, -e, -ons, -ez, -ent"
-    ],
-    [
-     "Tuổi",
-     "J'ai ... ans (avoir!)"
-    ],
-    [
-     "Nghề",
-     "Je suis + nghề (không mạo từ)"
-    ],
-    [
-     "Giống cái",
-     "+e • -ien → -ienne • -er → -ère • -eur → -euse • -teur → -trice • -e giữ nguyên"
-    ],
-    [
-     "Câu hỏi",
-     "Comment ? • Où ? • Quel (m) / Quelle (f) ? • Qu'est-ce que ? • Est-ce que ... ?"
-    ],
-    [
-     "Giới từ",
-     "à + thành phố • en + nước giống cái • au + nước giống đực • aux + nước số nhiều"
-    ],
-    [
-     "Phát âm",
-     "Phụ âm cuối câm (trừ C, R, F, L) • vous‿êtes, ils‿ont • câu hỏi lên giọng ↗"
-    ],
-    [
-     "Câu cứu nguy",
-     "Pardon, vous pouvez répéter, s'il vous plaît ?"
-    ]
+   "loai": "tomTat",
+   "muc": [
+    {
+     "ten": "Chào hỏi",
+     "y": [
+      [
+       "Bonjour !",
+       "chào (ban ngày)"
+      ],
+      [
+       "Bonsoir !",
+       "chào (buổi tối)"
+      ],
+      [
+       "Salut !",
+       "chào bạn bè, người quen"
+      ],
+      [
+       "Au revoir ! • À bientôt !",
+       "tạm biệt, hẹn gặp lại"
+      ],
+      [
+       "Enchanté(e) !",
+       "rất vui được gặp (lần đầu)"
+      ]
+     ]
+    },
+    {
+     "ten": "Ba động từ đầu tiên",
+     "chia": [
+      [
+       "être",
+       "je suis, tu es, il / elle est, nous sommes, vous êtes, ils / elles sont"
+      ],
+      [
+       "avoir",
+       "j'ai, tu as, il / elle a, nous avons, vous avez, ils / elles ont"
+      ],
+      [
+       "s'appeler",
+       "je m'appelle, tu t'appelles, il / elle s'appelle, nous nous appelons, vous vous appelez, ils / elles s'appellent"
+      ],
+      [
+       "parler (-er)",
+       "je parle, tu parles, il / elle parle, nous parlons, vous parlez, ils / elles parlent"
+      ]
+     ],
+     "ghi": "Mọi động từ đuôi -er chia giống parler: -e, -es, -e, -ons, -ez, -ent."
+    },
+    {
+     "ten": "Nói tuổi và nghề",
+     "y": [
+      [
+       "J'ai vingt ans.",
+       "tuổi dùng avoir, không dùng être"
+      ],
+      [
+       "Je suis étudiant.",
+       "nghề đứng ngay sau être, không có mạo từ"
+      ]
+     ]
+    },
+    {
+     "ten": "Giống cái của nghề và quốc tịch",
+     "y": [
+      [
+       "français → française",
+       "thêm -e"
+      ],
+      [
+       "italien → italienne",
+       "-ien → -ienne"
+      ],
+      [
+       "boulanger → boulangère",
+       "-er → -ère"
+      ],
+      [
+       "vendeur → vendeuse",
+       "-eur → -euse"
+      ],
+      [
+       "acteur → actrice",
+       "-teur → -trice"
+      ],
+      [
+       "journaliste → journaliste",
+       "đuôi -e giữ nguyên"
+      ]
+     ]
+    },
+    {
+     "ten": "Đặt câu hỏi",
+     "y": [
+      [
+       "Comment tu t'appelles ?",
+       "tên"
+      ],
+      [
+       "Où tu habites ?",
+       "nơi ở"
+      ],
+      [
+       "Quel âge as-tu ? • Quelle est ta nationalité ?",
+       "quel (giống đực), quelle (giống cái)"
+      ],
+      [
+       "Qu'est-ce que tu fais ?",
+       "làm gì"
+      ],
+      [
+       "Est-ce que tu parles anglais ?",
+       "câu hỏi có / không"
+      ]
+     ]
+    },
+    {
+     "ten": "Giới từ với thành phố, đất nước",
+     "y": [
+      [
+       "J'habite à Paris.",
+       "à + thành phố"
+      ],
+      [
+       "Je vis en France.",
+       "en + nước giống cái"
+      ],
+      [
+       "Il travaille au Japon.",
+       "au + nước giống đực"
+      ],
+      [
+       "Elle va aux États-Unis.",
+       "aux + nước số nhiều"
+      ]
+     ]
+    },
+    {
+     "ten": "Phát âm",
+     "y": [
+      [
+       "petit, grand, vous",
+       "phụ âm cuối thường câm (trừ c, r, f, l)"
+      ],
+      [
+       "vous‿êtes, ils‿ont",
+       "nối âm với nguyên âm theo sau"
+      ],
+      [
+       "Tu es étudiant ?",
+       "câu hỏi lên giọng ở cuối"
+      ]
+     ]
+    },
+    {
+     "ten": "Câu cứu nguy",
+     "y": [
+      [
+       "Pardon, vous pouvez répéter, s'il vous plaît ?",
+       "xin lỗi, bạn nhắc lại được không?"
+      ]
+     ]
+    }
    ]
   }
  ]

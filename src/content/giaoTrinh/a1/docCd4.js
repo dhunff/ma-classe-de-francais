@@ -2322,52 +2322,198 @@ export const KHOI_CD4 = {
  ],
  "a1-cd4-tong-ket": [
   {
-   "loai": "bang",
-   "cot": [
-    "Mục",
-    "Ghi nhớ"
-   ],
-   "hang": [
-    [
-     "Mạo từ bộ phận",
-     "du pain • de la viande • de l'eau • des pâtes • sau aimer, adorer, préférer, détester: le, la, les"
-    ],
-    [
-     "Phủ định",
-     "pas de / pas d': Je ne mange pas de viande • giữ le, la, les: Je n'aime pas le lait • sau être giữ nguyên: Ce n'est pas du thé"
-    ],
-    [
-     "Số lượng",
-     "beaucoup de, un peu de, assez de, trop de, peu de • quelques (đếm được) • un kilo de, une bouteille d', un paquet de, une douzaine d' • số + danh từ (trois œufs)"
-    ],
-    [
-     "Động từ",
-     "veux, veux, veut, voulons, voulez, veulent • peux, peux, peut, pouvons, pouvez, peuvent • bois, bois, boit, buvons, buvez, boivent • prends... prennent • nous mangeons"
-    ],
-    [
-     "Lịch sự",
-     "Je voudrais... • J'aimerais... • Vous pouvez... ? • Je peux payer par carte ?"
-    ],
-    [
-     "Giá",
-     "C'est combien ? • Combien coûte... ? • Ça fait combien ? • Combien de... ? • 2,50 € = deux euros cinquante"
-    ],
-    [
-     "Số 100 đến 1 000",
-     "cent • deux cents • deux cent cinquante • quatre cent quatre-vingts • mille (không s, không un)"
-    ],
-    [
-     "Mua bán",
-     "Bonjour • Vous avez... ? • Je voudrais... • Et avec ceci ? • C'est tout, merci • Voilà... • Voici votre monnaie • Au revoir"
-    ],
-    [
-     "Nhà hàng",
-     "la carte, le menu • en entrée, comme plat, en dessert • L'addition, s'il vous plaît • Je ne mange pas de..."
-    ],
-    [
-     "Ngữ âm",
-     "[ɑ̃] an, en • [ɔ̃] on • [ɛ̃] in, ain, un • không có âm ng ở cuối • bon / bonne, italien / italienne"
-    ]
+   "loai": "tomTat",
+   "muc": [
+    {
+     "ten": "Mạo từ bộ phận",
+     "y": [
+      [
+       "du pain • de la viande • de l'eau • des pâtes",
+       "một ít, một phần (không đếm cụ thể)"
+      ],
+      [
+       "J'aime le pain.",
+       "sau aimer, adorer, préférer, détester: le, la, les"
+      ]
+     ]
+    },
+    {
+     "ten": "Phủ định",
+     "y": [
+      [
+       "Je ne mange pas de viande.",
+       "du, de la, des thành pas de"
+      ],
+      [
+       "Je n'aime pas le lait.",
+       "le, la, les giữ nguyên"
+      ],
+      [
+       "Ce n'est pas du thé.",
+       "sau être giữ nguyên"
+      ]
+     ]
+    },
+    {
+     "ten": "Số lượng",
+     "y": [
+      [
+       "beaucoup de, un peu de, assez de, trop de, peu de",
+       "nhiều, một ít, đủ, quá nhiều, ít"
+      ],
+      [
+       "quelques pommes",
+       "quelques + danh từ đếm được"
+      ],
+      [
+       "un kilo de, une bouteille d', un paquet de, une douzaine d'",
+       "đơn vị"
+      ],
+      [
+       "trois œufs",
+       "số + danh từ, không có de"
+      ]
+     ]
+    },
+    {
+     "ten": "Động từ",
+     "chia": [
+      [
+       "vouloir",
+       "je veux, tu veux, il veut, nous voulons, vous voulez, ils veulent"
+      ],
+      [
+       "pouvoir",
+       "je peux, tu peux, il peut, nous pouvons, vous pouvez, ils peuvent"
+      ],
+      [
+       "boire",
+       "je bois, tu bois, il boit, nous buvons, vous buvez, ils boivent"
+      ]
+     ],
+     "ghi": "prendre (Chủ đề 3) dùng nhiều khi gọi món: je prends un café."
+    },
+    {
+     "ten": "Nói lịch sự",
+     "y": [
+      [
+       "Je voudrais un café.",
+       "tôi muốn (lịch sự)"
+      ],
+      [
+       "J'aimerais réserver une table.",
+       "tôi muốn"
+      ],
+      [
+       "Vous pouvez répéter ?",
+       "nhờ ai làm gì"
+      ],
+      [
+       "Je peux payer par carte ?",
+       "xin phép"
+      ]
+     ]
+    },
+    {
+     "ten": "Hỏi giá",
+     "y": [
+      [
+       "C'est combien ? • Ça fait combien ?",
+       "bao nhiêu tiền"
+      ],
+      [
+       "Combien coûte ce pull ?",
+       "cái này giá bao nhiêu"
+      ],
+      [
+       "Combien de pommes ?",
+       "hỏi số lượng"
+      ],
+      [
+       "2,50 € : deux euros cinquante",
+       "đọc giá"
+      ]
+     ]
+    },
+    {
+     "ten": "Số từ 100 đến 1 000",
+     "y": [
+      [
+       "100 cent • 200 deux cents"
+      ],
+      [
+       "250 deux cent cinquante",
+       "bỏ s khi có số theo sau"
+      ],
+      [
+       "480 quatre cent quatre-vingts"
+      ],
+      [
+       "1 000 mille",
+       "không s, không un"
+      ]
+     ]
+    },
+    {
+     "ten": "Đi chợ, mua hàng",
+     "y": [
+      [
+       "Bonjour ! Vous avez des tomates ?",
+       "khách"
+      ],
+      [
+       "Je voudrais un kilo de pommes.",
+       "khách"
+      ],
+      [
+       "Et avec ceci ?",
+       "người bán: còn gì nữa không?"
+      ],
+      [
+       "C'est tout, merci.",
+       "khách"
+      ],
+      [
+       "Voici votre monnaie. Au revoir !",
+       "người bán"
+      ]
+     ]
+    },
+    {
+     "ten": "Ở nhà hàng",
+     "y": [
+      [
+       "la carte • le menu",
+       "thực đơn • suất ăn cố định"
+      ],
+      [
+       "en entrée, comme plat, en dessert",
+       "khai vị, món chính, tráng miệng"
+      ],
+      [
+       "L'addition, s'il vous plaît.",
+       "xin hoá đơn"
+      ],
+      [
+       "Je ne mange pas de porc.",
+       "nói mình không ăn gì"
+      ]
+     ]
+    },
+    {
+     "ten": "Phát âm",
+     "y": [
+      [
+       "an, en • on • in, ain, un",
+       "ba âm mũi [ɑ̃], [ɔ̃], [ɛ̃]"
+      ],
+      [
+       "bon / bonne • italien / italienne",
+       "giống cái mất âm mũi"
+      ]
+     ],
+     "ghi": "Âm mũi tiếng Pháp không khép lại thành ng như tiếng Việt: bon không đọc thành « bong »."
+    }
    ]
   }
  ]
