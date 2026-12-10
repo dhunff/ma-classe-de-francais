@@ -124,6 +124,46 @@ function tuChiaDongTu(hang, cot, cotPhap) {
   return { tu, xep };
 }
 
+/* ─── Bảng lịch, bảng số, bảng hai nửa ─── */
+const THU = /^(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b/i;
+// Khung giờ của lịch là một KHOẢNG (« 8 h 30 à 9 h 30 »); bảng đọc giờ (« 7 h 15 » ↔ « sept heures et quart ») thì không.
+const KHUNG_GIO = /^\d{1,2}\s*h(\s*\d{2})?\s*(à|-|–)\s*\d/i;
+function laBangLich(hang, cot) {
+  if (hang.length < 3) return false;
+  const dau = hang.map((h) => String(h[0] ?? "").trim()).filter(Boolean);
+  const cotDauLich = /^(jour|heure|horaire|ngày|giờ|thứ)$/i.test(String(cot[0] ?? "").trim())
+    && dau.filter((o) => THU.test(o) || KHUNG_GIO.test(o)).length >= dau.length * 0.6;
+  const tenCotLaThu = cot.slice(1).filter((c) => THU.test(String(c ?? "").trim())).length >= 2;
+  return cotDauLich || tenCotLaThu;
+}
+
+const DOAN_SO = /^(\d[\d ]*?)\s+([a-zàâçéèêëîïôûù][a-zàâçéèêëîïôûù' -]*)$/i;
+function tuBangSo(hang, cot) {
+  const o = hang.flatMap((h, i) => h.map((c, j) => ({ c: String(c ?? "").trim(), i, j }))).filter((x) => x.c);
+  if (o.length < 3) return null;
+  const tach = o.map((x) => ({ ...x, doan: x.c.split(/\s*•\s*|\s*\.{3}\s*|\s*…\s*/).filter(Boolean).map((d) => DOAN_SO.exec(d)) }));
+  const hop = tach.filter((x) => x.doan.length && x.doan.every(Boolean));
+  if (hop.length < o.length * 0.8 || !hop.some((x) => x.doan.length >= 2)) return null;
+  const ten = (j) => String(cot[j] ?? "").trim();
+  const cacCot = [...new Set(hop.map((x) => x.j))];
+  const coXep = cacCot.length >= 2 && cacCot.length <= 3 && cacCot.every((j) => ten(j));
+  const tu = hop.flatMap((x) => x.doan.map((m) => {
+    const chu = m[2].trim();
+    return { phap: chu, am: chu, nghia: m[1].trim(), dong: x.i, ...(coXep ? { loai: ten(x.j), the: chu } : {}) };
+  }));
+  return { tu, xep: coXep ? { kieu: "cot", o: cacCot.map(ten) } : null };
+}
+
+// Tên cột lặp lại theo khối (« Số | Chữ | Số | Chữ ») thì trả cỡ khối, không thì 0.
+function khoiLap(cot) {
+  const t = cot.map((c) => String(c ?? "").trim());
+  for (let b = 2; b <= t.length / 2; b++) {
+    if (t.length % b) continue;
+    if (t.slice(0, b).every(Boolean) && t.every((c, x) => c === t[x % b])) return b;
+  }
+  return 0;
+}
+
 /* Bảng → các thông số BangTuongTac cần + danh sách từ. `k` = { cot, hang }. */
 export function phanTichBang(k) {
   const hang = k.hang || [];
@@ -158,9 +198,30 @@ export function phanTichBang(k) {
   /* Bảng chia động từ (cột là động từ: « être (là) | avoir (có) », « faire | aller | prendre »): ghép cột
      đầu với cột bên cạnh ra « je suis ↔ j'ai », vô nghĩa. Mỗi dạng chia thành một từ, ghép với
      « động từ · chủ ngữ » (« être (là) · nous » ↔ « nous sommes »), xếp nhóm theo động từ. */
+  const coBan = { hang, cot, phap, soCot, cotChinh, dsTatCa, cotNghia, jNghia };
+  const khongNhan = { phap: "", doi: "", laNghia: true, doiPhap: false };
   const chia = tuChiaDongTu(hang, cot, cotPhap);
-  if (chia) {
-    return { hang, cot, phap, soCot, cotChinh, dsTatCa, cotNghia, jNghia, nhanCot: { phap: "", doi: "", laNghia: true, doiPhap: false }, tuGoc: chia.tu, xep: chia.xep, chiaDongTu: true };
+  if (chia) return { ...coBan, nhanCot: khongNhan, tuGoc: chia.tu, xep: chia.xep, chiaDongTu: true };
+
+  /* Bảng lịch (cột đầu là thứ trong tuần hoặc khung giờ, hay tên cột là thứ): lịch tuần, thời khoá biểu,
+     thực đơn căng tin là TÀI LIỆU ĐỌC HIỂU, không phải bảng từ. Ghép « Jour » ↔ « Matin » hay gõ lại
+     « Travail 13 h 30 à 18 h » không dạy gì, nên không có bài nhỏ. */
+  if (laBangLich(hang, cot)) return { ...coBan, nhanCot: khongNhan, tuGoc: [], xep: null, lich: true };
+
+  /* Bảng số viết gộp (« 0 zéro • 1 un • 2 deux », « 23 vingt-trois ... 29 vingt-neuf »): mỗi số một từ,
+     chữ ↔ số; cột (« 0 à 16 », « 17 à 39 »…) là ô đích của « Xếp vào nhóm ». */
+  const so = tuBangSo(hang, cot);
+  if (so) return { ...coBan, nhanCot: khongNhan, tuGoc: so.tu, xep: so.xep, bangSo: true };
+
+  /* Bảng hai nửa giống nhau (« Số | Chữ | Số | Chữ »): xếp chồng nửa phải xuống dưới nửa trái rồi phân tích
+     như bảng thường, nếu không nửa phải không bao giờ được hỏi. `dong` giữ dòng gốc để chia nhóm. */
+  const b = khoiLap(cot);
+  if (b && !k.__chong) {
+    const chong = [];
+    for (let x = 0; x < cot.length; x += b) hang.forEach((h) => chong.push(h.slice(x, x + b)));
+    const con = phanTichBang({ cot: cot.slice(0, b), hang: chong, __chong: true });
+    const tu = con.tuGoc.map((t) => ({ ...t, dong: t.dong % hang.length }));
+    return { ...coBan, nhanCot: con.nhanCot, tuGoc: tu, xep: con.xep, haiNua: true };
   }
 
   /* Bảng ô gộp (mỗi ô « từ: nghĩa », cột là nhóm: buổi sáng / trong ngày, [ɑ̃] / [ɔ̃]…): mỗi ô là một từ,

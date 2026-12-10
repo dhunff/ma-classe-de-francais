@@ -37,10 +37,13 @@ for (const f of readdirSync(thuMuc).filter((x) => /^doc.*\.js$/.test(x)).sort())
         const nhan = `${maBai} #${viTri}${k.tieuDe ? ` « ${k.tieuDe} »` : ""} (${f}, ${ten})`;
         const chia = n >= NHOM_TU_MIN;
         let lyDo = "";
-        if (pt.jNghia == null) lyDo = "không có cột thứ hai để ghép (cột nghĩa hay cột có chữ ở ≥ 60 % dòng)";
+        const rieng = pt.chiaDongTu || pt.gop || pt.bangSo || pt.haiNua;
+        if (pt.lich) lyDo = "bảng lịch, thời khoá biểu hay thực đơn: tài liệu đọc hiểu, không phải bảng từ";
+        else if (rieng) { if (pt.tuGoc.length < 2) lyDo = "dưới 2 từ tách được"; }
+        else if (pt.jNghia == null) lyDo = "không có cột thứ hai để ghép (cột nghĩa hay cột có chữ ở ≥ 60 % dòng)";
         else if (!pt.dsTatCa.length) lyDo = "không có cột tiếng Pháp";
         else if (pt.tuGoc.length < 2) lyDo = "dưới 2 dòng vừa có tiếng Pháp vừa có ô ghép";
-        else if (!chia && pt.tuGoc.length < BANG_NGAN) lyDo = "bảng ngắn có dưới 3 từ ghép được";
+        if (!lyDo && !chia && pt.tuGoc.length < BANG_NGAN) lyDo = "bảng ngắn có dưới 3 từ ghép được";
         if (lyDo) { tom.khong++; dong.push(`| ${nhan} | ${n} | không | ${lyDo} |`); return; }
         tom.coBai++;
         const soNhom = chia ? Math.ceil(n / NHOM_TU) : 1;
@@ -58,7 +61,7 @@ for (const f of readdirSync(thuMuc).filter((x) => /^doc.*\.js$/.test(x)).sort())
           }
         }
         if (itNhat < 4) khongDat++;
-        const chiTiet = `${chia ? `${cacNhom.length} nhóm + tổng hợp` : "bảng ngắn"}; ${pt.chiaDongTu ? "chia động từ: « động từ · chủ ngữ » ↔ dạng chia" : pt.gop ? "ô gộp: từ ↔ nghĩa trong ô" : `ghép « ${pt.nhanCot.phap} » ↔ « ${pt.nhanCot.doi} »`}; dạng: ${[...dang].join(", ")}${pt.xep ? `; xếp theo ${pt.xep.kieu}` : ""}${pt.tuGoc.some((t) => t.viDu) ? "; có câu ví dụ" : ""}`;
+        const chiTiet = `${chia ? `${cacNhom.length} nhóm + tổng hợp` : "bảng ngắn"}; ${pt.chiaDongTu ? "chia động từ: « động từ · chủ ngữ » ↔ dạng chia" : pt.gop ? "ô gộp: từ ↔ nghĩa trong ô" : pt.bangSo ? "bảng số: chữ ↔ số, mỗi số một từ" : pt.haiNua ? `hai nửa xếp chồng; ghép « ${pt.nhanCot.phap} » ↔ « ${pt.nhanCot.doi} »` : `ghép « ${pt.nhanCot.phap} » ↔ « ${pt.nhanCot.doi} »`}; dạng: ${[...dang].join(", ")}${pt.xep ? `; xếp theo ${pt.xep.kieu}` : ""}${pt.tuGoc.some((t) => t.viDu) ? "; có câu ví dụ" : ""}`;
         dong.push(`| ${nhan} | ${n} | có | ${chiTiet}${itNhat < 4 ? " (DƯỚI 4 DẠNG)" : ""} |`);
       });
     }
