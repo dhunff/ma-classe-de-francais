@@ -1588,7 +1588,10 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
   /* 09/12 chiều (chủ dự án): bài Nghe có audio chung cũng dùng màn chia đôi: audio cột trái, nộp xong lời
      nghe hiện ngay cạnh câu hỏi. Bài Nghe TCF chỉ có audio từng câu (`q.audio`) giữ màn cũ. */
   const laNgheChia = !laNoi && !!(ex.audioLuyen || ex.audioUrl) && exSkills(ex).includes("Écoute");
-  const laManDoc = laNgheChia || (!!ex.readingText && !laNoi && exSkills(ex).includes("Lecture"));
+  /* 10/12 (chủ dự án: « phần Viết cũng bố cục như nghe với đọc »): bài Viết có câu viết tự do cũng dùng
+     ManDoc: cột trái là đề bài (consigne, tài liệu, ảnh), cột phải là khung viết. */
+  const laVietChia = !laNoi && !laNgheChia && exSkills(ex).includes("Production écrite") && ex.questions.some((q) => q.type === "open");
+  const laManDoc = laNgheChia || laVietChia || (!!ex.readingText && !laNoi && exSkills(ex).includes("Lecture"));
   const coLoiNghe = !!ex.audioUrl && (soTu || loiNgheThu !== undefined);
   const doiChamNoi = Object.values(diemNoi).includes("cho");
   const canLam = laNoi ? autos : ex.questions;
@@ -1795,7 +1798,7 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
               </div>
             ) : <>
               {!graded && banTruoc[q.id] && <GoiYVietLai banTruoc={banTruoc[q.id]} />}
-              <KhungViet value={a || ""} readOnly={!!graded} onChange={(html) => setAnswers({ ...answers, [q.id]: html })} />
+              <KhungViet cao={laVietChia} value={a || ""} readOnly={!!graded} onChange={(html) => setAnswers({ ...answers, [q.id]: html })} />
             </>}
             {/* 16/11 (Luyện thi TCF): bài Viết TCF chấm theo tiêu chí TCF (cham-tcf), MỘT phiếu cho cả bài,
                 đặt dưới câu viết cuối; mỗi câu kèm bài mẫu (thang DELF của NhanXetVietLuyen không áp được). */}
@@ -1905,7 +1908,23 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
     return (
       <ManDoc ex={ex} luu={soTu} dam={dam} remaining={!graded ? remaining : null} daNop={!!graded} onThoat={back} apiBaoLoi={apiBaoLoi}
         thanhNghe={laNgheChia ? <AudioBar src={ex.audioLuyen || ex.audioUrl} stickyTop={0} nen={mauKn.dai} dam={dam} /> : null}
-        tenTrai={laNgheChia ? tr("Lời nghe", "Transcription", "Transcript") : null}
+        tenTrai={laNgheChia ? tr("Lời nghe", "Transcription", "Transcript") : laVietChia ? tr("Đề bài", "Sujet", "Task") : null}
+        tenPhai={laVietChia ? tr("Bài làm", "Votre copie", "Your answer") : null}
+        anHuongDan={laVietChia}
+        deTrai={laVietChia ? (
+          <>
+            {ex.consigne && (
+              <div className="rounded-2xl border border-solid border-line bg-surface px-5 py-4">
+                <span className="inline-block rounded-full px-2.5 py-0.5 text-xs font-extrabold text-white" style={{ background: dam }}>{tr("Đề bài", "Sujet", "Task")}</span>
+                {/* Nội dung do giáo viên soạn, cùng mức tin cậy với KhoiDeBai. */}
+                <div className="mt-2 text-[16.5px] leading-relaxed text-ink [&_p]:m-0 [&_p+p]:mt-2" dangerouslySetInnerHTML={{ __html: ex.consigne }} />
+              </div>
+            )}
+            {ex.readingText && (/<[a-z][^>]*>/i.test(ex.readingText)
+              ? <div className="mcf-van-ban mt-5 text-ink" style={{ lineHeight: 1.85, fontSize: 16.5 }} dangerouslySetInnerHTML={{ __html: ex.readingText }} />
+              : <div className="mt-5 text-ink" style={{ whiteSpace: "pre-wrap", lineHeight: 1.85, fontSize: 16 }}>{ex.readingText}</div>)}
+          </>
+        ) : null}
         phuTrai={laNgheChia && coLoiNghe
           ? <LoiNgheBai key={graded ? "da-nop" : "chua-nop"} exId={ex.id} onMuaVip={onMuaVip} cau={canLam} dapAn={dapAnQcm} truocNop={!graded} thu={loiNgheThu} />
           : null}
@@ -1915,6 +1934,14 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
         dauCauHoi={<>
           {theKetQua}
           {kyNho && !graded && <div className="mb-4"><MeoKyNho ma={kyNho} /></div>}
+          {laVietChia && choSuaTruoc && !graded && !Object.keys(banTruoc).length && (
+            <p className="m-0 mb-4 flex items-start gap-2 rounded-2xl bg-warn-soft px-4 py-3 text-[13px] font-semibold leading-relaxed text-ink">
+              <RotateCcw size={15} className="mt-0.5 shrink-0 text-warn" />
+              {tr("Bạn đã nộp bản đầu của bài này nhưng chưa viết lại. Viết lại, tránh những lỗi đã được chỉ ra lần trước, rồi nộp: lần này được chấm như bản sửa.",
+                "Vous avez rendu une première version sans la réécrire. Réécrivez-la d'après la correction précédente, puis renvoyez : elle sera corrigée comme version revue.",
+                "You submitted a first version but haven't rewritten it yet. Rewrite it using the previous feedback, then submit: it will be marked as your revised version.")}
+            </p>
+          )}
         </>}
         nutPhai={!graded ? (
           <>

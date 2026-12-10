@@ -1163,6 +1163,12 @@ const BAI_NOI_THU = {
     { id: "n3", type: "qcm", prompt: "Vous entrez dans un magasin le matin.", options: ["Bonjour madame.", "Au revoir madame."] },
   ],
 };
+/* Bài Viết (màn chia đôi, 10/12): đề bên trái, khung viết bên phải. */
+const BAI_VIET_THU = {
+  id: "thu-bai-viet", title: "Résilier un abonnement", level: "B2", skills: ["Production écrite"], skill: "Production écrite", timeLimit: 30,
+  consigne: "<p>Vous habitez l'étranger et vous vouliez vous abonner à un hebdomadaire français. Vous avez envoyé un virement mais vous n'avez jamais reçu le journal.</p><p><strong><em>Vous envoyez un courrier pour résilier votre abonnement et demander le remboursement des 146 € que vous avez payés. (Entre 160 et 180 mots).</em></strong></p>",
+  questions: [{ id: "v1", type: "open", prompt: "Écrivez ici :" }],
+};
 const chamThu = async (tl) => ({
   score: 4, max: 6,
   results: Object.fromEntries(BAI_THU.questions.map((q, i) => [q.id, { correct: i % 3 !== 1 && tl[q.id] != null, expected: q.options?.[1] ?? null }])),
@@ -1180,6 +1186,7 @@ function LuyenCapThu() {
   const [baiTcf, setBaiTcf] = useState(false);
   const [baiNoi, setBaiNoi] = useState(false);
   const [baiDocDai, setBaiDocDai] = useState(false);
+  const [baiViet, setBaiViet] = useState(false);
   const moBuoc = (o) => (o.buoc === "khoa" ? setBaoKhoa("Làm xong bước trước để mở bước này.") : (setBaoKhoa(null), setMa(o.kn.ma)));
   const ids = Object.values(KY_NANG).flatMap((c) => Object.values(c).flat()).flatMap((k) => k.bai.map((id) => ({ id, level: k.ma.slice(0, 2), title: "Écoute " + k.ma.slice(0, 2) + " : bài mẫu " + id.slice(-4), questions: [{}, {}, {}, {}, {}], price: 19000, vong: "hoc" })));
   for (const [i, v] of [[1, "on"]]) { const e = ids.find((x) => x.id === KY_NANG.B1.CO[1].bai[i]); if (e) e.vong = v; }
@@ -1209,11 +1216,12 @@ function LuyenCapThu() {
       <label className="mb-4 flex items-center gap-2 text-sm font-bold text-ink"><input type="checkbox" checked={baiDocDai} onChange={(e) => setBaiDocDai(e.target.checked)} /> Bài đọc dài (màn chia đôi)</label>
       <label className="mb-4 flex items-center gap-2 text-sm font-bold text-ink"><input type="checkbox" checked={baiTcf} onChange={(e) => setBaiTcf(e.target.checked)} /> Bài nghe TCF</label>
       <label className="mb-4 flex items-center gap-2 text-sm font-bold text-ink"><input type="checkbox" checked={baiNoi} onChange={(e) => setBaiNoi(e.target.checked)} /> Bài nói</label>
+      <label className="mb-4 flex items-center gap-2 text-sm font-bold text-ink"><input type="checkbox" checked={baiViet} onChange={(e) => setBaiViet(e.target.checked)} /> Bài viết (màn chia đôi)</label>
       <label className="mb-4 flex items-center gap-2 text-sm font-bold text-ink"><input type="checkbox" checked={loiNghe} onChange={(e) => setLoiNghe(e.target.checked)} /> Lời nghe và phân tích</label>
       {loiNghe && <LoiNgheBai key={String(vipThu)} exId="thu" onMuaVip={() => {}} thu={vipThu ? LOI_NGHE_THU : { khoa: "vip" }} cau={CAU_NGHE_THU} />}
-      {lamBai && <React.Suspense fallback={null}><PracticeWorkspaceThu key={`${baiDoc}${baiNoi}${baiTcf}${baiDocDai}`} ex={baiDocDai ? BAI_DOC_DAI : baiTcf ? BAI_TCF_THU : baiNoi ? BAI_NOI_THU : baiDoc ? BAI_DOC_THU : BAI_THU} back={() => setLamBai(false)} onFinish={() => {}} chamBang={baiDocDai ? chamDocThu : chamThu}
+      {lamBai && <React.Suspense fallback={null}><PracticeWorkspaceThu key={`${baiDoc}${baiNoi}${baiTcf}${baiDocDai}${baiViet}`} ex={baiViet ? BAI_VIET_THU : baiDocDai ? BAI_DOC_DAI : baiTcf ? BAI_TCF_THU : baiNoi ? BAI_NOI_THU : baiDoc ? BAI_DOC_THU : BAI_THU} back={() => setLamBai(false)} onFinish={() => {}} chamBang={baiDocDai ? chamDocThu : chamThu}
         apiBaoLoi={async () => ({ ok: true })}
-        loiNgheThu={!baiDocDai && !baiTcf && !baiNoi && !baiDoc ? LOI_NGHE_THU : undefined} apiGoiY={API_GOI_Y_GIA} kyNho="A1-CO-1" toanMan baiTiep={{ title: "Bài thử tiếp theo", mo: () => setLamBai(false) }} /></React.Suspense>}
+        loiNgheThu={!baiViet && !baiDocDai && !baiTcf && !baiNoi && !baiDoc ? LOI_NGHE_THU : undefined} apiGoiY={API_GOI_Y_GIA} kyNho="A1-CO-1" toanMan baiTiep={{ title: "Bài thử tiếp theo", mo: () => setLamBai(false) }} /></React.Suspense>}
       {lamBai ? null :      <>
       {ma && <div className="mb-4"><MeoKyNho ma={ma} /></div>}
       {ma ? <ChiTietKyNho ma={ma} exercises={ids} hist={hist} biKhoa={biKhoa} onBack={() => { setBaoKhoa(null); setMa(null); }} onMoKyNho={moBuoc} canhBao={baoKhoa} laVip={vipThu} onMuaVip={() => {}} giaVip="99.000 ₫" onLam={() => {}} renderThe={the} />

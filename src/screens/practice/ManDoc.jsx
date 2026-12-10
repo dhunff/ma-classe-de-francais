@@ -106,6 +106,10 @@ export default function ManDoc({
   ex, luu = false, dam = "var(--mcf-primary)", cau = [], remaining = null, daNop = false,
   onThoat, moTaThoat = null, tenPhan, dongDaLam = null, nutPhai = null, dauCauHoi = null, cuoiCauHoi = null, apiBaoLoi = baoLoiBai,
   thanhNghe = null, phuTrai = null, tenTrai = null, leon = true,
+  /* Bài VIẾT (10/12, chủ dự án: « phần Viết cũng bố cục như nghe với đọc »): `deTrai` thay văn bản đọc ở
+     cột trái (đề bài, tài liệu), `anHuongDan` bỏ khối consigne ở cột phải vì đề đã nằm bên trái,
+     `tenPhai` đổi tên tab điện thoại « Câu hỏi » (thành « Bài làm »). */
+  deTrai = null, anHuongDan = false, tenPhai = null,
 }) {
   const vanRef = useRef(null);       // văn bản đọc
   const cauRef = useRef(null);       // khối câu hỏi
@@ -348,9 +352,9 @@ export default function ManDoc({
           <h1 lang="fr" className="m-0 mb-4 font-display text-2xl font-extrabold leading-tight text-ink" style={{ textWrap: "balance" }}>{ex.title}</h1>
           {/* Nội dung do giáo viên soạn, cùng mức tin cậy với consigne vốn đã dựng bằng HTML. */}
           <div ref={vanRef} lang="fr">
-            {!ex.readingText ? null : laHtml
+            {deTrai ?? (!ex.readingText ? null : laHtml
               ? <div className="mcf-van-ban text-ink" style={{ lineHeight: 1.85, fontSize: 16.5 * kVan }} dangerouslySetInnerHTML={{ __html: ex.readingText }} />
-              : <div className="text-ink" style={{ whiteSpace: "pre-wrap", lineHeight: 1.85, fontSize: 16 * kVan }}>{ex.readingText}</div>}
+              : <div className="text-ink" style={{ whiteSpace: "pre-wrap", lineHeight: 1.85, fontSize: 16 * kVan }}>{ex.readingText}</div>)}
             {phuTrai && <div className="[&>section:first-child]:mt-0" style={{ zoom: kVan }}>{phuTrai}</div>}
           </div>
         </div>
@@ -369,13 +373,13 @@ export default function ManDoc({
   /* Bài nghe: thanh nghe nằm đầu cột câu hỏi và KHÔNG ẩn theo tab trên điện thoại (đang đọc lời nghe vẫn
      điều khiển được audio); chỉ phần câu hỏi cuộn bên dưới nó theo tab. */
   const cotCau = (
-    <section key="cau" aria-label={tr("Câu hỏi", "Questions", "Questions")}
+    <section key="cau" aria-label={tenPhai ?? tr("Câu hỏi", "Questions", "Questions")}
       className={(tab === "cau" ? "flex flex-1" : thanhNghe ? "flex flex-none" : "hidden") + " min-h-0 min-w-0 flex-col lg:flex" + (thanhNghe ? coTruoc : " flex-1 bg-surface2")}>
       {thanhNghe && <div className="shrink-0 px-3 py-3 sm:px-5 lg:px-6 lg:pb-0 lg:pt-5 [&>*]:!mb-0">{thanhNghe}</div>}
       <div ref={cuonCauRef} className={"mcf-scroll min-h-0 flex-1 overflow-y-auto" + (thanhNghe && tab !== "cau" ? " max-lg:hidden" : "")}>
         <div ref={cauRef} className="mx-auto max-w-3xl px-4 py-5 sm:px-6" style={{ zoom: kCau }}>
           {dauCauHoi}
-          {ex.consigne && (
+          {ex.consigne && !anHuongDan && (
             <div className="mb-5 flex items-start gap-3 rounded-2xl border border-solid border-line bg-surface px-4 py-3">
               <Lightbulb size={18} className="mt-0.5 shrink-0 text-warn" />
               <div className="min-w-0">
@@ -491,7 +495,7 @@ export default function ManDoc({
       <div className={(motCot ? "hidden" : "flex") + " shrink-0 gap-1 border-0 border-b border-solid border-line bg-surface p-1.5 lg:hidden"} role="tablist">
         {(thanhNghe
           ? [["cau", tr("Câu hỏi", "Questions", "Questions")], ["van", tenTrai ?? tr("Lời nghe", "Transcription", "Transcript")]]
-          : [["van", tenTrai ?? tr("Văn bản", "Texte", "Text")], ["cau", tr("Câu hỏi", "Questions", "Questions")]]).map(([v, n]) => (
+          : [["van", tenTrai ?? tr("Văn bản", "Texte", "Text")], ["cau", tenPhai ?? tr("Câu hỏi", "Questions", "Questions")]]).map(([v, n]) => (
           <button key={v} type="button" role="tab" aria-selected={tab === v} onClick={() => setTab(v)}
             className={"h-9 flex-1 cursor-pointer rounded-xl border-0 font-sans text-sm font-bold " + (tab === v ? "bg-primary-soft text-primary" : "bg-transparent text-soft")}>{n}</button>
         ))}
