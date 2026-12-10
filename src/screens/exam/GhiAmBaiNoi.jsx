@@ -54,10 +54,11 @@ let mayDangChay = null;
 
 /* `cauId`: ghi riêng cho một câu. `gon`: bản nằm trong thẻ câu hỏi, bỏ khung và tiêu đề. */
 /* Luyện tập: `tuLuc` chỉ tính bản ghi từ lượt làm lại này, `khoa` cấm ghi thêm sau khi đã nộp,
-   `onDiem(cauId, "cho" | số | null)` báo điểm cho màn làm bài. */
+   `onDiem(cauId, "cho" | số | null)` báo điểm cho màn làm bài.
+   `onBanGhi(cauId, duongDan)` báo bản ghi mới nhất (bài được giao lưu đường dẫn vào câu trả lời). */
 /* `nhanXet={false}` (thi thử, phần tranh luận 15/11): không gọi AI nhận xét từng câu, vì cả bài được
    cham-po chấm chung sau khi nộp. */
-export default function GhiAmBaiNoi({ examId, exerciseId, cauId, gon = false, mau = "var(--mcf-primary)", gioiHanGiay = 900, moTa = null, tuLuc = 0, khoa = false, onDiem = null, nhanXet = true }) {
+export default function GhiAmBaiNoi({ examId, exerciseId, cauId, gon = false, mau = "var(--mcf-primary)", gioiHanGiay = 900, moTa = null, tuLuc = 0, khoa = false, onDiem = null, nhanXet = true, onBanGhi = null }) {
   const [trangThai, setTrangThai] = useState("cho");   // cho · dangGhi · dangLuu · xong · loi
   const [loi, setLoi] = useState("");
   const [giay, setGiay] = useState(0);
@@ -91,6 +92,7 @@ export default function GhiAmBaiNoi({ examId, exerciseId, cauId, gon = false, ma
     dsBaiNoi({ examId, exerciseId, cauId }).then((ds) => {
       const con = gon ? ds.filter((b) => (b.luc ?? 0) >= tuLuc) : ds;
       setDsCu(con); setDaTai(true);
+      if (con[0]) onBanGhi?.(cauId, con[0].duongDan);
       if (gon && nhanXet && con[0]) xinNhanXet(con[0].duongDan);   // đã chấm rồi thì máy chủ trả lại, không tốn lượt
     });
   }, [examId, exerciseId, cauId]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -127,6 +129,7 @@ export default function GhiAmBaiNoi({ examId, exerciseId, cauId, gon = false, ma
           return;
         }
         setTrangThai("xong");
+        onBanGhi?.(cauId, kq.duongDan);
         setDsCu(await dsBaiNoi({ examId, exerciseId, cauId }));
         if (gon) { setGhiLai(false); if (nhanXet) xinNhanXet(kq.duongDan); }
       };
@@ -392,6 +395,26 @@ function KhungNhanXet({ kq }) {
           <p className="m-0 mt-1 whitespace-pre-wrap text-xs italic text-soft">{kq.chep_loi}</p>
         </details>
       )}
+    </div>
+  );
+}
+
+/* Bản ghi đã nộp của bài được giao (10/12): giáo viên nghe ở màn chấm, học sinh nghe lại ở « bài đã chữa ».
+   `a` = { ghiAm, diem? }. Đường nghe là signed URL (kho bai-noi riêng tư; giáo viên đọc nhờ policy is_teacher). */
+export function BanGhiNop({ a }) {
+  const [src, setSrc] = useState(null);
+  const [loi, setLoi] = useState(false);
+  const mo = async () => { const u = await duongNghe(a.ghiAm); if (u) setSrc(u); else setLoi(true); };
+  return (
+    <div className="mt-1.5 flex flex-wrap items-center gap-3">
+      {src ? <audio controls autoPlay src={src} className="h-9 max-w-full" /> : (
+        <button type="button" onClick={mo}
+          className="inline-flex cursor-pointer items-center gap-2 rounded-xl border-0 bg-primary-soft px-3 py-2 font-sans text-sm font-bold text-primary hover:opacity-90">
+          <Mic size={15} aria-hidden /> {tr("Nghe bản ghi", "Écouter l'enregistrement", "Listen to the recording")}
+        </button>
+      )}
+      {Number.isFinite(a.diem) && <span className="text-xs font-bold text-soft">{tr("AI gợi ý:", "Suggestion IA :", "AI suggestion:")} {a.diem} / 10</span>}
+      {loi && <span className="text-xs font-semibold text-danger">{tr("Không mở được bản ghi.", "Enregistrement introuvable.", "Couldn't open the recording.")}</span>}
     </div>
   );
 }

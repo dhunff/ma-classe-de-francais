@@ -137,6 +137,9 @@ const apparierDiem = (q, ans) => {
 };
 const apparierOk = (q, ans) => { const d = apparierDiem(q, ans); return d.tong > 0 && d.dung === d.tong; };
 
+/* Câu nói của bài được giao (10/12): câu trả lời là { ghiAm: đường dẫn trong kho bai-noi, diem? }, không phải HTML. */
+const laBanGhi = (a) => !!(a && typeof a === "object" && typeof a.ghiAm === "string" && a.ghiAm);
+
 const isQuestionAnswered = (q, answers) => {
   const a = answers ? answers[q.id] : undefined;
   switch (q.type) {
@@ -148,7 +151,7 @@ const isQuestionAnswered = (q, answers) => {
     }
     case "ordre": return Array.isArray(a) && a.length === (q.elements || []).length && a.length > 0;
     case "vf": return a?.choice != null && (a.choice === 2 || String(a.just || "").trim() !== "");
-    case "open": return stripHtml(a) !== "";
+    case "open": return laBanGhi(a) || (typeof a !== "object" && stripHtml(a) !== "");
     case "apparier": { const it = q.items || []; return it.length > 0 && it.every((x) => a && a[x.id]); }
     /* PHIẾU (« formulaire », A1 viết bài 1): thông tin cá nhân, không có đáp án
        đúng nên KHÔNG chấm tự động (autoQ false), chỉ đếm là đã làm khi đủ ô. */
@@ -159,4 +162,4 @@ const isQuestionAnswered = (q, answers) => {
 const getUnansweredQuestionsCount = (answers, questions) =>
   (Array.isArray(questions) ? questions : []).filter((q) => !isQuestionAnswered(q, answers)).length;
 
-export { uid, norm, stripHtml, wordCount, vfOk, fillAccepted, fillOk, autoQ, ordreOk, seedShuffle, tableauCells, tableauOk, tableauDiem, apparierDiem, apparierOk, diemCau, isQuestionAnswered, getUnansweredQuestionsCount };
+export { uid, norm, stripHtml, wordCount, vfOk, fillAccepted, fillOk, autoQ, ordreOk, seedShuffle, tableauCells, tableauOk, tableauDiem, apparierDiem, apparierOk, diemCau, isQuestionAnswered, getUnansweredQuestionsCount, laBanGhi };

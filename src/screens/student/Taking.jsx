@@ -4,7 +4,8 @@ import { load, save, del } from "../../shared/storage.js";
 import { loadSubmissions, saveSubmission } from "../../shared/submissions.js";
 import { useT, tr } from "../../shared/i18n.jsx";
 import { SKILLS, fmtDate, isLate, exSkills, assignedTo, totalScore } from "../../shared/exercises.js";
-import { uid, norm, stripHtml, wordCount, vfOk, fillAccepted, fillOk, autoQ, ordreOk, tableauCells, tableauOk, diemCau, isQuestionAnswered, getUnansweredQuestionsCount } from "../../shared/questions.js";
+import { uid, norm, stripHtml, wordCount, vfOk, fillAccepted, fillOk, autoQ, ordreOk, tableauCells, tableauOk, diemCau, isQuestionAnswered, getUnansweredQuestionsCount, laBanGhi } from "../../shared/questions.js";
+import GhiAmBaiNoi from "../exam/GhiAmBaiNoi.jsx";
 import { AVA_COLORS, avaColor, fmtDateFR, fmtDuration, targetedAccounts, fileNameFromUrl, formatLastSeen } from "../../shared/display.js";
 import { FloatingLayer, KebabMenu } from "../../shared/ui.jsx";
 import { PROFILE_FIELDS, LEVELS_PROFILE, GOALS_PROFILE, emptyProfile, calculateProfileCompletion, validateProfile } from "../../shared/profile.js";
@@ -18,7 +19,7 @@ import KhoiDeBai from "../practice/KhoiDeBai.jsx";
 import ManDoc, { DeBaiViet } from "../practice/ManDoc.jsx";
 import AudioBar from "../practice/AudioBar.jsx";
 import RichTextEditor from "../../editor/RichTextEditor.jsx";
-import { BookOpen, GraduationCap, MoreVertical, Pencil, Copy, Trash2, RotateCcw, Image as ImageIcon, X, Phone, Calendar, Target, Briefcase, ChevronLeft, TrendingUp, Clock, CheckCircle } from "lucide-react";
+import { BookOpen, GraduationCap, MoreVertical, Pencil, Copy, Trash2, RotateCcw, Image as ImageIcon, X, Phone, Calendar, Target, Briefcase, ChevronLeft, TrendingUp, Clock, CheckCircle, Volume2 } from "lucide-react";
 import { BarChart, Bar, LineChart, Line, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from "recharts";
 import { leonChucMung } from "../../shared/leon.jsx";
 import { choTrong } from "../../shared/choTrong.jsx";
@@ -114,7 +115,7 @@ function Taking({ ex, name, setSubmissions, done }) {
     : q.type === "tableau" ? tableauCells(q).every((k) => answers[q.id] && answers[q.id][k])
     : q.type === "ordre" ? (Array.isArray(answers[q.id]) && answers[q.id].length === (q.elements || []).length)
     : q.type === "vf" ? (answers[q.id]?.choice != null && (answers[q.id].choice === 2 || (answers[q.id].just || "").trim() !== ""))
-    : q.type === "open" ? stripHtml(answers[q.id]) !== ""
+    : q.type === "open" ? isQuestionAnswered(q, answers)
     : q.type === "apparier" || q.type === "formulaire" ? isQuestionAnswered(q, answers)
     : (answers[q.id] || "").trim() !== "");
 
@@ -151,14 +152,23 @@ function Taking({ ex, name, setSubmissions, done }) {
   /* Bài Đọc có văn bản, bài Nghe có audio chung, bài Viết có câu tự luận: màn chia đôi (ManDoc),
      cùng nháp tự lưu, đồng hồ, nộp như màn cũ. Viết (10/12): đề bên trái, khung viết cao bên phải. */
   const ngheChia = !!(ex.audioLuyen || ex.audioUrl) && exSkills(ex).includes("Écoute");
-  const vietChia = !ngheChia && exSkills(ex).includes("Production écrite") && ex.questions.some((q) => q.type === "open");
+  /* Bài Nói (10/12, chủ dự án: « làm luôn ghi âm Nói cho bài tập được giao »): câu `open` của bài `ghiAm` là
+     bộ ghi âm như Luyện tập; câu trả lời lưu { ghiAm: đường dẫn, diem } để giáo viên nghe lại ở màn chấm.
+     Bản ghi nằm ở kho bai-noi `<uid>/khong-de/<exId>__c<qId>-<mốc>`, AI nhận xét như Luyện tập. */
+  const laNoi = !!ex.ghiAm;
+  const vietChia = !ngheChia && !laNoi && exSkills(ex).includes("Production écrite") && ex.questions.some((q) => q.type === "open");
+  const ganBanGhi = useCallback((id, duongDan) => setAnswers((x) => (x[id]?.ghiAm === duongDan ? x : { ...x, [id]: { ghiAm: duongDan } })), []);
+  const ganDiemNoi = useCallback((id, d) => {
+    if (d === "cho") return;
+    setAnswers((x) => (laBanGhi(x[id]) && x[id].diem !== d ? { ...x, [id]: { ...x[id], diem: Number.isInteger(d) ? d : undefined } } : x));
+  }, []);
 
   const questionCards = ex.questions.map((q, i) => (
     <div key={q.id} className={"mcf-card rounded-3xl border border-solid bg-surface p-5 shadow-[0_6px_24px_rgba(15,23,42,0.05)] transition-colors " + (isQuestionAnswered(q, answers[q.id]) ? "border-primary/40" : "border-line")}>
       <div className="mb-3.5 flex items-start gap-3">
         <span className={"grid h-8 w-8 shrink-0 place-items-center rounded-xl text-sm font-extrabold tabular-nums " + (isQuestionAnswered(q, answers[q.id]) ? "bg-gradient-to-br from-primary to-indigo-600 text-white shadow-[0_4px_12px_rgba(37,99,235,0.3)]" : "bg-primary-soft text-primary")}>{i + 1}</span>
         <div className="min-w-0 flex-1">
-          <span className="mb-1 inline-block rounded-full bg-surface2 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-soft">{QTYPES[q.type]}</span>
+          <span className="mb-1 inline-block rounded-full bg-surface2 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-soft">{laNoi && q.type === "open" ? tr("Nói", "À l'oral", "Speak") : QTYPES[q.type]}</span>
           <p className="m-0 text-[15.5px] font-bold leading-snug text-ink">{choTrong(q.prompt)}</p>
         </div>
       </div>
@@ -208,6 +218,17 @@ function Taking({ ex, name, setSubmissions, done }) {
               style={{ ...S.input, minHeight: 60, resize: "vertical" }} />
           )}
         </div>
+      ) : q.type === "open" && laNoi ? (
+        <div className="grid gap-3">
+          {q.audioMau && (
+            <button type="button" onClick={() => new Audio(q.audioMau).play().catch(() => {})}
+              className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-xl border-0 bg-surface2 px-3 py-2 font-sans text-sm font-bold text-ink">
+              <Volume2 size={16} aria-hidden /> {tr("Nghe câu mẫu", "Écouter le modèle", "Listen to the model")}
+            </button>
+          )}
+          <GhiAmBaiNoi gon exerciseId={ex.id} cauId={q.id} gioiHanGiay={q.giay > 0 ? Math.min(q.giay, 300) : 120} khoa={locked}
+            onBanGhi={ganBanGhi} onDiem={ganDiemNoi} />
+        </div>
       ) : q.type === "open" ? (
         <KhungViet cao={vietChia} value={answers[q.id] || ""} readOnly={locked} onChange={(html) => setAnswers({ ...answers, [q.id]: html })} />
       ) : (
@@ -216,15 +237,15 @@ function Taking({ ex, name, setSubmissions, done }) {
     </div>
   ));
 
-  if (ngheChia || vietChia || (ex.readingText && exSkills(ex).includes("Lecture"))) {
+  if (ngheChia || vietChia || laNoi || (ex.readingText && exSkills(ex).includes("Lecture"))) {
     return (
       <ManDoc ex={ex} luu leon={false} remaining={locked ? null : remaining} daNop={locked} onThoat={done} moTaThoat={t("quit_draft")}
         thanhNghe={ngheChia ? <AudioBar src={ex.audioLuyen || ex.audioUrl} stickyTop={0} /> : null}
-        tenTrai={ngheChia ? tr("Lời nghe", "Transcription", "Transcript") : vietChia ? tr("Đề bài", "Sujet", "Task") : null}
-        tenPhai={vietChia ? tr("Bài làm", "Votre copie", "Your answer") : null}
-        anHuongDan={vietChia}
-        deTrai={vietChia ? <DeBaiViet ex={ex} /> : null}
-        cau={ex.questions.map((q, i) => ({ id: q.id, loai: q.type, xong: isQuestionAnswered(q, answers), node: questionCards[i] }))}
+        tenTrai={ngheChia ? tr("Lời nghe", "Transcription", "Transcript") : vietChia || laNoi ? tr("Đề bài", "Sujet", "Task") : null}
+        tenPhai={vietChia ? tr("Bài làm", "Votre copie", "Your answer") : laNoi ? tr("Bài nói", "À l'oral", "Speaking") : null}
+        anHuongDan={vietChia || laNoi}
+        deTrai={vietChia || laNoi ? <DeBaiViet ex={ex} /> : null}
+        cau={ex.questions.map((q, i) => ({ id: q.id, loai: laNoi && q.type === "open" ? "noi" : q.type, xong: isQuestionAnswered(q, answers), node: questionCards[i] }))}
         tenPhan={ex.title}
         dongDaLam={`${t("taking.answered")} ${answeredCount} / ${ex.questions.length}` + (savedAt ? ` · ${tr("đã lưu nháp", "brouillon enregistré", "draft saved")} ${savedAt.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}` : "")}
         dauCauHoi={<>

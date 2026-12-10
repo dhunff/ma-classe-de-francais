@@ -13,7 +13,8 @@ import { loadSubmissions, patchSubmission } from "../../shared/submissions.js";
 import { useT, tr } from "../../shared/i18n.jsx";
 import { SKILLS, fmtDate, isLate, exSkills, assignedTo, totalScore } from "../../shared/exercises.js";
 import { guiThongBao } from "../../shared/notifications.js";
-import { uid, norm, stripHtml, wordCount, vfOk, fillAccepted, fillOk, autoQ, ordreOk, tableauCells, tableauOk, isQuestionAnswered, getUnansweredQuestionsCount } from "../../shared/questions.js";
+import { uid, norm, stripHtml, wordCount, vfOk, fillAccepted, fillOk, autoQ, ordreOk, tableauCells, tableauOk, isQuestionAnswered, getUnansweredQuestionsCount, laBanGhi } from "../../shared/questions.js";
+import { BanGhiNop } from "../exam/GhiAmBaiNoi.jsx";
 import { AVA_COLORS, avaColor, fmtDateFR, fmtDuration, targetedAccounts, fileNameFromUrl, formatLastSeen } from "../../shared/display.js";
 import { FloatingLayer, KebabMenu } from "../../shared/ui.jsx";
 import { loadHoSoHocSinh } from "../../shared/profileStore.js";
@@ -962,6 +963,8 @@ function Progress({ ex, submissions, setSubmissions, accounts, back }) {
                           {q.type === "formulaire" && <div style={{ marginTop: 6 }}><DienPhieu q={q} value={a || {}} readOnly /></div>}
                           {!["vf", "tableau", "ordre", "apparier", "formulaire"].includes(q.type) && <>{tr("Trả lời:", "Réponse :", "Answer:")} </>}{["vf", "tableau", "ordre", "apparier", "formulaire"].includes(q.type) ? null : q.type === "qcm"
                             ? <strong style={{ color: good ? C.ok : C.danger }}>{a != null ? String.fromCharCode(65 + a) + ". " + q.options[a] : "—"}</strong>
+                            : q.type === "open" && laBanGhi(a)
+                            ? <BanGhiNop a={a} />
                             : q.type === "open"
                             ? <div style={{ marginTop: 6, background: "var(--mcf-surface)", border: `1px solid ${C.line}`, borderRadius: 10, padding: "10px 14px", lineHeight: 1.7 }} dangerouslySetInnerHTML={{ __html: lamSachHtml(a) || "—" }} />
                             : <em style={{ color: good ? C.ok : C.danger }}>{a || "—"}</em>}
