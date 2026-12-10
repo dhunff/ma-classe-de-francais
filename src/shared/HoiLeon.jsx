@@ -145,13 +145,13 @@ function GoiY({ nhom, onChon, gon = false }) {
 }
 
 /* 10/12 (chủ dự án gửi chatbot-transparent.webm): nút mở dùng hoạt ảnh chú chó thay đầu Léon tĩnh.
-   public/leon/cho-hoi.webm là VP9 có kênh trong suốt (cắt phần đầu + áo, 176 px, ~110 KB). Safari không vẽ
+   public/leon/cho-hoi.webm là VP9 có kênh trong suốt (nguyên con, không cắt, 150 × 192 px, ~105 KB; nút KHÔNG còn vòng tròn). Safari không vẽ
    kênh trong suốt của VP9 nên Safari và người bật « giảm chuyển động » thấy ảnh tĩnh cho-hoi.webp. */
 const LA_SAFARI = typeof navigator !== "undefined" && /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
-function ChoHoi({ size }) {
+function ChoHoi({ w, h }) {
   const tinh = LA_SAFARI || (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
-  if (tinh) return <img src="/leon/cho-hoi.webp" width={size} height={size} alt="" draggable={false} className="block" />;
-  return <video src="/leon/cho-hoi.webm" poster="/leon/cho-hoi.webp" width={size} height={size} autoPlay muted loop playsInline
+  if (tinh) return <img src="/leon/cho-hoi.webp" width={w} height={h} alt="" draggable={false} className="block" />;
+  return <video src="/leon/cho-hoi.webm" poster="/leon/cho-hoi.webp" width={w} height={h} autoPlay muted loop playsInline
     disablePictureInPicture aria-hidden className="pointer-events-none block" />;
 }
 
@@ -427,13 +427,13 @@ export default function HoiLeon({ thu = null, nhung = false, cauGui = null }) {
           </motion.section>
         )}
       </AnimatePresence>
-      {/* Nút mở: ô cửa tròn có vòng ba màu quay chậm, chú chó hoạt hình (10/12) nhô tai lên khỏi mép trên. */}
+      {/* Nút mở: hoạt ảnh chú chó nguyên con, không khung (10/12, chủ dự án). */}
       {!nhung && <div className={`fixed bottom-5 right-4 z-[55] ${mo ? "hidden sm:block" : "block"}`}>
         <AnimatePresence>
           {!mo && (chao || re) && (
             <motion.div key="chao" initial={{ opacity: 0, scale: 0.6, x: 12 }} animate={{ opacity: 1, scale: 1, x: 0 }} exit={{ opacity: 0, scale: 0.7, x: 8 }}
               transition={{ type: "spring", stiffness: 420, damping: 26 }}
-              className="leon-chao pointer-events-none absolute bottom-5 right-[78px] w-max max-w-[220px] origin-right rounded-2xl rounded-br-md px-3.5 py-2 font-sans text-[13px] font-semibold leading-snug">
+              className="leon-chao pointer-events-none absolute bottom-14 right-[78px] w-max max-w-[220px] origin-right rounded-2xl rounded-br-md px-3.5 py-2 font-sans text-[13px] font-semibold leading-snug">
               {chao && !re ? tr("Bí bài? Hỏi Léon nè!", "Une question ? Demande à Léon !", "Stuck? Ask Léon!") : tr("Hỏi Léon", "Demande à Léon", "Ask Léon")}
             </motion.div>
           )}
@@ -441,14 +441,12 @@ export default function HoiLeon({ thu = null, nhung = false, cauGui = null }) {
         <motion.button type="button" onClick={mo_} aria-label={tr("Hỏi Léon", "Demande à Léon", "Ask Léon")}
           onHoverStart={() => setRe(true)} onHoverEnd={() => setRe(false)} onFocus={() => setRe(true)} onBlur={() => setRe(false)}
           whileHover="re" whileTap={{ scale: 0.92 }} initial={false}
-          className="leon-nut-mo relative grid h-[66px] w-[66px] cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0">
-          <span aria-hidden className="leon-vong absolute inset-0 rounded-full" />
-          <span aria-hidden className="absolute inset-[4px] rounded-full bg-surface" />
+          className="leon-nut-mo relative block h-[96px] w-[75px] cursor-pointer rounded-2xl border-0 bg-transparent p-0">
           <motion.span aria-hidden variants={{ re: { y: -6, rotate: -6 } }} transition={{ type: "spring", stiffness: 380, damping: 14 }}
-            className="leon-dau absolute inset-x-[4px] bottom-[4px] grid h-[86px] place-items-end justify-center">
-            <ChoHoi size={76} />
+            className="block origin-bottom">
+            <ChoHoi w={75} h={96} />
           </motion.span>
-          {moiHomNay && !mo && <span aria-hidden className="leon-diem-moi absolute -right-2 top-2.5 z-10 h-4 w-4 rounded-full border-2 border-solid border-white bg-danger" />}
+          {moiHomNay && !mo && <span aria-hidden className="leon-diem-moi absolute -right-1.5 top-0 z-10 h-4 w-4 rounded-full border-2 border-solid border-white bg-danger" />}
         </motion.button>
       </div>}
     </MotionConfig>
