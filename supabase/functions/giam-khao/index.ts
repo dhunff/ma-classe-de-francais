@@ -12,8 +12,8 @@
  * quyền, hạn mức, chép lời, gọi mô hình và ghi bảng `giam_khao_phien` (migration 283).
  *
  * ══ AN TOÀN ══
- * · Bài phải là bài luyện tập người gọi MỞ ĐƯỢC (can_open_exercise bằng chính JWT của họ) và có kiểu
- *   đối đáp (kieuCuaBai). Đề đọc từ database, không nhận từ client.
+ * · Bài phải là bài luyện tập người gọi MỞ ĐƯỢC (can_open_exercise bằng chính JWT của họ), hoặc bài được
+ *   giao có tên người gọi trong meta.assignedTo (rỗng = cả lớp), và có kiểu đối đáp (kieuCuaBai). Đề đọc từ database, không nhận từ client.
  * · Bản ghi âm KHÔNG lưu: gửi thẳng tới whisper rồi bỏ; chỉ bản chép lời nằm trong phiên.
  * · Lời thí sinh chỉ là dữ liệu: lời nhắc dặn bỏ qua mọi yêu cầu trong đó, và câu giám khảo trả về
  *   phải qua kiemLoiGiamKhao (không tiếng Việt, không chữa lỗi, không chấm giữa chừng, không lộ vai).
@@ -64,7 +64,7 @@ Deno.serve(async (req) => {
   /* Đọc đề từ database: tiêu đề, consigne, tình huống (reading_text), các câu của bài. */
   const docDe = async (exerciseId: string) => {
     const { data: ex } = await admin.from("exercises").select("id, title, level, consigne, reading_text, store, meta").eq("id", exerciseId).maybeSingle();
-    if (!ex || ex.store !== "practice") return null;
+    if (!ex || (ex.store !== "practice" && ex.store !== "assignment")) return null;
     const { data: qs } = await admin.from("questions").select("prompt, ord").eq("exercise_id", exerciseId).order("ord");
     return { ex, de: { tieuDe: ex.title, consigne: ex.consigne, tinhHuong: ex.reading_text, cauHoi: (qs ?? []).map((q: any) => q.prompt).filter(Boolean).slice(0, 10) } };
   };
@@ -106,9 +106,18 @@ Deno.serve(async (req) => {
   if (viec === "bat_dau") {
     const exerciseId = String(than?.exerciseId ?? "");
     const asCaller = createClient(url, Deno.env.get("SUPABASE_ANON_KEY") ?? "", { global: { headers: { Authorization: authHeader } } });
-    const { data: duocMo } = await asCaller.rpc("can_open_exercise", { ex_id: exerciseId });
-    if (duocMo !== true) return json(403, { ok: false, ma: "KHONG_MO_DUOC_BAI" });
     const d = await docDe(exerciseId);
+    /* Quyền mở: bài luyện tập qua can_open_exercise (tường phí); bài được giao (10/12) thì người gọi phải
+       nằm trong meta.assignedTo (tên hồ sơ, rỗng = cả lớp, như shared/exercises.js › assignedTo) hoặc là giáo viên. */
+    if (d?.ex.store === "assignment") {
+      const { data: laGv } = await asCaller.rpc("is_teacher");
+      const { data: hs0 } = await admin.from("profiles").select("name").eq("id", userId).maybeSingle();
+      const giao = Array.isArray(d.ex.meta?.assignedTo) ? d.ex.meta.assignedTo : [];
+      if (laGv !== true && !(giao.length === 0 || (hs0?.name && giao.includes(hs0.name)))) return json(403, { ok: false, ma: "KHONG_MO_DUOC_BAI" });
+    } else {
+      const { data: duocMo } = await asCaller.rpc("can_open_exercise", { ex_id: exerciseId });
+      if (duocMo !== true) return json(403, { ok: false, ma: "KHONG_MO_DUOC_BAI" });
+    }
     const kieu = d ? kieuCuaBai({ meta: d.ex.meta }) : null;
     if (!d || !kieu) return json(400, { ok: false, ma: "BAI_KHONG_CO_DOI_DAP" });
 

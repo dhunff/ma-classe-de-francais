@@ -6,6 +6,8 @@ import { useT, tr } from "../../shared/i18n.jsx";
 import { SKILLS, fmtDate, isLate, exSkills, assignedTo, totalScore } from "../../shared/exercises.js";
 import { uid, norm, stripHtml, wordCount, vfOk, fillAccepted, fillOk, autoQ, ordreOk, tableauCells, tableauOk, diemCau, isQuestionAnswered, getUnansweredQuestionsCount, laBanGhi } from "../../shared/questions.js";
 import GhiAmBaiNoi from "../exam/GhiAmBaiNoi.jsx";
+import DoiDapGiamKhao from "../practice/DoiDapGiamKhao.jsx";
+import { kieuCuaBai } from "../../../supabase/functions/_shared/giamKhao.js";
 import { AVA_COLORS, avaColor, fmtDateFR, fmtDuration, targetedAccounts, fileNameFromUrl, formatLastSeen } from "../../shared/display.js";
 import { FloatingLayer, KebabMenu } from "../../shared/ui.jsx";
 import { PROFILE_FIELDS, LEVELS_PROFILE, GOALS_PROFILE, emptyProfile, calculateProfileCompletion, validateProfile } from "../../shared/profile.js";
@@ -29,7 +31,7 @@ import OTraLoi from "../practice/OTraLoi.jsx";
 /* ================= Taking (with auto-save) ================= */
 /* ============ ORDONNANCEMENT — Duolingo-style word ordering (dnd-kit) ============ */
 
-function Taking({ ex, name, setSubmissions, done }) {
+function Taking({ ex, name, setSubmissions, done, apiGiamKhao = null }) {
   const draftKey = `mcf-draft-${ex.id}-${name}`;
   const startKey = `mcf-start-${ex.id}-${name}`;
   const [answers, setAnswers] = useState({});
@@ -157,6 +159,10 @@ function Taking({ ex, name, setSubmissions, done }) {
      Bản ghi nằm ở kho bai-noi `<uid>/khong-de/<exId>__c<qId>-<mốc>`, AI nhận xét như Luyện tập. */
   const laNoi = !!ex.ghiAm;
   const vietChia = !ngheChia && !laNoi && exSkills(ex).includes("Production écrite") && ex.questions.some((q) => q.type === "open");
+  /* Giám khảo AI (10/12): như Luyện tập, chỉ để luyện; phiên KHÔNG vào bài nộp, nộp bài vẫn bằng bản ghi từng câu. */
+  const coGiamKhao = laNoi && !!kieuCuaBai(ex);
+  const [cheDoGk, setCheDoGk] = useState(false);
+  const dangGk = coGiamKhao && cheDoGk && !locked;
   const ganBanGhi = useCallback((id, duongDan) => setAnswers((x) => (x[id]?.ghiAm === duongDan ? x : { ...x, [id]: { ghiAm: duongDan } })), []);
   const ganDiemNoi = useCallback((id, d) => {
     if (d === "cho") return;
@@ -245,14 +251,28 @@ function Taking({ ex, name, setSubmissions, done }) {
         tenPhai={vietChia ? tr("Bài làm", "Votre copie", "Your answer") : laNoi ? tr("Bài nói", "À l'oral", "Speaking") : null}
         anHuongDan={vietChia || laNoi}
         deTrai={vietChia || laNoi ? <DeBaiViet ex={ex} /> : null}
-        cau={ex.questions.map((q, i) => ({ id: q.id, loai: laNoi && q.type === "open" ? "noi" : q.type, xong: isQuestionAnswered(q, answers), node: questionCards[i] }))}
+        cau={dangGk ? [] : ex.questions.map((q, i) => ({ id: q.id, loai: laNoi && q.type === "open" ? "noi" : q.type, xong: isQuestionAnswered(q, answers), node: questionCards[i] }))}
         tenPhan={ex.title}
         dongDaLam={`${t("taking.answered")} ${answeredCount} / ${ex.questions.length}` + (savedAt ? ` · ${tr("đã lưu nháp", "brouillon enregistré", "draft saved")} ${savedAt.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}` : "")}
         dauCauHoi={<>
           {locked && <p className="m-0 mb-4 rounded-2xl bg-danger-soft px-4 py-3 text-sm font-bold text-danger">{tr("Hết giờ: bài của bạn đã được nộp tự động.", "Temps écoulé : ta copie a été rendue automatiquement.", "Time's up: your work was submitted automatically.")}</p>}
           {err && <p className="m-0 mb-4 rounded-2xl bg-danger-soft px-4 py-3 text-sm font-bold text-danger">{err}</p>}
+          {coGiamKhao && !locked && (
+            <div role="tablist" className="mb-4 inline-flex rounded-xl bg-surface2 p-1">
+              {[[false, tr("Từng câu", "Question par question", "One by one")], [true, tr("Giám khảo AI", "Examinateur IA", "AI examiner")]].map(([gt, nhan]) => (
+                <button key={String(gt)} type="button" role="tab" aria-selected={cheDoGk === gt} onClick={() => setCheDoGk(gt)}
+                  className={"cursor-pointer rounded-lg border-0 px-3 py-1.5 font-sans text-sm font-bold " + (cheDoGk === gt ? "bg-surface text-ink shadow-sm" : "bg-transparent text-soft")}>
+                  {nhan}
+                </button>
+              ))}
+            </div>
+          )}
+          {dangGk && <>
+            <p className="m-0 mb-3 text-sm leading-relaxed text-soft">{tr("Phần đối đáp chỉ để luyện, không nộp cho giáo viên. Muốn nộp bài, quay lại « Từng câu » và ghi âm từng câu.", "L'échange sert à s'entraîner et n'est pas envoyé au professeur. Pour rendre la copie, revenez à « Question par question ».", "The exchange is practice only and isn't sent to your teacher. To submit, go back to « One by one ».")}</p>
+            <DoiDapGiamKhao ex={ex} {...(apiGiamKhao ? { api: apiGiamKhao } : {})} />
+          </>}
         </>}
-        nutPhai={!locked && (
+        nutPhai={!locked && !dangGk && (
           <>
             <button type="button" disabled={saving}
               onClick={() => { const n = getUnansweredQuestionsCount(answers, ex.questions); if (n > 0) setConfirmCount(n); else submit(); }}
