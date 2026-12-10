@@ -92,6 +92,9 @@ for (const [mau, nghe] of [["œuf", "neuf"], ["œuf", "le neuf"], ["œuf", "œuf
   ca(`nói « ${mau} » nghe ra « ${nghe} » thì đạt`, giongAm(mau, nghe) >= NGUONG_NOI, String(giongAm(mau, nghe)));
 for (const [mau, nghe] of [["œuf", "chat"], ["œuf", "merci"], ["croissant", "pain"], ["lait", "bonjour"]])
   ca(`nói « ${mau} » nghe ra « ${nghe} » thì KHÔNG đạt`, giongAm(mau, nghe) < NGUONG_NOI, String(giongAm(mau, nghe)));
+// Cụm dài của bài nhỏ Giáo trình (cửa sổ so dài theo cụm mẫu).
+ca("cụm dài nói đủ thì đạt", giongAm("je voudrais un croissant et un café s'il vous plaît", "je voudrais un croissant et un café s il vous plaît") >= NGUONG_NOI);
+ca("cụm « nous sommes » nghe ra « vous êtes » thì KHÔNG đạt", giongAm("nous sommes", "vous êtes") < NGUONG_NOI && soCauGan("nous sommes", "vous êtes").diem < NGUONG_NOI);
 const CAU_MAU = "Il y a un œuf dans le frigo.";
 for (const nghe of ["il y a un neuf dans le frigo", "il y a un oeuf dans le frigot", "il a un œuf dans frigo"])
   ca(`câu « ${nghe} » đạt`, soCauGan(CAU_MAU, nghe).diem >= NGUONG_NOI, String(soCauGan(CAU_MAU, nghe).diem));

@@ -35,7 +35,8 @@ const chamTu = (fr, nghe) => {
   for (const n of nghe) {
     const du = soCau(fr, n, { dau: false, amGan: true });
     const goc = soCau(boMaoTu(fr), n, { dau: false, amGan: true });
-    const am = Math.max(giongAm(fr, n), giongAm(boMaoTu(fr), n));
+    /* Cụm nhiều từ (bài nhỏ Giáo trình: « nous sommes », « comment allez-vous ») còn được chấm từng từ theo âm. */
+    const am = Math.max(giongAm(fr, n), giongAm(boMaoTu(fr), n), soCauGan(fr, n).diem);
     const diem = Math.max(du.diem, goc.diem, am);
     /* Đạt nhờ so theo âm thì tô mọi từ xanh, đừng để từ mẫu đỏ trong khi báo đúng. */
     const tu = am >= NGUONG_TU && am > Math.max(du.diem, goc.diem) ? du.tu.map((t) => ({ ...t, khop: "dung" })) : du.tu;

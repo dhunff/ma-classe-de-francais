@@ -51,10 +51,12 @@ export function giongAm(mau, nghe) {
   const k = amCum(mau);
   if (!k) return 0;
   const ds = tachTu(nghe).map(amTu);
+  /* Cửa sổ dài bằng cụm mẫu + 3 từ, để cụm dài của Giáo trình (« je m'appelle Paul ») cũng so được cả cụm. */
+  const dai = tachTu(mau).length + 3;
   let tot = 0;
   for (let i = 0; i < ds.length; i++) {
     let cum = "";
-    for (let j = i; j < ds.length && j < i + 4; j++) {
+    for (let j = i; j < ds.length && j < i + dai; j++) {
       cum += ds[j];
       tot = Math.max(tot, giongChuoi(k, cum));
     }
