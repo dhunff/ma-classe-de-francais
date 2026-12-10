@@ -58,7 +58,7 @@ for (const f of readdirSync(thuMuc).filter((x) => /^doc.*\.js$/.test(x)).sort())
           }
         }
         if (itNhat < 4) khongDat++;
-        const chiTiet = `${chia ? `${cacNhom.length} nhóm + tổng hợp` : "bảng ngắn"}; ghép « ${pt.nhanCot.phap} » ↔ « ${pt.nhanCot.doi} »; dạng: ${[...dang].join(", ")}${pt.xep ? `; xếp theo ${pt.xep.kieu}` : ""}${pt.tuGoc.some((t) => t.viDu) ? "; có câu ví dụ" : ""}`;
+        const chiTiet = `${chia ? `${cacNhom.length} nhóm + tổng hợp` : "bảng ngắn"}; ${pt.chiaDongTu ? "chia động từ: « động từ · chủ ngữ » ↔ dạng chia" : pt.gop ? "ô gộp: từ ↔ nghĩa trong ô" : `ghép « ${pt.nhanCot.phap} » ↔ « ${pt.nhanCot.doi} »`}; dạng: ${[...dang].join(", ")}${pt.xep ? `; xếp theo ${pt.xep.kieu}` : ""}${pt.tuGoc.some((t) => t.viDu) ? "; có câu ví dụ" : ""}`;
         dong.push(`| ${nhan} | ${n} | có | ${chiTiet}${itNhat < 4 ? " (DƯỚI 4 DẠNG)" : ""} |`);
       });
     }

@@ -80,6 +80,50 @@ function timTrongCau(cau, t) {
   return null;
 }
 
+/* ─── Bảng chia động từ ─── */
+// Tên cột là một động từ nguyên mẫu, có thể kèm nghĩa trong ngoặc: « être (là) », « s'appeler (tên là) », « se lever ».
+const DONG_TU = /^(se |s')?[a-zàâçéèêëîïôûùœ-]+(er|ir|re|oir)$/i;
+// Chủ ngữ ở đầu ô; « il / elle / on » cũng là một chủ ngữ (lấy đại từ đầu khi dựng câu).
+const CHU_NGU_DAY = /^(il \/ elle \/ on|ils \/ elles|il \/ elle|je|tu|il|elle|on|nous|vous|ils|elles)(?=[\s(.]|$)/i;
+// « j' » dính liền chữ sau (« j'ai », « j'habite ») nên xét riêng.
+const chuNgu = (o) => (/^j'/i.test(o) ? ["j'", "j'"] : CHU_NGU_DAY.exec(o));
+const NGUYEN_AM = /^[aeiouyhàâéèêëîïôûù]/i;
+function tuChiaDongTu(hang, cot, cotPhap) {
+  if (hang.length < 3) return null;
+  const tenDt = (c) => String(c ?? "").replace(/\s*\([^()]*\)\s*$/, "").trim();
+  const cotDt = cot.map((c, j) => (DONG_TU.test(tenDt(c)) && cotPhap(j) ? j : -1)).filter((j) => j >= 0);
+  if (!cotDt.length) return null;
+  // Cột chủ ngữ: cột không phải động từ mà phần lớn ô bắt đầu bằng một đại từ (« je », « je ... -e »).
+  const jCn = cot.map((_, j) => j).find((j) => !cotDt.includes(j)
+    && hang.filter((h) => chuNgu(String(h[j] ?? "").trim())).length >= hang.length * 0.6);
+  const dauTien = (cn) => cn.split(" / ")[0].replace(/^j'$/i, "je").toLowerCase();
+  const tu = [];
+  for (const j of cotDt) {
+    const nhan = String(cot[j]).trim();
+    hang.forEach((h, i) => {
+      const o = String(h[j] ?? "").trim();
+      if (!o) return;
+      const m = chuNgu(o);
+      let cn, phap;
+      if (m) {
+        // Ô đã có chủ ngữ: « il / elle / on est » → « il est » (không để « / » trong đáp án: bienThe tách theo « / »).
+        cn = dauTien(m[1]);
+        phap = m[1].includes("/") ? `${cn} ${o.slice(m[1].length).trim()}` : o;
+      } else {
+        const c = jCn != null ? chuNgu(String(h[jCn] ?? "").trim()) : null;
+        if (!c) return;
+        cn = dauTien(c[1]);
+        phap = cn === "je" && NGUYEN_AM.test(o) ? `j'${o}` : `${cn} ${o}`;
+      }
+      tu.push({ phap, am: phap, nghia: `${nhan} · ${cn}`, dong: i, loai: nhan, the: phap });
+    });
+  }
+  if (tu.length < 3) return null;
+  const xep = cotDt.length >= 2 && cotDt.length <= 3 ? { kieu: "cot", o: cotDt.map((j) => String(cot[j]).trim()) } : null;
+  if (!xep) tu.forEach((t) => { delete t.loai; delete t.the; });
+  return { tu, xep };
+}
+
 /* Bảng → các thông số BangTuongTac cần + danh sách từ. `k` = { cot, hang }. */
 export function phanTichBang(k) {
   const hang = k.hang || [];
@@ -110,6 +154,14 @@ export function phanTichBang(k) {
   const jNghia = [...cotNghia].find((j) => j !== cotChinh)
     ?? Array.from({ length: soCot }, (_, j) => j).find((j) => j !== cotChinh && coChu(j));
   const nhanCot = { phap: String(cot[cotChinh] ?? "").trim(), doi: String(cot[jNghia] ?? "").trim(), laNghia: cotNghia.has(jNghia), doiPhap: jNghia != null && cotPhap(jNghia) };
+
+  /* Bảng chia động từ (cột là động từ: « être (là) | avoir (có) », « faire | aller | prendre »): ghép cột
+     đầu với cột bên cạnh ra « je suis ↔ j'ai », vô nghĩa. Mỗi dạng chia thành một từ, ghép với
+     « động từ · chủ ngữ » (« être (là) · nous » ↔ « nous sommes »), xếp nhóm theo động từ. */
+  const chia = tuChiaDongTu(hang, cot, cotPhap);
+  if (chia) {
+    return { hang, cot, phap, soCot, cotChinh, dsTatCa, cotNghia, jNghia, nhanCot: { phap: "", doi: "", laNghia: true, doiPhap: false }, tuGoc: chia.tu, xep: chia.xep, chiaDongTu: true };
+  }
 
   /* Bảng ô gộp (mỗi ô « từ: nghĩa », cột là nhóm: buổi sáng / trong ngày, [ɑ̃] / [ɔ̃]…): mỗi ô là một từ,
      tên cột là ô đích của « Xếp vào nhóm ». Dùng khi ít nhất nửa số ô có chữ là ô gộp. */
