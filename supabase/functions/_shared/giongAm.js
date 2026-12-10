@@ -7,7 +7,7 @@
  * Levenshtein: 1 - khoảng cách / (độ dài chuỗi dài hơn + 1). So với từng cụm từ liền nhau trong câu nghe được,
  * để « un œuf », « c'est un œuf » không bị trừ vì nói thêm. Hàm thuần, không import gì. */
 
-const MEM = [[/œ/g, "oe"], [/æ/g, "ae"], [/c(?=[eiy])/g, "s"], [/g(?=[eiy])/g, "j"]];
+const MEM = [[/œ/g, "oe"], [/æ/g, "ae"], [/c(?=[eiyY])/g, "s"], [/g(?=[eiyY])/g, "j"]];
 const QUY_TAC = [
   [/(eau|aux?|au)/g, "o"], [/(oeu|eu|oe)/g, "E"],
   [/(ain|ein|in|im|un|um|yn)(?![aeiouy])/g, "1"], [/(an|am|en|em)(?![aeiouy])/g, "2"], [/(on|om)(?![aeiouy])/g, "3"],
@@ -19,11 +19,14 @@ const QUY_TAC = [
 
 /* Một từ → chuỗi âm thô. */
 const amTu = (w) => {
-  let k = String(w).toLowerCase().replace(/[’'`´]/g, "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-zœæ]/g, "");
+  /* « é è ê ë » đọc thành tiếng nên KHÔNG được bỏ như đuôi câm (10/12: « grès » từng rút thành « gr »). Giữ chúng
+     dạng « Y » qua bước bỏ đuôi và các quy tắc (« Zoé » không thành âm « eu »), cuối cùng mới đổi về « e ». */
+  let k = String(w).toLowerCase().replace(/[’'`´]/g, "").normalize("NFC").replace(/[éèêë]/g, "Y")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zœæY]/g, "");
   for (const [a, b] of MEM) k = k.replace(a, b);
   for (let i = 0; i < 2 && k.length > 2; i++) k = k.replace(/(ent|es|e|s|x|t|d|p)$/, "");
   for (const [a, b] of QUY_TAC) k = k.replace(a, b);
-  return k;
+  return k.replace(/Y/g, "e").replace(/e+/g, "e");
 };
 
 const tachTu = (s) => String(s ?? "").toLowerCase().replace(/[’`´]/g, "'").replace(/'/g, "' ")
@@ -45,6 +48,18 @@ const levenshtein = (a, b) => {
 
 /* Mẫu số cộng 1 để từ ngắn không quá khắt khe: « œuf » chỉ còn hai âm, lệch một âm (« neuf ») vẫn ra 0,75. */
 const giongChuoi = (a, b) => (a && b ? Math.max(0, 1 - levenshtein(a, b) / (Math.max(a.length, b.length) + 1)) : 0);
+
+/* Độ giống (0..1) của chuỗi k với ĐOẠN CON giống nhất của chuỗi s (thuật toán Sellers: đầu và cuối trong s tự do). */
+const giongDoanCon = (k, s) => {
+  if (!k || !s) return 0;
+  let truoc = new Array(s.length + 1).fill(0);
+  for (let i = 1; i <= k.length; i++) {
+    const nay = [i];
+    for (let j = 1; j <= s.length; j++) nay[j] = Math.min(truoc[j] + 1, nay[j - 1] + 1, truoc[j - 1] + (k[i - 1] === s[j - 1] ? 0 : 1));
+    truoc = nay;
+  }
+  return Math.max(0, 1 - Math.min(...truoc) / (k.length + 1));
+};
 
 /* Độ giống (0..1) giữa từ mẫu và câu nghe được: lấy cụm từ liền nhau giống nhất trong câu nghe. */
 export function giongAm(mau, nghe) {
@@ -87,6 +102,20 @@ export function soCauGan(mau, nghe) {
   const ghep = new Array(n).fill(-1), daDung = new Array(m).fill(false);
   for (const c of cap) if (ghep[c.i] < 0 && !daDung[c.j]) { ghep[c.i] = c.j; daDung[c.j] = true; }
   const tu = a.map((goc, i) => (ghep[i] < 0 ? { goc, viet: "", khop: "thieu" } : { goc, viet: b[ghep[i]], khop: "dung" }));
+  /* Lượt hai, KHÔNG theo ranh giới từ (10/12, chủ dự án: « l'abus d'engrais azoté mãi không nhận d'engrais azoté »):
+     bộ nhận giọng hay cắt, gộp từ khác đi (« d'engrais » → « de grès », « dans grès »; « l'abus d'engrais » →
+     « labus dengrais »), nên so từng từ ra 0. Ở đây mỗi từ mẫu (gộp với « l' », « d' »… đứng trước) được tìm như
+     một ĐOẠN CON bất kỳ trong cả chuỗi âm câu nghe được (Levenshtein đầu cuối tự do), giống từ 70 % là khớp. Chỉ áp
+     cho chuỗi âm từ 4 ký tự: chuỗi ngắn hơn thì đoạn con nào gần giống cũng khớp, quá dễ dãi. */
+  const chuoiNghe = bb.join("");
+  for (let i = 0; i < n; i++) {
+    if (/'$/.test(a[i])) continue;
+    let dau = i;
+    while (dau > 0 && /'$/.test(a[dau - 1])) dau--;
+    const k = aa.slice(dau, i + 1).join("");
+    if (k.length < 4 || tu.slice(dau, i + 1).every((t) => t.khop === "dung")) continue;
+    if (giongDoanCon(k, chuoiNghe) >= NGUONG_TU_GAN) for (let x = dau; x <= i; x++) if (tu[x].khop !== "dung") tu[x] = { goc: a[x], viet: "", khop: "dung" };
+  }
   const thua = b.filter((_, j) => !daDung[j]);
   const dung = tu.filter((t) => t.khop === "dung").length;
   return { tu, dung, tong: n, diem: n ? Math.round((dung / n) * 1000) / 1000 : 0, thua };

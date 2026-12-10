@@ -115,6 +115,12 @@ ca("noiTuVung chấm câu bằng soCauGan", /soCauGan\(cau, n\)/.test(noi));
   ca("đọc lộn thứ tự: từ đúng vẫn xanh", ["engrais", "azoté", "pollue", "nappes", "phréatiques"].every((w) => xanh.includes(w)), xanh.join(",")); }
 ca("« l'engrais azoté » nghe ra « l'engrais à Zoé » thì đạt", giongAm("l'engrais azoté", "l'engrais à Zoé") >= NGUONG_NOI);
 ca("« l'engrais azoté » nghe ra « les engrais azotés » thì đạt", soCauGan("l'engrais azoté", "les engrais azotés").diem >= NGUONG_NOI);
+// 10/12: bộ nhận giọng cắt từ khác đi (« d'engrais » → « de grès », « labus dengrais »): vẫn phải xanh.
+for (const nghe of ["l'abus de grès azoté pollue les nappes phréatiques", "labus dengrais azoté pollue les nappes phréatiques"]) {
+  const k = soCauGan("L'abus d'engrais azoté pollue les nappes phréatiques.", nghe);
+  ca(`« ${nghe} »: « d'engrais azoté » xanh`, ["d'", "engrais", "azoté"].every((w) => k.tu.find((t) => t.goc === w)?.khop === "dung"), k.tu.map((t) => t.goc + ":" + t.khop).join(" "));
+}
+ca("câu khác hẳn vẫn KHÔNG đạt (so đoạn con không quá dễ dãi)", soCauGan("L'abus d'engrais azoté pollue les nappes phréatiques.", "bonjour je m'appelle Paul").diem < NGUONG_NOI);
 ca("nhận giọng chạy liên tục, tự dừng khi im lặng", /r\.continuous = true/.test(noi) && /henDung\(/.test(noi));
 ca("noiTuVung dùng giongAm và ngưỡng từ 0.7", /giongAm\(/.test(noi) && /NGUONG_TU = 0\.7/.test(noi));
 
