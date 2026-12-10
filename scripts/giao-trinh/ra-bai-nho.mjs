@@ -8,12 +8,12 @@
 import { readdirSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { phanTichBang } from "../../src/shared/baiNho/phanTichBang.js";
+import { chiaDoan, phanTichBang, TU_TOI_DA } from "../../src/shared/baiNho/phanTichBang.js";
 import { lapLuot } from "../../src/shared/baiNho/chonDang.js";
 
 const goc = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const thuMuc = join(goc, "src", "content", "giaoTrinh", "a1");
-const NHOM_TU = 6, NHOM_TU_MIN = 9, BANG_NGAN = 3;
+const BANG_NGAN = 3;
 const COT_MAU_CAU = ["Chức năng", "Lịch sự (vous)", "Thân mật (tu)"];   // như KhoiGiaoTrinh.jsx
 
 // Hạt ngẫu nhiên cố định để kết quả rà soát không đổi giữa các lần chạy.
@@ -21,7 +21,7 @@ let hat = 12345;
 const rand = () => ((hat = (hat * 1103515245 + 12345) % 2147483648) / 2147483648);
 
 const dong = [];
-let khongDat = 0;
+let khongDat = 0, quaTu = 0;
 const tom = { bang: 0, coBai: 0, khong: 0 };
 for (const f of readdirSync(thuMuc).filter((x) => /^doc.*\.js$/.test(x)).sort()) {
   const mod = await import(pathToFileURL(join(thuMuc, f)).href);
@@ -35,7 +35,8 @@ for (const f of readdirSync(thuMuc).filter((x) => /^doc.*\.js$/.test(x)).sort())
         tom.bang++;
         const pt = phanTichBang(bang);
         const nhan = `${maBai} #${viTri}${k.tieuDe ? ` « ${k.tieuDe} »` : ""} (${f}, ${ten})`;
-        const chia = n >= NHOM_TU_MIN;
+        const doan = chiaDoan(n, pt.tuGoc);   // như BangTuongTac: theo dòng, thêm nhóm khi quá TU_TOI_DA từ
+        const chia = !!doan;
         let lyDo = "";
         const rieng = pt.chiaDongTu || pt.gop || pt.bangSo || pt.haiNua;
         if (pt.lich) lyDo = "bảng lịch, thời khoá biểu hay thực đơn: tài liệu đọc hiểu, không phải bảng từ";
@@ -46,10 +47,8 @@ for (const f of readdirSync(thuMuc).filter((x) => /^doc.*\.js$/.test(x)).sort())
         if (!lyDo && !chia && pt.tuGoc.length < BANG_NGAN) lyDo = "bảng ngắn có dưới 3 từ ghép được";
         if (lyDo) { tom.khong++; dong.push(`| ${nhan} | ${n} | không | ${lyDo} |`); return; }
         tom.coBai++;
-        const soNhom = chia ? Math.ceil(n / NHOM_TU) : 1;
         const cacNhom = chia
-          ? Array.from({ length: soNhom }, (_, g) => [Math.round((g * n) / soNhom), Math.round(((g + 1) * n) / soNhom)])
-            .map(([a, b]) => pt.tuGoc.filter((t) => t.dong >= a && t.dong < b)).filter((x) => x.length >= 2)
+          ? doan.map(([a, b]) => pt.tuGoc.filter((t) => t.dong >= a && t.dong < b)).filter((x) => x.length >= 2)
           : [pt.tuGoc];
         const dang = new Set();
         let itNhat = 99;
@@ -61,6 +60,7 @@ for (const f of readdirSync(thuMuc).filter((x) => /^doc.*\.js$/.test(x)).sort())
           }
         }
         if (itNhat < 4) khongDat++;
+        if (chia && cacNhom.some((x) => x.length > TU_TOI_DA)) quaTu++;
         const chiTiet = `${chia ? `${cacNhom.length} nhóm + tổng hợp` : "bảng ngắn"}; ${pt.chiaDongTu ? "chia động từ: « động từ · chủ ngữ » ↔ dạng chia" : pt.gop ? "ô gộp: từ ↔ nghĩa trong ô" : pt.bangSo ? "bảng số: chữ ↔ số, mỗi số một từ" : pt.haiNua ? `hai nửa xếp chồng; ghép « ${pt.nhanCot.phap} » ↔ « ${pt.nhanCot.doi} »` : `ghép « ${pt.nhanCot.phap} » ↔ « ${pt.nhanCot.doi} »`}; dạng: ${[...dang].join(", ")}${pt.xep ? `; xếp theo ${pt.xep.kieu}` : ""}${pt.tuGoc.some((t) => t.viDu) ? "; có câu ví dụ" : ""}`;
         dong.push(`| ${nhan} | ${n} | có | ${chiTiet}${itNhat < 4 ? " (DƯỚI 4 DẠNG)" : ""} |`);
       });
@@ -80,5 +80,5 @@ Tổng: ${tom.bang} bảng, ${tom.coBai} bảng có bài nhỏ, ${tom.khong} b�
 ${dong.join("\n")}
 `;
 writeFileSync(join(goc, "docs", "bai-nho-ra-soat.md"), md);
-console.log(`${tom.bang} bảng: ${tom.coBai} có bài nhỏ, ${tom.khong} không. Lượt dưới 4 dạng: ${khongDat}. Ghi docs/bai-nho-ra-soat.md`);
-if (process.argv.includes("--kiem") && khongDat) process.exit(1);
+console.log(`${tom.bang} bảng: ${tom.coBai} có bài nhỏ, ${tom.khong} không. Lượt dưới 4 dạng: ${khongDat}. Bảng có nhóm quá ${TU_TOI_DA} từ: ${quaTu}. Ghi docs/bai-nho-ra-soat.md`);
+if (process.argv.includes("--kiem") && (khongDat || quaTu)) process.exit(1);

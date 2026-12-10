@@ -164,6 +164,40 @@ function khoiLap(cot) {
   return 0;
 }
 
+/* ─── Chia nhóm ─── */
+/* Bảng từ NHOM_TU_MIN dòng chia thành nhóm khoảng NHOM_TU dòng. Nhưng một dòng có thể có nhiều từ (ô gộp,
+   bảng chia động từ, bảng số, bảng hai nửa): chia theo dòng từng ra nhóm 15, 18, 38 từ. Nên số nhóm lấy
+   thêm theo TỪ (tối đa TU_TOI_DA mỗi nhóm), và khi đó ranh giới đặt theo số từ cộng dồn, vẫn cắt ở ranh giới
+   dòng (bảng hiện theo dòng). Trả [[đầu, cuối), …] theo dòng gốc, hoặc null nếu không chia. */
+export const NHOM_TU = 6, NHOM_TU_MIN = 9, TU_TOI_DA = 8;
+export function chiaDoan(soDong, tuGoc = []) {
+  const theoDong = soDong >= NHOM_TU_MIN ? Math.ceil(soDong / NHOM_TU) : 1;
+  const theoTu = Math.ceil(tuGoc.length / TU_TOI_DA);
+  const deu = (so) => Array.from({ length: so }, (_, g) => [Math.round((g * soDong) / so), Math.round(((g + 1) * soDong) / so)]);
+  if (theoTu <= theoDong) return theoDong > 1 ? deu(theoDong) : null;
+  const congDon = [0];
+  for (let i = 0; i < soDong; i++) congDon.push(congDon[i] + tuGoc.filter((t) => t.dong === i).length);
+  const tong = congDon[soDong];
+  const theoSo = (so) => {
+    const bien = [0];
+    for (let g = 1; g < so; g++) {
+      const dich = (g * tong) / so;
+      let r = bien[g - 1] + 1;                                 // mỗi nhóm ít nhất một dòng
+      const tran = soDong - (so - g);                          // chừa mỗi nhóm sau ít nhất một dòng
+      while (r < tran && Math.abs(congDon[r + 1] - dich) < Math.abs(congDon[r] - dich)) r++;
+      bien.push(r);
+    }
+    bien.push(soDong);
+    return bien.slice(0, -1).map((a, g) => [a, bien[g + 1]]);
+  };
+  // Thêm nhóm tới khi không nhóm nào quá TU_TOI_DA từ, hoặc mỗi nhóm đã chỉ còn một dòng.
+  for (let so = Math.min(soDong, Math.max(theoDong, theoTu)); so <= soDong; so++) {
+    const d = theoSo(so);
+    if (so === soDong || d.every(([a, c]) => congDon[c] - congDon[a] <= TU_TOI_DA)) return so > 1 ? d : null;
+  }
+  return null;
+}
+
 /* Bảng → các thông số BangTuongTac cần + danh sách từ. `k` = { cot, hang }. */
 export function phanTichBang(k) {
   const hang = k.hang || [];

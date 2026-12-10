@@ -7,7 +7,7 @@ import { phat } from "./amThanh.js";
 import { CHU_CAI, DAU, IPA } from "../content/nguPhap/nhapMon.js";
 import AM from "../content/nguPhap/amThanh.json";
 import { NutNghe, phatUrl, docVaCho, dungDoc } from "./docCau.jsx";
-import { cauPhap, phanTichBang, tachGop } from "./baiNho/phanTichBang.js";
+import { cauPhap, chiaDoan, phanTichBang, tachGop } from "./baiNho/phanTichBang.js";
 import BaiNho from "./baiNho/BaiNho.jsx";
 
 export { NutNghe, phatUrl, cauPhap };
@@ -47,11 +47,10 @@ export function KhoiBang({ k, tuongTac = false }) {
  * « Che nghĩa » làm mờ cột nghĩa, bấm từng ô để lật xem (tự kiểm tra).
  *
  * 10/12 (chủ dự án: « dàn trải như này thì học sinh sao nhớ hết được, phải chia dần dần ra »): bảng từ từ
- * NHOM_TU_MIN dòng có tiếng Pháp trở lên chia thành nhóm khoảng NHOM_TU dòng (chia đều). Mỗi lần chỉ hiện
+ * NHOM_TU_MIN dòng có tiếng Pháp trở lên chia thành nhóm khoảng NHOM_TU dòng, mỗi nhóm tối đa TU_TOI_DA từ
+ * (`chiaDoan` ở baiNho/phanTichBang.js; bảng ô gộp, chia động từ có nhiều từ mỗi dòng). Mỗi lần chỉ hiện
  * một nhóm; nghe, che nghĩa áp cho nhóm đang học; « Nhóm tiếp » sang nhóm sau, học hết thì « Ôn cả bảng ».
  * Nhãn nhóm chỉ là « Nhóm 1, 2… », không hiện số từ (luật không tự thêm số đếm). */
-const NHOM_TU = 6;
-const NHOM_TU_MIN = 9;
 
 /* Bài nhỏ (10/12): từ một dạng trắc nghiệm thành chuỗi nhiều hoạt động khác dạng, ở shared/baiNho/
  * (BaiNho.jsx chạy lượt, chonDang.js chọn dạng, phanTichBang.js rút từ khỏi bảng). Áp cho MỌI bảng có
@@ -69,9 +68,11 @@ function BangTuongTac({ k }) {
 
   /* Chia nhóm: MỌI bảng từ NHOM_TU_MIN dòng (10/12 chiều, chủ dự án: « chia ra thành các phần với tất cả
      bài tập còn lại, chưa thấy chia hết »; trước chỉ bảng có cột nghĩa). `doan` = [đầu, cuối) theo dòng gốc. */
-  const chiaNhom = hang.length >= NHOM_TU_MIN;
-  const soNhom = chiaNhom ? Math.ceil(hang.length / NHOM_TU) : 1;
-  const doan = Array.from({ length: soNhom }, (_, g) => [Math.round((g * hang.length) / soNhom), Math.round(((g + 1) * hang.length) / soNhom)]);
+  // `chiaDoan` chia theo dòng, và thêm nhóm khi một dòng có nhiều từ (ô gộp, chia động từ…): mỗi nhóm ≤ TU_TOI_DA từ.
+  const doanChia = React.useMemo(() => chiaDoan(hang.length, tuGoc), [hang.length, tuGoc]);
+  const chiaNhom = !!doanChia;
+  const doan = doanChia || [[0, hang.length]];
+  const soNhom = doan.length;
   const [nhom, setNhom] = useState(0);
   const [caBang, setCaBang] = useState(false);
   const [daHoc, setDaHoc] = useState(() => new Set([0]));
