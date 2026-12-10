@@ -5,7 +5,7 @@ import { tr } from "../../shared/i18n.jsx";
 import { phat } from "../../shared/amThanh.js";
 import { soCau } from "../../../supabase/functions/_shared/soCau.js";
 import { boMaoTu } from "../../content/tuVung/index.js";
-import { giongAm, soCauGan } from "../../../supabase/functions/_shared/giongAm.js";
+import { giongAm, soCauGan, giuXanh } from "../../../supabase/functions/_shared/giongAm.js";
 
 /* « Nói theo » trong bước Học từ (11/11, theo chủ dự án): mỗi từ có hai lượt nói, TỪ (kèm mạo
  * từ) rồi CÂU VÍ DỤ. Nói đạt hoặc bấm « Bỏ qua » thì lượt đó xong; xong cả hai thì từ được tính
@@ -59,6 +59,10 @@ const chamCau = (cau, nghe) => {
   return tot;
 };
 
+/* Từ đã xanh thì GIỮ xanh (10/12, chủ dự án: « hiện xanh rồi thì đừng có mất »). Bộ nhận giọng sửa đi sửa lại kết
+   quả tạm, và lượt nói sau có thể nghe kém hơn lượt trước, nên một từ vừa xanh có thể đỏ lại. `nho` là tập khoá từ
+   (chữ không dấu + lần xuất hiện thứ mấy) đã từng xanh trong lượt này và các lần « Nói lại » trước; điểm tính lại
+   theo số từ xanh sau khi gộp, lấy cái cao hơn. Hàm ở _shared/giongAm.js. */
 /* Một lượt nói. `kieu` "tu" | "cau"; `xong` null | "dat" | "bo". */
 export function LuotNoi({ kieu, mau, xong, dangMo, onDat, onBoQua }) {
   const [tt, setTT] = useState("cho");           // cho | nghe | xong
@@ -66,6 +70,7 @@ export function LuotNoi({ kieu, mau, xong, dangMo, onDat, onBoQua }) {
   const [tam, setTam] = useState(null);          // kết quả tạm trong lúc đang nghe
   const [loi, setLoi] = useState("");
   const rec = useRef(null);
+  const nho = useRef(new Set());                 // từ đã từng xanh (giuXanh), sống qua các lần « Nói lại »
   useEffect(() => () => { try { rec.current?.abort(); } catch { /* bỏ qua */ } }, []);
 
   const batDau = () => {
@@ -90,7 +95,7 @@ export function LuotNoi({ kieu, mau, xong, dangMo, onDat, onBoQua }) {
       }
       moiNhat = moiNhat.trim();
       if (!moiNhat) return;
-      const k = cham(mau, [moiNhat]);
+      const k = giuXanh(cham(mau, [moiNhat]), nho.current);
       setTam(k);
       henDung(kieu === "tu" ? 1800 : 2500);
       /* Đã nghe ra đủ mọi từ: dừng luôn, không chờ khoảng lặng. */
@@ -112,7 +117,7 @@ export function LuotNoi({ kieu, mau, xong, dangMo, onDat, onBoQua }) {
       if (hong) return;
       if (moiNhat && !nghe.includes(moiNhat)) nghe.push(moiNhat);
       if (!nghe.length) { setTT("cho"); setTam(null); setLoi(tr("Chưa nghe thấy gì. Bấm micro rồi nói to, rõ hơn nhé.", "Rien entendu. Parlez plus fort.", "Didn't hear anything. Speak up.")); return; }
-      const k = cham(mau, nghe);
+      const k = giuXanh(cham(mau, nghe), nho.current);
       const dat = k.diem >= (kieu === "tu" ? NGUONG_TU : NGUONG_CAU);
       setKq({ ...k, dat }); setTam(null); setTT("xong");
       phat(dat ? "dung" : "sai");

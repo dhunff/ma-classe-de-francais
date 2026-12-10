@@ -3,7 +3,7 @@
 // và bộ sinh bài tập (mỗi từ được hỏi, 4 phương án khác nhau, đáp án đúng chỗ).
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
-import { giongAm, soCauGan } from "../supabase/functions/_shared/giongAm.js";
+import { giongAm, soCauGan, giuXanh } from "../supabase/functions/_shared/giongAm.js";
 import { CHU_DE_TU_VUNG, taoBaiTap, maoTu, boMaoTu, giongTu, chuanGo, goDung, MAO_TU } from "../src/content/tuVung/index.js";
 
 const lucide = createRequire(import.meta.url)("lucide-react");
@@ -121,6 +121,12 @@ for (const nghe of ["l'abus de grès azoté pollue les nappes phréatiques", "la
   ca(`« ${nghe} »: « d'engrais azoté » xanh`, ["d'", "engrais", "azoté"].every((w) => k.tu.find((t) => t.goc === w)?.khop === "dung"), k.tu.map((t) => t.goc + ":" + t.khop).join(" "));
 }
 ca("câu khác hẳn vẫn KHÔNG đạt (so đoạn con không quá dễ dãi)", soCauGan("L'abus d'engrais azoté pollue les nappes phréatiques.", "bonjour je m'appelle Paul").diem < NGUONG_NOI);
+{ const nho = new Set(), M = "L'abus d'engrais azoté pollue les nappes phréatiques.";
+  giuXanh(soCauGan(M, "l'abus d'engrais azoté"), nho);
+  const sau = giuXanh(soCauGan(M, "pollue les nappes phréatiques"), nho);
+  ca("từ đã xanh lần trước vẫn xanh lần sau, câu đạt nhờ gộp", sau.tu.every((t) => t.khop === "dung") && sau.diem === 1, sau.tu.map((t) => t.goc + ":" + t.khop).join(" "));
+  ca("giuXanh không tô xanh từ chưa từng nói", giuXanh(soCauGan(M, "l'abus"), new Set()).tu.find((t) => t.goc === "azoté").khop === "thieu"); }
+ca("từ đã xanh không mất: LuotNoi gộp mọi lần chấm", (noi.match(/giuXanh\(cham\(mau/g) || []).length === 2 && /useRef\(new Set\(\)\)/.test(noi));
 ca("nhận giọng chạy liên tục, tự dừng khi im lặng", /r\.continuous = true/.test(noi) && /henDung\(/.test(noi));
 ca("noiTuVung dùng giongAm và ngưỡng từ 0.7", /giongAm\(/.test(noi) && /NGUONG_TU = 0\.7/.test(noi));
 

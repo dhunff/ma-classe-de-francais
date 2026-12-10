@@ -120,3 +120,20 @@ export function soCauGan(mau, nghe) {
   const dung = tu.filter((t) => t.khop === "dung").length;
   return { tu, dung, tong: n, diem: n ? Math.round((dung / n) * 1000) / 1000 : 0, thua };
 }
+
+/* Giữ xanh từ đã từng xanh trong một lượt nói (noiTuVung.jsx › LuotNoi). k = kết quả chấm có `tu`, nho = Set. */
+const khoaTu = (goc) => String(goc).toLowerCase().replace(/œ/g, "oe").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
+export function giuXanh(k, nho) {
+  if (!k?.tu?.length) return k;
+  const dem = new Map();
+  const tu = k.tu.map((t) => {
+    const g = khoaTu(t.goc), lan = (dem.get(g) || 0) + 1;
+    dem.set(g, lan);
+    const khoa = `${g}#${lan}`;
+    if (t.khop !== "thieu") { nho.add(khoa); return t; }
+    return nho.has(khoa) ? { ...t, khop: "dung" } : t;
+  });
+  const dung = tu.filter((t) => t.khop !== "thieu").length;
+  return { ...k, tu, dung, diem: Math.max(k.diem, Math.round((dung / tu.length) * 1000) / 1000) };
+}
+
