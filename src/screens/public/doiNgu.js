@@ -59,8 +59,8 @@ export const DOI_NGU = [
     ten: "Đỗ Quốc Hùng",
     chucDanh: "Founder & Developer",
     anh: "/images/avatar-hung.jpg",
-    gioiThieu: "Xây và vận hành FRACILE: trình soạn đề, bộ máy thi thử, "
-      + "và đường chấm bài.",
+    gioiThieu: "Xây dựng và vận hành FRACILE, từ công cụ soạn đề, "
+      + "hệ thống thi thử đến phần chấm bài.",
   },
   {
     /* 10/12, chủ dự án thêm: giáo viên, người soạn đề; ảnh chủ dự án gửi cùng ngày (cắt vuông 512 px).
