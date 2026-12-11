@@ -284,6 +284,16 @@ export function phanTichBang(k) {
     if (!t.viDu) delete t.viDu;
   }
 
+  /* Nhãn ngữ cảnh cho thẻ nghĩa ở « Nối cặp » (11/12, chủ dự án): vế TIẾNG VIỆT ngắn của cột phụ (« Mọi tình huống: Bonjour, madame ! » → « Mọi tình huống »).
+     Nhận diện tiếng Việt bằng chữ có dấu riêng của tiếng Việt, để không lấy nhầm vế tiếng Pháp (« À plus: thân mật » → « thân mật »). */
+  for (const t of tuGoc) {
+    for (let j = 0; j < soCot && !t.nguCanh; j++) {
+      if (j === cotChinh || j === jNghia) continue;
+      const ve = String(hang[t.dong][j] ?? "").split(":").map((x) => x.trim()).find((x) => CHU_VIET.test(x) && x.length <= 28);
+      if (ve) t.nguCanh = ve.charAt(0).toUpperCase() + ve.slice(1);
+    }
+  }
+
   /* « Xếp vào nhóm »: cần một cách phân loại có sẵn trong bảng, thử lần lượt:
      1. mạo từ le / la / les ở đầu từ (bảng danh từ, quốc gia);
      2. một cột khác có 2 đến 3 giá trị lặp lại (ví dụ cột « Giống »: nam / nữ);
@@ -315,3 +325,5 @@ export function phanTichBang(k) {
 
   return { hang, cot, phap, soCot, cotChinh, dsTatCa, cotNghia, jNghia, nhanCot, tuGoc, xep };
 }
+
+const CHU_VIET = /[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹĩũõ]/i;

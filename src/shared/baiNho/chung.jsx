@@ -100,3 +100,14 @@ export function PhuongAn({ pa, dung, chon, hien, lang, onChon }) {
     </div>
   );
 }
+
+/* Màu nhãn ngữ cảnh theo nghĩa của chữ (quét mắt nhanh): lịch sự / mọi tình huống xanh dương, thân mật xanh lá,
+   buổi tối / ban đêm cam; còn lại trung tính. Chỉ đổi MÀU, chữ trong nhãn là nguyên văn của bảng. */
+export function mauNhan(t) {
+  const s = String(t).toLowerCase();
+  if (/thân|bạn bè|gia đình|tin nhắn|suồng/.test(s)) return "bg-ok-soft text-ok";
+  if (/tối|đêm|ngủ|\d+\s*giờ/.test(s)) return "bg-warn-soft text-ink";
+  if (/lịch sự|trang trọng|mọi tình huống|ban ngày|vous/.test(s)) return "bg-primary-soft text-primary";
+  return "bg-surface2 text-ink";
+}
+

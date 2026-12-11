@@ -9,6 +9,7 @@ import AM from "../content/nguPhap/amThanh.json";
 import { NutNghe, phatUrl, docVaCho, dungDoc } from "./docCau.jsx";
 import { cauPhap, chiaDoan, phanTichBang, tachGop } from "./baiNho/phanTichBang.js";
 import BaiNho from "./baiNho/BaiNho.jsx";
+import { mauNhan } from "./baiNho/chung.jsx";
 
 export { NutNghe, phatUrl, cauPhap };
 
@@ -57,16 +58,6 @@ export function KhoiBang({ k, tuongTac = false }) {
  * cột tiếng Pháp ghép được với cột nghĩa/cột đối: bảng chia nhóm có bài sau mỗi nhóm + « Ôn tập tổng hợp »
  * ở « Ôn cả bảng »; bảng 3 đến 8 dòng (không chia nhóm) có nút « Làm bài nhỏ » dưới bảng. */
 const TU_TOI_THIEU_BANG_NGAN = 3;
-
-/* Màu nhãn ngữ cảnh theo nghĩa của chữ (quét mắt nhanh): lịch sự / mọi tình huống xanh dương, thân mật xanh lá,
-   buổi tối / ban đêm cam; còn lại trung tính. Chỉ đổi MÀU, chữ trong nhãn là nguyên văn của bảng. */
-function mauNhan(t) {
-  const s = String(t).toLowerCase();
-  if (/thân|bạn bè|gia đình|tin nhắn|suồng/.test(s)) return "bg-ok-soft text-ok";
-  if (/tối|đêm|ngủ|\d+\s*giờ/.test(s)) return "bg-warn-soft text-ink";
-  if (/lịch sự|trang trọng|mọi tình huống|ban ngày|vous/.test(s)) return "bg-primary-soft text-primary";
-  return "bg-surface2 text-ink";
-}
 
 function TheTu({ h, i, pt, dang, nghe1, che, onLat }) {
   const { cotChinh, jNghia, phap } = pt;

@@ -568,7 +568,8 @@ function TrangBai({ o, hist, du, doiTuong, chuDe, soCd, luu, onBack, onMoBai, on
   const rong = useManRong();
   const LOAI_PHAI = new Set(["hoiThoai", "luuY", "loi"]);
   const khoiTrai = rong ? khoi.filter((k) => !LOAI_PHAI.has(k.loai)) : khoi;
-  const khoiPhai = rong ? khoi.filter((k) => LOAI_PHAI.has(k.loai)) : [];
+  const THU_TU_PHAI = { luuY: 0, hoiThoai: 1, loi: 2 }; // mẹo lên đầu cột phải (11/12, chủ dự án)
+  const khoiPhai = rong ? khoi.filter((k) => LOAI_PHAI.has(k.loai)).sort((a, b) => THU_TU_PHAI[a.loai] - THU_TU_PHAI[b.loai]) : [];
   const coPhai = khoiPhai.length > 0 || o.baiTap.length > 0 || !!o.bai.exam;
   const dungKhoi = (k, i) => k.loai === "luuY" ? <MeoLeon key={i} k={k} />
     : <KhoiGT key={i} k={k} daLam={daLamHet} tuDanhGia={du.tuDanhGia[o.bai.ma]} onLuuTuDanhGia={(muc) => onLuuTuDanhGia(o.bai.ma, muc)} />;
@@ -605,12 +606,13 @@ function TrangBai({ o, hist, du, doiTuong, chuDe, soCd, luu, onBack, onMoBai, on
                   <p lang="fr" className="m-0 text-sm font-extrabold leading-snug text-ink">{ex.title}</p>
                   <p className="m-0 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold">
                     {soCau > 0 && <span className="text-soft">{tr(`${soCau} câu`, `${soCau} questions`, `${soCau} questions`)}</span>}
+                    {daLam && tiLe(hist[ex.id]) !== null && <span className="text-soft">{tr("Điểm", "Score", "Score")} {Math.round(tiLe(hist[ex.id]) * 100)}%</span>}
                     <span className={xong ? "text-ok" : kem ? "text-danger" : "text-soft"}>{xong ? tr("Hoàn thành", "Terminé", "Completed") : kem ? tr("Làm lại để đi tiếp", "À refaire pour continuer", "Redo it to continue") : tr("Chưa làm", "À faire", "To do")}</span>
                   </p>
                 </div>
               </div>
               <button type="button" onClick={() => onMoBai(ex)}
-                className={"mt-3 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl py-2.5 font-sans text-sm font-extrabold transition-colors " + (xong ? "border border-solid border-ok/40 bg-surface text-ok hover:border-ok" : kem ? "border-0 bg-danger text-white" : "border-0 bg-primary text-on-primary hover:opacity-90")}>
+                className={"mt-3 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl py-2.5 font-sans text-sm font-extrabold transition-colors " + (xong ? "border-0 bg-ok text-white hover:opacity-90" : kem ? "border-0 bg-danger text-white" : "border-0 bg-primary text-on-primary hover:opacity-90")}>
                 {daLam ? <><RotateCcw size={15} strokeWidth={2.5} /> {tr("Làm lại", "Refaire", "Redo")}</> : <>{tr("Bắt đầu", "Commencer", "Start")} <ArrowRight size={15} /></>}
               </button>
             </li>
