@@ -385,6 +385,96 @@ export const BAI_TAP_A1 = {
   "a1-cd4-kiem-tra": [
     "gta1cd4kt"
   ],
+  "a1-cd5-khoi-dong": [
+    "gta1cd5dauvao"
+  ],
+  "a1-cd5-tv-noi-cong-cong": [
+    "gta1cd5tv1",
+    "gta1cd5tv8"
+  ],
+  "a1-cd5-tv-cua-hang": [
+    "gta1cd5tv3"
+  ],
+  "a1-cd5-tv-phuong-tien": [
+    "gta1cd5tv4"
+  ],
+  "a1-cd5-tv-chi-duong": [
+    "gta1cd5tv5"
+  ],
+  "a1-cd5-tv-ve-tau": [
+    "gta1cd5tv6"
+  ],
+  "a1-cd5-tv-bien-bao": [
+    "gta1cd5tv7"
+  ],
+  "a1-cd5-np-gioi-tu": [
+    "gta1cd5np11",
+    "gta1cd5np12",
+    "gta1cd5np13",
+    "gta1cd5np14"
+  ],
+  "a1-cd5-np-au-du": [
+    "gta1cd5np21",
+    "gta1cd5np22",
+    "gta1cd5np23",
+    "gta1cd5np24"
+  ],
+  "a1-cd5-np-aller-venir": [
+    "gta1cd5np31",
+    "gta1cd5np32",
+    "gta1cd5np33",
+    "gta1cd5np34"
+  ],
+  "a1-cd5-np-menh-lenh": [
+    "gta1cd5np41",
+    "gta1cd5np42",
+    "gta1cd5np43",
+    "gta1cd5np44"
+  ],
+  "a1-cd5-np-il-y-a": [
+    "gta1cd5np51",
+    "gta1cd5np52",
+    "gta1cd5np53",
+    "gta1cd5np54"
+  ],
+  "a1-cd5-giao-tiep": {
+    "TP": [
+      "gta1cd5ht41",
+      "gta1cd5ht42"
+    ],
+    "JR": [
+      "gta1cd5ht43",
+      "gta1cd5ht44"
+    ]
+  },
+  "a1-cd5-doc-hieu": {
+    "TP": [
+      "gta1cd5dh61tp",
+      "gta1cd5dh62tp"
+    ],
+    "JR": [
+      "gta1cd5dh61jr",
+      "gta1cd5dh62jr"
+    ]
+  },
+  "a1-cd5-de-doc": {
+    "TP": [
+      "gta1cd5doctp1",
+      "gta1cd5doctp2",
+      "gta1cd5doctp3"
+    ],
+    "JR": [
+      "gta1cd5docjr1",
+      "gta1cd5docjr2",
+      "gta1cd5docjr3"
+    ]
+  },
+  "a1-cd5-on-lai": [
+    "gta1cd5ol1"
+  ],
+  "a1-cd5-kiem-tra": [
+    "gta1cd5kt"
+  ],
   "a1-c1-kiem-tra": {
     "TP": [
       "gta1kt1doctp",

@@ -32,6 +32,7 @@ const CD1 = docNguon("a1_cd1.cjs");
 const CD2 = docNguon("a1_cd2.cjs");
 const CD3 = docNguon("a1_cd3.cjs");
 const CD4 = docNguon("a1_cd4.cjs");
+const CD5 = docNguon("a1_cd5.cjs");
 const KT1 = docNguon("a1_kt1.cjs");
 
 /* ── Đọc nguồn ── */
@@ -906,6 +907,192 @@ bt("ÔL1", "gta1cd4ol1", "a1-cd4-on-lai", "Ôn tổng hợp Chủ đề 1 đến
 }
 for (const [k, ma] of [["TV2", "CD4-VOC-01"], ["NA1", "CD4-PHON-01"], ["NA2", "CD4-PHON-02"], ["NA3", "CD4-PHON-03"], ["Dictée 5.3", "CD4-PHON-04"], ["Bài nghe 1, 2 (a1-cd4-de-nghe)", "CD4-CO-01..02 TP/JR"]]) CHUA_AUDIO.push(`CD4 ${k}: chờ audio ${ma}`);
 CHUA_AUDIO.push("CD4 4.6 (đóng vai hai người) không chuyển: chỉ hợp làm trên lớp");
+
+/* ===== CHỦ ĐỀ 5: La ville et les lieux ===== */
+NG = CD5; MA = "a1-cd5"; CD = "Ville";
+// Nguồn CĐ5 ghi đáp án đúng ở phương án đầu của « (a / b) »: xoay theo id câu cho cố định (như qcmXoay).
+const chonXoay = (ex, dap) => tuEx.chon(ex, dap).map((q) => {
+  const k = [...q.id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % q.options.length;
+  const o = [...q.options.slice(k), ...q.options.slice(0, k)];
+  return { ...q, options: o, answer: o.indexOf(q.options[q.answer]) };
+});
+bt("Kiểm tra đầu vào", "gta1cd5dauvao", "a1-cd5-khoi-dong", "Bạn đã biết gì?", "abc", { consigne: "Chọn đáp án đúng. Làm lại bài này trước bài kiểm tra cuối chủ đề để so sánh." });
+bt("TV1", "gta1cd5tv1", "a1-cd5-tv-noi-cong-cong", "Nhìn hình, chọn từ", (ex, dap) => {
+  // Hình Icons8 bộ « color », theo thứ tự đề: bệnh viện, hiệu thuốc, thư viện, rạp phim, bảo tàng, ngân hàng, toà thị chính, công viên, nhà thờ, sân bay.
+  const HINH = [14865, "3rJFC2vi1fHH", "fLcGCYSAd69t", "CEik28xST8XJ", 17605, "G28e4CrB8mr1", 11857, "uKq70aYmEQbP", 17331, "qerRQWBCmFLD"];
+  const alt = ["bệnh viện", "hiệu thuốc", "thư viện", "rạp chiếu phim", "bảo tàng", "ngân hàng", "toà thị chính", "công viên", "nhà thờ", "sân bay"];
+  return tuEx.abc(ex, dap).map((q, i) => ({ ...q, doc: `<img src="${I8(HINH[i])}" alt="${alt[i]}" width="96" height="96" />` }));
+}, { consigne: "Nhìn hình, chọn từ đúng (có mạo từ)." });
+bt("TV3", "gta1cd5tv3", "a1-cd5-tv-cua-hang", "Đi đâu để làm gì?", "dien");
+bt("TV4", "gta1cd5tv4", "a1-cd5-tv-phuong-tien", "en, à hay à pied?", "chon", { consigne: "Chọn en hoặc à." });
+bt("TV5", "gta1cd5tv5", "a1-cd5-tv-chi-duong", "Chỉ đường", "dien");
+bt("TV6", "gta1cd5tv6", "a1-cd5-tv-ve-tau", "Tìm từ lạc nhóm", (ex, dap) => ex.items.map((it, i) => { const d = dapAn(dap)[i]; return qcm("Từ nào lạc nhóm?", tron(it).split(" • "), d.v, loiGiai(d.v, d.chu)); }),
+  { consigne: "Chọn từ lạc nhóm." });
+bt("TV7", "gta1cd5tv7", "a1-cd5-tv-bien-bao", "Biển báo nghĩa là gì?", "abc");
+bt("TV8", "gta1cd5tv8", "a1-cd5-tv-noi-cong-cong", "Khu phố của em", (ex, dap) => [viet(tron(ex.instr), mauViet(dap))]);
+
+bt("NP1.1", "gta1cd5np11", "a1-cd5-np-gioi-tu", "Chọn giới từ", chonXoay);
+bt("NP1.2", "gta1cd5np12", "a1-cd5-np-gioi-tu", "Nhìn sơ đồ, điền giới từ", "dien");
+bt("NP1.3", "gta1cd5np13", "a1-cd5-np-gioi-tu", "Nói ngược lại", "dien", { consigne: "Viết vế còn thiếu với từ trái nghĩa: près de ↔ loin de, devant ↔ derrière." });
+bt("NP1.4", "gta1cd5np14", "a1-cd5-np-gioi-tu", "Nơi em sống", (ex, dap) => [viet(tron(ex.instr), mauViet(dap))]);
+
+bt("NP2.1", "gta1cd5np21", "a1-cd5-np-au-du", "Chọn au, à la, à l', aux", chonXoay);
+bt("NP2.2", "gta1cd5np22", "a1-cd5-np-au-du", "Điền au, à la, à l', aux", "dien");
+bt("NP2.3", "gta1cd5np23", "a1-cd5-np-au-du", "Điền du, de la, de l', des", "dien");
+bt("NP2.4", "gta1cd5np24", "a1-cd5-np-au-du", "Thứ Bảy của em", (ex, dap) => [viet(tron(ex.instr), mauViet(dap))]);
+
+bt("NP3.1", "gta1cd5np31", "a1-cd5-np-aller-venir", "Chọn dạng đúng của aller, venir", chonXoay);
+bt("NP3.2", "gta1cd5np32", "a1-cd5-np-aller-venir", "Điền giới từ trước nơi chốn", "dien");
+bt("NP3.3", "gta1cd5np33", "a1-cd5-np-aller-venir", "Từ aller sang venir", "dien", { consigne: "Viết phần sau « venir » với de, du, de la, de l', des hoặc de chez." });
+bt("NP3.4", "gta1cd5np34", "a1-cd5-np-aller-venir", "Những người em biết", (ex, dap) => [viet(tron(ex.instr), mauViet(dap))]);
+
+bt("NP4.1", "gta1cd5np41", "a1-cd5-np-menh-lenh", "Chọn dạng mệnh lệnh đúng", chonXoay);
+bt("NP4.2", "gta1cd5np42", "a1-cd5-np-menh-lenh", "Chia ở mệnh lệnh thức", "dien");
+bt("NP4.3", "gta1cd5np43", "a1-cd5-np-menh-lenh", "Từ câu kể sang lời chỉ dẫn", (ex, dap) => ex.items.map((it, i) => dien(tron(it), [dapAn(dap)[i].v])),
+  { consigne: "Viết lại cả câu ở mệnh lệnh thức." });
+bt("NP4.4", "gta1cd5np44", "a1-cd5-np-menh-lenh", "Đường đến nhà em", (ex, dap) => [viet(tron(ex.instr), mauViet(dap))]);
+
+bt("NP5.1", "gta1cd5np51", "a1-cd5-np-il-y-a", "Il y a và số thứ tự", chonXoay);
+bt("NP5.2", "gta1cd5np52", "a1-cd5-np-il-y-a", "Viết số thứ tự bằng chữ", "dien");
+bt("NP5.3", "gta1cd5np53", "a1-cd5-np-il-y-a", "Trả lời phủ định", "dien");
+bt("NP5.4", "gta1cd5np54", "a1-cd5-np-il-y-a", "Toà nhà của em", (ex, dap) => [viet(tron(ex.instr), mauViet(dap))]);
+
+ht("HT 4.1", "gta1cd5ht41", /^4\.1/, "Hội thoại: hỏi đường đến bảo tàng", "TP", () => [
+  dien("Qu'est-ce que le touriste cherche ?", ["Le musée des Beaux-Arts", "le musée", "Il cherche le musée des Beaux-Arts", "musée des Beaux-Arts"]),
+  qcmXoay("Au feu, il faut tourner où ?", ["À gauche, dans la rue de la République.", "À droite, dans la rue de la République.", "Il faut aller tout droit."], 0),
+  qcmXoay("Où est le musée ?", ["Sur la place des Terreaux, en face de la mairie.", "À côté de la gare.", "Au bout de la rue de la République."], 0),
+  dien("Le musée est à combien de minutes à pied ?", ["Dix minutes", "10 minutes", "dix", "10", "À dix minutes", "à 10 minutes"]),
+  dien("Quelle station de métro est près du musée ?", ["Hôtel de Ville", "la station Hôtel de Ville", "station Hôtel de Ville"])]);
+ht("HT 4.2", "gta1cd5ht42", /^4\.2/, "Hội thoại: mua vé ở nhà ga", "TP", () => [
+  dien("Lan va dans quelle ville ?", ["Marseille", "À Marseille", "Elle va à Marseille"]),
+  qcmXoay("Elle achète quel billet ?", ["Un aller-retour.", "Un aller simple.", "Un carnet de tickets."], 0),
+  dien("Le train de 9 h 12 arrive à quelle heure ?", ["À 12 h 40", "12 h 40", "12h40", "à 12h40"]),
+  dien("Combien coûte le billet ?", ["98 €", "98 euros", "98", "98€", "quatre-vingt-dix-huit euros"]),
+  dien("Le train part de quel quai ?", ["Du quai 7", "quai 7", "7", "le quai 7", "quai numéro 7"])]);
+ht("HT 4.3", "gta1cd5ht43", /^4\.3/, "Hội thoại: đường đến sân vận động", "JR", () => [
+  qcmXoay("Pourquoi Minh va au stade ?", ["Il a entraînement de foot à 17 h.", "Il va voir un match avec son père.", "Il cherche la piscine."], 0),
+  qcmXoay("En sortant du collège, Minh tourne où ?", ["À droite.", "À gauche.", "Il va tout droit."], 0),
+  dien("Il passe devant quel magasin ?", ["La boulangerie", "devant la boulangerie", "boulangerie", "une boulangerie"]),
+  qcmXoay("Après le feu, il prend quelle rue ?", ["La deuxième rue à gauche.", "La première rue à droite.", "La troisième rue à gauche."], 0),
+  qcmXoay("Où est le stade ?", ["Au bout de la rue, derrière la piscine.", "En face du collège.", "À côté de la boulangerie."], 0)]);
+ht("HT 4.4", "gta1cd5ht44", /^4\.4/, "Hội thoại: hẹn ở trung tâm thành phố", "JR", () => [
+  dien("Nam prend quelle ligne de métro ?", ["La ligne 1", "ligne 1", "1", "la 1"]),
+  dien("Il descend à quelle station ?", ["Châtelet", "À Châtelet", "à la station Châtelet", "la station Châtelet"]),
+  qcmXoay("Où est le rendez-vous ?", ["Devant la fontaine, sortie 3.", "Devant le cinéma, au deuxième étage.", "À la station La Défense."], 0),
+  dien("Le film commence à quelle heure ?", ["À 14 h 30", "14 h 30", "14h30", "à 14h30", "à deux heures et demie"]),
+  dien("Le cinéma est à quel étage ?", ["Au deuxième étage", "deuxième étage", "au 2e étage", "le deuxième", "deuxième"])]);
+
+dh("6.1 [TP]", "gta1cd5dh61tp", /^6\.1 \[TP\]/, "Đọc: trang web văn phòng du lịch", "TP", () => [
+  dien("L'office de tourisme est en face de quel bâtiment ?", ["L'hôtel de ville", "En face de l'hôtel de ville", "hôtel de ville", "de l'hôtel de ville"]),
+  qcmXoay("Depuis la gare, on sort de quel côté ?", ["À droite.", "À gauche.", "Tout droit."], 0),
+  dien("Combien de temps faut-il à pied depuis la gare ?", ["Environ 10 minutes", "10 minutes", "dix minutes", "environ dix minutes", "10 min"]),
+  dien("Quel arrêt de bus faut-il prendre ?", ["Hôtel de Ville", "l'arrêt Hôtel de Ville", "arrêt Hôtel de Ville"]),
+  dien("Le dimanche, l'office ferme à quelle heure ?", ["À 13 h", "13 h", "13h", "à 13h", "à une heure"]),
+  qcmXoay("Combien coûte une visite guidée pour un enfant de 8 ans ?", ["Elle est gratuite.", "8 €.", "15 €."], 0),
+  qcm("Vrai ou faux : le plan de la ville est payant.", ["Vrai : il coûte 8 €.", "Faux : « plans de la ville gratuits »."], 1),
+  qcmXoay("Qu'est-ce qu'on peut louer ?", ["Des vélos électriques.", "Des voitures.", "Des scooters."], 0)]);
+dh("6.1 [JR]", "gta1cd5dh61jr", /^6\.1 \[JR\]/, "Đọc: thông báo chuyến tham quan của lớp", "JR", () => [
+  dien("Quelles classes vont au musée ?", ["Les classes de 5e", "5e", "les 5e", "les classes de cinquième", "cinquième"]),
+  qcmXoay("Le rendez-vous est où et à quelle heure ?", ["Dans la cour du collège, à 8 h 15.", "À la gare, à 8 h 52.", "Devant le musée, à 10 h."], 0),
+  qcmXoay("Comment les élèves vont à la gare ?", ["À pied.", "En car scolaire.", "En tramway."], 0),
+  dien("Quel tramway prennent-ils à Lyon ?", ["Le T1", "T1", "le tramway T1", "le tram T1"]),
+  qcmXoay("Où mangent-ils à midi ?", ["Dans le parc, à côté du musée.", "À la cantine du musée.", "Au restaurant de la gare."], 0),
+  qcmXoay("Qu'est-ce qu'il faut apporter ?", ["Son repas et une bouteille d'eau.", "12 euros et un cahier.", "Un plan de Lyon."], 0),
+  dien("À quelle heure les élèves rentrent au collège ?", ["À 17 h 30", "17 h 30", "17h30", "à 17h30", "à cinq heures et demie"]),
+  dien("Il faut rendre l'autorisation avant quel jour ?", ["Avant le lundi 11 mars", "lundi 11 mars", "le lundi 11 mars", "le 11 mars", "lundi"])]);
+dh("6.2 [TP]", "gta1cd5dh62tp", /^6\.2 \[TP\]/, "Đọc: email chỉ đường đến bữa tiệc", "TP", () => [
+  dien("La fête est quel jour ?", ["Samedi", "samedi soir", "le samedi", "C'est samedi"]),
+  dien("Quel tram faut-il prendre ?", ["Le tram A", "tram A", "A", "le A"]),
+  dien("À quel arrêt faut-il descendre ?", ["Victor-Hugo", "à l'arrêt Victor-Hugo", "l'arrêt Victor-Hugo", "Victor Hugo"]),
+  dien("La rue Sala est à gauche de quel magasin ?", ["La pharmacie", "de la pharmacie", "pharmacie"]),
+  qcmXoay("L'immeuble de Karim est entre quels lieux ?", ["Une boulangerie et un restaurant italien.", "Une pharmacie et une fontaine.", "Une boulangerie et une pharmacie."], 0),
+  dien("Karim habite à quel étage ?", ["Au quatrième étage", "quatrième étage", "au 4e étage", "quatrième", "le quatrième"]),
+  qcm("Vrai ou faux : on peut prendre l'ascenseur.", ["Vrai : l'ascenseur est à droite.", "Faux : « Il n'y a pas d'ascenseur »."], 1),
+  dien("La fête commence à quelle heure ?", ["À 20 h", "20 h", "20h", "à 20h", "à huit heures"])]);
+dh("6.2 [JR]", "gta1cd5dh62jr", /^6\.2 \[JR\]/, "Đọc: tin nhắn hẹn ở sân trượt ván", "JR", () => [
+  qcmXoay("Le rendez-vous est quand ?", ["Mercredi à 14 h.", "Samedi à 14 h.", "Mercredi à 17 h."], 0),
+  dien("Léa prend quel bus ?", ["Le bus 7", "bus 7", "7", "le 7"]),
+  dien("À quel arrêt elle descend ?", ["Piscine", "à l'arrêt Piscine", "l'arrêt Piscine"]),
+  dien("Le skatepark est en face de quel lieu ?", ["La piscine", "de la piscine", "piscine"]),
+  qcmXoay("Inès attend Léa où ?", ["À l'entrée, à côté du petit café.", "Devant la mairie.", "Derrière le terrain de foot."], 0),
+  dien("Qu'est-ce qui est obligatoire ?", ["Le casque", "casque", "un casque", "son casque"]),
+  qcmXoay("S'il pleut, elles vont où ?", ["À la maison des jeunes.", "À la bibliothèque.", "À la piscine."], 0)]);
+
+/* Luyện đề Đọc (7.2): sáu tài liệu, mỗi bài lời dẫn + văn bản. Luyện đề Nghe (7.1) chờ audio. */
+{
+  const deDoc = (re, dt, id, ten, cau) => {
+    const [loiDan, ...van] = vanSau(NG, re);
+    them({ id, bai: "a1-cd5-de-doc", dt, ten: `${CD} · ${ten}`, consigne: loiDan, van: pHtml(van), cau });
+  };
+  deDoc(/^Bài 1 \[TP\]/, "TP", "gta1cd5doctp1", "Luyện đề Đọc: email chỉ đường của đồng nghiệp", () => [
+    dien("La réunion est quel jour ?", ["Jeudi", "le jeudi", "C'est jeudi"]),
+    qcm("Quelle ligne de métro faut-il prendre ?", ["La ligne 1", "La ligne 2", "La ligne 3"], 1),
+    dien("À quelle station faut-il descendre ?", ["Belleville", "à Belleville", "la station Belleville"]),
+    qcm("Le bureau est en face de quel lieu ?", ["La gare", "La poste", "Le café"], 1, "Đáp án: La poste. « en face de la poste »; le café est à côté du bureau, pas en face."),
+    dien("Sophie propose de faire quoi à 9 h ?", ["Prendre un café ensemble", "prendre un café", "un café", "boire un café", "boire un café ensemble"])]);
+  deDoc(/^Bài 1 \[JR\]/, "JR", "gta1cd5docjr1", "Luyện đề Đọc: tin nhắn của bạn thư", () => [
+    qcm("Théo et son père attendent où ?", ["Dans le tram", "Devant la sortie principale de la gare", "Au parc"], 1),
+    dien("À quelle heure ?", ["À 15 h", "15 h", "15h", "à 15h", "à trois heures"]),
+    dien("Quel tram faut-il prendre ?", ["Le tram T2", "T2", "le T2", "tram T2"]),
+    qcm("La maison de Théo est à côté de quel lieu ?", ["L'école de musique", "Le stade", "Le terrain de basket"], 2, "Đáp án: Le terrain de basket. « à côté du terrain de basket »; on passe devant l'école de musique."),
+    qcmXoay("Qu'est-ce qu'ils font dimanche ?", ["Ils vont voir un match de foot au stade.", "Ils vont au parc à vélo.", "Ils prennent le tram pour la gare."], 0)]);
+  deDoc(/^Bài 2 \[TP\]/, "TP", "gta1cd5doctp2", "Luyện đề Đọc: bảng thông tin ở nhà ga", () => [
+    dien("Les guichets ferment à quelle heure ?", ["À 21 h", "21 h", "21h", "à 21h", "à neuf heures"]),
+    dien("Les toilettes sont à côté de quel lieu ?", ["Du café Le Relais", "le café Le Relais", "le café", "café Le Relais", "du café"]),
+    qcm("Vous avez une grosse valise. Où allez-vous la laisser ?", ["À l'accueil", "À la consigne, niveau -1", "Au guichet"], 1),
+    dien("Vous allez à l'aéroport. Quelle sortie prenez-vous ?", ["La sortie Villette", "sortie Villette", "Villette"]),
+    qcm("Vous avez perdu votre téléphone. Où allez-vous ?", ["À l'accueil, hall 1", "À la pharmacie", "Aux taxis"], 0, "Đáp án: À l'accueil, hall 1. « Objets trouvés : accueil, hall 1 »."),
+  ]);
+  deDoc(/^Bài 2 \[JR\]/, "JR", "gta1cd5docjr2", "Luyện đề Đọc: sơ đồ trường", () => [
+    qcm("Vous êtes malade. Où allez-vous ?", ["À la cantine", "À l'infirmerie", "Au CDI"], 1),
+    dien("La salle d'informatique est à quel étage ?", ["Au premier étage", "premier étage", "au 1er étage", "le premier", "premier"]),
+    qcmXoay("Où est le CDI ?", ["Au deuxième étage, salle 208.", "Au rez-de-chaussée, à côté de l'accueil.", "Au premier étage, salle 110."], 0),
+    qcm("Vous venez à vélo. Où laissez-vous votre vélo ?", ["Derrière le gymnase", "À côté du portail", "Devant la cantine"], 1),
+    dien("Quand le CDI est-il fermé ?", ["Le mercredi après-midi", "mercredi après-midi", "le mercredi"])]);
+  deDoc(/^Bài 3 \[TP\]/, "TP", "gta1cd5doctp3", "Luyện đề Đọc: lộ trình đi bộ", () => [
+    dien("La promenade dure combien de temps ?", ["2 heures", "deux heures", "2 h", "2h"]),
+    qcmXoay("Où commence la promenade ?", ["Place Bellecour, devant l'office de tourisme.", "Devant la cathédrale Saint-Jean.", "Sur le pont Bonaparte."], 0),
+    qcmXoay("Après le pont, il faut tourner où ?", ["À droite.", "À gauche.", "Il faut aller tout droit."], 0),
+    qcm("Comment monte-t-on à la basilique ?", ["À pied", "En bus", "En funiculaire"], 2),
+    qcm("Qu'est-ce que l'office de tourisme conseille ?", ["Prendre un taxi", "Mettre de bonnes chaussures", "Partir après 22 h"], 1)]);
+  deDoc(/^Bài 3 \[JR\]/, "JR", "gta1cd5docjr3", "Luyện đề Đọc: chuyến đi của câu lạc bộ", () => [
+    qcmXoay("Le rendez-vous est où ?", ["À la maison des jeunes, devant la grande porte.", "À la gare routière.", "Au lac, à la plage."], 0),
+    qcm("Comment les jeunes vont à la gare routière ?", ["À pied", "À vélo", "En car"], 1),
+    dien("À quel arrêt faut-il descendre du car ?", ["Au terminus", "terminus", "le terminus"]),
+    qcmXoay("Pourquoi faut-il apporter un pique-nique ?", ["Il n'y a pas de magasin au lac.", "Le restaurant est fermé le samedi.", "Le pique-nique est obligatoire."], 0),
+    qcm("Qu'est-ce qui est obligatoire ?", ["Le casque et le maillot de bain", "Le pique-nique et le car", "Les chaussures de sport"], 0)]);
+}
+
+bt("ÔL1", "gta1cd5ol1", "a1-cd5-on-lai", "Ôn tổng hợp Chủ đề 1 đến 4", (ex, dap) => {
+  const d = dapAn(dap);
+  return ex.items.map((it, i) => {
+    const s = tron(it);
+    if ((s.match(/___/g) || []).length !== 1) throw new Error("ÔL1 CD5 câu nhiều ô: " + s);
+    return dien(s, d[i].v.split(" / ").map((x) => x.trim()));
+  });
+}, { consigne: "Complétez. Mỗi câu một chỗ trống." });
+
+/* Bài kiểm tra cuối chủ đề 5: B, C, D (25 phút). Phần A (nghe) chờ audio. */
+{
+  const B = exSau(/^B\. Từ vựng và ngữ pháp/);
+  const dB = [["de la"], ["au"], ["du"], ["en"], ["Tournez"], ["Prends"], ["de"], ["troisième"], ["guichet"]];
+  them({ id: "gta1cd5kt", bai: "a1-cd5-kiem-tra", ten: `${CD} · Bài kiểm tra cuối chủ đề`, timeLimit: 25,
+    consigne: "Ba phần: Từ vựng và ngữ pháp, Đọc (văn bản bên trên), Viết. Phần Nghe sẽ được thêm khi có audio. Đạt từ 50% thì sang phần tiếp theo.",
+    van: `<p><strong>Phần C.</strong> ${vanSau(NG, /^C\. Đọc/)[0]}</p>`,
+    cau: () => [
+      ...B.items.map((it, i) => dien(`Từ vựng và ngữ pháp. ${tron(it)}`, dB[i])),
+      dien("Đọc. Le rendez-vous est quel jour ?", ["Dimanche", "le dimanche", "dimanche à 11 h"]),
+      dien("Đọc. Quelle ligne de métro Paul prend-il ?", ["La ligne 3", "ligne 3", "3", "la 3"]),
+      dien("Đọc. À quelle station descend-il ?", ["Opéra", "à Opéra", "la station Opéra"]),
+      dien("Đọc. Le marché est derrière quel bâtiment ?", ["Le théâtre", "derrière le théâtre", "théâtre"]),
+      dien("Đọc. Le rendez-vous est à quelle heure ?", ["À 11 h", "11 h", "11h", "à 11h", "à onze heures"]),
+      viet("Viết. Un(e) ami(e) vient chez vous samedi. Écrivez-lui un message (30 à 40 mots) pour expliquer le chemin de la gare (ou de l'arrêt de bus) jusqu'à chez vous."),
+    ] });
+  if (B.items.length !== dB.length) throw new Error("KT CD5 phần B đổi số câu");
+  CHUA_AUDIO.push("gta1cd5kt: phần A (nghe, 6 điểm) chờ audio CD5-TEST-01");
+}
+for (const [k, ma] of [["TV2", "CD5-VOC-01"], ["NA1", "CD5-PHON-01"], ["NA2", "CD5-PHON-02"], ["Dictée 5.3", "CD5-PHON-03"], ["Bài nghe 1, 2, 3 (a1-cd5-de-nghe)", "CD5-CO-01..03 TP/JR"]]) CHUA_AUDIO.push(`CD5 ${k}: chờ audio ${ma}`);
+CHUA_AUDIO.push("CD5 4.6 (đóng vai hai người) không chuyển: chỉ hợp làm trên lớp");
 
 /* ── Bài kiểm tra giữa chặng 1 (a1_kt1.cjs) ──
  * Ba bài mỗi phiên bản: Đọc (30 phút, 25 đơn vị như barème: câu 2 điểm có heSo 2), Viết (phiếu +
