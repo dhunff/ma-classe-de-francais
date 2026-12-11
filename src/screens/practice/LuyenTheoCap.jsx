@@ -212,8 +212,8 @@ export function LuyenTheoCap({ cap, capHoSo, onDoiCap, onDoiKyThi, exercises, hi
           const x = moiCap[c];
           return (
             <button key={c} type="button" role="tab" aria-selected={dang} onClick={() => { phat("bam"); onDoiCap(c); }}
-              className={`flex min-w-[92px] flex-1 cursor-pointer flex-col items-start rounded-2xl border border-solid px-4 py-2.5 text-left font-sans transition-all ${dang ? "border-primary bg-primary text-on-primary shadow-md" : "border-line bg-surface text-ink hover:border-primary"}`}>
-              <span className="text-lg font-extrabold leading-none">{c}</span>
+              className={`flex min-w-[92px] flex-1 cursor-pointer flex-col items-start rounded-2xl border border-solid px-4 py-2.5 text-left font-sans transition-all ${dang ? "border-primary bg-primary text-on-primary shadow-md" : "border-line bg-surface text-ink hover:-translate-y-0.5 hover:border-primary hover:shadow-md"}`}>
+              <span className="flex items-center gap-1.5 text-lg font-extrabold leading-none">{c}{!dang && <span aria-hidden className={`h-2 w-2 rounded-full ${x.baiXong > 0 ? "bg-ok" : "bg-line-strong"}`} />}</span>
               <span className={`mt-1 text-[11px] font-semibold ${dang ? "text-on-primary" : "text-soft"}`}>
                 {c === capHoSo ? tr("Trình độ của bạn", "Votre niveau", "Your level") : tr(`${x.baiXong}/${x.soBai} bài`, `${x.baiXong}/${x.soBai} ex.`, `${x.baiXong}/${x.soBai} ex.`)}
               </span>
