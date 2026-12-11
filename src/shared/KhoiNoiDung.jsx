@@ -57,6 +57,69 @@ export function KhoiBang({ k, tuongTac = false }) {
  * cột tiếng Pháp ghép được với cột nghĩa/cột đối: bảng chia nhóm có bài sau mỗi nhóm + « Ôn tập tổng hợp »
  * ở « Ôn cả bảng »; bảng 3 đến 8 dòng (không chia nhóm) có nút « Làm bài nhỏ » dưới bảng. */
 const TU_TOI_THIEU_BANG_NGAN = 3;
+
+/* Màu nhãn ngữ cảnh theo nghĩa của chữ (quét mắt nhanh): lịch sự / mọi tình huống xanh dương, thân mật xanh lá,
+   buổi tối / ban đêm cam; còn lại trung tính. Chỉ đổi MÀU, chữ trong nhãn là nguyên văn của bảng. */
+function mauNhan(t) {
+  const s = String(t).toLowerCase();
+  if (/thân|bạn bè|gia đình|tin nhắn|suồng/.test(s)) return "bg-ok-soft text-ok";
+  if (/tối|đêm|ngủ|\d+\s*giờ/.test(s)) return "bg-warn-soft text-ink";
+  if (/lịch sự|trang trọng|mọi tình huống|ban ngày|vous/.test(s)) return "bg-primary-soft text-primary";
+  return "bg-surface2 text-ink";
+}
+
+function TheTu({ h, i, pt, dang, nghe1, che, onLat }) {
+  const { cotChinh, jNghia, phap } = pt;
+  const goc = String(h[cotChinh] ?? "").trim();
+  const cau = phap[i][cotChinh];
+  const gop = cau && cau !== goc ? tachGop(goc) : null;
+  const tu = gop && gop.phap === cau ? gop.phap : goc;
+  const nghia = [String(h[jNghia] ?? "").trim(), gop && gop.phap === cau ? gop.nghia : ""].filter(Boolean).join(" · ");
+  const dongDang = dang?.startsWith(`${i}:`);
+  const phu = h.map((o, j) => [o, j]).filter(([o, j]) => j !== cotChinh && j !== jNghia && String(o ?? "").trim());
+  return (
+    <li className={"flex flex-col gap-2 rounded-2xl border border-solid p-3.5 transition-colors duration-200 " + (dongDang ? "border-primary bg-primary-soft/40" : "border-line bg-surface")}>
+      <div className="flex items-start gap-2.5">
+        {cau ? (
+          <button type="button" onClick={() => nghe1(i, cotChinh, cau)} title={tr("Nghe", "Écouter", "Listen")} aria-label={tr("Nghe", "Écouter", "Listen")}
+            className={"grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full border-0 transition-colors " + (dang === `${i}:${cotChinh}` ? "bg-primary text-on-primary" : "bg-primary-soft text-primary hover:bg-primary hover:text-on-primary")}>
+            <Volume2 size={16} />
+          </button>
+        ) : <span className="h-9 w-9 shrink-0" />}
+        <div className="min-w-0 flex-1">
+          <p lang="fr" className="m-0 text-base font-extrabold leading-snug text-ink">{tu}</p>
+          {nghia && (che ? (
+            <button type="button" onClick={onLat} aria-label={tr("Lật xem nghĩa", "Voir le sens", "Reveal meaning")}
+              className="relative mt-1 block cursor-pointer overflow-hidden rounded-lg border border-dashed border-line bg-surface2 px-2 py-0.5 text-left font-sans text-sm hover:border-primary">
+              <span aria-hidden className="select-none text-soft blur-sm">{nghia}</span>
+              <span className="absolute inset-0 grid place-items-center text-xs font-bold text-soft">{tr("Bấm để xem", "Toucher pour voir", "Tap to reveal")}</span>
+            </button>
+          ) : <p className="m-0 mt-0.5 text-sm text-soft">{nghia}</p>)}
+        </div>
+      </div>
+      {phu.map(([o, j]) => {
+        const t = String(o).trim();
+        const vd = phap[i][j];
+        const m = t.match(/^(.+?):\s+(.+)$/);
+        if (vd) {
+          const nhan = m && t.endsWith(vd) ? m[1] : null;
+          return (
+            <div key={j} className="flex flex-wrap items-center gap-2">
+              {nhan && <span className={"rounded-full px-2.5 py-0.5 text-xs font-bold " + mauNhan(nhan)}>{nhan}</span>}
+              <button type="button" onClick={() => nghe1(i, j, vd)} title={tr("Nghe câu", "Écouter la phrase", "Play sentence")}
+                className={"group inline-flex min-w-0 cursor-pointer items-center gap-2 rounded-xl border-0 px-3 py-1.5 text-left font-sans text-sm " + (dang === `${i}:${j}` ? "bg-primary-soft text-primary" : "bg-surface2 text-ink hover:text-primary")}>
+                <Volume2 size={13} className="shrink-0 text-primary" /><span lang="fr" className="italic">{vd}</span>
+              </button>
+            </div>
+          );
+        }
+        return t.length <= 48
+          ? <span key={j} className={"self-start rounded-full px-2.5 py-0.5 text-xs font-bold " + mauNhan(t)}>{t}</span>
+          : <p key={j} className="m-0 text-xs text-soft">{t}</p>;
+      })}
+    </li>
+  );
+}
 function BangTuongTac({ k }) {
   const [dang, setDang] = useState(null);   // "i:j" ô đang đọc
   const [chay, setChay] = useState(false);
@@ -64,7 +127,13 @@ function BangTuongTac({ k }) {
   const [mo, setMo] = useState(() => new Set());
   const luot = React.useRef(0);
   useEffect(() => () => { luot.current++; dungDoc(); }, []);
-  const { hang, cot, phap, dsTatCa, cotNghia, nhanCot, tuGoc, xep } = React.useMemo(() => phanTichBang(k), [k]);
+  const pt = React.useMemo(() => phanTichBang(k), [k]);
+  const { hang, cot, phap, dsTatCa, cotNghia, nhanCot, tuGoc, xep } = pt;
+  /* Bảng TỪ (cột đầu tiếng Pháp + một cột nghĩa, tối đa 4 cột) dựng thành THẺ (11/12, chủ dự án: « nâng cấp từ bảng
+     thô sang thẻ từ vựng trực quan »): từ to đậm kèm loa, nghĩa nhạt bên dưới (che nghĩa = khung mờ bấm để lật),
+     cột phụ thành nhãn màu, câu ví dụ tiếng Pháp trong cột phụ thành hộp ví dụ có loa riêng. Bảng chia động từ,
+     bảng lịch, bảng nhiều cột vẫn là bảng. */
+  const dangThe = !pt.chiaDongTu && !pt.lich && pt.cotChinh === 0 && pt.jNghia != null && nhanCot.laNghia && cot.length >= 2 && cot.length <= 4;
 
   /* Chia nhóm: MỌI bảng từ NHOM_TU_MIN dòng (10/12 chiều, chủ dự án: « chia ra thành các phần với tất cả
      bài tập còn lại, chưa thấy chia hết »; trước chỉ bảng có cột nghĩa). `doan` = [đầu, cuối) theo dòng gốc. */
@@ -153,6 +222,14 @@ function BangTuongTac({ k }) {
           </button>
         )}
       </div>
+      {dangThe ? (
+        <ul className="m-0 grid list-none gap-2.5 p-0 sm:grid-cols-2">
+          {hang.map((h, i) => trongNhom(i) && (
+            <TheTu key={i} h={h} i={i} pt={pt} dang={dang} nghe1={nghe1}
+              che={che && !mo.has(`${i}:${pt.jNghia}`)} onLat={() => setMo((s) => new Set(s).add(`${i}:${pt.jNghia}`))} />
+          ))}
+        </ul>
+      ) : (
       <div className="overflow-x-auto rounded-2xl border border-solid border-line">
         <table className="w-full border-collapse text-sm">
           {cot.some(Boolean) && (
@@ -208,6 +285,7 @@ function BangTuongTac({ k }) {
           </tbody>
         </table>
       </div>
+      )}
       {chiaNhom && !caBang && (
         <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
           <p className="m-0 mr-auto text-xs font-semibold text-soft">{tuNhom.length >= 2 ? tr("Nghe, đọc theo, rồi làm bài nhỏ để nhớ nhóm này.", "Écoutez, répétez, puis faites le mini-exercice.", "Listen, repeat, then do the quick check.") : tr("Đọc kỹ nhóm này rồi sang nhóm sau.", "Lisez bien ce groupe avant de continuer.", "Read this group carefully before moving on.")}</p>

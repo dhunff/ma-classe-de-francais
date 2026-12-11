@@ -136,7 +136,7 @@ export default function ManDoc({
      không hiện sidebar »): `motTrang` = một cột duy nhất là `deTrai` (nội dung bài), không cột câu hỏi, không tab,
      không lưới câu; `tieuDeGiua` thay chữ « Làm bài » giữa thanh trên. `apiBaoLoi={null}` ẩn nút Báo lỗi.
      Không có câu (`cau` rỗng) thì hộp Báo lỗi bỏ ô chọn câu, báo lỗi về cả bài. */
-  motTrang = false, tieuDeGiua = null,
+  motTrang = false, tieuDeGiua = null, giuaChan = null,
 }) {
   const vanRef = useRef(null);       // văn bản đọc
   const cauRef = useRef(null);       // khối câu hỏi
@@ -371,7 +371,7 @@ export default function ManDoc({
       className={(tab === "van" ? "flex" : "hidden") + " min-h-0 min-w-0 flex-1 flex-col lg:flex" + (thanhNghe ? " bg-surface2" : coTruoc)}>
       <div className="mcf-scroll min-h-0 flex-1 overflow-y-auto"
         onContextMenu={(e) => e.preventDefault()} onCopy={(e) => e.preventDefault()} onCut={(e) => e.preventDefault()} onDragStart={(e) => e.preventDefault()}>
-        <div className={"mx-auto px-5 py-6 sm:px-8 " + (motTrang ? "max-w-4xl" : "max-w-3xl")}>
+        <div className={"mx-auto px-5 py-6 sm:px-8 " + (motTrang ? "max-w-[1320px]" : "max-w-3xl")}>
           {ex.audioUrl && !thanhNghe && (
             <audio controls controlsList="nodownload noplaybackrate" onContextMenu={(e) => e.preventDefault()} src={ex.audioLuyen || ex.audioUrl} className="mb-4 w-full" />
           )}
@@ -641,7 +641,7 @@ export default function ManDoc({
           )}
         </span>}
         <div className="hidden min-w-0 max-w-[15rem] sm:block">
-          <p lang="fr" className="m-0 truncate text-sm font-extrabold text-ink">{tenPhan ?? ex.title}</p>
+          {tenPhan !== "" && <p lang="fr" className="m-0 truncate text-sm font-extrabold text-ink">{tenPhan ?? ex.title}</p>}
           {dongDaLam && <p className="m-0 truncate text-xs text-soft">{dongDaLam}</p>}
         </div>
         <nav aria-label={tr("Số câu", "Questions", "Questions")} className={(cau.length ? "md:flex" : "") + " hidden min-w-0 flex-1 justify-center"}>
@@ -649,6 +649,7 @@ export default function ManDoc({
             {cau.map((c, i) => <NutSo key={c.id} c={c} so={i + 1} dang={c.id === cauDang} daNop={daNop} dam={dam} onClick={() => toiCau(c.id)} />)}
           </div>
         </nav>
+        {giuaChan && <div className="hidden min-w-0 flex-1 justify-center px-2 sm:flex">{giuaChan}</div>}
         <div className="ml-auto flex shrink-0 items-center gap-2">{nutPhai}</div>
       </footer>
 

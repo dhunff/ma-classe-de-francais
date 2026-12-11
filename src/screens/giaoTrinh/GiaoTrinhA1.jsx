@@ -561,19 +561,69 @@ function TrangBai({ o, hist, du, doiTuong, chuDe, soCd, luu, onBack, onMoBai, on
       </button>
     </span>
   );
-  /* Portal ra body: khung giáo trình nằm trong phần tử có transform (framer-motion) nên `fixed` bị kẹt trong thẻ. */
-  return createPortal(
-    <ManDoc ex={{ id: `gt:${o.bai.ma}`, title: o.bai.ten }} luu={luu} motTrang
-      tieuDeGiua={chuDe?.cd?.ten ?? tr("Giáo trình A1", "Parcours A1", "A1 course")}
-      onThoat={onBack} moTaThoat={tr("Về giáo trình. Bài đã học vẫn được lưu.", "Retour au parcours. Votre progression est gardée.", "Back to the course. Your progress is kept.")}
-      nutPhai={nutTiep} deTrai={
-    <div className="grid gap-4">
+  /* Bố cục hai cột 65 / 35 (11/12, chủ dự án): trái là kiến thức (đoạn, bảng từ, tóm tắt…), phải là « góc ngữ cảnh »
+     (hội thoại mẫu, mẹo của Léon từ khối luuY, lỗi hay mắc) và thẻ bài tập, dính khi cuộn. Không có gì cho cột phải
+     thì một cột rộng vừa đọc. Mọi chữ lấy từ khối có sẵn của bài, không thêm hội thoại hay mẹo nào. */
+  /* Màn hẹp (dưới lg) giữ NGUYÊN thứ tự khối của bài: hội thoại « a) » thường mở đầu cho « b) Quan sát ». */
+  const rong = useManRong();
+  const LOAI_PHAI = new Set(["hoiThoai", "luuY", "loi"]);
+  const khoiTrai = rong ? khoi.filter((k) => !LOAI_PHAI.has(k.loai)) : khoi;
+  const khoiPhai = rong ? khoi.filter((k) => LOAI_PHAI.has(k.loai)) : [];
+  const coPhai = khoiPhai.length > 0 || o.baiTap.length > 0 || !!o.bai.exam;
+  const dungKhoi = (k, i) => k.loai === "luuY" ? <MeoLeon key={i} k={k} />
+    : <KhoiGT key={i} k={k} daLam={daLamHet} tuDanhGia={du.tuDanhGia[o.bai.ma]} onLuuTuDanhGia={(muc) => onLuuTuDanhGia(o.bai.ma, muc)} />;
+
+  /* Thanh dưới: vị trí bài trong chủ đề (« Phần 2/9 »), chủ dự án yêu cầu hiện 11/12. */
+  const dsBai = chuDe?.bai ?? [];
+  const viTriBai = dsBai.findIndex((x) => x.bai.ma === o.bai.ma);
+  const giuaChan = viTriBai >= 0 && dsBai.length > 1 && (
+    <div className="flex w-full max-w-md flex-col gap-1.5">
+      <p className="m-0 truncate text-center text-xs font-bold text-soft">
+        <span className="text-ink">{tr(`Phần ${viTriBai + 1}/${dsBai.length}`, `Partie ${viTriBai + 1}/${dsBai.length}`, `Part ${viTriBai + 1}/${dsBai.length}`)}</span> · {o.bai.ten}
+      </p>
+      <div className="h-1.5 overflow-hidden rounded-full bg-surface2">
+        <div className="h-full rounded-full bg-primary transition-[width] duration-500" style={{ width: `${((viTriBai + 1) / dsBai.length) * 100}%` }} />
+      </div>
+    </div>
+  );
+
+  const theBaiTap = o.baiTap.length > 0 && (
+    <section className="rounded-3xl border border-solid border-line bg-surface p-4">
+      <h3 className="m-0 mb-3 flex items-center gap-2 text-base font-extrabold text-ink"><ClipboardCheck size={18} className="text-primary" /> {tr("Bài tập thực hành", "Exercices pratiques", "Practice")}</h3>
+      <ol className="m-0 grid list-none gap-2.5 p-0">
+        {o.baiTap.map((ex) => {
+          const daLam = (hist[ex.id]?.tries ?? 0) > 0;
+          const kem = daLam && tiLe(hist[ex.id]) !== null && tiLe(hist[ex.id]) + 1e-9 < 0.5;
+          const xong = daLam && !kem;
+          const soCau = ex.questions?.length || 0;
+          return (
+            <li key={ex.id} className={"relative overflow-hidden rounded-2xl border border-solid p-3.5 " + (xong ? "border-ok/30 bg-ok-soft/50" : kem ? "border-danger/30 bg-danger-soft/40" : "border-line bg-surface2/60")}>
+              {xong && <VachXong />}
+              <div className="flex items-start gap-3">
+                <DauBai tt={xong ? "xong" : "hienTai"} />
+                <div className="min-w-0 flex-1">
+                  <p lang="fr" className="m-0 text-sm font-extrabold leading-snug text-ink">{ex.title}</p>
+                  <p className="m-0 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold">
+                    {soCau > 0 && <span className="text-soft">{tr(`${soCau} câu`, `${soCau} questions`, `${soCau} questions`)}</span>}
+                    <span className={xong ? "text-ok" : kem ? "text-danger" : "text-soft"}>{xong ? tr("Hoàn thành", "Terminé", "Completed") : kem ? tr("Làm lại để đi tiếp", "À refaire pour continuer", "Redo it to continue") : tr("Chưa làm", "À faire", "To do")}</span>
+                  </p>
+                </div>
+              </div>
+              <button type="button" onClick={() => onMoBai(ex)}
+                className={"mt-3 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl py-2.5 font-sans text-sm font-extrabold transition-colors " + (xong ? "border border-solid border-ok/40 bg-surface text-ok hover:border-ok" : kem ? "border-0 bg-danger text-white" : "border-0 bg-primary text-on-primary hover:opacity-90")}>
+                {daLam ? <><RotateCcw size={15} strokeWidth={2.5} /> {tr("Làm lại", "Refaire", "Redo")}</> : <>{tr("Bắt đầu", "Commencer", "Start")} <ArrowRight size={15} /></>}
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+
+  const trai = (
+    <div className="grid min-w-0 content-start gap-4">
       {o.tt === "sapCo" && <p className="m-0 rounded-2xl bg-surface2 p-4 text-sm text-soft">{tr("Bài này đang được soạn và không chặn đường đi của bạn.", "Leçon en préparation, elle ne bloque pas la suite.", "This lesson is being prepared and doesn't block your path.")}</p>}
-      {khoi.length > 0 && (
-        <article className="rounded-3xl border border-solid border-line bg-surface p-5">
-          {khoi.map((k, i) => <KhoiGT key={i} k={k} daLam={daLamHet} tuDanhGia={du.tuDanhGia[o.bai.ma]} onLuuTuDanhGia={(muc) => onLuuTuDanhGia(o.bai.ma, muc)} />)}
-        </article>
-      )}
+      {khoiTrai.length > 0 && <article className="rounded-3xl border border-solid border-line bg-surface p-5">{khoiTrai.map(dungKhoi)}</article>}
       {laPhieu && khoi.length > 0 && (
         <button type="button" onClick={() => { phat("bam"); setMoPhieu(true); }}
           className="group flex w-full cursor-pointer items-center gap-3 rounded-3xl border border-solid border-primary/30 bg-primary-soft p-4 text-left font-sans transition-colors hover:border-primary">
@@ -586,54 +636,60 @@ function TrangBai({ o, hist, du, doiTuong, chuDe, soCd, luu, onBack, onMoBai, on
         </button>
       )}
       {moPhieu && <PhieuTongKet soCd={soCd} chuDe={chuDe} bai={o} khoi={khoi} onDong={() => setMoPhieu(false)} />}
-      {o.baiTap.length > 0 && (
-        <section className="rounded-3xl border border-solid border-line bg-surface p-3">
-          <h3 className="m-0 mb-1 px-3 pt-1 text-sm font-extrabold uppercase tracking-wide text-soft">{tr("Bài tập", "Exercices", "Exercises")}</h3>
-          <ol className="m-0 grid list-none gap-1.5 p-0">
-            {o.baiTap.map((ex) => {
-              const daLam = (hist[ex.id]?.tries ?? 0) > 0;
-              const kem = daLam && tiLe(hist[ex.id]) !== null && tiLe(hist[ex.id]) + 1e-9 < 0.5;
-              return (
-                <li key={ex.id}>
-                  <button type="button" onClick={() => onMoBai(ex)}
-                    className={`group flex w-full cursor-pointer items-center gap-3 rounded-2xl px-3 py-2.5 text-left font-sans transition-colors ${daLam && !kem ? DONG_XONG : "border-0 bg-transparent hover:bg-surface2"}`}>
-                    {daLam && !kem && <VachXong />}
-                    <DauBai tt={daLam && !kem ? "xong" : "hienTai"} />
-                    <span className="min-w-0 flex-1">
-                      <span lang="fr" className="block text-sm font-bold text-ink">{ex.title}</span>
-                      {daLam && !kem ? <ChipXong /> : <span className={`text-xs font-semibold ${kem ? "text-danger" : "text-soft"}`}>{kem ? tr("Làm lại để đi tiếp", "À refaire pour continuer", "Redo it to continue") : tr("Chưa làm", "À faire", "To do")}</span>}
-                    </span>
-                    {daLam ? (
-                      <span className={`inline-flex shrink-0 items-center gap-1 rounded-full border border-solid px-3 py-1.5 text-xs font-extrabold transition-colors ${kem ? "border-danger bg-danger text-white" : "border-ok/30 bg-surface text-ok group-hover:border-ok"}`}>
-                        <RotateCcw size={13} strokeWidth={2.5} /> {tr("Làm lại", "Refaire", "Redo")}
-                      </span>
-                    ) : (
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary px-3.5 py-1.5 text-xs font-extrabold text-on-primary">
-                        {tr("Làm bài", "Commencer", "Start")} <ArrowRight size={13} />
-                      </span>
-                    )}
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
+      {loi && <p className="m-0 text-right text-sm font-bold text-danger">{tr("Chưa lưu được, bạn bấm lại nhé.", "Non enregistré, réessayez.", "Not saved, please try again.")}</p>}
+    </div>
+  );
+  const phai = coPhai && (
+    <aside className="grid min-w-0 content-start gap-4 lg:sticky lg:top-0">
+      {khoiPhai.length > 0 && (
+        <section className="rounded-3xl border border-solid border-line bg-surface p-4">
+          <h3 className="m-0 flex items-center gap-2 text-base font-extrabold text-ink"><Leon cam="hoc" size={30} /> {tr("Góc ngữ cảnh", "Coin contexte", "Context corner")}</h3>
+          <div className="[&>*:last-child]:mb-0">{khoiPhai.map(dungKhoi)}</div>
         </section>
       )}
+      {theBaiTap}
       {o.bai.exam && (
         <p className="m-0 rounded-2xl bg-warn-soft p-4 text-sm text-ink">
           {tr("Bài kiểm tra này làm ở mục Thi thử, như một đề thi thật.", "Cette évaluation se passe dans Examens blancs.", "This test is taken in Mock exams.")}{" "}
           <Link to="/etudiant/examen" className="font-bold text-primary no-underline hover:underline">{tr("Vào Thi thử", "Aller aux examens blancs", "Go to mock exams")}</Link>
         </p>
       )}
-      {coTiep && (
-        <button type="button" onClick={xongDoc} disabled={dangGhi}
-          className="inline-flex cursor-pointer items-center justify-center gap-1.5 justify-self-end rounded-2xl border-0 bg-primary px-5 py-3 font-sans text-sm font-extrabold text-on-primary">
-          {chiDoc && !du.daDoc.has(o.bai.ma) ? tr("Đã đọc xong, học tiếp", "J'ai fini, continuer", "Done reading, continue") : tr("Học tiếp", "Continuer", "Continue")} <ArrowRight size={16} />
-        </button>
-      )}
-      {loi && <p className="m-0 text-right text-sm font-bold text-danger">{tr("Chưa lưu được, bạn bấm lại nhé.", "Non enregistré, réessayez.", "Not saved, please try again.")}</p>}
+    </aside>
+  );
+
+  /* Portal ra body: khung giáo trình nằm trong phần tử có transform (framer-motion) nên `fixed` bị kẹt trong thẻ. */
+  return createPortal(
+    <ManDoc ex={{ id: `gt:${o.bai.ma}`, title: o.bai.ten }} luu={luu} motTrang tenPhan="" giuaChan={giuaChan}
+      tieuDeGiua={chuDe?.cd?.ten ?? tr("Giáo trình A1", "Parcours A1", "A1 course")}
+      onThoat={onBack} moTaThoat={tr("Về giáo trình. Bài đã học vẫn được lưu.", "Retour au parcours. Votre progression est gardée.", "Back to the course. Your progress is kept.")}
+      nutPhai={nutTiep} deTrai={coPhai
+        ? <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,65fr)_minmax(0,35fr)]">{trai}{phai}</div>
+        : <div className="max-w-4xl">{trai}</div>} />, document.body
+  );
+}
+
+function useManRong() {
+  const mq = typeof window !== "undefined" && window.matchMedia ? window.matchMedia("(min-width: 1024px)") : null;
+  const [rong, setRong] = useState(() => !!mq?.matches);
+  useEffect(() => {
+    if (!mq) return undefined;
+    const doi = () => setRong(mq.matches);
+    mq.addEventListener("change", doi);
+    return () => mq.removeEventListener("change", doi);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return rong;
+}
+
+/* Khối « luuY » ở cột phải: Léon nhắc mẹo (chữ là nguyên văn khối của bài). */
+function MeoLeon({ k }) {
+  return (
+    <div className="my-3 flex items-start gap-3 rounded-2xl border border-solid border-warn/30 bg-warn-soft p-3.5">
+      <Leon cam="nhay-mat" size={44} className="shrink-0" />
+      <div className="min-w-0">
+        <p className="m-0 mb-1 text-sm font-extrabold text-ink">{k.tieuDe ? k.tieuDe : tr("Mẹo của Léon", "L'astuce de Léon", "Léon's tip")}</p>
+        <ul className="m-0 grid gap-1 pl-4 text-sm leading-relaxed text-ink">{k.ds.map((x, i) => <li key={i} dangerouslySetInnerHTML={{ __html: x }} />)}</ul>
+      </div>
     </div>
-      } />, document.body
   );
 }
 
