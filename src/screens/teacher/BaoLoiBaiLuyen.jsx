@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Check, RotateCcw, ExternalLink } from "lucide-react";
 import { supabase } from "../../storageShim.js";
 import { tr } from "../../shared/i18n.jsx";
+import { GIAO_TRINH_A1 } from "../../content/giaoTrinh/a1/index.js";
 
 /* « Báo lỗi / Góp ý » bài luyện (09/12, migration 274): học sinh gửi từ màn làm bài Đọc
  * (ManDoc), giáo viên đọc ở tab thứ hai của /professeur/bao-loi-ngu-phap rồi đánh dấu đã
@@ -18,6 +19,22 @@ const tenLoai = (l) => ({
   gop_y: tr("Góp ý", "Suggestion", "Suggestion"),
   khac: tr("Khác", "Autre", "Other"),
 }[l] ?? l);
+
+/* Báo lỗi trang bài giáo trình (migration 285) mang mã « gt:<mã bài> »: tên bài tìm trong nội dung giáo trình,
+   không có trong bảng exercises nên không có nút « Mở bài » (giáo trình soạn trong src/content/giaoTrinh). */
+function tenBaiGiaoTrinh(id) {
+  if (!String(id).startsWith("gt:")) return null;
+  const ma = String(id).slice(3);
+  let ten = null;
+  const tim = (x) => {
+    if (ten || !x || typeof x !== "object") return;
+    if (Array.isArray(x)) { x.forEach(tim); return; }
+    if (x.ma === ma && typeof x.ten === "string") { ten = x.ten; return; }
+    Object.values(x).forEach(tim);
+  };
+  tim(GIAO_TRINH_A1);
+  return ten ?? ma;
+}
 
 // Đề câu có thể là HTML (bài Đọc): bỏ thẻ, gộp khoảng trắng.
 const chuThuan = (s) => String(s ?? "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
@@ -90,7 +107,8 @@ export default function BaoLoiBaiLuyen({ thu = null }) {
         : (
           <ul className="m-0 mt-5 grid list-none gap-3 p-0">
             {hien.map((r) => {
-              const b = bai[r.exercise_id];
+              const gt = tenBaiGiaoTrinh(r.exercise_id);
+              const b = gt ? { level: tr("Giáo trình A1", "Parcours A1", "A1 course"), title: gt } : bai[r.exercise_id];
               const c = r.question_id ? cau[r.question_id] : null;
               const de = c ? chuThuan(c.prompt) : "";
               return (
@@ -112,8 +130,8 @@ export default function BaoLoiBaiLuyen({ thu = null }) {
                   )}
                   <p className="m-0 mt-2 whitespace-pre-wrap rounded-xl bg-surface2 p-2.5 text-sm text-ink">{r.ghi_chu}</p>
                   <div className="mt-3 flex flex-wrap gap-2">
-                    <button type="button" onClick={() => nav("/professeur/exercices", { state: { moBai: r.exercise_id } })}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-0 bg-primary px-3 py-1.5 font-sans text-xs font-bold text-on-primary"><ExternalLink size={13} /> {tr("Mở bài", "Ouvrir", "Open")}</button>
+                    {!gt && <button type="button" onClick={() => nav("/professeur/exercices", { state: { moBai: r.exercise_id } })}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-0 bg-primary px-3 py-1.5 font-sans text-xs font-bold text-on-primary"><ExternalLink size={13} /> {tr("Mở bài", "Ouvrir", "Open")}</button>}
                     {r.da_xu_ly ? (
                       <button type="button" onClick={() => danhDau(r.id, false)} className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-solid border-line bg-surface px-3 py-1.5 font-sans text-xs font-bold text-ink"><RotateCcw size={13} /> {tr("Mở lại", "Rouvrir", "Reopen")}</button>
                     ) : (

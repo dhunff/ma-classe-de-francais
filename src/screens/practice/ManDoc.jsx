@@ -134,8 +134,8 @@ export default function ManDoc({
   deTrai = null, anHuongDan = false, tenPhai = null,
   /* Trang bài GIÁO TRÌNH (11/12, chủ dự án: « có công cụ hỗ trợ như bài kỹ năng không », « vào học giáo trình
      không hiện sidebar »): `motTrang` = một cột duy nhất là `deTrai` (nội dung bài), không cột câu hỏi, không tab,
-     không lưới câu; `tieuDeGiua` thay chữ « Làm bài » giữa thanh trên. `apiBaoLoi={null}` ẩn nút Báo lỗi
-     (rpc bao_loi_bai chỉ nhận bài có trong bảng exercises). */
+     không lưới câu; `tieuDeGiua` thay chữ « Làm bài » giữa thanh trên. `apiBaoLoi={null}` ẩn nút Báo lỗi.
+     Không có câu (`cau` rỗng) thì hộp Báo lỗi bỏ ô chọn câu, báo lỗi về cả bài. */
   motTrang = false, tieuDeGiua = null,
 }) {
   const vanRef = useRef(null);       // văn bản đọc
@@ -739,15 +739,15 @@ function BaoLoi({ ex, cau, cauDang, api, onDong }) {
           </div>
         ) : (
           <form onSubmit={(e) => { e.preventDefault(); if (ghiChu.trim() && tt !== "dang") gui(); }}>
-            <label className="block text-xs font-extrabold uppercase tracking-wide text-soft">
+            {cau.length > 0 && <label className="block text-xs font-extrabold uppercase tracking-wide text-soft">
               {tr("Về", "Concerne", "About")}
               <select value={ve} onChange={(e) => setVe(e.target.value)}
                 className="mt-1.5 block w-full rounded-xl border border-solid border-line bg-surface px-3 py-2 font-sans text-sm font-semibold normal-case tracking-normal text-ink">
                 <option value="">{tr("Cả bài", "Tout l'exercice", "Whole exercise")}</option>
                 {cau.map((c, i) => <option key={c.id} value={c.id}>{tr(`Câu ${i + 1}`, `Question ${i + 1}`, `Question ${i + 1}`)}</option>)}
               </select>
-            </label>
-            <div className="mt-3 flex flex-wrap gap-1.5">
+            </label>}
+            <div className={(cau.length > 0 ? "mt-3 " : "") + "flex flex-wrap gap-1.5"}>
               {LOAI_BAO_LOI.map((l) => (
                 <button key={l} type="button" onClick={() => setLoai(l)} aria-pressed={loai === l}
                   className={"h-8 cursor-pointer rounded-full border border-solid px-3 font-sans text-xs font-bold " + (loai === l ? "border-primary bg-primary-soft text-primary" : "border-line bg-surface text-soft hover:text-ink")}>{tenLoai[l]}</button>

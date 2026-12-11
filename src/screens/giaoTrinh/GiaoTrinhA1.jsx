@@ -550,7 +550,8 @@ function TrangBai({ o, hist, du, doiTuong, chuDe, soCd, luu, onBack, onMoBai, on
   };
   /* Trang bài mở TOÀN MÀN HÌNH bằng khung ManDoc một cột (11/12, chủ dự án): không thanh bên, có bút tô,
      ghi chú, tra nghĩa (Léon), cỡ chữ, bản tối như bài kỹ năng. Đoạn tô + ghi chú lưu ở so_tu với mã « gt:<mã bài> »
-     (cột exercise_id là text, không khoá ngoại). Không có Báo lỗi: rpc bao_loi_bai chỉ nhận bài trong bảng exercises. */
+     (cột exercise_id là text, không khoá ngoại). Báo lỗi gửi mã « gt:<mã bài> » (migration 285), giáo viên đọc ở
+     tab « Bài luyện » của /professeur/bao-loi-ngu-phap. */
   const coTiep = chiDoc || o.tt === "xong";
   const nutTiep = coTiep && (
     <span className="flex items-center gap-2">
@@ -562,7 +563,7 @@ function TrangBai({ o, hist, du, doiTuong, chuDe, soCd, luu, onBack, onMoBai, on
   );
   /* Portal ra body: khung giáo trình nằm trong phần tử có transform (framer-motion) nên `fixed` bị kẹt trong thẻ. */
   return createPortal(
-    <ManDoc ex={{ id: `gt:${o.bai.ma}`, title: o.bai.ten }} luu={luu} motTrang apiBaoLoi={null}
+    <ManDoc ex={{ id: `gt:${o.bai.ma}`, title: o.bai.ten }} luu={luu} motTrang
       tieuDeGiua={chuDe?.cd?.ten ?? tr("Giáo trình A1", "Parcours A1", "A1 course")}
       onThoat={onBack} moTaThoat={tr("Về giáo trình. Bài đã học vẫn được lưu.", "Retour au parcours. Votre progression est gardée.", "Back to the course. Your progress is kept.")}
       nutPhai={nutTiep} deTrai={
