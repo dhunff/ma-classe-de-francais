@@ -21,6 +21,11 @@ import { KHOI_CD4 } from "./docCd4.js";
 import { KHOI_CD5 } from "./docCd5.js";
 import { KHOI_KT1 } from "./docKt1.js";
 import { BO_SUNG_CD1 } from "./boSungCd1.js";
+import { BO_SUNG_CD2 } from "./boSungCd2.js";
+import { BO_SUNG_CD3 } from "./boSungCd3.js";
+import { BO_SUNG_CD4 } from "./boSungCd4.js";
+import { BO_SUNG_CD5 } from "./boSungCd5.js";
+import { HOI_NGU_PHAP } from "./boSungHoiNguPhap.js";
 import { BAI_TAP_A1 } from "./baiTapA1.js";
 
 /* Bật 09/12 (chủ dự án). Đặt false thì học sinh lại thấy cây kỹ
@@ -30,11 +35,11 @@ export const MO_GIAO_TRINH_A1 = true;
 /* Phần đọc chuyển từ file Word (scripts/giao-trinh/chuyen-doc.cjs), theo mã bài. Khối có `doiTuong`
    chỉ hiện cho bản đó. */
 /* Hội thoại mẫu + mẹo soạn thêm 11/12, nối vào cuối khối của bài (boSungCdN.js). */
-const BO_SUNG = { ...BO_SUNG_CD1 };
+const BO_SUNG = { ...BO_SUNG_CD1, ...BO_SUNG_CD2, ...BO_SUNG_CD3, ...BO_SUNG_CD4, ...BO_SUNG_CD5 };
 const KHOI = { ...KHOI_P0, ...KHOI_CD1, ...KHOI_CD2, ...KHOI_CD3, ...KHOI_CD4, ...KHOI_CD5, ...KHOI_KT1 };
 
 /* Id bài tập sinh bởi scripts/nhap/gt_a1.mjs --ids (baiTapA1.js). */
-const b = (ma, nhom, ten, them = {}) => ({ ma, nhom, ten, khoi: [...(KHOI[ma] || []), ...(BO_SUNG[ma] || [])], baiTap: BAI_TAP_A1[ma] || [], doiTuong: null, ...them });
+const b = (ma, nhom, ten, them = {}) => ({ ma, nhom, ten, khoi: [...(KHOI[ma] || []), ...(HOI_NGU_PHAP[ma] ? [HOI_NGU_PHAP[ma]] : []), ...(BO_SUNG[ma] || [])], baiTap: BAI_TAP_A1[ma] || [], doiTuong: null, ...them });
 
 /* Bài học chuẩn của một chủ đề đã có dàn ý (mục 1 đến 11 của file Word; mục 12 đáp án thành lời giải,
    mục 13 phụ lục giáo viên không lên web). */
