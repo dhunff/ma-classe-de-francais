@@ -3,13 +3,13 @@ import { tr } from "../i18n.jsx";
 import { phat } from "../amThanh.js";
 import { docCau } from "../docCau.jsx";
 import { KhungDang, NutTiep, BaoKetQua, ChamTienDo, PhuongAn } from "./chung.jsx";
-import { nhieu, tron } from "./chonDang.js";
+import { nhieu, tron, dienDuoc } from "./chonDang.js";
 import { bienThe } from "./phanTichBang.js";
 
 /* Dạng 6, điền vào câu: chỉ có khi bảng có câu ví dụ chứa đúng từ (t.viDu, xem phanTichBang).
    Câu khuyết từ đó, chọn từ đúng trong 4 phương án; trả lời xong thì đọc cả câu. Phím 1 đến 4, Enter. */
 export default function DienCau({ tu, nhom, tatCa, onXong, hoiLai }) {
-  const muc = useMemo(() => tu.filter((t) => t.viDu).map((t) => {
+  const muc = useMemo(() => tu.filter(dienDuoc).map((t) => {
     // Chữ đầu của mọi phương án theo đúng kiểu hoa/thường của chỗ trống, để không lộ đáp án.
     const k0 = t.viDu.khop[0];
     const kieu = (s) => (k0 === k0.toUpperCase() ? s.charAt(0).toUpperCase() : s.charAt(0).toLowerCase()) + s.slice(1);
@@ -49,6 +49,7 @@ export default function DienCau({ tu, nhom, tatCa, onXong, hoiLai }) {
         </span>
         {v.sau}
       </p>
+      {m.t.nghia && <p className="m-0 -mt-1 mb-3 text-sm text-soft">{tr("Gợi ý nghĩa", "Sens", "Meaning")}: <span className="font-semibold text-ink">{m.t.nghia}</span></p>}
       <PhuongAn pa={m.pa} dung={m.t} chon={chon} hien={m.hien} lang="fr" onChon={traLoi} />
       {chon && chon !== m.t && <BaoKetQua dung={false}><span lang="fr">{v.khop}</span>: {m.t.nghia}</BaoKetQua>}
       {chon && <NutTiep onClick={tiep} />}

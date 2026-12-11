@@ -19,7 +19,7 @@ const tronVoi = (a, r) => { const b = [...a]; for (let i = b.length - 1; i > 0; 
 export const ghepDuoc = (t) => !!chuGhep(t);
 const duoc = {
   noi: () => true, lat: () => true, nghe: () => true, doc: () => true, go: () => true,
-  ghep: ghepDuoc, dien: (t) => !!t.viDu, xep: (t) => !!t.loai,
+  ghep: ghepDuoc, dien: (t) => dienDuoc(t), xep: (t) => !!t.loai,
 };
 export const dangDuocCho = (dang, t) => (duoc[dang] ? duoc[dang](t) : false);
 
@@ -37,7 +37,7 @@ export function lapLuot(nhom, { xep = null, lan = 0, rand = Math.random } = {}) 
   const coXepHaiCot = xep?.kieu === "haiCot" && nhom.length >= 3;
   const dsXep = coXepHaiCot ? nhom : nhom.filter((t) => t.loai);
   const coXep = dsXep.length >= 3 && (coXepHaiCot || new Set(dsXep.map((t) => t.loai)).size >= 2);
-  const coDien = nhom.some((t) => t.viDu);
+  const coDien = nhom.some(dienDuoc);
   const coGhep = nhom.some(ghepDuoc);
 
   const bac1 = lan % 2 === 0 ? ["noi", "lat"] : ["lat", "noi"];
@@ -100,3 +100,7 @@ export function nhieu(t, nhom, tatCa, hien, n = 3, rand = Math.random) {
   return ra;
 }
 export const tron = (a) => tronVoi(a, Math.random);
+
+/* Câu điền chỉ dùng khi phần còn lại của câu có ít nhất 3 từ (11/12, chủ dự án): « ___, madame ! » thì từ chào nào cũng đúng.
+   Đã qua lọc vẫn hiện nghĩa tiếng Việt làm gợi ý trong DienCau, để mọi câu chỉ có một đáp án. */
+export const dienDuoc = (t) => !!t.viDu && `${t.viDu.truoc} ${t.viDu.sau}`.split(/[\s'’]+/).filter((w) => /\p{L}/u.test(w)).length >= 3;
