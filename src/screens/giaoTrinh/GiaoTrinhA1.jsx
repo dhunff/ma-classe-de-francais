@@ -12,6 +12,7 @@ import { tiLe } from "../../shared/tienTrinhLuyenTap.js";
 import { docGiaoTrinh, datDoiTuong, datBatDau, danhDauDoc, luuTuDanhGia } from "../../shared/giaoTrinhDuLieu.js";
 import { KhoiGT } from "./KhoiGiaoTrinh.jsx";
 import PhieuTongKet from "./PhieuTongKet.jsx";
+import ManDoc from "../practice/ManDoc.jsx";
 
 /* Giáo trình DELF A1 trong Luyện thi (08/12/2026, docs/thiet-ke-giao-trinh-A1.md).
  * Bản đồ chặng → trang chủ đề → trang bài học. Luật mở bài ở shared/tienTrinhGiaoTrinh.js.
@@ -533,7 +534,7 @@ function TrangChuDe({ x, onBack, onMoBai }) {
   );
 }
 
-function TrangBai({ o, hist, du, doiTuong, chuDe, soCd, onBack, onMoBai, onDaDoc, onLuuTuDanhGia, onTiep }) {
+function TrangBai({ o, hist, du, doiTuong, chuDe, soCd, luu, onBack, onMoBai, onDaDoc, onLuuTuDanhGia, onTiep }) {
   const [dangGhi, setDangGhi] = useState(false);
   const [moPhieu, setMoPhieu] = useState(false);
   // Bài « Phiếu tổng kết » của chủ đề: tải bản PDF, kèm chứng nhận khi đã xong cả chủ đề (PhieuTongKet.jsx).
@@ -547,10 +548,25 @@ function TrangBai({ o, hist, du, doiTuong, chuDe, soCd, onBack, onMoBai, onDaDoc
     setLoi(false); setDangGhi(true);
     try { if (chiDoc && !du.daDoc.has(o.bai.ma)) await onDaDoc(o.bai.ma); onTiep(); } catch { setLoi(true); } finally { setDangGhi(false); }
   };
-  return (
+  /* Trang bài mở TOÀN MÀN HÌNH bằng khung ManDoc một cột (11/12, chủ dự án): không thanh bên, có bút tô,
+     ghi chú, tra nghĩa (Léon), cỡ chữ, bản tối như bài kỹ năng. Đoạn tô + ghi chú lưu ở so_tu với mã « gt:<mã bài> »
+     (cột exercise_id là text, không khoá ngoại). Không có Báo lỗi: rpc bao_loi_bai chỉ nhận bài trong bảng exercises. */
+  const coTiep = chiDoc || o.tt === "xong";
+  const nutTiep = coTiep && (
+    <span className="flex items-center gap-2">
+      <button type="button" onClick={xongDoc} disabled={dangGhi}
+        className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-2xl border-0 bg-primary px-4 py-2.5 font-sans text-sm font-extrabold text-on-primary disabled:opacity-60">
+        {chiDoc && !du.daDoc.has(o.bai.ma) ? tr("Đã đọc xong, học tiếp", "J'ai fini, continuer", "Done reading, continue") : tr("Học tiếp", "Continuer", "Continue")} <ArrowRight size={16} />
+      </button>
+    </span>
+  );
+  /* Portal ra body: khung giáo trình nằm trong phần tử có transform (framer-motion) nên `fixed` bị kẹt trong thẻ. */
+  return createPortal(
+    <ManDoc ex={{ id: `gt:${o.bai.ma}`, title: o.bai.ten }} luu={luu} motTrang apiBaoLoi={null}
+      tieuDeGiua={chuDe?.cd?.ten ?? tr("Giáo trình A1", "Parcours A1", "A1 course")}
+      onThoat={onBack} moTaThoat={tr("Về giáo trình. Bài đã học vẫn được lưu.", "Retour au parcours. Votre progression est gardée.", "Back to the course. Your progress is kept.")}
+      nutPhai={nutTiep} deTrai={
     <div className="grid gap-4">
-      <button type="button" onClick={onBack} className={`${nutPhu} justify-self-start`}><ChevronLeft size={17} /> {tr("Quay lại", "Retour", "Back")}</button>
-      <h2 className="m-0 text-2xl font-extrabold text-ink">{o.bai.ten}</h2>
       {o.tt === "sapCo" && <p className="m-0 rounded-2xl bg-surface2 p-4 text-sm text-soft">{tr("Bài này đang được soạn và không chặn đường đi của bạn.", "Leçon en préparation, elle ne bloque pas la suite.", "This lesson is being prepared and doesn't block your path.")}</p>}
       {khoi.length > 0 && (
         <article className="rounded-3xl border border-solid border-line bg-surface p-5">
@@ -608,7 +624,7 @@ function TrangBai({ o, hist, du, doiTuong, chuDe, soCd, onBack, onMoBai, onDaDoc
           <Link to="/etudiant/examen" className="font-bold text-primary no-underline hover:underline">{tr("Vào Thi thử", "Aller aux examens blancs", "Go to mock exams")}</Link>
         </p>
       )}
-      {(chiDoc || o.tt === "xong") && (
+      {coTiep && (
         <button type="button" onClick={xongDoc} disabled={dangGhi}
           className="inline-flex cursor-pointer items-center justify-center gap-1.5 justify-self-end rounded-2xl border-0 bg-primary px-5 py-3 font-sans text-sm font-extrabold text-on-primary">
           {chiDoc && !du.daDoc.has(o.bai.ma) ? tr("Đã đọc xong, học tiếp", "J'ai fini, continuer", "Done reading, continue") : tr("Học tiếp", "Continuer", "Continue")} <ArrowRight size={16} />
@@ -616,6 +632,7 @@ function TrangBai({ o, hist, du, doiTuong, chuDe, soCd, onBack, onMoBai, onDaDoc
       )}
       {loi && <p className="m-0 text-right text-sm font-bold text-danger">{tr("Chưa lưu được, bạn bấm lại nhé.", "Non enregistré, réessayez.", "Not saved, please try again.")}</p>}
     </div>
+      } />, document.body
   );
 }
 
@@ -695,7 +712,7 @@ export default function GiaoTrinhA1({ gt = GIAO_TRINH_A1, exercises, hist, biKho
     const o = r.timBai(viTri.ma);
     const ve = () => di(viTri.tu ? { trang: "chuDe", ma: viTri.tu } : { trang: "banDo" });
     noiDung = moDuoc(o) || o.tt === "sapCo"
-      ? <TrangBai o={o} hist={hist} du={du} doiTuong={doiTuong} chuDe={o.noi.chuDe ? timChuDe(o.noi.chuDe) : null} soCd={dsChuDe.findIndex((x) => x.cd.ma === o.noi.chuDe) + 1} onBack={ve} onMoBai={(ex) => onMoBai?.(ex, o.bai.ma)} onDaDoc={daDoc} onLuuTuDanhGia={luuTdg}
+      ? <TrangBai o={o} hist={hist} du={du} doiTuong={doiTuong} chuDe={o.noi.chuDe ? timChuDe(o.noi.chuDe) : null} soCd={dsChuDe.findIndex((x) => x.cd.ma === o.noi.chuDe) + 1} luu={!duLieu} onBack={ve} onMoBai={(ex) => onMoBai?.(ex, o.bai.ma)} onDaDoc={daDoc} onLuuTuDanhGia={luuTdg}
           onTiep={() => { const sau = tienTrinhGiaoTrinh(gt, { exercises, hist, daDoc: new Set([...du.daDoc, o.bai.ma]), doiTuong, batDauTu: du.hocVien?.bat_dau_tu, kiemTraThi, biKhoa, laVip }).hienTai; di(sau ? { trang: "bai", ma: sau.bai.ma, tu: sau.noi.chuDe || null } : { trang: "banDo" }); }} />
       : <BanDo r={r} doiTuong={doiTuong} onDoiDoiTuong={() => setDoiBan(true)} onMoChuDe={(x) => di({ trang: "chuDe", ma: x.cd.ma })} onMoBai={moBai} />;
   } else {

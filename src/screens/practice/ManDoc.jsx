@@ -132,6 +132,11 @@ export default function ManDoc({
      cột trái (đề bài, tài liệu), `anHuongDan` bỏ khối consigne ở cột phải vì đề đã nằm bên trái,
      `tenPhai` đổi tên tab điện thoại « Câu hỏi » (thành « Bài làm »). */
   deTrai = null, anHuongDan = false, tenPhai = null,
+  /* Trang bài GIÁO TRÌNH (11/12, chủ dự án: « có công cụ hỗ trợ như bài kỹ năng không », « vào học giáo trình
+     không hiện sidebar »): `motTrang` = một cột duy nhất là `deTrai` (nội dung bài), không cột câu hỏi, không tab,
+     không lưới câu; `tieuDeGiua` thay chữ « Làm bài » giữa thanh trên. `apiBaoLoi={null}` ẩn nút Báo lỗi
+     (rpc bao_loi_bai chỉ nhận bài có trong bảng exercises). */
+  motTrang = false, tieuDeGiua = null,
 }) {
   const vanRef = useRef(null);       // văn bản đọc
   const cauRef = useRef(null);       // khối câu hỏi
@@ -360,13 +365,13 @@ export default function ManDoc({
      « câu ngay dưới audio bên trái, trans bên phải »): thanh nghe + câu hỏi | lời nghe. */
   /* Bài nghe không có gì cho cột lời nghe (bài được giao chưa chấm, khách): một cột, không tab. */
   const motCot = !!thanhNghe && !phuTrai;
-  const coTruoc = motCot ? " lg:flex-1" : " lg:flex-none lg:basis-[var(--chia)]";
+  const coTruoc = motCot || motTrang ? " lg:flex-1" : " lg:flex-none lg:basis-[var(--chia)]";
   const cotVan = (
     <section key="van" aria-label={tenTrai ?? tr("Văn bản", "Texte", "Text")}
       className={(tab === "van" ? "flex" : "hidden") + " min-h-0 min-w-0 flex-1 flex-col lg:flex" + (thanhNghe ? " bg-surface2" : coTruoc)}>
       <div className="mcf-scroll min-h-0 flex-1 overflow-y-auto"
         onContextMenu={(e) => e.preventDefault()} onCopy={(e) => e.preventDefault()} onCut={(e) => e.preventDefault()} onDragStart={(e) => e.preventDefault()}>
-        <div className="mx-auto max-w-3xl px-5 py-6 sm:px-8">
+        <div className={"mx-auto px-5 py-6 sm:px-8 " + (motTrang ? "max-w-4xl" : "max-w-3xl")}>
           {ex.audioUrl && !thanhNghe && (
             <audio controls controlsList="nodownload noplaybackrate" onContextMenu={(e) => e.preventDefault()} src={ex.audioLuyen || ex.audioUrl} className="mb-4 w-full" />
           )}
@@ -374,7 +379,7 @@ export default function ManDoc({
           <h1 lang="fr" className="m-0 mb-4 font-display text-2xl font-extrabold leading-tight text-ink" style={{ textWrap: "balance" }}>{ex.title}</h1>
           {/* Nội dung do giáo viên soạn, cùng mức tin cậy với consigne vốn đã dựng bằng HTML. */}
           <div ref={vanRef} lang="fr">
-            {deTrai ?? (!ex.readingText ? null : laHtml
+            {deTrai ? <div style={{ zoom: kVan }}>{deTrai}</div> : (!ex.readingText ? null : laHtml
               ? <div className="mcf-van-ban text-ink" style={{ lineHeight: 1.85, fontSize: 16.5 * kVan }} dangerouslySetInnerHTML={{ __html: ex.readingText }} />
               : <div className="text-ink" style={{ whiteSpace: "pre-wrap", lineHeight: 1.85, fontSize: 16 * kVan }}>{ex.readingText}</div>)}
             {phuTrai && <div className="[&>section:first-child]:mt-0" style={{ zoom: kVan }}>{phuTrai}</div>}
@@ -474,7 +479,7 @@ export default function ManDoc({
         </div>
 
         <div className="flex min-w-0 flex-1 items-center justify-center gap-2">
-          <p className="m-0 truncate text-sm font-extrabold text-ink">{daNop ? tr("Xem lại", "Correction", "Review") : tr("Làm bài", "En cours", "In progress")}</p>
+          <p className="m-0 truncate text-sm font-extrabold text-ink">{tieuDeGiua ?? (daNop ? tr("Xem lại", "Correction", "Review") : tr("Làm bài", "En cours", "In progress"))}</p>
           {remaining != null && !daNop && (
             <span className={"shrink-0 rounded-lg px-2 py-1 text-sm font-extrabold tabular-nums " + (remaining <= 60 ? "bg-danger-soft text-danger" : "bg-surface2 text-ink")}>{fmt(remaining)}</span>
           )}
@@ -496,6 +501,7 @@ export default function ManDoc({
                       style={{ fontSize: 12 + i * 2.5 }}>A</button>
                   ))}
                 </div>
+                {!motTrang && <>
                 <p className="m-0 mb-2 mt-3 text-xs font-extrabold uppercase tracking-wide text-soft">{tr("Áp dụng cho", "Appliquer à", "Apply to")}</p>
                 <div className="grid grid-cols-3 gap-1 rounded-xl bg-surface2 p-1">
                   {[["van", tr("Văn bản", "Texte", "Text")], ["cau", tr("Câu hỏi", "Questions", "Questions")], ["ca", tr("Cả hai", "Les deux", "Both")]].map(([v, n]) => (
@@ -503,18 +509,19 @@ export default function ManDoc({
                       className={"h-8 cursor-pointer rounded-lg border-0 font-sans text-xs font-bold " + (co.vung === v ? "bg-surface text-ink shadow-sm" : "bg-transparent text-soft")}>{n}</button>
                   ))}
                 </div>
+                </>}
               </div>
             )}
           </span>
-          <NutGiai tieuDe={tr("Báo lỗi / Góp ý", "Signaler / Suggérer", "Report / Feedback")} moTa={tr("Gửi phản hồi về câu hỏi hoặc bài này cho FRACILE.", "Envoyer un retour sur une question ou cet exercice.", "Send feedback about a question or this exercise.")}
-            onClick={() => setMoBaoLoi(true)}><Flag size={18} /></NutGiai>
+          {apiBaoLoi && <NutGiai tieuDe={tr("Báo lỗi / Góp ý", "Signaler / Suggérer", "Report / Feedback")} moTa={tr("Gửi phản hồi về câu hỏi hoặc bài này cho FRACILE.", "Envoyer un retour sur une question ou cet exercice.", "Send feedback about a question or this exercise.")}
+            onClick={() => setMoBaoLoi(true)}><Flag size={18} /></NutGiai>}
           <NutGiai tieuDe={toi ? tr("Bản sáng", "Mode clair", "Light mode") : tr("Bản tối", "Mode sombre", "Dark mode")} moTa={tr("Đổi màu nền cho dễ đọc. Áp cho cả ứng dụng.", "Changer le fond pour mieux lire. S'applique partout.", "Switch the background for easier reading. Applies everywhere.")}
             onClick={() => window.dispatchEvent(new CustomEvent("mcf-doi-giao-dien"))}>{toi ? <Sun size={18} /> : <Moon size={18} />}</NutGiai>
         </div>
       </header>
 
       {/* ── Tab điện thoại ── Bài nghe: cột câu hỏi (có thanh nghe) đứng trước, lời nghe sau. */}
-      <div className={(motCot ? "hidden" : "flex") + " shrink-0 gap-1 border-0 border-b border-solid border-line bg-surface p-1.5 lg:hidden"} role="tablist">
+      <div className={(motCot || motTrang ? "hidden" : "flex") + " shrink-0 gap-1 border-0 border-b border-solid border-line bg-surface p-1.5 lg:hidden"} role="tablist">
         {(thanhNghe
           ? [["cau", tr("Câu hỏi", "Questions", "Questions")], ["van", tenTrai ?? tr("Lời nghe", "Transcription", "Transcript")]]
           : [["van", tenTrai ?? tr("Văn bản", "Texte", "Text")], ["cau", tenPhai ?? tr("Câu hỏi", "Questions", "Questions")]]).map(([v, n]) => (
@@ -528,7 +535,7 @@ export default function ManDoc({
       {/* ── Thân ── */}
       <div className="relative flex min-h-0 flex-1">
         <div ref={chiaRef} className="flex min-h-0 min-w-0 flex-1 flex-col lg:flex-row" style={{ "--chia": `${chia}%` }}>
-          {motCot ? cotCau : thanhNghe ? <>{cotCau}{vach}{cotVan}</> : <>{cotVan}{vach}{cotCau}</>}
+          {motTrang ? cotVan : motCot ? cotCau : thanhNghe ? <>{cotCau}{vach}{cotVan}</> : <>{cotVan}{vach}{cotCau}</>}
         </div>
 
         {/* ── Bảng ghi chú: cột thứ ba (máy tính), phủ lên trên (điện thoại) ── */}
@@ -622,7 +629,7 @@ export default function ManDoc({
 
       {/* ── Thanh dưới ── chừa bên phải cho nút Léon nổi. */}
       <footer className="relative flex h-16 shrink-0 items-center gap-2 border-0 border-t border-solid border-line bg-surface pl-2 pr-[4.75rem] sm:gap-3 sm:pl-3" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
-        <span data-pop className="relative inline-flex">
+        {cau.length > 0 && <span data-pop className="relative inline-flex">
           <button type="button" onClick={() => setMo((x) => (x === "luoi" ? null : "luoi"))} aria-label={tr("Danh sách câu", "Liste des questions", "Question list")} aria-expanded={mo === "luoi"}
             className={"grid h-10 w-10 cursor-pointer place-items-center rounded-xl border-0 " + (mo === "luoi" ? "bg-primary-soft text-primary" : "bg-transparent text-soft hover:bg-surface2")}><LayoutGrid size={19} /></button>
           {mo === "luoi" && (
@@ -632,12 +639,12 @@ export default function ManDoc({
               </div>
             </div>
           )}
-        </span>
+        </span>}
         <div className="hidden min-w-0 max-w-[15rem] sm:block">
           <p lang="fr" className="m-0 truncate text-sm font-extrabold text-ink">{tenPhan ?? ex.title}</p>
           {dongDaLam && <p className="m-0 truncate text-xs text-soft">{dongDaLam}</p>}
         </div>
-        <nav aria-label={tr("Số câu", "Questions", "Questions")} className="hidden min-w-0 flex-1 justify-center md:flex">
+        <nav aria-label={tr("Số câu", "Questions", "Questions")} className={(cau.length ? "md:flex" : "") + " hidden min-w-0 flex-1 justify-center"}>
           <div className="no-scrollbar flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-solid border-line p-1">
             {cau.map((c, i) => <NutSo key={c.id} c={c} so={i + 1} dang={c.id === cauDang} daNop={daNop} dam={dam} onClick={() => toiCau(c.id)} />)}
           </div>
@@ -671,7 +678,7 @@ export default function ManDoc({
       {baoNhanh && createPortal(
         <p role="status" className="fixed bottom-24 left-1/2 z-[60] m-0 -translate-x-1/2 rounded-xl bg-ink px-4 py-2.5 text-sm font-semibold text-bg shadow-lg">{baoNhanh}</p>, document.body)}
 
-      {moBaoLoi && <BaoLoi ex={ex} cau={cau} cauDang={cauDang} api={apiBaoLoi} onDong={() => setMoBaoLoi(false)} />}
+      {moBaoLoi && apiBaoLoi && <BaoLoi ex={ex} cau={cau} cauDang={cauDang} api={apiBaoLoi} onDong={() => setMoBaoLoi(false)} />}
     </div>
   );
 }
