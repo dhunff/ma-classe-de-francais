@@ -77,7 +77,14 @@ export function tienTrinhGiaoTrinh(gt, ctx) {
   const chuoi = [];
   const them = (bai, noi) => { const o = { bai, noi, ...tinhBai(bai, c) }; chuoi.push(o); return o; };
 
-  const p0 = loc(gt.phan0.bai).map((b) => them(b, { phan: "p0" }));
+  /* Phần 0 « Làm quen kỳ thi » (chủ dự án 11/12): KHÔNG bắt làm theo thứ tự, mọi bài luôn mở và
+     không chặn đường chính. Chỉ bài xếp lớp vẫn nằm trong chuỗi (cổng bắt buộc). */
+  const p0 = loc(gt.phan0.bai).map((b) => {
+    if (b.loai === "xepLop") return them(b, { phan: "p0" });
+    const o = { bai: b, noi: { phan: "p0" }, ...tinhBai(b, c) };
+    o.tt = o.sapCo ? "sapCo" : o.xong ? "xong" : "mo";
+    return o;
+  });
   const xepLop = p0.find((o) => o.bai.loai === "xepLop");
   const daXepLop = !xepLop || xepLop.xong;
   const batDau = daXepLop ? c.batDauTu || null : null;
@@ -138,7 +145,7 @@ export function tienTrinhGiaoTrinh(gt, ctx) {
     khoiB: khoi(gt.khoiB),
     khoiC: khoi(gt.khoiC),
     hienTai,
-    timBai: (ma) => chuoi.find((o) => o.bai.ma === ma) || null,
+    timBai: (ma) => chuoi.find((o) => o.bai.ma === ma) || p0.find((o) => o.bai.ma === ma) || null,
   };
 }
 

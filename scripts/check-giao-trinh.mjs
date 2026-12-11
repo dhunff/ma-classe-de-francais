@@ -78,7 +78,7 @@ const chay = (o = {}) => tienTrinhGiaoTrinh(GT, { exercises: EX, hist: {}, daDoc
 const tt = (r, ma) => r.timBai(ma)?.tt;
 
 let r = chay({ hist: {} });
-ca("chưa làm gì: bài đầu Phần 0 là bài hiện tại", tt(r, "p0-a") === "hienTai" && r.hienTai?.bai.ma === "p0-a");
+ca("chưa làm gì: Phần 0 luôn mở, không theo thứ tự; bài xếp lớp là bài hiện tại", tt(r, "p0-a") === "mo" && r.hienTai?.bai.ma === "p0-xl");
 ca("chưa xếp lớp: chủ đề khoá", tt(r, "1a") === "khoa" && !r.daXepLop);
 r = chay({ daDoc: ["p0-a"] });
 ca("tới bài xếp lớp: nó là cổng", tt(r, "p0-xl") === "hienTai");
@@ -140,9 +140,10 @@ ca("không ngõ cụt: mọi bài đã đọc thì không còn bài khoá", (() 
   const x = chay({ daDoc: d, hist: { ...XL, ...lam("e1"), ...lam("e2"), ...lam("k1"), ...lam("k2") }, kiemTraThi: { c1kt: { dat: true }, c2kt: { dat: true } } });
   return x.hienTai === null && x.khoiB.tt === "mo";
 })());
-ca("khung thật: học sinh mới bắt đầu ở bài đầu Phần 0, Chủ đề 1 còn khoá, JR không thấy bài nghề nghiệp", (() => {
+ca("khung thật: Phần 0 mở hết, học sinh mới không bị Phần 0 chặn (bắt đầu ở bài xếp lớp, hoặc Chủ đề 1 khi bài đó chưa có), JR không thấy bài nghề nghiệp", (() => {
   const x = tienTrinhGiaoTrinh(GIAO_TRINH_A1, { exercises: [], hist: {}, doiTuong: "JR" });
-  return x.hienTai?.bai.ma === "a1-p0-delf-la-gi" && x.timBai("a1-cd1-khoi-dong")?.tt === "khoa" && x.timBai("a1-cd1-tv-nghe-nghiep") === null;
+  const p0Mo = x.phan0.bai.every((o) => o.bai.loai === "xepLop" || o.tt === "mo" || o.tt === "sapCo");
+  return p0Mo && (x.hienTai?.bai.loai === "xepLop" || x.hienTai?.bai.ma === "a1-cd1-khoi-dong") && x.timBai("a1-cd1-tv-nghe-nghiep") === null;
 })());
 ca("khung thật: đọc hết Phần 0 và Chủ đề 1 thì không còn ngõ cụt trước Chủ đề 2", (() => {
   const doc = moiBai().map((b) => b.ma);
