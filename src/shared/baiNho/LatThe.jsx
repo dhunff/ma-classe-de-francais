@@ -3,7 +3,7 @@ import { Eye, Check, RotateCcw } from "lucide-react";
 import { tr } from "../i18n.jsx";
 import { phat } from "../amThanh.js";
 import { docCau, NutNghe } from "../docCau.jsx";
-import { KhungDang } from "./chung.jsx";
+import { KhungDang, ChamTienDo, mauNhan } from "./chung.jsx";
 import { khoa } from "./chonDang.js";
 
 /* Dạng 7, lật thẻ nhanh: thẻ hiện tiếng Pháp (tự đọc), lật xem nghĩa rồi tự đánh giá « Nhớ » /
@@ -36,20 +36,21 @@ export default function LatThe({ tu, nhanCot, onXong, hoiLai }) {
   return (
     <KhungDang ten={tr("Lật thẻ nhanh", "Cartes éclair", "Flashcards")} hoiLai={hoiLai} onPhim={onPhim}
       huongDan={tr("Nhớ nghĩa trong đầu, lật thẻ để kiểm tra rồi tự đánh giá thật lòng.", "Pensez au sens, retournez la carte, puis soyez honnête.", "Think of the meaning, flip, then rate yourself honestly.")}>
-      <div className="mb-2 h-1.5 overflow-hidden rounded-full bg-line" aria-hidden="true">
-        <div className="h-full rounded-full bg-ok transition-all duration-300" style={{ width: `${(daXong / (daXong + hang.length)) * 100}%` }} />
-      </div>
-      <div className="grid min-h-[140px] place-items-center gap-2 rounded-2xl border-2 border-solid border-line bg-surface p-4 text-center">
+      <ChamTienDo tong={daXong + hang.length} dang={daXong} />
+      <div className={"grid min-h-[180px] place-items-center gap-2 rounded-3xl border-2 border-solid p-5 text-center transition-colors " + (lat ? "border-primary/40 bg-primary-soft/30" : "border-line bg-surface2")}>
         <div className="flex items-center gap-1">
-          <span lang="fr" className="text-2xl font-extrabold text-ink">{m.t.phap}</span><NutNghe cau={m.t.am} />
+          <span lang="fr" className="text-3xl font-extrabold text-ink">{m.t.phap}</span><NutNghe cau={m.t.am} lon />
         </div>
         {lat ? (
-          <p className="m-0 text-base font-bold text-primary" lang={nhanCot.doiPhap ? "fr" : undefined}>
-            {!nhanCot.laNghia && nhanCot.doi && <span className="mr-1 text-sm font-semibold text-soft">{nhanCot.doi}:</span>}{m.t.nghia}
-          </p>
+          <div className="mcf-cau-vao grid justify-items-center gap-1.5">
+            <p className="m-0 text-lg font-bold text-primary" lang={nhanCot.doiPhap ? "fr" : undefined}>
+              {!nhanCot.laNghia && nhanCot.doi && <span className="mr-1 text-sm font-semibold text-soft">{nhanCot.doi}:</span>}{m.t.nghia}
+            </p>
+            {m.t.nguCanh && <span className={"rounded-full px-2.5 py-0.5 text-[11px] font-bold " + mauNhan(m.t.nguCanh)}>{m.t.nguCanh}</span>}
+          </div>
         ) : (
           <button type="button" autoFocus onClick={() => setLat(true)}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-dashed border-line bg-surface2 px-4 py-2 font-sans text-sm font-bold text-soft hover:border-primary hover:text-primary">
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border-2 border-dashed border-line bg-surface px-5 py-2.5 font-sans text-sm font-bold text-soft hover:border-primary hover:text-primary">
             <Eye size={15} /> {tr("Lật xem nghĩa", "Voir le sens", "Flip")}
           </button>
         )}
@@ -57,11 +58,11 @@ export default function LatThe({ tu, nhanCot, onXong, hoiLai }) {
       {lat && (
         <div className="mt-3 grid grid-cols-2 gap-2">
           <button type="button" onClick={() => danhGia(false)} aria-keyshortcuts="1"
-            className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-solid border-danger/40 bg-danger-soft px-3 py-2.5 font-sans text-sm font-extrabold text-danger hover:border-danger">
+            className="inline-flex min-h-[52px] cursor-pointer items-center justify-center gap-1.5 rounded-2xl border-2 border-solid border-danger/40 bg-danger-soft px-3 py-3 font-sans text-sm font-extrabold text-danger hover:border-danger">
             <RotateCcw size={15} /> {tr("Chưa nhớ", "Pas encore", "Not yet")}
           </button>
           <button type="button" autoFocus onClick={() => danhGia(true)} aria-keyshortcuts="2"
-            className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-solid border-ok/40 bg-ok-soft px-3 py-2.5 font-sans text-sm font-extrabold text-ok hover:border-ok">
+            className="inline-flex min-h-[52px] cursor-pointer items-center justify-center gap-1.5 rounded-2xl border-2 border-solid border-ok/40 bg-ok-soft px-3 py-3 font-sans text-sm font-extrabold text-ok hover:border-ok">
             <Check size={15} strokeWidth={3} /> {tr("Nhớ rồi", "Je sais", "Got it")}
           </button>
         </div>

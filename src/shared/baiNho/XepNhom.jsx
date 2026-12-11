@@ -58,7 +58,7 @@ export default function XepNhom({ tu, o, onXong, hoiLai }) {
   return (
     <KhungDang ten={tr("Xếp vào nhóm", "Classez", "Sort into groups")} hoiLai={hoiLai}
       huongDan={tr("Kéo mỗi thẻ vào đúng ô, hoặc bấm thẻ rồi bấm ô.", "Glissez chaque carte dans la bonne case, ou touchez la carte puis la case.", "Drag each card into its box, or tap the card then the box.")}>
-      <div lang="fr" className="flex min-h-[48px] flex-wrap gap-2 rounded-xl bg-surface p-2">
+      <div lang="fr" className="flex min-h-[64px] flex-wrap justify-center gap-2 rounded-2xl bg-surface2 p-3">
         {conLai.map((t) => {
           const k = khoa(t);
           const dangKeo = keo?.k === k;
@@ -69,8 +69,8 @@ export default function XepNhom({ tu, o, onXong, hoiLai }) {
               onPointerDown={(e) => xuong(e, t)} onPointerMove={di} onPointerUp={len} onPointerCancel={() => { keoRef.current = null; setKeo(null); }}
               onClick={(e) => { if (e.detail === 0) bamThe(t); }}
               style={dangKeo ? { transform: `translate(${keo.dx}px, ${keo.dy}px)`, pointerEvents: "none", zIndex: 10, position: "relative" } : undefined}
-              className={"cursor-grab touch-none select-none rounded-xl border-2 border-solid px-3 py-2 font-sans text-sm font-bold "
-                + (dangKeo ? "border-primary bg-primary-soft text-primary shadow-lg " : chon === t ? "border-primary bg-primary-soft text-primary " : "border-line bg-surface2 text-ink hover:border-primary ")
+              className={"cursor-grab touch-none select-none rounded-2xl border-2 border-solid px-3.5 py-2.5 font-sans text-base font-bold transition-[border-color,box-shadow] "
+                + (dangKeo ? "border-primary bg-primary-soft text-primary shadow-lg " : chon === t ? "border-primary bg-primary-soft text-primary ring-4 ring-primary/20 " : "border-line bg-surface text-ink hover:border-primary/60 ")
                 + (rung === k ? "mcf-rung border-danger" : "")}>
               {t.the}
             </button>
@@ -81,11 +81,11 @@ export default function XepNhom({ tu, o, onXong, hoiLai }) {
       <div className={"mt-3 grid gap-2 " + (o.length === 3 ? "sm:grid-cols-3" : "grid-cols-2")}>
         {o.map((ten) => (
           <button key={ten} type="button" data-o-xep={ten} onClick={() => chon && tha(chon, ten)}
-            className={"flex min-h-[96px] cursor-pointer flex-col items-stretch gap-1.5 rounded-xl border-2 border-dashed p-2 text-left font-sans "
+            className={"flex min-h-[120px] cursor-pointer flex-col items-stretch gap-1.5 rounded-2xl border-2 border-dashed p-3 text-left font-sans transition-colors "
               + (chon ? "border-primary bg-primary-soft/40" : "border-line bg-surface")}>
-            <span className="pointer-events-none text-center text-sm font-extrabold text-ink">{ten}</span>
+            <span className="pointer-events-none mb-1 rounded-full bg-surface2 px-3 py-1 text-center text-sm font-extrabold text-ink">{ten}</span>
             {the.filter((t) => vao[khoa(t)] === ten).map((t) => (
-              <span key={khoa(t)} lang="fr" className="pointer-events-none flex items-center gap-1 rounded-lg bg-ok-soft px-2 py-1 text-xs font-bold text-ok">
+              <span key={khoa(t)} lang="fr" className="mcf-nay pointer-events-none flex items-center gap-1.5 rounded-xl bg-ok-soft px-2.5 py-1.5 text-sm font-bold text-ok">
                 <Check size={12} strokeWidth={3} className="shrink-0" />{t.the}
               </span>
             ))}

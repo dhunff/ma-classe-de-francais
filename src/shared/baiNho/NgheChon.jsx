@@ -3,7 +3,7 @@ import { Volume2 } from "lucide-react";
 import { tr } from "../i18n.jsx";
 import { phat } from "../amThanh.js";
 import { docCau, NutNghe } from "../docCau.jsx";
-import { KhungDang, NutTiep, BaoKetQua, ChamTienDo, PhuongAn } from "./chung.jsx";
+import { KhungDang, NutTiep, BaoKetQua, ChamTienDo, PhuongAn, KhungDe } from "./chung.jsx";
 import { nhieu, tron } from "./chonDang.js";
 
 /* Dạng 2, nghe và chọn (`kieu` "nghe"): chỉ phát âm, không hiện chữ; chọn trong 4 thẻ, xen kẽ thẻ
@@ -44,17 +44,20 @@ export default function NgheChon({ tu, nhom, tatCa, nhanCot, onXong, hoiLai, kie
       hoiLai={hoiLai} onPhim={onPhim}
       huongDan={laNghe ? (m.hienChu ? tr("Bạn nghe thấy từ nào?", "Quel mot entendez-vous ?", "Which word do you hear?") : hoiNghia) : hoiNghia}>
       <ChamTienDo tong={muc.length} dang={k} />
-      <div className="mb-3 flex flex-wrap items-center gap-2">
+      <KhungDe>
         {laNghe ? (
-          <button type="button" onClick={() => docCau(m.t.am)}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-full border-0 bg-primary px-4 py-2.5 font-sans text-sm font-extrabold text-on-primary hover:opacity-90">
-            <Volume2 size={17} /> {tr("Nghe lại", "Réécouter", "Listen again")}
-          </button>
+          <>
+            <button type="button" onClick={() => docCau(m.t.am)} aria-label={tr("Nghe lại", "Réécouter", "Listen again")}
+              className="grid h-16 w-16 cursor-pointer place-items-center rounded-full border-0 bg-primary text-on-primary shadow-lg ring-8 ring-primary/15 transition-transform hover:scale-105">
+              <Volume2 size={28} />
+            </button>
+            <span className="text-xs font-bold text-soft">{tr("Bấm để nghe lại", "Touchez pour réécouter", "Tap to replay")}</span>
+            {chon && <span lang="fr" className="mcf-cau-vao text-xl font-extrabold text-ink">{m.t.phap}</span>}
+          </>
         ) : (
-          <><NutNghe cau={m.t.am} /><span lang="fr" className="text-lg font-extrabold text-ink">{m.t.phap}</span></>
+          <span className="flex items-center gap-1"><span lang="fr" className="text-2xl font-extrabold text-ink">{m.t.phap}</span><NutNghe cau={m.t.am} lon /></span>
         )}
-        {chon && laNghe && <span lang="fr" className="text-base font-extrabold text-ink">{m.t.phap}</span>}
-      </div>
+      </KhungDe>
       <PhuongAn pa={m.pa} dung={m.t} chon={chon} hien={m.hien} lang={m.hienChu || nhanCot.doiPhap ? "fr" : undefined} onChon={traLoi} />
       {chon && chon !== m.t && <BaoKetQua dung={false}><span lang="fr">{m.t.phap}</span>: {m.t.nghia}</BaoKetQua>}
       {chon && <NutTiep onClick={tiep} />}

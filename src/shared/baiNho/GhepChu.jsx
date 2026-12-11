@@ -3,7 +3,7 @@ import { Delete, RotateCcw } from "lucide-react";
 import { tr } from "../i18n.jsx";
 import { phat } from "../amThanh.js";
 import { docCau } from "../docCau.jsx";
-import { KhungDang, NutTiep, NutChinh, NutPhu, BaoKetQua, ChamTienDo } from "./chung.jsx";
+import { KhungDang, NutTiep, NutChinh, NutPhu, BaoKetQua, ChamTienDo, KhungDe } from "./chung.jsx";
 import { tron } from "./chonDang.js";
 import { chuGhep } from "./phanTichBang.js";
 
@@ -91,7 +91,7 @@ export default function GhepChu({ tu, tatCa, nhanCot, onXong, hoiLai }) {
           const id = chon[n++];
           return (
             <span key={i} className={"grid h-9 w-6 place-items-center rounded-lg border-2 border-solid text-base font-extrabold sm:h-10 sm:w-8 sm:text-lg "
-              + (kq === "dung" ? "border-ok bg-ok-soft text-ok" : kq === "sai" ? "border-danger bg-danger-soft text-danger" : id != null ? "border-primary bg-surface text-ink" : "border-dashed border-line bg-surface text-soft")}>
+              + (kq === "dung" ? "border-ok bg-ok-soft text-ok" : kq === "sai" ? "border-danger bg-danger-soft text-danger" : id != null ? "border-primary bg-primary-soft text-primary" : "border-dashed border-line bg-surface text-soft")}>
               {id != null ? oCua(id).chu : ""}
             </span>
           );
@@ -109,18 +109,18 @@ export default function GhepChu({ tu, tatCa, nhanCot, onXong, hoiLai }) {
     <KhungDang ten={tr("Ghép chữ", "Reconstituez le mot", "Build the word")} hoiLai={hoiLai} onPhim={onPhim}
       huongDan={tr("Xếp các ô thành từ tiếng Pháp. Có ô thừa.", "Formez le mot en français. Attention, il y a des cases en trop.", "Build the French word. Some tiles are extra.")}>
       <ChamTienDo tong={muc.length} dang={k} />
-      <p className="m-0 mb-3 text-base font-extrabold text-ink">
-        {!nhanCot.laNghia && nhanCot.doi && <span className="mr-1 text-sm font-semibold text-soft">{nhanCot.doi}:</span>}
-        <span lang={nhanCot.doiPhap ? "fr" : undefined}>« {m.t.nghia} »</span>
-      </p>
-      <div lang="fr" aria-live="polite" className={"flex min-h-[48px] flex-wrap items-center rounded-xl " + (m.kieu === "chu" ? "gap-x-3 gap-y-1" : "gap-1") + " bg-surface p-2 " + (rung ? "mcf-rung" : "")}>{oTraLoi}</div>
-      <div lang="fr" className="mt-3 flex flex-wrap gap-1.5">
+      <KhungDe>
+        {!nhanCot.laNghia && nhanCot.doi && <span className="text-xs font-bold text-soft">{nhanCot.doi}</span>}
+        <span className="text-xl font-extrabold text-ink" lang={nhanCot.doiPhap ? "fr" : undefined}>{m.t.nghia}</span>
+        <div lang="fr" aria-live="polite" className={"flex min-h-[48px] flex-wrap items-center justify-center " + (m.kieu === "chu" ? "gap-x-3 gap-y-1" : "gap-1") + " " + (rung ? "mcf-rung" : "") + (kq === "dung" ? " mcf-nay" : "")}>{oTraLoi}</div>
+      </KhungDe>
+      <div lang="fr" className="flex flex-wrap justify-center gap-2">
         {m.o.map((x) => {
           const da = chon.includes(x.id);
           return (
             <button key={x.id} type="button" onClick={() => dat(x)} disabled={da || !!kq}
-              className={"min-w-[40px] cursor-pointer rounded-lg border border-solid px-2.5 py-2 font-sans text-base font-extrabold disabled:cursor-default "
-                + (da ? "border-line bg-surface2 text-transparent" : "border-line bg-surface text-ink hover:border-primary disabled:opacity-60")}>
+              className={"min-w-[44px] cursor-pointer rounded-xl border-2 border-b-4 border-solid px-3 py-2 font-sans text-lg font-extrabold transition-transform active:translate-y-0.5 disabled:cursor-default "
+                + (da ? "border-line bg-surface2 text-transparent" : "border-line bg-surface text-ink hover:border-primary hover:text-primary disabled:opacity-60")}>
               {x.chu}
             </button>
           );

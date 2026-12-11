@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react";
 import { tr } from "../i18n.jsx";
 import { phat } from "../amThanh.js";
 import { docCau } from "../docCau.jsx";
-import { KhungDang, NutTiep, BaoKetQua, ChamTienDo, PhuongAn } from "./chung.jsx";
+import { KhungDang, NutTiep, BaoKetQua, ChamTienDo, PhuongAn, KhungDe } from "./chung.jsx";
 import { nhieu, tron, dienDuoc } from "./chonDang.js";
 import { bienThe } from "./phanTichBang.js";
 
@@ -42,14 +42,15 @@ export default function DienCau({ tu, nhom, tatCa, onXong, hoiLai }) {
     <KhungDang ten={tr("Điền vào câu", "Complétez la phrase", "Fill the gap")} hoiLai={hoiLai} onPhim={onPhim}
       huongDan={tr("Chọn từ còn thiếu trong câu.", "Choisissez le mot qui manque.", "Choose the missing word.")}>
       <ChamTienDo tong={muc.length} dang={k} />
-      <p lang="fr" className="m-0 mb-3 rounded-xl bg-surface px-3 py-3 text-lg font-bold leading-relaxed text-ink">
+      <KhungDe><p lang="fr" className="m-0 text-xl font-bold leading-relaxed text-ink">
         {v.truoc}
         <span className={"mx-0.5 inline-block min-w-[4.5rem] rounded-md border-0 border-b-2 border-solid px-1 text-center " + (!chon ? "border-primary text-transparent" : chon === m.t ? "border-ok bg-ok-soft text-ok" : "border-danger bg-danger-soft text-danger")}>
           {chon ? v.khop : "…"}
         </span>
         {v.sau}
       </p>
-      {m.t.nghia && <p className="m-0 -mt-1 mb-3 text-sm text-soft">{tr("Gợi ý nghĩa", "Sens", "Meaning")}: <span className="font-semibold text-ink">{m.t.nghia}</span></p>}
+      {m.t.nghia && <span className="rounded-full bg-primary-soft px-3 py-1 text-xs font-bold text-primary">{tr("Gợi ý nghĩa", "Sens", "Meaning")}: {m.t.nghia}</span>}
+      </KhungDe>
       <PhuongAn pa={m.pa} dung={m.t} chon={chon} hien={m.hien} lang="fr" onChon={traLoi} />
       {chon && chon !== m.t && <BaoKetQua dung={false}><span lang="fr">{v.khop}</span>: {m.t.nghia}</BaoKetQua>}
       {chon && <NutTiep onClick={tiep} />}

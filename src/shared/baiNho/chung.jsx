@@ -6,7 +6,7 @@ import { tr } from "../i18n.jsx";
  *   ({ tu, tatCa, nhom, nhanCot, o, onXong(tuSai) })
  * tu: từ của hoạt động này; nhom: từ của cả lượt (lấy nhiễu); tatCa: cả bảng (nhiễu dự phòng);
  * o: ô đích (chỉ « Xếp vào nhóm »); onXong nhận MẢNG từ đã sai (rỗng nếu đúng hết).
- * KHÔNG hiện số đếm (luật dự án): tiến độ trong hoạt động chỉ là chấm tròn không số. */
+ * Tiến độ: thanh + « x/y » (11/12, chủ dự án yêu cầu cùng kiểu với « Nối cặp »). */
 
 /* Khung một hoạt động: tự lấy tiêu điểm để phím (Enter, 1 đến 4) chỉ tác động lên bài đang làm. */
 export function KhungDang({ ten, huongDan, hoiLai, onPhim, children }) {
@@ -43,7 +43,7 @@ export function KhungDang({ ten, huongDan, hoiLai, onPhim, children }) {
 export function NutChinh({ onClick, children, autoFocus = false, disabled = false }) {
   return (
     <button type="button" onClick={onClick} autoFocus={autoFocus} disabled={disabled}
-      className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-0 bg-primary px-4 py-2 font-sans text-sm font-extrabold text-on-primary hover:opacity-90 disabled:cursor-default disabled:opacity-50">
+      className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border-0 bg-primary px-5 py-2.5 font-sans text-sm font-extrabold text-on-primary hover:opacity-90 disabled:cursor-default disabled:opacity-50">
       {children}
     </button>
   );
@@ -51,7 +51,7 @@ export function NutChinh({ onClick, children, autoFocus = false, disabled = fals
 export function NutPhu({ onClick, children, disabled = false }) {
   return (
     <button type="button" onClick={onClick} disabled={disabled}
-      className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-solid border-line bg-surface px-3 py-2 font-sans text-sm font-bold text-ink hover:border-primary disabled:cursor-default disabled:opacity-50">
+      className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border border-solid border-line bg-surface px-4 py-2.5 font-sans text-sm font-bold text-ink hover:border-primary disabled:cursor-default disabled:opacity-50">
       {children}
     </button>
   );
@@ -63,37 +63,47 @@ export const NutTiep = ({ onClick }) => (
 /* Dòng báo đúng / sai sau khi trả lời. */
 export function BaoKetQua({ dung, children }) {
   return (
-    <div role="status" className={"mt-3 flex items-start gap-2 rounded-xl px-3 py-2 text-sm font-semibold " + (dung ? "bg-ok-soft text-ok" : "bg-danger-soft text-danger")}>
-      {dung ? <Check size={16} strokeWidth={3} className="mt-0.5 shrink-0" /> : <X size={16} strokeWidth={3} className="mt-0.5 shrink-0" />}
+    <div role="status" className={"mcf-cau-vao mt-3 flex items-center gap-2.5 rounded-2xl border border-solid px-3.5 py-2.5 text-sm font-semibold " + (dung ? "border-ok/30 bg-ok-soft text-ok" : "border-danger/30 bg-danger-soft text-ink")}>
+      <span className={"grid h-7 w-7 shrink-0 place-items-center rounded-full text-white " + (dung ? "bg-ok" : "bg-danger")}>{dung ? <Check size={15} strokeWidth={3} /> : <X size={15} strokeWidth={3} />}</span>
       <span className="min-w-0">{children}</span>
     </div>
   );
 }
 
-/* Chấm tròn tiến độ trong một hoạt động nhiều mục (không số). */
+/* Tiến độ trong một hoạt động nhiều mục: thanh + « x/y » (mục đã xong / tổng). */
 export function ChamTienDo({ tong, dang }) {
   if (tong <= 1) return null;
   return (
-    <div className="mb-2 flex gap-1" aria-hidden="true">
-      {Array.from({ length: tong }, (_, i) => (
-        <span key={i} className={"h-1.5 w-1.5 rounded-full " + (i < dang ? "bg-ok" : i === dang ? "bg-primary" : "bg-line")} />
-      ))}
+    <div className="mb-3 flex items-center gap-3">
+      <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface2" aria-hidden="true">
+        <div className="h-full rounded-full bg-ok transition-[width] duration-500" style={{ width: `${(dang / tong) * 100}%` }} />
+      </div>
+      <span className="shrink-0 text-xs font-extrabold text-soft">{dang}/{tong}</span>
     </div>
   );
 }
 
-/* Bốn phương án (dạng chọn). Phím số 1 đến 4 do dạng gọi `chonTheoPhim`. */
+/* Khung đề (câu hỏi) của mọi dạng: nền đậm, bo lớn, nội dung giữa. */
+export function KhungDe({ children, className = "" }) {
+  return <div className={"mb-3 grid min-h-[96px] place-items-center gap-2 rounded-2xl bg-surface2 px-4 py-5 text-center " + className}>{children}</div>;
+}
+
+/* Bốn phương án dạng thẻ (cùng kiểu thẻ « Nối cặp »): ô số phím tắt bên trái, đúng thì xanh + nháy,
+   chọn sai thì rung đỏ. Phím số 1 đến 4 do dạng xử lý. */
 export function PhuongAn({ pa, dung, chon, hien, lang, onChon }) {
   return (
-    <div className="grid gap-2 sm:grid-cols-2">
+    <div className="grid gap-2.5 sm:grid-cols-2">
       {pa.map((x, i) => {
         const laDung = x === dung;
-        const mau = !chon ? "border-line bg-surface text-ink hover:border-primary" : laDung ? "border-ok bg-ok-soft text-ok" : x === chon ? "border-danger bg-danger-soft text-danger" : "border-line bg-surface text-soft";
+        const mau = !chon ? "border-line bg-surface text-ink hover:border-primary/60 hover:bg-primary-soft/30"
+          : laDung ? "mcf-nay border-ok bg-ok-soft text-ok" : x === chon ? "mcf-rung border-danger bg-danger-soft text-danger" : "border-line bg-surface text-soft opacity-60";
         return (
           <button key={i} type="button" onClick={() => onChon(x)} disabled={!!chon} aria-keyshortcuts={String(i + 1)} lang={lang}
-            className={"flex cursor-pointer items-center gap-2 rounded-xl border border-solid px-3 py-2.5 text-left font-sans text-sm font-bold disabled:cursor-default " + mau}>
-            {chon && laDung && <Check size={15} strokeWidth={3} className="shrink-0" />}
-            <span className="min-w-0">{hien(x)}</span>
+            className={"relative flex min-h-[56px] cursor-pointer items-center gap-3 rounded-2xl border-2 border-solid px-3 py-2.5 text-left font-sans text-base font-bold transition-[border-color,background-color] disabled:cursor-default " + mau}>
+            <span aria-hidden="true" className={"grid h-7 w-7 shrink-0 place-items-center rounded-lg text-xs font-extrabold " + (chon && laDung ? "bg-ok text-white" : chon && x === chon ? "bg-danger text-white" : "bg-surface2 text-soft")}>
+              {chon && laDung ? <Check size={14} strokeWidth={3} /> : chon && x === chon ? <X size={14} strokeWidth={3} /> : i + 1}
+            </span>
+            <span className="min-w-0 break-words">{hien(x)}</span>
           </button>
         );
       })}
