@@ -144,7 +144,7 @@ function GoiY({ nhom, onChon, gon = false }) {
   );
 }
 
-/* 10/12 (chủ dự án gửi chatbot-transparent.webm): nút mở dùng hoạt ảnh chú chó thay đầu Léon tĩnh.
+/* 10/12 (chủ dự án gửi chatbot-transparent.webm; 11/12 thay bằng video Gemini, tách nền bằng rembg isnet): nút mở dùng hoạt ảnh chú chó thay đầu Léon tĩnh.
    public/leon/cho-hoi.webm là VP9 có kênh trong suốt (nguyên con, không cắt, 150 × 192 px, ~105 KB; nút KHÔNG còn vòng tròn). Safari không vẽ
    kênh trong suốt của VP9 nên Safari và người bật « giảm chuyển động » thấy ảnh tĩnh cho-hoi.webp. */
 const LA_SAFARI = typeof navigator !== "undefined" && /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
