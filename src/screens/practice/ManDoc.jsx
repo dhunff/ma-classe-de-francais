@@ -72,6 +72,7 @@ function cauChua(range, chu) {
 const NHAN_LOAI = () => ({
   qcm: tr("Chọn đáp án đúng", "Choisissez la bonne réponse", "Choose the correct answer"),
   vf: tr("Đúng, sai hay không có thông tin", "Vrai, faux ou on ne sait pas", "True, false or not given"),
+  vraiFaux: tr("Đúng hay sai?", "Vrai ou faux ?", "True or false?"),
   fill: tr("Điền vào chỗ trống", "Complétez", "Fill in the blanks"),
   conj: tr("Chia động từ", "Conjuguez", "Conjugate"),
   tableau: tr("Đánh dấu OUI hoặc NON", "Cochez OUI ou NON", "Tick OUI or NON"),

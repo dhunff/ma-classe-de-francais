@@ -131,6 +131,9 @@ function onHomNayMau() {
 const GOI_Y_GIA = {
   "q-on-2": ["Động từ « aller » đi với trợ động từ nào ở passé composé?", "Với être, phân từ quá khứ hợp giống, số với chủ ngữ « je »."],
   c4: ["Nghe kỹ con số đi ngay sau từ « coûte ».", "Hai phương án có cùng chữ số 2: số bạn nghe có một hay hai âm tiết?", "« douze » và « deux » khác nhau ở âm đầu."],
+  d1: ["Tìm trên bản đồ toà nhà có biểu tượng phong bì."],
+  d3: ["Chia động từ être với chủ ngữ « je »."],
+  d6: ["Tìm dòng có « à côté de » trong đoạn văn bên trái."],
   c6: ["Đáp án là một số đếm viết bằng chữ.", "Số này đứng ngay trước « heures » trong câu nói."],
 };
 const API_GOI_Y_GIA = {
@@ -1131,6 +1134,11 @@ const BAI_DOC_THU = {
   questions: [
     { id: "d1", type: "qcm", prompt: "La poste, c'est le bâtiment…", options: ["A", "B", "C"] },
     { id: "d2", type: "tableau", prompt: "Le mardi, Emma a ce cours ?", colonnes: [{ id: "k", titre: "Mardi" }], criteres: [{ id: "a", texte: "français" }, { id: "b", texte: "anglais" }] },
+    /* 12/12: một câu mỗi dạng như bài xếp lớp mới (gợi ý ở GOI_Y_GIA). */
+    { id: "d3", type: "fill", prompt: "Je ___ étudiante à Hanoï. (être)" },
+    { id: "d4", type: "ordre", prompt: "Remettez les mots dans l'ordre.", elements: [{ id: "e2", texte: "ne" }, { id: "e1", texte: "Je" }, { id: "e4", texte: "pas" }, { id: "e3", texte: "parle" }] },
+    { id: "d5", type: "apparier", prompt: "Associez chaque nombre à son écriture.", items: [{ id: "i1", texte: "12" }, { id: "i2", texte: "20" }, { id: "i3", texte: "70" }], choix: [{ id: "k1", texte: "soixante-dix" }, { id: "k2", texte: "douze" }, { id: "k3", texte: "vingt" }] },
+    { id: "d6", type: "qcm", prompt: "(Văn bản) La poste est à côté de l'école.", options: ["Vrai", "Faux"] },
   ],
 };
 /* 09/12: bài Đọc dài để xem màn chia đôi (ManDoc). Văn bản tự soạn cho trang xem thử. */

@@ -198,21 +198,54 @@ them({ id: "gta1p0bn3", bai: "a1-p0-cham-diem", ten: "Đậu hay trượt?", con
   them({ id: "gta1p0bn5", bai: "a1-p0-sinh-ton", ten: "Hiểu lời dẫn đề", consigne: "Lời dẫn này yêu cầu em làm gì? Chọn nghĩa đúng.",
     cau: () => P0EX(5).items.map((it, i) => qcm(tron(it), [dung[i], dung[(i + 3) % 8], dung[(i + 5) % 8]].sort((a, b) => a.localeCompare(b, "vi")), dung[i])) });
 }
-/* Bài xếp lớp: 30 câu Từ vựng, Ngữ pháp, Đọc. Phần Nghe (câu 31 đến 40) chờ audio. */
+/* Bài xếp lớp: 30 câu, NĂM dạng (12/12, chủ dự án): 11 trắc nghiệm, 3 nối cặp, 6 điền từ, 5 xếp câu,
+   5 Đúng/Sai về thư của Léa, xếp từ dễ đến khó. Mỗi câu có `hint` (gợi ý tiếng Việt, KHÔNG lộ đáp án):
+   gỡ khỏi câu trước toRows và nạp vào goi_y_cau (đã duyệt) bằng `--xepLop`. Đúng/Sai là qcm hai phương án
+   cố định Vrai, Faux (dạng `vf` bắt gõ câu chứng minh). `topicTag` = nhóm kiến thức để sau này xếp lớp theo chủ đề.
+   Phần Nghe (câu 31 đến 40) chờ audio. */
+const GOI_Y_XL = {};
 {
-  const bangDap = P0.find((e) => e.k === "table" && e.head[0] === "Phần" && e.head[1] === "Đáp án").rows;
-  const dTv = dapAn(bangDap[0][1]), dNp = dapAn(bangDap[1][1]);
-  const exTv = P0.find((e) => e.k === "ex" && /Chọn đáp án đúng: A, B hoặc C/.test(e.instr || ""));
-  const exNp = P0.find((e) => e.k === "ex" && e.items[0]?.startsWith("Je ___ étudiante"));
-  const exDoc = P0.find((e) => e.k === "ex" && e.items[0]?.startsWith("Qui écrit le message"));
-  const abcVoi = (ex, ds) => ex.items.map((it, i) => { const { de, pa } = abcTach(tron(it)); const k = "ABC".indexOf(ds[i].v.trim().charAt(0)); return qcm(de, pa, k, loiGiai(pa[k], ds[i].chu)); });
-  const DOC = { 3: ["Julie", "de Julie", "C'est l'anniversaire de Julie", "Julie, la sœur de Léa", "la sœur de Léa", "de la sœur de Léa"], 4: ["15 ans", "quinze ans", "Elle a 15 ans", "Elle a quinze ans"],
-    5: ["samedi", "le samedi", "C'est samedi"], 6: ["19 heures", "19 h", "19h", "à 19 heures", "à 19 h", "à 19h"], 8: ["des boissons", "les boissons", "boissons", "Il doit apporter des boissons"],
-    9: ["le bus 24", "bus 24", "24", "le 24", "Il faut prendre le bus 24"], 10: ["avant jeudi", "jeudi", "Il doit répondre avant jeudi"] };
+  // Lời giải sau khi nộp = đáp án + quy tắc của gợi ý (gợi ý chỉ hiện TRƯỚC khi nộp, lời giải SAU).
+  const g = (q, hint, topicTag) => { GOI_Y_XL[q.id] = hint; return { ...q, topicTag, explanation: q.explanation ? `${q.explanation} ${hint}` : hint }; };
+  const vf = (prompt, dung, giai) => qcm(prompt, ["Vrai", "Faux"], dung ? 0 : 1, giai);
+  const xep = (manh, giai) => { const id = qid(); return { id, type: "ordre", prompt: "Remettez les mots dans l'ordre.", elements: manh.map((texte, k) => ({ id: `${id}e${k + 1}`, texte })), explanation: giai ?? `Câu đúng: ${manh.join(" ")}` }; };
   them({ id: "gta1p0xl", bai: "a1-p0-xep-lop", ten: "Bài kiểm tra xếp lớp", consigne: "Làm một mạch, không xem lại bài học. Kết quả cho biết nên bắt đầu từ chủ đề nào. Phần Nghe sẽ được thêm khi có audio.",
     van: vanSau(P0, /^8\.3/).map((p) => `<p>${p}</p>`).join(""),
-    cau: () => [...abcVoi(exTv, dTv), ...abcVoi(exNp, dNp),
-      ...exDoc.items.map((it, i) => { const s = tron(it); if (/\sA\.\s/.test(s)) { const { de, pa } = abcTach(s); const k = { 1: 1, 2: 0, 7: 1 }[i + 1]; return qcm(`(Văn bản) ${de}`, pa, k); } return dien(`(Văn bản) ${s}`, DOC[i + 1]); })] });
+    cau: () => [
+      g(qcm("« Bonjour » nghĩa là :", ["Tạm biệt", "Xin chào", "Cảm ơn"], 1), "Lời chào phổ biến nhất khi gặp ai đó vào ban ngày.", "chao-hoi"),
+      g(qcm("Le chiffre 15 :", ["cinq", "cinquante", "quinze"], 2), "Số 5 là cinq, 50 là cinquante; các số từ 11 đến 16 thường có đuôi -ze.", "so"),
+      g(qcm("Le père de mon père est mon :", ["oncle", "grand-père", "frère"], 1), "« père » nghĩa là bố: bố của bố mình thì gọi là gì?", "gia-dinh"),
+      g(qcm("On achète du pain à la :", ["boulangerie", "pharmacie", "poste"], 0), "« du pain » là bánh mì: tìm tên cửa hàng bán bánh mì.", "cua-hang"),
+      g(qcm("Le jour après lundi, c'est :", ["dimanche", "jeudi", "mardi"], 2), "Đọc lại thứ tự các ngày trong tuần, bắt đầu từ lundi.", "thoi-gian"),
+      g(qcm("« Merci beaucoup ! » Quelle réponse est polie ?", ["Au revoir.", "De rien.", "Pardon."], 1), "Câu đáp lại khi người khác cảm ơn mình, không phải lời chào hay lời xin lỗi.", "chao-hoi"),
+      g(ghep("Associez chaque situation à la bonne salutation.", ["Le matin, au travail", "Le soir, avant de dormir", "Quand on part", "Le soir, en arrivant chez des amis"], ["Bonsoir", "Au revoir", "Bonjour", "Bonne nuit"], [2, 3, 1, 0]),
+        "Chú ý thời điểm trong ngày: buổi sáng, buổi tối, lúc đi ngủ, lúc chia tay.", "chao-hoi"),
+      g(ghep("Associez chaque nombre à son écriture.", ["12", "20", "31", "70"], ["trente et un", "soixante-dix", "douze", "vingt"], [2, 3, 0, 1]),
+        "Các số 21, 31… có « et un »; số 70 ghép từ hai số nhỏ hơn.", "so"),
+      g(ghep("Associez chaque question à sa réponse.", ["Comment tu t'appelles ?", "Tu as quel âge ?", "Où tu habites ?", "Qu'est-ce que tu fais ?"], ["J'habite à Hanoï.", "Je suis étudiante.", "Je m'appelle Hoa.", "J'ai 16 ans."], [2, 3, 0, 1]),
+        "Nhìn từ để hỏi (comment, quel âge, où, qu'est-ce que) rồi tìm câu trả lời đúng loại thông tin.", "gioi-thieu"),
+      g(dien("Je ___ étudiante à Hanoï. (être)", ["suis"]), "Chia động từ être với chủ ngữ « je ».", "etre-avoir"),
+      g(dien("Nous ___ deux enfants. (avoir)", ["avons"]), "Chia động từ avoir với chủ ngữ « nous ».", "etre-avoir"),
+      g(dien("Elles ___ français à l'école. (parler)", ["parlent"]), "Động từ nhóm -er với « elles »: đuôi này viết ra nhưng không đọc.", "dong-tu-er"),
+      g(dien("J'habite ___ France, à Lyon.", ["en"]), "Tên nước giống cái thì đi với giới từ nào?", "gioi-tu"),
+      g(dien("Marie aime ___ chocolat.", ["le"]), "Sau aimer, adorer, détester dùng mạo từ xác định; « chocolat » là giống đực.", "mao-tu"),
+      g(dien("Ils ___ au cinéma ce soir. (aller)", ["vont"]), "aller là động từ bất quy tắc; với « ils » dạng chia rất ngắn.", "dong-tu-aller"),
+      g(xep(["Je", "ne", "parle", "pas", "anglais."]), "Phủ định: « ne … pas » bao quanh động từ.", "phu-dinh"),
+      g(xep(["Est-ce que", "tu", "aimes", "le sport", "?"]), "Câu hỏi mở đầu bằng « Est-ce que », phần sau giữ trật tự câu thường.", "cau-hoi"),
+      g(xep(["J'ai", "une", "petite", "voiture", "rouge."]), "« petit » đứng trước danh từ, màu sắc đứng sau danh từ.", "tinh-tu"),
+      g(xep(["Nous", "n'habitons", "pas", "à Paris."]), "« n' » dính vào động từ, « pas » theo ngay sau động từ.", "phu-dinh"),
+      g(xep(["Où", "est-ce que", "vous", "travaillez", "?"]), "Từ để hỏi đứng đầu câu, ngay sau đó là « est-ce que ».", "cau-hoi"),
+      g(qcm("Demain, je ___ visiter le musée.", ["suis", "vais", "ai"], 1), "Tương lai gần: động từ aller chia ở hiện tại + động từ nguyên mẫu.", "tuong-lai-gan"),
+      g(qcm("Au café, je voudrais ___ eau, s'il vous plaît.", ["du", "de la", "de l'"], 2), "« eau » giống cái và bắt đầu bằng nguyên âm: mạo từ bộ phận đổi thế nào trước nguyên âm?", "mao-tu"),
+      g(qcm("Tu viens avec ___ ? Oui, avec toi !", ["moi", "je", "me"], 0), "Sau giới từ « avec » phải dùng đại từ nhấn mạnh.", "dai-tu"),
+      g(qcm("Dans ma rue, ___ une pharmacie et deux cafés.", ["c'est", "il y a", "il est"], 1), "Cần cấu trúc nói « có cái gì ở đâu », dùng được cho cả số ít lẫn số nhiều.", "dia-diem"),
+      g(qcm("Hier, nous ___ au cinéma.", ["avons allé", "allons", "sommes allés"], 2), "« Hier » báo quá khứ; aller thuộc nhóm động từ đi với être ở passé composé.", "qua-khu"),
+      g(vf("(Văn bản) Julie est la sœur de Léa.", true), "Tìm câu đầu tiên có tên Julie trong thư và xem Léa gọi Julie là gì.", "doc-hieu"),
+      g(vf("(Văn bản) La fête est le dimanche.", false), "Tìm ngày được nhắc ngay đầu thư.", "doc-hieu"),
+      g(vf("(Văn bản) Thomas doit apporter le gâteau.", false), "Đọc câu có « Apporte » và phần ngay sau dấu « : ».", "doc-hieu"),
+      g(vf("(Văn bản) Pour aller chez Léa, Thomas prend le bus 24.", true), "Tìm dòng có « Prends le bus » trong đoạn văn bên trái.", "doc-hieu"),
+      g(vf("(Văn bản) Thomas doit répondre avant jeudi.", true), "Đọc câu cuối cùng, ngay trước lời chào « Bises ».", "doc-hieu"),
+    ] });
   CHUA_AUDIO.push("gta1p0xl: phần Nghe câu 31 đến 40 (bản chép lời ở mục 8.5 Phần 0)");
 }
 
@@ -1259,6 +1292,29 @@ export const BAI_TAP_A1 = ${JSON.stringify(ra, null, 2)};
 }
 
 const moc = Date.UTC(2026, 11, 8, 12);
+// --xepLop --so=286: GHI ĐÈ TẠI CHỖ 30 câu bài xếp lớp (giữ id câu, không xoá dòng nào, nên lượt làm cũ còn
+// nguyên dù câu đã đổi) + nạp gợi ý vào goi_y_cau ở trạng thái 'duyet' (bước nào lộ đáp án theo
+// _goi_y_lo_dap_an thì để 'nhap'). Chạy lại được.
+if (process.argv.includes("--xepLop")) {
+  const so = process.argv.find((x) => x.startsWith("--so="))?.split("=")[1] || "286";
+  const b = BAI.find((x) => x.id === "gta1p0xl");
+  if (b.questions.length !== 30 || Object.keys(GOI_Y_XL).length !== 30) { console.error("Bài xếp lớp phải đủ 30 câu, 30 gợi ý"); process.exit(1); }
+  const dem = b.questions.reduce((m, x) => { const k = x.type === "qcm" && x.options[0] === "Vrai" ? "vraiFaux" : x.type; m[k] = (m[k] || 0) + 1; return m; }, {});
+  const { qRows } = toRows({ id: b.id, title: b.ten, level: "A1", skills: ["Lecture"], questions: b.questions, readingText: b.van }, "assignment");
+  const qq = (x) => (x == null ? "null" : "'" + String(x).replace(/'/g, "''") + "'");
+  const jj = (x) => (x == null ? "null" : qq(JSON.stringify(x)) + "::jsonb");
+  const dong = qRows.map((x) => `(${qq(x.id)}, ${qq(x.exercise_id)}, ${x.ord}, ${qq(x.type)}, ${qq(x.prompt)}, ${jj(x.payload)}, ${jj(x.answer_key)}, ${qq(x.explanation)})`).join(",\n  ");
+  const goi = b.questions.map((x) => `(${qq(x.id)}, ${jj([GOI_Y_XL[x.id]])})`).join(",\n  ");
+  process.stdout.write([
+    `-- ${so}: Bài kiểm tra xếp lớp A1 (gta1p0xl) soạn lại năm dạng câu + gợi ý từng câu (sinh bởi scripts/nhap/gt_a1.mjs --xepLop). Đừng sửa tay.`,
+    `-- ${JSON.stringify(dem)}. Ghi đè câu theo id, KHÔNG xoá câu nào (bài có 1 lượt làm cũ).`,
+    "begin;",
+    `insert into public.questions (id, exercise_id, ord, type, prompt, payload, answer_key, explanation) values\n  ${dong}\non conflict (id) do update set ord = excluded.ord, type = excluded.type, prompt = excluded.prompt, payload = excluded.payload, answer_key = excluded.answer_key, explanation = excluded.explanation;`,
+    `insert into public.goi_y_cau (question_id, buoc, trang_thai, nguon)\nselect v.qid, v.buoc, case when public._goi_y_lo_dap_an(v.qid, v.buoc) then 'nhap' else 'duyet' end, 'giao_vien' from (values\n  ${goi}\n) as v(qid, buoc)\non conflict (question_id) do update set buoc = excluded.buoc, trang_thai = excluded.trang_thai, nguon = excluded.nguon, cap_nhat = now();`,
+    "commit;", ""].join("\n"));
+  console.error("Bài xếp lớp:", dem);
+  process.exit(0);
+}
 const q = (x) => (x == null ? "null" : "'" + String(x).replace(/'/g, "''").replace(/\n/g, "' || chr(10) || '") + "'");
 const j = (x) => (x == null ? "null" : q(JSON.stringify(x)) + "::jsonb");
 // --chi=a1-cd2,a1-cd3 --so=269: chỉ in bài của các chủ đề đó (migration đã chạy thì không sửa, bài mới vào file mới).

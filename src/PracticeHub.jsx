@@ -1334,6 +1334,13 @@ function HubMenu({ onEdit, onDup, onDel, onMove }) {
 /* ============ Workspace tự luyện — chấm ngay ============ */
 /* `chamBang` (23/10): hàm chấm thay cho gradeRemote, cùng hình dạng kết quả, dùng cho
    « Bài luyện của tôi » (câu ghép từ nhiều bài, chấm bằng cham-on-tap). */
+/* Câu Vrai/Faux viết bằng qcm hai phương án cố định (không dùng `vf` vì `vf` bắt gõ câu chứng minh). */
+const laVraiFaux = (q) => q.type === "qcm" && q.options?.length === 2 && /^vrai/i.test(String(q.options[0])) && /^faux/i.test(String(q.options[1]));
+/* Nhãn dạng câu trên mỗi thẻ (12/12). Gọi trong render, không ở cấp module (tr). */
+const nhanDang = (q) => laVraiFaux(q) ? tr("Đúng / Sai", "Vrai / Faux", "True / False")
+  : q.type === "fill" ? tr("Điền từ", "Complétez", "Fill in") : q.type === "ordre" ? tr("Sắp xếp câu", "Remettez en ordre", "Word order")
+  : q.type === "apparier" ? tr("Nối cặp", "Associez", "Matching") : q.type === "qcm" ? tr("Trắc nghiệm", "QCM", "Multiple choice") : QTYPES[q.type];
+
 export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang = null, kyNho = null, baiTiep = null, onMuaVip = null, apiGoiY = API_GOI_Y, apiBaoLoi = undefined, loiNgheThu = undefined, toanMan = false, apiGiamKhao = null }) {
   const [answers, setAnswers] = useState({});
   const [confirmCount, setConfirmCount] = useState(null);   // ⚠️ copie incomplète
@@ -1373,6 +1380,8 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
   const batBuocVietLai = canVietLai(ex) && !chamBang;
   /* Câu nào có gợi ý đã duyệt: { [qId]: số bước }. Nội dung gợi ý chỉ về khi bấm (xem_goi_y). */
   const [goiY, setGoiY] = useState({});
+  /* Câu đã mở gợi ý trong lượt này (12/12): màn kết quả nhắc nhẹ để học sinh tự đánh giá độ chắc chắn. */
+  const [daMoGoiY, setDaMoGoiY] = useState(() => new Set());
   useEffect(() => {
     let con = true;
     const ids = (ex.questions ?? []).filter((q) => ["qcm", "fill", "conj"].includes(q.type)).map((q) => q.id);
@@ -1551,6 +1560,7 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
   };
 
   const retry = () => {
+    setDaMoGoiY(new Set());
     phat("tiep");
     moLuc.current = Date.now(); demCau.current.datLai();
     gradedRef.current = false; setGraded(false); setAnswers({}); setRemote(null); setDiemMayChu(null); setLuotId(null);
@@ -1626,19 +1636,24 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
         ? "rounded-2xl border border-solid bg-surface p-4 shadow-sm transition-colors " + (graded ? (good === true ? "border-ok" : good === false ? "border-danger" : "border-line") : "border-line")
         : "mcf-card rounded-3xl border-2 border-solid bg-surface p-5 shadow-[0_6px_24px_rgba(15,23,42,0.05)] transition-colors " + (graded ? (good === true ? "border-ok" : good === false ? "border-danger" : "border-line") : daChon ? "" : "border-transparent")}
         style={!laManDoc && !graded && daChon ? { borderColor: dam } : undefined}>
+        {/* Gợi ý từng bước (07/12, migration 259; 12/12 nút lên cạnh tiêu đề câu): chỉ câu có gợi ý đã duyệt, khoá khi đã nộp. */}
+        <NutGoiY qid={q.id} tong={goiY[q.id]} xem={apiGoiY.xemGoiY} khoa={graded || dangCham} mau={dam}
+          onMo={(id) => setDaMoGoiY((x) => new Set(x).add(id))}>
         {laManDoc ? (
-          <div className="mb-3 flex items-start gap-2">
+          <div className="flex items-start gap-2">
             <span className={"shrink-0 text-base font-extrabold tabular-nums " + (good === true ? "text-ok" : good === false ? "text-danger" : "text-primary")}>{i + 1}.</span>
             <p className="m-0 min-w-0 flex-1 text-base font-bold leading-snug text-ink">{choTrong(q.prompt)}</p>
+            <span className="shrink-0 rounded-full bg-surface2 px-2 py-0.5 text-[11px] font-bold text-soft">{nhanDang(q)}</span>
           </div>
         ) : (
-        <div className="mb-3 flex items-start gap-3">
+        <div className="flex items-start gap-3">
           <span key={daChon ? "co" : "chua"} className={"grid h-10 w-10 shrink-0 place-items-center rounded-2xl text-base font-extrabold tabular-nums " + (graded ? (good === true ? "bg-ok text-white" : good === false ? "bg-danger text-white" : "bg-surface2 text-ink") : daChon ? "mcf-nay text-white" : "bg-surface2 text-ink")}
             style={!graded && daChon ? { background: dam } : undefined}>{i + 1}</span>
           <p className="m-0 min-w-0 flex-1 self-center text-base font-bold leading-snug text-ink">{choTrong(q.prompt)}</p>
-          <span className="shrink-0 pt-1 text-xs font-semibold text-soft">{laNoi && q.type === "open" ? tr("Nói", "À l'oral", "Speak") : QTYPES[q.type]}</span>
+          <span className="shrink-0 pt-1 text-xs font-semibold text-soft">{laNoi && q.type === "open" ? tr("Nói", "À l'oral", "Speak") : nhanDang(q)}</span>
         </div>
         )}
+        </NutGoiY>
         {/* 16/11 (Luyện thi TCF): câu có đoạn nghe riêng (`q.audio`), nghe một lần như đề TCF. */}
         {q.audio && <div className="mb-3"><NgheMotLan src={q.audio} moLai={!!graded} mau={dam} questionId={q.id} /></div>}
         {/* 16/11 (Đọc TCF, lô 51): câu có tài liệu riêng (`q.doc`, HTML do máy dựng soạn, cùng mức tin cậy với
@@ -1648,7 +1663,26 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
             dangerouslySetInnerHTML={{ __html: q.doc }} />
         )}
 
-        {q.type === "qcm" && laManDoc ? (
+        {laVraiFaux(q) ? (
+          /* Đúng / Sai (12/12): hai nút lớn nằm ngang. Đúng/sai lấy từ máy chủ như mọi câu qcm. */
+          <div role="radiogroup" className="grid grid-cols-2 gap-2">
+            {q.options.map((o, j) => {
+              const dung = graded ? isGood(q) : null;
+              const dapAn = remote?.[q.id]?.expected;
+              const tt = !graded ? (j === a ? "chon" : "") : j === a ? (dung ? "dung" : "sai") : !dung && dapAn != null && o === dapAn ? "dung" : "";
+              return (
+                <button key={j} type="button" role="radio" aria-checked={j === a} disabled={!!graded || dangCham}
+                  onClick={() => setAnswers({ ...answers, [q.id]: j })}
+                  className={"flex cursor-pointer flex-col items-center gap-0.5 rounded-2xl border-2 border-solid px-3 py-3 font-sans transition-all active:scale-[0.98] disabled:cursor-default "
+                    + (tt === "dung" ? "border-ok bg-ok-soft text-ink" : tt === "sai" ? "border-danger bg-danger-soft text-ink" : tt === "chon" ? "text-white" : "border-line bg-surface2 text-ink hover:-translate-y-px")}
+                  style={tt === "chon" ? { background: dam, borderColor: dam } : undefined}>
+                  <span lang="fr" className="text-base font-extrabold">{j === 0 ? "Vrai" : "Faux"}</span>
+                  <span className="text-xs font-semibold opacity-80">{j === 0 ? tr("Đúng", "Vrai", "True") : tr("Sai", "Faux", "False")}</span>
+                </button>
+              );
+            })}
+          </div>
+        ) : q.type === "qcm" && laManDoc ? (
           <div role="radiogroup" className="grid gap-1">
             {q.options.map((o, j) => {
               let tt = null;
@@ -1844,6 +1878,7 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
         ) : (
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
             <OTraLoi value={a || ""} disabled={!!graded || dangCham} dung={graded && good != null ? good : null}
+              banPhimDau={q.type === "fill" || q.type === "conj"}
               onChange={(v) => setAnswers({ ...answers, [q.id]: v })} />
             {/* Chỉ hiện khi THẬT SỰ có đáp án. `fillAccepted` đọc `q.accepted`,
                 mà migration 022 gỡ trường đó khỏi payload của học sinh — khối
@@ -1857,8 +1892,6 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
             <WrongExplanation show={graded && good === false} explanation={q.explanation || q.explication || ex.explications} />
           </div>
         )}
-        {/* Gợi ý từng bước (07/12, Phần D chặng 6, migration 259): chỉ câu có gợi ý đã duyệt, khoá khi đã nộp. */}
-        <NutGoiY qid={q.id} tong={goiY[q.id]} xem={apiGoiY.xemGoiY} khoa={graded || dangCham} mau={dam} />
       </div>
     );
   });
@@ -1872,6 +1905,9 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
               {graded === "timeout" && <p className="m-0 mb-1 text-sm font-bold">{t("exercise.timeout")}</p>}
               <p className="m-0 text-2xl font-extrabold leading-tight">{tongDiem > 0 ? t("exercise.score_result", { score, total: tongDiem }) : t("exercise.finished")}</p>
               {perfect && <p className="m-0 mt-1 text-sm font-semibold">{t("exercise.perfect")}</p>}
+              {daMoGoiY.size > 0 && (
+                <p className="m-0 mt-1 text-sm font-semibold opacity-90">{tr(`Bạn đã mở gợi ý ở ${daMoGoiY.size} câu: những câu đó bạn chưa hoàn toàn chắc chắn.`, `Indices ouverts pour ${daMoGoiY.size} question(s) : vous n'en étiez pas tout à fait sûr.`, `You opened hints on ${daMoGoiY.size} question(s): you weren't fully sure of those.`)}</p>
+              )}
               {xpLuot?.xp > 0 && (
                 <p className="m-0 mt-2 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-sm font-extrabold text-warn shadow-sm">
                   <Zap size={15} className="fill-current" /> +{xpLuot.xp} XP
@@ -1928,7 +1964,7 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
         phuTrai={laNgheChia && coLoiNghe
           ? <LoiNgheBai key={graded ? "da-nop" : "chua-nop"} exId={ex.id} onMuaVip={onMuaVip} cau={canLam} dapAn={dapAnQcm} truocNop={!graded} thu={loiNgheThu} />
           : null}
-        cau={dangGk ? [] : ex.questions.map((q, i) => ({ id: q.id, loai: laNoi && q.type === "open" ? "noi" : q.type, xong: xongCau(q), dung: graded && autoQ(q) ? isGood(q) : undefined, node: questionCards[i] }))}
+        cau={dangGk ? [] : ex.questions.map((q, i) => ({ id: q.id, loai: laNoi && q.type === "open" ? "noi" : laVraiFaux(q) ? "vraiFaux" : q.type, xong: xongCau(q), dung: graded && autoQ(q) ? isGood(q) : undefined, node: questionCards[i] }))}
         tenPhan={ex.title}
         dongDaLam={moiCau.length > 0 ? tr(`Đã làm ${soCauXong} / ${moiCau.length}`, `${soCauXong} / ${moiCau.length} réponses`, `${soCauXong} / ${moiCau.length} answered`) : null}
         dauCauHoi={<>
