@@ -2,6 +2,7 @@
 /* check:giaotrinh (08/12/2026): khung Giáo trình DELF A1 + luật tiến trình (shared/tienTrinhGiaoTrinh.js)
  * + vài bất biến của màn hình. Lỗi đáng sợ nhất vẫn là NGÕ CỤT, và thứ hai là VIP vượt cổng. */
 import fs from "node:fs";
+import { chuoiDoc } from "../src/shared/chuoiDoc.js";
 import { GIAO_TRINH_A1, moiBai, MO_GIAO_TRINH_A1 } from "../src/content/giaoTrinh/a1/index.js";
 import { tienTrinhGiaoTrinh, batDauTuDiem, moDuoc, duBaiOnKyNang, idBaiTap } from "../src/shared/tienTrinhGiaoTrinh.js";
 
@@ -173,6 +174,14 @@ ca("thanh tiến độ không in chữ số (tienDo chỉ vào width)", !/\{[^}]
 ca("không gọi tr() ở cấp module trong màn giáo trình", !/^const\s+\w+\s*=\s*tr\(/m.test(src));
 ca("khối audio: bản chép lời chỉ hiện khi đã làm bài", /chepLoi[\s\S]{0,200}daLam|daLam[\s\S]{0,200}chepLoi/.test(src));
 ca("cờ phát hành được đọc ở Luyện tập", /MO_GIAO_TRINH_A1/.test(boCT(fs.readFileSync("src/screens/practice/LuyenTheoCap.jsx", "utf8"))));
+
+/* ── Chuỗi đọc (12/12): giọng fr-FR không đọc lặp chữ số + chữ, không đọc ký hiệu, không đọc tiếng Việt ── */
+ca("đọc bảng số một lần mỗi số", chuoiDoc("0 zéro • 1 un • 2 deux") === "zéro, un, deux" && chuoiDoc("40 quarante • 41 quarante et un") === "quarante, quarante et un");
+ca("dãy « ... » trong bảng số", chuoiDoc("23 vingt-trois ... 29 vingt-neuf") === "vingt-trois, vingt-neuf");
+ca("số điện thoại: chỉ đọc cách viết bằng chữ", chuoiDoc("06 12 45 33 21 → zéro six, douze") === "zéro six, douze");
+ca("giữ chữ số không phải bản lặp (20 euros, 3 juin)", chuoiDoc("20 euros") === "20 euros" && chuoiDoc("lundi 3 juin") === "lundi 3 juin");
+ca("bỏ phiên âm và chú thích tiếng Việt", chuoiDoc("six livres [si]") === "six livres" && chuoiDoc("le vent (gió)") === "le vent");
+ca("mọi chỗ đọc bằng giọng trình duyệt đi qua chuoiDoc", (() => { const d = boCT(fs.readFileSync("src/shared/docCau.jsx", "utf8")); return (d.match(/new window\.SpeechSynthesisUtterance\((\w+)\)/g) || []).every((x) => /\((cau|doc)\)/.test(x)) && /docBangTrinhDuyet\(chuoiDoc\(cau\)\)/.test(d) && /const doc = chuoiDoc\(cau\)/.test(d); })());
 
 console.log(`check:giaotrinh: ${dau} đạt, ${rot} rớt`);
 process.exit(rot ? 1 : 0);

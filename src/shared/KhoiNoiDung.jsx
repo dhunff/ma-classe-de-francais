@@ -10,6 +10,7 @@ import { NutNghe, phatUrl, docVaCho, dungDoc } from "./docCau.jsx";
 import { cauPhap, chiaDoan, phanTichBang, tachGop } from "./baiNho/phanTichBang.js";
 import BaiNho from "./baiNho/BaiNho.jsx";
 import { mauNhan } from "./baiNho/chung.jsx";
+import { NutLoa, ThanhNhom, TheSo, lopThe, treThe } from "./hocBang.jsx";
 
 export { NutNghe, phatUrl, cauPhap };
 
@@ -59,7 +60,7 @@ export function KhoiBang({ k, tuongTac = false }) {
  * ở « Ôn cả bảng »; bảng 3 đến 8 dòng (không chia nhóm) có nút « Làm bài nhỏ » dưới bảng. */
 const TU_TOI_THIEU_BANG_NGAN = 3;
 
-function TheTu({ h, i, pt, dang, nghe1, che, onLat }) {
+function TheTu({ h, i, x = 0, pt, dang, nghe1, che, onLat }) {
   const { cotChinh, jNghia, phap } = pt;
   const goc = String(h[cotChinh] ?? "").trim();
   const cau = phap[i][cotChinh];
@@ -69,14 +70,10 @@ function TheTu({ h, i, pt, dang, nghe1, che, onLat }) {
   const dongDang = dang?.startsWith(`${i}:`);
   const phu = h.map((o, j) => [o, j]).filter(([o, j]) => j !== cotChinh && j !== jNghia && String(o ?? "").trim());
   return (
-    <li className={"flex flex-col gap-2 rounded-2xl border border-solid p-3.5 transition-colors duration-200 " + (dongDang ? "border-primary bg-primary-soft/40" : "border-line bg-surface")}>
+    <li className={lopThe(dongDang) + " flex flex-col gap-2 p-3.5"} style={treThe(x)}>
       <div className="flex items-start gap-2.5">
-        {cau ? (
-          <button type="button" onClick={() => nghe1(i, cotChinh, cau)} title={tr("Nghe", "Écouter", "Listen")} aria-label={tr("Nghe", "Écouter", "Listen")}
-            className={"grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full border-0 transition-colors " + (dang === `${i}:${cotChinh}` ? "bg-primary text-on-primary" : "bg-primary-soft text-primary hover:bg-primary hover:text-on-primary")}>
-            <Volume2 size={16} />
-          </button>
-        ) : <span className="h-9 w-9 shrink-0" />}
+        {cau ? <NutLoa dang={dang === `${i}:${cotChinh}`} onClick={() => nghe1(i, cotChinh, cau)} />
+          : <span className="h-9 w-9 shrink-0" />}
         <div className="min-w-0 flex-1">
           <p lang="fr" className="m-0 text-base font-extrabold leading-snug text-ink">{tu}</p>
           {nghia && (che ? (
@@ -139,7 +136,11 @@ function BangTuongTac({ k }) {
   const [lamBai, setLamBai] = useState(false);   // false | "nhom" | "tongHop" | "bang"
   const [dau, cuoi] = !chiaNhom || caBang ? [0, hang.length] : doan[nhom];
   const trongNhom = (i) => i >= dau && i < cuoi;
-  const dsDoc = dsTatCa.filter(([i]) => trongNhom(i));
+  /* Bảng số viết gộp (« 0 zéro • 1 un • 2 deux »): mỗi số một thẻ riêng có loa riêng (12/12), nên danh sách
+     đọc là từng số (chữ tiếng Pháp, không kèm chữ số), không phải từng ô. */
+  const mucSo = pt.bangSo ? tuGoc.map((t, x) => ({ ...t, x })).filter((t) => trongNhom(t.dong))
+    .sort((a, b) => (parseInt(a.nghia.replace(/\s/g, ""), 10) || 0) - (parseInt(b.nghia.replace(/\s/g, ""), 10) || 0)) : null;
+  const dsDoc = mucSo ? mucSo.map((t) => [t.dong, `s${t.x}`, t.am]) : dsTatCa.filter(([i]) => trongNhom(i));
   const coChe = cotNghia.size > 0 && dsDoc.length >= 3;
   const tuCua = (a, b) => tuGoc.filter((t) => t.dong >= a && t.dong < b);
   const tuTatCa = tuGoc;
@@ -177,33 +178,21 @@ function BangTuongTac({ k }) {
     <div className="my-4">
       {k.tieuDe && <p className="m-0 mb-2 text-sm font-extrabold text-ink">{k.tieuDe}</p>}
       {chiaNhom && (
-        <div className="mb-3 flex flex-wrap items-center gap-1.5" role="tablist" aria-label={tr("Các nhóm từ", "Groupes de mots", "Word groups")}>
-          {doan.map((_, g) => {
-            const bat = !caBang && g === nhom;
-            const xong = daHoc.has(g) && g !== nhom;
-            return (
-              <button key={g} type="button" role="tab" aria-selected={bat} onClick={() => sangNhom(g)}
-                className={"inline-flex cursor-pointer items-center gap-1 rounded-full border border-solid px-3 py-1.5 font-sans text-xs font-extrabold " + (bat ? "border-primary bg-primary text-on-primary" : xong ? "border-ok bg-ok-soft text-ok" : "border-line bg-surface text-soft hover:border-primary hover:text-primary")}>
-                {xong && <Check size={12} strokeWidth={3} />}{tr(`Nhóm ${g + 1}`, `Groupe ${g + 1}`, `Group ${g + 1}`)}
-              </button>
-            );
-          })}
-          <button type="button" role="tab" aria-selected={caBang} onClick={() => { luot.current++; dungDoc(); setChay(false); setDang(null); setChe(false); setMo(new Set()); setLamBai(false); setCaBang(true); }}
-            className={"inline-flex cursor-pointer items-center gap-1 rounded-full border border-solid px-3 py-1.5 font-sans text-xs font-extrabold " + (caBang ? "border-primary bg-primary text-on-primary" : "border-line bg-surface text-soft hover:border-primary hover:text-primary")}>
-            {tr("Ôn cả bảng", "Tout réviser", "Review all")}
-          </button>
-        </div>
+        <ThanhNhom soNhom={soNhom} nhom={nhom} caBang={caBang}
+          daXong={new Set([...daHoc].filter((g) => caBang || g !== nhom))}
+          onNhom={sangNhom}
+          onCaBang={() => { luot.current++; dungDoc(); setChay(false); setDang(null); setChe(false); setMo(new Set()); setLamBai(false); setCaBang(true); }} />
       )}
       {lamBai && tuBai.length >= 2 ? (
         <BaiNho key={`${lamBai}-${nhom}`} nhom={tuBai} tatCa={tuTatCa} nhanCot={nhanCot} xep={xep} onThoat={() => setLamBai(false)}
           nhanTiep={lamBai !== "nhom" ? tr("Về bảng", "Retour au tableau", "Back to the table") : nhom >= soNhom - 1 ? tr("Ôn cả bảng", "Tout réviser", "Review all") : tr("Nhóm tiếp", "Groupe suivant", "Next group")}
           onXong={() => (lamBai !== "nhom" ? setLamBai(false) : nhom < soNhom - 1 ? sangNhom(nhom + 1) : (sangNhom(nhom), setCaBang(true)))} />
       ) : <>
-      <div className="mb-2 flex flex-wrap items-center gap-2">
+      <div className="mb-2.5 flex flex-wrap items-center justify-end gap-2">
         {dsDoc.length >= 2 && (
           <button type="button" onClick={ngheLanLuot} aria-pressed={chay}
             className={"inline-flex cursor-pointer items-center gap-1.5 rounded-full border-0 px-3 py-1.5 font-sans text-xs font-bold " + (chay ? "bg-primary text-on-primary" : "bg-primary-soft text-primary hover:bg-primary hover:text-on-primary")}>
-            {chay ? <Square size={12} /> : <Play size={12} />} {chay ? tr("Dừng", "Arrêter", "Stop") : tr("Nghe lần lượt", "Tout écouter", "Play all")}
+            {chay ? <Square size={12} /> : <Play size={12} />} {chay ? tr("Dừng", "Arrêter", "Stop") : chiaNhom && !caBang ? tr("Nghe cả nhóm", "Écouter le groupe", "Play the group") : tr("Nghe lần lượt", "Tout écouter", "Play all")}
           </button>
         )}
         {coChe && (
@@ -213,10 +202,16 @@ function BangTuongTac({ k }) {
           </button>
         )}
       </div>
-      {dangThe ? (
-        <ul className="m-0 grid list-none gap-2.5 p-0 sm:grid-cols-2">
+      {mucSo ? (
+        <ul key={`${nhom}-${caBang}`} className="m-0 grid list-none gap-2.5 p-0" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr))" }}>
+          {mucSo.map((t, x) => (
+            <TheSo key={t.x} so={t.nghia} chu={t.phap} x={x} dang={dang === `${t.dong}:s${t.x}`} onNghe={() => nghe1(t.dong, `s${t.x}`, t.am)} />
+          ))}
+        </ul>
+      ) : dangThe ? (
+        <ul key={`${nhom}-${caBang}`} className="m-0 grid list-none gap-2.5 p-0" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 14rem), 1fr))" }}>
           {hang.map((h, i) => trongNhom(i) && (
-            <TheTu key={i} h={h} i={i} pt={pt} dang={dang} nghe1={nghe1}
+            <TheTu key={i} h={h} i={i} x={i - dau} pt={pt} dang={dang} nghe1={nghe1}
               che={che && !mo.has(`${i}:${pt.jNghia}`)} onLat={() => setMo((s) => new Set(s).add(`${i}:${pt.jNghia}`))} />
           ))}
         </ul>
@@ -278,29 +273,29 @@ function BangTuongTac({ k }) {
       </div>
       )}
       {chiaNhom && !caBang && (
-        <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
-          <p className="m-0 mr-auto text-xs font-semibold text-soft">{tuNhom.length >= 2 ? tr("Nghe, đọc theo, rồi làm bài nhỏ để nhớ nhóm này.", "Écoutez, répétez, puis faites le mini-exercice.", "Listen, repeat, then do the quick check.") : tr("Đọc kỹ nhóm này rồi sang nhóm sau.", "Lisez bien ce groupe avant de continuer.", "Read this group carefully before moving on.")}</p>
+        <div className="mt-4 flex flex-wrap items-center justify-end gap-3 border-0 border-t border-solid border-line pt-3">
+          <p className="m-0 mr-auto min-w-0 text-xs font-semibold text-soft"><span className="mr-1.5 rounded-full bg-primary-soft px-2 py-0.5 font-extrabold text-primary">{tr(`Nhóm ${nhom + 1}`, `Groupe ${nhom + 1}`, `Group ${nhom + 1}`)}</span>{tuNhom.length >= 2 ? tr("Nghe, đọc theo, rồi làm bài nhỏ để nhớ nhóm này.", "Écoutez, répétez, puis faites le mini-exercice.", "Listen, repeat, then do the quick check.") : tr("Đọc kỹ nhóm này rồi sang nhóm sau.", "Lisez bien ce groupe avant de continuer.", "Read this group carefully before moving on.")}</p>
           {tuNhom.length >= 2 ? (
             <button type="button" onClick={() => moBai("nhom")}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-0 bg-primary px-4 py-2 font-sans text-sm font-extrabold text-on-primary hover:opacity-90">
-              {tr("Làm bài nhỏ", "Mini-exercice", "Quick check")} <ArrowRight size={15} />
+              className="group inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-0 bg-primary px-4 py-2.5 font-sans text-sm font-extrabold text-on-primary shadow-sm transition-[box-shadow,transform] duration-200 hover:shadow-lg hover:shadow-primary/30 active:scale-[0.98]">
+              {tr("Làm bài nhỏ", "Mini-exercice", "Quick check")} <ArrowRight size={15} className="transition-transform duration-200 group-hover:translate-x-1" />
             </button>
           ) : (
             <button type="button" onClick={() => (nhom < soNhom - 1 ? sangNhom(nhom + 1) : (sangNhom(nhom), setCaBang(true)))}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-0 bg-primary px-4 py-2 font-sans text-sm font-extrabold text-on-primary hover:opacity-90">
-              {nhom < soNhom - 1 ? tr("Nhóm tiếp", "Groupe suivant", "Next group") : tr("Ôn cả bảng", "Tout réviser", "Review all")} <ArrowRight size={15} />
+              className="group inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-0 bg-primary px-4 py-2.5 font-sans text-sm font-extrabold text-on-primary shadow-sm transition-[box-shadow,transform] duration-200 hover:shadow-lg hover:shadow-primary/30 active:scale-[0.98]">
+              {nhom < soNhom - 1 ? tr("Nhóm tiếp", "Groupe suivant", "Next group") : tr("Ôn cả bảng", "Tout réviser", "Review all")} <ArrowRight size={15} className="transition-transform duration-200 group-hover:translate-x-1" />
             </button>
           )}
         </div>
       )}
       {((chiaNhom && caBang && tuTatCa.length >= 2) || coBaiNgan) && (
-        <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
-          <p className="m-0 mr-auto text-xs font-semibold text-soft">{chiaNhom
+        <div className="mt-4 flex flex-wrap items-center justify-end gap-3 border-0 border-t border-solid border-line pt-3">
+          <p className="m-0 mr-auto min-w-0 text-xs font-semibold text-soft">{chiaNhom
             ? tr("Ôn lại từ của mọi nhóm trong một lượt bài nhỏ.", "Révisez les mots de tous les groupes en un mini-exercice.", "Review the words of every group in one quick check.")
             : tr("Nghe, đọc theo, rồi làm bài nhỏ để nhớ bảng này.", "Écoutez, répétez, puis faites le mini-exercice.", "Listen, repeat, then do the quick check.")}</p>
           <button type="button" onClick={() => moBai(chiaNhom ? "tongHop" : "bang")}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-0 bg-primary px-4 py-2 font-sans text-sm font-extrabold text-on-primary hover:opacity-90">
-            {chiaNhom ? tr("Ôn tập tổng hợp", "Révision générale", "Mixed review") : tr("Làm bài nhỏ", "Mini-exercice", "Quick check")} <ArrowRight size={15} />
+            className="group inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-0 bg-primary px-4 py-2.5 font-sans text-sm font-extrabold text-on-primary shadow-sm transition-[box-shadow,transform] duration-200 hover:shadow-lg hover:shadow-primary/30 active:scale-[0.98]">
+            {chiaNhom ? tr("Ôn tập tổng hợp", "Révision générale", "Mixed review") : tr("Làm bài nhỏ", "Mini-exercice", "Quick check")} <ArrowRight size={15} className="transition-transform duration-200 group-hover:translate-x-1" />
           </button>
         </div>
       )}

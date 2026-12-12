@@ -2,6 +2,9 @@ import React from "react";
 import { Volume2 } from "lucide-react";
 import { tr } from "./i18n.jsx";
 import AM_VD from "../content/nguPhap/amThanhViDu.json";
+import { chuoiDoc } from "./chuoiDoc.js";
+
+export { chuoiDoc };
 
 /* Đọc câu tiếng Pháp (tách khỏi KhoiNoiDung.jsx 10/12 để bài nhỏ ở shared/baiNho/ dùng chung
  * mà không import vòng). Âm thanh câu ví dụ / câu đúng A1–A2 (17/10, scripts/ngu-phap/tao-am-vidu.mjs):
@@ -9,6 +12,7 @@ import AM_VD from "../content/nguPhap/amThanhViDu.json";
  * thì đọc bằng giọng fr-FR của trình duyệt; trình duyệt không có thì bấm không ra tiếng. */
 
 let amDangPhat = null;
+
 function docBangTrinhDuyet(cau) {
   try {
     const s = window.speechSynthesis; if (!s) return;
@@ -25,7 +29,7 @@ export function phatUrl(url) {
 export function docCau(cau) {
   if (!cau) return;
   const url = AM_VD[cau];
-  if (url) phatUrl(url); else docBangTrinhDuyet(cau);
+  if (url) phatUrl(url); else docBangTrinhDuyet(chuoiDoc(cau));
 }
 export function NutNghe({ cau, lon = false }) {
   if (!cau) return null;
@@ -45,6 +49,8 @@ export function docVaCho(cau) {
     function xong() { if (da) return; da = true; clearTimeout(han); xongThat(); }
     if (!cau) { xong(); return; }
     const url = AM_VD[cau];
+    const doc = chuoiDoc(cau);
+    if (!url && !doc) { xong(); return; }
     try {
       if (url) {
         window.speechSynthesis?.cancel(); amDangPhat?.pause();
@@ -53,7 +59,7 @@ export function docVaCho(cau) {
       }
       const s = window.speechSynthesis; if (!s) { xong(); return; }
       amDangPhat?.pause(); s.cancel();
-      const u = new window.SpeechSynthesisUtterance(cau); u.lang = "fr-FR"; u.rate = 0.9;
+      const u = new window.SpeechSynthesisUtterance(doc); u.lang = "fr-FR"; u.rate = 0.9;
       const giong = s.getVoices().find((v) => /^fr/i.test(v.lang)); if (giong) u.voice = giong;
       u.onend = xong; u.onerror = xong; s.speak(u);
     } catch { xong(); }

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Languages, Headphones, MessageCircle } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { Khoi, KhoiBang, NutNghe } from "../../shared/KhoiNoiDung.jsx";
+import { GhiNhoNhanh, coGhiNhoNhanh } from "../../shared/hocBang.jsx";
 
 /* Khối đọc của Giáo trình (08/12/2026, docs/thiet-ke-giao-trinh-A1.md mục 4.3). Chín loại khối của
  * « Học ngữ pháp » đi thẳng qua Khoi (shared/KhoiNoiDung.jsx); file này thêm năm loại riêng:
@@ -148,6 +149,8 @@ export function KhoiGT({ k, daLam = false, tuDanhGia, onLuuTuDanhGia }) {
   if (k.loai === "mauCau") return <KhoiBang k={{ tieuDe: k.tieuDe, cot: [tr("Chức năng", "Fonction", "Function"), tr("Lịch sự (vous)", "Formel (vous)", "Formal (vous)"), tr("Thân mật (tu)", "Familier (tu)", "Informal (tu)")], hang: k.hang }} tuongTac />;
   if (k.loai === "bang") return <KhoiBang k={k} tuongTac />;
   if (k.loai === "tomTat") return <TomTat k={k} />;
+  // Đoạn chỉ là một danh sách quy tắc (12/12): khung « Ghi nhớ nhanh » thay cho gạch đầu dòng thô.
+  if (k.loai === "doan" && coGhiNhoNhanh(k.html)) return <GhiNhoNhanh html={k.html} />;
   if (k.loai === "tuDanhGia") return <TuDanhGia k={k} giaTri={tuDanhGia} onLuu={onLuuTuDanhGia} />;
   return <Khoi k={k} />;
 }
