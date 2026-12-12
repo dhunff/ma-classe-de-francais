@@ -623,7 +623,7 @@ function TrangBai({ o, hist, du, doiTuong, chuDe, soCd, luu, onBack, onMoBai, on
   const khoiPhai = rong ? khoi.filter((k) => LOAI_PHAI.has(k.loai)).sort((a, b) => THU_TU_PHAI[a.loai] - THU_TU_PHAI[b.loai]) : [];
   const coPhai = khoiPhai.length > 0 || o.baiTap.length > 0 || !!o.bai.exam;
   const dungKhoi = (k, i) => k.loai === "luuY" ? <MeoLeon key={i} k={k} />
-    : <KhoiGT key={i} k={k} daLam={daLamHet} tuDanhGia={du.tuDanhGia[o.bai.ma]} onLuuTuDanhGia={(muc) => onLuuTuDanhGia(o.bai.ma, muc)} />;
+    : <KhoiGT key={i} k={k} tuVung={/-tv-/.test(o.bai.ma)} daLam={daLamHet} tuDanhGia={du.tuDanhGia[o.bai.ma]} onLuuTuDanhGia={(muc) => onLuuTuDanhGia(o.bai.ma, muc)} />;
 
   /* Thanh dưới: vị trí bài trong chủ đề (« Phần 2/9 »), chủ dự án yêu cầu hiện 11/12. */
   const dsBai = chuDe?.bai ?? [];

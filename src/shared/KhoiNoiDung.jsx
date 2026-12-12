@@ -21,8 +21,8 @@ export { NutNghe, phatUrl, cauPhap };
 const phatAm = (khoa) => phatUrl(AM[khoa]);
 
 /* ─────────── Các khối lý thuyết ─────────── */
-export function KhoiBang({ k, tuongTac = false }) {
-  if (tuongTac) return <BangTuongTac k={k} />;
+export function KhoiBang({ k, tuongTac = false, tuVung = false }) {
+  if (tuongTac) return <BangTuongTac k={k} tuVung={tuVung} />;
   return (
     <div className="my-4">
       {k.tieuDe && <p className="m-0 mb-2 text-sm font-extrabold text-ink">{k.tieuDe}</p>}
@@ -69,6 +69,11 @@ function TheTu({ h, i, x = 0, pt, dang, nghe1, che, onLat }) {
   const nghia = [String(h[jNghia] ?? "").trim(), gop && gop.phap === cau ? gop.nghia : ""].filter(Boolean).join(" · ");
   const dongDang = dang?.startsWith(`${i}:`);
   const phu = h.map((o, j) => [o, j]).filter(([o, j]) => j !== cotChinh && j !== jNghia && String(o ?? "").trim());
+  /* Bảng không theo khuôn « Từ | Nghĩa | Ví dụ » (12/12: quốc gia, giờ, cửa hàng, dấu…): mỗi ô phụ và ô đối
+     mang tên cột làm nhãn nhỏ, vì không có tên cột thì « le vietnamien » hay « 7 h 00 » không biết là gì. */
+  const coNhanCot = cotChinh !== 0 || !pt.nhanCot.laNghia;
+  const tenCot = (j) => String(pt.cot[j] ?? "").trim();
+  const nghiaPhap = coNhanCot && jNghia != null ? phap[i][jNghia] : null;
   return (
     <li className={lopThe(dongDang) + " flex flex-col gap-2 p-3.5"} style={treThe(x)}>
       <div className="flex items-start gap-2.5">
@@ -82,6 +87,16 @@ function TheTu({ h, i, x = 0, pt, dang, nghe1, che, onLat }) {
               <span aria-hidden className="select-none text-soft blur-sm">{nghia}</span>
               <span className="absolute inset-0 grid place-items-center text-xs font-bold text-soft">{tr("Bấm để xem", "Toucher pour voir", "Tap to reveal")}</span>
             </button>
+          ) : coNhanCot ? (
+            <div className="mt-1 flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] font-bold uppercase tracking-wide text-soft">{tenCot(jNghia)}</span>
+              {nghiaPhap ? (
+                <button type="button" onClick={() => nghe1(i, jNghia, nghiaPhap)}
+                  className={"inline-flex cursor-pointer items-start gap-1 rounded-lg border-0 px-2 py-0.5 text-left font-sans text-sm font-semibold " + (dang === `${i}:${jNghia}` ? "bg-primary-soft text-primary" : "bg-surface2 text-ink hover:text-primary")}>
+                  <Volume2 size={12} className="text-primary" /><span lang="fr">{nghia}</span>
+                </button>
+              ) : <span className="text-sm text-ink">{nghia}</span>}
+            </div>
           ) : <p className="m-0 mt-0.5 text-sm text-soft">{nghia}</p>)}
         </div>
       </div>
@@ -90,10 +105,10 @@ function TheTu({ h, i, x = 0, pt, dang, nghe1, che, onLat }) {
         const vd = phap[i][j];
         const m = t.match(/^(.+?):\s+(.+)$/);
         if (vd) {
-          const nhan = m && t.endsWith(vd) ? m[1] : null;
+          const nhan = m && t.endsWith(vd) ? m[1] : coNhanCot ? tenCot(j) : null;
           return (
             <div key={j} className="flex flex-wrap items-center gap-2">
-              {nhan && <span className={"rounded-full px-2.5 py-0.5 text-xs font-bold " + mauNhan(nhan)}>{nhan}</span>}
+              {nhan && <span className={coNhanCot ? "text-[11px] font-bold uppercase tracking-wide text-soft" : "rounded-full px-2.5 py-0.5 text-xs font-bold " + mauNhan(nhan)}>{nhan}</span>}
               <button type="button" onClick={() => nghe1(i, j, vd)} title={tr("Nghe câu", "Écouter la phrase", "Play sentence")}
                 className={"group inline-flex min-w-0 cursor-pointer items-center gap-2 rounded-xl border-0 px-3 py-1.5 text-left font-sans text-sm " + (dang === `${i}:${j}` ? "bg-primary-soft text-primary" : "bg-surface2 text-ink hover:text-primary")}>
                 <Volume2 size={13} className="shrink-0 text-primary" /><span lang="fr" className="italic">{vd}</span>
@@ -101,6 +116,18 @@ function TheTu({ h, i, x = 0, pt, dang, nghe1, che, onLat }) {
             </div>
           );
         }
+        // Ô liệt kê « grand(e) cao • petit(e) thấp • … »: mỗi mục một nhãn, khỏi thành một khối chữ dày.
+        if (/\s•\s/.test(t)) return (
+          <div key={j}>
+            {coNhanCot && <p className="m-0 mb-1 text-[11px] font-bold uppercase tracking-wide text-soft">{tenCot(j)}</p>}
+            <div className="flex flex-wrap gap-1">
+              {t.split(/\s*•\s*/).filter(Boolean).map((m2, z) => <span key={z} className="rounded-lg bg-surface2 px-2 py-0.5 text-[13px] text-ink">{m2}</span>)}
+            </div>
+          </div>
+        );
+        if (coNhanCot) return (
+          <p key={j} className="m-0 text-sm text-ink"><span className="mr-1.5 text-[11px] font-bold uppercase tracking-wide text-soft">{tenCot(j)}</span>{t}</p>
+        );
         return t.length <= 48
           ? <span key={j} className={"self-start rounded-full px-2.5 py-0.5 text-xs font-bold " + mauNhan(t)}>{t}</span>
           : <p key={j} className="m-0 text-xs text-soft">{t}</p>;
@@ -108,7 +135,26 @@ function TheTu({ h, i, x = 0, pt, dang, nghe1, che, onLat }) {
     </li>
   );
 }
-function BangTuongTac({ k }) {
+/* Thẻ một từ (bảng hai nửa, bảng ô gộp): loa + từ + nghĩa (che được) + nhãn nhóm nếu có. */
+function TheMuc({ t, x, dang, onNghe, che, onLat }) {
+  return (
+    <li className={lopThe(dang) + " flex items-start gap-2.5 p-3.5"} style={treThe(x)}>
+      <NutLoa dang={dang} onClick={onNghe} />
+      <div className="min-w-0 flex-1">
+        <p lang="fr" className="m-0 text-base font-extrabold leading-snug text-ink">{t.phap}</p>
+        {t.nghia && (che ? (
+          <button type="button" onClick={onLat} aria-label={tr("Lật xem nghĩa", "Voir le sens", "Reveal meaning")}
+            className="relative mt-1 block cursor-pointer overflow-hidden rounded-lg border border-dashed border-line bg-surface2 px-2 py-0.5 text-left font-sans text-sm hover:border-primary">
+            <span aria-hidden className="select-none text-soft blur-sm">{t.nghia}</span>
+            <span className="absolute inset-0 grid place-items-center text-xs font-bold text-soft">{tr("Bấm để xem", "Toucher pour voir", "Tap to reveal")}</span>
+          </button>
+        ) : <p className="m-0 mt-0.5 text-sm text-soft">{t.nghia}</p>)}
+        {t.loai && <span className={"mt-1.5 inline-block rounded-full px-2.5 py-0.5 text-xs font-bold " + mauNhan(t.loai)}>{t.loai}</span>}
+      </div>
+    </li>
+  );
+}
+function BangTuongTac({ k, tuVung = false }) {
   const [dang, setDang] = useState(null);   // "i:j" ô đang đọc
   const [chay, setChay] = useState(false);
   const [che, setChe] = useState(false);
@@ -121,7 +167,10 @@ function BangTuongTac({ k }) {
      thô sang thẻ từ vựng trực quan »): từ to đậm kèm loa, nghĩa nhạt bên dưới (che nghĩa = khung mờ bấm để lật),
      cột phụ thành nhãn màu, câu ví dụ tiếng Pháp trong cột phụ thành hộp ví dụ có loa riêng. Bảng chia động từ,
      bảng lịch, bảng nhiều cột vẫn là bảng. */
-  const dangThe = !pt.chiaDongTu && !pt.lich && pt.cotChinh === 0 && pt.jNghia != null && nhanCot.laNghia && cot.length >= 2 && cot.length <= 4;
+  /* 12/12 (chủ dự án: « áp dụng giao diện này cho các bài từ vựng khác »): mọi bảng từ 2 đến 4 cột có cột tiếng
+     Pháp và cột đối đều thành thẻ, không riêng khuôn « Từ | Nghĩa ». Bảng hai nửa (« Tiếng Pháp | Nghĩa | Tiếng
+     Pháp | Nghĩa ») và bảng ô gộp (« từ: nghĩa » theo cột buổi sáng / trong ngày…) dựng mỗi TỪ một thẻ
+     (`mucTu`, từ tuGoc), nếu không nửa phải chỉ thành nhãn phụ của thẻ trái. Bảng chia động từ, bảng lịch vẫn là bảng. */
 
   /* Chia nhóm: MỌI bảng từ NHOM_TU_MIN dòng (10/12 chiều, chủ dự án: « chia ra thành các phần với tất cả
      bài tập còn lại, chưa thấy chia hết »; trước chỉ bảng có cột nghĩa). `doan` = [đầu, cuối) theo dòng gốc. */
@@ -140,8 +189,22 @@ function BangTuongTac({ k }) {
      đọc là từng số (chữ tiếng Pháp, không kèm chữ số), không phải từng ô. */
   const mucSo = pt.bangSo ? tuGoc.map((t, x) => ({ ...t, x })).filter((t) => trongNhom(t.dong))
     .sort((a, b) => (parseInt(a.nghia.replace(/\s/g, ""), 10) || 0) - (parseInt(b.nghia.replace(/\s/g, ""), 10) || 0)) : null;
-  const dsDoc = mucSo ? mucSo.map((t) => [t.dong, `s${t.x}`, t.am]) : dsTatCa.filter(([i]) => trongNhom(i));
-  const coChe = cotNghia.size > 0 && dsDoc.length >= 3;
+  // Bảng hai nửa không rút được từ (bảng chữ cái « Chữ | Đọc gần đúng | Chữ | Đọc gần đúng »): mỗi cặp ô một thẻ,
+  // chữ cái vẫn bấm nghe được (giọng fr-FR đọc đúng tên chữ cái).
+  const tuHaiNua = React.useMemo(() => {
+    if (!pt.haiNua || tuGoc.length) return [];
+    const b = cot.findIndex((c, j) => j > 0 && c === cot[0]);
+    if (b < 2) return [];
+    const ds = [];
+    for (let x = 0; x < cot.length; x += b) hang.forEach((h, i) => { const p0 = String(h[x] ?? "").trim(); if (p0) ds.push({ phap: p0, am: p0, nghia: String(h[x + 1] ?? "").trim(), dong: i }); });
+    return ds;
+  }, [pt.haiNua, tuGoc.length, cot, hang]);
+  const nguonMuc = tuGoc.length ? tuGoc : tuHaiNua;
+  const mucTu = tuVung && (pt.haiNua || pt.gop) && nguonMuc.length ? nguonMuc.map((t, x) => ({ ...t, x })).filter((t) => trongNhom(t.dong)) : null;
+  const dangThe = !mucTu && !pt.chiaDongTu && !pt.lich && pt.jNghia != null && cot.length >= 2 && cot.length <= 4
+    && (tuVung ? pt.cotChinh >= 0 : pt.cotChinh === 0 && nhanCot.laNghia);   // bài ngữ pháp, khởi động: giữ khuôn cũ
+  const dsDoc = mucSo ? mucSo.map((t) => [t.dong, `s${t.x}`, t.am]) : mucTu ? mucTu.map((t) => [t.dong, `m${t.x}`, t.am]) : dsTatCa.filter(([i]) => trongNhom(i));
+  const coChe = (cotNghia.size > 0 || !!mucTu) && dsDoc.length >= 3;
   const tuCua = (a, b) => tuGoc.filter((t) => t.dong >= a && t.dong < b);
   const tuTatCa = tuGoc;
   const tuNhom = chiaNhom && !caBang ? tuCua(dau, cuoi) : [];
@@ -206,6 +269,13 @@ function BangTuongTac({ k }) {
         <ul key={`${nhom}-${caBang}`} className="m-0 grid list-none gap-2.5 p-0" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr))" }}>
           {mucSo.map((t, x) => (
             <TheSo key={t.x} so={t.nghia} chu={t.phap} x={x} dang={dang === `${t.dong}:s${t.x}`} onNghe={() => nghe1(t.dong, `s${t.x}`, t.am)} />
+          ))}
+        </ul>
+      ) : mucTu ? (
+        <ul key={`${nhom}-${caBang}`} className="m-0 grid list-none gap-2.5 p-0" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 13rem), 1fr))" }}>
+          {mucTu.map((t, x) => (
+            <TheMuc key={t.x} t={t} x={x} dang={dang === `${t.dong}:m${t.x}`} onNghe={() => nghe1(t.dong, `m${t.x}`, t.am)}
+              che={che && !mo.has(`m${t.x}`)} onLat={() => setMo((s) => new Set(s).add(`m${t.x}`))} />
           ))}
         </ul>
       ) : dangThe ? (
