@@ -555,14 +555,14 @@ function TrangChuDe({ x, onBack, onMoBai }) {
         <div className="relative">
           <p className="m-0 text-xs font-bold uppercase tracking-wide text-white/90">{tenVi(x.cd)}</p>
           <h2 lang="fr" className="m-0 mt-1 text-3xl font-extrabold">{x.cd.ten}</h2>
-          <div className="mt-4 flex max-w-md items-center gap-3">
-            <div className="flex-1"><ThanhTienDo x={x.tienDo} nen="bg-white/30" mau="bg-white" /></div>
+          <div className="mt-4 flex max-w-md flex-wrap items-center gap-x-3 gap-y-2">
+            <div className="min-w-[160px] flex-1"><ThanhTienDo x={x.tienDo} nen="bg-white/30" mau="bg-white" /></div>
             {coBai.length > 0 && <span className="shrink-0 rounded-full bg-white/20 px-2.5 py-1 text-xs font-extrabold backdrop-blur">{soXong}/{coBai.length} {tr("bài", "leçons", "lessons")} • {Math.round((soXong / coBai.length) * 100)}%</span>}
           </div>
         </div>
         <motion.div className="relative flex items-end justify-self-center sm:min-h-[150px]" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ ...LO_XO, delay: 0.1 }}>
-          <div className="w-64"><QuatHinh ma={x.cd.ma} to /></div>
-          <Leon cam="chao" size={96} className="-ml-4 hidden shrink-0 drop-shadow-lg sm:block" />
+          <div className="w-56 xl:w-64"><QuatHinh ma={x.cd.ma} to /></div>
+          <Leon cam="chao" size={96} className="-ml-4 hidden shrink-0 drop-shadow-lg xl:block" />
         </motion.div>
       </motion.header>
       {x.tt === "sapCo" && <p className="m-0 rounded-2xl bg-surface2 p-4 text-sm text-soft">{tr("Chủ đề này đang được soạn. Bạn học các chủ đề khác trước nhé.", "Ce thème est en préparation.", "This topic is being prepared.")}</p>}
