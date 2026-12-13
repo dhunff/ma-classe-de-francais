@@ -6,6 +6,7 @@ import { ArrowRight, ChevronLeft, Check, Lock, LockOpen, Play, Flag, BookOpen, G
 import { tr } from "../../shared/i18n.jsx";
 import { phat } from "../../shared/amThanh.js";
 import { Leon } from "../../shared/leon.jsx";
+import { NutNghe } from "../../shared/docCau.jsx";
 import { GIAO_TRINH_A1 } from "../../content/giaoTrinh/a1/index.js";
 import { tienTrinhGiaoTrinh, moDuoc, batDauTuDiem } from "../../shared/tienTrinhGiaoTrinh.js";
 import { tiLe } from "../../shared/tienTrinhLuyenTap.js";
@@ -696,7 +697,13 @@ function TrangBai({ o, hist, du, doiTuong, chuDe, soCd, luu, onBack, onMoBai, on
     <aside className="grid min-w-0 content-start gap-4 lg:sticky lg:top-0">
       {khoiPhai.length > 0 && (
         <section className="rounded-3xl border border-solid border-line bg-surface p-4">
-          <h3 className="m-0 flex items-center gap-2 text-base font-extrabold text-ink"><Leon cam="hoc" size={30} /> {tr("Góc ngữ cảnh", "Coin contexte", "Context corner")}</h3>
+          <div className="flex items-center gap-2.5">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-warn-soft"><Leon cam="hoc" size={30} /></span>
+            <div className="min-w-0">
+              <h3 className="m-0 text-base font-extrabold leading-tight text-ink">{tr("Góc ngữ cảnh", "Coin contexte", "Context corner")}</h3>
+              <p className="m-0 text-xs font-semibold text-soft">{tr("Văn hoá và mẹo dùng từ như người Pháp", "Culture et usages des Français", "Culture and real-life usage")}</p>
+            </div>
+          </div>
           <div className="[&>*:last-child]:mb-0">{khoiPhai.map(dungKhoi)}</div>
         </section>
       )}
@@ -734,14 +741,40 @@ function useManRong() {
 }
 
 /* Khối « luuY » ở cột phải: Léon nhắc mẹo (chữ là nguyên văn khối của bài). */
+/* Nhãn cho một mẹo, suy từ chữ (chỉ để quét mắt; không khớp thì không gắn nhãn). */
+function nhanMeo(x) {
+  const t = x.replace(/<[^>]+>/g, "").toLowerCase();
+  if (/không (dùng|nói)|đừng|dễ nhầm|chỉ (nói|dùng)[^.]*không/.test(t)) return [tr("Lưu ý dễ nhầm", "Piège", "Watch out"), "bg-danger-soft text-danger"];
+  if (/người lạ|lịch sự|trang trọng|thân mật|bạn bè|giám khảo|vous|tu\b/.test(t)) return [tr("Mức độ trang trọng", "Registre", "Formality"), "bg-primary-soft text-primary"];
+  if (/^ở pháp|khi |vào |lúc /.test(t)) return [tr("Tình huống", "Situation", "Situation"), "bg-ok-soft text-ok"];
+  return null;
+}
+/* Một mẹo: cụm « … » tiếng Pháp thành nhãn nổi kèm nút nghe; phần còn lại giữ nguyên HTML của bài. */
+function DongMeo({ x, i }) {
+  const manh = x.split(/«\s*([^»]+?)\s*»/);
+  const nhan = nhanMeo(x);
+  return (
+    <li className="mcf-rise list-none rounded-xl border border-solid border-warn/20 bg-surface/70 px-3 py-2.5 transition-[background-color,border-color] duration-150 hover:border-warn/50 hover:bg-surface" style={{ "--mcf-delay": `${i * 60}ms` }}>
+      {nhan && <span className={"mb-1.5 inline-block rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide " + nhan[1]}>{nhan[0]}</span>}
+      <p className="m-0 flex gap-2 text-sm leading-[1.7] text-ink">
+        <span aria-hidden className="mt-[0.55em] h-1.5 w-1.5 shrink-0 rounded-full bg-warn" />
+        <span className="min-w-0">
+          {manh.map((m, j) => j % 2
+            ? <span key={j} lang="fr" className="mx-0.5 inline-flex items-center whitespace-nowrap rounded-lg bg-warn/15 py-0.5 pl-2 pr-0.5 align-baseline text-[13px] font-bold text-ink">{m.replace(/<[^>]+>/g, "")}<NutNghe cau={m.replace(/<[^>]+>/g, "").replace(/\s*\/\s*/g, ", ")} /></span>
+            : <span key={j} dangerouslySetInnerHTML={{ __html: m }} />)}
+        </span>
+      </p>
+    </li>
+  );
+}
 function MeoLeon({ k }) {
   return (
-    <div className="my-3 flex items-start gap-3 rounded-2xl border border-solid border-warn/30 bg-warn-soft p-3.5">
-      <Leon cam="nhay-mat" size={44} className="shrink-0" />
-      <div className="min-w-0">
-        <p className="m-0 mb-1 text-sm font-extrabold text-ink">{k.tieuDe ? k.tieuDe : tr("Mẹo của Léon", "L'astuce de Léon", "Léon's tip")}</p>
-        <ul className="m-0 grid gap-1 pl-4 text-sm leading-relaxed text-ink">{k.ds.map((x, i) => <li key={i} dangerouslySetInnerHTML={{ __html: x }} />)}</ul>
+    <div className="my-3 rounded-2xl border border-solid border-warn/30 bg-warn-soft p-3">
+      <div className="mb-2.5 flex items-center gap-2.5">
+        <Leon cam="nhay-mat" size={40} className="shrink-0" />
+        <p className="m-0 text-sm font-extrabold text-ink">{k.tieuDe ? k.tieuDe : tr("Mẹo của Léon", "L'astuce de Léon", "Léon's tip")}</p>
       </div>
+      <ul className="m-0 grid gap-2 p-0">{k.ds.map((x, i) => <DongMeo key={i} x={x} i={i} />)}</ul>
     </div>
   );
 }

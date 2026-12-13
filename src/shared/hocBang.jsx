@@ -60,7 +60,7 @@ export function ThanhNhom({ soNhom, nhom, caBang, daXong, onNhom, onCaBang }) {
   return (
     <MotionConfig reducedMotion="user">
       <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2.5">
-        <div className="no-scrollbar -mx-1 flex min-w-0 flex-1 basis-64 snap-x items-stretch gap-2 overflow-x-auto scroll-smooth px-1 py-1.5 [contain:inline-size]" role="tablist" aria-label={tr("Các nhóm", "Groupes", "Groups")}>
+        <div className="flex min-w-0 flex-wrap items-stretch gap-2 py-1.5" role="tablist" aria-label={tr("Các nhóm", "Groupes", "Groups")}>
           {Array.from({ length: soNhom }, (_, g) => theNhom(g))}
         </div>
         <div className="flex shrink-0 items-center gap-2.5 py-1.5" role="tablist" aria-label={tr("Ôn tập", "Révision", "Review")}>
