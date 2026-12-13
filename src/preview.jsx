@@ -284,7 +284,7 @@ const PREVIEW_CO_SAN = ["/professeur/dashboard", "/professeur/carnet",
 import StudentDashboard from "./screens/dashboard/StudentDashboard.jsx";
 import ThongKe from "./screens/teacher/ThongKe.jsx";
 /* Dữ liệu giả cho màn Thống kê giáo viên: chỉ sống ở trang xem thử (CLAUDE.md, quy tắc 1). */
-const TK_HS = ["Lê Tuệ", "Trâm Ngọc", "Nguyễn Linh", "Đào Ngân", "Khánh Vy", "Minh Đức", "Hùng Anh", "Bảo Châu"].map((name, i) => ({ id: "hs" + i, name }));
+const TK_HS = ["Lê Tuệ", "Trâm Ngọc", "Nguyễn Linh", "Đào Ngân", "Khánh Vy", "Minh Đức", "Hùng Anh", "Bảo Châu", ...Array.from({ length: 19 }, (_, i) => "Học sinh " + (i + 9))].map((name, i) => ({ id: "hs" + i, name }));
 const TK_KN = ["CO", "CE", "Grammaire", "Vocabulaire", "Lecture", "Écoute"];
 function thongKeMau() {
   let h = 7; const rnd = () => ((h = (h * 16807) % 2147483647) / 2147483647);

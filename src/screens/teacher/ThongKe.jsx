@@ -524,31 +524,72 @@ function BangXepHang({ tk, onChon }) {
   );
 }
 
-/* ── Bảng từng học sinh ── */
+/* ── Bảng từng học sinh ── (13/12, chủ dự án: danh sách 75 em kéo dài vô tận)
+   Mặc định tab « Đang học » (có lượt có điểm trong kỳ); phân trang 10/20/50; số đếm trên tab do
+   chủ dự án yêu cầu (màn giáo viên). Cột tên ghim trái khi cuộn ngang. */
+const khongDau = (s) => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").toLowerCase();
+const mauDiem = (v) => (v == null ? "" : v >= 80 ? "bg-ok-soft text-ok" : v >= 50 ? "bg-primary-soft text-primary" : "bg-danger-soft text-danger");
+const mauThanh = (v) => (v >= 80 ? "bg-ok" : v >= 50 ? "bg-primary" : "bg-danger");
+
+function xuatCsvHs(ds, tenTep) {
+  const rows = [[tr("Học sinh", "Élève", "Student"), tr("Số lượt", "Tentatives", "Attempts"), tr("Điểm TB (%)", "Moyenne (%)", "Average (%)"), tr("Tỷ lệ đạt (%)", "Réussite (%)", "Pass rate (%)"), tr("Lần cuối", "Dernière fois", "Last time")]];
+  ds.forEach((h) => rows.push([h.acc.name, h.n, h.tb == null ? "" : Math.round(h.tb), h.dat == null ? "" : Math.round(h.dat), h.cuoi ? new Date(h.cuoi).toLocaleString("vi-VN") : ""]));
+  const csv = rows.map((r) => r.map((c) => `"${String(c ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
+  a.download = tenTep; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+function soTrang(hienTai, tong) {
+  if (tong <= 7) return Array.from({ length: tong }, (_, i) => i + 1);
+  const s = new Set([1, tong, hienTai - 1, hienTai, hienTai + 1].filter((x) => x >= 1 && x <= tong));
+  const ds = [...s].sort((a, b) => a - b), kq = [];
+  ds.forEach((x, i) => { if (i && x - ds[i - 1] > 1) kq.push("…" + i); kq.push(x); });
+  return kq;
+}
+
 function BangHocSinh({ tk, onChon }) {
   const [q, setQ] = useState("");
-  const [loc, setLoc] = useState("tat");
+  const [loc, setLoc] = useState("dang");
   const [sx, setSx] = useState({ cot: "n", tang: false });
+  const [moi, setMoi] = useState(10);
+  const [trang, setTrang] = useState(1);
+  const [menu, setMenu] = useState(false);
   const bayGio = Date.now();
-  const locs = [
-    ["tat", tr("Tất cả", "Tous", "All")],
-    ["yeu", tr("Cần hỗ trợ < 50 %", "À aider < 50 %", "Needs help < 50%")],
-    ["gioi", tr("Xuất sắc ≥ 80 %", "Excellents ≥ 80 %", "Excellent ≥ 80%")],
-    ["im", tr("Chưa hoạt động 7 ngày", "Inactifs 7 jours", "Inactive 7 days")],
-  ];
-  const ds = useMemo(() => {
-    const khong = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").toLowerCase();
-    const tim = khong(q.trim());
-    let x = tk.hs.filter((h) => !tim || khong(h.acc.name || "").includes(tim));
-    if (loc === "yeu") x = x.filter((h) => h.tb != null && h.tb < 50);
-    if (loc === "gioi") x = x.filter((h) => h.tb != null && h.tb >= 80);
-    if (loc === "im") x = x.filter((h) => !h.cuoi || h.cuoi < bayGio - 7 * NGAY);
-    const v = (h) => (sx.cot === "ten" ? (h.acc.name || "") : h[sx.cot] ?? -1);
-    return [...x].sort((a, b) => { const r = sx.cot === "ten" ? v(a).localeCompare(v(b), "vi") : v(a) - v(b); return sx.tang ? r : -r; });
-  }, [tk, q, loc, sx, bayGio]);
 
-  const Cot = ({ cot, children, phai }) => (
-    <th className={"bg-surface2 px-3 py-2.5 text-[11px] font-extrabold uppercase tracking-wide text-soft " + (phai ? "text-right" : "text-left")}>
+  const nhom = useMemo(() => ({
+    dang: (h) => h.n > 0,
+    tat: () => true,
+    yeu: (h) => h.tb != null && h.tb < 50,
+    gioi: (h) => h.tb != null && h.tb >= 80,
+    im: (h) => !h.cuoi || h.cuoi < bayGio - 7 * NGAY,
+  }), [bayGio]);
+  const dem = useMemo(() => Object.fromEntries(Object.entries(nhom).map(([k, f]) => [k, tk.hs.filter(f).length])), [tk, nhom]);
+  const tabs = [
+    ["dang", tr("Đang học", "Actifs", "Active"), "primary"],
+    ["tat", tr("Tất cả", "Tous", "All"), "soft"],
+    ["yeu", tr("Cần hỗ trợ < 50 %", "À aider < 50 %", "Needs help < 50%"), "danger"],
+    ["gioi", tr("Xuất sắc ≥ 80 %", "Excellents ≥ 80 %", "Excellent ≥ 80%"), "ok"],
+    ["im", tr("Chưa làm / ngưng 7 ngày", "Inactifs 7 jours", "Inactive 7 days"), "warn"],
+  ];
+
+  const ds = useMemo(() => {
+    const tim = khongDau(q.trim());
+    const x = tk.hs.filter(nhom[loc]).filter((h) => !tim || khongDau(h.acc.name).includes(tim));
+    const v = (h) => (sx.cot === "ten" ? (h.acc.name || "") : h[sx.cot] ?? -1);
+    return [...x].sort((a, b) => {
+      const r = sx.cot === "ten" ? v(a).localeCompare(v(b), "vi") : v(a) - v(b);
+      return (sx.tang ? r : -r) || (b.n - a.n);
+    });
+  }, [tk, q, loc, sx, nhom]);
+
+  const tongTrang = Math.max(1, Math.ceil(ds.length / moi));
+  const tr_ = Math.min(trang, tongTrang);
+  const tu = (tr_ - 1) * moi, trongTrang = ds.slice(tu, tu + moi);
+  useEffect(() => { setTrang(1); }, [q, loc, sx, moi]);
+
+  const Cot = ({ cot, children, phai, ghim }) => (
+    <th className={"sticky top-0 z-10 bg-surface2 px-3 py-2 text-[11px] font-extrabold uppercase tracking-wide text-soft " + (phai ? "text-right " : "text-left ") + (ghim ? "left-0 z-20" : "")}>
       {cot ? (
         <button type="button" onClick={() => setSx((s) => ({ cot, tang: s.cot === cot ? !s.tang : false }))}
           className={"inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 font-sans text-[11px] font-extrabold uppercase tracking-wide " + (sx.cot === cot ? "text-primary" : "text-soft hover:text-ink")}>
@@ -557,50 +598,89 @@ function BangHocSinh({ tk, onChon }) {
       ) : children}
     </th>
   );
+  const o = "border-0 border-b border-solid border-line px-3 py-2";
 
   return (
     <div className={THE}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h3 className="m-0 text-[13px] font-extrabold text-ink">{tr("Kết quả từng học sinh", "Résultats par élève", "Results by student")}</h3>
-        <label className="flex min-w-[200px] items-center gap-2 rounded-xl border border-solid border-line bg-surface px-3 py-1.5">
-          <Search size={15} className="text-soft" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("Tìm học sinh…", "Rechercher un élève…", "Search a student…")}
-            className="min-w-0 flex-1 border-0 bg-transparent font-sans text-[13px] text-ink outline-none" />
-        </label>
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="flex min-w-[200px] items-center gap-2 rounded-xl border border-solid border-line bg-surface px-3 py-1.5">
+            <Search size={15} className="text-soft" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("Tìm học sinh…", "Rechercher un élève…", "Search a student…")}
+              className="min-w-0 flex-1 border-0 bg-transparent font-sans text-[13px] text-ink outline-none" />
+          </label>
+          <div className="relative">
+            <button type="button" onClick={() => setMenu((m) => !m)} aria-expanded={menu} className={NUT}><Download size={15} />{tr("Xuất CSV", "Exporter CSV", "Export CSV")}</button>
+            {menu && (
+              <div className="absolute right-0 top-full z-30 mt-1 grid w-56 gap-0.5 rounded-xl border border-solid border-line bg-surface p-1 shadow-lg">
+                {[[ds, tr("Theo bộ lọc đang chọn", "Selon le filtre actuel", "Current filter"), "loc"], [tk.hs, tr("Toàn bộ danh sách", "Toute la liste", "Whole list"), "tat-ca"]].map(([d, ten, k]) => (
+                  <button key={k} type="button" onClick={() => { xuatCsvHs(d, `fracile_hoc_sinh_${k}_${new Date().toISOString().slice(0, 10)}.csv`); setMenu(false); }}
+                    className="flex cursor-pointer items-center justify-between rounded-lg border-0 bg-transparent px-3 py-2 text-left font-sans text-[13px] font-semibold text-ink hover:bg-surface2">
+                    {ten}<span className="text-[11.5px] text-soft">{d.length}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
       </div>
-      <div className="mb-3 flex flex-wrap gap-1.5">
-        {locs.map(([v, ten]) => (
-          <button key={v} type="button" onClick={() => setLoc(v)}
-            className={"cursor-pointer rounded-full border border-solid px-3 py-1 font-sans text-[12px] font-bold transition-colors duration-150 " + (loc === v ? "border-primary bg-primary-soft text-primary" : "border-line bg-surface text-soft hover:text-ink")}>
+
+      <div role="tablist" className="no-scrollbar mb-3 flex gap-1.5 overflow-x-auto">
+        {tabs.map(([v, ten, mau]) => (
+          <button key={v} type="button" role="tab" aria-selected={loc === v} onClick={() => setLoc(v)}
+            className={"inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-solid px-3 py-1 font-sans text-[12px] font-bold transition-colors duration-150 " + (loc === v ? "border-primary bg-primary-soft text-primary" : "border-line bg-surface text-soft hover:text-ink")}>
             {ten}
+            <span className={"rounded-full px-1.5 text-[11px] font-extrabold [font-variant-numeric:tabular-nums] " + (mau === "danger" ? "bg-danger-soft text-danger" : mau === "ok" ? "bg-ok-soft text-ok" : mau === "warn" ? "bg-warn-soft text-warn" : "bg-surface2 text-soft")}>{dem[v]}</span>
           </button>
         ))}
       </div>
-      <div className="no-scrollbar overflow-x-auto">
-        <table className="w-full min-w-[680px] border-collapse">
+
+      <div className="max-h-[520px] overflow-auto rounded-xl border border-solid border-line">
+        <table className="w-full min-w-[760px] border-collapse">
           <thead><tr>
-            <Cot cot="ten">{tr("Học sinh", "Élève", "Student")}</Cot>
+            <Cot cot="ten" ghim>{tr("Học sinh", "Élève", "Student")}</Cot>
             <Cot cot="n">{tr("Số lượt", "Tentatives", "Attempts")}</Cot>
             <Cot cot="tb">{tr("Điểm TB", "Moyenne", "Average")}</Cot>
             <Cot cot="dat">{tr("Tỷ lệ đạt", "Réussite", "Pass rate")}</Cot>
             <Cot>{tr("Xu hướng", "Tendance", "Trend")}</Cot>
             <Cot cot="cuoi" phai>{tr("Lần cuối", "Dernière fois", "Last active")}</Cot>
+            <Cot><span className="sr-only">{tr("Hành động", "Action", "Action")}</span></Cot>
           </tr></thead>
           <tbody>
-            {ds.map((h) => (
-              <tr key={h.acc.id} onClick={() => onChon(h)} className="cursor-pointer transition-colors duration-150 hover:bg-surface2">
-                <td className="border-0 border-b border-solid border-line px-3 py-2.5">
+            {trongTrang.map((h) => (
+              <tr key={h.acc.id} className="group transition-colors duration-150 hover:bg-surface2">
+                <td className={o + " sticky left-0 z-[5] bg-surface transition-colors duration-150 group-hover:bg-surface2"}>
                   <span className="flex items-center gap-2.5">
                     <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary-soft text-[12px] font-extrabold text-primary">{chuDau(h.acc.name)}</span>
-                    <span className="truncate text-[13.5px] font-bold text-ink">{h.acc.name}</span>
+                    <span className="max-w-[180px] truncate text-[13.5px] font-bold text-ink">{h.acc.name}</span>
                   </span>
                 </td>
-                <td className="border-0 border-b border-solid border-line px-3 py-2.5 text-[13.5px] text-ink [font-variant-numeric:tabular-nums]">{h.n}</td>
-                <td className={"border-0 border-b border-solid border-line px-3 py-2.5 text-[13.5px] font-extrabold [font-variant-numeric:tabular-nums] " + (h.tb == null ? "text-soft" : h.tb >= NGUONG_DAT ? "text-ok" : "text-danger")}>{pct(h.tb)}</td>
-                <td className="border-0 border-b border-solid border-line px-3 py-2.5 text-[13.5px] text-ink [font-variant-numeric:tabular-nums]">{pct(h.dat)}</td>
-                <td className="border-0 border-b border-solid border-line px-3 py-2.5"><XuHuong ds={h.ds} /></td>
-                <td className="border-0 border-b border-solid border-line px-3 py-2.5 text-right text-[12.5px] text-soft">
-                  {h.cuoi ? new Date(h.cuoi).toLocaleDateString("vi-VN") : tr("Chưa làm bài", "Pas commencé", "Not started")}
+                {h.n ? (
+                  <>
+                    <td className={o + " text-[13.5px] text-ink [font-variant-numeric:tabular-nums]"}>{h.n}</td>
+                    <td className={o}><span className={"inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-[12.5px] font-extrabold [font-variant-numeric:tabular-nums] " + mauDiem(h.tb)}>{pct(h.tb)}</span></td>
+                    <td className={o}>
+                      <span className="flex items-center gap-2">
+                        <span className="block h-1.5 w-16 overflow-hidden rounded-full bg-surface2"><span className={"block h-full rounded-full " + mauThanh(h.dat)} style={{ width: `${Math.round(h.dat)}%` }} /></span>
+                        <span className="whitespace-nowrap text-[12.5px] text-ink [font-variant-numeric:tabular-nums]">{pct(h.dat)}</span>
+                      </span>
+                    </td>
+                    <td className={o}><XuHuong ds={h.ds} /></td>
+                  </>
+                ) : (
+                  <td colSpan={4} className={o}>
+                    <span className="inline-block rounded-full bg-surface2 px-2.5 py-0.5 text-[12px] font-semibold text-soft">
+                      {h.cuoi ? tr("Không có lượt có điểm trong kỳ này", "Aucune tentative notée sur la période", "No graded attempts this period") : tr("Chưa bắt đầu học", "Pas encore commencé", "Not started yet")}
+                    </span>
+                  </td>
+                )}
+                <td className={o + " text-right text-[12.5px] text-soft"}>{h.cuoi ? new Date(h.cuoi).toLocaleDateString("vi-VN") : "—"}</td>
+                <td className={o + " text-right"}>
+                  <button type="button" onClick={() => onChon(h)}
+                    className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg border-0 bg-transparent px-2 py-1 font-sans text-[12.5px] font-bold text-primary transition-colors duration-150 hover:bg-primary-soft">
+                    {tr("Chi tiết", "Détail", "Details")} →
+                  </button>
                 </td>
               </tr>
             ))}
@@ -608,23 +688,57 @@ function BangHocSinh({ tk, onChon }) {
         </table>
         {!ds.length && <p className="m-0 py-6 text-center text-sm text-soft">{tr("Không có học sinh nào khớp bộ lọc.", "Aucun élève ne correspond.", "No student matches.")}</p>}
       </div>
-      <p className="m-0 mt-3 text-[11.5px] text-soft">{tr("Số lượt, điểm, tỷ lệ đạt tính trong kỳ đã chọn, trên lượt có điểm máy chấm (Viết, Nói không tính). Bấm một dòng để xem nhanh.", "Calculé sur la période choisie, tentatives notées automatiquement (hors écrit et oral). Cliquez une ligne pour le détail.", "Computed for the selected period on auto-graded attempts (writing and speaking excluded). Click a row for details.")}</p>
+
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-soft">
+        <span>{ds.length ? tr(`Đang xem ${tu + 1}–${tu + trongTrang.length} trên tổng số ${ds.length} học sinh`, `${tu + 1}–${tu + trongTrang.length} sur ${ds.length} élèves`, `Showing ${tu + 1}–${tu + trongTrang.length} of ${ds.length} students`) : ""}</span>
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="inline-flex items-center gap-1.5">
+            {tr("Số dòng", "Lignes", "Rows")}
+            <select value={moi} onChange={(e) => setMoi(Number(e.target.value))} className="cursor-pointer rounded-lg border border-solid border-line bg-surface px-2 py-1 font-sans text-[12.5px] text-ink">
+              {[10, 20, 50].map((n) => <option key={n} value={n}>{n}</option>)}
+            </select>
+          </label>
+          {tongTrang > 1 && (
+            <nav className="flex items-center gap-1" aria-label={tr("Phân trang", "Pagination", "Pagination")}>
+              <button type="button" disabled={tr_ === 1} onClick={() => setTrang(tr_ - 1)} aria-label={tr("Trang trước", "Page précédente", "Previous page")}
+                className="grid h-8 w-8 cursor-pointer place-items-center rounded-lg border border-solid border-line bg-surface font-sans text-ink disabled:cursor-not-allowed disabled:opacity-40">‹</button>
+              {soTrang(tr_, tongTrang).map((x) => typeof x === "string" ? <span key={x} className="px-1">…</span> : (
+                <button key={x} type="button" onClick={() => setTrang(x)} aria-current={x === tr_ ? "page" : undefined}
+                  className={"h-8 min-w-8 cursor-pointer rounded-lg border border-solid px-2 font-sans text-[12.5px] font-bold " + (x === tr_ ? "border-primary bg-primary text-white" : "border-line bg-surface text-ink hover:bg-surface2")}>{x}</button>
+              ))}
+              <button type="button" disabled={tr_ === tongTrang} onClick={() => setTrang(tr_ + 1)} aria-label={tr("Trang sau", "Page suivante", "Next page")}
+                className="grid h-8 w-8 cursor-pointer place-items-center rounded-lg border border-solid border-line bg-surface font-sans text-ink disabled:cursor-not-allowed disabled:opacity-40">›</button>
+            </nav>
+          )}
+        </div>
+      </div>
+      <p className="m-0 mt-2 text-[11.5px] text-soft">{tr("Số lượt, điểm, tỷ lệ đạt tính trong kỳ đã chọn, trên lượt có điểm máy chấm (Viết, Nói không tính).", "Calculé sur la période choisie, tentatives notées automatiquement (hors écrit et oral).", "Computed for the selected period on auto-graded attempts (writing and speaking excluded).")}</p>
     </div>
   );
 }
 
 function XuHuong({ ds }) {
-  if (ds.length < 2) return <span className="text-[12.5px] text-soft">—</span>;
+  if (ds.length < 2) return <span className="text-[12px] text-soft">{tr("Cần ≥ 2 lượt", "≥ 2 tentatives", "Needs ≥ 2")}</span>;
   const d = ds.slice(-8).map((r, i) => ({ i, p: Math.round(r.p) }));
   const lech = d[d.length - 1].p - d[0].p, mau = lech >= 0 ? C.ok : C.danger;
+  const gan = ds.slice(-5);
   return (
-    <span className="flex items-center gap-2" title={d.map((x) => x.p + "%").join(" → ")}>
+    <span className="group/xh relative flex items-center gap-2" tabIndex={0}>
       <span className="block h-7 w-24">
         <ResponsiveContainer>
           <LineChart data={d}><YAxis hide domain={[0, 100]} /><Line type="monotone" dataKey="p" stroke={mau} strokeWidth={2} dot={false} isAnimationActive={false} /></LineChart>
         </ResponsiveContainer>
       </span>
       <span className={"text-[12px] font-extrabold [font-variant-numeric:tabular-nums] " + (lech >= 0 ? "text-ok" : "text-danger")}>{lech > 0 ? "+" : ""}{lech}</span>
+      <span role="tooltip" className="pointer-events-none absolute bottom-full left-0 z-30 mb-1.5 hidden whitespace-nowrap rounded-xl border border-solid border-line bg-surface px-3 py-2 text-[11.5px] text-ink shadow-lg group-hover/xh:block group-focus/xh:block">
+        <span className="mb-1 block font-extrabold text-soft">{tr(`${gan.length} lượt gần nhất`, `${gan.length} dernières tentatives`, `Last ${gan.length} attempts`)}</span>
+        {gan.map((r, i) => (
+          <span key={i} className="flex justify-between gap-4">
+            <span className="text-soft">{new Date(r.t).toLocaleDateString("vi-VN")}</span>
+            <span className={"font-extrabold " + (r.p >= NGUONG_DAT ? "text-ok" : "text-danger")}>{Math.round(r.p)} %</span>
+          </span>
+        ))}
+      </span>
     </span>
   );
 }
@@ -649,6 +763,18 @@ function XemNhanh({ h, bai, onDong }) {
           <button type="button" onClick={onDong} aria-label={tr("Đóng", "Fermer", "Close")} className="grid h-9 w-9 cursor-pointer place-items-center rounded-xl border-0 bg-surface2 text-soft hover:text-ink"><X size={17} /></button>
         </div>
         <div className="flex-1 overflow-y-auto p-4">
+          {(() => {
+            const m = new Map();
+            for (const r of h.tatCa) if (r.p != null) for (const k of bai?.[r.exercise_id]?.skills ?? []) { if (!m.has(k)) m.set(k, []); m.get(k).push(r.p); }
+            const x = [...m].filter(([, a]) => a.length >= 2).map(([k, a]) => ({ k, v: Math.round(tb(a)) })).sort((u, v) => v.v - u.v);
+            if (!x.length) return null;
+            return (
+              <div className="mb-4 grid grid-cols-2 gap-2">
+                <div className="rounded-xl bg-ok-soft p-3"><div className="text-[11px] font-extrabold uppercase tracking-wide text-ok">{tr("Mạnh nhất", "Point fort", "Strongest")}</div><div className="mt-0.5 text-[13.5px] font-extrabold text-ink">{x[0].k} · {x[0].v} %</div></div>
+                {x.length > 1 && <div className="rounded-xl bg-danger-soft p-3"><div className="text-[11px] font-extrabold uppercase tracking-wide text-danger">{tr("Yếu nhất", "Point faible", "Weakest")}</div><div className="mt-0.5 text-[13.5px] font-extrabold text-ink">{x[x.length - 1].k} · {x[x.length - 1].v} %</div></div>}
+              </div>
+            );
+          })()}
           <p className="m-0 mb-2 text-[12px] font-extrabold uppercase tracking-wide text-soft">{tr("Bài đã làm gần đây", "Exercices récents", "Recent exercises")}</p>
           {!gan.length ? <p className="m-0 text-sm text-soft">{tr("Học sinh này chưa làm bài nào.", "Aucun exercice fait.", "No exercises yet.")}</p> : (
             <ul className="m-0 grid list-none gap-1.5 p-0">
