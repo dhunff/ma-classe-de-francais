@@ -589,10 +589,10 @@ function BangHocSinh({ tk, onChon }) {
   useEffect(() => { setTrang(1); }, [q, loc, sx, moi]);
 
   const Cot = ({ cot, children, phai, ghim }) => (
-    <th className={"sticky top-0 z-10 bg-surface2 px-3 py-2 text-[11px] font-extrabold uppercase tracking-wide text-soft " + (phai ? "text-right " : "text-left ") + (ghim ? "left-0 z-20" : "")}>
+    <th className={"sticky top-0 z-10 whitespace-nowrap bg-surface2 px-3 py-2 text-[11px] font-extrabold uppercase tracking-wide text-soft " + (phai ? "text-right " : "text-left ") + (ghim ? "left-0 z-20" : "")}>
       {cot ? (
         <button type="button" onClick={() => setSx((s) => ({ cot, tang: s.cot === cot ? !s.tang : false }))}
-          className={"inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 font-sans text-[11px] font-extrabold uppercase tracking-wide " + (sx.cot === cot ? "text-primary" : "text-soft hover:text-ink")}>
+          className={"inline-flex cursor-pointer items-center gap-1 whitespace-nowrap border-0 bg-transparent p-0 font-sans text-[11px] font-extrabold uppercase tracking-wide " + (sx.cot === cot ? "text-primary" : "text-soft hover:text-ink")}>
           {children}<ArrowUpDown size={11} />
         </button>
       ) : children}
