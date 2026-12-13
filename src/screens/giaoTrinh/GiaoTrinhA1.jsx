@@ -186,7 +186,7 @@ const nutPhu = "inline-flex cursor-pointer items-center gap-1 rounded-full borde
 /* 10/12 (chủ dự án: « cái hoàn thành bài tập trông đơn điệu quá », lần hai: « vẫn đơn điệu, bỏ ngôi sao »):
    dòng xong = thẻ nền chuyển xanh nhạt → trắng, vạch xanh bên trái (DONG_XONG + VachXong), huy hiệu ô vuông
    nổi kiểu nút bấm, dòng phụ « Hoàn thành » chữ xanh. Không đốm lấp lánh. */
-const DONG_XONG = "relative overflow-hidden border border-solid border-ok/20 bg-gradient-to-r from-ok-soft via-ok-soft/40 to-surface hover:border-ok/50";
+const DONG_XONG = "relative overflow-hidden border border-solid border-ok/30 bg-gradient-to-r from-ok-soft via-ok-soft/60 to-surface shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] hover:border-ok/60";
 const VachXong = () => <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-ok" />;
 function DauBai({ tt }) {
   if (tt === "xong") return (
@@ -200,16 +200,24 @@ function DauBai({ tt }) {
   return <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-dashed border-line-strong bg-surface text-soft"><BookOpen size={13} /></span>;
 }
 
-function NhanBai({ tt }) {
-  if (tt === "xong") return <ChipXong />;
+function NhanBai({ tt, o }) {
+  if (tt === "xong") return <ChipXong o={o} />;
   if (tt === "hienTai") return <span className="text-xs font-bold text-primary">{tr("Học tiếp ở đây", "Continuez ici", "Continue here")}</span>;
   if (tt === "mo") return <span className="text-xs font-semibold text-primary">{tr("Đã mở", "Ouvert", "Open")}</span>;
   if (tt === "khoa") return <span className="text-xs font-semibold text-soft">{tr("Làm xong bài trước", "Après la leçon précédente", "After the previous lesson")}</span>;
   return <span className="text-xs font-semibold text-soft">{tr("Đang soạn", "En préparation", "Being prepared")}</span>;
 }
 
-function ChipXong() {
-  return <span className="block text-xs font-extrabold text-ok">{tr("Hoàn thành", "Terminé", "Completed")}</span>;
+/* Dòng phụ bài đã xong: số bài tập của bài + điểm trung bình (nếu có điểm máy chấm). */
+function ChipXong({ o }) {
+  const n = o?.baiTap?.length || 0, d = o?.tl;
+  return (
+    <span className="flex flex-wrap items-center gap-x-1.5 text-xs font-bold text-ok">
+      <span>{tr("Đã hoàn thành", "Terminé", "Completed")}</span>
+      {n > 0 && <><span aria-hidden className="text-ok/50">•</span><span>{tr(`${n}/${n} bài tập`, `${n}/${n} exercices`, `${n}/${n} exercises`)}</span></>}
+      {d != null && <><span aria-hidden className="text-ok/50">•</span><span>{tr(`điểm ${Math.round(d * 100)}%`, `score ${Math.round(d * 100)} %`, `score ${Math.round(d * 100)}%`)}</span></>}
+    </span>
+  );
 }
 
 /* Thanh tiến độ: chỉ vẽ, không in số (aria-label nói bằng chữ, cũng không có số). */
@@ -336,7 +344,7 @@ function DongCong({ o, ten, k = 0, onMo, vuaMo }) {
         animate={o.tt === "hienTai" ? { rotate: [0, -8, 8, -4, 0] } : { rotate: 0 }} transition={o.tt === "hienTai" ? { duration: 1.6, repeat: Infinity, repeatDelay: 2.4 } : {}}>
         {o.tt === "xong" ? <Trophy size={20} /> : mo ? <Flag size={20} /> : <ClipboardCheck size={20} />}
       </motion.span>
-      <span className="relative min-w-0 flex-1"><span className="block text-sm font-extrabold text-ink">{ten}</span><NhanBai tt={o.tt} /></span>
+      <span className="relative min-w-0 flex-1"><span className="block text-sm font-extrabold text-ink">{ten}</span><NhanBai tt={o.tt} o={o} /></span>
       <span className="relative"><DauBai tt={o.tt} /></span>
     </motion.button>
     </div>
@@ -488,18 +496,18 @@ function DongBai({ o, k = 0, onMo }) {
   return (
     <motion.li initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3, delay: Math.min(0.03 * k, 0.4), ease: EASE }}>
       <button type="button" onClick={() => onMo(o)}
-        className={`group flex w-full cursor-pointer items-center gap-3 rounded-2xl px-3 py-2.5 text-left font-sans transition-[background-color,transform] duration-200 hover:translate-x-1 ${o.tt === "xong" ? DONG_XONG
+        className={`group flex w-full cursor-pointer items-center gap-3 rounded-2xl px-3 py-2.5 text-left font-sans transition-[background-color,transform,box-shadow,border-color] duration-200 hover:-translate-y-px hover:shadow-md motion-reduce:transform-none ${o.tt === "xong" ? DONG_XONG
           : o.tt === "hienTai" ? "border-2 border-solid border-primary bg-primary-soft shadow-[0_8px_24px_-12px_rgba(37,99,235,0.6)] ring-4 ring-primary/15"
           : `border-0 hover:bg-surface2 bg-transparent ${o.tt === "khoa" ? "opacity-60 hover:opacity-90" : ""}`}`}>
         {o.tt === "xong" && <VachXong />}
         <DauBai tt={o.tt} />
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-bold text-ink">{o.bai.ten}</span>
-          <NhanBai tt={o.tt} />
+          <NhanBai tt={o.tt} o={o} />
         </span>
         {(o.bai.loai === "kiemTra" || o.bai.loai === "xepLop") && <Flag size={15} className="shrink-0 text-warn" />}
         {o.tt === "hienTai" ? <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary px-3 py-1.5 text-xs font-extrabold text-on-primary">{tr("Học ngay", "Commencer", "Start")} <ArrowRight size={13} /></span>
-          : o.tt === "xong" ? <span className="hidden shrink-0 items-center gap-1 rounded-full bg-ok/15 px-2.5 py-1 text-[11px] font-extrabold text-ok sm:inline-flex"><Check size={12} strokeWidth={3} />{tr("Đã xong", "Terminé", "Done")}</span>
+          : o.tt === "xong" ? <span className="hidden shrink-0 items-center gap-1 rounded-full bg-ok px-3 py-1 text-[11px] font-extrabold text-white shadow-[0_4px_10px_-4px_rgba(22,163,74,0.7)] transition-transform duration-200 group-hover:scale-105 motion-reduce:transform-none sm:inline-flex"><Check size={12} strokeWidth={3.5} />{tr("Đã xong", "Terminé", "Done")}</span>
           : tagBai(o.bai) && <span className="hidden shrink-0 rounded-full bg-surface2 px-2.5 py-1 text-[11px] font-bold text-soft sm:inline">{tagBai(o.bai)}</span>}
       </button>
     </motion.li>
@@ -564,12 +572,24 @@ function TrangChuDe({ x, onBack, onMoBai }) {
         return (
           <motion.section key={nhom} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: 0.1 + 0.07 * k, ease: EASE }}
             className="rounded-3xl border border-solid border-line bg-surface p-3">
-            <h3 className="m-0 mb-1 flex items-center gap-2 px-3 pt-1 text-sm font-extrabold uppercase tracking-wide text-soft">
-              <span className={`h-2 w-2 rounded-full bg-gradient-to-br ${hinhCua(x.cd.ma).mau}`} />{ten}
-            </h3>
+            <div className="mb-2 flex items-center gap-2 px-3 pt-1">
+              <h3 className="m-0 flex flex-1 items-center gap-2 text-sm font-extrabold uppercase tracking-wider text-ink">
+                <span className={`h-2.5 w-2.5 rounded-full bg-gradient-to-br ${hinhCua(x.cd.ma).mau}`} />{ten}
+              </h3>
+              {(() => { const c = ds.filter((o) => o.tt !== "sapCo"), xn = c.filter((o) => o.tt === "xong").length; return c.length > 0 && (
+                <span className={"shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold " + (xn === c.length ? "bg-ok-soft text-ok" : "bg-surface2 text-soft")}>
+                  {xn === c.length && <Check size={11} strokeWidth={3.5} className="-mt-0.5 mr-1 inline" />}{tr(`${xn}/${c.length} hoàn thành`, `${xn}/${c.length} terminé`, `${xn}/${c.length} done`)}
+                </span>); })()}
+            </div>
             {chiaCum(ds, x.cd.ma).map(([tenCum, c], ci) => (
-              <div key={ci} className={tenCum ? "mt-2" : ""}>
-                {tenCum && <p className="m-0 mb-1.5 px-3 text-xs font-bold text-ink">{tenCum}</p>}
+              <div key={ci} className={tenCum && ci > 0 ? "mt-4" : ""}>
+                {tenCum && (
+                  <div className="mb-2 mt-1 flex items-center gap-2 px-3">
+                    <span aria-hidden className="h-4 w-1 rounded-full bg-primary" />
+                    <p className="m-0 flex-1 text-[13px] font-extrabold text-ink">{tenCum}</p>
+                    <span className="shrink-0 rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-bold text-primary">{tr(`${c.length} bài`, `${c.length} leçons`, `${c.length} lessons`)}</span>
+                  </div>
+                )}
                 <ol className="m-0 grid list-none gap-1.5 p-0">{c.map((o, j) => <DongBai key={o.bai.ma} o={o} k={j} onMo={onMoBai} />)}</ol>
               </div>
             ))}
