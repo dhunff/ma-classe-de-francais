@@ -57,39 +57,51 @@ Deno.serve(async (req) => {
   const dsLuot = (luot.data ?? []).filter((r: any) => tenHs.has(r.user_id));
   const p = (r: any) => (r.max > 0 && r.finished_at ? (r.score / r.max) * 100 : null);
 
-  // Trang 1: từng học sinh (30 ngày)
-  const tongQuan: (string | number)[][] = [["Học sinh", "@username", "Lượt làm bài (30 ngày)", "Điểm TB (%)", "Phút học (30 ngày)", "Sao lộ trình", "XP", "Lần cuối"]];
+  // Kỹ năng mạnh / yếu của một danh sách lượt (chỉ kỹ năng có từ 2 lượt có điểm).
+  const kyNang = (ds: any[]) => {
+    const m = new Map<string, number[]>();
+    for (const r of ds) { const v = p(r); if (v == null) continue; for (const k of baiMap.get(r.exercise_id)?.skills ?? []) { if (!m.has(k)) m.set(k, []); m.get(k)!.push(v); } }
+    const x = [...m].filter(([, a]) => a.length >= 2).map(([k, a]) => [k, tb(a)!] as [string, number]).sort((u, v) => v[1] - u[1]);
+    return x.length ? [`${x[0][0]} (${Math.round(x[0][1])} %)`, x.length > 1 ? `${x[x.length - 1][0]} (${Math.round(x[x.length - 1][1])} %)` : ""] : ["", ""];
+  };
+
+  // Tab Ket_qua_hoc_sinh: từng học sinh (30 ngày)
+  const tongQuan: (string | number)[][] = [["Học sinh", "@username", "Lượt làm bài (30 ngày)", "Điểm TB (%)", "Tỷ lệ đạt (%)", "Kỹ năng mạnh nhất", "Kỹ năng yếu nhất", "Phút học (30 ngày)", "Sao lộ trình", "XP", "Lần hoạt động cuối"]];
   for (const h of hs.data ?? []) {
     const cua = dsLuot.filter((r: any) => r.user_id === h.id && r.finished_at);
     const diem = cua.map(p).filter((x): x is number => x != null);
     const giay = cua.reduce((s: number, r: any) => s + (r.giay_lam > 0 ? r.giay_lam : 0), 0);
     const cuoi = cua.map((r: any) => r.finished_at).sort().pop() ?? null;
-    tongQuan.push([tenHs.get(h.id), h.username ? "@" + h.username : "", cua.length, lam(tb(diem)), Math.round(giay / 60),
+    const [manh, yeu] = kyNang(cua);
+    tongQuan.push([tenHs.get(h.id), h.username ? "@" + h.username : "", cua.length, lam(tb(diem)),
+      diem.length ? Math.round((diem.filter((x) => x >= 50).length / diem.length) * 100) : "", manh, yeu, Math.round(giay / 60),
       (sao.data ?? []).filter((s: any) => s.user_id === h.id).reduce((a: number, s: any) => a + s.sao, 0),
       h.xp_balance ?? 0, luc(cuoi)]);
   }
 
-  // Trang 2: theo ngày (30 ngày)
-  const theoNgay: (string | number)[][] = [["Ngày", "Học sinh hoạt động", "Lượt nộp", "Lượt bỏ dở", "Điểm TB (%)", "Phút học"]];
+  // Tab Tong_quan: chỉ số theo ngày (30 ngày)
+  const theoNgay: (string | number)[][] = [["Ngày", "Tuần (ISO)", "Học sinh hoạt động", "Lượt nộp", "Lượt bỏ dở", "Điểm TB (%)", "Tỷ lệ hoàn thành (%)", "Phút học"]];
   for (let i = 29; i >= 0; i--) {
     const ngay = ngayVN(Date.now() - i * NGAY);
     const trong = dsLuot.filter((r: any) => ngayVN(new Date(r.finished_at || r.started_at).getTime()) === ngay);
     const xong = trong.filter((r: any) => r.finished_at);
-    theoNgay.push([ngay, new Set(trong.map((r: any) => r.user_id)).size, xong.length, trong.length - xong.length,
-      lam(tb(xong.map(p).filter((x): x is number => x != null))),
+    const d = new Date(ngay + "T00:00:00Z"); const thu = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - thu + 3);
+    const tuan = `${d.getUTCFullYear()}-W${String(1 + Math.round((d.getTime() - Date.UTC(d.getUTCFullYear(), 0, 4)) / (7 * NGAY))).padStart(2, "0")}`;
+    theoNgay.push([ngay, tuan, new Set(trong.map((r: any) => r.user_id)).size, xong.length, trong.length - xong.length,
+      lam(tb(xong.map(p).filter((x): x is number => x != null))), trong.length ? Math.round((xong.length / trong.length) * 100) : "",
       Math.round(xong.reduce((s: number, r: any) => s + (r.giay_lam > 0 ? r.giay_lam : 0), 0) / 60)]);
   }
 
-  // Trang 3: từng lượt (30 ngày)
-  const chiTiet: (string | number)[][] = [["Học sinh", "Bài", "Cấp", "Kỹ năng", "Loại", "Mở lúc", "Nộp lúc", "Điểm (%)", "Phút"]];
+  // Tab Chi_tiet_luot_lam: nhật ký từng lượt (30 ngày)
+  const chiTiet: (string | number)[][] = [["Thời gian", "Học sinh", "Bài học", "Cấp", "Kỹ năng", "Loại", "Mở lúc", "Điểm (%)", "Thời lượng (phút)"]];
   for (const r of [...dsLuot].sort((a: any, b: any) => String(b.started_at).localeCompare(String(a.started_at)))) {
     const b: any = baiMap.get(r.exercise_id) ?? {};
-    chiTiet.push([tenHs.get(r.user_id), b.title ?? r.exercise_id ?? "", b.level ?? "", (b.skills ?? []).join(", "),
-      r.mode ?? "", luc(r.started_at), r.finished_at ? luc(r.finished_at) : "bỏ dở", lam(p(r)), r.giay_lam > 0 ? Math.round(r.giay_lam / 60) : ""]);
+    chiTiet.push([r.finished_at ? luc(r.finished_at) : "bỏ dở", tenHs.get(r.user_id), b.title ?? r.exercise_id ?? "", b.level ?? "", (b.skills ?? []).join(", "),
+      r.mode ?? "", luc(r.started_at), lam(p(r)), r.giay_lam > 0 ? Math.round(r.giay_lam / 60) : ""]);
   }
 
   // ── Gửi sang Apps Script ──
-  const goi = { token: TOKEN, capNhat: luc(new Date().toISOString()), sheets: { "Tổng quan học sinh": tongQuan, "Theo ngày": theoNgay, "Lượt làm bài": chiTiet } };
+  const goi = { token: TOKEN, capNhat: luc(new Date().toISOString()), sheets: { Tong_quan: theoNgay, Ket_qua_hoc_sinh: tongQuan, Chi_tiet_luot_lam: chiTiet } };
   let tra: any = null;
   try {
     /* Apps Script trả 302 sang googleusercontent rồi mới ra kết quả; fetch tự

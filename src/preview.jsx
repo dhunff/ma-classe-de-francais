@@ -282,6 +282,23 @@ const CHI_SO_MAU = {
 const PREVIEW_CO_SAN = ["/professeur/dashboard", "/professeur/carnet",
   "/etudiant/dashboard", "/etudiant/calendrier", "/etudiant/tien-bo", "/professeur/khieu-nai-diem", "/professeur/goi-y", "/professeur/nhan-cau", "/professeur/tang-truong", "/etudiant/tcf-canada", "/etudiant/examen", "/etudiant/devoirs", "/etudiant/tcf-phap"];
 import StudentDashboard from "./screens/dashboard/StudentDashboard.jsx";
+import ThongKe from "./screens/teacher/ThongKe.jsx";
+/* Dữ liệu giả cho màn Thống kê giáo viên: chỉ sống ở trang xem thử (CLAUDE.md, quy tắc 1). */
+const TK_HS = ["Lê Tuệ", "Trâm Ngọc", "Nguyễn Linh", "Đào Ngân", "Khánh Vy", "Minh Đức", "Hùng Anh", "Bảo Châu"].map((name, i) => ({ id: "hs" + i, name }));
+const TK_KN = ["CO", "CE", "Grammaire", "Vocabulaire", "Lecture", "Écoute"];
+function thongKeMau() {
+  let h = 7; const rnd = () => ((h = (h * 16807) % 2147483647) / 2147483647);
+  const bai = Object.fromEntries(Array.from({ length: 12 }, (_, i) => ["b" + i, { id: "b" + i, title: "Bài luyện " + (i + 1), skills: [TK_KN[i % 6]] }]));
+  const luot = [];
+  for (let n = 0; n < 260; n++) {
+    const u = Math.floor(rnd() * 7), t = Date.now() - Math.floor(rnd() * 45 * 86400000);
+    const max = 10, xong = rnd() > 0.08, gioi = 0.35 + u * 0.08;
+    luot.push({ user_id: "hs" + u, exercise_id: "b" + Math.floor(rnd() * 12), mode: rnd() > 0.9 ? "exam" : "practice",
+      started_at: new Date(t - 600000).toISOString(), finished_at: xong ? new Date(t).toISOString() : null,
+      score: Math.round(Math.min(1, gioi + rnd() * 0.4) * max), max, giay_lam: Math.round(200 + rnd() * 900) });
+  }
+  return { luot: luot.sort((a, b) => a.started_at.localeCompare(b.started_at)), bai };
+}
 import TcfCanada, { TcfPhap } from "./screens/exam/TcfCanada.jsx";
 import TuVung from "./screens/student/TuVung.jsx";
 import TabLuyenTap from "./screens/practice/TabLuyenTap.jsx";
@@ -1385,6 +1402,7 @@ function Preview() {
     ["/professeur/goi-y", "GV: Duyệt gợi ý (một bước lộ đáp án)"],
     ["/professeur/nhan-cau", "GV: Nhãn câu hỏi"],
     ["/professeur/tang-truong", "GV: Tăng trưởng"],
+    ["/professeur/thong-ke-mau", "GV: Thống kê lớp (dữ liệu giả)"],
     ["/professeur/ho-so-hoc-tap", "GV: Hồ sơ học tập (chỉ số học sinh)"],
     ["/etudiant/on-hom-nay", "Ôn hôm nay: một phiên"],
     ["/etudiant/on-hom-nay-xong", "Ôn hôm nay: không có mục đến hạn"],
@@ -1573,6 +1591,7 @@ function Preview() {
             { answerId: "a2", ord: 9, prompt: "Que gagne un enfant qui s'ennuie, si personne ne vient le distraire avec un écran ?", raw: "Il invente un jeu et devient autonome.", score: 2, max: 2, nhanXet: "Đủ hai ý: tự sáng tạo trò chơi và học tính tự chủ.", mau: "…" },
             { answerId: "a3", ord: 13, prompt: "Que reproche la philosophe aux cures de « détox numérique » ?", raw: "", score: 0, max: 2, nhanXet: "", mau: "Ce sont des produits de consommation dont l'effet ne dure pas." },
           ]} /></div></>} />
+          <Route path="/professeur/thong-ke-mau" element={<><Controls /><div className="py-4"><ThongKe accounts={TK_HS} thu={thongKeMau()} /></div></>} />
           <Route path="/professeur/tang-truong" element={<><Controls /><TangTruong thu={TANG_TRUONG_MAU} /></>} />
           <Route path="/etudiant/on-hom-nay" element={<><Controls /><OnHomNay key="phien" duLieu={onHomNayMau()} api={ON_API_GIA} kiemTra={{ ok: true, duoc_lam: true }} /></>} />
           <Route path="/etudiant/kiem-tra" element={<><Controls /><KiemTraDinhKy key="lam" api={ktApiGia({ ok: true, duoc_lam: true, cap: "A2", can_chon_cap: false })} /></>} />

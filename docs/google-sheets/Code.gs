@@ -42,8 +42,8 @@ function doPost(e) {
       soDong[ten[i]] = Math.max(hang.length - 1, 0);   // không tính dòng tiêu đề
     }
     ss.setSpreadsheetLocale('vi_VN');
-    var tq = ss.getSheetByName('Tổng quan học sinh');
-    if (tq) tq.getRange('J1').setValue('Cập nhật lúc: ' + (duLieu.capNhat || ''));
+    var tq = ss.getSheetByName('Ket_qua_hoc_sinh') || ss.getSheetByName('Tổng quan học sinh');
+    if (tq) tq.getRange('M1').setValue('Cập nhật lúc: ' + (duLieu.capNhat || ''));
     return traVe({ ok: true, so_dong: soDong, url: ss.getUrl() });
   } catch (loi) {
     return traVe({ ok: false, ma: 'LOI_SCRIPT', chi_tiet: String(loi) });

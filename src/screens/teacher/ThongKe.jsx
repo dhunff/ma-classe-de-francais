@@ -1,315 +1,684 @@
-/* Màn Thống kê của giáo viên — dựng lại 24/09 theo bố cục « KPI → biểu đồ →
-   bảng ».
+/* Màn Thống kê của giáo viên — dựng lại 13/12 (gộp « Tổng quan 7 ngày » và « Từ đầu tới nay »
+   thành một bảng có bộ lọc thời gian; trước đó là ThongKe 24/09 + TongQuanHoatDong 02/10).
 
-   NGUỒN SỐ LIỆU: bảng `attempts` (lượt làm bài máy chủ đã chấm), KHÔNG phải
-   `submissions`. Màn cũ đọc `submissions` — kho bài giao cũ gần như rỗng — nên
-   mọi học sinh hiện « 0/0 » và biểu đồ trống, dù học sinh đã làm bài thật.
-   Giáo viên đọc được mọi lượt nhờ policy `attempts_teacher_read`.
+   NGUỒN SỐ LIỆU: bảng `attempts` (giáo viên đọc mọi lượt nhờ policy `attempts_teacher_read`).
+   Không có số minh hoạ nào ở đây (CLAUDE.md, quy tắc 1); dữ liệu giả để xem bố cục đi qua
+   prop `thu`, chỉ /preview.html dùng.
 
-   Không có số minh hoạ nào ở đây (CLAUDE.md, quy tắc 1). Chỗ chưa có dữ liệu
-   thì nói thẳng là chưa có. Đường xu hướng chỉ hiện khi có đủ dữ liệu ở CẢ hai
-   khoảng để so. */
-import React, { useEffect, useMemo, useState } from "react";
-import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, LineChart, Line } from "recharts";
-import { Users, ClipboardCheck, Gauge, Award, UserX, Download, Loader2 } from "lucide-react";
-import { C, S } from "../../shared/tokens.js";
+   Định nghĩa (giữ như hai màn cũ):
+     Học sinh hoạt động  ← người có ít nhất một lượt trong kỳ (hệ thống không ghi lượt đăng nhập).
+     Thời gian học TB    ← attempts.giay_lam (đo từ 27/09, migration 106); lượt cũ không có thì bỏ.
+     Điểm trung bình     ← score/max của lượt đã chấm (max > 0).
+     Tỷ lệ hoàn thành    ← lượt có finished_at / mọi lượt đã mở (bỏ dở chủ yếu từ thi thử).
+   Kỳ trước = kỳ cùng độ dài ngay trước đó; kỳ trước bằng 0 thì KHÔNG in phần trăm.
+
+   ĐỒNG BỘ GOOGLE SHEETS TỰ ĐỘNG: máy chủ ghi (Edge Function dong-bo-sheets → Apps Script, ghi
+   ĐÈ ba tab Tong_quan, Ket_qua_hoc_sinh, Chi_tiet_luot_lam nên không bao giờ trùng dòng).
+   Trình duyệt chỉ quyết KHI NÀO gọi: lúc mở trang nếu có lượt mới hơn lần đồng bộ cuối, và khi
+   trang đang mở thì cứ 60 giây hỏi lượt mới nhất; có lượt mới thì chờ 8 giây yên (gom nhiều học
+   sinh nộp cùng lúc) rồi mới tải lại + đồng bộ. Không mở trang thì không có gì tự chạy: muốn
+   đồng bộ cả khi không ai mở cần một lịch chạy ở máy chủ. Lỗi thì DỪNG tự động tới khi bấm
+   « Thử lại », để một cấu hình hỏng không gọi máy chủ mỗi phút. */
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { motion } from "framer-motion";
+import {
+  AreaChart, Area, PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
+  CartesianGrid, LineChart, Line, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ReferenceLine,
+} from "recharts";
+import {
+  Activity, Clock, Award, CheckCircle2, TrendingUp, TrendingDown, Minus, Download, Loader2, RefreshCw,
+  ExternalLink, Search, ArrowUpDown, X, Medal, AlertTriangle,
+} from "lucide-react";
+import { C } from "../../shared/tokens.js";
 import { supabase } from "../../storageShim.js";
-import TongQuanHoatDong from "./TongQuanHoatDong.jsx";
 import { tr } from "../../shared/i18n.jsx";
 
-const NGUONG_DAT = 50; // % — cùng ngưỡng bảng điểm cũ dùng để tô xanh/đỏ
+const NGUONG_DAT = 50;
 const NGAY = 86400000;
+const K_AUTO = "mcf-tk-tu-dong", K_LUC = "mcf-tk-dong-bo-luc", K_URL = "mcf-tk-sheet-url";
 
-const BANG_DIEM = [
-  { get ten() { return tr("Giỏi (≥ 80 %)", "Très bien (≥ 80 %)", "Excellent (≥ 80%)"); }, tu: 80, mau: C.ok },
-  { get ten() { return tr("Khá (65–79 %)", "Bien (65–79 %)", "Good (65–79%)"); }, tu: 65, mau: C.primary },
-  { get ten() { return tr("Đạt (50–64 %)", "Réussi (50–64 %)", "Pass (50–64%)"); }, tu: 50, mau: C.warn },
-  { get ten() { return tr("Chưa đạt (< 50 %)", "Non réussi (< 50 %)", "Fail (< 50%)"); }, tu: -1, mau: C.danger },
+const bangDiem = () => [
+  { ten: tr("Giỏi (≥ 80 %)", "Très bien (≥ 80 %)", "Excellent (≥ 80%)"), tu: 80, mau: C.ok },
+  { ten: tr("Khá (60–79 %)", "Bien (60–79 %)", "Good (60–79%)"), tu: 60, mau: C.primary },
+  { ten: tr("Đạt (50–59 %)", "Réussi (50–59 %)", "Pass (50–59%)"), tu: 50, mau: C.warn },
+  { ten: tr("Chưa đạt (< 50 %)", "Non réussi (< 50 %)", "Fail (< 50%)"), tu: -1, mau: C.danger },
 ];
-
 const tb = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
 const pct = (v) => (v == null ? "—" : `${Math.round(v)} %`);
-
-const the = { ...S.card, minWidth: 0 };
-const nhan = { ...S.label, marginBottom: 12 };
+const dauNgay = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+const gio = (t) => new Date(t).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
 const hopThoai = {
-  contentStyle: { background: C.surface, border: `1px solid ${C.line}`, borderRadius: 10, color: C.ink, fontSize: 12.5 },
-  itemStyle: { color: C.ink }, labelStyle: { color: C.soft },
+  contentStyle: { background: C.surface, border: `1px solid ${C.line}`, borderRadius: 12, color: C.ink, fontSize: 12.5, boxShadow: "0 8px 24px -12px rgba(0,0,0,.25)" },
+  itemStyle: { color: C.ink }, labelStyle: { color: C.soft, fontWeight: 700 },
 };
+const THE = "min-w-0 rounded-2xl border border-solid border-line bg-surface p-4 sm:p-5";
+const NHAN = "m-0 mb-3 text-[13px] font-extrabold text-ink";
+const NUT = "inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-solid border-line bg-surface px-3 py-2 font-sans text-[13px] font-bold text-ink transition-colors duration-150 hover:bg-surface2";
 
-export default function ThongKe({ accounts = [] }) {
-  const [luot, setLuot] = useState(null); // null = đang tải
-  const [bai, setBai] = useState({});
-  const [loi, setLoi] = useState(null);
+async function taiDuLieu() {
+  const a = await supabase.from("attempts")
+    .select("user_id, exercise_id, mode, started_at, finished_at, score, max, giay_lam")
+    .order("started_at", { ascending: true });
+  if (a.error) return { loi: a.error.message, luot: [], bai: {} };
+  const ids = [...new Set(a.data.map((r) => r.exercise_id).filter(Boolean))];
+  const e = ids.length ? await supabase.from("exercises").select("id, title, skills").in("id", ids) : { data: [] };
+  return { luot: a.data, bai: Object.fromEntries((e.data ?? []).map((x) => [x.id, x])) };
+}
 
-  useEffect(() => {
-    let con = true;
-    (async () => {
-      const a = await supabase.from("attempts")
-        .select("user_id, exercise_id, mode, finished_at, score, max")
-        .not("finished_at", "is", null).gt("max", 0)
-        .order("finished_at", { ascending: true });
-      if (!con) return;
-      if (a.error) { setLoi(a.error.message); setLuot([]); return; }
-      const ids = [...new Set(a.data.map((r) => r.exercise_id).filter(Boolean))];
-      const e = ids.length
-        ? await supabase.from("exercises").select("id, title, skills").in("id", ids)
-        : { data: [] };
-      if (!con) return;
-      setBai(Object.fromEntries((e.data ?? []).map((x) => [x.id, x])));
-      setLuot(a.data.map((r) => ({ ...r, p: (r.score / r.max) * 100, t: new Date(r.finished_at).getTime() })));
-    })();
-    return () => { con = false; };
-  }, []);
+export default function ThongKe({ accounts = [], thu = null }) {
+  const [duLieu, setDuLieu] = useState(thu);
+  const [ky, setKy] = useState(7);          // 7 | 30 | 0 (từ đầu tới nay)
+  const [chon, setChon] = useState(null);   // học sinh đang xem nhanh
 
-  const tk = useMemo(() => {
-    if (!luot) return null;
-    const theoHs = new Map(accounts.map((a) => [a.id, { acc: a, ds: [] }]));
-    for (const r of luot) theoHs.get(r.user_id)?.ds.push(r);
-    // Chỉ tính lượt của học sinh đang có trong lớp — tài khoản đã xoá hoặc
-    // giáo viên tự làm thử không được kéo lệch trung bình.
-    const hopLe = luot.filter((r) => theoHs.has(r.user_id));
+  const napLai = useCallback(async () => {
+    if (thu) return thu;
+    const d = await taiDuLieu(); setDuLieu(d); return d;
+  }, [thu]);
+  useEffect(() => { if (!thu) napLai(); }, [thu, napLai]);
 
-    const hs = [...theoHs.values()].map(({ acc, ds }) => ({
-      acc, ds, n: ds.length,
-      tb: tb(ds.map((r) => r.p)),
-      dat: ds.length ? (ds.filter((r) => r.p >= NGUONG_DAT).length / ds.length) * 100 : null,
-      cuoi: ds.length ? ds[ds.length - 1].t : null,
-    }));
-
-    const bayGio = Date.now();
-    const gan = hopLe.filter((r) => r.t >= bayGio - 30 * NGAY).map((r) => r.p);
-    const truoc = hopLe.filter((r) => r.t < bayGio - 30 * NGAY).map((r) => r.p);
-    const xuHuong = gan.length >= 3 && truoc.length >= 3 ? tb(gan) - tb(truoc) : null;
-
-    const phanBo = BANG_DIEM.map((b, i) => ({
-      ...b,
-      so: hopLe.filter((r) => r.p >= b.tu && (i === 0 || r.p < BANG_DIEM[i - 1].tu)).length,
-    }));
-
-    const kyNang = new Map();
-    for (const r of hopLe) {
-      for (const k of bai[r.exercise_id]?.skills ?? []) {
-        if (!kyNang.has(k)) kyNang.set(k, []);
-        kyNang.get(k).push(r.p);
-      }
-    }
-    const theoKyNang = [...kyNang].map(([k, a]) => ({ k, tb: Math.round(tb(a)), n: a.length }))
-      .sort((x, y) => y.n - x.n);
-
-    return {
-      hs, hopLe, xuHuong, phanBo, theoKyNang,
-      daLam: hs.filter((h) => h.n).length,
-      tbChung: tb(hopLe.map((r) => r.p)),
-      tiLeDat: hopLe.length ? (hopLe.filter((r) => r.p >= NGUONG_DAT).length / hopLe.length) * 100 : null,
-      gan30: gan.length,
-    };
-  }, [luot, bai, accounts]);
-
-  if (!tk) {
-    return (
-      <div style={{ ...the, display: "flex", alignItems: "center", gap: 10, color: C.soft }}>
-        <Loader2 size={18} className="animate-spin" /> {tr("Đang tải số liệu…", "Chargement des statistiques…", "Loading statistics…")}
-      </div>
-    );
-  }
-
-  const xuatCSV = () => {
-    const rows = [[tr("Học sinh", "Élève", "Student"), "Email", tr("Số lượt", "Tentatives", "Attempts"), tr("Điểm TB (%)", "Moyenne (%)", "Average (%)"), tr("Tỷ lệ đạt (%)", "Taux de réussite (%)", "Pass rate (%)"), tr("Lần cuối", "Dernière fois", "Last time")]];
-    tk.hs.forEach((h) => rows.push([h.acc.name, h.acc.email ?? "", h.n,
-      h.tb == null ? "" : Math.round(h.tb), h.dat == null ? "" : Math.round(h.dat),
-      h.cuoi ? new Date(h.cuoi).toLocaleDateString("vi-VN") : ""]));
-    const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\n");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
-    a.download = "thong_ke_lop.csv";
-    a.click();
-  };
-
-  const top = tk.hs.filter((h) => h.n).sort((a, b) => b.tb - a.tb).slice(0, 5);
-  const tongLuot = tk.hopLe.length;
+  const tk = useMemo(() => duLieu && tinh(duLieu, accounts, ky), [duLieu, accounts, ky]);
+  const dongBo = useDongBo({ tat: !!thu, duLieu, napLai });
 
   return (
-    <div style={{ display: "grid", gap: 16 }}>
-      {/* Tổng quan 7 ngày + xuất Google Sheets (02/10). Phần dưới là số liệu
-          từ đầu tới nay, giữ nguyên như bản 24/09. */}
-      <TongQuanHoatDong accounts={accounts} />
-      <div style={{ ...S.label, margin: "8px 0 0" }}>{tr("Từ đầu tới nay", "Depuis le début", "All time")}</div>
-      {loi && (
-        <div style={{ ...the, color: C.danger, background: C.dangerSoft }}>
-          {tr("Không đọc được lượt làm bài:", "Impossible de lire les tentatives :", "Couldn't load attempts:")} {loi}{tr(". Các số dưới đây có thể thiếu.", ". Les chiffres ci-dessous peuvent être incomplets.", ". Figures below may be incomplete.")}
+    <div className="grid gap-4 font-sans">
+      <ThanhCongCu ky={ky} setKy={setKy} dongBo={dongBo} tk={tk} accounts={accounts} bai={duLieu?.bai} />
+      {duLieu?.loi && (
+        <div className="rounded-2xl bg-danger-soft p-4 text-sm text-danger">
+          {tr("Không đọc được lượt làm bài:", "Impossible de lire les tentatives :", "Couldn't load attempts:")} {duLieu.loi}
         </div>
       )}
+      {!tk ? <Khung /> : (
+        <>
+          <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(220px,1fr))]">
+            <Kpi i={0} icon={Activity} mau={C.primary} nhan={tr("Học sinh hoạt động", "Élèves actifs", "Active students")}
+              so={tk.nay.hoatDong} xu={phanTram(tk.nay.hoatDong, tk.truoc?.hoatDong)}
+              phu={tr(`trên ${accounts.length} học sinh của lớp`, `sur ${accounts.length} élèves`, `out of ${accounts.length} students`)} />
+            <Kpi i={1} icon={Clock} mau="#8B5CF6" nhan={tr("Thời gian học TB", "Temps moyen", "Avg. study time")}
+              so={tk.nay.phut == null ? "—" : tr(`${Math.round(tk.nay.phut)} phút`, `${Math.round(tk.nay.phut)} min`, `${Math.round(tk.nay.phut)} min`)}
+              xu={tk.nay.phut == null ? null : phanTram(tk.nay.phut, tk.truoc?.phut)}
+              phu={tk.nay.soGio ? tr(`mỗi lượt, tính trên ${tk.nay.soGio} lượt có đo giờ`, `par tentative, sur ${tk.nay.soGio} tentatives mesurées`, `per attempt, over ${tk.nay.soGio} timed attempts`) : tr("Chưa có lượt nào được đo giờ", "Aucune tentative chronométrée", "No timed attempts yet")} />
+            <Kpi i={2} icon={Award} mau={C.warn} nhan={tr("Điểm trung bình", "Moyenne", "Average score")}
+              so={pct(tk.nay.diem)} xu={tk.nay.diem == null || tk.truoc?.diem == null ? null : { diem: tk.nay.diem - tk.truoc.diem }}
+              phu={tr(`${tk.cham.length} lượt có điểm máy chấm`, `${tk.cham.length} tentatives notées`, `${tk.cham.length} graded attempts`)} />
+            <Kpi i={3} icon={CheckCircle2} mau={C.ok} nhan={tr("Tỷ lệ hoàn thành", "Taux d'achèvement", "Completion rate")}
+              so={pct(tk.nay.hoanThanh)} xu={tk.nay.hoanThanh == null || tk.truoc?.hoanThanh == null ? null : { diem: tk.nay.hoanThanh - tk.truoc.hoanThanh }}
+              phu={tr(`${tk.nay.moRa - tk.nay.boDo} lượt nộp, ${tk.nay.boDo} bỏ dở`, `${tk.nay.moRa - tk.nay.boDo} rendues, ${tk.nay.boDo} abandonnées`, `${tk.nay.moRa - tk.nay.boDo} submitted, ${tk.nay.boDo} abandoned`)} />
+          </div>
 
-      {/* ── Hàng KPI ── */}
-      <div style={{ display: "grid", gap: 16, gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))" }}>
-        <Kpi icon={Users} mau={C.primary} nhan={tr("Học sinh", "Élève", "Student")} so={accounts.length}
-          phu={tr(`${tk.daLam} đã làm ít nhất một bài`, `${tk.daLam} ont fait au moins un exercice`, `${tk.daLam} did at least one exercise`)} />
-        <Kpi icon={ClipboardCheck} mau={C.ok} nhan={tr("Lượt làm bài", "Tentatives", "Attempts")} so={tongLuot}
-          phu={tr(`${tk.gan30} lượt trong 30 ngày qua`, `${tk.gan30} tentatives sur 30 jours`, `${tk.gan30} attempts in the last 30 days`)} />
-        <Kpi icon={Gauge} mau={C.primary} nhan={tr("Điểm trung bình", "Moyenne", "Average score")} so={pct(tk.tbChung)}
-          phu={tk.xuHuong == null ? tr("Chưa đủ dữ liệu để so với tháng trước", "Pas assez de données pour comparer au mois précédent", "Not enough data to compare with last month")
-            : tr(`${tk.xuHuong >= 0 ? "↑" : "↓"} ${Math.abs(Math.round(tk.xuHuong))} điểm so với trước 30 ngày`, `${tk.xuHuong >= 0 ? "↑" : "↓"} ${Math.abs(Math.round(tk.xuHuong))} points par rapport à il y a 30 jours`, `${tk.xuHuong >= 0 ? "↑" : "↓"} ${Math.abs(Math.round(tk.xuHuong))} points vs 30 days ago`)}
-          mauPhu={tk.xuHuong == null ? C.soft : tk.xuHuong >= 0 ? C.ok : C.danger} />
-        <Kpi icon={Award} mau={C.warn} nhan={tr("Tỷ lệ lượt đạt", "Taux de réussite", "Pass rate")} so={pct(tk.tiLeDat)}
-          phu={tr(`Đạt = từ ${NGUONG_DAT} % trở lên`, `Réussi = ${NGUONG_DAT} % ou plus`, `Pass = ${NGUONG_DAT}% or more`)} />
-        <Kpi icon={UserX} mau={C.danger} nhan={tr("Chưa làm bài nào", "Aucun exercice fait", "No exercises done")} so={accounts.length - tk.daLam}
-          phu={tr("học sinh cần nhắc", "élève(s) à relancer", "student(s) to nudge")} />
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,65fr)_minmax(0,35fr)]">
+            <BieuDoHoatDong tk={tk} ky={ky} />
+            <BieuDoRadar tk={tk} />
+          </div>
+
+          <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(290px,1fr))]">
+            <BieuDoPhanBo tk={tk} />
+            <BieuDoKyNang tk={tk} />
+            <BangXepHang tk={tk} onChon={setChon} />
+          </div>
+
+          <BangHocSinh tk={tk} onChon={setChon} />
+          {chon && <XemNhanh h={chon} bai={duLieu.bai} onDong={() => setChon(null)} />}
+        </>
+      )}
+    </div>
+  );
+}
+
+/* ── Tính toán ── */
+function tinh({ luot, bai }, accounts, ky) {
+  const lop = new Set(accounts.map((a) => a.id));
+  const ds = (luot || []).filter((r) => lop.has(r.user_id)).map((r) => ({
+    ...r, t: new Date(r.finished_at || r.started_at).getTime(),
+    p: r.finished_at && r.max > 0 ? (r.score / r.max) * 100 : null,
+  }));
+  const homNay = dauNgay(Date.now());
+  const tu = ky ? homNay - (ky - 1) * NGAY : -Infinity;
+  const nay = ds.filter((r) => r.t >= tu);
+  const truoc = ky ? ds.filter((r) => r.t >= tu - ky * NGAY && r.t < tu) : null;
+
+  const doKy = (k) => {
+    const xong = k.filter((r) => r.finished_at), coGio = xong.filter((r) => r.giay_lam > 0), coDiem = xong.filter((r) => r.p != null);
+    return {
+      hoatDong: new Set(k.map((r) => r.user_id)).size,
+      phut: coGio.length ? tb(coGio.map((r) => r.giay_lam)) / 60 : null, soGio: coGio.length,
+      diem: coDiem.length ? tb(coDiem.map((r) => r.p)) : null,
+      hoanThanh: k.length ? (xong.length / k.length) * 100 : null, moRa: k.length, boDo: k.length - xong.length,
+    };
+  };
+
+  // Biểu đồ ngày: 7 hoặc 30 ngày; « từ đầu » vẽ 30 ngày gần nhất.
+  const soNgay = ky || 30, mocBD = homNay - (soNgay - 1) * NGAY;
+  const ngay = Array.from({ length: soNgay }, (_, i) => {
+    const d = mocBD + i * NGAY, trong = ds.filter((r) => r.t >= d && r.t < d + NGAY), xong = trong.filter((r) => r.finished_at);
+    return {
+      ngay: new Date(d).toLocaleDateString("vi-VN", soNgay <= 7 ? { weekday: "short", day: "2-digit", month: "2-digit" } : { day: "2-digit", month: "2-digit" }),
+      luot: xong.length, hocSinh: new Set(trong.map((r) => r.user_id)).size,
+      phut: Math.round(xong.reduce((s, r) => s + (r.giay_lam > 0 ? r.giay_lam : 0), 0) / 60),
+    };
+  });
+  const kyTruocBD = ds.filter((r) => r.finished_at && r.t >= mocBD - soNgay * NGAY && r.t < mocBD).length;
+  const tbTruoc = kyTruocBD ? kyTruocBD / soNgay : null;
+
+  const cham = nay.filter((r) => r.p != null);
+  const theoKy = new Map();
+  for (const r of cham) for (const k of bai[r.exercise_id]?.skills ?? []) { if (!theoKy.has(k)) theoKy.set(k, []); theoKy.get(k).push(r.p); }
+  const kyNang = [...theoKy].map(([k, a]) => ({ k, tb: Math.round(tb(a)), n: a.length })).sort((x, y) => y.n - x.n);
+  const yeuNhat = kyNang.filter((x) => x.n >= 3).sort((x, y) => x.tb - y.tb)[0] ?? null;
+
+  const bd = bangDiem();
+  const phanBo = bd.map((b, i) => ({ ...b, so: cham.filter((r) => r.p >= b.tu && (i === 0 || r.p < bd[i - 1].tu)).length }));
+
+  const hs = accounts.map((acc) => {
+    const cua = cham.filter((r) => r.user_id === acc.id);
+    const moi = ds.filter((r) => r.user_id === acc.id && r.finished_at);
+    return {
+      acc, ds: cua, n: cua.length, tb: tb(cua.map((r) => r.p)),
+      dat: cua.length ? (cua.filter((r) => r.p >= NGUONG_DAT).length / cua.length) * 100 : null,
+      cuoi: moi.length ? Math.max(...moi.map((r) => r.t)) : null, tatCa: ds.filter((r) => r.user_id === acc.id),
+    };
+  });
+  return { nay: doKy(nay), truoc: truoc && doKy(truoc), ngay, tbTruoc, kyNang, yeuNhat, phanBo, cham, hs, dsKy: nay };
+}
+
+function phanTram(nay, truoc) {
+  if (truoc == null || !truoc || nay == null) return null;
+  return { pct: ((nay - truoc) / truoc) * 100 };
+}
+
+/* ── Đồng bộ Google Sheets ── */
+function useDongBo({ tat, duLieu, napLai }) {
+  const [tuDong, setTuDong] = useState(() => localStorage.getItem(K_AUTO) !== "0");
+  const [trangThai, setTrangThai] = useState(null);   // null | "dang" | { ok } | { loi, chiTiet }
+  const [luc, setLuc] = useState(() => Number(localStorage.getItem(K_LUC)) || null);
+  const [url, setUrl] = useState(() => localStorage.getItem(K_URL) || null);
+  const dangChay = useRef(false), henGio = useRef(null), moiNhat = useRef(0);
+  const loi = trangThai && trangThai.loi;
+
+  const chay = useCallback(async () => {
+    if (tat || dangChay.current) return;
+    dangChay.current = true; setTrangThai("dang");
+    const { data, error } = await supabase.functions.invoke("dong-bo-sheets", { body: {} });
+    let kq = data;
+    if (error) { try { kq = await error.context.json(); } catch { kq = { ok: false, ma: "MANG" }; } }
+    dangChay.current = false;
+    if (kq?.ok) {
+      const t = Date.now(); setLuc(t); localStorage.setItem(K_LUC, String(t));
+      if (kq.url) { setUrl(kq.url); localStorage.setItem(K_URL, kq.url); }
+      setTrangThai({ ok: true });
+    } else setTrangThai({ loi: kq?.ma || "MANG", chiTiet: kq?.chi_tiet });
+  }, [tat]);
+
+  // Mốc lượt mới nhất trong dữ liệu đang có.
+  useEffect(() => {
+    if (!duLieu?.luot) return;
+    moiNhat.current = Math.max(0, ...duLieu.luot.map((r) => new Date(r.finished_at || r.started_at).getTime()));
+  }, [duLieu]);
+
+  // Mở trang: có lượt mới hơn lần đồng bộ cuối thì đồng bộ ngay.
+  const daKiemLucMo = useRef(false);
+  useEffect(() => {
+    if (tat || !tuDong || !duLieu?.luot || daKiemLucMo.current) return;
+    daKiemLucMo.current = true;
+    if (moiNhat.current > (luc || 0)) chay();
+  }, [tat, tuDong, duLieu, luc, chay]);
+
+  // Trang đang mở: 60 giây hỏi lượt mới nhất một lần, có thì chờ 8 giây yên rồi tải lại + đồng bộ.
+  useEffect(() => {
+    if (tat || !tuDong || loi) return undefined;
+    const hoi = async () => {
+      const r = await supabase.from("attempts").select("started_at, finished_at").order("started_at", { ascending: false }).limit(1);
+      const x = r.data?.[0]; if (!x) return;
+      const t = Math.max(new Date(x.started_at).getTime(), x.finished_at ? new Date(x.finished_at).getTime() : 0);
+      if (t <= moiNhat.current) return;
+      clearTimeout(henGio.current);
+      henGio.current = setTimeout(async () => { await napLai(); chay(); }, 8000);
+    };
+    const id = setInterval(hoi, 60000);
+    return () => { clearInterval(id); clearTimeout(henGio.current); };
+  }, [tat, tuDong, loi, napLai, chay]);
+
+  const doiTuDong = () => { const v = !tuDong; setTuDong(v); localStorage.setItem(K_AUTO, v ? "1" : "0"); };
+  return { tat, tuDong, doiTuDong, trangThai, luc, url, chay };
+}
+
+function loiDongBo(ma) {
+  const m = {
+    CHUA_CAU_HINH_SHEETS: tr("Máy chủ chưa nối Google Sheets (docs/google-sheets/HUONG-DAN.md).", "Google Sheets n'est pas encore relié au serveur.", "Google Sheets isn't connected on the server yet."),
+    CHUA_DANG_NHAP: tr("Phiên đăng nhập đã hết, hãy đăng nhập lại.", "Session expirée, reconnectez-vous.", "Session expired, sign in again."),
+    CHI_GIAO_VIEN: tr("Chỉ giáo viên được đồng bộ.", "Réservé aux enseignants.", "Teachers only."),
+    MANG: tr("Mất kết nối tới máy chủ.", "Connexion au serveur perdue.", "Lost connection to the server."),
+  };
+  return m[ma] || tr(`Đồng bộ lỗi (${ma}).`, `Échec de la synchronisation (${ma}).`, `Sync failed (${ma}).`);
+}
+
+/* ── Thanh công cụ ── */
+function ThanhCongCu({ ky, setKy, dongBo, tk, accounts, bai }) {
+  const [bao, setBao] = useState("");
+  const { tat, tuDong, doiTuDong, trangThai, luc, url, chay } = dongBo;
+  const dang = trangThai === "dang";
+  const moSheets = () => {
+    if (url) window.open(url, "_blank", "noopener");
+    else { setBao(tr("Chưa có liên kết bảng tính: bấm « Đồng bộ ngay » một lần.", "Pas encore de lien : synchronisez une fois.", "No sheet link yet: sync once first.")); setTimeout(() => setBao(""), 5000); }
+  };
+  const ky_ = [[7, tr("7 ngày qua", "7 derniers jours", "Last 7 days")], [30, tr("30 ngày qua", "30 derniers jours", "Last 30 days")], [0, tr("Từ đầu tới nay", "Depuis le début", "All time")]];
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex min-w-0 flex-wrap items-center gap-3">
+        <div className="min-w-0">
+          <h2 className="m-0 text-lg font-extrabold text-ink">{tr("Thống kê lớp", "Statistiques de la classe", "Class statistics")}</h2>
+          <p className="m-0 text-xs text-soft">{new Date().toLocaleDateString("vi-VN", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" })}</p>
+        </div>
+        <div role="tablist" className="flex rounded-xl bg-surface2 p-1">
+          {ky_.map(([v, ten]) => (
+            <button key={v} type="button" role="tab" aria-selected={ky === v} onClick={() => setKy(v)}
+              className={"relative cursor-pointer rounded-lg border-0 px-3 py-1.5 font-sans text-[12.5px] font-bold transition-colors duration-150 " + (ky === v ? "text-primary" : "bg-transparent text-soft hover:text-ink")}>
+              {ky === v && <motion.span layoutId="tk-ky" className="absolute inset-0 rounded-lg bg-surface shadow-sm" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
+              <span className="relative">{ten}</span>
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* ── Hàng biểu đồ ── */}
-      <div style={{ display: "grid", gap: 16, gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))" }}>
-        <div style={the}>
-          <div style={nhan}>{tr("Phân bố điểm các lượt", "Répartition des notes", "Score distribution")}</div>
-          {!tongLuot ? <Trong /> : (
-            <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-              <div style={{ width: 170, height: 170, position: "relative" }}>
-                <ResponsiveContainer>
-                  <PieChart>
-                    <Pie data={tk.phanBo.filter((b) => b.so)} dataKey="so" nameKey="ten"
-                      innerRadius={52} outerRadius={80} paddingAngle={2} stroke="none">
-                      {tk.phanBo.filter((b) => b.so).map((b) => <Cell key={b.ten} fill={b.mau} />)}
-                    </Pie>
-                    <Tooltip {...hopThoai} formatter={(v) => [tr(`${v} lượt`, `${v} tentatives`, `${v} attempts`), ""]} />
-                  </PieChart>
-                </ResponsiveContainer>
-                <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", pointerEvents: "none", textAlign: "center" }}>
-                  <div>
-                    <div style={{ fontSize: 22, fontWeight: 800, color: C.ink }}>{tongLuot}</div>
-                    <div style={{ fontSize: 11, color: C.soft }}>{tr("lượt", "tentatives", "attempts")}</div>
-                  </div>
-                </div>
-              </div>
-              <div style={{ display: "grid", gap: 8, flex: 1, minWidth: 140 }}>
-                {tk.phanBo.map((b) => (
-                  <div key={b.ten} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}>
-                    <span style={{ width: 10, height: 10, borderRadius: 999, background: b.mau, flexShrink: 0 }} />
-                    <span style={{ color: C.ink, flex: 1 }}>{b.ten}</span>
-                    <span style={{ color: C.soft, fontVariantNumeric: "tabular-nums" }}>
-                      {b.so} ({Math.round((b.so / tongLuot) * 100)} %)
-                    </span>
-                  </div>
-                ))}
-              </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-2.5 rounded-xl border border-solid border-line bg-surface px-3 py-1.5">
+          <button type="button" role="switch" aria-checked={tuDong} disabled={tat} onClick={doiTuDong}
+            title={tr("Tự động đồng bộ Google Sheets", "Synchronisation automatique", "Auto-sync Google Sheets")}
+            className={"relative h-5 w-9 shrink-0 cursor-pointer rounded-full border-0 transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50 " + (tuDong ? "bg-ok" : "bg-line-strong")}>
+            <span className={"absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-[left] duration-200 " + (tuDong ? "left-[18px]" : "left-0.5")} />
+          </button>
+          <div className="min-w-0 leading-tight">
+            <div className="text-[12px] font-extrabold text-ink">{tr("Tự động đồng bộ", "Synchro auto", "Auto-sync")}</div>
+            <div className="flex items-center gap-1.5 text-[11.5px]" role="status">
+              {tat ? <span className="text-soft">{tr("Tắt ở trang xem thử", "Désactivé en aperçu", "Off in preview")}</span>
+                : dang ? <span className="inline-flex items-center gap-1 text-primary"><Loader2 size={11} className="animate-spin" />{tr("Đang đồng bộ…", "Synchronisation…", "Syncing…")}</span>
+                : trangThai?.loi ? <span className="text-danger">{loiDongBo(trangThai.loi)}</span>
+                : luc ? <span className="inline-flex items-center gap-1 text-ok"><span className="h-1.5 w-1.5 rounded-full bg-ok motion-safe:animate-pulse" />{tr(`Đã cập nhật lúc ${gio(luc)}`, `Mis à jour à ${gio(luc)}`, `Updated at ${gio(luc)}`)}</span>
+                : <span className="text-soft">{tr("Chưa đồng bộ lần nào", "Jamais synchronisé", "Never synced")}</span>}
             </div>
-          )}
+          </div>
         </div>
+        <button type="button" onClick={chay} disabled={tat || dang} className={NUT + " disabled:cursor-not-allowed disabled:opacity-60"}>
+          <RefreshCw size={15} className={dang ? "motion-safe:animate-spin" : ""} />
+          {trangThai?.loi ? tr("Thử lại", "Réessayer", "Retry") : tr("Đồng bộ ngay", "Synchroniser", "Sync now")}
+        </button>
+        <button type="button" onClick={moSheets} className={NUT}><ExternalLink size={15} />{tr("Mở Google Sheets", "Ouvrir Google Sheets", "Open Google Sheets")}</button>
+        <button type="button" onClick={() => tk && xuatCsv(tk, bai)} className={NUT}><Download size={15} />{tr("Tải CSV", "Télécharger CSV", "Download CSV")}</button>
+      </div>
+      {bao && <p className="m-0 w-full text-right text-xs font-semibold text-soft" role="status">{bao}</p>}
+    </div>
+  );
+}
 
-        <div style={the}>
-          <div style={nhan}>{tr("Điểm trung bình theo kỹ năng", "Moyenne par compétence", "Average by skill")}</div>
-          {!tk.theoKyNang.length ? <Trong /> : (
-            <div style={{ width: "100%", height: 200 }}>
-              <ResponsiveContainer>
-                <BarChart data={tk.theoKyNang} margin={{ top: 6, right: 4, left: -18, bottom: 0 }}>
-                  <CartesianGrid vertical={false} stroke={C.line} />
-                  <XAxis dataKey="k" tick={{ fontSize: 11, fill: C.soft }} axisLine={false} tickLine={false} />
-                  <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: C.soft }} axisLine={false} tickLine={false} />
-                  <Tooltip {...hopThoai} cursor={{ fill: C.line, opacity: 0.4 }}
-                    formatter={(v, _k, p) => [tr(`${v} % · ${p.payload.n} lượt`, `${v} % · ${p.payload.n} tentatives`, `${v}% · ${p.payload.n} attempts`), "Trung bình"]} />
-                  <Bar dataKey="tb" fill={C.primary} radius={[6, 6, 0, 0]} maxBarSize={44} />
-                </BarChart>
-              </ResponsiveContainer>
+function xuatCsv(tk, bai = {}) {
+  const ten = new Map(tk.hs.map((h) => [h.acc.id, h.acc.name]));
+  const rows = [[tr("Học sinh", "Élève", "Student"), tr("Số lượt", "Tentatives", "Attempts"), tr("Điểm TB (%)", "Moyenne (%)", "Average (%)"), tr("Tỷ lệ đạt (%)", "Réussite (%)", "Pass rate (%)"), tr("Lần cuối", "Dernière fois", "Last time")]];
+  tk.hs.forEach((h) => rows.push([h.acc.name, h.n, h.tb == null ? "" : Math.round(h.tb), h.dat == null ? "" : Math.round(h.dat), h.cuoi ? new Date(h.cuoi).toLocaleString("vi-VN") : ""]));
+  rows.push([], [tr("Thời gian", "Date", "Time"), tr("Học sinh", "Élève", "Student"), tr("Bài", "Exercice", "Exercise"), tr("Điểm (%)", "Note (%)", "Score (%)"), tr("Phút", "Min", "Min")]);
+  [...tk.dsKy].sort((a, b) => b.t - a.t).forEach((r) => rows.push([new Date(r.t).toLocaleString("vi-VN"), ten.get(r.user_id) ?? "", bai[r.exercise_id]?.title ?? r.exercise_id ?? "", r.p == null ? "" : Math.round(r.p), r.giay_lam > 0 ? Math.round(r.giay_lam / 60) : ""]));
+  const csv = rows.map((r) => r.map((c) => `"${String(c ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
+  a.download = `fracile_thong_ke_${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+/* ── Thẻ KPI ── */
+function Kpi({ i, icon: Icon, mau, nhan, so, phu, xu }) {
+  const gt = xu == null ? null : xu.pct ?? xu.diem;
+  const len = gt != null && gt > 0.5, xuong = gt != null && gt < -0.5;
+  const XuIcon = len ? TrendingUp : xuong ? TrendingDown : Minus;
+  return (
+    <div className={THE + " mcf-rise transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transform-none"} style={{ "--mcf-delay": `${i * 60}ms` }}>
+      <div className="flex items-start justify-between gap-3">
+        <div className="text-[13px] font-bold text-soft">{nhan}</div>
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl" style={{ color: mau, background: `color-mix(in srgb, ${mau} 13%, transparent)` }}><Icon size={19} /></span>
+      </div>
+      <div className="mt-1 flex flex-wrap items-baseline gap-2">
+        <span className="text-[30px] font-extrabold leading-none text-ink [font-variant-numeric:tabular-nums]">{so}</span>
+        {gt != null && (
+          <span className={"inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[11.5px] font-extrabold " + (len ? "bg-ok-soft text-ok" : xuong ? "bg-danger-soft text-danger" : "bg-surface2 text-soft")}>
+            <XuIcon size={12} />{gt > 0 ? "+" : ""}{xu.pct != null ? `${gt.toFixed(1)} %` : tr(`${Math.round(gt)} điểm`, `${Math.round(gt)} pts`, `${Math.round(gt)} pts`)}
+          </span>
+        )}
+      </div>
+      <div className="mt-2 text-xs text-soft">{gt == null ? tr("Chưa có kỳ trước để so", "Pas de période précédente à comparer", "No previous period to compare") : tr("so với kỳ trước", "vs période précédente", "vs previous period")}</div>
+      <div className="mt-0.5 text-xs text-soft">{phu}</div>
+    </div>
+  );
+}
+
+/* ── Biểu đồ ── */
+function TrongBD({ chu }) {
+  return <p className="m-0 py-8 text-center text-sm text-soft">{chu || tr("Chưa có lượt làm bài nào được chấm trong kỳ này.", "Aucune tentative notée sur cette période.", "No graded attempts in this period.")}</p>;
+}
+
+function BieuDoHoatDong({ tk, ky }) {
+  return (
+    <div className={THE}>
+      <h3 className={NHAN}>{ky === 7 ? tr("Hoạt động 7 ngày qua", "Activité des 7 derniers jours", "Activity, last 7 days") : tr("Hoạt động 30 ngày qua", "Activité des 30 derniers jours", "Activity, last 30 days")}</h3>
+      <div className="h-[250px] w-full">
+        <ResponsiveContainer>
+          <AreaChart data={tk.ngay} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
+            <defs>
+              <linearGradient id="tk-luot" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={C.primary} stopOpacity={0.32} /><stop offset="100%" stopColor={C.primary} stopOpacity={0} /></linearGradient>
+              <linearGradient id="tk-phut" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#8B5CF6" stopOpacity={0.18} /><stop offset="100%" stopColor="#8B5CF6" stopOpacity={0} /></linearGradient>
+            </defs>
+            <CartesianGrid vertical={false} stroke={C.line} />
+            <XAxis dataKey="ngay" tick={{ fontSize: 11, fill: C.soft }} axisLine={false} tickLine={false} interval="preserveStartEnd" minTickGap={14} />
+            <YAxis yAxisId="l" allowDecimals={false} tick={{ fontSize: 11, fill: C.soft }} axisLine={false} tickLine={false} />
+            <YAxis yAxisId="p" orientation="right" hide />
+            <Tooltip {...hopThoai} cursor={{ stroke: C.line, strokeWidth: 1.5 }} />
+            {tk.tbTruoc != null && (
+              <ReferenceLine yAxisId="l" y={tk.tbTruoc} stroke={C.soft} strokeDasharray="5 5"
+                label={{ value: tr("TB kỳ trước", "Moy. préc.", "Prev. avg"), position: "insideTopRight", fontSize: 10.5, fill: C.soft }} />
+            )}
+            <Area yAxisId="p" type="monotone" dataKey="phut" name={tr("Phút học", "Minutes", "Minutes")} stroke="#8B5CF6" strokeWidth={1.8} fill="url(#tk-phut)" />
+            <Area yAxisId="l" type="monotone" dataKey="luot" name={tr("Lượt nộp", "Tentatives", "Attempts")} stroke={C.primary} strokeWidth={2.6} fill="url(#tk-luot)" activeDot={{ r: 5 }} />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
+      <div className="mt-2 flex flex-wrap gap-4 text-[11.5px] text-soft">
+        <span className="inline-flex items-center gap-1.5"><span className="h-2 w-4 rounded-full" style={{ background: C.primary }} />{tr("Lượt nộp", "Tentatives", "Attempts")}</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-2 w-4 rounded-full" style={{ background: "#8B5CF6" }} />{tr("Phút học", "Minutes", "Minutes")}</span>
+        {tk.tbTruoc != null && <span className="inline-flex items-center gap-1.5"><span className="w-4 border-0 border-t-2 border-dashed border-soft" />{tr("Trung bình mỗi ngày kỳ trước", "Moyenne quotidienne précédente", "Previous daily average")}</span>}
+      </div>
+    </div>
+  );
+}
+
+function BieuDoRadar({ tk }) {
+  const d = tk.kyNang;
+  return (
+    <div className={THE}>
+      <h3 className={NHAN}>{tr("Năng lực theo kỹ năng", "Compétences", "Skills")}</h3>
+      {d.length < 3 ? (
+        <p className="m-0 text-sm text-soft">
+          {d.length ? tr("Cần ít nhất 3 kỹ năng có điểm để vẽ radar: ", "Il faut au moins 3 compétences notées : ", "Need at least 3 graded skills: ") + d.map((r) => `${r.k} ${r.tb} %`).join(", ")
+            : tr("Chưa có điểm theo kỹ năng trong kỳ này.", "Pas de notes par compétence sur cette période.", "No skill scores in this period.")}
+        </p>
+      ) : (
+        <div className="h-[230px] w-full">
+          <ResponsiveContainer>
+            <RadarChart data={d} outerRadius="70%">
+              <PolarGrid stroke={C.line} />
+              <PolarAngleAxis dataKey="k" tick={({ x, y, payload, textAnchor }) => {
+                const r = d.find((v) => v.k === payload.value);
+                return (<text x={x} y={y} textAnchor={textAnchor} fontSize={11} fill={C.soft}>
+                  <tspan x={x} dy="0">{payload.value}</tspan><tspan x={x} dy="13" fontWeight="800" fill={C.ink}>{r?.tb} %</tspan>
+                </text>);
+              }} />
+              <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
+              <Tooltip {...hopThoai} formatter={(v, _k, p) => [tr(`${v} % · ${p.payload.n} lượt`, `${v} % · ${p.payload.n} tentatives`, `${v}% · ${p.payload.n} attempts`), tr("Trung bình", "Moyenne", "Average")]} />
+              <Radar dataKey="tb" stroke={C.primary} fill={C.primary} fillOpacity={0.22} strokeWidth={2} dot={{ r: 3 }} />
+            </RadarChart>
+          </ResponsiveContainer>
+        </div>
+      )}
+      {tk.yeuNhat && (
+        <div className="mt-2 flex items-start gap-2 rounded-xl bg-warn-soft px-3 py-2 text-xs text-ink">
+          <AlertTriangle size={14} className="mt-0.5 shrink-0 text-warn" />
+          <span>{tr(`Lớp yếu nhất ở « ${tk.yeuNhat.k} » (${tk.yeuNhat.tb} %): nên giao thêm bài kỹ năng này.`, `Point faible : « ${tk.yeuNhat.k} » (${tk.yeuNhat.tb} %). Donnez plus d'exercices sur cette compétence.`, `Weakest skill: "${tk.yeuNhat.k}" (${tk.yeuNhat.tb}%). Assign more practice here.`)}</span>
+        </div>
+      )}
+      <p className="m-0 mt-2 text-[11.5px] text-soft">{tr("Chỉ kỹ năng có điểm máy chấm; Viết, Nói không có trục giả bằng 0.", "Seules les compétences notées automatiquement ; pas d'axe à 0 fictif pour l'écrit et l'oral.", "Only auto-graded skills; writing and speaking get no fake zero axis.")}</p>
+    </div>
+  );
+}
+
+function BieuDoPhanBo({ tk }) {
+  const tong = tk.cham.length, coSo = tk.phanBo.filter((b) => b.so);
+  return (
+    <div className={THE}>
+      <h3 className={NHAN}>{tr("Phân bổ điểm các lượt", "Répartition des notes", "Score distribution")}</h3>
+      {!tong ? <TrongBD /> : (
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="relative h-[160px] w-[160px] shrink-0">
+            <ResponsiveContainer>
+              <PieChart>
+                <Pie data={coSo} dataKey="so" nameKey="ten" innerRadius={50} outerRadius={76} paddingAngle={2} stroke="none" cornerRadius={4}>
+                  {coSo.map((b) => <Cell key={b.ten} fill={b.mau} />)}
+                </Pie>
+                <Tooltip {...hopThoai} formatter={(v) => [tr(`${v} lượt`, `${v} tentatives`, `${v} attempts`), ""]} />
+              </PieChart>
+            </ResponsiveContainer>
+            <div className="pointer-events-none absolute inset-0 grid place-items-center text-center">
+              <div><div className="text-2xl font-extrabold text-ink">{tong}</div><div className="text-[11px] text-soft">{tr("lượt", "tentatives", "attempts")}</div></div>
             </div>
-          )}
+          </div>
+          <div className="grid min-w-[150px] flex-1 gap-2">
+            {tk.phanBo.map((b) => (
+              <div key={b.ten} className="grid grid-cols-[10px_1fr_auto] items-center gap-2 text-[12.5px]">
+                <span className="h-2.5 w-2.5 rounded-full" style={{ background: b.mau }} />
+                <span className="text-ink">{b.ten}</span>
+                <span className="text-right text-soft [font-variant-numeric:tabular-nums]">{b.so} · {Math.round((b.so / tong) * 100)} %</span>
+              </div>
+            ))}
+          </div>
         </div>
+      )}
+    </div>
+  );
+}
 
-        <div style={the}>
-          <div style={nhan}>{tr("Học sinh điểm cao nhất", "Meilleurs élèves", "Top students")}</div>
-          {!top.length ? <Trong /> : (
-            <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 4 }}>
-              {top.map((h, i) => (
-                <li key={h.acc.id} className="hover:bg-surface2"
-                  style={{ display: "flex", alignItems: "center", gap: 12, padding: "8px 10px", borderRadius: 10 }}>
-                  <span style={{ width: 24, height: 24, borderRadius: 999, display: "grid", placeItems: "center",
-                    fontSize: 12, fontWeight: 800, background: C.primarySoft, color: C.primary }}>{i + 1}</span>
-                  <span style={{ flex: 1, color: C.ink, fontWeight: 600, fontSize: 14 }}>{h.acc.name}</span>
-                  <span style={{ fontSize: 12, color: C.soft }}>{h.n} {tr("lượt", "tentatives", "attempts")}</span>
-                  <span style={{ color: C.ok, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>{pct(h.tb)}</span>
+function BieuDoKyNang({ tk }) {
+  return (
+    <div className={THE}>
+      <h3 className={NHAN}>{tr("Điểm trung bình theo kỹ năng", "Moyenne par compétence", "Average by skill")}</h3>
+      {!tk.kyNang.length ? <TrongBD /> : (
+        <div className="h-[230px] w-full">
+          <ResponsiveContainer>
+            <BarChart data={tk.kyNang} margin={{ top: 10, right: 6, left: -20, bottom: 0 }}>
+              <CartesianGrid vertical={false} stroke={C.line} />
+              <XAxis dataKey="k" tick={{ fontSize: 10.5, fill: C.soft }} axisLine={false} tickLine={false} interval={0} angle={-28} textAnchor="end" height={52} />
+              <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: C.soft }} axisLine={false} tickLine={false} />
+              <ReferenceLine y={NGUONG_DAT} stroke={C.ok} strokeDasharray="5 4" strokeWidth={1.5} ifOverflow="extendDomain" />
+              <Tooltip {...hopThoai} cursor={{ fill: C.surface2 }}
+                formatter={(v, _k, p) => [tr(`${v} % · ${p.payload.n} lượt`, `${v} % · ${p.payload.n} tentatives`, `${v}% · ${p.payload.n} attempts`), tr("Trung bình", "Moyenne", "Average")]} />
+              <Bar dataKey="tb" radius={[8, 8, 0, 0]} maxBarSize={40}>
+                {tk.kyNang.map((r) => <Cell key={r.k} fill={r.tb >= NGUONG_DAT ? C.primary : C.danger} />)}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      )}
+      {!!tk.kyNang.length && (
+        <div className="mt-2 flex flex-wrap gap-4 text-[11.5px] text-soft">
+          <span className="inline-flex items-center gap-1.5"><span className="w-4 border-0 border-t-2 border-dashed border-ok" />{tr(`Mốc đạt ${NGUONG_DAT} %`, `Seuil ${NGUONG_DAT} %`, `Pass mark ${NGUONG_DAT}%`)}</span>
+          <span className="inline-flex items-center gap-1.5"><span className="h-2 w-3 rounded-sm bg-danger" />{tr("Dưới mốc", "Sous le seuil", "Below")}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const HUY_CHUONG = ["#E5A93C", "#9AA4B2", "#C27C4E"];
+const chuDau = (ten = "") => ten.trim().split(/\s+/).pop()?.[0]?.toUpperCase() || "?";
+
+function BangXepHang({ tk, onChon }) {
+  const top = tk.hs.filter((h) => h.n).sort((a, b) => b.tb - a.tb || b.n - a.n).slice(0, 5);
+  return (
+    <div className={THE}>
+      <h3 className={NHAN}>{tr("Học sinh điểm cao nhất", "Meilleurs élèves", "Top students")}</h3>
+      {!top.length ? <TrongBD /> : (
+        <ol className="m-0 grid list-none gap-1 p-0">
+          {top.map((h, i) => (
+            <li key={h.acc.id}>
+              <button type="button" onClick={() => onChon(h)}
+                className="grid w-full cursor-pointer grid-cols-[26px_32px_minmax(0,1fr)_auto] items-center gap-2.5 rounded-xl border-0 bg-transparent px-2 py-2 text-left font-sans transition-colors duration-150 hover:bg-surface2">
+                {i < 3 ? <Medal size={20} style={{ color: HUY_CHUONG[i] }} /> : <span className="text-center text-[12px] font-extrabold text-soft">{i + 1}</span>}
+                <span className="grid h-8 w-8 place-items-center rounded-full bg-primary-soft text-[13px] font-extrabold text-primary">{chuDau(h.acc.name)}</span>
+                <span className="min-w-0">
+                  <span className="block truncate text-[13.5px] font-bold text-ink">{h.acc.name}</span>
+                  <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-surface2"><span className="block h-full rounded-full bg-ok" style={{ width: `${Math.round(h.tb)}%` }} /></span>
+                </span>
+                <span className="text-right leading-tight">
+                  <span className="block text-[13px] font-extrabold text-ok [font-variant-numeric:tabular-nums]">{pct(h.tb)}</span>
+                  <span className="block text-[11px] text-soft">{tr(`${h.n} lượt`, `${h.n} tent.`, `${h.n} att.`)}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  );
+}
+
+/* ── Bảng từng học sinh ── */
+function BangHocSinh({ tk, onChon }) {
+  const [q, setQ] = useState("");
+  const [loc, setLoc] = useState("tat");
+  const [sx, setSx] = useState({ cot: "n", tang: false });
+  const bayGio = Date.now();
+  const locs = [
+    ["tat", tr("Tất cả", "Tous", "All")],
+    ["yeu", tr("Cần hỗ trợ < 50 %", "À aider < 50 %", "Needs help < 50%")],
+    ["gioi", tr("Xuất sắc ≥ 80 %", "Excellents ≥ 80 %", "Excellent ≥ 80%")],
+    ["im", tr("Chưa hoạt động 7 ngày", "Inactifs 7 jours", "Inactive 7 days")],
+  ];
+  const ds = useMemo(() => {
+    const khong = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").toLowerCase();
+    const tim = khong(q.trim());
+    let x = tk.hs.filter((h) => !tim || khong(h.acc.name || "").includes(tim));
+    if (loc === "yeu") x = x.filter((h) => h.tb != null && h.tb < 50);
+    if (loc === "gioi") x = x.filter((h) => h.tb != null && h.tb >= 80);
+    if (loc === "im") x = x.filter((h) => !h.cuoi || h.cuoi < bayGio - 7 * NGAY);
+    const v = (h) => (sx.cot === "ten" ? (h.acc.name || "") : h[sx.cot] ?? -1);
+    return [...x].sort((a, b) => { const r = sx.cot === "ten" ? v(a).localeCompare(v(b), "vi") : v(a) - v(b); return sx.tang ? r : -r; });
+  }, [tk, q, loc, sx, bayGio]);
+
+  const Cot = ({ cot, children, phai }) => (
+    <th className={"bg-surface2 px-3 py-2.5 text-[11px] font-extrabold uppercase tracking-wide text-soft " + (phai ? "text-right" : "text-left")}>
+      {cot ? (
+        <button type="button" onClick={() => setSx((s) => ({ cot, tang: s.cot === cot ? !s.tang : false }))}
+          className={"inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 font-sans text-[11px] font-extrabold uppercase tracking-wide " + (sx.cot === cot ? "text-primary" : "text-soft hover:text-ink")}>
+          {children}<ArrowUpDown size={11} />
+        </button>
+      ) : children}
+    </th>
+  );
+
+  return (
+    <div className={THE}>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h3 className="m-0 text-[13px] font-extrabold text-ink">{tr("Kết quả từng học sinh", "Résultats par élève", "Results by student")}</h3>
+        <label className="flex min-w-[200px] items-center gap-2 rounded-xl border border-solid border-line bg-surface px-3 py-1.5">
+          <Search size={15} className="text-soft" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("Tìm học sinh…", "Rechercher un élève…", "Search a student…")}
+            className="min-w-0 flex-1 border-0 bg-transparent font-sans text-[13px] text-ink outline-none" />
+        </label>
+      </div>
+      <div className="mb-3 flex flex-wrap gap-1.5">
+        {locs.map(([v, ten]) => (
+          <button key={v} type="button" onClick={() => setLoc(v)}
+            className={"cursor-pointer rounded-full border border-solid px-3 py-1 font-sans text-[12px] font-bold transition-colors duration-150 " + (loc === v ? "border-primary bg-primary-soft text-primary" : "border-line bg-surface text-soft hover:text-ink")}>
+            {ten}
+          </button>
+        ))}
+      </div>
+      <div className="no-scrollbar overflow-x-auto">
+        <table className="w-full min-w-[680px] border-collapse">
+          <thead><tr>
+            <Cot cot="ten">{tr("Học sinh", "Élève", "Student")}</Cot>
+            <Cot cot="n">{tr("Số lượt", "Tentatives", "Attempts")}</Cot>
+            <Cot cot="tb">{tr("Điểm TB", "Moyenne", "Average")}</Cot>
+            <Cot cot="dat">{tr("Tỷ lệ đạt", "Réussite", "Pass rate")}</Cot>
+            <Cot>{tr("Xu hướng", "Tendance", "Trend")}</Cot>
+            <Cot cot="cuoi" phai>{tr("Lần cuối", "Dernière fois", "Last active")}</Cot>
+          </tr></thead>
+          <tbody>
+            {ds.map((h) => (
+              <tr key={h.acc.id} onClick={() => onChon(h)} className="cursor-pointer transition-colors duration-150 hover:bg-surface2">
+                <td className="border-0 border-b border-solid border-line px-3 py-2.5">
+                  <span className="flex items-center gap-2.5">
+                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary-soft text-[12px] font-extrabold text-primary">{chuDau(h.acc.name)}</span>
+                    <span className="truncate text-[13.5px] font-bold text-ink">{h.acc.name}</span>
+                  </span>
+                </td>
+                <td className="border-0 border-b border-solid border-line px-3 py-2.5 text-[13.5px] text-ink [font-variant-numeric:tabular-nums]">{h.n}</td>
+                <td className={"border-0 border-b border-solid border-line px-3 py-2.5 text-[13.5px] font-extrabold [font-variant-numeric:tabular-nums] " + (h.tb == null ? "text-soft" : h.tb >= NGUONG_DAT ? "text-ok" : "text-danger")}>{pct(h.tb)}</td>
+                <td className="border-0 border-b border-solid border-line px-3 py-2.5 text-[13.5px] text-ink [font-variant-numeric:tabular-nums]">{pct(h.dat)}</td>
+                <td className="border-0 border-b border-solid border-line px-3 py-2.5"><XuHuong ds={h.ds} /></td>
+                <td className="border-0 border-b border-solid border-line px-3 py-2.5 text-right text-[12.5px] text-soft">
+                  {h.cuoi ? new Date(h.cuoi).toLocaleDateString("vi-VN") : tr("Chưa làm bài", "Pas commencé", "Not started")}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {!ds.length && <p className="m-0 py-6 text-center text-sm text-soft">{tr("Không có học sinh nào khớp bộ lọc.", "Aucun élève ne correspond.", "No student matches.")}</p>}
+      </div>
+      <p className="m-0 mt-3 text-[11.5px] text-soft">{tr("Số lượt, điểm, tỷ lệ đạt tính trong kỳ đã chọn, trên lượt có điểm máy chấm (Viết, Nói không tính). Bấm một dòng để xem nhanh.", "Calculé sur la période choisie, tentatives notées automatiquement (hors écrit et oral). Cliquez une ligne pour le détail.", "Computed for the selected period on auto-graded attempts (writing and speaking excluded). Click a row for details.")}</p>
+    </div>
+  );
+}
+
+function XuHuong({ ds }) {
+  if (ds.length < 2) return <span className="text-[12.5px] text-soft">—</span>;
+  const d = ds.slice(-8).map((r, i) => ({ i, p: Math.round(r.p) }));
+  const lech = d[d.length - 1].p - d[0].p, mau = lech >= 0 ? C.ok : C.danger;
+  return (
+    <span className="flex items-center gap-2" title={d.map((x) => x.p + "%").join(" → ")}>
+      <span className="block h-7 w-24">
+        <ResponsiveContainer>
+          <LineChart data={d}><YAxis hide domain={[0, 100]} /><Line type="monotone" dataKey="p" stroke={mau} strokeWidth={2} dot={false} isAnimationActive={false} /></LineChart>
+        </ResponsiveContainer>
+      </span>
+      <span className={"text-[12px] font-extrabold [font-variant-numeric:tabular-nums] " + (lech >= 0 ? "text-ok" : "text-danger")}>{lech > 0 ? "+" : ""}{lech}</span>
+    </span>
+  );
+}
+
+/* ── Xem nhanh một học sinh ── */
+function XemNhanh({ h, bai, onDong }) {
+  useEffect(() => {
+    const k = (e) => e.key === "Escape" && onDong();
+    window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
+  }, [onDong]);
+  const gan = [...h.tatCa].sort((a, b) => b.t - a.t).slice(0, 20);
+  return (
+    <div className="fixed inset-0 z-50 flex justify-end bg-black/30" onClick={onDong} role="dialog" aria-modal="true" aria-label={h.acc.name}>
+      <motion.aside initial={{ x: 40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 380, damping: 36 }}
+        onClick={(e) => e.stopPropagation()} className="flex h-full w-full max-w-md flex-col overflow-hidden bg-surface shadow-2xl">
+        <div className="flex items-center gap-3 border-0 border-b border-solid border-line p-4">
+          <span className="grid h-10 w-10 place-items-center rounded-full bg-primary-soft text-[15px] font-extrabold text-primary">{chuDau(h.acc.name)}</span>
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-[15px] font-extrabold text-ink">{h.acc.name}</div>
+            <div className="text-xs text-soft">{tr(`${h.n} lượt có điểm trong kỳ · TB ${pct(h.tb)} · đạt ${pct(h.dat)}`, `${h.n} tentatives notées · moy. ${pct(h.tb)} · réussite ${pct(h.dat)}`, `${h.n} graded · avg ${pct(h.tb)} · pass ${pct(h.dat)}`)}</div>
+          </div>
+          <button type="button" onClick={onDong} aria-label={tr("Đóng", "Fermer", "Close")} className="grid h-9 w-9 cursor-pointer place-items-center rounded-xl border-0 bg-surface2 text-soft hover:text-ink"><X size={17} /></button>
+        </div>
+        <div className="flex-1 overflow-y-auto p-4">
+          <p className="m-0 mb-2 text-[12px] font-extrabold uppercase tracking-wide text-soft">{tr("Bài đã làm gần đây", "Exercices récents", "Recent exercises")}</p>
+          {!gan.length ? <p className="m-0 text-sm text-soft">{tr("Học sinh này chưa làm bài nào.", "Aucun exercice fait.", "No exercises yet.")}</p> : (
+            <ul className="m-0 grid list-none gap-1.5 p-0">
+              {gan.map((r, i) => (
+                <li key={i} className="flex items-center gap-3 rounded-xl bg-surface2 px-3 py-2">
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[13px] font-bold text-ink">{bai?.[r.exercise_id]?.title ?? r.exercise_id ?? "—"}</span>
+                    <span className="block text-[11.5px] text-soft">{new Date(r.t).toLocaleString("vi-VN")}{r.mode === "exam" ? tr(" · thi thử", " · examen blanc", " · mock exam") : ""}</span>
+                  </span>
+                  <span className={"text-[13px] font-extrabold [font-variant-numeric:tabular-nums] " + (!r.finished_at ? "text-soft" : r.p == null ? "text-soft" : r.p >= NGUONG_DAT ? "text-ok" : "text-danger")}>
+                    {!r.finished_at ? tr("bỏ dở", "abandonné", "abandoned") : r.p == null ? tr("chờ chấm", "à corriger", "ungraded") : pct(r.p)}
+                  </span>
                 </li>
               ))}
-            </ol>
+            </ul>
           )}
         </div>
-      </div>
-
-      {/* ── Bảng chi tiết ── */}
-      <div style={{ ...the, overflowX: "auto" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
-          <div style={{ ...S.label, margin: 0 }}>{tr("Kết quả từng học sinh", "Résultats par élève", "Results by student")}</div>
-          <button style={{ ...S.btn(false), display: "inline-flex", alignItems: "center", gap: 6 }} onClick={xuatCSV}>
-            <Download size={15} /> {tr("Xuất CSV", "Exporter CSV", "Export CSV")}
-          </button>
-        </div>
-        {!accounts.length ? <p style={{ color: C.soft, margin: 0 }}>{tr("Chưa có học sinh nào.", "Aucun élève.", "No students yet.")}</p> : (
-          <table style={{ borderCollapse: "collapse", width: "100%", minWidth: 640 }}>
-            <thead>
-              <tr>
-                {[tr("Học sinh", "Élève", "Student"), tr("Số lượt", "Tentatives", "Attempts"), tr("Điểm TB", "Moyenne", "Average"), tr("Tỷ lệ đạt", "Réussite", "Pass rate"), tr("Xu hướng", "Tendance", "Trend"), tr("Lần cuối", "Dernière fois", "Last time")].map((h) => (
-                  <th key={h} style={{ fontSize: 11.5, textTransform: "uppercase", letterSpacing: 0.5, color: C.soft,
-                    textAlign: "left", padding: "9px 12px", background: C.surface2, fontWeight: 700 }}>{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {[...tk.hs].sort((a, b) => b.n - a.n || (b.tb ?? 0) - (a.tb ?? 0)).map((h) => {
-                const td = { fontSize: 14, padding: "10px 12px", borderBottom: `1px solid ${C.line}`, color: C.ink, fontVariantNumeric: "tabular-nums" };
-                return (
-                  <tr key={h.acc.id}>
-                    <td style={{ ...td, fontWeight: 700 }}>{h.acc.name}</td>
-                    <td style={td}>{h.n}</td>
-                    <td style={{ ...td, fontWeight: 700, color: h.tb == null ? C.soft : h.tb >= NGUONG_DAT ? C.ok : C.danger }}>{pct(h.tb)}</td>
-                    <td style={{ ...td, color: h.dat == null ? C.soft : C.ink }}>{pct(h.dat)}</td>
-                    <td style={td}><DuongXuHuong ds={h.ds} /></td>
-                    <td style={{ ...td, color: C.soft, fontSize: 13 }}>
-                      {h.cuoi ? new Date(h.cuoi).toLocaleDateString("vi-VN") : tr("Chưa làm bài", "Pas commencé", "Not started")}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        )}
-        <p style={{ fontSize: 12, color: C.soft, marginTop: 10, marginBottom: 0 }}>
-          {tr("Tính trên các lượt đã nộp và được máy chủ chấm (luyện tập và thi thử). Phần viết/nói không có điểm máy chấm nên không tính vào đây.", "Calculé sur les tentatives rendues et corrigées par le serveur (entraînement et examens blancs). L'écrit et l'oral ne sont pas inclus.", "Based on submitted attempts graded by the server (practice and mock exams). Writing and speaking aren't included.")}
-        </p>
-      </div>
+      </motion.aside>
     </div>
   );
 }
 
-function Kpi({ icon: Icon, mau, nhan: ten, so, phu, mauPhu }) {
+/* ── Khung chờ ── */
+function Khung() {
+  const o = "rounded-2xl bg-surface2 motion-safe:animate-pulse";
   return (
-    <div style={{ ...the, display: "flex", gap: 14, alignItems: "flex-start" }}>
-      <span style={{ width: 42, height: 42, borderRadius: 999, display: "grid", placeItems: "center", flexShrink: 0,
-        color: mau, background: `color-mix(in srgb, ${mau} 14%, transparent)` }}>
-        <Icon size={20} />
-      </span>
-      <div style={{ minWidth: 0 }}>
-        <div style={{ fontSize: 13, color: C.soft }}>{ten}</div>
-        <div style={{ fontSize: 28, fontWeight: 800, color: C.ink, lineHeight: 1.15, fontVariantNumeric: "tabular-nums" }}>{so}</div>
-        <div style={{ fontSize: 12, color: mauPhu ?? C.soft, marginTop: 2 }}>{phu}</div>
-      </div>
+    <div className="grid gap-4" aria-busy="true" aria-label={tr("Đang tải số liệu…", "Chargement…", "Loading…")}>
+      <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(220px,1fr))]">{[0, 1, 2, 3].map((i) => <div key={i} className={o + " h-[132px]"} />)}</div>
+      <div className="grid gap-4 lg:grid-cols-[65fr_35fr]"><div className={o + " h-[310px]"} /><div className={o + " h-[310px]"} /></div>
+      <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(290px,1fr))]">{[0, 1, 2].map((i) => <div key={i} className={o + " h-[250px]"} />)}</div>
     </div>
   );
-}
-
-/* Đường điểm 8 lượt gần nhất. Dưới 2 lượt thì không có "xu hướng" nào để vẽ. */
-function DuongXuHuong({ ds }) {
-  if (ds.length < 2) return <span style={{ color: C.soft, fontSize: 12.5 }}>—</span>;
-  const d = ds.slice(-8).map((r, i) => ({ i, p: Math.round(r.p) }));
-  const len = d[d.length - 1].p >= d[0].p;
-  return (
-    <div style={{ width: 96, height: 28 }} title={d.map((x) => x.p + "%").join(" → ")}>
-      <ResponsiveContainer>
-        <LineChart data={d}>
-          <YAxis hide domain={[0, 100]} />
-          <Line dataKey="p" stroke={len ? C.ok : C.danger} strokeWidth={2} dot={false} isAnimationActive={false} />
-        </LineChart>
-      </ResponsiveContainer>
-    </div>
-  );
-}
-
-function Trong() {
-  return <p style={{ color: C.soft, fontSize: 14, margin: 0 }}>{tr("Chưa có lượt làm bài nào được chấm.", "Aucune tentative corrigée.", "No graded attempts yet.")}</p>;
 }
