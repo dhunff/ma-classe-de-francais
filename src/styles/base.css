@@ -734,3 +734,8 @@ html.mcf-dark-root .leon-chat[data-chu-de="keo-ngot"], .mcf-dark .leon-chat[data
 .mcf-eq > span:nth-child(3) { animation-delay: -.6s; }
 @keyframes mcfEq { 0%, 100% { transform: scaleY(.35); } 50% { transform: scaleY(1); } }
 @media (prefers-reduced-motion: reduce) { .mcf-eq > span { animation: none; transform: scaleY(.7); } }
+
+/* Nội dung nhóm từ mới hiện ra: mờ dần + trượt nhẹ (ThanhNhom, 13/12). */
+.mcf-nhom-vao { animation: mcfNhomVao .32s cubic-bezier(.22,1,.36,1) both; }
+@keyframes mcfNhomVao { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .mcf-nhom-vao { animation: none; } }

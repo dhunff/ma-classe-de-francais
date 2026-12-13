@@ -1,6 +1,6 @@
 import React, { useId, useMemo } from "react";
 import { motion, MotionConfig } from "framer-motion";
-import { Volume2, Check, Lightbulb } from "lucide-react";
+import { Volume2, Check, Lightbulb, Zap } from "lucide-react";
 import { tr } from "./i18n.jsx";
 import { docCau } from "./docCau.jsx";
 
@@ -41,27 +41,49 @@ export function CauTruc({ chu }) {
    Bên phải: tiến độ « x/n nhóm đã xong » + thanh mảnh (chủ dự án yêu cầu 12/12). */
 export function ThanhNhom({ soNhom, nhom, caBang, daXong, onNhom, onCaBang }) {
   const id = useId();
-  const xongN = daXong.size;
-  const nut = (bat, xong, onClick, noiDung, key) => (
-    <button key={key} type="button" role="tab" aria-selected={bat} onClick={onClick}
-      className={"relative inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full border border-solid px-3.5 py-1.5 font-sans text-xs font-extrabold transition-colors duration-200 " +
-        (bat ? "border-transparent bg-transparent text-on-primary" : xong ? "border-ok/40 bg-ok-soft text-ok hover:border-ok" : "border-line bg-surface text-soft hover:border-primary hover:text-primary")}>
-      {bat && <motion.span layoutId={`vien-${id}`} className="absolute inset-0 -z-0 rounded-full bg-primary shadow-sm" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
-      <span className="relative inline-flex items-center gap-1">{xong && !bat && <Check size={12} strokeWidth={3} />}{noiDung}</span>
-    </button>
-  );
+  const xongN = daXong.size, het = xongN >= soNhom, pt = Math.round((xongN / soNhom) * 100);
+  const nhacNhe = "transition-[transform,box-shadow,border-color,background-color,color] duration-200 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transform-none motion-reduce:transition-none";
+  const theNhom = (g) => {
+    const bat = !caBang && g === nhom, xong = daXong.has(g);
+    return (
+      <button key={g} type="button" role="tab" aria-selected={bat} onClick={() => onNhom(g)}
+        className={`relative flex min-w-[104px] shrink-0 cursor-pointer flex-col items-start gap-0.5 rounded-2xl border border-solid px-3.5 py-2 text-left font-sans ${nhacNhe} ` +
+          (bat ? "border-transparent text-on-primary shadow-md" : xong ? "border-ok/30 bg-ok-soft text-ok hover:border-ok/60" : "border-line bg-surface text-ink hover:border-primary/50")}>
+        {bat && <motion.span layoutId={`vien-${id}`} className="absolute inset-0 rounded-2xl bg-primary shadow-[0_8px_20px_-8px_rgba(37,99,235,0.7)]" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+        <span className="relative text-sm font-extrabold leading-tight">{tr(`Nhóm ${g + 1}`, `Groupe ${g + 1}`, `Group ${g + 1}`)}</span>
+        <span className={"relative inline-flex items-center gap-1 text-[11px] font-bold " + (bat ? "text-on-primary/90" : xong ? "text-ok" : "text-soft")}>
+          {xong ? <><Check size={11} strokeWidth={3.5} />{tr("Đã xong", "Terminé", "Done")}</> : bat ? tr("Đang học", "En cours", "Studying") : tr("Chưa học", "À faire", "To do")}
+        </span>
+      </button>
+    );
+  };
   return (
     <MotionConfig reducedMotion="user">
-      <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <div className="no-scrollbar -mx-1 flex min-w-0 flex-1 basis-56 items-center gap-1.5 overflow-x-auto px-1 py-0.5 [contain:inline-size]" role="tablist" aria-label={tr("Các nhóm", "Groupes", "Groups")}>
-          {Array.from({ length: soNhom }, (_, g) => nut(!caBang && g === nhom, daXong.has(g), () => onNhom(g), tr(`Nhóm ${g + 1}`, `Groupe ${g + 1}`, `Group ${g + 1}`), g))}
-          {nut(caBang, false, onCaBang, tr("Ôn cả bảng", "Tout réviser", "Review all"), "ca")}
+      <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2.5">
+        <div className="no-scrollbar -mx-1 flex min-w-0 flex-1 basis-64 snap-x items-stretch gap-2 overflow-x-auto scroll-smooth px-1 py-1.5 [contain:inline-size]" role="tablist" aria-label={tr("Các nhóm", "Groupes", "Groups")}>
+          {Array.from({ length: soNhom }, (_, g) => theNhom(g))}
         </div>
-        <div className="flex shrink-0 items-center gap-2" aria-live="polite">
-          <span className="text-[11px] font-bold text-soft">{tr(`${xongN}/${soNhom} nhóm đã xong`, `${xongN}/${soNhom} groupes faits`, `${xongN}/${soNhom} groups done`)}</span>
-          <span className="h-1.5 w-16 overflow-hidden rounded-full bg-surface2">
-            <span className="block h-full rounded-full bg-ok transition-[width] duration-500" style={{ width: `${(xongN / soNhom) * 100}%` }} />
+        <div className="flex shrink-0 items-center gap-2.5 py-1.5" role="tablist" aria-label={tr("Ôn tập", "Révision", "Review")}>
+          <button type="button" role="tab" aria-selected={caBang} onClick={onCaBang}
+            className={`relative flex shrink-0 cursor-pointer items-center gap-2 rounded-2xl border-0 px-3.5 py-2 text-left font-sans ${nhacNhe} ` +
+              (caBang ? "bg-gradient-to-br from-primary to-primary/80 text-on-primary shadow-md ring-4 ring-primary/20" : "bg-primary-soft text-primary hover:bg-gradient-to-br hover:from-primary hover:to-primary/80 hover:text-on-primary")}>
+            <span className={"grid h-7 w-7 place-items-center rounded-xl " + (caBang ? "bg-white/20" : "bg-surface/70")}><Zap size={14} className="fill-current" /></span>
+            <span className="flex flex-col">
+              <span className="text-sm font-extrabold leading-tight">{tr("Ôn cả bảng", "Tout réviser", "Review all")}</span>
+              <span className="text-[11px] font-bold opacity-85">{tr("Ôn tập tổng hợp", "Révision", "Review")}</span>
+            </span>
+          </button>
+        <div className="flex shrink-0 items-center gap-2.5 rounded-2xl bg-surface2 px-3 py-2" aria-live="polite">
+          {het
+            ? <span className="inline-flex items-center gap-1 rounded-full bg-ok px-2.5 py-1 text-[11px] font-extrabold text-white"><Check size={11} strokeWidth={3.5} />{tr(`Hoàn thành ${xongN}/${soNhom}`, `Terminé ${xongN}/${soNhom}`, `Completed ${xongN}/${soNhom}`)}</span>
+            : <span className="text-[11px] font-extrabold text-ink">{tr(`${xongN}/${soNhom} nhóm đã xong`, `${xongN}/${soNhom} groupes faits`, `${xongN}/${soNhom} groups done`)}</span>}
+          <span className="flex flex-col items-end gap-1">
+            <span className="h-1.5 w-20 overflow-hidden rounded-full bg-line">
+              <span className="block h-full rounded-full bg-ok transition-[width] duration-500" style={{ width: `${pt}%` }} />
+            </span>
+            <span className="text-[10px] font-bold text-soft">{tr(`${pt}% hoàn thành`, `${pt} % terminé`, `${pt}% complete`)}</span>
           </span>
+        </div>
         </div>
       </div>
     </MotionConfig>
