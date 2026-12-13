@@ -3,6 +3,7 @@ import HoatDongChuoi from "./HoatDongChuoi.jsx";
 import { MessageCircle, ClipboardList, ChevronRight, ChevronLeft, Flame, Clock, BookOpen, Trophy, AlertTriangle, Loader2, X, Send, Check, Star, Crown, Search } from "lucide-react";
 import { supabase } from "../../storageShim.js";
 import { tr } from "../../shared/i18n.jsx";
+import { khongDau, mauDiem, taiCsv, TabDem, NutXuatCsv, TieuDeCot, usePhanTrang } from "./bangDungChung.jsx";
 import { guiThongBao } from "../../shared/notifications.js";
 import { patchExerciseMeta } from "../../shared/exerciseStore.js";
 
@@ -140,97 +141,144 @@ export function useTongQuan() {
 
 export function DanhSachHocSinh({ accounts, exercises, onMo, onDoi }) {
   const [tq] = useTongQuan();
-  const [loc, setLoc] = useState("tat_ca");
+  const [loc, setLoc] = useState("dang");
   const [tim, setTim] = useState("");
   const [hop, setHop] = useState(null);
-  /* Chia trang (18/10, theo chủ dự án): 31 học sinh = trang dài vô tận. Mỗi học
-     sinh một dòng gọn, 15 dòng một trang. */
-  const [trang, setTrang] = useState(0);
-  const MOI_TRANG = 15;
-  const ds = useMemo(() => accounts.map((a) => ({ ...a, tq: a.id ? tq?.[a.id] : null }))
-    .map((a) => ({ ...a, cb: a.tq ? canhBao(a.tq) : [] }))
-    .filter((a) => (loc === "can" ? a.cb.length : true) && a.name.toLowerCase().includes(tim.trim().toLowerCase()))
-    .sort((x, y) => (Date.parse(y.tq?.hoat_dong_cuoi || 0) || 0) - (Date.parse(x.tq?.hoat_dong_cuoi || 0) || 0)), [accounts, tq, loc, tim]);
-  useEffect(() => { setTrang(0); }, [loc, tim]);
-  const soTrang = Math.max(1, Math.ceil(ds.length / MOI_TRANG));
-  const dsTrang = ds.slice(trang * MOI_TRANG, (trang + 1) * MOI_TRANG);
-  const soCan = accounts.filter((a) => a.id && tq?.[a.id] && canhBao(tq[a.id]).length).length;
+  /* 13/12 (chủ dự án): cùng khuôn bảng « Kết quả từng học sinh » ở Thống kê:
+     tab có đếm, mặc định « Đang học 7 ngày », phân trang 10/20/50, cột tên ghim. */
+  const [sx, setSx] = useState({ cot: "cuoi", tang: false });
+  const [moi, setMoi] = useState(10);
+  const [trang, setTrang] = useState(1);
+
+  const tatCa = useMemo(() => accounts.map((a) => {
+    const r = a.id ? tq?.[a.id] : null;
+    const cuoi = r?.hoat_dong_cuoi ? Date.parse(r.hoat_dong_cuoi) : 0;
+    return { ...a, tq: r, cb: r ? canhBao(r) : [], cuoi, kl: ketLuanThi(r?.thi),
+      chuoi: r?.chuoi ?? -1, bai: r?.bai_7_ngay ?? -1, giay: r?.giay_7_ngay ?? -1, diem: r?.diem_tb ?? -1, xp: r?.xp ?? -1 };
+  }), [accounts, tq]);
+  const nhom = {
+    dang: (a) => a.cuoi && Date.now() - a.cuoi <= 7 * NGAY,
+    tat: () => true,
+    can: (a) => a.cb.length > 0,
+    chua: (a) => a.status === "invited" || !a.cuoi,
+  };
+  const dem = Object.fromEntries(Object.entries(nhom).map(([k, f]) => [k, tatCa.filter(f).length]));
+  const tabs = [
+    ["dang", tr("Học trong 7 ngày", "Actifs 7 j", "Active 7 d"), "ok"],
+    ["tat", tr("Tất cả", "Tous", "All")],
+    ["can", tr("Cần quan tâm", "À suivre", "Needs attention"), "warn"],
+    ["chua", tr("Chưa đăng ký / chưa học", "Jamais actifs", "Never active"), "danger"],
+  ];
+  const ds = useMemo(() => {
+    const q = khongDau(tim.trim());
+    const x = tatCa.filter(nhom[loc]).filter((a) => !q || khongDau(a.name).includes(q));
+    return [...x].sort((a, b) => {
+      const r = sx.cot === "ten" ? (a.name || "").localeCompare(b.name || "", "vi") : a[sx.cot] - b[sx.cot];
+      return (sx.tang ? r : -r) || (b.cuoi - a.cuoi);
+    });
+  }, [tatCa, loc, tim, sx]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setTrang(1); }, [loc, tim, sx]);
+  const { trongTrang, thanh } = usePhanTrang(ds, trang, setTrang, moi, setMoi);
+
+  const xuat = (d, k) => taiCsv([
+    [tr("Học sinh", "Élève", "Student"), "Email", tr("Chuỗi ngày", "Série", "Streak"), tr("Bài 7 ngày", "Exos 7 j", "Exercises 7 d"), tr("Phút học 7 ngày", "Minutes 7 j", "Minutes 7 d"), tr("Điểm TB (%)", "Moyenne (%)", "Average (%)"), "XP", tr("Thi thử gần nhất", "Dernier examen", "Last mock exam"), tr("Cảnh báo", "Alertes", "Alerts"), tr("Hoạt động cuối", "Dernière activité", "Last active")],
+    ...d.map((a) => [a.name, a.email || "", a.tq?.chuoi ?? "", a.tq?.bai_7_ngay ?? "", a.tq ? Math.round(a.tq.giay_7_ngay / 60) : "", a.tq?.diem_tb ?? "",
+      a.tq?.xp ?? "", a.kl?.tong != null ? `${a.kl.tong}/${a.kl.max}` : "", a.cb.join("; "), a.cuoi ? new Date(a.cuoi).toLocaleString("vi-VN") : ""]),
+  ], `fracile_theo_doi_${k}_${new Date().toISOString().slice(0, 10)}.csv`);
+
+  const o = "border-0 border-b border-solid border-line px-3 py-2";
+  const so = "text-[13px] text-ink [font-variant-numeric:tabular-nums]";
+  const Cot = (p) => <TieuDeCot sx={sx} setSx={setSx} {...p} />;
+  const nutPhu = "grid h-8 w-8 cursor-pointer place-items-center rounded-lg border border-solid border-line bg-surface text-ink hover:border-primary hover:text-primary";
 
   return (
-    <div className="grid gap-3">
-      <div className="flex flex-wrap items-center gap-2">
-        {[["tat_ca", tr(`Tất cả (${accounts.length})`, `Tous (${accounts.length})`, `All (${accounts.length})`)], ["can", tr(`Cần quan tâm (${soCan})`, `À suivre (${soCan})`, `Needs attention (${soCan})`)]].map(([k, nhan]) => (
-          <button key={k} type="button" onClick={() => setLoc(k)}
-            className={`cursor-pointer rounded-full border-0 px-4 py-1.5 font-sans text-sm font-extrabold ${loc === k ? (k === "can" ? "bg-warn text-white" : "bg-primary text-white") : "bg-surface2 text-soft"}`}>{nhan}</button>
-        ))}
-        <label className="ml-auto flex items-center gap-2 rounded-full border border-solid border-line bg-surface px-3 py-1.5">
-          <Search size={14} className="text-soft" />
-          <input data-khong-bang-dau value={tim} onChange={(e) => setTim(e.target.value)} placeholder={tr("Tìm học sinh…", "Rechercher…", "Search…")}
-            className="w-40 border-0 bg-transparent font-sans text-sm text-ink outline-none" />
-        </label>
-      </div>
-      {tq === null && <p className="m-0 rounded-2xl bg-danger-soft p-3 text-sm font-bold text-danger">{tr("Không đọc được số liệu học tập (migration 134).", "Statistiques indisponibles (migration 134).", "Couldn't load stats (migration 134).")}</p>}
-
-      {ds.length > 0 && <div className="overflow-hidden rounded-3xl border border-solid border-line bg-surface">
-      {dsTrang.map((a) => {
-        const r = a.tq;
-        const kl = ketLuanThi(r?.thi);
-        const online = r?.lan_cuoi_online && Date.now() - Date.parse(r.lan_cuoi_online) < 5 * 60000;
-        const vip = r?.vip_den && Date.parse(r.vip_den) > Date.now();
-        const chip = "inline-flex items-center gap-1 rounded-full bg-surface2 px-2 py-0.5 text-ink";
-        return (
-          <div key={a.id || a.name} className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 border-0 border-b border-solid border-line px-4 py-2.5 last:border-b-0 hover:bg-surface2/50 ${a.cb.length ? "border-l-4 border-l-warn" : ""}`}>
-            <button type="button" onClick={() => onMo(a.name)} className="flex w-60 min-w-0 shrink-0 cursor-pointer items-center gap-2.5 border-0 bg-transparent p-0 text-left font-sans">
-              <span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary-soft text-sm font-extrabold text-primary">
-                {a.name.charAt(0).toUpperCase()}
-                <span className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-solid border-surface ${online ? "bg-ok" : "bg-line-strong"}`} />
-              </span>
-              <span className="min-w-0">
-                <span className="flex items-center gap-1 truncate text-sm font-extrabold text-ink">{a.name}{vip && <Crown size={13} className="shrink-0 text-amber-500" />}</span>
-                <span className="block truncate text-[11px] text-soft" title={a.email || ""}>
-                  {a.status === "invited" ? tr("Chưa đăng ký", "Pas encore inscrit", "Not registered yet")
-                    : r?.hoat_dong_cuoi ? luc(r.hoat_dong_cuoi) : tr("Chưa hoạt động", "Aucune activité", "No activity")}
-                </span>
-              </span>
-            </button>
-            {r ? (
-              <div className="flex min-w-0 flex-1 flex-wrap gap-1.5 text-[11px] font-bold">
-                <span className={chip} title={tr("Chuỗi ngày học", "Série", "Streak")}><Flame size={12} className="text-orange-500" /> {r.chuoi}</span>
-                <span className={chip} title={tr("Bài trong 7 ngày", "Exos sur 7 j", "Exercises in 7 d")}><BookOpen size={12} className="text-primary" /> {r.bai_7_ngay}</span>
-                <span className={chip} title={tr("Thời gian học 7 ngày", "Temps sur 7 j", "Time in 7 d")}><Clock size={12} className="text-sky-600" /> {gio(r.giay_7_ngay)}</span>
-                {r.diem_tb != null && <span className={chip} title={tr("Điểm trung bình", "Moyenne", "Average")}><Trophy size={12} className="text-amber-500" /> {r.diem_tb}%</span>}
-                <span className={chip}><Star size={12} className="text-amber-500" /> {r.xp}</span>
-                {r.thi && (
-                  <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 ${kl?.trang === "dat" ? "bg-ok-soft text-ok" : kl?.trang === "truot" ? "bg-danger-soft text-danger" : "bg-surface2 text-soft"}`} title={r.thi.title}>
-                    {kl?.trang === "dat" ? tr("Đạt", "Réussi", "Pass") : kl?.trang === "truot" ? tr("Trượt", "Échec", "Fail") : tr("Thi chưa đủ", "Incomplet", "Incomplete")}
-                    {kl?.tong != null && ` ${kl.tong}/${kl.max}`}
-                  </span>
-                )}
-                {a.cb.map((c) => <span key={c} className="inline-flex items-center gap-1 rounded-full bg-warn-soft px-2 py-0.5 text-warn"><AlertTriangle size={12} /> {c}</span>)}
-              </div>
-            ) : <span className="flex-1" />}
-            <div className="ml-auto flex shrink-0 gap-1.5">
-              {a.id && <button type="button" onClick={() => setHop({ loai: "nhan", hs: a })} title={tr("Nhắn tin", "Message", "Message")} aria-label={tr("Nhắn tin", "Message", "Message")}
-                className="grid h-8 w-8 cursor-pointer place-items-center rounded-lg border border-solid border-line bg-surface text-ink hover:border-primary hover:text-primary"><MessageCircle size={14} /></button>}
-              <button type="button" onClick={() => setHop({ loai: "giao", hs: a })} title={tr("Giao bài", "Assigner", "Assign")} aria-label={tr("Giao bài", "Assigner", "Assign")}
-                className="grid h-8 w-8 cursor-pointer place-items-center rounded-lg border border-solid border-line bg-surface text-ink hover:border-primary hover:text-primary"><ClipboardList size={14} /></button>
-              <button type="button" onClick={() => onMo(a.name)}
-                className="inline-flex h-8 cursor-pointer items-center gap-0.5 rounded-lg border-0 bg-primary px-2.5 font-sans text-xs font-extrabold text-white">{tr("Chi tiết", "Détails", "Details")} <ChevronRight size={13} /></button>
-            </div>
-          </div>
-        );
-      })}
-      </div>}
-      {soTrang > 1 && (
-        <div className="flex flex-wrap items-center justify-center gap-1.5">
-          {Array.from({ length: soTrang }, (_, i) => (
-            <button key={i} type="button" onClick={() => setTrang(i)}
-              className={`h-8 min-w-8 cursor-pointer rounded-lg border-0 px-2.5 font-sans text-sm font-extrabold tabular-nums ${trang === i ? "bg-primary text-white" : "bg-surface2 text-ink hover:bg-primary-soft"}`}>{i + 1}</button>
-          ))}
-          <span className="ml-2 text-xs text-soft">{tr(`${ds.length} học sinh`, `${ds.length} élèves`, `${ds.length} students`)}</span>
+    <div className="rounded-3xl border border-solid border-line bg-surface p-4">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h3 className="m-0 text-[13px] font-extrabold text-ink">{tr("Theo dõi học sinh", "Suivi des élèves", "Student tracking")}</h3>
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="flex min-w-[200px] items-center gap-2 rounded-xl border border-solid border-line bg-surface px-3 py-1.5">
+            <Search size={15} className="text-soft" />
+            <input data-khong-bang-dau value={tim} onChange={(e) => setTim(e.target.value)} placeholder={tr("Tìm học sinh…", "Rechercher un élève…", "Search a student…")}
+              className="min-w-0 flex-1 border-0 bg-transparent font-sans text-[13px] text-ink outline-none" />
+          </label>
+          <NutXuatCsv lua={[[tr("Theo bộ lọc đang chọn", "Selon le filtre actuel", "Current filter"), ds.length, () => xuat(ds, "loc")], [tr("Toàn bộ danh sách", "Toute la liste", "Whole list"), tatCa.length, () => xuat(tatCa, "tat-ca")]]} />
         </div>
-      )}
-      {!ds.length && <p className="m-0 text-sm text-soft">{loc === "can" ? tr("Không có học sinh nào cần quan tâm.", "Aucun élève à suivre.", "No one needs attention.") : tr("Chưa có học sinh nào.", "Aucun élève.", "No students yet.")}</p>}
+      </div>
+      {tq === null && <p className="m-0 mb-3 rounded-2xl bg-danger-soft p-3 text-sm font-bold text-danger">{tr("Không đọc được số liệu học tập (migration 134).", "Statistiques indisponibles (migration 134).", "Couldn't load stats (migration 134).")}</p>}
+      <TabDem tabs={tabs} loc={loc} setLoc={setLoc} dem={dem} />
+
+      <div className="max-h-[520px] overflow-auto rounded-xl border border-solid border-line">
+        <table className="w-full min-w-[900px] border-collapse">
+          <thead><tr>
+            <Cot cot="ten" ghim>{tr("Học sinh", "Élève", "Student")}</Cot>
+            <Cot cot="chuoi">{tr("Chuỗi", "Série", "Streak")}</Cot>
+            <Cot cot="bai">{tr("Bài 7 ngày", "Exos 7 j", "Ex. 7 d")}</Cot>
+            <Cot cot="giay">{tr("Giờ 7 ngày", "Temps 7 j", "Time 7 d")}</Cot>
+            <Cot cot="diem">{tr("Điểm TB", "Moyenne", "Average")}</Cot>
+            <Cot cot="xp">XP</Cot>
+            <Cot>{tr("Thi thử / cảnh báo", "Examen / alertes", "Exam / alerts")}</Cot>
+            <Cot cot="cuoi" phai>{tr("Hoạt động cuối", "Dernière activité", "Last active")}</Cot>
+            <Cot><span className="sr-only">{tr("Hành động", "Action", "Action")}</span></Cot>
+          </tr></thead>
+          <tbody>
+            {trongTrang.map((a) => {
+              const r = a.tq;
+              const online = r?.lan_cuoi_online && Date.now() - Date.parse(r.lan_cuoi_online) < 5 * 60000;
+              const vip = r?.vip_den && Date.parse(r.vip_den) > Date.now();
+              return (
+                <tr key={a.id || a.name} className="group transition-colors duration-150 hover:bg-surface2">
+                  <td className={o + " sticky left-0 z-[5] bg-surface transition-colors duration-150 group-hover:bg-surface2" + (a.cb.length ? " border-l-4 border-l-warn" : "")}>
+                    <button type="button" onClick={() => onMo(a.name)} className="flex cursor-pointer items-center gap-2.5 border-0 bg-transparent p-0 text-left font-sans">
+                      <span className="relative grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary-soft text-[12px] font-extrabold text-primary">
+                        {a.name.charAt(0).toUpperCase()}
+                        <span className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-solid border-surface ${online ? "bg-ok" : "bg-line-strong"}`} />
+                      </span>
+                      <span className="flex max-w-[180px] items-center gap-1 truncate text-[13.5px] font-bold text-ink">{a.name}{vip && <Crown size={12} className="shrink-0 text-amber-500" />}</span>
+                    </button>
+                  </td>
+                  {r ? (
+                    <>
+                      <td className={o + " " + so}><span className="inline-flex items-center gap-1"><Flame size={12} className="text-orange-500" />{r.chuoi}</span></td>
+                      <td className={o + " " + so}>{r.bai_7_ngay}</td>
+                      <td className={o + " whitespace-nowrap " + so}>{gio(r.giay_7_ngay)}</td>
+                      <td className={o}>{r.diem_tb != null ? <span className={"inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-[12.5px] font-extrabold [font-variant-numeric:tabular-nums] " + mauDiem(r.diem_tb)}>{r.diem_tb} %</span> : <span className="text-soft">—</span>}</td>
+                      <td className={o + " " + so}>{r.xp}</td>
+                      <td className={o}>
+                        <span className="flex flex-wrap gap-1 text-[11px] font-bold">
+                          {r.thi && (
+                            <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 ${a.kl?.trang === "dat" ? "bg-ok-soft text-ok" : a.kl?.trang === "truot" ? "bg-danger-soft text-danger" : "bg-surface2 text-soft"}`} title={r.thi.title}>
+                              {a.kl?.trang === "dat" ? tr("Đạt", "Réussi", "Pass") : a.kl?.trang === "truot" ? tr("Trượt", "Échec", "Fail") : tr("Thi chưa đủ", "Incomplet", "Incomplete")}
+                              {a.kl?.tong != null && ` ${a.kl.tong}/${a.kl.max}`}
+                            </span>
+                          )}
+                          {a.cb.map((c) => <span key={c} className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-warn-soft px-2 py-0.5 text-warn"><AlertTriangle size={11} /> {c}</span>)}
+                          {!r.thi && !a.cb.length && <span className="text-soft">—</span>}
+                        </span>
+                      </td>
+                    </>
+                  ) : (
+                    <td colSpan={6} className={o}>
+                      <span className="inline-block rounded-full bg-surface2 px-2.5 py-0.5 text-[12px] font-semibold text-soft">
+                        {a.status === "invited" ? tr("Chưa đăng ký", "Pas encore inscrit", "Not registered yet") : tr("Chưa bắt đầu học", "Pas encore commencé", "Not started yet")}
+                      </span>
+                    </td>
+                  )}
+                  <td className={o + " whitespace-nowrap text-right text-[12.5px] text-soft"}>{r?.hoat_dong_cuoi ? luc(r.hoat_dong_cuoi) : "—"}</td>
+                  <td className={o + " text-right"}>
+                    <span className="inline-flex gap-1.5">
+                      {a.id && <button type="button" onClick={() => setHop({ loai: "nhan", hs: a })} title={tr("Nhắn tin", "Message", "Message")} aria-label={tr("Nhắn tin", "Message", "Message")} className={nutPhu}><MessageCircle size={14} /></button>}
+                      <button type="button" onClick={() => setHop({ loai: "giao", hs: a })} title={tr("Giao bài", "Assigner", "Assign")} aria-label={tr("Giao bài", "Assigner", "Assign")} className={nutPhu}><ClipboardList size={14} /></button>
+                      <button type="button" onClick={() => onMo(a.name)} className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg border-0 bg-transparent px-2 py-1 font-sans text-[12.5px] font-bold text-primary transition-colors duration-150 hover:bg-primary-soft">{tr("Chi tiết", "Détails", "Details")} →</button>
+                    </span>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        {!ds.length && <p className="m-0 py-6 text-center text-sm text-soft">{accounts.length ? tr("Không có học sinh nào khớp bộ lọc.", "Aucun élève ne correspond.", "No student matches.") : tr("Chưa có học sinh nào.", "Aucun élève.", "No students yet.")}</p>}
+      </div>
+      {thanh}
 
       {hop?.loai === "nhan" && <HopNhan hs={hop.hs} dong={() => setHop(null)} />}
       {hop?.loai === "giao" && <HopGiaoBai hs={hop.hs} exercises={exercises} onDoi={onDoi} dong={() => setHop(null)} />}
