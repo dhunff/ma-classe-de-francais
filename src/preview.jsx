@@ -282,6 +282,7 @@ const CHI_SO_MAU = {
 const PREVIEW_CO_SAN = ["/professeur/dashboard", "/professeur/carnet",
   "/etudiant/dashboard", "/etudiant/calendrier", "/etudiant/tien-bo", "/professeur/khieu-nai-diem", "/professeur/goi-y", "/professeur/nhan-cau", "/professeur/tang-truong", "/etudiant/tcf-canada", "/etudiant/examen", "/etudiant/devoirs", "/etudiant/tcf-phap"];
 import StudentDashboard from "./screens/dashboard/StudentDashboard.jsx";
+import QuanLyVip from "./screens/teacher/QuanLyVip.jsx";
 import ThongKe from "./screens/teacher/ThongKe.jsx";
 /* Dữ liệu giả cho màn Thống kê giáo viên: chỉ sống ở trang xem thử (CLAUDE.md, quy tắc 1). */
 const TK_HS = ["Lê Tuệ", "Trâm Ngọc", "Nguyễn Linh", "Đào Ngân", "Khánh Vy", "Minh Đức", "Hùng Anh", "Bảo Châu", ...Array.from({ length: 19 }, (_, i) => "Học sinh " + (i + 9))].map((name, i) => ({ id: "hs" + i, name }));
@@ -1403,6 +1404,7 @@ function Preview() {
     ["/professeur/nhan-cau", "GV: Nhãn câu hỏi"],
     ["/professeur/tang-truong", "GV: Tăng trưởng"],
     ["/professeur/thong-ke-mau", "GV: Thống kê lớp (dữ liệu giả)"],
+    ["/professeur/vip-mau", "GV: Quản lý VIP (dữ liệu giả)"],
     ["/professeur/ho-so-hoc-tap", "GV: Hồ sơ học tập (chỉ số học sinh)"],
     ["/etudiant/on-hom-nay", "Ôn hôm nay: một phiên"],
     ["/etudiant/on-hom-nay-xong", "Ôn hôm nay: không có mục đến hạn"],
@@ -1591,6 +1593,7 @@ function Preview() {
             { answerId: "a2", ord: 9, prompt: "Que gagne un enfant qui s'ennuie, si personne ne vient le distraire avec un écran ?", raw: "Il invente un jeu et devient autonome.", score: 2, max: 2, nhanXet: "Đủ hai ý: tự sáng tạo trò chơi và học tính tự chủ.", mau: "…" },
             { answerId: "a3", ord: 13, prompt: "Que reproche la philosophe aux cures de « détox numérique » ?", raw: "", score: 0, max: 2, nhanXet: "", mau: "Ce sont des produits de consommation dont l'effet ne dure pas." },
           ]} /></div></>} />
+          <Route path="/professeur/vip-mau" element={<><Controls /><div className="py-4"><QuanLyVip thu={TK_HS.map((h, i) => ({ id: h.id, name: h.name, display_name: i % 5 === 1 ? "bi" + i : null, vip_den: i % 4 === 0 ? new Date(Date.now() + (i * 3 + 2) * 86400000).toISOString() : i % 4 === 1 ? new Date(Date.now() - i * 86400000).toISOString() : null }))} /></div></>} />
           <Route path="/professeur/thong-ke-mau" element={<><Controls /><div className="py-4"><ThongKe accounts={TK_HS} thu={thongKeMau()} /></div></>} />
           <Route path="/professeur/tang-truong" element={<><Controls /><TangTruong thu={TANG_TRUONG_MAU} /></>} />
           <Route path="/etudiant/on-hom-nay" element={<><Controls /><OnHomNay key="phien" duLieu={onHomNayMau()} api={ON_API_GIA} kiemTra={{ ok: true, duoc_lam: true }} /></>} />

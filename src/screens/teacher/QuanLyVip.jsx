@@ -1,94 +1,150 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Crown } from "lucide-react";
+import { Crown, Search } from "lucide-react";
 import { supabase } from "../../storageShim.js";
 import { VIP, vipConHan } from "../../shared/vip.js";
 import { fmtPrice } from "../../shared/access.js";
 import { tr } from "../../shared/i18n.jsx";
+import { khongDau, taiCsv, TabDem, NutXuatCsv, TieuDeCot, usePhanTrang } from "./bangDungChung.jsx";
 
 /* Quản lý gói VIP (07/10). Học sinh mua qua SePay thì tự gia hạn (118);
  * khung này cho giáo viên xem ai đang VIP, tới ngày nào, và tự gia hạn/thu
  * hồi khi cần (trả tiền mặt, tặng, sửa sai). Mọi lần gia hạn đi qua
- * gv_gia_han_vip (122) nên vẫn có dòng trong vip_giao_dich. */
+ * gv_gia_han_vip (122) nên vẫn có dòng trong vip_giao_dich.
+ * 13/12 (chủ dự án): cùng khuôn bảng Thống kê / Theo dõi học sinh (bangDungChung.jsx).
+ * Prop `thu` = dữ liệu giả cho /preview.html, khi đó nút gia hạn/thu hồi không gọi máy chủ. */
 const ngay = (d) => new Date(d).toLocaleDateString("vi-VN");
+const NGAY = 86400000;
 
-export default function QuanLyVip() {
-  const [ds, setDs] = useState(null);
+export default function QuanLyVip({ thu }) {
+  const [ds, setDs] = useState(thu ?? null);
   const [loi, setLoi] = useState("");
   const [tim, setTim] = useState("");
   const [dang, setDang] = useState(null);
+  const [loc, setLoc] = useState("vip");
+  const [sx, setSx] = useState({ cot: "han", tang: true });
+  const [moi, setMoi] = useState(10);
+  const [trang, setTrang] = useState(1);
 
-  const tai = () => supabase.from("profiles").select("id, name, display_name, vip_den").eq("role", "eleve").order("name")
-    .then(({ data, error }) => { if (error) setLoi(error.message); else setDs(data ?? []); });
-  useEffect(() => { tai(); }, []);
+  const tai = () => { if (thu) return; supabase.from("profiles").select("id, name, display_name, vip_den").eq("role", "eleve").order("name")
+    .then(({ data, error }) => { if (error) setLoi(error.message); else setDs(data ?? []); }); };
+  useEffect(() => { tai(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const loc = useMemo(() => {
-    const k = tim.trim().toLowerCase();
-    const d = (ds ?? []).filter((p) => !k || `${p.name} ${p.display_name ?? ""}`.toLowerCase().includes(k));
-    return d.sort((a, b) => Number(vipConHan(b.vip_den)) - Number(vipConHan(a.vip_den)));
-  }, [ds, tim]);
-  const soVip = (ds ?? []).filter((p) => vipConHan(p.vip_den)).length;
+  const bayGio = Date.now();
+  const tatCa = useMemo(() => (ds ?? []).map((p) => {
+    const den = p.vip_den ? Date.parse(p.vip_den) : 0;
+    return { ...p, ten: p.name || p.display_name || "", den, con: vipConHan(p.vip_den), han: den || -1, conLai: den > bayGio ? Math.ceil((den - bayGio) / NGAY) : -1 };
+  }), [ds, bayGio]);
+  const nhom = {
+    vip: (p) => p.con,
+    tat: () => true,
+    sap: (p) => p.con && p.conLai <= 7,
+    het: (p) => !p.con && p.den > 0,
+    chua: (p) => !p.den,
+  };
+  const dem = Object.fromEntries(Object.entries(nhom).map(([k, f]) => [k, tatCa.filter(f).length]));
+  const tabs = [
+    ["vip", tr("Đang VIP", "VIP actifs", "Active VIP"), "ok"],
+    ["tat", tr("Tất cả", "Tous", "All")],
+    ["sap", tr("Sắp hết hạn ≤ 7 ngày", "Expire sous 7 j", "Expiring ≤ 7 d"), "warn"],
+    ["het", tr("Đã hết hạn", "Expirés", "Expired"), "danger"],
+    ["chua", tr("Chưa VIP", "Jamais VIP", "Never VIP")],
+  ];
+  const loc_ = useMemo(() => {
+    const k = khongDau(tim.trim());
+    const d = tatCa.filter(nhom[loc]).filter((p) => !k || khongDau(`${p.name} ${p.display_name ?? ""}`).includes(k));
+    return [...d].sort((a, b) => {
+      if (sx.cot !== "ten" && (a[sx.cot] < 0) !== (b[sx.cot] < 0)) return a[sx.cot] < 0 ? 1 : -1; // không có hạn luôn xuống cuối
+      const r = sx.cot === "ten" ? a.ten.localeCompare(b.ten, "vi") : a[sx.cot] - b[sx.cot];
+      return (sx.tang ? r : -r) || a.ten.localeCompare(b.ten, "vi");
+    });
+  }, [tatCa, tim, loc, sx]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setTrang(1); }, [loc, tim, sx]);
+  const { trongTrang, thanh } = usePhanTrang(loc_, trang, setTrang, moi, setMoi);
 
   const goi = async (p, fn, args) => {
+    if (thu) return;
     setDang(p.id); setLoi("");
     const { data, error } = await supabase.rpc(fn, args);
     setDang(null);
     if (error || !data?.ok) { setLoi(tr(`Không lưu được cho ${p.name}: ${error?.message ?? data?.ma ?? tr("lỗi", "erreur", "error")}`, `Non enregistré pour ${p.name} : ${error?.message ?? data?.ma ?? tr("lỗi", "erreur", "error")}`, `Couldn't save for ${p.name}: ${error?.message ?? data?.ma ?? tr("lỗi", "erreur", "error")}`)); return; }
     tai();
   };
+  const xuat = (d, k) => taiCsv([
+    [tr("Học sinh", "Élève", "Student"), tr("Biệt danh", "Pseudo", "Nickname"), tr("Trạng thái", "Statut", "Status"), tr("VIP đến", "VIP jusqu'au", "VIP until"), tr("Còn lại (ngày)", "Jours restants", "Days left")],
+    ...d.map((p) => [p.name || "", p.display_name || "", p.con ? "VIP" : p.den ? tr("Hết hạn", "Expiré", "Expired") : tr("Chưa VIP", "Pas VIP", "Not VIP"), p.den ? ngay(p.den) : "", p.con ? p.conLai : ""]),
+  ], `fracile_vip_${k}_${new Date().toISOString().slice(0, 10)}.csv`);
+
+  const o = "border-0 border-b border-solid border-line px-3 py-2";
+  const Cot = (p) => <TieuDeCot sx={sx} setSx={setSx} {...p} />;
 
   return (
-    <section className="mb-6 rounded-3xl border border-solid border-line bg-surface p-5">
-      <div className="flex flex-wrap items-center gap-3">
+    <section className="mb-6 rounded-3xl border border-solid border-line bg-surface p-4">
+      <div className="mb-3 flex flex-wrap items-center gap-3">
         <span className="grid h-10 w-10 place-items-center rounded-2xl bg-warn-soft text-warn"><Crown size={20} /></span>
         <div className="min-w-0 flex-1">
-          <h2 className="m-0 text-base font-extrabold text-ink">Gói VIP</h2>
-          <p className="m-0 text-xs text-soft">{fmtPrice(VIP.gia)} / {VIP.ngay} {tr("ngày ·", "jours ·", "days ·")} {ds ? tr(`${soVip} học sinh đang VIP`, `${soVip} élève(s) VIP`, `${soVip} VIP student(s)`) : tr("Đang tải…", "Chargement…", "Loading…")}</p>
+          <h2 className="m-0 text-base font-extrabold text-ink">{tr("Gói VIP", "Offre VIP", "VIP plan")}</h2>
+          <p className="m-0 text-xs text-soft">{fmtPrice(VIP.gia)} / {VIP.ngay} {tr("ngày", "jours", "days")}{ds ? "" : ` · ${tr("Đang tải…", "Chargement…", "Loading…")}`}</p>
         </div>
-        <input value={tim} onChange={(e) => setTim(e.target.value)} placeholder={tr("Tìm học sinh…", "Rechercher un élève…", "Search students…")}
-          className="h-9 w-48 rounded-lg border border-solid border-line bg-surface2 px-3 font-sans text-sm text-ink outline-none focus:border-primary" />
+        <label className="flex min-w-[200px] items-center gap-2 rounded-xl border border-solid border-line bg-surface px-3 py-1.5">
+          <Search size={15} className="text-soft" />
+          <input value={tim} onChange={(e) => setTim(e.target.value)} placeholder={tr("Tìm học sinh…", "Rechercher un élève…", "Search a student…")}
+            className="min-w-0 flex-1 border-0 bg-transparent font-sans text-[13px] text-ink outline-none" />
+        </label>
+        <NutXuatCsv lua={[[tr("Theo bộ lọc đang chọn", "Selon le filtre actuel", "Current filter"), loc_.length, () => xuat(loc_, "loc")], [tr("Toàn bộ danh sách", "Toute la liste", "Whole list"), tatCa.length, () => xuat(tatCa, "tat-ca")]]} />
       </div>
-      {loi && <p className="m-0 mt-3 text-sm font-semibold text-danger">{loi}</p>}
-      <div className="mcf-scroll mt-4 max-h-80 overflow-y-auto">
-        <table className="w-full border-collapse text-sm">
-          <thead>
-            <tr className="text-left text-xs uppercase tracking-wide text-soft">
-              <th className="py-2 font-bold">{tr("Học sinh", "Élève", "Student")}</th><th className="py-2 font-bold">{tr("Trạng thái", "Statut", "Status")}</th><th className="py-2" />
-            </tr>
-          </thead>
+      {loi && <p className="m-0 mb-3 text-sm font-semibold text-danger">{loi}</p>}
+      <TabDem tabs={tabs} loc={loc} setLoc={setLoc} dem={dem} />
+
+      <div className="max-h-[520px] overflow-auto rounded-xl border border-solid border-line">
+        <table className="w-full min-w-[640px] border-collapse">
+          <thead><tr>
+            <Cot cot="ten" ghim>{tr("Học sinh", "Élève", "Student")}</Cot>
+            <Cot>{tr("Trạng thái", "Statut", "Status")}</Cot>
+            <Cot cot="han">{tr("Hạn VIP", "Échéance", "Expiry")}</Cot>
+            <Cot cot="conLai">{tr("Còn lại", "Restant", "Left")}</Cot>
+            <Cot><span className="sr-only">{tr("Hành động", "Action", "Action")}</span></Cot>
+          </tr></thead>
           <tbody>
-            {loc.map((p) => {
-              const con = vipConHan(p.vip_den);
-              return (
-                <tr key={p.id} className="border-0 border-t border-solid border-line">
-                  <td className="py-2 pr-3 font-semibold text-ink">
+            {trongTrang.map((p) => (
+              <tr key={p.id} className="group transition-colors duration-150 hover:bg-surface2">
+                <td className={o + " sticky left-0 z-[5] bg-surface transition-colors duration-150 group-hover:bg-surface2"}>
+                  <span className="flex items-center gap-2.5">
+                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary-soft text-[12px] font-extrabold text-primary">{p.ten.charAt(0).toUpperCase()}</span>
                     {/* Tên thật trước, biệt danh trong ngoặc (23/10, theo chủ dự án). */}
-                    {p.name || p.display_name}
-                    {p.display_name && p.name && p.display_name !== p.name && <span className="font-normal text-soft"> ({p.display_name})</span>}
-                  </td>
-                  <td className="py-2 pr-3">
-                    {con ? <span className="rounded-full bg-ok-soft px-2.5 py-0.5 text-xs font-bold text-ok">{tr("VIP đến", "VIP jusqu'au", "VIP until")} {ngay(p.vip_den)}</span>
-                      : <span className="text-xs text-soft">{p.vip_den ? tr(`Hết hạn ${ngay(p.vip_den)}`, `Expiré le ${ngay(p.vip_den)}`, `Expired ${ngay(p.vip_den)}`) : tr("Chưa VIP", "Pas VIP", "Not VIP")}</span>}
-                  </td>
-                  <td className="py-2 text-right whitespace-nowrap">
-                    <button type="button" disabled={dang === p.id} onClick={() => goi(p, "gv_gia_han_vip", { p_user: p.id, p_so_ngay: VIP.ngay })}
-                      className="h-8 cursor-pointer rounded-full border-0 bg-primary px-3 font-sans text-xs font-bold text-white disabled:opacity-50">
-                      +{VIP.ngay} {tr("ngày", "jours", "days")}
+                    <span className="max-w-[220px] truncate text-[13.5px] font-bold text-ink">
+                      {p.ten}{p.display_name && p.name && p.display_name !== p.name && <span className="font-normal text-soft"> ({p.display_name})</span>}
+                    </span>
+                  </span>
+                </td>
+                <td className={o}>
+                  {p.con ? <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-ok-soft px-2.5 py-0.5 text-[12px] font-bold text-ok"><Crown size={12} />VIP</span>
+                    : p.den ? <span className="whitespace-nowrap rounded-full bg-danger-soft px-2.5 py-0.5 text-[12px] font-bold text-danger">{tr("Hết hạn", "Expiré", "Expired")}</span>
+                    : <span className="whitespace-nowrap rounded-full bg-surface2 px-2.5 py-0.5 text-[12px] font-semibold text-soft">{tr("Chưa VIP", "Pas VIP", "Not VIP")}</span>}
+                </td>
+                <td className={o + " whitespace-nowrap text-[13px] text-ink [font-variant-numeric:tabular-nums]"}>{p.den ? ngay(p.den) : <span className="text-soft">—</span>}</td>
+                <td className={o + " whitespace-nowrap text-[13px] [font-variant-numeric:tabular-nums]"}>
+                  {p.con ? <span className={p.conLai <= 7 ? "font-bold text-warn" : "text-ink"}>{tr(`${p.conLai} ngày`, `${p.conLai} j`, `${p.conLai} d`)}</span> : <span className="text-soft">—</span>}
+                </td>
+                <td className={o + " whitespace-nowrap text-right"}>
+                  <button type="button" disabled={dang === p.id} onClick={() => goi(p, "gv_gia_han_vip", { p_user: p.id, p_so_ngay: VIP.ngay })}
+                    className="h-8 cursor-pointer rounded-lg border-0 bg-primary px-3 font-sans text-xs font-bold text-white disabled:opacity-50">
+                    +{VIP.ngay} {tr("ngày", "jours", "days")}
+                  </button>
+                  {p.con && (
+                    <button type="button" disabled={dang === p.id}
+                      onClick={() => { if (window.confirm(tr(`Thu hồi VIP của ${p.name}? Hạn còn lại sẽ mất.`, `Retirer le VIP de ${p.name} ? Les jours restants seront perdus.`, `Revoke ${p.name}'s VIP? The remaining days will be lost.`))) goi(p, "gv_thu_hoi_vip", { p_user: p.id }); }}
+                      className="ml-2 h-8 cursor-pointer rounded-lg border border-solid border-line bg-surface px-3 font-sans text-xs font-bold text-soft hover:text-danger disabled:opacity-50">
+                      {tr("Thu hồi", "Retirer", "Revoke")}
                     </button>
-                    {con && (
-                      <button type="button" disabled={dang === p.id}
-                        onClick={() => { if (window.confirm(tr(`Thu hồi VIP của ${p.name}? Hạn còn lại sẽ mất.`, `Retirer le VIP de ${p.name} ? Les jours restants seront perdus.`, `Revoke ${p.name}'s VIP? The remaining days will be lost.`))) goi(p, "gv_thu_hoi_vip", { p_user: p.id }); }}
-                        className="ml-2 h-8 cursor-pointer rounded-full border border-solid border-line bg-surface px-3 font-sans text-xs font-bold text-soft hover:text-danger disabled:opacity-50">
-                        {tr("Thu hồi", "Retirer", "Revoke")}
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
+                  )}
+                </td>
+              </tr>
+            ))}
           </tbody>
         </table>
-        {ds && !loc.length && <p className="m-0 py-4 text-center text-sm text-soft">{tr("Không có học sinh nào khớp.", "Aucun élève ne correspond.", "No matching students.")}</p>}
+        {ds && !loc_.length && <p className="m-0 py-6 text-center text-sm text-soft">{tr("Không có học sinh nào khớp bộ lọc.", "Aucun élève ne correspond.", "No student matches.")}</p>}
       </div>
+      {thanh}
     </section>
   );
 }
