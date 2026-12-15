@@ -470,6 +470,11 @@ const LOI_NGHE_THU = {
 import { LuyenTheoCap, ChiTietKyNho, MeoKyNho, capDelfDaXem } from "./screens/practice/LuyenTheoCap.jsx";
 import GiaoTrinhA1 from "./screens/giaoTrinh/GiaoTrinhA1.jsx";
 import { GIAO_TRINH_A1 } from "./content/giaoTrinh/a1/index.js";
+import { KhoiGT } from "./screens/giaoTrinh/KhoiGiaoTrinh.jsx";
+import { KHOI_CD1 } from "./content/giaoTrinh/a1/docCd1.js";
+import { KHOI_CD2 } from "./content/giaoTrinh/a1/docCd2.js";
+import { KHOI_CD3 } from "./content/giaoTrinh/a1/docCd3.js";
+import { KHOI_CD5 } from "./content/giaoTrinh/a1/docCd5.js";
 import ChonKyThi from "./screens/practice/ChonKyThi.jsx";
 import ThanhTuu from "./screens/practice/ThanhTuu.jsx";
 import { KY_NANG } from "./content/luyenTap/kyNang.js";
@@ -1293,6 +1298,21 @@ function gtThu() {
   cd1[cd1.length - 3].baiTap = ["gt-kt1"];
   return gt;
 }
+/* Bài khởi động: tổng quan chủ đề + thẻ văn hoá (15/12), xem thẳng không qua khoá tiến trình. */
+function KhoiDongThu() {
+  const [cd, setCd] = useState(2);
+  const ma = `a1-cd${cd}-khoi-dong`;
+  const khoi = ({ 1: KHOI_CD1, 2: KHOI_CD2, 3: KHOI_CD3, 5: KHOI_CD5 })[cd][ma] || [];
+  return (
+    <div className="mx-auto max-w-3xl p-4">
+      <div className="mb-3 flex gap-3 text-sm font-bold text-ink">
+        {[1, 2, 3, 5].map((n) => <label key={n} className="flex items-center gap-1.5"><input type="radio" checked={cd === n} onChange={() => setCd(n)} /> CĐ{n}</label>)}
+      </div>
+      {khoi.map((k, i) => <KhoiGT key={ma + i} k={k} ma={ma} />)}
+    </div>
+  );
+}
+
 function GiaoTrinhThu() {
   const [kieu, setKieu] = useState("dang");
   const [vip, setVip] = useState(false);
@@ -1422,6 +1442,7 @@ function Preview() {
     ["/etudiant/ngu-phap", "Học ngữ pháp"],
     ["/etudiant/luyen-cap", "Luyện tập theo trình độ"],
     ["/etudiant/giao-trinh-a1", "Giáo trình DELF A1"],
+    ["/etudiant/gt-khoi-dong", "Giáo trình: bài khởi động"],
     ["/professeur/theo-doi-thu", "Giáo viên: theo dõi học sinh (31 HS)"],
     ["/professeur/soan-bai-thu", "Giáo viên: soạn bài (Builder)"],
     ["/professeur/xem-de-thu", "Giáo viên: xem đề như học sinh"],
@@ -1617,6 +1638,7 @@ function Preview() {
           <Route path="/etudiant/neo" element={<><Controls /><NeoThu /></>} />
           <Route path="/etudiant/luyen-cap" element={<><Controls /><LuyenCapThu /></>} />
           <Route path="/etudiant/giao-trinh-a1" element={<><Controls /><GiaoTrinhThu /></>} />
+          <Route path="/etudiant/gt-khoi-dong" element={<><Controls /><KhoiDongThu /></>} />
           <Route path="/professeur/chon-doan" element={<><Controls /><ChonDoanThu /></>} />
           <Route path="/etudiant/ngu-phap" element={<><Controls /><NguPhap /></>} />
           <Route path="/etudiant/tien-bo" element={<><Controls /><TienBoVip name="Minh Anh" thu={tienBoThu()} /></>} />

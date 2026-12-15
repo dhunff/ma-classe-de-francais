@@ -3,6 +3,7 @@ import { Languages, Headphones, MessageCircle } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { Khoi, KhoiBang, NutNghe } from "../../shared/KhoiNoiDung.jsx";
 import { GhiNhoNhanh, coGhiNhoNhanh } from "../../shared/hocBang.jsx";
+import { TongQuanChuDe, laTongQuan, TheVanHoa, laVanHoa } from "./TongQuanChuDe.jsx";
 
 /* Khối đọc của Giáo trình (08/12/2026, docs/thiet-ke-giao-trinh-A1.md mục 4.3). Chín loại khối của
  * « Học ngữ pháp » đi thẳng qua Khoi (shared/KhoiNoiDung.jsx); file này thêm năm loại riêng:
@@ -142,7 +143,9 @@ function TomTat({ k }) {
   );
 }
 
-export function KhoiGT({ k, tuVung = false, daLam = false, tuDanhGia, onLuuTuDanhGia }) {
+export function KhoiGT({ k, ma, tuVung = false, daLam = false, tuDanhGia, onLuuTuDanhGia }) {
+  if (laTongQuan(k)) return <TongQuanChuDe k={k} ma={ma} />;
+  if (laVanHoa(k)) return <TheVanHoa k={k} />;
   if (k.loai === "hoiThoai") return <HoiThoai k={k} />;
   if (k.loai === "audio") return <AudioGT k={k} daLam={daLam} />;
   if (k.loai === "hinh") return <Hinh k={k} />;

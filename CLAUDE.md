@@ -1482,3 +1482,4 @@ css.includes(".hover:ring-primary/40");   // tên lớp y như viết trong JSX
 
 Nhớ tìm ĐÚNG tên trong mã, kể cả biến thể: `ring-primary/40` không tồn tại
 nhưng `hover:ring-primary/40` thì có.
+  · **Bài khởi động: tổng quan chủ đề — 15/12** (chủ dự án). Bảng « Mục | Nội dung » đầu mỗi bài khởi động (`laTongQuan`) dựng bằng `screens/giaoTrinh/TongQuanChuDe.jsx`: hai thẻ mục tiêu (mục « • » thành chip), thẻ kỹ năng DELF nhãn Trọng tâm / Phụ với tên kỹ năng tiếng Pháp bấm nghe, thanh thời lượng + « Nguồn giáo trình tham khảo » thu gọn. « Tự kiểm » đánh dấu mục đã nắm, localStorage `mcf-gt-nam:<mã bài>`, không số đếm. Đoạn mở bằng `<h3>…Việt Nam và…</h3>` (`laVanHoa`) thành thẻ văn hoá nền nhấn có Léon, từ `<strong>` thành nhãn nghe; chỉ có tiêu đề (CĐ3 đến CĐ5) thì thành tiêu đề mục có biểu tượng. Xem thử: « Giáo trình: bài khởi động ».
