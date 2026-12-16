@@ -1308,6 +1308,7 @@ function KhoiDongThu() {
   const ds = [1, 2, 3, 5].map((n) => [`a1-cd${n}-khoi-dong`, `CĐ${n}`]).concat([
     ["a1-cd2-tv-vat-nuoi", "TV vật nuôi"], ["a1-cd4-tv-rau-qua", "TV rau quả"],
     ["a1-cd4-tv-do-uong", "TV đồ uống"], ["a1-cd5-tv-phuong-tien", "TV phương tiện"],
+    ["a1-cd1-tv-chao-hoi", "CĐ1 chào hỏi"], ["a1-cd1-np-dai-tu", "CĐ1 đại từ"], ["a1-cd1-giao-tiep", "CĐ1 giao tiếp"],
   ]);
   return (
     <div className="mx-auto max-w-3xl p-4">

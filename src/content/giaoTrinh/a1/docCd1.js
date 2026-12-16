@@ -90,6 +90,7 @@ export const KHOI_CD1 = {
   }
  ],
  "a1-cd1-tv-chao-hoi": [
+  { "loai": "hinh", "src": "/images/gt-a1/tv-cd1-saluer.webp", "alt": "Saluer : six scènes de salutation (Bonjour, Salut, Bonsoir, Au revoir, À demain, Bonne nuit)" },
   {
    "loai": "bang",
    "cot": [
@@ -187,6 +188,7 @@ export const KHOI_CD1 = {
   }
  ],
  "a1-cd1-tv-lich-su": [
+  { "loai": "hinh", "src": "/images/gt-a1/tv-cd1-tu-vous.webp", "alt": "Tu ou vous ? et quatre formules de politesse" },
   {
    "loai": "bang",
    "cot": [
@@ -256,6 +258,7 @@ export const KHOI_CD1 = {
   }
  ],
  "a1-cd1-tv-chu-cai": [
+  { "loai": "hinh", "src": "/images/gt-a1/tv-cd1-accents.webp", "alt": "Les accents : é, è, ê, ç, ë avec un mot exemple" },
   {
    "loai": "bang",
    "cot": [
@@ -412,6 +415,7 @@ export const KHOI_CD1 = {
   }
  ],
  "a1-cd1-tv-so": [
+  { "loai": "hinh", "src": "/images/gt-a1/tv-cd1-compter.webp", "alt": "Compter de 1 à 10 avec des objets" },
   {
    "loai": "bang",
    "cot": [
@@ -465,6 +469,7 @@ export const KHOI_CD1 = {
   }
  ],
  "a1-cd1-tv-quoc-gia": [
+  { "loai": "hinh", "src": "/images/gt-a1/tv-cd1-pays.webp", "alt": "Les pays : dix drapeaux avec le nom du pays" },
   {
    "loai": "bang",
    "cot": [
@@ -609,6 +614,7 @@ export const KHOI_CD1 = {
   }
  ],
  "a1-cd1-tv-nghe-nghiep": [
+  { "loai": "hinh", "src": "/images/gt-a1/tv-cd1-metiers.webp", "alt": "Les métiers : dix professions avec leur nom en français" },
   {
    "loai": "bang",
    "cot": [
@@ -785,6 +791,7 @@ export const KHOI_CD1 = {
   }
  ],
  "a1-cd1-tv-phieu": [
+  { "loai": "hinh", "src": "/images/gt-a1/tv-cd1-fiche.webp", "alt": "La fiche : un formulaire avec ses rubriques" },
   {
    "loai": "bang",
    "cot": [
@@ -877,6 +884,7 @@ export const KHOI_CD1 = {
   }
  ],
  "a1-cd1-np-dai-tu": [
+  { "loai": "hinh", "src": "/images/gt-a1/tv-cd1-pronoms.webp", "alt": "Les pronoms sujets : je, tu, il, elle, nous, vous, ils, elles" },
   {
    "loai": "hoiThoai",
    "tieuDe": "a) Văn bản dẫn nhập",
@@ -975,6 +983,7 @@ export const KHOI_CD1 = {
   }
  ],
  "a1-cd1-np-etre-avoir": [
+  { "loai": "hinh", "src": "/images/gt-a1/tv-cd1-presente.webp", "alt": "Je me présente : Léa dit son nom, son âge, sa nationalité et sa classe" },
   {
    "loai": "doan",
    "html": "<h3>a) Văn bản dẫn nhập: ba hồ sơ sinh viên quốc tế</h3><p><em>Je m'appelle Ana. Je suis brésilienne. J'ai vingt-deux ans. Je suis étudiante en médecine.</em></p><p><em>Lui, il s'appelle Kenji. Il est japonais. Il a dix-neuf ans. Il est étudiant en informatique.</em></p><p><em>Nous, nous nous appelons Lan et Mai. Nous sommes vietnamiennes. Nous avons vingt ans. Nous sommes étudiantes en économie.</em></p>"
@@ -1194,6 +1203,7 @@ export const KHOI_CD1 = {
   }
  ],
  "a1-cd1-np-giong": [
+  { "loai": "hinh", "src": "/images/gt-a1/tv-cd1-genre.webp", "alt": "Masculin, féminin : cinq paires de mots" },
   {
    "loai": "doan",
    "html": "<h3>a) Văn bản dẫn nhập</h3><p>[TP] <em>Liste des invités du congrès: M. Pierre Blanc, français, médecin • Mme Julie Blanc, française, médecin • M. Ken Sato, japonais, ingénieur • Mme Ana Costa, brésilienne, avocate • M. Minh Le, vietnamien, informaticien • Mme Hoa Le, vietnamienne, informaticienne.</em></p><p>[JR] <em>Classe internationale: Léo, français, collégien • Chloé, française, collégienne • Min-jun, coréen, lycéen • Sara, italienne, lycéenne.</em></p>"
@@ -1291,6 +1301,7 @@ export const KHOI_CD1 = {
   }
  ],
  "a1-cd1-np-cau-hoi": [
+  { "loai": "hinh", "src": "/images/gt-a1/tv-cd1-habiter.webp", "alt": "Où habites-tu ? à Paris, en France, au Canada, aux États-Unis" },
   {
    "loai": "hoiThoai",
    "tieuDe": "a) Văn bản dẫn nhập: phỏng vấn ở quầy đăng ký",
@@ -1503,6 +1514,7 @@ export const KHOI_CD1 = {
   }
  ],
  "a1-cd1-giao-tiep": [
+  { "loai": "hinh", "src": "/images/gt-a1/tv-cd1-hotel.webp", "alt": "À la réception d'un hôtel : Votre nom, s'il vous plaît ?" },
   {
    "loai": "hoiThoai",
    "tieuDe": "Đăng ký khóa học ở trung tâm tiếng Pháp",
