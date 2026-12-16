@@ -371,6 +371,7 @@ export const KHOI_CD2 = {
   }
  ],
  "a1-cd2-tv-vat-nuoi": [
+  { "loai": "hinh", "src": "/images/gt-a1/tv-cd2-animaux.webp", "alt": "Les animaux de compagnie : dix animaux avec leur nom en français" },
   {
    "loai": "bang",
    "cot": [

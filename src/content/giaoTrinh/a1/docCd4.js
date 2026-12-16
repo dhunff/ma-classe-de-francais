@@ -96,6 +96,8 @@ export const KHOI_CD4 = {
   }
  ],
  "a1-cd4-tv-rau-qua": [
+  { "loai": "hinh", "src": "/images/gt-a1/tv-cd4-legumes.webp", "alt": "Les légumes : dix légumes avec leur nom en français" },
+  { "loai": "hinh", "src": "/images/gt-a1/tv-cd4-fruits.webp", "alt": "Les fruits : dix fruits avec leur nom en français" },
   {
    "loai": "bang",
    "cot": [
@@ -325,6 +327,7 @@ export const KHOI_CD4 = {
   }
  ],
  "a1-cd4-tv-do-uong": [
+  { "loai": "hinh", "src": "/images/gt-a1/tv-cd4-boissons.webp", "alt": "Boissons et desserts : dix images avec leur nom en français" },
   {
    "loai": "bang",
    "cot": [

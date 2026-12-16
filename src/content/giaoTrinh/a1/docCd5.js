@@ -320,6 +320,7 @@ export const KHOI_CD5 = {
   }
  ],
  "a1-cd5-tv-phuong-tien": [
+  { "loai": "hinh", "src": "/images/gt-a1/tv-cd5-transports.webp", "alt": "Les transports : dix moyens de transport avec leur nom en français" },
   {
    "loai": "bang",
    "cot": [

@@ -474,6 +474,7 @@ import { KhoiGT } from "./screens/giaoTrinh/KhoiGiaoTrinh.jsx";
 import { KHOI_CD1 } from "./content/giaoTrinh/a1/docCd1.js";
 import { KHOI_CD2 } from "./content/giaoTrinh/a1/docCd2.js";
 import { KHOI_CD3 } from "./content/giaoTrinh/a1/docCd3.js";
+import { KHOI_CD4 } from "./content/giaoTrinh/a1/docCd4.js";
 import { KHOI_CD5 } from "./content/giaoTrinh/a1/docCd5.js";
 import ChonKyThi from "./screens/practice/ChonKyThi.jsx";
 import ThanhTuu from "./screens/practice/ThanhTuu.jsx";
@@ -1300,13 +1301,18 @@ function gtThu() {
 }
 /* Bài khởi động: tổng quan chủ đề + thẻ văn hoá (15/12), xem thẳng không qua khoá tiến trình. */
 function KhoiDongThu() {
-  const [cd, setCd] = useState(2);
-  const ma = `a1-cd${cd}-khoi-dong`;
-  const khoi = ({ 1: KHOI_CD1, 2: KHOI_CD2, 3: KHOI_CD3, 5: KHOI_CD5 })[cd][ma] || [];
+  // Ngoài bài khởi động: các bài từ vựng có tranh Gemini (17/12) để xem tranh trong bài.
+  const [ma, setMa] = useState("a1-cd2-khoi-dong");
+  const cd = Number(ma.slice(5, 6));
+  const khoi = ({ 1: KHOI_CD1, 2: KHOI_CD2, 3: KHOI_CD3, 4: KHOI_CD4, 5: KHOI_CD5 })[cd][ma] || [];
+  const ds = [1, 2, 3, 5].map((n) => [`a1-cd${n}-khoi-dong`, `CĐ${n}`]).concat([
+    ["a1-cd2-tv-vat-nuoi", "TV vật nuôi"], ["a1-cd4-tv-rau-qua", "TV rau quả"],
+    ["a1-cd4-tv-do-uong", "TV đồ uống"], ["a1-cd5-tv-phuong-tien", "TV phương tiện"],
+  ]);
   return (
     <div className="mx-auto max-w-3xl p-4">
-      <div className="mb-3 flex gap-3 text-sm font-bold text-ink">
-        {[1, 2, 3, 5].map((n) => <label key={n} className="flex items-center gap-1.5"><input type="radio" checked={cd === n} onChange={() => setCd(n)} /> CĐ{n}</label>)}
+      <div className="mb-3 flex flex-wrap gap-3 text-sm font-bold text-ink">
+        {ds.map(([m, t]) => <label key={m} className="flex items-center gap-1.5"><input type="radio" checked={ma === m} onChange={() => setMa(m)} /> {t}</label>)}
       </div>
       {khoi.map((k, i) => <KhoiGT key={ma + i} k={k} ma={ma} />)}
     </div>
