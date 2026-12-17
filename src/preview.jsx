@@ -1369,7 +1369,7 @@ function GiaoTrinhThu() {
           setKieu("xepLop"); setTimeout(() => setKieu("dang"), 900);
         }} className="cursor-pointer rounded-full border-0 bg-primary px-3 py-1 font-sans text-xs font-extrabold text-on-primary">Xem lại hiệu ứng mở khoá</button>
       </div>
-      {xongHet && <div className="mb-5"><MungXongA1 chuDe={gt.chang.flatMap((ch) => ch.chuDe.map((x) => ({ ma: x.ma, ten: x.ten, tenVi: x.tenVi })))} /></div>}
+      {xongHet && <div className="mb-5"><MungXongA1 thu={{ ma: "FR-A1-7K2M9Q", phut: 4110 }} chuDe={gt.chang.flatMap((ch) => ch.chuDe.map((x) => ({ ma: x.ma, ten: x.ten, tenVi: x.tenVi })))} /></div>}
       <GiaoTrinhA1 key={kieu + dt + moHet} gt={gt} exercises={BT_GT} hist={hist} biKhoa={() => false} laVip={vip} duLieu={du} onMoBai={(ex) => alert("Mở bài: " + ex.title)} />
     </div>
   );

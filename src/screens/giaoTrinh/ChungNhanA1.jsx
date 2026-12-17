@@ -1,9 +1,18 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
-import { Download, X, Award, PartyPopper } from "lucide-react";
+import { Download, X, Award, PartyPopper, PawPrint } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { useTenHocSinh } from "./PhieuTongKet.jsx";
+import QRCode from "qrcode";
+import { supabase } from "../../storageShim.js";
+
+/* « 68 giờ 30 phút ». Số phút do máy chủ tính (cap_chung_nhan, migration 291). */
+export const dinhGio = (phut) => {
+  const g = Math.floor(phut / 60), p = phut % 60;
+  return tr(`${g} giờ ${p} phút`, `${g} h ${String(p).padStart(2, "0")}`, `${g} h ${p} min`);
+};
+export const duongTraCuu = (ma) => `https://www.fracile.vn/chung-nhan/${ma}`;
 
 /* Chứng nhận hoàn thành TOÀN BỘ Giáo trình DELF A1 (17/12/2026, chủ dự án: « thêm một chứng nhận lớn khi
  * học sinh xong toàn bộ Giáo trình A1 và dùng hình ảnh này để chúc mừng », ảnh poster Léon
@@ -15,7 +24,7 @@ const RONG_A4 = 794;
 const POSTER = "/leon/poster-a1.webp";
 
 /* Thẻ chúc mừng trên bản đồ giáo trình. `chuDe`: [{ ma, ten, tenVi }] của mọi chủ đề đã xong. */
-export function MungXongA1({ chuDe }) {
+export function MungXongA1({ chuDe, thu }) {
   const [mo, setMo] = useState(false);
   return (
     <>
@@ -34,15 +43,17 @@ export function MungXongA1({ chuDe }) {
           </div>
         </div>
       </motion.section>
-      {mo && <ChungNhanA1 chuDe={chuDe} onDong={() => setMo(false)} />}
+      {mo && <ChungNhanA1 chuDe={chuDe} thu={thu} onDong={() => setMo(false)} />}
     </>
   );
 }
 
 /* 17/12 (lần 2): dựng theo bản mẫu chủ dự án gửi: nửa trên nền xanh « FRACILE / A1 / BRAVO ! » + Léon
    (cắt từ chính bản mẫu, `public/leon/bravo-a1.webp`), nửa dưới tờ kem bo góc có tên, bốn kỹ năng, ngày cấp. */
-function TrangChungNhanA1({ ten, ngay }) {
-  const kyNang = [tr("Nghe", "Écouter", "Listening"), tr("Nói", "Parler", "Speaking"), tr("Đọc", "Lire", "Reading"), tr("Viết", "Écrire", "Writing")];
+/* 17/12 (lần 3): phần dưới theo bản mẫu thứ hai của chủ dự án: chữ có chân, câu « Bravo pour tes progrès ! »,
+   chân trang có QR tra cứu + giờ học + ngày cấp + mã, FRACILE.VN và chữ ký Léon. `cn` = { ma, phut } từ máy chủ;
+   chưa có (đang tải, lỗi, khách) thì để trống chỗ đó chứ không in số giả. */
+function TrangChungNhanA1({ ten, ngay, cn, qr }) {
   return (
     <section className="mcf-pk-trang mcf-cnb">
       <p className="mcf-cnb-logo">FRACILE</p>
@@ -55,8 +66,19 @@ function TrangChungNhanA1({ ten, ngay }) {
         <p className="mcf-cnb-xac">{tr("Chứng nhận học viên", "Ce certificat est décerné à", "This certifies that")}</p>
         <p className="mcf-cnb-ten">{ten || " "}</p>
         <p className="mcf-cnb-xac lon">{tr("đã hoàn thành toàn bộ giáo trình tiếng Pháp A1 tại Fracile.", "a terminé l'intégralité du parcours de français A1 sur Fracile.", "has completed the whole A1 French course at Fracile.")}</p>
-        <div className="mcf-cnb-ky">{kyNang.map((k) => <span key={k}><i>✓</i>{k}</span>)}</div>
-        <div className="mcf-cnb-chan"><span>{tr("Ngày cấp", "Délivré le", "Issued on")}&nbsp;&nbsp;{ngay}</span><b>FRACILE.VN</b></div>
+        <p className="mcf-cnb-bravo2" lang="fr">Bravo pour tes progrès !</p>
+        <div className="mcf-cnb-chan">
+          <div className="mcf-cnb-tt">
+            {qr ? <img className="mcf-cnb-qr" src={qr} alt="" /> : <span className="mcf-cnb-qr trong" />}
+            <dl>
+              <dt>{tr("Thời gian học", "Temps d'étude", "Study time")}</dt><dd>{cn ? dinhGio(cn.phut) : " "}</dd>
+              <dt>{tr("Ngày cấp", "Délivré le", "Issued on")}</dt><dd>{ngay}</dd>
+              <dt>{tr("Mã chứng nhận", "N° de certificat", "Certificate no.")}</dt><dd>{cn?.ma || " "}</dd>
+            </dl>
+          </div>
+          <b className="mcf-cnb-web">FRACILE.VN</b>
+          <div className="mcf-cnb-ky"><span>Léon</span><i aria-hidden="true"><PawPrint size={20} /></i></div>
+        </div>
         <p className="mcf-cnb-chu">{tr("Chứng nhận hoàn thành khoá học của Fracile, không phải bằng DELF.", "Certificat de fin de parcours Fracile. Ce n'est pas un diplôme DELF.", "Fracile course completion certificate. This is not a DELF diploma.")}</p>
       </div>
       <div className="mcf-cnb-huy"><span>FRACILE</span><b>★</b><span>AVENTURE</span></div>
@@ -64,8 +86,29 @@ function TrangChungNhanA1({ ten, ngay }) {
   );
 }
 
-export default function ChungNhanA1({ chuDe, onDong }) {
+export default function ChungNhanA1({ chuDe, onDong, thu }) {
   const [ten, setTen] = useTenHocSinh();
+  /* Nhận chứng nhận ở máy chủ: lấy mã + giờ học, và lưu tên in trên giấy (trang tra cứu hiện đúng tên này).
+     Gọi lại sau khi ngừng gõ tên 0,8 giây. `thu` (chỉ preview.jsx) thay lời gọi máy chủ. */
+  const [cn, setCn] = useState(thu || null);
+  const [loiCn, setLoiCn] = useState(false);
+  const [qr, setQr] = useState(null);
+  useEffect(() => {
+    if (thu) return undefined;
+    const t = ten.trim(); if (!t) return undefined;
+    let con = true;
+    const h = setTimeout(async () => {
+      const { data, error } = await supabase.rpc("cap_chung_nhan", { p_cap: "A1", p_ten: t });
+      if (!con) return;
+      if (error || !data?.ma) setLoiCn(true); else { setLoiCn(false); setCn(data); }
+    }, 800);
+    return () => { con = false; clearTimeout(h); };
+  }, [ten, thu]);
+  useEffect(() => {
+    if (!cn?.ma) return;
+    QRCode.toString(duongTraCuu(cn.ma), { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#0E1B4D", light: "#FAF8F4" } })
+      .then((svg) => setQr(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`)).catch(() => setQr(null));
+  }, [cn?.ma]);
   const ngay = new Date().toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
   const khungRef = useRef(null);
   const [zoom, setZoom] = useState(0.6);
@@ -105,6 +148,7 @@ export default function ChungNhanA1({ chuDe, onDong }) {
           <input value={ten} onChange={(e) => setTen(e.target.value.slice(0, 60))} placeholder={tr("Họ và tên của bạn", "Votre nom", "Your name")}
             className="mt-1 block w-full rounded-xl border border-solid border-line bg-surface2 px-3 py-2 font-sans text-sm text-ink outline-none focus:border-primary" />
         </label>
+        {loiCn && <p className="m-0 mt-2 text-sm font-semibold text-danger">{tr("Chưa lấy được mã chứng nhận và giờ học. Kiểm tra mạng rồi sửa tên một chút để thử lại.", "Impossible d'obtenir le numéro et le temps d'étude. Vérifiez la connexion puis modifiez le nom pour réessayer.", "Could not get the certificate number and study time. Check your connection, then edit the name to retry.")}</p>}
         <div className="mt-3 flex justify-end">
           <button type="button" onClick={taiPdf}
             className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border-0 bg-primary px-5 py-2.5 font-sans text-sm font-extrabold text-on-primary">
@@ -114,7 +158,7 @@ export default function ChungNhanA1({ chuDe, onDong }) {
       </div>
       <div ref={khungRef} className="mcf-phieu-khung w-full max-w-3xl">
         <div className="mcf-phieu-giay" style={{ zoom }}>
-          <TrangChungNhanA1 ten={ten.trim()} ngay={ngay} />
+          <TrangChungNhanA1 ten={ten.trim()} ngay={ngay} cn={cn} qr={qr} />
         </div>
       </div>
     </div>,
