@@ -21,13 +21,21 @@ export default function OTraLoi({ value, onChange, disabled, dung = null, banPhi
     onChange(v.slice(0, a) + k + v.slice(b));
     requestAnimationFrame(() => { if (el) { el.focus(); el.setSelectionRange(a + k.length, a + k.length); } });
   };
+  /* 17/12 (chủ dự án): Enter nhảy xuống ô trả lời kế tiếp trên trang (bỏ ô đang ẩn hoặc đã khoá). */
+  const sangCauSau = (e) => {
+    if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+    e.preventDefault();
+    const ds = [...document.querySelectorAll("input[data-o-tra-loi]")].filter((x) => !x.disabled && x.offsetParent !== null);
+    const sau = ds[ds.indexOf(e.currentTarget) + 1];
+    if (sau) { sau.focus({ preventScroll: true }); sau.scrollIntoView({ block: "center", behavior: "smooth" }); }
+  };
   return (
     <div className="w-full">
       <label className={`flex w-full items-center gap-3 rounded-2xl border-2 border-solid bg-surface2 px-4 py-1 transition-all ${vien}`}>
         <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl ${!daCham ? "bg-primary-soft text-primary" : dung ? "bg-ok text-white" : "bg-danger text-white"}`}>
           {!daCham ? <PenLine size={16} /> : dung ? <CheckCircle2 size={16} /> : <XCircle size={16} />}
         </span>
-        <input ref={o} lang="fr" value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)} autoComplete="off" spellCheck={false}
+        <input ref={o} data-o-tra-loi lang="fr" enterKeyHint="next" onKeyDown={sangCauSau} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)} autoComplete="off" spellCheck={false}
           placeholder={tr("Gõ câu trả lời của bạn…", "Tape ta réponse…", "Type your answer…")}
           className={`min-w-0 flex-1 border-0 bg-transparent py-2.5 font-sans text-[15px] font-semibold text-ink outline-none placeholder:font-normal placeholder:text-soft ${daCham && !dung ? "line-through" : ""}`} />
       </label>

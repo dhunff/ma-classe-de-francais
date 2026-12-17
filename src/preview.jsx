@@ -1133,6 +1133,7 @@ const BAI_THU = {
     { id: "c4b", type: "qcm", prompt: "Image 1 :", doc: '<img src="https://img.icons8.com/?id=12834&format=png&size=192" alt="" width="96" height="96" />', options: ["l'hôtel", "l'hôpital", "la poste"] },
     { id: "c5", type: "vf", prompt: "Le magasin ouvre le dimanche.", answer: 1 },
     { id: "c6", type: "fill", prompt: "Il arrive à ______ heures.", accepted: "huit" },
+    { id: "c6b", type: "fill", prompt: "Le train part à ______ heures.", accepted: "neuf" },
     { id: "c7", type: "ordre", prompt: "Remettez les mots en ordre.", elements: [{ id: "a", texte: "J'aime" }, { id: "b", texte: "le thé" }, { id: "c", texte: "mais" }, { id: "d", texte: "je préfère" }, { id: "e", texte: "le café." }] },
     { id: "c8", type: "open", prompt: "Écrivez votre message.", model: "Salut Thomas ! Samedi, c'est mon anniversaire." },
   ],

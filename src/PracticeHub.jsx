@@ -1379,7 +1379,10 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
   /* Viết lại BẮT BUỘC (07/12, Phần D chặng 5, migration 258). Bài viết chỉ « xong » khi mọi câu tự luận có
      phiếu bản sửa (lan_thu ≥ 2): tới lúc đó KHÔNG gọi onFinish (không ghi lịch sử, không mở bài sau), y như
      máy chủ không tính lượt 'cho_viet_lai'. lanThu: { [qId]: số | null } của lượt đang xem. */
-  const batBuocVietLai = canVietLai(ex) && !chamBang;
+  /* 17/12 (chủ dự án): AI chấm bài viết ở Luyện tập chỉ dành cho VIP. `onMuaVip` chỉ có khi KHÔNG phải VIP
+     (PracticeHub truyền null cho VIP/giáo viên), nên không VIP thì không chấm AI và không bắt viết lại. */
+  const chiVipAi = !!onMuaVip;
+  const batBuocVietLai = canVietLai(ex) && !chamBang && !chiVipAi;
   /* Câu nào có gợi ý đã duyệt: { [qId]: số bước }. Nội dung gợi ý chỉ về khi bấm (xem_goi_y). */
   const [goiY, setGoiY] = useState({});
   /* Câu đã mở gợi ý trong lượt này (12/12): màn kết quả nhắc nhẹ để học sinh tự đánh giá độ chắc chắn. */
@@ -1857,13 +1860,20 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
                 <div lang="fr" className="mt-2 whitespace-pre-line text-[14.5px] leading-relaxed text-ink">{baiMau[q.id]}</div>
               </details>
             )}
-            {graded && !laNoi && LA_VIET_TCF(ex) && luotId && q.id === ex.questions.filter((x) => x.type === "open").at(-1)?.id && (
+            {graded && !laNoi && chiVipAi && luotId && stripHtml(a) !== "" && (LA_VIET_TCF(ex) ? q.id === ex.questions.filter((x) => x.type === "open").at(-1)?.id : true) && (
+              <div className="mt-3 flex flex-wrap items-center gap-3 rounded-2xl border border-solid border-line bg-surface2 px-4 py-3">
+                <p className="m-0 min-w-0 flex-1 text-sm text-ink"><span className="font-extrabold">{tr("AI chấm bài dành cho VIP", "Correction IA réservée aux VIP", "AI marking is for VIP members")}</span><br />
+                  <span className="text-soft">{tr("Nâng cấp VIP để AI chấm điểm, chỉ lỗi và gợi ý viết lại bài này.", "Passe VIP pour que l'IA note ta copie, relève les erreurs et propose une réécriture.", "Go VIP to get an AI score, error list and rewrite for this answer.")}</span></p>
+                <button type="button" onClick={onMuaVip} className="cursor-pointer rounded-xl border-0 bg-primary px-4 py-2 text-sm font-bold text-white">{tr("Nâng cấp VIP", "Passer VIP", "Go VIP")}</button>
+              </div>
+            )}
+            {graded && !laNoi && !chiVipAi && LA_VIET_TCF(ex) && luotId && q.id === ex.questions.filter((x) => x.type === "open").at(-1)?.id && (
               <div className="mt-3 rounded-2xl border border-solid border-line px-4 py-3">
                 <p className="m-0 text-sm font-extrabold text-ink">{tr("AI chấm theo tiêu chí TCF", "Correction IA selon les critères du TCF", "AI marking with TCF criteria")}</p>
                 <NhanXetTCF key={luotId} attemptId={luotId} luyenTap />
               </div>
             )}
-            {graded && !laNoi && !LA_VIET_TCF(ex) && luotId && stripHtml(a) !== "" && (
+            {graded && !laNoi && !chiVipAi && !LA_VIET_TCF(ex) && luotId && stripHtml(a) !== "" && (
               <NhanXetVietLuyen key={`${luotId}-${q.id}`} attemptId={luotId} questionId={q.id} baiLam={a} level={ex.level}
                 banTruoc={banTruoc[q.id]} onVietLai={(g) => vietLai(q.id, g)}
                 batBuoc={batBuocVietLai} onDaCham={(lan) => baoLanThu(q.id, lan)} />

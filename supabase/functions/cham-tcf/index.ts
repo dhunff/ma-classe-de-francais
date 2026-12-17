@@ -82,6 +82,8 @@ Deno.serve(async (req) => {
   /* Hạn mức, đo TRƯỚC khi tiêu tiền. */
   const { data: hs } = await admin.from("profiles").select("vip_den").eq("id", userId).maybeSingle();
   const laVip = !!hs?.vip_den && new Date(hs.vip_den).getTime() > Date.now();
+  /* 17/12 (chủ dự án): AI chấm bài ở Luyện tập chỉ dành cho VIP (giáo viên vẫn dùng được). */
+  if (luyenTap && !laVip && (u?.user?.app_metadata as any)?.role !== "prof") return json(403, { ok: false, ma: "CAN_VIP" });
   if (!laVip) {
     const { count } = await admin.from("tcf_cham").select("attempt_id", { count: "exact", head: true })
       .eq("user_id", userId).gte("ai_luc", new Date(Date.now() - 24 * 3600_000).toISOString());
