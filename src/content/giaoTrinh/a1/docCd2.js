@@ -41,6 +41,7 @@ export const KHOI_CD2 = {
   }
  ],
  "a1-cd2-tv-gia-dinh": [
+  { "loai": "hinh", "src": "/images/gt-a1/tv-cd2-famille.webp", "alt": "La famille : arbre généalogique avec le masculin et le féminin, Léon explique" },
   {
    "loai": "bang",
    "cot": [
@@ -165,6 +166,7 @@ export const KHOI_CD2 = {
   }
  ],
  "a1-cd2-tv-hon-nhan": [
+  { "loai": "hinh", "src": "/images/gt-a1/tv-cd2-situation.webp", "alt": "La situation de famille : célibataire, marié, en couple, pacsé, fiancé, divorcé, séparé, veuf, Chloé explique" },
   {
    "loai": "bang",
    "cot": [
@@ -231,6 +233,7 @@ export const KHOI_CD2 = {
   }
  ],
  "a1-cd2-tv-ngoai-hinh": [
+  { "loai": "hinh", "src": "/images/gt-a1/tv-cd2-decrire.webp", "alt": "Décrire une personne : la taille, la silhouette, les cheveux, les yeux, Félix explique" },
   {
    "loai": "bang",
    "cot": [
