@@ -39,32 +39,27 @@ export function MungXongA1({ chuDe }) {
   );
 }
 
-function TrangChungNhanA1({ ten, ngay, chuDe }) {
+/* 17/12 (lần 2): dựng theo bản mẫu chủ dự án gửi: nửa trên nền xanh « FRACILE / A1 / BRAVO ! » + Léon
+   (cắt từ chính bản mẫu, `public/leon/bravo-a1.webp`), nửa dưới tờ kem bo góc có tên, bốn kỹ năng, ngày cấp. */
+function TrangChungNhanA1({ ten, ngay }) {
+  const kyNang = [tr("Nghe", "Écouter", "Listening"), tr("Nói", "Parler", "Speaking"), tr("Đọc", "Lire", "Reading"), tr("Viết", "Écrire", "Writing")];
   return (
-    <section className="mcf-pk-trang mcf-pk-cn">
-      <div className="mcf-pk-cn-khung" />
-      <i className="mcf-pk-goc a" /><i className="mcf-pk-goc b" /><i className="mcf-pk-goc c" /><i className="mcf-pk-goc d" />
-      <div className="mcf-pk-cn-ruot">
-        <div className="mcf-pk-logo"><img src="/logo-fracile.webp" alt="" width={30} height={30} />FRACILE</div>
-        <p className="mcf-pk-cn-tieu">{tr("Chứng nhận", "Certificat", "Certificate")}</p>
-        <p className="mcf-pk-cn-phu">{tr("Hoàn thành Giáo trình DELF A1", "Parcours DELF A1 terminé", "DELF A1 course completed")}</p>
-        <div className="mcf-pk-gach" />
-        <p className="mcf-pk-cn-xac">{tr("Chứng nhận rằng", "Ce certificat atteste que", "This certifies that")}</p>
-        <p className="mcf-pk-cn-ten">{ten || " "}</p>
-        <p className="mcf-pk-cn-xac">{tr("đã hoàn thành toàn bộ Giáo trình DELF A1 của FRACILE, gồm các chủ đề:", "a terminé l'intégralité du parcours DELF A1 de FRACILE, avec les thèmes :", "has completed the whole FRACILE DELF A1 course, including the topics:")}</p>
-        <div className="mcf-cna-hang">
-          <img className="mcf-cna-poster" src={POSTER} alt="" />
-          <div className="mcf-cna-ds">
-            {chuDe.map((c) => <div key={c.ma}><b lang="fr">{c.ten}</b>{c.tenVi && <em>{c.tenVi}</em>}</div>)}
-          </div>
-        </div>
+    <section className="mcf-pk-trang mcf-cnb">
+      <p className="mcf-cnb-logo">FRACILE</p>
+      <p className="mcf-cnb-a1">A1</p>
+      <p className="mcf-cnb-bravo">BRAVO !</p>
+      <img className="mcf-cnb-leon" src="/leon/bravo-a1.webp" alt="" />
+      <div className="mcf-cnb-to">
+        <p className="mcf-cnb-tieu">{tr("Chứng nhận", "Certificat", "Certificate")}</p>
+        <p className="mcf-cnb-phu">{tr("Hoàn thành giáo trình DELF A1", "Parcours DELF A1 terminé", "DELF A1 course completed")}</p>
+        <p className="mcf-cnb-xac">{tr("Chứng nhận học viên", "Ce certificat est décerné à", "This certifies that")}</p>
+        <p className="mcf-cnb-ten">{ten || " "}</p>
+        <p className="mcf-cnb-xac lon">{tr("đã hoàn thành toàn bộ giáo trình tiếng Pháp A1 tại Fracile.", "a terminé l'intégralité du parcours de français A1 sur Fracile.", "has completed the whole A1 French course at Fracile.")}</p>
+        <div className="mcf-cnb-ky">{kyNang.map((k) => <span key={k}><i>✓</i>{k}</span>)}</div>
+        <div className="mcf-cnb-chan"><span>{tr("Ngày cấp", "Délivré le", "Issued on")}&nbsp;&nbsp;{ngay}</span><b>FRACILE.VN</b></div>
+        <p className="mcf-cnb-chu">{tr("Chứng nhận hoàn thành khoá học của Fracile, không phải bằng DELF.", "Certificat de fin de parcours Fracile. Ce n'est pas un diplôme DELF.", "Fracile course completion certificate. This is not a DELF diploma.")}</p>
       </div>
-      <div className="mcf-pk-dau-son mcf-cna-dau"><span>A1<br />{ngay}</span></div>
-      <div className="mcf-pk-ky">
-        <div><b>{ten || " "}</b>{tr("Học viên", "Apprenant", "Learner")}</div>
-        <div><b>FRACILE</b>{tr("Ngày cấp", "Délivré le", "Issued on")} {ngay}</div>
-      </div>
-      <p className="mcf-pk-cn-chu">{tr("Chứng nhận của FRACILE cho quá trình tự học, không phải bằng DELF.", "Certificat FRACILE d'apprentissage personnel. Ce n'est pas un diplôme DELF.", "A FRACILE certificate for self-study. This is not a DELF diploma.")}</p>
+      <div className="mcf-cnb-huy"><span>FRACILE</span><b>★</b><span>AVENTURE</span></div>
     </section>
   );
 }
@@ -119,7 +114,7 @@ export default function ChungNhanA1({ chuDe, onDong }) {
       </div>
       <div ref={khungRef} className="mcf-phieu-khung w-full max-w-3xl">
         <div className="mcf-phieu-giay" style={{ zoom }}>
-          <TrangChungNhanA1 ten={ten.trim()} ngay={ngay} chuDe={chuDe} />
+          <TrangChungNhanA1 ten={ten.trim()} ngay={ngay} />
         </div>
       </div>
     </div>,
