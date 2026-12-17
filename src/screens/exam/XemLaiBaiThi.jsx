@@ -228,7 +228,7 @@ function CauXemLai({ q, i, exId, coCho, onChiCho, laCO }) {
             <track kind="captions" />
           </audio>
         )}
-        {p.anh && <img src={p.anh} alt={tr("Hình của câu hỏi", "Image de la question", "Question picture")} loading="lazy" className="mb-3 block max-h-64 max-w-full border border-solid border-[#111] bg-white object-contain p-2" />}
+        {p.anh && <img src={p.anh} alt={tr("Hình của câu hỏi", "Image de la question", "Question picture")} loading="lazy" className="mx-auto mb-3 block h-auto max-h-64 max-w-full border border-solid border-[#111] bg-white object-contain p-2" />}
         {p.doc && (
           <VanBanDapAn html={p.doc} ds={manhCau(q).map((x) => ({ x, so }))} onCo={(c) => c.size && onChiCho(so, true)}
             className="de-van mb-3 p-4 text-[15px] leading-[1.45] [&_p]:m-0 [&_p+p]:mt-2" />

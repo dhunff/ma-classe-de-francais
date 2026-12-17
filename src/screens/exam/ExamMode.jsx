@@ -740,7 +740,7 @@ export function PhanThi({ section, attemptId, attemptTheoBai = {}, answers, setA
       return (
         <li className="border-0 border-b border-solid border-[#111] px-3 py-3" data-cau-id={q.id}>
           {dau}
-          {q.anh && <img src={q.anh} alt={tr("Hình của câu hỏi", "Image de la question", "Question picture")} loading="lazy" className="mt-2 block max-h-56 max-w-full object-contain" />}
+          {q.anh && <img src={q.anh} alt={tr("Hình của câu hỏi", "Image de la question", "Question picture")} loading="lazy" className="mx-auto mt-2 block h-auto max-h-56 max-w-full object-contain" />}
           <p className="m-0 mt-2 whitespace-pre-line">{q.prompt}</p>
           {luaChon(true)}
         </li>
@@ -750,7 +750,7 @@ export function PhanThi({ section, attemptId, attemptTheoBai = {}, answers, setA
       <li className="grid border-0 border-b border-solid border-[#111] sm:grid-cols-2" data-cau-id={q.id}>
         <div className="min-w-0 border-0 border-solid border-[#111] px-3 py-3 sm:border-r">
           {dau}
-          {q.anh && <img src={q.anh} alt={tr("Hình của câu hỏi", "Image de la question", "Question picture")} loading="lazy" className="mt-2 block max-h-56 max-w-full object-contain" />}
+          {q.anh && <img src={q.anh} alt={tr("Hình của câu hỏi", "Image de la question", "Question picture")} loading="lazy" className="mx-auto mt-2 block h-auto max-h-56 max-w-full object-contain" />}
           {q.doc
             ? <div className="mt-2 [&_p]:m-0 [&_p+p]:mt-1.5" dangerouslySetInnerHTML={{ __html: q.doc }} />
             : <p className="m-0 mt-2 whitespace-pre-line">{q.prompt}</p>}
@@ -904,7 +904,7 @@ export function PhanThi({ section, attemptId, attemptTheoBai = {}, answers, setA
             {q.anh && (
               <figure className="m-0 mb-3">
                 <img src={q.anh} alt={tr("Hình của câu hỏi", "Image de la question", "Question picture")} loading="lazy"
-                  className="block max-h-64 max-w-full border border-solid border-[#111] bg-white object-contain p-2" />
+                  className="mx-auto block h-auto max-h-64 max-w-full border border-solid border-[#111] bg-white object-contain p-2" />
               </figure>
             )}
             {q.doc && (

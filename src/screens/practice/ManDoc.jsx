@@ -116,7 +116,7 @@ export function DeBaiViet({ ex, dam = "var(--mcf-primary)" }) {
         </div>
       )}
       {ex.imageUrl && (
-        <img src={ex.imageUrl} alt="" className="mt-5 block w-full rounded-2xl border border-solid border-line object-contain" />
+        <img src={ex.imageUrl} alt="" className="mt-5 mx-auto block h-auto max-w-full rounded-2xl border border-solid border-line object-contain" />
       )}
       {ex.readingText && (/<[a-z][^>]*>/i.test(ex.readingText)
         ? <div className="mcf-van-ban mt-5 text-ink" style={{ lineHeight: 1.85, fontSize: 16.5 }} dangerouslySetInnerHTML={{ __html: ex.readingText }} />
@@ -376,7 +376,7 @@ export default function ManDoc({
           {ex.audioUrl && !thanhNghe && (
             <audio controls controlsList="nodownload noplaybackrate" onContextMenu={(e) => e.preventDefault()} src={ex.audioLuyen || ex.audioUrl} className="mb-4 w-full" />
           )}
-          {ex.imageUrl && <img src={ex.imageUrl} alt="" className="mb-4 block w-full rounded-2xl border border-solid border-line object-contain" />}
+          {ex.imageUrl && <img src={ex.imageUrl} alt="" className="mb-4 mx-auto block h-auto max-w-full rounded-2xl border border-solid border-line object-contain" />}
           <h1 lang="fr" className="m-0 mb-4 font-display text-2xl font-extrabold leading-tight text-ink" style={{ textWrap: "balance" }}>{ex.title}</h1>
           {/* Nội dung do giáo viên soạn, cùng mức tin cậy với consigne vốn đã dựng bằng HTML. */}
           <div ref={vanRef} lang="fr">
