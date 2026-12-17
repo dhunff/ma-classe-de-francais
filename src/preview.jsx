@@ -1188,7 +1188,7 @@ const BAI_DOC_TL = {
   ...BAI_DOC_DAI, id: "thu-bai-doc-tl", title: "Chặng 1 · Kiểm tra giữa chặng: Đọc (tout public)", level: "A1",
   readingText: "<p><strong>Document 1.</strong> <em>Vous recevez ce courriel d'une amie française.</em></p><p>Salut ! Je suis maintenant à Bordeaux pour mon nouveau travail : je suis professeure d'anglais dans un lycée. J'habite avec mon copain, Romain. Il est italien, il est cuisinier dans un restaurant. Bises, Camille</p>"
     + "<p><strong>Document 2.</strong> <em>Vous recevez ce message.</em></p><p>Bonjour, c'est Martine, votre voisine. Je suis à l'hôpital jusqu'à jeudi. Mon fils Julien arrive de Marseille demain à 16 h 50, gare Saint-Jean. Merci beaucoup ! Martine</p>"
-    + "<p><strong>Document 3.</strong> <em>Vous lisez cette affiche dans votre quartier.</em></p><p>Centre sportif « Forme et Santé ». Horaires : du lundi au vendredi de 6 h 30 à 22 h • le samedi de 8 h à 20 h • fermé le dimanche.</p><p>Abonnement : 35 € par mois. Première séance gratuite !</p>",
+    + "<p><strong>Document 3.</strong> <em>Vous lisez cette affiche dans votre quartier.</em></p><p>Centre sportif « Forme et Santé ».<br>Horaires :<br>du lundi au vendredi de 6 h 30 à 22 h<br>le samedi de 8 h à 20 h<br>fermé le dimanche.</p><p>Abonnement : 35 € par mois. Première séance gratuite !</p>",
   questions: [
     { id: "tl1", type: "qcm", prompt: "Document 1. Camille est :", options: ["étudiante", "professeure", "cuisinière"] },
     { id: "tl2", type: "fill", prompt: "Document 1. Quelle est la nationalité de Romain ? ______", accepted: "italien" },
