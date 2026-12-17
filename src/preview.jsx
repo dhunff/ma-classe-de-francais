@@ -1130,6 +1130,7 @@ const BAI_THU = {
     { id: "c2", type: "qcm", prompt: "Phrase 2 : le cours commence à…", options: ["19 h", "9 h", "10 h"] },
     { id: "c3", type: "qcm", prompt: "Marie téléphone à son amie pour…", options: ["l'inviter à une fête d'anniversaire", "lui demander l'adresse de la gare", "annuler le rendez-vous de demain"] },
     { id: "c4", type: "qcm", prompt: "Le billet coûte…", options: ["2 €", "12 €", "20 €", "22 €"] },
+    { id: "c4b", type: "qcm", prompt: "Image 1 :", doc: '<img src="https://img.icons8.com/?id=12834&format=png&size=192" alt="" width="96" height="96" />', options: ["l'hôtel", "l'hôpital", "la poste"] },
     { id: "c5", type: "vf", prompt: "Le magasin ouvre le dimanche.", answer: 1 },
     { id: "c6", type: "fill", prompt: "Il arrive à ______ heures.", accepted: "huit" },
     { id: "c7", type: "ordre", prompt: "Remettez les mots en ordre.", elements: [{ id: "a", texte: "J'aime" }, { id: "b", texte: "le thé" }, { id: "c", texte: "mais" }, { id: "d", texte: "je préfère" }, { id: "e", texte: "le café." }] },

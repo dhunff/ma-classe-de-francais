@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import TaiLieuCau from "../../shared/TaiLieuCau.jsx";
 import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
 import { Timer, ShieldCheck, CheckCircle2, AlertTriangle, Clock, Volume2, VolumeX, Trophy, Crown, Headphones, BookOpen, PenLine, Mic, Puzzle, SearchCheck } from "lucide-react";
@@ -752,7 +753,7 @@ export function PhanThi({ section, attemptId, attemptTheoBai = {}, answers, setA
           {dau}
           {q.anh && <img src={q.anh} alt={tr("Hình của câu hỏi", "Image de la question", "Question picture")} loading="lazy" className="mx-auto mt-2 block h-auto max-h-56 max-w-full object-contain" />}
           {q.doc
-            ? <div className="mt-2 [&_p]:m-0 [&_p+p]:mt-1.5" dangerouslySetInnerHTML={{ __html: q.doc }} />
+            ? <TaiLieuCau html={q.doc} className="mt-2 [&_p]:m-0 [&_p+p]:mt-1.5" />
             : <p className="m-0 mt-2 whitespace-pre-line">{q.prompt}</p>}
         </div>
         <div className="min-w-0 px-3 py-3">
@@ -908,7 +909,7 @@ export function PhanThi({ section, attemptId, attemptTheoBai = {}, answers, setA
               </figure>
             )}
             {q.doc && (
-              <div className="de-van mb-3 p-4 text-[15px] leading-[1.45] [&_p]:m-0 [&_p+p]:mt-2" dangerouslySetInnerHTML={{ __html: q.doc }} />
+              <TaiLieuCau html={q.doc} className="de-van mb-3 p-4 text-[15px] leading-[1.45] [&_p]:m-0 [&_p+p]:mt-2" />
             )}
             {/* 17/11 (bản mẫu đề B1): phần Viết trả lời một thư / bài diễn đàn thì in nó trong khung thư. */}
             {q.type === "open" && q.thu?.noiDung && (

@@ -21,6 +21,7 @@ import { GhepCap, DienPhieu, AnhLuaChon } from "./screens/student/dangMoi.jsx";
 import KhungViet from "./screens/practice/KhungViet.jsx";
 import GhiAmBaiNoi from "./screens/exam/GhiAmBaiNoi.jsx";
 import GoiYNoi from "./screens/practice/GoiYNoi.jsx";
+import TaiLieuCau from "./shared/TaiLieuCau.jsx";
 import SplitPane from "./screens/practice/SplitPane.jsx";
 import FocusShell, { FOCUS_TOP } from "./screens/practice/FocusShell.jsx";
 import { BocSoTu } from "./screens/practice/SoTuMoi.jsx";
@@ -1660,8 +1661,7 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
         {/* 16/11 (Đọc TCF, lô 51): câu có tài liệu riêng (`q.doc`, HTML do máy dựng soạn, cùng mức tin cậy với
             readingText), như đề Đọc TCF trên máy. Câu hỏi ở trên, tài liệu ở dưới: đọc câu hỏi trước rồi tìm. */}
         {q.doc && (
-          <div className="mb-3 rounded-2xl border border-solid border-line bg-surface2 px-4 py-3 text-[15px] leading-relaxed text-ink [&_p]:m-0 [&_p+p]:mt-2"
-            dangerouslySetInnerHTML={{ __html: q.doc }} />
+          <TaiLieuCau html={q.doc} className="mb-3 rounded-2xl border border-solid border-line bg-surface2 px-4 py-3 text-[15px] leading-relaxed text-ink [&_p]:m-0 [&_p+p]:mt-2" />
         )}
 
         {laVraiFaux(q) ? (
