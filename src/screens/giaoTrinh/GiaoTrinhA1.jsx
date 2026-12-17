@@ -13,6 +13,7 @@ import { tiLe } from "../../shared/tienTrinhLuyenTap.js";
 import { docGiaoTrinh, datDoiTuong, datBatDau, danhDauDoc, luuTuDanhGia } from "../../shared/giaoTrinhDuLieu.js";
 import { KhoiGT } from "./KhoiGiaoTrinh.jsx";
 import PhieuTongKet from "./PhieuTongKet.jsx";
+import { MungXongA1 } from "./ChungNhanA1.jsx";
 import ManDoc from "../practice/ManDoc.jsx";
 
 /* Giáo trình DELF A1 trong Luyện thi (08/12/2026, docs/thiet-ke-giao-trinh-A1.md).
@@ -403,6 +404,11 @@ function BanDo({ r, doiTuong, onDoiDoiTuong, onMoChuDe, onMoBai }) {
           </motion.button>
         ) : null}
       </motion.div>
+
+      {/* 17/12: xong mọi chủ đề và mọi bài kiểm tra chặng thì mừng bằng poster Léon + chứng nhận cả giáo trình. */}
+      {r.chang.length > 0 && r.chang.every((ch) => ch.chuDe.every((x) => x.tt === "xong") && (!ch.kiemTra || ch.kiemTra.tt === "xong")) && (
+        <MungXongA1 chuDe={r.chang.flatMap((ch) => ch.chuDe.map((x) => ({ ma: x.cd.ma, ten: x.cd.ten, tenVi: x.cd.tenVi })))} />
+      )}
 
       {/* « Làm quen kỳ thi » (Phần 0) LUÔN thu một dòng, bấm mới mở (10/12, chủ dự án: « đừng để phần 0,
           để thành làm quen kỳ thi thôi, ấn vào mới hiện »). Chưa xếp lớp thì lời nhắc nằm ngay dưới tên. */}

@@ -18,7 +18,7 @@ import { supabase } from "../../storageShim.js";
 const RONG_A4 = 794;   // 210 mm ở 96 dpi: khung xem trước co tờ giấy theo chiều rộng này
 
 /* Tên in trên chứng nhận: tên hiển thị trong hồ sơ, học sinh sửa được ngay trong khung trước khi tải. */
-function useTenHocSinh() {
+export function useTenHocSinh() {
   const [ten, setTen] = useState("");
   useEffect(() => {
     let con = true;

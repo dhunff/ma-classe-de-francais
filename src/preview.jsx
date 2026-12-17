@@ -469,6 +469,7 @@ const LOI_NGHE_THU = {
 };
 import { LuyenTheoCap, ChiTietKyNho, MeoKyNho, capDelfDaXem } from "./screens/practice/LuyenTheoCap.jsx";
 import GiaoTrinhA1 from "./screens/giaoTrinh/GiaoTrinhA1.jsx";
+import { MungXongA1 } from "./screens/giaoTrinh/ChungNhanA1.jsx";
 import { GIAO_TRINH_A1 } from "./content/giaoTrinh/a1/index.js";
 import { KhoiGT } from "./screens/giaoTrinh/KhoiGiaoTrinh.jsx";
 import { KHOI_CD1 } from "./content/giaoTrinh/a1/docCd1.js";
@@ -1341,7 +1342,8 @@ function GiaoTrinhThu() {
   const [kieu, setKieu] = useState("dang");
   const [vip, setVip] = useState(false);
   const [jr, setJr] = useState(false);
-  const [moHet, setMoHet] = useState(false);   // đọc xong cả Chủ đề 1: để thử bài nhỏ ở mọi bài (10/12)
+  const [moHet, setMoHet] = useState(false);
+  const [xongHet, setXongHet] = useState(false);   // 17/12: thẻ chúc mừng + chứng nhận cả Giáo trình A1   // đọc xong cả Chủ đề 1: để thử bài nhỏ ở mọi bài (10/12)
   const gt = useMemo(gtThu, []);
   const p0 = GIAO_TRINH_A1.phan0.bai.slice(0, 7).map((b) => b.ma);
   const dt = jr ? "JR" : "TP";
@@ -1360,12 +1362,14 @@ function GiaoTrinhThu() {
         <label className="flex items-center gap-1.5"><input type="checkbox" checked={vip} onChange={(e) => setVip(e.target.checked)} /> VIP</label>
         <label className="flex items-center gap-1.5"><input type="checkbox" checked={jr} onChange={(e) => setJr(e.target.checked)} /> Junior</label>
         <label className="flex items-center gap-1.5"><input type="checkbox" checked={moHet} onChange={(e) => setMoHet(e.target.checked)} /> Đã đọc cả Chủ đề 1</label>
+        <label className="flex items-center gap-1.5"><input type="checkbox" checked={xongHet} onChange={(e) => setXongHet(e.target.checked)} /> Xong cả giáo trình</label>
         {/* Xem lại hiệu ứng mở khoá: quên danh sách đã mừng, về « Tới bài xếp lớp » rồi mở Chủ đề 1. */}
         <button type="button" onClick={() => {
           try { sessionStorage.removeItem("mcf-gt-a1"); localStorage.setItem("mcf-gt-a1-da-mo", "[]"); } catch { /* bỏ qua */ }
           setKieu("xepLop"); setTimeout(() => setKieu("dang"), 900);
         }} className="cursor-pointer rounded-full border-0 bg-primary px-3 py-1 font-sans text-xs font-extrabold text-on-primary">Xem lại hiệu ứng mở khoá</button>
       </div>
+      {xongHet && <div className="mb-5"><MungXongA1 chuDe={gt.chang.flatMap((ch) => ch.chuDe.map((x) => ({ ma: x.ma, ten: x.ten, tenVi: x.tenVi })))} /></div>}
       <GiaoTrinhA1 key={kieu + dt + moHet} gt={gt} exercises={BT_GT} hist={hist} biKhoa={() => false} laVip={vip} duLieu={du} onMoBai={(ex) => alert("Mở bài: " + ex.title)} />
     </div>
   );
