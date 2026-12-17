@@ -8,6 +8,7 @@ import { tr } from "../../shared/i18n.jsx";
 import { docSoTu, themTu, xoaTu, suaDoanTo } from "../../shared/soTu.js";
 import { baoLoiBai, LOAI_BAO_LOI } from "../../shared/baoLoiBai.js";
 import HoiLeon from "../../shared/HoiLeon.jsx";
+import { chiaTaiLieu, TaiLieuThe } from "./TaiLieuThe.jsx";
 
 /* Màn làm bài ĐỌC (và NGHE, 09/12 chiều) chia đôi (09/12, theo chủ dự án: lấy BỐ CỤC và TÍNH NĂNG của một màn luyện đọc mẫu,
  * không lấy nhận diện của trang đó). Dùng cho mọi bài có văn bản đọc ở Luyện tập, giáo trình và bài được
@@ -350,6 +351,25 @@ export default function ManDoc({
   const kVan = co.vung === "cau" ? 1 : CO_CHU[co.k];
   const kCau = co.vung === "van" ? 1 : CO_CHU[co.k];
   const laHtml = LA_HTML.test(String(ex.readingText ?? ""));
+  /* Bài nhiều tài liệu: mỗi Document một thẻ; câu hỏi đang xem nói « Document N » thì thẻ đó sáng lên. */
+  const chiaTL = useMemo(() => (laHtml && !deTrai && !thanhNghe ? chiaTaiLieu(ex.readingText) : null), [ex.readingText, laHtml, deTrai, thanhNghe]);
+  const [soTLDang, setSoTLDang] = useState(null);
+  useEffect(() => {
+    if (!chiaTL) return;
+    const m = (document.getElementById(`doc-cau-${cauDang}`)?.textContent || "").match(/(?:Document|Texte|Doc\.?)\s*(\d+)/i);
+    setSoTLDang(m ? m[1] : null);
+  }, [cauDang, chiaTL]);
+  /* Bấm hoặc chọn đáp án ở một câu cũng làm thẻ tài liệu của câu đó sáng lên (khung ngắn không cuộn được). */
+  useEffect(() => {
+    const goc = cauRef.current;
+    if (!chiaTL || !goc) return undefined;
+    const bat = (e) => {
+      const m = (e.target.closest?.("[data-doc-cau]")?.textContent || "").match(/(?:Document|Texte|Doc\.?)\s*(\d+)/i);
+      if (m) setSoTLDang(m[1]);
+    };
+    goc.addEventListener("focusin", bat); goc.addEventListener("pointerdown", bat);
+    return () => { goc.removeEventListener("focusin", bat); goc.removeEventListener("pointerdown", bat); };
+  }, [chiaTL]);
   const ghiChu = ds.filter((d) => d.loai === "to" && d.ghi_chu);
   const doanTo = ds.filter((d) => d.loai === "to" && !d.ghi_chu);
   const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -370,7 +390,7 @@ export default function ManDoc({
   const cotVan = (
     <section key="van" aria-label={tenTrai ?? tr("Văn bản", "Texte", "Text")}
       className={(tab === "van" ? "flex" : "hidden") + " min-h-0 min-w-0 flex-1 flex-col lg:flex" + (thanhNghe ? " bg-surface2" : coTruoc)}>
-      <div className="mcf-scroll min-h-0 flex-1 overflow-y-auto"
+      <div className={"mcf-scroll min-h-0 flex-1 overflow-y-auto" + (chiaTL ? " bg-surface2" : "")}
         onContextMenu={(e) => e.preventDefault()} onCopy={(e) => e.preventDefault()} onCut={(e) => e.preventDefault()} onDragStart={(e) => e.preventDefault()}>
         <div className={"mx-auto px-5 py-6 sm:px-8 " + (motTrang ? "max-w-[1320px]" : "max-w-3xl")}>
           {ex.audioUrl && !thanhNghe && (
@@ -380,7 +400,9 @@ export default function ManDoc({
           <h1 lang="fr" className="m-0 mb-4 font-display text-2xl font-extrabold leading-tight text-ink" style={{ textWrap: "balance" }}>{ex.title}</h1>
           {/* Nội dung do giáo viên soạn, cùng mức tin cậy với consigne vốn đã dựng bằng HTML. */}
           <div ref={vanRef} lang="fr">
-            {deTrai ? <div style={{ zoom: kVan }}>{deTrai}</div> : (!ex.readingText ? null : laHtml
+            {deTrai ? <div style={{ zoom: kVan }}>{deTrai}</div> : (!ex.readingText ? null : chiaTL
+              ? <TaiLieuThe chia={chiaTL} co={15.5 * kVan} dangSo={soTLDang} />
+              : laHtml
               ? <div className="mcf-van-ban text-ink" style={{ lineHeight: 1.85, fontSize: 16.5 * kVan }} dangerouslySetInnerHTML={{ __html: ex.readingText }} />
               : <div className="text-ink" style={{ whiteSpace: "pre-wrap", lineHeight: 1.85, fontSize: 16 * kVan }}>{ex.readingText}</div>)}
             {phuTrai && <div className="[&>section:first-child]:mt-0" style={{ zoom: kVan }}>{phuTrai}</div>}

@@ -1183,6 +1183,19 @@ const BAI_DOC_DAI = {
     { id: "dd7", type: "fill", prompt: "Les spécialistes parlent d'« îlot de ______ urbain ».", accepted: "chaleur" },
   ],
 };
+/* Bài đọc nhiều tài liệu (17/12): mỗi Document một thẻ ở cột trái ManDoc. */
+const BAI_DOC_TL = {
+  ...BAI_DOC_DAI, id: "thu-bai-doc-tl", title: "Chặng 1 · Kiểm tra giữa chặng: Đọc (tout public)", level: "A1",
+  readingText: "<p><strong>Document 1.</strong> <em>Vous recevez ce courriel d'une amie française.</em></p><p>Salut ! Je suis maintenant à Bordeaux pour mon nouveau travail : je suis professeure d'anglais dans un lycée. J'habite avec mon copain, Romain. Il est italien, il est cuisinier dans un restaurant. Bises, Camille</p>"
+    + "<p><strong>Document 2.</strong> <em>Vous recevez ce message.</em></p><p>Bonjour, c'est Martine, votre voisine. Je suis à l'hôpital jusqu'à jeudi. Mon fils Julien arrive de Marseille demain à 16 h 50, gare Saint-Jean. Merci beaucoup ! Martine</p>"
+    + "<p><strong>Document 3.</strong> <em>Vous lisez cette affiche dans votre quartier.</em></p><p>Centre sportif « Forme et Santé ». Horaires : du lundi au vendredi de 6 h 30 à 22 h • le samedi de 8 h à 20 h • fermé le dimanche.</p><p>Abonnement : 35 € par mois. Première séance gratuite !</p>",
+  questions: [
+    { id: "tl1", type: "qcm", prompt: "Document 1. Camille est :", options: ["étudiante", "professeure", "cuisinière"] },
+    { id: "tl2", type: "fill", prompt: "Document 1. Quelle est la nationalité de Romain ? ______", accepted: "italien" },
+    { id: "tl3", type: "qcm", prompt: "Document 2. Julien arrive à quelle heure ?", options: ["16 h 50", "6 h 50", "18 h 50"] },
+    { id: "tl4", type: "qcm", prompt: "Document 3. Le centre est fermé :", options: ["le samedi", "le dimanche", "le lundi"] },
+  ],
+};
 const chamDocThu = async (tl) => ({
   score: 5, max: 7,
   results: Object.fromEntries(BAI_DOC_DAI.questions.map((q, i) => [q.id, { correct: i % 3 !== 2 && tl[q.id] != null, expected: q.type === "qcm" ? q.options[1] : q.type === "vf" ? q.answer : q.accepted ?? null }])),
@@ -1235,6 +1248,7 @@ function LuyenCapThu() {
   const [baiTcf, setBaiTcf] = useState(false);
   const [baiNoi, setBaiNoi] = useState(false);
   const [baiDocDai, setBaiDocDai] = useState(false);
+  const [baiDocTL, setBaiDocTL] = useState(false);
   const [baiViet, setBaiViet] = useState(false);
   const [baiGiao, setBaiGiao] = useState(false);
   const [baiGiaoNoi, setBaiGiaoNoi] = useState(false);
@@ -1265,6 +1279,7 @@ function LuyenCapThu() {
       <label className="mb-4 flex items-center gap-2 text-sm font-bold text-ink"><input type="checkbox" checked={lamBai} onChange={(e) => setLamBai(e.target.checked)} /> Xem màn làm bài</label>
       <label className="mb-4 flex items-center gap-2 text-sm font-bold text-ink"><input type="checkbox" checked={baiDoc} onChange={(e) => setBaiDoc(e.target.checked)} /> Bài đọc</label>
       <label className="mb-4 flex items-center gap-2 text-sm font-bold text-ink"><input type="checkbox" checked={baiDocDai} onChange={(e) => setBaiDocDai(e.target.checked)} /> Bài đọc dài (màn chia đôi)</label>
+      <label className="mb-4 flex items-center gap-2 text-sm font-bold text-ink"><input type="checkbox" checked={baiDocTL} onChange={(e) => setBaiDocTL(e.target.checked)} /> Bài đọc nhiều tài liệu (thẻ Document)</label>
       <label className="mb-4 flex items-center gap-2 text-sm font-bold text-ink"><input type="checkbox" checked={baiTcf} onChange={(e) => setBaiTcf(e.target.checked)} /> Bài nghe TCF</label>
       <label className="mb-4 flex items-center gap-2 text-sm font-bold text-ink"><input type="checkbox" checked={baiNoi} onChange={(e) => setBaiNoi(e.target.checked)} /> Bài nói</label>
       <label className="mb-4 flex items-center gap-2 text-sm font-bold text-ink"><input type="checkbox" checked={baiViet} onChange={(e) => setBaiViet(e.target.checked)} /> Bài viết (màn chia đôi)</label>
@@ -1274,7 +1289,7 @@ function LuyenCapThu() {
       {baiGiaoNoi && <React.Suspense fallback={null}><TakingThu ex={{ ...BAI_NOI_THU, id: "giao-noi-thu" }} name="Linh" apiGiamKhao={apiGkThu} setSubmissions={() => {}} done={() => setBaiGiaoNoi(false)} /></React.Suspense>}
       <label className="mb-4 flex items-center gap-2 text-sm font-bold text-ink"><input type="checkbox" checked={loiNghe} onChange={(e) => setLoiNghe(e.target.checked)} /> Lời nghe và phân tích</label>
       {loiNghe && <LoiNgheBai key={String(vipThu)} exId="thu" onMuaVip={() => {}} thu={vipThu ? LOI_NGHE_THU : { khoa: "vip" }} cau={CAU_NGHE_THU} />}
-      {lamBai && <React.Suspense fallback={null}><PracticeWorkspaceThu key={`${baiDoc}${baiNoi}${baiTcf}${baiDocDai}${baiViet}`} ex={baiViet ? BAI_VIET_THU : baiDocDai ? BAI_DOC_DAI : baiTcf ? BAI_TCF_THU : baiNoi ? BAI_NOI_THU : baiDoc ? BAI_DOC_THU : BAI_THU} back={() => setLamBai(false)} onFinish={() => {}} chamBang={baiDocDai ? chamDocThu : chamThu}
+      {lamBai && <React.Suspense fallback={null}><PracticeWorkspaceThu key={`${baiDoc}${baiNoi}${baiTcf}${baiDocDai}${baiDocTL}${baiViet}`} ex={baiViet ? BAI_VIET_THU : baiDocTL ? BAI_DOC_TL : baiDocDai ? BAI_DOC_DAI : baiTcf ? BAI_TCF_THU : baiNoi ? BAI_NOI_THU : baiDoc ? BAI_DOC_THU : BAI_THU} back={() => setLamBai(false)} onFinish={() => {}} chamBang={baiDocDai ? chamDocThu : chamThu}
         apiBaoLoi={async () => ({ ok: true })}
         apiGiamKhao={apiGkThu}
         loiNgheThu={!baiViet && !baiDocDai && !baiTcf && !baiNoi && !baiDoc ? LOI_NGHE_THU : undefined} apiGoiY={API_GOI_Y_GIA} kyNho="A1-CO-1" toanMan baiTiep={{ title: "Bài thử tiếp theo", mo: () => setLamBai(false) }} /></React.Suspense>}
