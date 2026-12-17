@@ -90,6 +90,11 @@ Deno.serve(async (req) => {
   const demLuot = admin.from("po_ai_nhan_xet")
     .select("id", { count: "exact", head: true }).eq("user_id", userId).gte("created_at", tuLuc);
   const { count: daDung } = await (cauId ? demLuot.like("duong_dan", "%\\_\\_c%") : demLuot.not("duong_dan", "like", "%\\_\\_c%"));
+  /* 17/12 (chủ dự án): AI nhận xét từng câu nói ở Luyện tập / bài giao (tệp `__c`) chỉ dành cho VIP;
+     phần Nói thi thử không đổi. Giáo viên vẫn dùng được. */
+  if (cauId && !laVip && (u?.user?.app_metadata as any)?.role !== "prof") {
+    return json(403, { ok: false, ma: "CAN_VIP", thong_bao: "AI nhận xét bài nói dành cho tài khoản VIP." });
+  }
   if (!laVip && (daDung ?? 0) >= hanMuc) {
     return json(429, { ok: false, ma: "HET_LUOT", han_muc: hanMuc, cua_so_gio: CUA_SO_GIO,
       thong_bao: `Hết lượt AI nhận xét (${hanMuc} lượt mỗi ${CUA_SO_GIO} giờ).` });

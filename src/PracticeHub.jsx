@@ -1846,7 +1846,14 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
                   </button>
                 )}
                 {!graded && <GoiYNoi ex={ex} q={q} i={i} />}
-                <GhiAmBaiNoi key={luotLai} gon mau={dam} exerciseId={ex.id} cauId={q.id} gioiHanGiay={q.giay > 0 ? Math.min(q.giay, 300) : 120} tuLuc={luotLai} khoa={!!graded} onDiem={baoDiem} />
+                <GhiAmBaiNoi key={luotLai} gon mau={dam} exerciseId={ex.id} cauId={q.id} gioiHanGiay={q.giay > 0 ? Math.min(q.giay, 300) : 120} tuLuc={luotLai} khoa={!!graded} onDiem={baoDiem} nhanXet={!chiVipAi} />
+                {chiVipAi && (
+                  <div className="mt-3 flex flex-wrap items-center gap-3 rounded-2xl border border-solid border-line bg-surface2 px-4 py-3">
+                    <p className="m-0 min-w-0 flex-1 text-sm text-ink"><span className="font-extrabold">{tr("AI nhận xét bài nói dành cho VIP", "Commentaire IA de l'oral réservé aux VIP", "AI speaking feedback is for VIP members")}</span><br />
+                      <span className="text-soft">{tr("Bạn vẫn ghi âm và nghe lại được. Nâng cấp VIP để AI chấm điểm và nhận xét từng câu.", "Tu peux toujours t'enregistrer et te réécouter. Passe VIP pour une note et un commentaire IA à chaque question.", "You can still record and replay. Go VIP for an AI score and feedback on each answer.")}</span></p>
+                    <button type="button" onClick={onMuaVip} className="cursor-pointer rounded-xl border-0 bg-primary px-4 py-2 text-sm font-bold text-white">{tr("Nâng cấp VIP", "Passer VIP", "Go VIP")}</button>
+                  </div>
+                )}
               </div>
             ) : <>
               {!graded && banTruoc[q.id] && <GoiYVietLai banTruoc={banTruoc[q.id]} />}
@@ -1901,7 +1908,8 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
               </div>
             )}
             {/* Lời giải thích chỉ hiện khi sai — đó là lúc nó có việc để làm. */}
-            <WrongExplanation show={graded && good === false} explanation={q.explanation || q.explication || ex.explications} />
+            {/* 17/12 (chủ dự án): lời giải chỉ gồm « Đáp án: … » nhắc lại đúng ô « Đáp án đúng » ngay bên cạnh, bỏ. */}
+            <WrongExplanation show={graded && good === false && !(dapAnFill(q) && /^\s*Đáp án\s*:[^\n]*$/.test(String(q.explanation || "")))} explanation={q.explanation || q.explication || ex.explications} />
           </div>
         )}
       </div>

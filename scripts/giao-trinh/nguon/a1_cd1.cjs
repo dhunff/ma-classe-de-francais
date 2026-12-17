@@ -321,9 +321,9 @@ EX("Bài NP1.2 (Bậc 2) Điền đại từ chủ ngữ", "Complétez avec un p
 A("NP1.2", "1. Je • 2. Tu • 3. Il • 4. nous • 5. vous • 6. Ils • 7. Elles • 8. J' • 9. on • 10. Elle");
 EX("Bài NP1.3 (Bậc 3) Thay danh từ bằng đại từ", "Remplacez le sujet par un pronom.", [
   "Pierre est français. → ___", "Lan et Mai sont vietnamiennes. → ___", "Le professeur parle anglais. → ___", "Sophie et Marc habitent à Lyon. → ___", "La directrice s'appelle Mme Leroy. → ___",
-  "Mon ami et moi, nous sommes étudiants. → ___", "Toi et ta sœur, vous êtes japonaises ? → ___", "Les étudiants parlent français. → ___", "Yuki est japonaise. → ___", "Les filles habitent à Paris. → ___",
+  "Mon ami et moi, nous sommes étudiants. → ___", "Ta sœur et ta cousine sont japonaises. → ___", "Les étudiants parlent français. → ___", "Yuki est japonaise. → ___", "Les filles habitent à Paris. → ___",
 ]);
-A("NP1.3", "1. Il est français. • 2. Elles sont vietnamiennes. • 3. Il parle anglais. • 4. Ils habitent à Lyon. • 5. Elle s'appelle Mme Leroy. • 6. Nous sommes étudiants. • 7. Vous êtes japonaises ? • 8. Ils parlent français. • 9. Elle est japonaise. • 10. Elles habitent à Paris.");
+A("NP1.3", "1. Il est français. • 2. Elles sont vietnamiennes. • 3. Il parle anglais. • 4. Ils habitent à Lyon. • 5. Elle s'appelle Mme Leroy. • 6. Nous sommes étudiants. • 7. Elles sont japonaises. • 8. Ils parlent français. • 9. Elle est japonaise. • 10. Elles habitent à Paris.");
 EX("Bài NP1.4 (Bậc 4) Giới thiệu người trong ảnh", "[HÌNH: ảnh lớp học quốc tế với 5 người có thẻ tên: Lucas (Brésil), Aiko (Japon), Minh (Vietnam), Sara et Lina (Maroc)] Écrivez une phrase pour chaque personne avec il, elle, ils ou elles.", ["___", "___", "___", "___", "___"]);
 A("NP1.4", "Gợi ý: Il s'appelle Lucas, il est brésilien. • Elle s'appelle Aiko, elle est japonaise. • Il s'appelle Minh, il est vietnamien. • Elles s'appellent Sara et Lina, elles sont marocaines. • Ils sont dans la même classe.");
 
