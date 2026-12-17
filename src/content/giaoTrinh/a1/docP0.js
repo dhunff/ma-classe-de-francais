@@ -1063,7 +1063,7 @@ export const KHOI_P0 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>Màu sắc</h3><p>rouge (đỏ) • bleu, bleue (xanh dương) • vert, verte (xanh lá) • jaune (vàng) • noir, noire (đen) • blanc, blanche (trắng) • gris, grise (xám) • rose (hồng) • orange (cam) • marron (nâu) • violet, violette (tím).</p>"
+   "html": "<h3>Màu sắc</h3><ul><li>rouge (đỏ)</li><li>bleu, bleue (xanh dương)</li><li>vert, verte (xanh lá)</li><li>jaune (vàng)</li><li>noir, noire (đen)</li><li>blanc, blanche (trắng)</li><li>gris, grise (xám)</li><li>rose (hồng)</li><li>orange (cam)</li><li>marron (nâu)</li><li>violet, violette (tím).</li></ul>"
   },
   {
    "loai": "doan",

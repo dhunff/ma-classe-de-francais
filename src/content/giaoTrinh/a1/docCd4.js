@@ -584,7 +584,7 @@ export const KHOI_CD4 = {
   },
   {
    "loai": "doan",
-   "html": "<p>Câu dùng nhiều: <em>aller <strong>à la</strong> boulangerie, <strong>au</strong> marché, <strong>au</strong> supermarché</em> (ôn Chủ đề 3) • <em>aller <strong>chez le</strong> boulanger, <strong>chez le</strong> boucher</em> (chez + người).</p>"
+   "html": "<p>Câu dùng nhiều:</p><ul><li><em>aller <strong>à la</strong> boulangerie, <strong>au</strong> marché, <strong>au</strong> supermarché</em> (ôn Chủ đề 3)</li><li><em>aller <strong>chez le</strong> boulanger, <strong>chez le</strong> boucher</em> (chez + người).</li></ul>"
   }
  ],
  "a1-cd4-tv-don-vi": [
@@ -846,7 +846,7 @@ export const KHOI_CD4 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>d) Ví dụ</h3><ul><li><em>Tu veux du thé ?</em> • <em>Il y a de la salade dans le frigo.</em> • <em>Je prends de l'eau, s'il vous plaît.</em> • <em>Elle achète des fruits au marché.</em> • <em>Nous mangeons du riz tous les jours.</em> • <em>J'adore le chocolat : je mange du chocolat tous les soirs.</em> • <em>Il boit un café</em> (một tách) / <em>Il boit du café</em> (cà phê nói chung).</li></ul>"
+   "html": "<h3>d) Ví dụ</h3><ul><li><em>Tu veux du thé ?</em></li><li><em>Il y a de la salade dans le frigo.</em></li><li><em>Je prends de l'eau, s'il vous plaît.</em></li><li><em>Elle achète des fruits au marché.</em></li><li><em>Nous mangeons du riz tous les jours.</em></li><li><em>J'adore le chocolat : je mange du chocolat tous les soirs.</em></li><li><em>Il boit un café</em> (một tách) / <em>Il boit du café</em> (cà phê nói chung).</li></ul>"
   },
   {
    "loai": "loi",
@@ -943,7 +943,7 @@ export const KHOI_CD4 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>d) Ví dụ</h3><ul><li><em>Je ne mange pas de viande, je suis végétarien.</em> • <em>Il n'y a pas de sucre dans mon café.</em> • <em>Nous n'avons pas d'enfants.</em> • <em>Elle n'achète pas de bonbons.</em> • <em>Je n'aime pas les bananes</em> (giữ les). • <em>Désolé, nous n'avons plus de croissants.</em></li></ul>"
+   "html": "<h3>d) Ví dụ</h3><ul><li><em>Je ne mange pas de viande, je suis végétarien.</em></li><li><em>Il n'y a pas de sucre dans mon café.</em></li><li><em>Nous n'avons pas d'enfants.</em></li><li><em>Elle n'achète pas de bonbons.</em></li><li><em>Je n'aime pas les bananes</em> (giữ les).</li><li><em>Désolé, nous n'avons plus de croissants.</em></li></ul>"
   },
   {
    "loai": "loi",
@@ -1045,7 +1045,7 @@ export const KHOI_CD4 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>d) Ví dụ</h3><ul><li><em>Mettez un peu de beurre.</em> • <em>Il y a beaucoup de monde au marché.</em> • <em>Tu as assez d'argent ?</em> • <em>Je mange trop de chocolat !</em> • <em>Je voudrais deux kilos de pommes de terre et quatre tranches de jambon.</em> • <em>Elle boit peu de café.</em></li></ul>"
+   "html": "<h3>d) Ví dụ</h3><ul><li><em>Mettez un peu de beurre.</em></li><li><em>Il y a beaucoup de monde au marché.</em></li><li><em>Tu as assez d'argent ?</em></li><li><em>Je mange trop de chocolat !</em></li><li><em>Je voudrais deux kilos de pommes de terre et quatre tranches de jambon.</em></li><li><em>Elle boit peu de café.</em></li></ul>"
   },
   {
    "loai": "loi",
@@ -1174,11 +1174,11 @@ export const KHOI_CD4 = {
   },
   {
    "loai": "doan",
-   "html": "<ul><li><strong>manger</strong> (ăn) là động từ -er, nhưng <em>nous mang<strong>e</strong>ons</em> (ôn Chủ đề 3). <strong>prendre</strong> (ăn, uống, lấy, gọi món): <em>je prends, tu prends, il prend, nous prenons, vous prenez, ils prennent</em>.</li><li><strong>vouloir / pouvoir + động từ nguyên mẫu</strong>: <em>Je veux <strong>manger</strong>. Tu peux <strong>payer</strong> par carte.</em></li><li>Lịch sự khi mua hàng, gọi món: <strong>je voudrais</strong> (tôi muốn, lịch sự) và <strong>j'aimerais</strong> (tôi muốn, nhẹ nhàng). <em>Je veux</em> nghe khá thẳng, dễ thành thô với người bán.</li><li>Hỏi lịch sự: <strong>Vous pouvez</strong> + động từ ? <em>Vous pouvez répéter, s'il vous plaît ?</em> • <strong>Je peux</strong> + động từ ? <em>Je peux payer par carte ?</em></li><li>Ở nhà hàng: <strong>prendre</strong> dùng để gọi món: <em>Je prends le menu à 15 €. Comme dessert, je prends une glace.</em></li></ul>"
+   "html": "<ul><li><strong>manger</strong> (ăn) là động từ -er, nhưng <em>nous mang<strong>e</strong>ons</em> (ôn Chủ đề 3). <strong>prendre</strong> (ăn, uống, lấy, gọi món): <em>je prends, tu prends, il prend, nous prenons, vous prenez, ils prennent</em>.</li><li><strong>vouloir / pouvoir + động từ nguyên mẫu</strong>: <em>Je veux <strong>manger</strong>. Tu peux <strong>payer</strong> par carte.</em></li><li>Lịch sự khi mua hàng, gọi món: <strong>je voudrais</strong> (tôi muốn, lịch sự) và <strong>j'aimerais</strong> (tôi muốn, nhẹ nhàng). <em>Je veux</em> nghe khá thẳng, dễ thành thô với người bán.</li><li>Hỏi lịch sự: <strong>Vous pouvez</strong> + động từ ? <em>Vous pouvez répéter, s'il vous plaît ?</em></li><li><strong>Je peux</strong> + động từ ? <em>Je peux payer par carte ?</em></li><li>Ở nhà hàng: <strong>prendre</strong> dùng để gọi món: <em>Je prends le menu à 15 €. Comme dessert, je prends une glace.</em></li></ul>"
   },
   {
    "loai": "doan",
-   "html": "<h3>d) Ví dụ</h3><ul><li><em>Qu'est-ce que vous voulez manger ?</em> • <em>Je voudrais un kilo de pommes, s'il vous plaît.</em> • <em>Nous buvons de l'eau pendant le repas.</em> • <em>Tu peux acheter du pain ?</em> • <em>Les enfants veulent une glace.</em> • <em>J'aimerais réserver une table pour deux.</em> • <em>On ne peut pas manger dans la bibliothèque.</em></li></ul>"
+   "html": "<h3>d) Ví dụ</h3><ul><li><em>Qu'est-ce que vous voulez manger ?</em></li><li><em>Je voudrais un kilo de pommes, s'il vous plaît.</em></li><li><em>Nous buvons de l'eau pendant le repas.</em></li><li><em>Tu peux acheter du pain ?</em></li><li><em>Les enfants veulent une glace.</em></li><li><em>J'aimerais réserver une table pour deux.</em></li><li><em>On ne peut pas manger dans la bibliothèque.</em></li></ul>"
   },
   {
    "loai": "loi",
@@ -1344,7 +1344,7 @@ export const KHOI_CD4 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>d) Ví dụ</h3><ul><li><em>Combien coûte ce gâteau ? Vingt-deux euros.</em> • <em>Tu veux combien de croissants ?</em> • <em>Ce vélo coûte trois cent cinquante euros.</em> • <em>Il y a deux cents élèves dans mon collège.</em> • <em>L'ordinateur coûte mille euros.</em> • <em>Je vous dois combien ?</em></li></ul>"
+   "html": "<h3>d) Ví dụ</h3><ul><li><em>Combien coûte ce gâteau ? Vingt-deux euros.</em></li><li><em>Tu veux combien de croissants ?</em></li><li><em>Ce vélo coûte trois cent cinquante euros.</em></li><li><em>Il y a deux cents élèves dans mon collège.</em></li><li><em>L'ordinateur coûte mille euros.</em></li><li><em>Je vous dois combien ?</em></li></ul>"
   },
   {
    "loai": "loi",
@@ -1802,7 +1802,7 @@ export const KHOI_CD4 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>Đóng vai</h3><ol><li><strong>Tình huống 1 (dùng chung). Ở tiệm bánh mì.</strong> Thẻ vai A (khách): mua hai baguette, ba croissant và một bánh ngọt cho sinh nhật, hỏi giá, trả bằng tờ 20 euro. Thẻ vai B (người bán) (bảng giá tiệm bánh: baguette 1,20 € • croissant 1,10 € • pain au chocolat 1,30 € • tarte aux fraises 18 € • gâteau au chocolat 22 € • éclair 2,50 €): chào, hỏi thêm, báo hết bánh sô-cô-la, tính tiền, thối lại.</li><li><strong>Tình huống 2 [TP]. Ở quán cà phê.</strong> Thẻ vai A (khách): gọi đồ uống và đồ ăn cho hai người, hỏi có món chay không, xin hóa đơn. Thẻ vai B (người phục vụ): giới thiệu món trong ngày, báo hết một món, tính tiền.</li><li><strong>Tình huống 2 [JR]. Mua quà ở cửa hàng.</strong> Thẻ vai A (khách): mua quà sinh nhật cho bạn, chỉ có 15 euro, hỏi giá ba món, chọn một món. Thẻ vai B (người bán) (kệ quà: bút 3 € • cốc 8 € • móc khóa 4,50 € • áo phông 16 € • sổ tay 6 €): gợi ý món, nói giá, tính tiền.</li><li><strong>Tình huống 3. Chuẩn bị bữa tiệc.</strong> A và B cùng lập danh sách mua đồ cho bữa tiệc 8 người với 50 euro. Mỗi người đề nghị 4 món kèm số lượng, hai người thống nhất, rồi tính tổng tiền với bảng giá (bảng giá siêu thị: pain 1,20 € • tomates 1,99 € le kilo • fromage 2,20 € • jambon (4 tranches) 2,50 € • chips 1,50 € • eau (6 bouteilles) 2,40 € • jus d'orange 1,60 € • gâteau 9 € • pommes 2,60 € le kilo • poulet 7,50 € • yaourts (8) 1,80 € • bonbons 2 €).</li></ol>"
+   "html": "<h3>Đóng vai</h3><ol><li><strong>Tình huống 1 (dùng chung). Ở tiệm bánh mì.</strong> Thẻ vai A (khách): mua hai baguette, ba croissant và một bánh ngọt cho sinh nhật, hỏi giá, trả bằng tờ 20 euro. Thẻ vai B (người bán) (bảng giá tiệm bánh: baguette 1,20 €</li><li>croissant 1,10 €</li><li>pain au chocolat 1,30 €</li><li>tarte aux fraises 18 €</li><li>gâteau au chocolat 22 €</li><li>éclair 2,50 €): chào, hỏi thêm, báo hết bánh sô-cô-la, tính tiền, thối lại.</li><li><strong>Tình huống 2 [TP]. Ở quán cà phê.</strong> Thẻ vai A (khách): gọi đồ uống và đồ ăn cho hai người, hỏi có món chay không, xin hóa đơn. Thẻ vai B (người phục vụ): giới thiệu món trong ngày, báo hết một món, tính tiền.</li><li><strong>Tình huống 2 [JR]. Mua quà ở cửa hàng.</strong> Thẻ vai A (khách): mua quà sinh nhật cho bạn, chỉ có 15 euro, hỏi giá ba món, chọn một món. Thẻ vai B (người bán) (kệ quà: bút 3 €</li><li>cốc 8 €</li><li>móc khóa 4,50 €</li><li>áo phông 16 €</li><li>sổ tay 6 €): gợi ý món, nói giá, tính tiền.</li><li><strong>Tình huống 3. Chuẩn bị bữa tiệc.</strong> A và B cùng lập danh sách mua đồ cho bữa tiệc 8 người với 50 euro. Mỗi người đề nghị 4 món kèm số lượng, hai người thống nhất, rồi tính tổng tiền với bảng giá (bảng giá siêu thị: pain 1,20 €</li><li>tomates 1,99 € le kilo</li><li>fromage 2,20 €</li><li>jambon (4 tranches) 2,50 €</li><li>chips 1,50 €</li><li>eau (6 bouteilles) 2,40 €</li><li>jus d'orange 1,60 €</li><li>gâteau 9 €</li><li>pommes 2,60 € le kilo</li><li>poulet 7,50 €</li><li>yaourts (8) 1,80 €</li><li>bonbons 2 €).</li></ol>"
   }
  ],
  "a1-cd4-ngu-am": [
@@ -1912,7 +1912,7 @@ export const KHOI_CD4 = {
   },
   {
    "loai": "doan",
-   "html": "<p>5 câu luyện ngữ điệu (lên giọng ở câu hỏi, xuống giọng ở câu khẳng định): <em>Vous avez du pain ? ↗</em> • <em>Oui, j'ai du pain blanc. ↘</em> • <em>C'est combien ? ↗</em> • <em>Cinq euros cinquante. ↘</em> • <em>Bon appétit ! ↘</em></p>"
+   "html": "<p>5 câu luyện ngữ điệu (lên giọng ở câu hỏi, xuống giọng ở câu khẳng định):</p><ul><li><em>Vous avez du pain ? ↗</em></li><li><em>Oui, j'ai du pain blanc. ↘</em></li><li><em>C'est combien ? ↗</em></li><li><em>Cinq euros cinquante. ↘</em></li><li><em>Bon appétit ! ↘</em></li></ul>"
   },
   {
    "loai": "doan",
@@ -1980,7 +1980,7 @@ export const KHOI_CD4 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>Chính tả: dictée</h3><p>Điểm cần chú ý khi chữa: <em>des légumes</em> (é) • <em>du fromage</em> • <em>deux baguettes</em> (s số nhiều) • <em>quatre croissants</em> (không có s ở quatre) • <em>sept euros cinquante</em> • <em>ne... pas de viande</em> • <em>nous mangeons</em> (ge).</p>"
+   "html": "<h3>Chính tả: dictée</h3><p>Điểm cần chú ý khi chữa:</p><ul><li><em>des légumes</em> (é)</li><li><em>du fromage</em></li><li><em>deux baguettes</em> (s số nhiều)</li><li><em>quatre croissants</em> (không có s ở quatre)</li><li><em>sept euros cinquante</em></li><li><em>ne... pas de viande</em></li><li><em>nous mangeons</em> (ge).</li></ul>"
   },
   {
    "loai": "doan",
@@ -1990,7 +1990,7 @@ export const KHOI_CD4 = {
  "a1-cd4-doc-hieu": [
   {
    "loai": "doan",
-   "html": "<h3>Tờ khuyến mãi của siêu thị</h3><p><em>SUPER FRAIS : les promos de la semaine, du mercredi 12 au dimanche 16 mars. Fruits et légumes : tomates 1,99 € le kilo (au lieu de 2,90 €) • pommes 1,50 € le kilo • fraises de Provence 3 € la barquette. Boucherie : poulet fermier 7,50 € pièce • steak haché, 2 achetés, 1 gratuit ! Crèmerie : yaourts nature, le paquet de 8 à 1,80 € • camembert 2,20 €. Boissons : jus d'orange, 1 litre à 1,60 € • eau minérale, le pack de 6 bouteilles à 2,40 €. Livraison gratuite à domicile à partir de 50 € d'achats. Magasin ouvert du lundi au samedi de 8 h 30 à 20 h, le dimanche de 9 h à 12 h 30.</em></p>",
+   "html": "<h3>Tờ khuyến mãi của siêu thị</h3><p><em>SUPER FRAIS : les promos de la semaine, du mercredi 12 au dimanche 16 mars. Fruits et légumes :</em></p><ul><li><em>tomates 1,99 € le kilo (au lieu de 2,90 €)</em></li><li><em>pommes 1,50 € le kilo</em></li><li><em>fraises de Provence 3 € la barquette.</em></li></ul><p><em>Boucherie :</em></p><ul><li><em>poulet fermier 7,50 € pièce</em></li><li><em>steak haché, 2 achetés, 1 gratuit !</em></li></ul><p><em>Crèmerie :</em></p><ul><li><em>yaourts nature, le paquet de 8 à 1,80 €</em></li><li><em>camembert 2,20 €.</em></li></ul><p><em>Boissons :</em></p><ul><li><em>jus d'orange, 1 litre à 1,60 €</em></li><li><em>eau minérale, le pack de 6 bouteilles à 2,40 €.</em></li></ul><p><em>Livraison gratuite à domicile à partir de 50 € d'achats. Magasin ouvert du lundi au samedi de 8 h 30 à 20 h, le dimanche de 9 h à 12 h 30.</em></p>",
    "doiTuong": "TP"
   },
   {
@@ -2099,7 +2099,7 @@ export const KHOI_CD4 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>Phân tích một tình huống mẫu từng bước</h3><ol><li><strong>Đọc thẻ đề:</strong> gạch chân nơi chốn (tiệm bánh, chợ…), vai của mình (khách) và nhiệm vụ (mua gì, cho ai, có bao nhiêu tiền).</li><li><strong>Nhìn tờ hình:</strong> đọc to tên từng món kèm mạo từ và giá trong đầu: <em>une baguette, un euro vingt</em>.</li><li><strong>Chuẩn bị 6 câu khung:</strong> Bonjour madame • Vous avez... ? • Je voudrais... • C'est combien ? • Ça fait combien en tout ? • Voilà... Merci, au revoir.</li><li><strong>Tính trước:</strong> cộng thử giá các món định mua để biết đưa tờ tiền nào.</li><li><strong>Trong phòng thi:</strong> nói chậm, nhìn giám khảo, nghe kỹ giá. Không nghe rõ thì hỏi lại: <em>Pardon, vous pouvez répéter ?</em></li><li><strong>Kết thúc:</strong> đếm tiền thối thành tiếng, cảm ơn, chào.</li></ol>"
+   "html": "<h3>Phân tích một tình huống mẫu từng bước</h3><ol><li><strong>Đọc thẻ đề:</strong> gạch chân nơi chốn (tiệm bánh, chợ…), vai của mình (khách) và nhiệm vụ (mua gì, cho ai, có bao nhiêu tiền).</li><li><strong>Nhìn tờ hình:</strong> đọc to tên từng món kèm mạo từ và giá trong đầu: <em>une baguette, un euro vingt</em>.</li><li><strong>Chuẩn bị 6 câu khung:</strong> Bonjour madame</li><li>Vous avez... ?</li><li>Je voudrais...</li><li>C'est combien ?</li><li>Ça fait combien en tout ?</li><li>Voilà... Merci, au revoir.</li><li><strong>Tính trước:</strong> cộng thử giá các món định mua để biết đưa tờ tiền nào.</li><li><strong>Trong phòng thi:</strong> nói chậm, nhìn giám khảo, nghe kỹ giá. Không nghe rõ thì hỏi lại: <em>Pardon, vous pouvez répéter ?</em></li><li><strong>Kết thúc:</strong> đếm tiền thối thành tiếng, cảm ơn, chào.</li></ol>"
   },
   {
    "loai": "doan",
@@ -2151,7 +2151,7 @@ export const KHOI_CD4 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>Bài 1 (au marché)</h3><p><strong>Thẻ thí sinh:</strong> <em>Vous êtes au marché. Vous achetez des fruits et des légumes pour un repas avec des amis. Vous demandez les prix et vous payez.</em></p><p><strong>Giám khảo (gợi ý lời thoại):</strong> Bonjour madame / monsieur, qu'est-ce que je vous sers ? • Combien de kilos ? • Et avec ceci ? • Désolé(e), je n'ai plus de fraises. • Ce sera tout ? • Alors, ça fait... euros.</p>",
+   "html": "<h3>Bài 1 (au marché)</h3><p><strong>Thẻ thí sinh:</strong> <em>Vous êtes au marché. Vous achetez des fruits et des légumes pour un repas avec des amis. Vous demandez les prix et vous payez.</em></p><ul><li><strong>Giám khảo (gợi ý lời thoại):</strong> Bonjour madame / monsieur, qu'est-ce que je vous sers ?</li><li>Combien de kilos ?</li><li>Et avec ceci ?</li><li>Désolé(e), je n'ai plus de fraises.</li><li>Ce sera tout ?</li><li>Alors, ça fait... euros.</li></ul>",
    "doiTuong": "TP"
   },
   {
@@ -2164,7 +2164,7 @@ export const KHOI_CD4 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>Bài 1 (à la cantine)</h3><p><strong>Thẻ thí sinh:</strong> <em>Tu es à la cantine (le self) du collège. Tu choisis ton repas : une entrée, un plat, un dessert et une boisson. Tu as une carte de 6 euros.</em></p><p><strong>Giám khảo (gợi ý lời thoại):</strong> Bonjour ! Qu'est-ce que tu veux comme entrée ? • Et comme plat ? • Il n'y a plus de poulet, désolé(e). • Un dessert ? • Une boisson ? • Ça fait... euros.</p>",
+   "html": "<h3>Bài 1 (à la cantine)</h3><p><strong>Thẻ thí sinh:</strong> <em>Tu es à la cantine (le self) du collège. Tu choisis ton repas : une entrée, un plat, un dessert et une boisson. Tu as une carte de 6 euros.</em></p><p><strong>Giám khảo (gợi ý lời thoại):</strong> Bonjour !</p><ul><li>Qu'est-ce que tu veux comme entrée ?</li><li>Et comme plat ?</li><li>Il n'y a plus de poulet, désolé(e).</li><li>Un dessert ?</li><li>Une boisson ?</li><li>Ça fait... euros.</li></ul>",
    "doiTuong": "JR"
   },
   {
@@ -2177,7 +2177,7 @@ export const KHOI_CD4 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>Bài 2 (à la boulangerie)</h3><p><strong>Thẻ thí sinh:</strong> <em>Vous êtes à la boulangerie. Vous achetez le pain pour la semaine et un gâteau pour l'anniversaire de votre collègue (8 personnes). Vous avez 30 euros.</em></p><p><strong>Giám khảo (gợi ý lời thoại):</strong> Bonjour, vous désirez ? • Combien de baguettes ? • Pour combien de personnes, le gâteau ? • Il est à 22 euros. • Autre chose ? • Vous payez comment ?</p>",
+   "html": "<h3>Bài 2 (à la boulangerie)</h3><p><strong>Thẻ thí sinh:</strong> <em>Vous êtes à la boulangerie. Vous achetez le pain pour la semaine et un gâteau pour l'anniversaire de votre collègue (8 personnes). Vous avez 30 euros.</em></p><ul><li><strong>Giám khảo (gợi ý lời thoại):</strong> Bonjour, vous désirez ?</li><li>Combien de baguettes ?</li><li>Pour combien de personnes, le gâteau ?</li><li>Il est à 22 euros.</li><li>Autre chose ?</li><li>Vous payez comment ?</li></ul>",
    "doiTuong": "TP"
   },
   {
@@ -2190,7 +2190,7 @@ export const KHOI_CD4 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>Bài 2 (au magasin de cadeaux)</h3><p><strong>Thẻ thí sinh:</strong> <em>Tu es dans un magasin de cadeaux. Tu achètes un cadeau pour l'anniversaire de ton ami(e). Tu as 15 euros. Tu demandes les prix et tu choisis.</em></p><p><strong>Giám khảo (gợi ý lời thoại):</strong> Bonjour, je peux t'aider ? • C'est pour qui ? • Le tee-shirt est à 16 euros. • Tu veux un paquet cadeau ? C'est gratuit. • Ça fait... euros.</p>",
+   "html": "<h3>Bài 2 (au magasin de cadeaux)</h3><p><strong>Thẻ thí sinh:</strong> <em>Tu es dans un magasin de cadeaux. Tu achètes un cadeau pour l'anniversaire de ton ami(e). Tu as 15 euros. Tu demandes les prix et tu choisis.</em></p><ul><li><strong>Giám khảo (gợi ý lời thoại):</strong> Bonjour, je peux t'aider ?</li><li>C'est pour qui ?</li><li>Le tee-shirt est à 16 euros.</li><li>Tu veux un paquet cadeau ?</li></ul><ul><li>C'est gratuit.</li><li>Ça fait... euros.</li></ul>",
    "doiTuong": "JR"
   },
   {
@@ -2203,7 +2203,7 @@ export const KHOI_CD4 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>Bài 3 (au restaurant)</h3><p><strong>Thẻ thí sinh:</strong> <em>Vous êtes au restaurant. Vous commandez un repas complet (entrée, plat, dessert) et une boisson. Vous ne mangez pas de viande. Vous demandez l'addition.</em></p><p><strong>Giám khảo (gợi ý lời thoại):</strong> Bonjour, vous avez choisi ? • Comme entrée ? • Et comme plat ? • Il y a de la viande dans... • Comme boisson ? • Vous prenez un dessert ? • Voici l'addition.</p>",
+   "html": "<h3>Bài 3 (au restaurant)</h3><p><strong>Thẻ thí sinh:</strong> <em>Vous êtes au restaurant. Vous commandez un repas complet (entrée, plat, dessert) et une boisson. Vous ne mangez pas de viande. Vous demandez l'addition.</em></p><ul><li><strong>Giám khảo (gợi ý lời thoại):</strong> Bonjour, vous avez choisi ?</li><li>Comme entrée ?</li><li>Et comme plat ?</li><li>Il y a de la viande dans...</li><li>Comme boisson ?</li><li>Vous prenez un dessert ?</li><li>Voici l'addition.</li></ul>",
    "doiTuong": "TP"
   },
   {
@@ -2216,7 +2216,7 @@ export const KHOI_CD4 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>Bài 3 (au stand du cinéma)</h3><p><strong>Thẻ thí sinh:</strong> <em>Tu es au cinéma avec ton petit frère. Tu achètes à manger et à boire pour vous deux avant le film. Tu as 20 euros.</em></p><p><strong>Giám khảo (gợi ý lời thoại):</strong> Bonjour ! Qu'est-ce que tu veux ? • Petit, moyen ou grand ? • Sucré ou salé ? • Et à boire ? • Il y a le menu duo... • Ça fait... euros. • Bon film !</p>",
+   "html": "<h3>Bài 3 (au stand du cinéma)</h3><p><strong>Thẻ thí sinh:</strong> <em>Tu es au cinéma avec ton petit frère. Tu achètes à manger et à boire pour vous deux avant le film. Tu as 20 euros.</em></p><p><strong>Giám khảo (gợi ý lời thoại):</strong> Bonjour !</p><ul><li>Qu'est-ce que tu veux ?</li><li>Petit, moyen ou grand ?</li><li>Sucré ou salé ?</li><li>Et à boire ?</li><li>Il y a le menu duo...</li><li>Ça fait... euros.</li><li>Bon film !</li></ul>",
    "doiTuong": "JR"
   },
   {
@@ -2259,11 +2259,11 @@ export const KHOI_CD4 = {
  "a1-cd4-kiem-tra": [
   {
    "loai": "doan",
-   "html": "<h3>C. Đọc (5 điểm)</h3><p><em>Boulangerie Martin : baguette 1,20 € • croissant 1,10 € • pain au chocolat 1,30 € • tarte aux pommes (6 parts) 14 €. Offre : 5 croissants achetés, le 6e gratuit ! Ouvert tous les jours de 7 h à 19 h 30, sauf le mardi.</em></p>"
+   "html": "<h3>C. Đọc (5 điểm)</h3><p><em>Boulangerie Martin :</em></p><ul><li><em>baguette 1,20 €</em></li><li><em>croissant 1,10 €</em></li><li><em>pain au chocolat 1,30 €</em></li><li><em>tarte aux pommes (6 parts) 14 €.</em></li></ul><p><em>Offre : 5 croissants achetés, le 6e gratuit ! Ouvert tous les jours de 7 h à 19 h 30, sauf le mardi.</em></p>"
   },
   {
    "loai": "doan",
-   "html": "<h3>D. Viết (5 điểm)</h3><p><em>Vous organisez un repas d'anniversaire. Écrivez un message à un(e) ami(e) (30 à 40 mots) : il / elle achète quoi, combien, où ; vous préparez quoi.</em></p><p>Chấm: nội dung đủ yêu cầu (món, số lượng, nơi mua, việc của mình) (2 đ) • mạo từ bộ phận, đơn vị + de, phủ định đúng (1,5 đ) • chia động từ đúng (1 đ) • độ dài và lời chào (0,5 đ).</p>"
+   "html": "<h3>D. Viết (5 điểm)</h3><p><em>Vous organisez un repas d'anniversaire. Écrivez un message à un(e) ami(e) (30 à 40 mots) : il / elle achète quoi, combien, où ; vous préparez quoi.</em></p><p>Chấm:</p><ul><li>nội dung đủ yêu cầu (món, số lượng, nơi mua, việc của mình) (2 đ)</li><li>mạo từ bộ phận, đơn vị + de, phủ định đúng (1,5 đ)</li><li>chia động từ đúng (1 đ)</li><li>độ dài và lời chào (0,5 đ).</li></ul>"
   }
  ],
  "a1-cd4-tu-danh-gia": [

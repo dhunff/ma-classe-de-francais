@@ -316,7 +316,7 @@ export const KHOI_CD5 = {
   },
   {
    "loai": "doan",
-   "html": "<p>Câu dùng nhiều (ôn Chủ đề 3, 4): <em>aller <strong>à la</strong> poste, <strong>au</strong> parc, <strong>à l'</strong>hôpital</em> • <em>aller <strong>chez le</strong> médecin</em> (chez + người).</p>"
+   "html": "<p>Câu dùng nhiều (ôn Chủ đề 3, 4):</p><ul><li><em>aller <strong>à la</strong> poste, <strong>au</strong> parc, <strong>à l'</strong>hôpital</em></li><li><em>aller <strong>chez le</strong> médecin</em> (chez + người).</li></ul>"
   }
  ],
  "a1-cd5-tv-phuong-tien": [
@@ -837,7 +837,7 @@ export const KHOI_CD5 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>d) Ví dụ</h3><ul><li><em>La pharmacie est à côté de la poste.</em> • <em>Le cinéma est en face du parc.</em> • <em>J'habite près de la gare.</em> • <em>Le stade est loin du centre-ville.</em> • <em>La banque est entre le café et l'hôtel.</em> • <em>Il y a un taxi devant l'hôtel.</em> • <em>Le parking est derrière le supermarché.</em> • <em>La fontaine est au milieu de la place.</em></li></ul>"
+   "html": "<h3>d) Ví dụ</h3><ul><li><em>La pharmacie est à côté de la poste.</em></li><li><em>Le cinéma est en face du parc.</em></li><li><em>J'habite près de la gare.</em></li><li><em>Le stade est loin du centre-ville.</em></li><li><em>La banque est entre le café et l'hôtel.</em></li><li><em>Il y a un taxi devant l'hôtel.</em></li><li><em>Le parking est derrière le supermarché.</em></li><li><em>La fontaine est au milieu de la place.</em></li></ul>"
   },
   {
    "loai": "loi",
@@ -919,7 +919,7 @@ export const KHOI_CD5 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>d) Ví dụ</h3><ul><li><em>On va au stade ce soir ?</em> • <em>Elle est à la bibliothèque.</em> • <em>Les enfants vont à l'école à 8 h.</em> • <em>Je vais aux toilettes.</em> • <em>Il sort du cinéma à 22 h.</em> • <em>Nous revenons de la plage.</em> • <em>L'hôtel est près de l'aéroport.</em> • <em>C'est loin des magasins.</em></li></ul>"
+   "html": "<h3>d) Ví dụ</h3><ul><li><em>On va au stade ce soir ?</em></li><li><em>Elle est à la bibliothèque.</em></li><li><em>Les enfants vont à l'école à 8 h.</em></li><li><em>Je vais aux toilettes.</em></li><li><em>Il sort du cinéma à 22 h.</em></li><li><em>Nous revenons de la plage.</em></li><li><em>L'hôtel est près de l'aéroport.</em></li><li><em>C'est loin des magasins.</em></li></ul>"
   },
   {
    "loai": "loi",
@@ -1081,7 +1081,7 @@ export const KHOI_CD5 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>d) Ví dụ</h3><ul><li><em>Je vais à la poste, tu viens avec moi ?</em> • <em>Elle vient de Lyon.</em> • <em>Nous allons au Japon en avion.</em> • <em>Ils viennent du marché.</em> • <em>Vous allez chez le dentiste demain ?</em> • <em>Mon prof vient de Belgique.</em> • <em>On va en Italie cet été.</em> • <em>Je viens de chez Lan.</em></li></ul>"
+   "html": "<h3>d) Ví dụ</h3><ul><li><em>Je vais à la poste, tu viens avec moi ?</em></li><li><em>Elle vient de Lyon.</em></li><li><em>Nous allons au Japon en avion.</em></li><li><em>Ils viennent du marché.</em></li><li><em>Vous allez chez le dentiste demain ?</em></li><li><em>Mon prof vient de Belgique.</em></li><li><em>On va en Italie cet été.</em></li><li><em>Je viens de chez Lan.</em></li></ul>"
   },
   {
    "loai": "loi",
@@ -1182,11 +1182,11 @@ export const KHOI_CD5 = {
   },
   {
    "loai": "doan",
-   "html": "<ul><li>Mệnh lệnh thức <strong>không có chủ ngữ</strong>: lấy dạng hiện tại của tu, nous, vous rồi bỏ chủ ngữ: <em>tu prends → <strong>Prends</strong> !</em> • <em>vous prenez → <strong>Prenez</strong> !</em></li><li>Động từ <strong>-er</strong> và <strong>aller</strong>: ở ngôi tu <strong>bỏ s</strong>: <em>tu tournes → <strong>Tourne</strong> !</em> • <em>tu vas → <strong>Va</strong> !</em> (riêng <em>Vas-y !</em> giữ s).</li><li>Ngôi <strong>nous</strong> = rủ nhau: <em><strong>Allons</strong> au parc !</em> (Chúng ta đi công viên đi!).</li><li>Phủ định: <strong>ne</strong> + động từ + <strong>pas</strong>: <em><strong>Ne</strong> tourne <strong>pas</strong> à droite ! <strong>Ne</strong> prenez <strong>pas</strong> l'ascenseur !</em></li><li>Dùng để chỉ đường, hướng dẫn, khuyên: chỉ đường cho người lạ thì dùng <strong>vous</strong> (lịch sự).</li></ul>"
+   "html": "<ul><li>Mệnh lệnh thức <strong>không có chủ ngữ</strong>: lấy dạng hiện tại của tu, nous, vous rồi bỏ chủ ngữ: <em>tu prends → <strong>Prends</strong> !</em></li><li><em>vous prenez → <strong>Prenez</strong> !</em></li><li>Động từ <strong>-er</strong> và <strong>aller</strong>: ở ngôi tu <strong>bỏ s</strong>: <em>tu tournes → <strong>Tourne</strong> !</em></li><li><em>tu vas → <strong>Va</strong> !</em> (riêng <em>Vas-y !</em> giữ s).</li><li>Ngôi <strong>nous</strong> = rủ nhau: <em><strong>Allons</strong> au parc !</em> (Chúng ta đi công viên đi!).</li><li>Phủ định: <strong>ne</strong> + động từ + <strong>pas</strong>: <em><strong>Ne</strong> tourne <strong>pas</strong> à droite ! <strong>Ne</strong> prenez <strong>pas</strong> l'ascenseur !</em></li><li>Dùng để chỉ đường, hướng dẫn, khuyên: chỉ đường cho người lạ thì dùng <strong>vous</strong> (lịch sự).</li></ul>"
   },
   {
    "loai": "doan",
-   "html": "<h3>d) Ví dụ</h3><ul><li><em>Tournez à droite au feu.</em> • <em>Prends le bus 12.</em> • <em>Allez tout droit.</em> • <em>Traversez la place.</em> • <em>Viens chez moi samedi !</em> • <em>Prenons un taxi !</em> • <em>Ne traverse pas, le feu est rouge !</em> • <em>Soyez à l'heure à la gare.</em></li></ul>"
+   "html": "<h3>d) Ví dụ</h3><ul><li><em>Tournez à droite au feu.</em></li><li><em>Prends le bus 12.</em></li><li><em>Allez tout droit.</em></li><li><em>Traversez la place.</em></li><li><em>Viens chez moi samedi !</em></li><li><em>Prenons un taxi !</em></li><li><em>Ne traverse pas, le feu est rouge !</em></li><li><em>Soyez à l'heure à la gare.</em></li></ul>"
   },
   {
    "loai": "loi",
@@ -1333,7 +1333,7 @@ export const KHOI_CD5 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>d) Ví dụ</h3><ul><li><em>Il y a une pharmacie au coin de la rue.</em> • <em>Dans mon quartier, il n'y a pas de cinéma.</em> • <em>Est-ce qu'il y a un bus pour l'aéroport ?</em> • <em>Prenez la première rue à gauche.</em> • <em>J'habite au cinquième étage.</em> • <em>C'est la troisième station.</em> • <em>Il n'y a pas d'ascenseur.</em> • <em>Mon fils est en sixième (lớp 6).</em></li></ul>"
+   "html": "<h3>d) Ví dụ</h3><ul><li><em>Il y a une pharmacie au coin de la rue.</em></li><li><em>Dans mon quartier, il n'y a pas de cinéma.</em></li><li><em>Est-ce qu'il y a un bus pour l'aéroport ?</em></li><li><em>Prenez la première rue à gauche.</em></li><li><em>J'habite au cinquième étage.</em></li><li><em>C'est la troisième station.</em></li><li><em>Il n'y a pas d'ascenseur.</em></li><li><em>Mon fils est en sixième (lớp 6).</em></li></ul>"
   },
   {
    "loai": "loi",
@@ -1866,7 +1866,7 @@ export const KHOI_CD5 = {
   },
   {
    "loai": "doan",
-   "html": "<p>5 câu luyện (r ở mọi vị trí): <em>Traversez la rue au carrefour.</em> • <em>Prenez le train pour Rouen.</em> • <em>Le tram arrive en retard.</em> • <em>Bonjour, je cherche la gare.</em> • <em>Le restaurant est à droite, rue de Rivoli.</em></p>"
+   "html": "<p>5 câu luyện (r ở mọi vị trí):</p><ul><li><em>Traversez la rue au carrefour.</em></li><li><em>Prenez le train pour Rouen.</em></li><li><em>Le tram arrive en retard.</em></li><li><em>Bonjour, je cherche la gare.</em></li><li><em>Le restaurant est à droite, rue de Rivoli.</em></li></ul>"
   },
   {
    "loai": "doan",
@@ -1907,7 +1907,7 @@ export const KHOI_CD5 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>Chính tả: dictée</h3><p>Điểm cần chú ý khi chữa: <em>près du centre-ville</em> (du, gạch nối) • <em>au travail</em> • <em>je prends</em> (s) • <em>à côté de la poste</em> • <em>à pied</em> • <em>je traverse, je tourne</em> (e, không có s) • <em>au bout de la rue</em>.</p>"
+   "html": "<h3>Chính tả: dictée</h3><p>Điểm cần chú ý khi chữa:</p><ul><li><em>près du centre-ville</em> (du, gạch nối)</li><li><em>au travail</em></li><li><em>je prends</em> (s)</li><li><em>à côté de la poste</em></li><li><em>à pied</em></li><li><em>je traverse, je tourne</em> (e, không có s)</li><li><em>au bout de la rue</em>.</li></ul>"
   },
   {
    "loai": "doan",
@@ -1946,7 +1946,7 @@ export const KHOI_CD5 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>Phân tích một bài mẫu từng bước</h3><ol><li><strong>Đọc lời dẫn:</strong> <em>Vous êtes à la gare. Vous entendez cette annonce.</em> Biết trước nơi chốn (nhà ga) là đoán được từ sẽ nghe: train, quai, voie, retard, départ.</li><li><strong>Đọc câu hỏi, gạch từ hỏi:</strong> <em>à quelle heure</em> → nghe một giờ • <em>quel quai</em> → nghe một số • <em>où</em> → nghe một nơi.</li><li><strong>Dự đoán:</strong> với câu trắc nghiệm có hình, nói thầm tên từng hình bằng tiếng Pháp trước khi nghe (<em>le bus, le train, l'avion</em>).</li><li><strong>Lần nghe 1:</strong> chỉ ghi nhanh con số và từ khoá bằng chữ số (9 h 15, quai 4), chưa cần viết đẹp.</li><li><strong>Lần nghe 2:</strong> kiểm tra lại, chú ý chỗ có « mais », « attention », « au lieu de », « exceptionnellement »: thông tin hay bị đổi ngay sau đó.</li><li><strong>Hoàn thành:</strong> câu trả lời ngắn chỉ cần thông tin, không cần câu đầy đủ (<em>quai 4</em> là đủ).</li></ol>"
+   "html": "<h3>Phân tích một bài mẫu từng bước</h3><ol><li><strong>Đọc lời dẫn:</strong> <em>Vous êtes à la gare. Vous entendez cette annonce.</em> Biết trước nơi chốn (nhà ga) là đoán được từ sẽ nghe: train, quai, voie, retard, départ.</li><li><strong>Đọc câu hỏi, gạch từ hỏi:</strong> <em>à quelle heure</em> → nghe một giờ</li><li><em>quel quai</em> → nghe một số</li><li><em>où</em> → nghe một nơi.</li><li><strong>Dự đoán:</strong> với câu trắc nghiệm có hình, nói thầm tên từng hình bằng tiếng Pháp trước khi nghe (<em>le bus, le train, l'avion</em>).</li><li><strong>Lần nghe 1:</strong> chỉ ghi nhanh con số và từ khoá bằng chữ số (9 h 15, quai 4), chưa cần viết đẹp.</li><li><strong>Lần nghe 2:</strong> kiểm tra lại, chú ý chỗ có « mais », « attention », « au lieu de », « exceptionnellement »: thông tin hay bị đổi ngay sau đó.</li><li><strong>Hoàn thành:</strong> câu trả lời ngắn chỉ cần thông tin, không cần câu đầy đủ (<em>quai 4</em> là đủ).</li></ol>"
   },
   {
    "loai": "doan",
@@ -2068,7 +2068,7 @@ export const KHOI_CD5 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>D. Viết (5 điểm)</h3><p><em>Un(e) ami(e) vient chez vous samedi. Écrivez-lui un message (30 à 40 mots) pour expliquer le chemin de la gare (ou de l'arrêt de bus) jusqu'à chez vous.</em></p><p>Chấm: lộ trình rõ ràng, đủ để tìm đến (mở đầu, các bước, vị trí nhà) (2 đ) • mệnh lệnh thức và giới từ nơi chốn đúng (1,5 đ) • au, du, số thứ tự, chính tả (1 đ) • độ dài, lời chào (0,5 đ).</p>"
+   "html": "<h3>D. Viết (5 điểm)</h3><p><em>Un(e) ami(e) vient chez vous samedi. Écrivez-lui un message (30 à 40 mots) pour expliquer le chemin de la gare (ou de l'arrêt de bus) jusqu'à chez vous.</em></p><p>Chấm:</p><ul><li>lộ trình rõ ràng, đủ để tìm đến (mở đầu, các bước, vị trí nhà) (2 đ)</li><li>mệnh lệnh thức và giới từ nơi chốn đúng (1,5 đ)</li><li>au, du, số thứ tự, chính tả (1 đ)</li><li>độ dài, lời chào (0,5 đ).</li></ul>"
   }
  ],
  "a1-cd5-tu-danh-gia": [

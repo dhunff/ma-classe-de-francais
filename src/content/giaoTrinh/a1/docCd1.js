@@ -753,7 +753,7 @@ export const KHOI_CD1 = {
   },
   {
    "loai": "doan",
-   "html": "<p>Cụm hữu ích: <em>Je travaille dans une entreprise / dans un hôpital / dans une école / dans un restaurant.</em> • <em>Je suis à la retraite.</em> (Tôi đã nghỉ hưu.) • <em>Je cherche du travail.</em> (Tôi đang tìm việc.)</p>",
+   "html": "<p>Cụm hữu ích:</p><ul><li><em>Je travaille dans une entreprise / dans un hôpital / dans une école / dans un restaurant.</em></li><li><em>Je suis à la retraite.</em> (Tôi đã nghỉ hưu.)</li><li><em>Je cherche du travail.</em> (Tôi đang tìm việc.)</li></ul>",
    "doiTuong": "TP"
   }
  ],
@@ -786,7 +786,7 @@ export const KHOI_CD1 = {
   },
   {
    "loai": "doan",
-   "html": "<p>Môn học: les maths (toán) • le français • l'anglais • l'histoire-géographie (sử địa) • les SVT (sinh học) • la physique-chimie • la technologie • l'éducation physique / le sport (thể dục) • la musique • les arts plastiques (mỹ thuật) • l'informatique (tin học) • l'éducation civique (giáo dục công dân).</p><p>Cụm hữu ích: <em>Je suis en quatrième.</em> • <em>Je vais au collège Nguyen Du.</em> • <em>Ma matière préférée, c'est les maths.</em> • <em>Je suis bon / bonne en anglais.</em> (giỏi)</p>",
+   "html": "<p>Môn học:</p><ul><li>les maths (toán)</li><li>le français</li><li>l'anglais</li><li>l'histoire-géographie (sử địa)</li><li>les SVT (sinh học)</li><li>la physique-chimie</li><li>la technologie</li><li>l'éducation physique / le sport (thể dục)</li><li>la musique</li><li>les arts plastiques (mỹ thuật)</li><li>l'informatique (tin học)</li><li>l'éducation civique (giáo dục công dân).</li></ul><p>Cụm hữu ích:</p><ul><li><em>Je suis en quatrième.</em></li><li><em>Je vais au collège Nguyen Du.</em></li><li><em>Ma matière préférée, c'est les maths.</em></li><li><em>Je suis bon / bonne en anglais.</em> (giỏi)</li></ul>",
    "doiTuong": "JR"
   }
  ],
@@ -954,7 +954,7 @@ export const KHOI_CD1 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>d) Ví dụ</h3><ul><li><em>J'habite à Hanoï.</em> • <em>Tu es étudiant ?</em> • <em>Il parle anglais.</em> • <em>Elle s'appelle Lucie.</em> • <em>On parle français en classe.</em> • <em>Nous sommes vietnamiens.</em> • <em>Vous êtes madame Martin ?</em> • <em>Ils habitent à Lyon.</em> • <em>Elles sont coréennes.</em></li></ul>"
+   "html": "<h3>d) Ví dụ</h3><ul><li><em>J'habite à Hanoï.</em></li><li><em>Tu es étudiant ?</em></li><li><em>Il parle anglais.</em></li><li><em>Elle s'appelle Lucie.</em></li><li><em>On parle français en classe.</em></li><li><em>Nous sommes vietnamiens.</em></li><li><em>Vous êtes madame Martin ?</em></li><li><em>Ils habitent à Lyon.</em></li><li><em>Elles sont coréennes.</em></li></ul>"
   },
   {
    "loai": "loi",
@@ -1077,7 +1077,7 @@ export const KHOI_CD1 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>d) Ví dụ</h3><ul><li><em>Tu es d'où ?</em> (Bạn từ đâu đến?) • <em>Je suis de Hanoï.</em> • <em>Vous avez quel âge ?</em> • <em>Il a trente ans.</em> • <em>Comment tu t'appelles ?</em> • <em>Elles s'appellent Lan et Mai.</em> • <em>Nous sommes professeurs.</em> • <em>Vous êtes étudiant ?</em></li></ul>"
+   "html": "<h3>d) Ví dụ</h3><ul><li><em>Tu es d'où ?</em> (Bạn từ đâu đến?)</li><li><em>Je suis de Hanoï.</em></li><li><em>Vous avez quel âge ?</em></li><li><em>Il a trente ans.</em></li><li><em>Comment tu t'appelles ?</em></li><li><em>Elles s'appellent Lan et Mai.</em></li><li><em>Nous sommes professeurs.</em></li><li><em>Vous êtes étudiant ?</em></li></ul>"
   },
   {
    "loai": "loi",
@@ -1169,7 +1169,7 @@ export const KHOI_CD1 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>d) Ví dụ</h3><ul><li><em>Tu travailles où ?</em> • <em>Je travaille dans une école.</em> • <em>Nous étudions le français.</em> • <em>Vous habitez à Paris ?</em> • <em>Elles parlent trois langues.</em> • <em>J'adore le sport.</em> • <em>On écoute le professeur.</em> • <em>Ils aiment danser.</em></li></ul>"
+   "html": "<h3>d) Ví dụ</h3><ul><li><em>Tu travailles où ?</em></li><li><em>Je travaille dans une école.</em></li><li><em>Nous étudions le français.</em></li><li><em>Vous habitez à Paris ?</em></li><li><em>Elles parlent trois langues.</em></li><li><em>J'adore le sport.</em></li><li><em>On écoute le professeur.</em></li><li><em>Ils aiment danser.</em></li></ul>"
   },
   {
    "loai": "loi",
@@ -1206,7 +1206,7 @@ export const KHOI_CD1 = {
   { "loai": "hinh", "src": "/images/gt-a1/tv-cd1-genre.webp", "alt": "Masculin, féminin : cinq paires de mots" },
   {
    "loai": "doan",
-   "html": "<h3>a) Văn bản dẫn nhập</h3><p>[TP] <em>Liste des invités du congrès: M. Pierre Blanc, français, médecin • Mme Julie Blanc, française, médecin • M. Ken Sato, japonais, ingénieur • Mme Ana Costa, brésilienne, avocate • M. Minh Le, vietnamien, informaticien • Mme Hoa Le, vietnamienne, informaticienne.</em></p><p>[JR] <em>Classe internationale: Léo, français, collégien • Chloé, française, collégienne • Min-jun, coréen, lycéen • Sara, italienne, lycéenne.</em></p>"
+   "html": "<h3>a) Văn bản dẫn nhập</h3><p>[TP] <em>Liste des invités du congrès: M.</p><ul><li>Pierre Blanc, français, médecin</li><li>Mme Julie Blanc, française, médecin</li><li>M.</li></ul><ul><li>Ken Sato, japonais, ingénieur</li><li>Mme Ana Costa, brésilienne, avocate</li><li>M.</li></ul><ul><li>Minh Le, vietnamien, informaticien</li><li>Mme Hoa Le, vietnamienne, informaticienne.</em></li></ul><p>[JR] <em>Classe internationale:</p><ul><li>Léo, français, collégien</li><li>Chloé, française, collégienne</li><li>Min-jun, coréen, lycéen</li><li>Sara, italienne, lycéenne.</em></li></ul>"
   },
   {
    "loai": "doan",
@@ -1272,7 +1272,7 @@ export const KHOI_CD1 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>d) Ví dụ</h3><ul><li><em>Lucie est canadienne, elle est infirmière.</em> • <em>Mes amis sont chinois.</em> • <em>Mes amies sont chinoises.</em> • <em>Ma sœur est actrice.</em> • <em>Il est suisse, elle est suisse aussi.</em></li></ul>"
+   "html": "<h3>d) Ví dụ</h3><ul><li><em>Lucie est canadienne, elle est infirmière.</em></li><li><em>Mes amis sont chinois.</em></li><li><em>Mes amies sont chinoises.</em></li><li><em>Ma sœur est actrice.</em></li><li><em>Il est suisse, elle est suisse aussi.</em></li></ul>"
   },
   {
    "loai": "loi",
@@ -1480,7 +1480,7 @@ export const KHOI_CD1 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>d) Ví dụ</h3><ul><li><em>Est-ce que tu parles anglais ?</em> • <em>Quel est ton prénom ?</em> • <em>Quelle est ta ville ?</em> • <em>Tu habites où ?</em> • <em>J'habite en France, à Marseille.</em> • <em>Mes parents habitent au Vietnam.</em> • <em>Elle travaille aux États-Unis.</em> • <em>Je suis de Đà Lạt.</em></li></ul>"
+   "html": "<h3>d) Ví dụ</h3><ul><li><em>Est-ce que tu parles anglais ?</em></li><li><em>Quel est ton prénom ?</em></li><li><em>Quelle est ta ville ?</em></li><li><em>Tu habites où ?</em></li><li><em>J'habite en France, à Marseille.</em></li><li><em>Mes parents habitent au Vietnam.</em></li><li><em>Elle travaille aux États-Unis.</em></li><li><em>Je suis de Đà Lạt.</em></li></ul>"
   },
   {
    "loai": "loi",
@@ -1964,7 +1964,7 @@ export const KHOI_CD1 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>20 từ luyện (gạch chữ không đọc)</h3><p>Paris • français • anglais • japonais • vous • nous • ils parlent • petit • grand • étudiant • avec • bonjour • neuf • il • sept • six (đứng một mình) • chez • et • les • salut</p>"
+   "html": "<h3>20 từ luyện (gạch chữ không đọc)</h3><ul><li>Paris</li><li>français</li><li>anglais</li><li>japonais</li><li>vous</li><li>nous</li><li>ils parlent</li><li>petit</li><li>grand</li><li>étudiant</li><li>avec</li><li>bonjour</li><li>neuf</li><li>il</li><li>sept</li><li>six (đứng một mình)</li><li>chez</li><li>et</li><li>les</li><li>salut</li></ul>"
   },
   {
    "loai": "doan",
@@ -2021,15 +2021,15 @@ export const KHOI_CD1 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>Ngữ điệu câu hỏi và câu khẳng định</h3><ul><li>Câu khẳng định: giọng <strong>xuống</strong> ở cuối. <em>Vous êtes français.</em> ↘</li><li>Câu hỏi Có / Không (không có từ để hỏi): giọng <strong>lên</strong> ở cuối. <em>Vous êtes français ?</em> ↗</li><li>Câu hỏi có từ để hỏi đứng đầu: giọng bắt đầu cao rồi <strong>xuống</strong>. <em>Où habitez-vous ?</em> ↘</li><li>Trọng âm tiếng Pháp rơi vào <strong>âm tiết cuối của nhóm từ</strong>, không nhấn từng từ như tiếng Việt: <em>Je m'appelle Ma<strong>rie</strong>. J'habite à Pa<strong>ris</strong>.</em></li></ul><p><strong>5 câu luyện:</strong> <em>Tu es étudiant. / Tu es étudiant ?</em> • <em>Elle habite ici. / Elle habite ici ?</em> • <em>Vous parlez anglais ?</em> • <em>Comment tu t'appelles ?</em> • <em>Bonjour, je m'appelle Lan, je suis vietnamienne.</em></p>"
+   "html": "<h3>Ngữ điệu câu hỏi và câu khẳng định</h3><ul><li>Câu khẳng định: giọng <strong>xuống</strong> ở cuối. <em>Vous êtes français.</em> ↘</li><li>Câu hỏi Có / Không (không có từ để hỏi): giọng <strong>lên</strong> ở cuối. <em>Vous êtes français ?</em> ↗</li><li>Câu hỏi có từ để hỏi đứng đầu: giọng bắt đầu cao rồi <strong>xuống</strong>. <em>Où habitez-vous ?</em> ↘</li><li>Trọng âm tiếng Pháp rơi vào <strong>âm tiết cuối của nhóm từ</strong>, không nhấn từng từ như tiếng Việt: <em>Je m'appelle Ma<strong>rie</strong>. J'habite à Pa<strong>ris</strong>.</em></li></ul><ul><li><strong>5 câu luyện:</strong> <em>Tu es étudiant. / Tu es étudiant ?</em></li><li><em>Elle habite ici. / Elle habite ici ?</em></li><li><em>Vous parlez anglais ?</em></li><li><em>Comment tu t'appelles ?</em></li><li><em>Bonjour, je m'appelle Lan, je suis vietnamienne.</em></li></ul>"
   },
   {
    "loai": "doan",
-   "html": "<h3>Chính tả và câu đọc nhanh</h3><h3>Đọc chép</h3><p>Đọc to đoạn văn dưới đây, rồi che lại và chép theo trí nhớ. So lại với bài, chú ý các điểm bên dưới.</p><p><em>Bonjour ! Je m'appelle Hélène et j'ai vingt-cinq ans. Je suis française, mais j'habite au Vietnam, à Hanoï. Je suis professeure de français. Mes amis sont vietnamiens. Ils ont un petit restaurant. Nous parlons français et vietnamien. Vous êtes étudiants ? Vous habitez où ?</em> (51 từ)</p><p>Điểm cần chú ý: é, è trong Hélène • vingt-cinq có gạch nối • française (giống cái) • au Vietnam, à Hanoï • ils‿ont • professeure.</p>"
+   "html": "<h3>Chính tả và câu đọc nhanh</h3><h3>Đọc chép</h3><p>Đọc to đoạn văn dưới đây, rồi che lại và chép theo trí nhớ. So lại với bài, chú ý các điểm bên dưới.</p><p><em>Bonjour ! Je m'appelle Hélène et j'ai vingt-cinq ans. Je suis française, mais j'habite au Vietnam, à Hanoï. Je suis professeure de français. Mes amis sont vietnamiens. Ils ont un petit restaurant. Nous parlons français et vietnamien. Vous êtes étudiants ? Vous habitez où ?</em> (51 từ)</p><p>Điểm cần chú ý:</p><ul><li>é, è trong Hélène</li><li>vingt-cinq có gạch nối</li><li>française (giống cái)</li><li>au Vietnam, à Hanoï</li><li>ils‿ont</li><li>professeure.</li></ul>"
   },
   {
    "loai": "doan",
-   "html": "<h3>Câu đọc nhanh (virelangue)</h3><p><em>Les amis anglais habitent avec les enfants italiens.</em> (luyện liaison) • <em>Six cent six saucisses.</em> (luyện [s])</p>"
+   "html": "<h3>Câu đọc nhanh (virelangue)</h3><ul><li><em>Les amis anglais habitent avec les enfants italiens.</em> (luyện liaison)</li><li><em>Six cent six saucisses.</em> (luyện [s])</li></ul>"
   }
  ],
  "a1-cd1-doc-hieu": [
@@ -2220,7 +2220,7 @@ export const KHOI_CD1 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>g) Câu nối và câu cứu nguy</h3><p><em>et • mais • aussi • parce que • alors • euh... • Pardon ? • Vous pouvez répéter, s'il vous plaît ? • Je ne comprends pas le mot « ... ». • Comment on dit « ... » en français ? • Un moment, s'il vous plaît.</em></p>"
+   "html": "<h3>g) Câu nối và câu cứu nguy</h3><ul><li><em>et</em></li><li><em>mais</em></li><li><em>aussi</em></li><li><em>parce que</em></li><li><em>alors</em></li><li><em>euh...</em></li><li><em>Pardon ?</em></li><li><em>Vous pouvez répéter, s'il vous plaît ?</em></li><li><em>Je ne comprends pas le mot « ... ».</em></li><li><em>Comment on dit « ... » en français ?</em></li><li><em>Un moment, s'il vous plaît.</em></li></ul>"
   }
  ],
  "a1-cd1-de-viet-1": [

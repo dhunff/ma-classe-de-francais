@@ -154,7 +154,7 @@ export const KHOI_CD3 = {
   },
   {
    "loai": "doan",
-   "html": "<ul><li>Viết giờ kiểu Pháp: <strong>7 h 30</strong> hoặc <strong>7h30</strong> (không dùng dấu hai chấm như 7:30 trong văn bản Pháp chuẩn).</li><li>Cách nói thường ngày chỉ dùng đến 12: <em>deux heures de l'après-midi</em>. Thông báo nhà ga, sân bay, lịch thi luôn dùng giờ 24 h: <em>quatorze heures</em>.</li><li>Từ liên quan: <em>être à l'heure</em> (đúng giờ) • <em>être en retard</em> (muộn) • <em>être en avance</em> (sớm) • <em>une heure</em> (một tiếng) • <em>une demi-heure</em> (nửa tiếng) • <em>un quart d'heure</em> (15 phút) • <em>une minute</em>.</li></ul>"
+   "html": "<ul><li>Viết giờ kiểu Pháp: <strong>7 h 30</strong> hoặc <strong>7h30</strong> (không dùng dấu hai chấm như 7:30 trong văn bản Pháp chuẩn).</li><li>Cách nói thường ngày chỉ dùng đến 12: <em>deux heures de l'après-midi</em>. Thông báo nhà ga, sân bay, lịch thi luôn dùng giờ 24 h: <em>quatorze heures</em>.</li><li>Từ liên quan: <em>être à l'heure</em> (đúng giờ)</li><li><em>être en retard</em> (muộn)</li><li><em>être en avance</em> (sớm)</li><li><em>une heure</em> (một tiếng)</li><li><em>une demi-heure</em> (nửa tiếng)</li><li><em>un quart d'heure</em> (15 phút)</li><li><em>une minute</em>.</li></ul>"
   }
  ],
  "a1-cd3-tv-ngay": [
@@ -289,7 +289,7 @@ export const KHOI_CD3 = {
   },
   {
    "loai": "doan",
-   "html": "<p>Ba bữa ăn: <strong>le petit-déjeuner</strong> (bữa sáng) • <strong>le déjeuner</strong> (bữa trưa) • <strong>le dîner</strong> (bữa tối) • <strong>le goûter</strong> (bữa xế của trẻ em, khoảng 16 h 30).</p>"
+   "html": "<p>Ba bữa ăn:</p><ul><li><strong>le petit-déjeuner</strong> (bữa sáng)</li><li><strong>le déjeuner</strong> (bữa trưa)</li><li><strong>le dîner</strong> (bữa tối)</li><li><strong>le goûter</strong> (bữa xế của trẻ em, khoảng 16 h 30).</li></ul>"
   }
  ],
  "a1-cd3-tv-viec-nha": [
@@ -565,7 +565,7 @@ export const KHOI_CD3 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>d) Ví dụ</h3><ul><li><em>Nous mangeons à la cantine.</em> • <em>Le cours commence à 9 h ; nous commençons par un exercice.</em> • <em>Elle achète du pain tous les matins.</em> • <em>Tu préfères le thé ou le café ?</em> • <em>Ils se lèvent à 6 h.</em> • <em>Je m'appelle Hoa ; nous nous appelons Hoa et Minh.</em></li></ul>"
+   "html": "<h3>d) Ví dụ</h3><ul><li><em>Nous mangeons à la cantine.</em></li><li><em>Le cours commence à 9 h ; nous commençons par un exercice.</em></li><li><em>Elle achète du pain tous les matins.</em></li><li><em>Tu préfères le thé ou le café ?</em></li><li><em>Ils se lèvent à 6 h.</em></li><li><em>Je m'appelle Hoa ; nous nous appelons Hoa et Minh.</em></li></ul>"
   },
   {
    "loai": "loi",
@@ -664,7 +664,7 @@ export const KHOI_CD3 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>d) Ví dụ</h3><ul><li><em>Tu te réveilles tôt ?</em> • <em>Elle se maquille dans la salle de bains.</em> • <em>Nous nous promenons le dimanche.</em> • <em>Vous vous dépêchez ! Le train part.</em> • <em>Les enfants se couchent à 21 h.</em> • <em>Je ne me rase pas le week-end.</em></li></ul>"
+   "html": "<h3>d) Ví dụ</h3><ul><li><em>Tu te réveilles tôt ?</em></li><li><em>Elle se maquille dans la salle de bains.</em></li><li><em>Nous nous promenons le dimanche.</em></li><li><em>Vous vous dépêchez ! Le train part.</em></li><li><em>Les enfants se couchent à 21 h.</em></li><li><em>Je ne me rase pas le week-end.</em></li></ul>"
   },
   {
    "loai": "loi",
@@ -759,11 +759,11 @@ export const KHOI_CD3 = {
   },
   {
    "loai": "doan",
-   "html": "<ul><li><strong>aller + à</strong>: à + le = <strong>au</strong> (<em>au bureau, au cinéma</em>) • à + la = <strong>à la</strong> (<em>à la piscine, à la maison</em>) • à + l' = <strong>à l'</strong> (<em>à l'école</em>) • à + les = <strong>aux</strong> (<em>aux toilettes</em>). Đến nhà ai: <strong>chez</strong> (<em>chez le médecin, chez moi</em>).</li><li><strong>faire + de</strong>: de + le = <strong>du</strong> (<em>du sport, du tennis, du vélo</em>) • de la (<em>de la natation, de la danse</em>) • de l' (<em>de l'escalade</em>). Việc nhà: <em>faire la cuisine, faire les courses</em> (mạo từ xác định).</li><li><strong>prendre</strong>: phương tiện (<em>prendre le bus, le train</em>), bữa ăn và đồ uống (<em>prendre le petit-déjeuner, un café</em>), đồ vật (<em>prendre son sac</em>). Cùng cách chia: apprendre (học), comprendre (hiểu).</li><li>Đi bằng phương tiện: <em>en bus, en métro, en voiture, en train</em> nhưng <em>à pied</em> (đi bộ), <em>à vélo, à moto</em>.</li></ul>"
+   "html": "<ul><li><strong>aller + à</strong>: à + le = <strong>au</strong> (<em>au bureau, au cinéma</em>)</li><li>à + la = <strong>à la</strong> (<em>à la piscine, à la maison</em>)</li><li>à + l' = <strong>à l'</strong> (<em>à l'école</em>)</li><li>à + les = <strong>aux</strong> (<em>aux toilettes</em>). Đến nhà ai: <strong>chez</strong> (<em>chez le médecin, chez moi</em>).</li><li><strong>faire + de</strong>: de + le = <strong>du</strong> (<em>du sport, du tennis, du vélo</em>)</li><li>de la (<em>de la natation, de la danse</em>)</li><li>de l' (<em>de l'escalade</em>). Việc nhà: <em>faire la cuisine, faire les courses</em> (mạo từ xác định).</li><li><strong>prendre</strong>: phương tiện (<em>prendre le bus, le train</em>), bữa ăn và đồ uống (<em>prendre le petit-déjeuner, un café</em>), đồ vật (<em>prendre son sac</em>). Cùng cách chia: apprendre (học), comprendre (hiểu).</li><li>Đi bằng phương tiện: <em>en bus, en métro, en voiture, en train</em> nhưng <em>à pied</em> (đi bộ), <em>à vélo, à moto</em>.</li></ul>"
   },
   {
    "loai": "doan",
-   "html": "<h3>d) Ví dụ</h3><ul><li><em>Je vais au travail à moto.</em> • <em>Nous allons à la plage le week-end.</em> • <em>Elle fait de la danse le mercredi.</em> • <em>Vous faites quoi ce soir ?</em> • <em>Ils prennent le métro à 8 h.</em> • <em>Tu prends un café ?</em> • <em>Je comprends le français, mais je ne parle pas bien.</em></li></ul>"
+   "html": "<h3>d) Ví dụ</h3><ul><li><em>Je vais au travail à moto.</em></li><li><em>Nous allons à la plage le week-end.</em></li><li><em>Elle fait de la danse le mercredi.</em></li><li><em>Vous faites quoi ce soir ?</em></li><li><em>Ils prennent le métro à 8 h.</em></li><li><em>Tu prends un café ?</em></li><li><em>Je comprends le français, mais je ne parle pas bien.</em></li></ul>"
   },
   {
    "loai": "loi",
@@ -894,7 +894,7 @@ export const KHOI_CD3 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>d) Ví dụ</h3><ul><li><em>Tu as l'heure ? Il est midi moins dix.</em> • <em>Le magasin ouvre à quelle heure ?</em> • <em>Il fait rarement la vaisselle.</em> • <em>Nous allons toujours chez mamie le dimanche.</em> • <em>Elle ne se couche jamais avant minuit.</em></li></ul>"
+   "html": "<h3>d) Ví dụ</h3><ul><li><em>Tu as l'heure ? Il est midi moins dix.</em></li><li><em>Le magasin ouvre à quelle heure ?</em></li><li><em>Il fait rarement la vaisselle.</em></li><li><em>Nous allons toujours chez mamie le dimanche.</em></li><li><em>Elle ne se couche jamais avant minuit.</em></li></ul>"
   },
   {
    "loai": "loi",
@@ -923,7 +923,7 @@ export const KHOI_CD3 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>f) Bài tập</h3><p>Réponses : a. Le mercredi. • b. De 8 h à 16 h. • c. Il est trois heures. • d. À 20 h 45. • e. Deux fois. • f. À onze heures. • g. Une heure et demie. • h. Non, rarement.</p>"
+   "html": "<h3>f) Bài tập</h3><p>Réponses : a.</p><ul><li>Le mercredi.</li><li>b.</li></ul><ul><li>De 8 h à 16 h.</li><li>c.</li></ul><ul><li>Il est trois heures.</li><li>d.</li></ul><ul><li>À 20 h 45.</li><li>e.</li></ul><ul><li>Deux fois.</li><li>f.</li></ul><ul><li>À onze heures.</li><li>g.</li></ul><ul><li>Une heure et demie.</li><li>h.</li></ul><p>Non, rarement.</p>"
   }
  ],
  "a1-cd3-np-gioi-tu": [
@@ -996,7 +996,7 @@ export const KHOI_CD3 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>d) Ví dụ</h3><ul><li><em>Je travaille du lundi au vendredi, de 8 h 30 à 17 h 30.</em> • <em>Le samedi, je fais les courses.</em> • <em>Samedi, je vais au mariage de ma cousine.</em> • <em>En août, nous partons en vacances.</em> • <em>Je rentre vers 19 h.</em> • <em>Au printemps, je me promène souvent.</em></li></ul>"
+   "html": "<h3>d) Ví dụ</h3><ul><li><em>Je travaille du lundi au vendredi, de 8 h 30 à 17 h 30.</em></li><li><em>Le samedi, je fais les courses.</em></li><li><em>Samedi, je vais au mariage de ma cousine.</em></li><li><em>En août, nous partons en vacances.</em></li><li><em>Je rentre vers 19 h.</em></li><li><em>Au printemps, je me promène souvent.</em></li></ul>"
   },
   {
    "loai": "loi",
@@ -1498,7 +1498,7 @@ export const KHOI_CD3 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>Đọc chép</h3><p>Đọc to đoạn văn dưới đây, rồi che lại và chép theo trí nhớ. So lại với bài, chú ý các điểm bên dưới.</p><p><em>Le matin, je me lève à six heures et demie. Je me douche, je m'habille et je prends le petit-déjeuner. Nous mangeons toujours ensemble. Ensuite, je vais au bureau en bus. Je travaille de neuf heures à cinq heures. Le soir, je fais souvent du sport. Je ne regarde jamais la télévision.</em> (56 từ)</p><p>Điểm cần chú ý khi chữa: <em>six heures et demie</em> (demie có e) • <em>je me lève</em> (è) • <em>nous mangeons</em> (ge) • <em>au bureau</em> • <em>de... à</em> • <em>je ne regarde jamais</em>.</p>"
+   "html": "<h3>Đọc chép</h3><p>Đọc to đoạn văn dưới đây, rồi che lại và chép theo trí nhớ. So lại với bài, chú ý các điểm bên dưới.</p><p><em>Le matin, je me lève à six heures et demie. Je me douche, je m'habille et je prends le petit-déjeuner. Nous mangeons toujours ensemble. Ensuite, je vais au bureau en bus. Je travaille de neuf heures à cinq heures. Le soir, je fais souvent du sport. Je ne regarde jamais la télévision.</em> (56 từ)</p><p>Điểm cần chú ý khi chữa:</p><ul><li><em>six heures et demie</em> (demie có e)</li><li><em>je me lève</em> (è)</li><li><em>nous mangeons</em> (ge)</li><li><em>au bureau</em></li><li><em>de... à</em></li><li><em>je ne regarde jamais</em>.</li></ul>"
   },
   {
    "loai": "doan",
@@ -1641,7 +1641,7 @@ export const KHOI_CD3 = {
  "a1-cd3-de-doc": [
   {
    "loai": "doan",
-   "html": "<p><strong>[TP]</strong> <em>Médiathèque Jean Moulin. Horaires : mardi et jeudi de 13 h à 19 h • mercredi et samedi de 10 h à 18 h • vendredi de 10 h à 20 h • fermée le dimanche et le lundi. Atelier « Conversation en français » : le samedi de 10 h 30 à 12 h, gratuit, inscription à l'accueil. Prêt de livres : 3 semaines maximum. Fermeture du 1er au 15 août.</em></p><p><strong>[JR]</strong> <em>Maison des jeunes « Le Spot ». Ouverte du mardi au samedi, de 14 h à 19 h ; le mercredi de 10 h à 19 h. Activités : théâtre le mardi à 17 h • hip-hop le mercredi à 15 h • jeux vidéo le vendredi de 17 h à 19 h • sortie vélo le samedi à 14 h (apportez votre casque !). Inscription : 10 € par an. Pour les jeunes de 11 à 17 ans.</em></p>"
+   "html": "<p><strong>[TP]</strong> <em>Médiathèque Jean Moulin. Horaires :</p><ul><li>mardi et jeudi de 13 h à 19 h</li><li>mercredi et samedi de 10 h à 18 h</li><li>vendredi de 10 h à 20 h</li><li>fermée le dimanche et le lundi.</li></ul><p>Atelier « Conversation en français » : le samedi de 10 h 30 à 12 h, gratuit, inscription à l'accueil. Prêt de livres : 3 semaines maximum. Fermeture du 1er au 15 août.</em></p><p><strong>[JR]</strong> <em>Maison des jeunes « Le Spot ». Ouverte du mardi au samedi, de 14 h à 19 h ; le mercredi de 10 h à 19 h. Activités :</p><ul><li>théâtre le mardi à 17 h</li><li>hip-hop le mercredi à 15 h</li><li>jeux vidéo le vendredi de 17 h à 19 h</li><li>sortie vélo le samedi à 14 h (apportez votre casque !).</li></ul><p>Inscription : 10 € par an. Pour les jeunes de 11 à 17 ans.</em></p>"
   }
  ],
  "a1-cd3-kiem-tra": [

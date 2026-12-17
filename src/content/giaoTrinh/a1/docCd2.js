@@ -161,7 +161,7 @@ export const KHOI_CD2 = {
   },
   {
    "loai": "doan",
-   "html": "<p>Cụm từ hay dùng: <em>une grande famille</em> (gia đình đông người) • <em>une petite famille</em> • <em>avoir deux enfants</em> • <em>être enfant unique</em> (là con một) • <em>J'ai un frère et deux sœurs.</em> • <em>Je n'ai pas de frère.</em></p>"
+   "html": "<p>Cụm từ hay dùng:</p><ul><li><em>une grande famille</em> (gia đình đông người)</li><li><em>une petite famille</em></li><li><em>avoir deux enfants</em></li><li><em>être enfant unique</em> (là con một)</li><li><em>J'ai un frère et deux sœurs.</em></li><li><em>Je n'ai pas de frère.</em></li></ul>"
   }
  ],
  "a1-cd2-tv-hon-nhan": [
@@ -367,7 +367,7 @@ export const KHOI_CD2 = {
   },
   {
    "loai": "doan",
-   "html": "<p>Từ chỉ mức độ: <em>très</em> (rất) • <em>assez</em> (khá) • <em>un peu</em> (hơi, dùng với tính từ tiêu cực) • <em>trop</em> (quá) • <em>pas du tout</em> (không hề). Ví dụ: <em>Il est un peu timide. Elle n'est pas du tout méchante.</em></p>"
+   "html": "<p>Từ chỉ mức độ:</p><ul><li><em>très</em> (rất)</li><li><em>assez</em> (khá)</li><li><em>un peu</em> (hơi, dùng với tính từ tiêu cực)</li><li><em>trop</em> (quá)</li><li><em>pas du tout</em> (không hề).</li></ul><p>Ví dụ: <em>Il est un peu timide. Elle n'est pas du tout méchante.</em></p>"
   }
  ],
  "a1-cd2-tv-vat-nuoi": [
@@ -415,7 +415,7 @@ export const KHOI_CD2 = {
   },
   {
    "loai": "doan",
-   "html": "<p>Mẫu câu: <em>J'ai un chat. Il s'appelle Minou. Il a trois ans. Il est noir et blanc, il est très mignon.</em> • <em>Je n'ai pas d'animal.</em> • <em>Tu as un animal ?</em></p>"
+   "html": "<p>Mẫu câu: <em>J'ai un chat. Il s'appelle Minou. Il a trois ans.</p><ul><li>Il est noir et blanc, il est très mignon.</em></li><li><em>Je n'ai pas d'animal.</em></li><li><em>Tu as un animal ?</em></li></ul>"
   }
  ],
  "a1-cd2-tv-ban-be": [
@@ -515,7 +515,7 @@ export const KHOI_CD2 = {
   },
   {
    "loai": "doan",
-   "html": "<p>Mẫu câu: <em>Je te présente ma voisine, Madame Dubois.</em> • <em>C'est mon meilleur ami, il s'appelle Hugo.</em> • <em>On est dans la même classe.</em> • <em>On se connaît depuis l'école primaire.</em></p>",
+   "html": "<p>Mẫu câu:</p><ul><li><em>Je te présente ma voisine, Madame Dubois.</em></li><li><em>C'est mon meilleur ami, il s'appelle Hugo.</em></li><li><em>On est dans la même classe.</em></li><li><em>On se connaît depuis l'école primaire.</em></li></ul>",
    "doiTuong": "JR"
   }
  ],
@@ -585,7 +585,7 @@ export const KHOI_CD2 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>d) Ví dụ</h3><ul><li><em>Ma sœur a vingt ans.</em> • <em>Ton chien est mignon !</em> • <em>Lucas habite avec ses grands-parents.</em> • <em>Notre professeur est sympa.</em> • <em>Comment s'appelle votre fils ?</em> • <em>Leurs enfants sont à Paris.</em> • <em>Mon amie Laura est italienne.</em></li></ul>"
+   "html": "<h3>d) Ví dụ</h3><ul><li><em>Ma sœur a vingt ans.</em></li><li><em>Ton chien est mignon !</em></li><li><em>Lucas habite avec ses grands-parents.</em></li><li><em>Notre professeur est sympa.</em></li><li><em>Comment s'appelle votre fils ?</em></li><li><em>Leurs enfants sont à Paris.</em></li><li><em>Mon amie Laura est italienne.</em></li></ul>"
   },
   {
    "loai": "loi",
@@ -688,7 +688,7 @@ export const KHOI_CD2 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>d) Ví dụ</h3><ul><li><em>Il a une fille et deux fils.</em> • <em>La fille s'appelle Rose.</em> • <em>Tu as des cousins en France ?</em> • <em>Non, je n'ai pas de cousins en France.</em> • <em>Elle n'a pas d'enfants.</em> • <em>J'adore les animaux.</em> • <em>L'oncle de Léa est pilote.</em></li></ul>"
+   "html": "<h3>d) Ví dụ</h3><ul><li><em>Il a une fille et deux fils.</em></li><li><em>La fille s'appelle Rose.</em></li><li><em>Tu as des cousins en France ?</em></li><li><em>Non, je n'ai pas de cousins en France.</em></li><li><em>Elle n'a pas d'enfants.</em></li><li><em>J'adore les animaux.</em></li><li><em>L'oncle de Léa est pilote.</em></li></ul>"
   },
   {
    "loai": "loi",
@@ -795,7 +795,7 @@ export const KHOI_CD2 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>d) Ví dụ</h3><ul><li><em>Ma mère est petite et brune.</em> • <em>Mes sœurs sont sportives.</em> • <em>Mon grand-père est vieux, ma grand-mère est vieille aussi.</em> • <em>Elle a les cheveux longs ; elle a une longue robe.</em> • <em>Les chats blancs sont beaux.</em></li></ul>"
+   "html": "<h3>d) Ví dụ</h3><ul><li><em>Ma mère est petite et brune.</em></li><li><em>Mes sœurs sont sportives.</em></li><li><em>Mon grand-père est vieux, ma grand-mère est vieille aussi.</em></li><li><em>Elle a les cheveux longs ; elle a une longue robe.</em></li><li><em>Les chats blancs sont beaux.</em></li></ul>"
   },
   {
    "loai": "loi",
@@ -873,7 +873,7 @@ export const KHOI_CD2 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>d) Ví dụ</h3><ul><li><em>J'ai une petite sœur.</em> • <em>C'est un ami vietnamien.</em> • <em>Elle a un beau sourire.</em> • <em>Ils ont une grande maison blanche.</em> • <em>C'est une jeune femme sympathique.</em></li></ul>"
+   "html": "<h3>d) Ví dụ</h3><ul><li><em>J'ai une petite sœur.</em></li><li><em>C'est un ami vietnamien.</em></li><li><em>Elle a un beau sourire.</em></li><li><em>Ils ont une grande maison blanche.</em></li><li><em>C'est une jeune femme sympathique.</em></li></ul>"
   },
   {
    "loai": "loi",
@@ -1022,7 +1022,7 @@ export const KHOI_CD2 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>d) Ví dụ</h3><ul><li><em>Qui est-ce ? C'est mon grand-père. Il est vieux, il a quatre-vingt-cinq ans.</em> • <em>Ce sont mes cousins. Ils sont belges.</em> • <em>C'est une amie. Elle est infirmière.</em></li></ul>"
+   "html": "<h3>d) Ví dụ</h3><ul><li><em>Qui est-ce ? C'est mon grand-père. Il est vieux, il a quatre-vingt-cinq ans.</em></li><li><em>Ce sont mes cousins. Ils sont belges.</em></li><li><em>C'est une amie. Elle est infirmière.</em></li></ul>"
   },
   {
    "loai": "loi",
@@ -1578,7 +1578,7 @@ export const KHOI_CD2 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>Đọc chép</h3><p>Đọc to đoạn văn dưới đây, rồi che lại và chép theo trí nhớ. So lại với bài, chú ý các điểm bên dưới.</p><p><em>Je vous présente ma famille. Mon père est grand et brun. Ma mère est petite et blonde. Elle est très gentille. J'ai deux sœurs : elles sont sportives et drôles. Mes grands-parents ont quatre-vingts ans. Nous avons un chat gris, il s'appelle Minou. Je n'ai pas de chien.</em> (54 từ)</p><p>Điểm cần chú ý khi chữa: <em>grand / petite</em> (hợp giống) • <em>gentille</em> (hai chữ l) • <em>sportives, drôles</em> (số nhiều giống cái) • <em>quatre-vingts</em> (có s) • <em>pas de chien</em>.</p>"
+   "html": "<h3>Đọc chép</h3><p>Đọc to đoạn văn dưới đây, rồi che lại và chép theo trí nhớ. So lại với bài, chú ý các điểm bên dưới.</p><p><em>Je vous présente ma famille. Mon père est grand et brun. Ma mère est petite et blonde. Elle est très gentille. J'ai deux sœurs : elles sont sportives et drôles. Mes grands-parents ont quatre-vingts ans. Nous avons un chat gris, il s'appelle Minou. Je n'ai pas de chien.</em> (54 từ)</p><p>Điểm cần chú ý khi chữa:</p><ul><li><em>grand / petite</em> (hợp giống)</li><li><em>gentille</em> (hai chữ l)</li><li><em>sportives, drôles</em> (số nhiều giống cái)</li><li><em>quatre-vingts</em> (có s)</li><li><em>pas de chien</em>.</li></ul>"
   },
   {
    "loai": "doan",
@@ -1592,7 +1592,7 @@ export const KHOI_CD2 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>Email nhờ đón bạn ở sân bay</h3><p><em>De : julie.martin@mail.fr • À : thomas.leroy@mail.fr • Objet : Ma cousine arrive samedi !</em></p><p><em>Salut Thomas, je suis au travail samedi et ma cousine Emma arrive de Montréal à l'aéroport à 14 h 30. Tu peux aller la chercher, s'il te plaît ? Elle a 28 ans. Elle est grande et mince, elle a les cheveux roux et frisés. Elle porte des lunettes rouges. Elle a une valise verte. Elle est très sympa, un peu bavarde ! Son numéro de téléphone : 06 72 81 94 15. Elle va dormir chez moi, voici les clés de mon appartement chez ma voisine, Madame Petit. Merci beaucoup ! Bises, Julie</em></p>",
+   "html": "<h3>Email nhờ đón bạn ở sân bay</h3><p><em>De : julie.martin@mail.fr</em><br><em>À : thomas.leroy@mail.fr</em><br><em>Objet : Ma cousine arrive samedi !</em></p><p><em>Salut Thomas, je suis au travail samedi et ma cousine Emma arrive de Montréal à l'aéroport à 14 h 30. Tu peux aller la chercher, s'il te plaît ? Elle a 28 ans. Elle est grande et mince, elle a les cheveux roux et frisés. Elle porte des lunettes rouges. Elle a une valise verte. Elle est très sympa, un peu bavarde ! Son numéro de téléphone : 06 72 81 94 15. Elle va dormir chez moi, voici les clés de mon appartement chez ma voisine, Madame Petit. Merci beaucoup ! Bises, Julie</em></p>",
    "doiTuong": "TP"
   },
   {
