@@ -1313,7 +1313,7 @@ function gtThu() {
   gt.phan0.bai[7].baiTap = ["gt-xl"];
   const cd1 = gt.chang[0].chuDe[0].bai;
   cd1[1].baiTap = ["gt-chao-1", "gt-chao-2"];
-  cd1[cd1.length - 3].baiTap = ["gt-kt1"];
+  (cd1.find((b) => /-kiem-tra$/.test(b.ma)) || cd1[cd1.length - 3]).baiTap = ["gt-kt1"];   // 17/12: thứ tự bài đổi, tìm theo mã
   return gt;
 }
 /* Bài khởi động: tổng quan chủ đề + thẻ văn hoá (15/12), xem thẳng không qua khoá tiến trình. */
@@ -1350,7 +1350,7 @@ function GiaoTrinhThu() {
     xepLop: { hocVien: { doi_tuong: dt, bat_dau_tu: null }, daDoc: new Set(p0.slice(0, 7)), tuDanhGia: {} },
     dang: { hocVien: { doi_tuong: dt, bat_dau_tu: "a1-cd1" }, daDoc: new Set([...p0, "a1-cd1-khoi-dong", ...(moHet ? gt.chang[0].chuDe[0].bai.map((b) => b.ma) : [])]), tuDanhGia: {} },
   }[kieu];
-  const hist = kieu === "dang" ? { "gt-xl": { best: 14, max: 40, tries: 1, at: 1 }, "gt-chao-1": { best: 8, max: 10, tries: 1, at: 2 }, ...(moHet ? { "gt-chao-2": { best: 9, max: 10, tries: 1, at: 3 } } : {}) } : {};
+  const hist = kieu === "dang" ? { "gt-xl": { best: 14, max: 40, tries: 1, at: 1 }, "gt-chao-1": { best: 8, max: 10, tries: 1, at: 2 }, ...(moHet ? { "gt-chao-2": { best: 9, max: 10, tries: 1, at: 3 }, "gt-kt1": { best: 17, max: 20, tries: 1, at: 4 } } : {}) } : {};
   return (
     <div className="mx-auto max-w-5xl p-4">
       <div className="mb-4 flex flex-wrap gap-3 text-sm font-bold text-ink">
