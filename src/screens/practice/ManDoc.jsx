@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom";
 import {
   X, Highlighter, StickyNote, Languages, PanelRight, Flag, Moon, Sun, LayoutGrid, Lightbulb, Trash2, Eraser,
-  BookMarked, ChevronDown, Check, Pencil, Type, CheckCircle2, XCircle,
+  BookMarked, ChevronDown, ChevronLeft, ChevronRight, Check, Pencil, Type, CheckCircle2, XCircle,
 } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { docSoTu, themTu, xoaTu, suaDoanTo } from "../../shared/soTu.js";
@@ -139,6 +139,9 @@ export default function ManDoc({
      không lưới câu; `tieuDeGiua` thay chữ « Làm bài » giữa thanh trên. `apiBaoLoi={null}` ẩn nút Báo lỗi.
      Không có câu (`cau` rỗng) thì hộp Báo lỗi bỏ ô chọn câu, báo lỗi về cả bài. */
   motTrang = false, tieuDeGiua = null, giuaChan = null,
+  /* Bài NÓI (17/12, chủ dự án): `tungCau` = mỗi lần MỘT câu (một câu hỏi giám khảo, một lượt nhập vai), có nút
+     câu trước / câu tiếp; bài chỉ một câu thì không hiện điều hướng câu nào cả. */
+  tungCau = false,
 }) {
   const vanRef = useRef(null);       // văn bản đọc
   const cauRef = useRef(null);       // khối câu hỏi
@@ -338,6 +341,8 @@ export default function ManDoc({
     window.addEventListener("pointerup", thoi);
   };
 
+  const motLan = tungCau && cau.length > 1;
+  const coSoCau = cau.length > 0 && !(tungCau && cau.length <= 1);
   const nhom = useMemo(() => {
     const ra = [];
     cau.forEach((c, i) => {
@@ -438,7 +443,29 @@ export default function ManDoc({
               </div>
             </div>
           )}
-          {nhom.map((g) => {
+          {motLan ? (() => {
+            const k = Math.max(0, cau.findIndex((c) => c.id === cauDang));
+            const c = cau[k];
+            const nut = "inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border-0 px-4 font-sans text-sm font-bold disabled:cursor-default disabled:opacity-40";
+            return (
+              <section className="mb-6">
+                <div className="mb-3 flex flex-wrap items-center gap-2">
+                  <span className="rounded-full bg-primary-soft px-3 py-1 text-sm font-extrabold text-primary">{tr(`Câu ${k + 1}`, `Question ${k + 1}`, `Question ${k + 1}`)}</span>
+                  {nhanLoai[c.loai] && <span className="text-sm font-semibold text-soft">{nhanLoai[c.loai]}</span>}
+                </div>
+                {/* Giữ MỌI câu trong cây (chỉ ẩn), để bộ ghi âm đang ghi hay bản ghi vừa nạp không mất khi chuyển câu. */}
+                {cau.map((x) => <div key={x.id} id={`doc-cau-${x.id}`} hidden={x.id !== c.id}>{x.node}</div>)}
+                <div className="mt-4 flex items-center justify-between gap-2">
+                  <button type="button" className={nut + " bg-surface text-ink"} disabled={k === 0} onClick={() => setCauDang(cau[k - 1].id)}>
+                    <ChevronLeft size={16} />{tr("Câu trước", "Précédente", "Previous")}
+                  </button>
+                  <button type="button" className={nut + " text-white"} style={{ background: dam }} disabled={k === cau.length - 1} onClick={() => setCauDang(cau[k + 1].id)}>
+                    {tr("Câu tiếp", "Suivante", "Next")}<ChevronRight size={16} />
+                  </button>
+                </div>
+              </section>
+            );
+          })() : nhom.map((g) => {
             const a = g.cau[0].so, b = g.cau[g.cau.length - 1].so;
             return (
               <section key={`${g.loai}-${a}`} className="mb-6">
@@ -652,7 +679,7 @@ export default function ManDoc({
 
       {/* ── Thanh dưới ── chừa bên phải cho nút Léon nổi. */}
       <footer className="relative flex h-16 shrink-0 items-center gap-2 border-0 border-t border-solid border-line bg-surface pl-2 pr-[4.75rem] sm:gap-3 sm:pl-3" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
-        {cau.length > 0 && <span data-pop className="relative inline-flex">
+        {coSoCau && <span data-pop className="relative inline-flex">
           <button type="button" onClick={() => setMo((x) => (x === "luoi" ? null : "luoi"))} aria-label={tr("Danh sách câu", "Liste des questions", "Question list")} aria-expanded={mo === "luoi"}
             className={"grid h-10 w-10 cursor-pointer place-items-center rounded-xl border-0 " + (mo === "luoi" ? "bg-primary-soft text-primary" : "bg-transparent text-soft hover:bg-surface2")}><LayoutGrid size={19} /></button>
           {mo === "luoi" && (
@@ -667,7 +694,7 @@ export default function ManDoc({
           {tenPhan !== "" && <p lang="fr" className="m-0 truncate text-sm font-extrabold text-ink">{tenPhan ?? ex.title}</p>}
           {dongDaLam && <p className="m-0 truncate text-xs text-soft">{dongDaLam}</p>}
         </div>
-        <nav aria-label={tr("Số câu", "Questions", "Questions")} className={(cau.length ? "md:flex" : "") + " hidden min-w-0 flex-1 justify-center"}>
+        <nav aria-label={tr("Số câu", "Questions", "Questions")} className={(coSoCau ? "md:flex" : "") + " hidden min-w-0 flex-1 justify-center"}>
           <div className="no-scrollbar flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-solid border-line p-1">
             {cau.map((c, i) => <NutSo key={c.id} c={c} so={i + 1} dang={c.id === cauDang} daNop={daNop} dam={dam} onClick={() => toiCau(c.id)} />)}
           </div>

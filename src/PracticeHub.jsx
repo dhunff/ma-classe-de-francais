@@ -20,6 +20,7 @@ import RichTextEditor from "./editor/RichTextEditor.jsx";
 import { GhepCap, DienPhieu, AnhLuaChon } from "./screens/student/dangMoi.jsx";
 import KhungViet from "./screens/practice/KhungViet.jsx";
 import GhiAmBaiNoi from "./screens/exam/GhiAmBaiNoi.jsx";
+import GoiYNoi from "./screens/practice/GoiYNoi.jsx";
 import SplitPane from "./screens/practice/SplitPane.jsx";
 import FocusShell, { FOCUS_TOP } from "./screens/practice/FocusShell.jsx";
 import { BocSoTu } from "./screens/practice/SoTuMoi.jsx";
@@ -1841,6 +1842,7 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
                     <Volume2 size={16} /> {tr("Nghe câu mẫu", "Écouter le modèle", "Listen to the model")}
                   </button>
                 )}
+                {!graded && <GoiYNoi ex={ex} q={q} i={i} />}
                 <GhiAmBaiNoi key={luotLai} gon mau={dam} exerciseId={ex.id} cauId={q.id} gioiHanGiay={q.giay > 0 ? Math.min(q.giay, 300) : 120} tuLuc={luotLai} khoa={!!graded} onDiem={baoDiem} />
               </div>
             ) : <>
@@ -1960,6 +1962,7 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
         tenTrai={laNgheChia ? tr("Lời nghe", "Transcription", "Transcript") : laVietChia || laNoiChia ? tr("Đề bài", "Sujet", "Task") : null}
         tenPhai={laVietChia ? tr("Bài làm", "Votre copie", "Your answer") : laNoiChia ? tr("Bài nói", "À l'oral", "Speaking") : null}
         anHuongDan={laVietChia || laNoiChia}
+        tungCau={laNoiChia}
         deTrai={laVietChia || laNoiChia ? <DeBaiViet ex={ex} dam={dam} /> : null}
         phuTrai={laNgheChia && coLoiNghe
           ? <LoiNgheBai key={graded ? "da-nop" : "chua-nop"} exId={ex.id} onMuaVip={onMuaVip} cau={canLam} dapAn={dapAnQcm} truocNop={!graded} thu={loiNgheThu} />

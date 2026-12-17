@@ -6,6 +6,7 @@ import { useT, tr } from "../../shared/i18n.jsx";
 import { SKILLS, fmtDate, isLate, exSkills, assignedTo, totalScore } from "../../shared/exercises.js";
 import { uid, norm, stripHtml, wordCount, vfOk, fillAccepted, fillOk, autoQ, ordreOk, tableauCells, tableauOk, diemCau, isQuestionAnswered, getUnansweredQuestionsCount, laBanGhi } from "../../shared/questions.js";
 import GhiAmBaiNoi from "../exam/GhiAmBaiNoi.jsx";
+import GoiYNoi from "../practice/GoiYNoi.jsx";
 import DoiDapGiamKhao from "../practice/DoiDapGiamKhao.jsx";
 import { kieuCuaBai } from "../../../supabase/functions/_shared/giamKhao.js";
 import { AVA_COLORS, avaColor, fmtDateFR, fmtDuration, targetedAccounts, fileNameFromUrl, formatLastSeen } from "../../shared/display.js";
@@ -232,6 +233,7 @@ function Taking({ ex, name, setSubmissions, done, apiGiamKhao = null }) {
               <Volume2 size={16} aria-hidden /> {tr("Nghe câu mẫu", "Écouter le modèle", "Listen to the model")}
             </button>
           )}
+          {!locked && <GoiYNoi ex={ex} q={q} i={i} />}
           <GhiAmBaiNoi gon exerciseId={ex.id} cauId={q.id} gioiHanGiay={q.giay > 0 ? Math.min(q.giay, 300) : 120} khoa={locked}
             onBanGhi={ganBanGhi} onDiem={ganDiemNoi} />
         </div>
@@ -250,6 +252,7 @@ function Taking({ ex, name, setSubmissions, done, apiGiamKhao = null }) {
         tenTrai={ngheChia ? tr("Lời nghe", "Transcription", "Transcript") : vietChia || laNoi ? tr("Đề bài", "Sujet", "Task") : null}
         tenPhai={vietChia ? tr("Bài làm", "Votre copie", "Your answer") : laNoi ? tr("Bài nói", "À l'oral", "Speaking") : null}
         anHuongDan={vietChia || laNoi}
+        tungCau={laNoi}
         deTrai={vietChia || laNoi ? <DeBaiViet ex={ex} /> : null}
         cau={dangGk ? [] : ex.questions.map((q, i) => ({ id: q.id, loai: laNoi && q.type === "open" ? "noi" : q.type, xong: isQuestionAnswered(q, answers), node: questionCards[i] }))}
         tenPhan={ex.title}
