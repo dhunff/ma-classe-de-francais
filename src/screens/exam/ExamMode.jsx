@@ -102,6 +102,8 @@ function ManCho({ dsDe, chon, paper, onStart, dangTai, lamPhanNoi, setLamPhanNoi
     : cauTruc;
   const tongPhut = nguonPhut.reduce(
     (n, p) => n + (p.code === "PO" && (!coPhanNoi || !lamPhanNoi) ? 0 : p.minutes + (p.code === "PO" ? phutChuanBiNoi : 0)), 0);
+  /* 18/12: tách phần chuẩn bị Nói ra khỏi tổng để học sinh hiểu vì sao tổng khác số phút trên thẻ đề. */
+  const phutChuanBiTinh = coPhanNoi && lamPhanNoi ? phutChuanBiNoi : 0;
   const [sanSang, setSanSang] = useState(false);
   /* Lượt thi hôm nay (120) + hộp cảnh báo trước khi vào thi. */
   const [luot, setLuot] = useState(null);
@@ -374,7 +376,17 @@ function ManCho({ dsDe, chon, paper, onStart, dangTai, lamPhanNoi, setLamPhanNoi
         <div className="flex items-center gap-3 px-4 py-2.5">
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-primary to-indigo-600 text-white shadow-[0_4px_10px_rgba(37,99,235,0.3)]"><Timer size={15} /></span>
           <span className="min-w-0 flex-1">
-            {tr("Tôi có", "J'ai", "I have")} <strong>{gioPhut(tongPhut)} {tr("liên tục", "d'affilée", "in a row")}</strong>{tr(", không rời bài thi", ", sans quitter l'examen", ", without leaving the exam")}
+            {/* 18/12: lúc đề đang tải, tongPhut còn tính theo đề cũ hoặc cấu trúc mặc định: chưa in số. */}
+            {dangTai || !paper
+              ? <span className="text-soft">{tr("Đang tính thời lượng…", "Calcul de la durée…", "Working out the duration…")}</span>
+              : <>
+                {tr("Tôi có", "J'ai", "I have")} <strong>{gioPhut(tongPhut)} {tr("liên tục", "d'affilée", "in a row")}</strong>{tr(", không rời bài thi", ", sans quitter l'examen", ", without leaving the exam")}
+                {phutChuanBiTinh > 0 && (
+                  <span className="mt-0.5 block text-xs text-soft">
+                    {tr(`${tongPhut - phutChuanBiTinh}′ làm bài + ${phutChuanBiTinh}′ chuẩn bị phần Nói`, `${tongPhut - phutChuanBiTinh}′ d'épreuves + ${phutChuanBiTinh}′ de préparation à l'oral`, `${tongPhut - phutChuanBiTinh}′ of papers + ${phutChuanBiTinh}′ speaking prep`)}
+                  </span>
+                )}
+              </>}
           </span>
           <CongTac bat={sanSang} onDoi={(v) => { phat(v ? "dung" : "bam"); setSanSang(v); }} nhan={tr("Tôi sẵn sàng", "Je suis prêt(e)", "I'm ready")} />
         </div>
