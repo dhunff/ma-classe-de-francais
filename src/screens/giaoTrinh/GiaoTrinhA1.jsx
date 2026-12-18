@@ -14,6 +14,7 @@ import { docGiaoTrinh, datDoiTuong, datBatDau, danhDauDoc, luuTuDanhGia } from "
 import { KhoiGT } from "./KhoiGiaoTrinh.jsx";
 import PhieuTongKet from "./PhieuTongKet.jsx";
 import { MungXongA1 } from "./ChungNhanA1.jsx";
+import { gomLuyenDe, MetaLuyenDe } from "./LuyenDeGT.jsx";
 import ManDoc from "../practice/ManDoc.jsx";
 
 /* Giáo trình DELF A1 trong Luyện thi (08/12/2026, docs/thiet-ke-giao-trinh-A1.md).
@@ -648,6 +649,7 @@ function TrangBai({ o, hist, du, doiTuong, chuDe, soCd, luu, onBack, onMoBai, on
   const khoiTrai = rong ? khoi.filter((k) => !LOAI_PHAI.has(k.loai)) : khoi;
   const THU_TU_PHAI = { luuY: 0, hoiThoai: 1, loi: 2 }; // mẹo lên đầu cột phải (11/12, chủ dự án)
   const khoiPhai = rong ? khoi.filter((k) => LOAI_PHAI.has(k.loai)).sort((a, b) => THU_TU_PHAI[a.loai] - THU_TU_PHAI[b.loai]) : [];
+  const laLuyenDe = o.bai.nhom === "luyenDe";
   const coPhai = khoiPhai.length > 0 || o.baiTap.length > 0 || !!o.bai.exam;
   const dungKhoi = (k, i) => k.loai === "luuY" ? <MeoLeon key={i} k={k} />
     : <KhoiGT key={i} k={k} ma={o.bai.ma} tuVung={/-tv-/.test(o.bai.ma)} daLam={daLamHet} tuDanhGia={du.tuDanhGia[o.bai.ma]} onLuuTuDanhGia={(muc) => onLuuTuDanhGia(o.bai.ma, muc)} />;
@@ -703,7 +705,10 @@ function TrangBai({ o, hist, du, doiTuong, chuDe, soCd, luu, onBack, onMoBai, on
   const trai = (
     <div className="grid min-w-0 content-start gap-4">
       {o.tt === "sapCo" && <p className="m-0 rounded-2xl bg-surface2 p-4 text-sm text-soft">{tr("Bài này đang được soạn và không chặn đường đi của bạn.", "Leçon en préparation, elle ne bloque pas la suite.", "This lesson is being prepared and doesn't block your path.")}</p>}
-      {khoiTrai.length > 0 && <article className="rounded-3xl border border-solid border-line bg-surface p-5">{khoiTrai.map(dungKhoi)}</article>}
+      {khoiTrai.length > 0 && (laLuyenDe
+        /* Bài luyện đề (18/12): khối nhận dạng được thành thẻ, mỗi mục cách nhau rõ (LuyenDeGT.jsx). */
+        ? <article className="grid gap-7 rounded-3xl border border-solid border-line bg-surface p-5 sm:p-6">{gomLuyenDe(khoiTrai).map((m, i) => m.dung ? <React.Fragment key={i}>{m.dung}</React.Fragment> : <div key={i} className="-my-4">{dungKhoi(m.k, i)}</div>)}</article>
+        : <article className="rounded-3xl border border-solid border-line bg-surface p-5">{khoiTrai.map(dungKhoi)}</article>)}
       {laPhieu && khoi.length > 0 && (
         <button type="button" onClick={() => { phat("bam"); setMoPhieu(true); }}
           className="group flex w-full cursor-pointer items-center gap-3 rounded-3xl border border-solid border-primary/30 bg-primary-soft p-4 text-left font-sans transition-colors hover:border-primary">
@@ -748,9 +753,12 @@ function TrangBai({ o, hist, du, doiTuong, chuDe, soCd, luu, onBack, onMoBai, on
     <ManDoc ex={{ id: `gt:${o.bai.ma}`, title: o.bai.ten }} luu={luu} motTrang tenPhan="" giuaChan={giuaChan}
       tieuDeGiua={chuDe?.cd?.ten ?? tr("Giáo trình A1", "Parcours A1", "A1 course")}
       onThoat={onBack} moTaThoat={tr("Về giáo trình. Bài đã học vẫn được lưu.", "Retour au parcours. Votre progression est gardée.", "Back to the course. Your progress is kept.")}
-      nutPhai={nutTiep} deTrai={coPhai
-        ? <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,65fr)_minmax(0,35fr)]">{trai}{phai}</div>
-        : <div className="max-w-4xl">{trai}</div>} />, document.body
+      nutPhai={nutTiep} deTrai={<>
+        {laLuyenDe && <MetaLuyenDe ten={o.bai.ten} />}
+        {coPhai
+          ? <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,65fr)_minmax(0,35fr)]">{trai}{phai}</div>
+          : <div className="max-w-4xl">{trai}</div>}
+      </>} />, document.body
   );
 }
 

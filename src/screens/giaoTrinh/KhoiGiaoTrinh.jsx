@@ -13,28 +13,38 @@ import { TongQuanChuDe, laTongQuan, TheVanHoa, laVanHoa } from "./TongQuanChuDe.
  *   mauCau    { tieuDe?, hang: [[chức năng, lịch sự, thân mật]] }
  *   tuDanhGia { muc: [{ ma, fr, vi }] }                  phiếu « Je peux… », không thành điểm */
 
+/* Hội thoại dạng bong bóng (18/12, chủ dự án): người nói đầu tiên bên trái, người thứ hai bên phải. Nút « Xem bản
+   dịch » chỉ hiện khi bài có bản dịch (trước đây nút luôn hiện mà bấm không ra gì). */
 function HoiThoai({ k }) {
   const [dich, setDich] = useState(false);
+  const coDich = k.luot.some((l) => l.vi);
+  const nguoi = [...new Set(k.luot.map((l) => l.ai))];
   return (
     <div className="my-4 rounded-2xl border border-solid border-line bg-surface p-4">
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <MessageCircle size={16} className="text-primary" />
-        {k.tieuDe && <p className="m-0 flex-1 text-sm font-extrabold text-ink">{k.tieuDe}</p>}
-        <button type="button" onClick={() => setDich((v) => !v)} aria-pressed={dich}
-          className="ml-auto inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-solid border-line bg-surface px-3 py-1 font-sans text-xs font-bold text-ink hover:border-primary">
-          <Languages size={13} /> {dich ? tr("Ẩn bản dịch", "Masquer la traduction", "Hide translation") : tr("Xem bản dịch", "Voir la traduction", "Show translation")}
-        </button>
+        {k.tieuDe && <p className="m-0 min-w-0 flex-1 text-sm font-extrabold text-ink">{k.tieuDe}</p>}
+        {coDich && (
+          <button type="button" onClick={() => setDich((v) => !v)} aria-pressed={dich}
+            className={"ml-auto inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-solid px-3 py-1 font-sans text-xs font-bold transition-colors " + (dich ? "border-primary bg-primary text-on-primary" : "border-line bg-surface text-ink hover:border-primary")}>
+            <Languages size={13} /> {dich ? tr("Ẩn bản dịch", "Masquer la traduction", "Hide translation") : tr("Xem bản dịch", "Voir la traduction", "Show translation")}
+          </button>
+        )}
       </div>
-      <ul className="m-0 grid list-none gap-2 p-0">
-        {k.luot.map((l, i) => (
-          <li key={i} className="text-sm">
-            <span className="block text-xs font-bold text-primary">{l.ai}</span>
-            <span className="block">
-              <span lang="fr" className="text-ink">{l.fr}</span><NutNghe cau={l.fr} />
-              {dich && l.vi && <span className="block text-xs text-soft">{l.vi}</span>}
-            </span>
-          </li>
-        ))}
+      <ul className="m-0 grid list-none gap-2.5 p-0">
+        {k.luot.map((l, i) => {
+          const phai = nguoi.indexOf(l.ai) === 1;
+          const doiNguoi = i === 0 || k.luot[i - 1].ai !== l.ai;
+          return (
+            <li key={i} className={"flex flex-col " + (phai ? "items-end" : "items-start")}>
+              {doiNguoi && <span className={"mb-1 px-1 text-[11px] font-extrabold uppercase tracking-wide " + (phai ? "text-primary" : "text-soft")}>{l.ai}</span>}
+              <span className={"max-w-[88%] rounded-2xl px-3 py-2 text-sm leading-relaxed " + (phai ? "rounded-tr-md bg-primary-soft" : "rounded-tl-md bg-surface2")}>
+                <span lang="fr" className="text-ink">{l.fr}</span><NutNghe cau={l.fr} />
+                {dich && l.vi && <span className="mt-1 block border-0 border-t border-solid border-line pt-1 text-xs text-soft">{l.vi}</span>}
+              </span>
+            </li>
+          );
+        })}
       </ul>
     </div>
   );

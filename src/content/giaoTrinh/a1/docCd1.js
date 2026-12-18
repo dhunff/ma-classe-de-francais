@@ -2110,59 +2110,73 @@ export const KHOI_CD1 = {
    "luot": [
     {
      "ai": "Examinateur",
-     "fr": "Bonjour. Comment vous appelez-vous ?"
+     "fr": "Bonjour. Comment vous appelez-vous ?",
+     "vi": "Chào chị. Chị tên là gì?"
     },
     {
      "ai": "Candidate",
-     "fr": "Bonjour, madame. Je m'appelle Pham Thu Trang."
+     "fr": "Bonjour, madame. Je m'appelle Pham Thu Trang.",
+     "vi": "Chào bà ạ. Tôi tên là Phạm Thu Trang."
     },
     {
      "ai": "Examinateur",
-     "fr": "Vous pouvez épeler votre prénom ?"
+     "fr": "Vous pouvez épeler votre prénom ?",
+     "vi": "Chị đánh vần tên của mình được không?"
     },
     {
      "ai": "Candidate",
-     "fr": "Oui. T-R-A-N-G. Trang."
+     "fr": "Oui. T-R-A-N-G. Trang.",
+     "vi": "Vâng. T-R-A-N-G. Trang."
     },
     {
      "ai": "Examinateur",
-     "fr": "Quel âge avez-vous ?"
+     "fr": "Quel âge avez-vous ?",
+     "vi": "Chị bao nhiêu tuổi?"
     },
     {
      "ai": "Candidate",
-     "fr": "J'ai vingt-neuf ans."
+     "fr": "J'ai vingt-neuf ans.",
+     "vi": "Tôi hai mươi chín tuổi."
     },
     {
      "ai": "Examinateur",
-     "fr": "Où habitez-vous ?"
+     "fr": "Où habitez-vous ?",
+     "vi": "Chị sống ở đâu?"
     },
     {
      "ai": "Candidate",
-     "fr": "J'habite à Hanoï, dans le quartier de Đống Đa, avec mon mari."
+     "fr": "J'habite à Hanoï, dans le quartier de Đống Đa, avec mon mari.",
+     "vi": "Tôi sống ở Hà Nội, quận Đống Đa, cùng chồng tôi."
     },
     {
      "ai": "Examinateur",
-     "fr": "Qu'est-ce que vous faites dans la vie ?"
+     "fr": "Qu'est-ce que vous faites dans la vie ?",
+     "vi": "Chị làm nghề gì?"
     },
     {
      "ai": "Candidate",
-     "fr": "Je suis comptable. Je travaille dans une entreprise française."
+     "fr": "Je suis comptable. Je travaille dans une entreprise française.",
+     "vi": "Tôi là kế toán. Tôi làm việc trong một công ty Pháp."
     },
     {
      "ai": "Examinateur",
-     "fr": "Pourquoi est-ce que vous apprenez le français ?"
+     "fr": "Pourquoi est-ce que vous apprenez le français ?",
+     "vi": "Vì sao chị học tiếng Pháp?"
     },
     {
      "ai": "Candidate",
-     "fr": "Pardon, vous pouvez répéter, s'il vous plaît ?"
+     "fr": "Pardon, vous pouvez répéter, s'il vous plaît ?",
+     "vi": "Xin lỗi, bà có thể nhắc lại được không ạ?"
     },
     {
      "ai": "Examinateur",
-     "fr": "Pourquoi... vous apprenez le français ?"
+     "fr": "Pourquoi... vous apprenez le français ?",
+     "vi": "Vì sao... chị học tiếng Pháp?"
     },
     {
      "ai": "Candidate",
-     "fr": "Ah ! Parce que je travaille avec des Français. Et j'aime beaucoup la France."
+     "fr": "Ah ! Parce que je travaille avec des Français. Et j'aime beaucoup la France.",
+     "vi": "À! Vì tôi làm việc với người Pháp. Và tôi rất thích nước Pháp."
     }
    ],
    "doiTuong": "TP"
