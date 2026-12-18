@@ -1,5 +1,5 @@
 import React from "react";
-import { Clock, UserRound, MessageCircleQuestion, Info, Lightbulb, Quote, Link2, LifeBuoy, Mic, PenLine, Headphones, BookOpen } from "lucide-react";
+import { Clock, UserRound, MessageCircleQuestion, Info, Lightbulb, Quote, Link2, LifeBuoy, Mic, PenLine, Headphones, BookOpen, FileText } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { NutNghe } from "../../shared/docCau.jsx";
 
@@ -200,17 +200,6 @@ function CauNoi({ tieuDe, con }) {
   );
 }
 
-/* Đoạn một dòng « <strong>Nhãn:</strong> … » (« Vì sao đạt », « Lưu ý »…): khung ghi chú. */
-function GhiChu({ html }) {
-  const m = /^\s*<p>\s*<strong>([^<]*)<\/strong>\s*([\s\S]*)<\/p>\s*$/.exec(html);
-  return (
-    <div className="flex gap-3 rounded-2xl border-0 border-l-4 border-solid border-warn bg-warn-soft px-4 py-3">
-      <Lightbulb size={18} className="mt-0.5 shrink-0 text-warn" />
-      <p className="m-0 text-sm leading-relaxed text-ink"><strong className="font-extrabold">{m[1]}</strong> <DongPill html={m[2]} /></p>
-    </div>
-  );
-}
-
 export function BangTieuChi({ k }) {
   return (
     <div className="overflow-x-auto rounded-2xl border border-solid border-line">
@@ -229,6 +218,132 @@ export function BangTieuChi({ k }) {
         </tbody>
       </table>
     </div>
+  );
+}
+
+/* Đoạn « <strong>Nhãn:</strong> nội dung ». Lời dẫn, đề, thẻ thí sinh viết bằng tiếng Pháp (<em>) thành khung
+   trích dẫn vàng có nút nghe; còn lại (Vì sao đạt, Chiến lược, Đáp án gợi ý…) thành khung ghi chú. */
+function DoanNhan({ nhan, than }) {
+  const fr = /^\s*<em>([\s\S]*?)<\/em>\s*$/.exec(than);
+  if (fr && /lời dẫn|^đề$|thẻ thí sinh|consigne/i.test(nhan)) {
+    const chu = chuThuan(fr[1]);
+    return (
+      <div className="rounded-2xl border-0 border-l-4 border-solid border-warn bg-warn-soft px-4 py-3">
+        <p className="m-0 mb-1 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide text-ink"><Quote size={13} />{nhan}</p>
+        <p lang="fr" className="m-0 text-[15px] font-semibold italic leading-relaxed text-ink">{chu}{chu.length < 600 && <NutNghe cau={chu} />}</p>
+      </div>
+    );
+  }
+  return (
+    <div className="flex gap-3 rounded-2xl border-0 border-l-4 border-solid border-warn bg-warn-soft px-4 py-3">
+      <Lightbulb size={18} className="mt-0.5 shrink-0 text-warn" />
+      <p className="m-0 text-sm leading-relaxed text-ink"><strong className="font-extrabold">{nhan}:</strong> <DongPill html={than} /></p>
+    </div>
+  );
+}
+
+/* Lời giám khảo gợi ý (Nói phần 3): danh sách câu tiếng Pháp, mỗi câu một nút nghe. */
+function LoiGiamKhao({ nhan, cau }) {
+  return (
+    <div className="rounded-2xl border border-solid border-line bg-surface">
+      <p className="m-0 flex items-center gap-2 border-0 border-b border-solid border-line px-4 py-2.5 text-xs font-extrabold uppercase tracking-wide text-soft"><UserRound size={14} />{nhan}</p>
+      <ul className="m-0 grid list-none gap-0 p-2">
+        {cau.map((c, j) => (
+          <li key={j} className="flex items-center gap-2 rounded-xl px-2 py-1.5 hover:bg-surface2">
+            <span lang="fr" className="min-w-0 flex-1 text-sm text-ink">{c}</span>
+            <NutNghe cau={c.replace(/\.\.\.|…/g, "")} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/* Tài liệu đọc / ngữ liệu dài: khung giấy, chữ thường (không nghiêng cả đoạn) cho dễ đọc. */
+function TaiLieu({ html, nhan, nghe = false }) {
+  return (
+    <div className="rounded-2xl border border-solid border-line bg-surface2/50 p-4">
+      <p className="m-0 mb-2 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide text-soft"><FileText size={13} />{nhan || tr("Tài liệu", "Document", "Document")}{nghe && <NutNghe cau={chuThuan(html)} />}</p>
+      <div lang="fr" className="text-[15px] leading-[1.75] text-ink [&_p]:m-0 [&_p+p]:mt-2 [&_ul]:my-2 [&_ul]:pl-5" dangerouslySetInnerHTML={{ __html: html.replace(/<\/?em>/g, "") }} />
+    </div>
+  );
+}
+
+const nhanDoiTuong = (ma) => ma === "JR" ? "Junior" : tr("Tout public", "Tout public", "General public");
+
+/* Khối có hai bản tài liệu [TP] và [JR] liền nhau: tách thành hai khung có nhãn. */
+function haiBan(html) {
+  const manh = html.split(/<p>\s*<strong>\[(TP|JR)\]<\/strong>\s*/);
+  if (manh.length < 3) return null;
+  const ra = [];
+  for (let j = 1; j < manh.length; j += 2) ra.push([manh[j], "<p>" + manh[j + 1]]);
+  return { dau: manh[0], ban: ra };
+}
+
+/* Dòng « (…) » cuối tiêu đề thành nhãn nhỏ: « Bài 1 (au marché) », « Bài đọc 1. Thư mời (6 điểm) ». */
+function tachNgoac(t) {
+  const m = /^(.*?)\s*\(([^()]+)\)\s*$/.exec(t || "");
+  return m ? [m[1], m[2]] : [t, null];
+}
+
+/* Một khối đoạn bất kỳ của bài luyện đề: tiêu đề + từng phần tử dựng theo khuôn nhận ra được. */
+function DoanDe({ tieuDe, con, html }) {
+  const ban = html && haiBan(html);
+  const [ten, ngoac] = tachNgoac(tieuDe);
+  const phan = [];
+  if (ban) {
+    phan.push(<div key="b" className="grid gap-3">{ban.ban.map(([ma, h], j) => <TaiLieu key={j} html={h} nhan={nhanDoiTuong(ma)} />)}</div>);
+  } else {
+    for (let i = 0; i < con.length; i++) {
+      const el = con[i], h = el.innerHTML;
+      const nh = /^\s*<strong>([^<]{1,60}?):?\s*<\/strong>:?\s*([\s\S]*)$/.exec(h);
+      const laGK = (s) => /^giám khảo/i.test(s || "");
+      if ((el.tagName === "P" && nh && laGK(nh[1])) || (el.tagName === "UL" && laGK(/^\s*<strong>([^<]*)<\/strong>/.exec(el.firstElementChild?.innerHTML || "")?.[1]))) {
+        // Lời giám khảo: phần sau nhãn + mọi <ul> liền sau.
+        let nhan = nh && el.tagName === "P" ? nh[1] : null, cau = [];
+        if (el.tagName === "P") { if (chuThuan(nh[2])) cau.push(chuThuan(nh[2])); }
+        else {
+          const [dau, ...sau] = [...el.children];
+          const m = /^\s*<strong>([^<]*)<\/strong>\s*([\s\S]*)$/.exec(dau.innerHTML);
+          nhan = m[1]; if (chuThuan(m[2])) cau.push(chuThuan(m[2]));
+          sau.forEach((x) => cau.push(chuThuan(x.innerHTML)));
+        }
+        while (con[i + 1]?.tagName === "UL") { i++; [...con[i].children].forEach((x) => cau.push(chuThuan(x.innerHTML))); }
+        phan.push(<LoiGiamKhao key={i} nhan={nhan.replace(/:\s*$/, "")} cau={cau} />);
+        continue;
+      }
+      if (el.tagName === "P" && nh) { phan.push(<DoanNhan key={i} nhan={nh[1].replace(/:\s*$/, "")} than={nh[2]} />); continue; }
+      const vs = el.tagName === "P" && /^\s*(Vì sao[^:]{0,20}):\s*([\s\S]*)$/.exec(h);
+      if (vs) { phan.push(<DoanNhan key={i} nhan={vs[1]} than={vs[2]} />); continue; }
+      const em = el.tagName === "P" && /^\s*<em>([\s\S]*?)<\/em>\s*$/.exec(h);
+      if (em) {
+        const chu = chuThuan(em[1]);
+        phan.push(chu.length < 240
+          ? <p key={i} lang="fr" className="m-0 rounded-2xl border-0 border-l-4 border-solid border-warn bg-warn-soft px-4 py-3 text-[15px] font-semibold italic leading-relaxed text-ink">{chu}<NutNghe cau={chu} /></p>
+          : /mẫu/i.test(tieuDe || "") ? <TaiLieu key={i} html={el.outerHTML} nhan={tr("Bài mẫu", "Modèle", "Model answer")} nghe /> : <TaiLieu key={i} html={el.outerHTML} />);
+        continue;
+      }
+      if (el.tagName === "OL") {
+        phan.push(
+          <ol key={i} className="m-0 grid list-none gap-2 p-0">
+            {[...el.children].map((x, j) => (
+              <li key={j} className="flex gap-3 rounded-2xl border border-solid border-line bg-surface p-3.5">
+                <span aria-hidden className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary-soft text-sm font-extrabold text-primary">{j + 1}</span>
+                <span className="min-w-0 text-sm leading-[1.75] text-ink [&_strong]:font-extrabold"><DongPill html={x.innerHTML} /></span>
+              </li>
+            ))}
+          </ol>
+        );
+        continue;
+      }
+      phan.push(<div key={i} className="text-[15px] leading-relaxed text-ink [&_p]:m-0 [&_ul]:my-1 [&_ul]:pl-5" dangerouslySetInnerHTML={{ __html: el.outerHTML }} />);
+    }
+  }
+  return (
+    <section>
+      {tieuDe && <DauMuc tieuDe={ten} phu={ngoac} />}
+      <div className="grid gap-3">{phan}</div>
+    </section>
   );
 }
 
@@ -266,14 +381,8 @@ export function gomLuyenDe(khoi) {
     if (/câu nối|cứu nguy/i.test(ten) && p.con.length && p.con.every((el) => el.tagName === "UL" && [...el.children].every((x) => /^\s*<em>[^<]*<\/em>\s*$/.test(x.innerHTML)))) {
       ra.push({ dung: <CauNoi tieuDe={p.tieuDe} con={p.con} /> }); continue;
     }
-    if (!p.tieuDe && /^\s*<p>\s*<strong>[^<]{1,40}:\s*<\/strong>[\s\S]*<\/p>\s*$/.test(k.html) && (k.html.match(/<p>/g) || []).length === 1) {
-      ra.push({ dung: <GhiChu html={k.html} /> }); continue;
-    }
-    if (p.tieuDe && /^[a-h]\)/i.test(p.tieuDe)) {
-      ra.push({ dung: <section><DauMuc tieuDe={p.tieuDe} /></section> });
-      ra.push({ k: { ...k, html: p.con.map((el) => el.outerHTML).join("") } }); continue;
-    }
-    ra.push({ k });
+    // Mọi khối đoạn còn lại (tiêu đề có hoặc không chữ cái, lời dẫn, thẻ thí sinh, tài liệu [TP]/[JR]…).
+    ra.push({ dung: <DoanDe tieuDe={p.tieuDe} con={p.con} html={k.html} /> });
   }
   if (tieuDeCho) ra.push({ dung: <DauMuc tieuDe={tieuDeCho} /> });
   return ra;

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Languages, Headphones, MessageCircle } from "lucide-react";
+import { Languages, Headphones, MessageCircle, Lightbulb } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { Khoi, KhoiBang, NutNghe } from "../../shared/KhoiNoiDung.jsx";
 import { GhiNhoNhanh, coGhiNhoNhanh } from "../../shared/hocBang.jsx";
@@ -19,6 +19,7 @@ function HoiThoai({ k }) {
   const [dich, setDich] = useState(false);
   const coDich = k.luot.some((l) => l.vi);
   const nguoi = [...new Set(k.luot.map((l) => l.ai))];
+  const coGK = nguoi.some((n) => /^exam/i.test(n));
   return (
     <div className="my-4 rounded-2xl border border-solid border-line bg-surface p-4">
       <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -33,7 +34,8 @@ function HoiThoai({ k }) {
       </div>
       <ul className="m-0 grid list-none gap-2.5 p-0">
         {k.luot.map((l, i) => {
-          const phai = nguoi.indexOf(l.ai) === 1;
+          // Có giám khảo thì giám khảo luôn bên trái, thí sinh bên phải; không thì người nói thứ hai bên phải.
+          const phai = coGK ? !/^exam/i.test(l.ai) : nguoi.indexOf(l.ai) === 1;
           const doiNguoi = i === 0 || k.luot[i - 1].ai !== l.ai;
           return (
             <li key={i} className={"flex flex-col " + (phai ? "items-end" : "items-start")}>
@@ -153,10 +155,38 @@ function TomTat({ k }) {
   );
 }
 
+/* Khối « luuY » soạn thành một chuỗi dài (18/12, bài luyện đề): « Candidat : … • Examinateur : … » là lời thoại
+   thì dựng thành bong bóng như HoiThoai; « 1. … 2. … 3. … » thì tách thành danh sách đánh số; còn lại giữ như cũ
+   (nơi gọi dựng như cũ). Không khớp khuôn nào thì trả null để Khoi dựng như trước. */
+export function luuYGT(k) {
+  if (!k.tieuDe || k.ds?.length !== 1) return null;
+  const x = k.ds[0];
+  const luot = x.split(/\s+•\s+/).map((d) => /^\s*([A-ZÀ-Ý][\wÀ-ÿ'-]{2,20})\s*:\s*([\s\S]+)$/.exec(d));
+  if (luot.length >= 3 && luot.every(Boolean)) return <HoiThoai k={{ tieuDe: k.tieuDe, luot: luot.map((m) => ({ ai: m[1], fr: m[2].trim() })) }} />;
+  const so = /^\s*1\.\s/.test(x) && /\s2\.\s/.test(x) ? x.replace(/^\s*1\.\s*/, "").split(/\s+\d{1,2}\.\s+/) : null;
+  if (!so) return null;
+  return (
+    <div className="my-4 rounded-2xl bg-primary-soft p-4">
+      <p className="m-0 mb-2 flex items-center gap-1.5 text-sm font-extrabold text-primary"><Lightbulb size={15} /> {k.tieuDe}</p>
+      {(
+        <ol className="m-0 grid list-none gap-2 p-0">
+          {so.map((y, i) => (
+            <li key={i} className="flex gap-2.5 text-sm leading-relaxed text-ink">
+              <span aria-hidden className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-surface text-[11px] font-extrabold text-primary">{i + 1}</span>
+              <span className="min-w-0 [&_strong]:font-extrabold" dangerouslySetInnerHTML={{ __html: y }} />
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  );
+}
+
 export function KhoiGT({ k, ma, tuVung = false, daLam = false, tuDanhGia, onLuuTuDanhGia }) {
   if (laTongQuan(k)) return <TongQuanChuDe k={k} ma={ma} />;
   if (laVanHoa(k)) return <TheVanHoa k={k} />;
   if (k.loai === "hoiThoai") return <HoiThoai k={k} />;
+  if (k.loai === "luuY") { const r = luuYGT(k); if (r) return r; }
   if (k.loai === "audio") return <AudioGT k={k} daLam={daLam} />;
   if (k.loai === "hinh") return <Hinh k={k} />;
   if (k.loai === "mauCau") return <KhoiBang k={{ tieuDe: k.tieuDe, cot: [tr("Chức năng", "Fonction", "Function"), tr("Lịch sự (vous)", "Formel (vous)", "Formal (vous)"), tr("Thân mật (tu)", "Familier (tu)", "Informal (tu)")], hang: k.hang }} tuongTac />;
