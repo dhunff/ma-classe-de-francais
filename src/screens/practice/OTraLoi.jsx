@@ -35,7 +35,8 @@ export default function OTraLoi({ value, onChange, disabled, dung = null, banPhi
         <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl ${!daCham ? "bg-primary-soft text-primary" : dung ? "bg-ok text-white" : "bg-danger text-white"}`}>
           {!daCham ? <PenLine size={16} /> : dung ? <CheckCircle2 size={16} /> : <XCircle size={16} />}
         </span>
-        <input ref={o} data-o-tra-loi lang="fr" enterKeyHint="next" onKeyDown={sangCauSau} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)} autoComplete="off" spellCheck={false}
+        {/* data-khong-bang-dau (18/12): ô đã có bảng dấu riêng ngay dưới, bảng nổi ở đáy màn hình bật thêm thì trùng và che dãy số câu. */}
+        <input ref={o} data-o-tra-loi data-khong-bang-dau lang="fr" enterKeyHint="next" onKeyDown={sangCauSau} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)} autoComplete="off" spellCheck={false}
           placeholder={tr("Gõ câu trả lời của bạn…", "Tape ta réponse…", "Type your answer…")}
           className={`min-w-0 flex-1 border-0 bg-transparent py-2.5 font-sans text-[15px] font-semibold text-ink outline-none placeholder:font-normal placeholder:text-soft ${daCham && !dung ? "line-through" : ""}`} />
       </label>

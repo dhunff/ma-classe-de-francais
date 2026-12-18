@@ -555,8 +555,8 @@ export default function AccountPage({ name, role, email, emailVerified, onLogout
                   </p>
                 )}
 
-                {/* Thanh lưu dính đáy (13/10): luôn thấy nút Lưu khi cuộn. */}
-                <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-end gap-3 rounded-2xl border border-solid border-line bg-surface/95 px-5 py-3 shadow-[0_-8px_24px_rgba(0,0,0,0.06)] backdrop-blur">
+                {/* Thanh lưu dính đáy (13/10): luôn thấy nút Lưu khi cuộn. Lề phải chừa chỗ cho nút Hỏi Léon nổi (75 px, right-4), không thì nó đè mép nút Lưu (18/12). */}
+                <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-end gap-3 rounded-2xl border border-solid border-line bg-surface/95 py-3 pl-5 pr-24 shadow-[0_-8px_24px_rgba(0,0,0,0.06)] backdrop-blur">
                   {toast && <span className="mr-auto text-sm font-bold text-ok">{toast}</span>}
                   <button type="button" onClick={() => window.location.reload()}
                     className="cursor-pointer rounded-xl border-0 bg-transparent px-5 py-3 font-[inherit] text-sm font-semibold text-soft transition-colors hover:bg-surface2 hover:text-ink">

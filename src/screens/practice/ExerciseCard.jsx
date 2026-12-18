@@ -80,7 +80,8 @@ function TrainButton({ onStart, onPickMaterial }) {
    `Default`, 06/10) — hình minh hoạ chung, không phải ngữ liệu. Ảnh mặc định
    tải hỏng thì lùi về ô trung tính mang ký hiệu kỹ năng như trước. */
 function Thumb({ ex }) {
-  const base = "aspect-video w-full shrink-0 overflow-hidden rounded-2xl";
+  // bg-surface2 (18/12): ảnh lazy-load chưa về thì khung vẫn có nền, không thành khoảng trắng lớn trên thẻ.
+  const base = "aspect-video w-full shrink-0 overflow-hidden rounded-2xl bg-surface2";
   const [hong, setHong] = useState(false);
 
   if (ex.imageUrl) {

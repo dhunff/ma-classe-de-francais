@@ -115,7 +115,8 @@ export default function TourGioiThieu({ khoa, steps, sanSang = true, giao, choXo
       run={chay}
       continuous
       showSkipButton
-      disableOverlayClose
+      /* 18/12: bỏ disableOverlayClose: bấm vùng tối (hoặc Esc) là thoát tour và tính là đã xem, vì xuLy bắt
+         action CLOSE; người mới không bị chặn khi muốn bấm sang mục khác ở thanh bên. */
       /* 09/10: KHÔNG để Joyride « sửa » cha cuộn. Khi <main> chưa đủ dài để cuộn,
          nó đặt main.style.overflow = "initial" và không bao giờ trả lại: trang
          khoá cuộn ở body nên từ đó không cuộn được nữa (lỗi « nhiều lúc không
