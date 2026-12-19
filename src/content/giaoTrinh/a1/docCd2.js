@@ -625,6 +625,7 @@ export const KHOI_CD2 = {
   }
  ],
  "a1-cd2-np-mao-tu": [
+  { "loai": "hinh", "src": "/images/gt-a1/np-cd2-mao-tu.webp", "alt": "Les articles : un, une, des (indéfini) et le, la, l', les (défini)" },
   {
    "loai": "hoiThoai",
    "tieuDe": "a) Văn bản dẫn nhập: cuộc gọi video",
