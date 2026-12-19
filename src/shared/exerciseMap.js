@@ -1,3 +1,4 @@
+import { laDapAnSo } from "./questions.js";
 /* Ánh xạ giữa hình dạng bài tập trong ứng dụng và hai bảng `exercises` +
  * `questions`.
  *
@@ -200,6 +201,11 @@ export function toRows(ex, store) {
      *
      * Đúng cơ chế đã làm lộ trọn bộ đáp án câu `tableau` trước migration 022:
      * 022 dọn một lần, còn hàm này đặt lại vào chỗ cũ mỗi lượt ghi. */
+    /* Cờ « đáp án là số » (laDapAnSo ở questions.js) tính lại mỗi lần lưu, để sửa đáp án thành chữ
+       thì cờ cũ không đọng lại. */
+    delete payload.kieuSo;
+    if (q.type === "fill" && laDapAnSo(answer_key.accepted ?? answer_key.answer)) payload.kieuSo = true;
+
     const evidence = payload.evidence !== undefined ? payload.evidence : null;
     delete payload.evidence;
 

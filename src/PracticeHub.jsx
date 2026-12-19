@@ -1,13 +1,13 @@
 import React, { useState, useEffect, useRef, useLayoutEffect, useCallback, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useSearchParams } from "react-router-dom";
-import { diTiepGiaoTrinh, khungCuon } from "./screens/giaoTrinh/GiaoTrinhA1.jsx";
+import { diTiepGiaoTrinh, khungCuon, nhoCuon } from "./screens/giaoTrinh/GiaoTrinhA1.jsx";
 import {
   Shapes, Timer, Headphones, Mic, Volume2, BookOpen, PenLine, Puzzle, BookA, ArrowRight, Play, PackageOpen, Star, Users, RefreshCw, ChevronRight,
   RotateCcw, CheckCircle2, XCircle, Plus, ChevronLeft, PartyPopper, Trash2, Pencil, Copy, MoreVertical, Folder, FolderPlus, Image as ImageIcon, ChevronDown, Lightbulb, FileCheck,
 } from "lucide-react";
 import { C, S, QTYPES, VF_OPTS, LEVEL_COLORS } from "./shared/tokens.js";
-import { uid, fillOk, fillAccepted, vfOk, stripHtml, autoQ, tableauOk, tableauCells, diemCau, ordreOk, apparierOk, isQuestionAnswered, getUnansweredQuestionsCount } from "./shared/questions.js";
+import { cauKieuSo, uid, fillOk, fillAccepted, vfOk, stripHtml, autoQ, tableauOk, tableauCells, diemCau, ordreOk, apparierOk, isQuestionAnswered, getUnansweredQuestionsCount } from "./shared/questions.js";
 import { load, save } from "./shared/storage.js";
 import { docTienDo } from "./shared/tienDoLuyenTap.js";
 import { docDoKho, kyCuaLuot } from "./shared/duLieuDoKho.js";
@@ -1191,7 +1191,7 @@ ${r.error?.message ?? ""}`); return; }
           exercises={exercises} hist={hist} biKhoa={biKhoa} onMoKyNho={moKyNho} canhBao={canhBaoLt} laVip={fullAccess} onMuaVip={muaVip} giaVip={fmtPrice(VIP.gia)} onThanhTuu={() => setThuVien("thanhTuu")}
           dangVip={role === "eleve" ? dangVip : null}
           onKyNang={onKyNang} onDoiOnKyNang={setOnKyNang}
-          onMoBaiGiaoTrinh={(ex, ma, ds) => { if (isGuest) return requireLogin(); setView({ page: "quiz", exId: ex.id, giaoTrinh: ma, dsGt: ds }); window.scrollTo(0, 0); }} />
+          onMoBaiGiaoTrinh={(ex, ma, ds) => { if (isGuest) return requireLogin(); nhoCuon(ma); setView({ page: "quiz", exId: ex.id, giaoTrinh: ma, dsGt: ds }); window.scrollTo(0, 0); }} />
       ) : (
       <div id="tour-xp-grid" className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {CATS.map((cat, i) => {
@@ -1978,7 +1978,7 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
         ) : (
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
             <OTraLoi value={a || ""} disabled={!!graded || dangCham} dung={graded && good != null ? good : null}
-              banPhimDau={q.type === "fill" || q.type === "conj"}
+              banPhimDau={q.type === "fill" || q.type === "conj"} kieuSo={cauKieuSo(q)}
               onChange={(v) => setAnswers({ ...answers, [q.id]: v })} />
             {/* Chỉ hiện khi THẬT SỰ có đáp án. `fillAccepted` đọc `q.accepted`,
                 mà migration 022 gỡ trường đó khỏi payload của học sinh — khối

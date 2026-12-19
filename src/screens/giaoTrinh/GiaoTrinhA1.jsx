@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
 import { motion, MotionConfig, useReducedMotion } from "framer-motion";
-import { ArrowRight, ChevronLeft, Check, Lock, LockOpen, Play, Flag, BookOpen, GraduationCap, Users, Trophy, Layers, ClipboardCheck, X, RotateCcw, Download } from "lucide-react";
+import { ArrowRight, ChevronLeft, Check, Lock, LockOpen, Play, Flag, BookOpen, PenLine, GraduationCap, Users, Trophy, Layers, ClipboardCheck, X, RotateCcw, Download } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { phat } from "../../shared/amThanh.js";
 import { Leon } from "../../shared/leon.jsx";
@@ -30,6 +30,29 @@ const KHOA_VI_TRI = "mcf-gt-a1";
 export function khungCuon() {
   const m = typeof document !== "undefined" ? document.querySelector("main") : null;
   return m && /auto|scroll/.test(window.getComputedStyle(m).overflowY) ? m : document.scrollingElement;
+}
+/* 19/12 (chủ dự án): « Thoát » khỏi một bài (hoặc chủ đề) thì quay về đúng dòng vừa rời, không lên đỉnh trang.
+   Mã mục lưu ở sessionStorage; trang danh sách dựng xong thì tìm [data-gt-muc] và cuộn mượt tới giữa màn hình. */
+const KHOA_CUON_VE = "mcf-gt-cuon-ve";
+export const nhoCuon = (ma) => { try { if (ma) sessionStorage.setItem(KHOA_CUON_VE, ma); } catch { /* bỏ qua */ } };
+function useCuonVeMuc(khoa) {
+  useEffect(() => {
+    let ma = null;
+    try { ma = sessionStorage.getItem(KHOA_CUON_VE); } catch { /* bỏ qua */ }
+    if (!ma) return undefined;
+    let lan = 0;
+    /* Danh sách hiện dần (accordion, hoạt ảnh vào trang): thử vài nhịp cho tới khi dòng có trong DOM. */
+    const t = setInterval(() => {
+      const el = [...document.querySelectorAll("[data-gt-muc]")].find((x) => x.getAttribute("data-gt-muc") === ma);
+      if (el || ++lan > 20) {
+        clearInterval(t);
+        try { sessionStorage.removeItem(KHOA_CUON_VE); } catch { /* bỏ qua */ }
+        const giam = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        el?.scrollIntoView({ block: "center", behavior: giam ? "auto" : "smooth" });
+      }
+    }, 80);
+    return () => clearInterval(t);
+  }, [khoa]);
 }
 export function diTiepGiaoTrinh(maBai) {
   try {
@@ -213,9 +236,10 @@ function DauBai({ tt }) {
     </span>
   );
   if (tt === "hienTai") return <span className="mcf-lt-nhip grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary text-on-primary"><Play size={13} className="ml-0.5 fill-current" /></span>;
-  if (tt === "mo") return <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary-soft text-primary"><LockOpen size={14} /></span>;
+  /* 19/12 (chủ dự án): bài đã mở dùng quyển sách mở, ổ khoá chỉ cho bài còn khoá (ổ khoá mở hé ở cỡ nhỏ trông như khoá). */
+  if (tt === "mo") return <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary-soft text-primary"><BookOpen size={15} /></span>;
   if (tt === "khoa") return <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-surface2 text-soft"><Lock size={14} /></span>;
-  return <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-dashed border-line-strong bg-surface text-soft"><BookOpen size={13} /></span>;
+  return <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-dashed border-line-strong bg-surface text-soft"><PenLine size={13} /></span>;
 }
 
 function NhanBai({ tt, o }) {
@@ -305,7 +329,7 @@ function TheChuDe({ x, so, k, onMo, vuaMo }) {
       transition={{ duration: pha === 2 ? 0.6 : 0.45, delay: pha < 3 ? 0 : 0.06 * k, ease: EASE }} className="relative h-full">
       {vuaMo && pha < 3 && !giam && <VongSang tre={0.6} />}
       {vuaMo && pha >= 1 && pha < 3 && !giam && <PhaoGiay />}
-      <motion.button type="button" onClick={() => onMo(x)} initial="nghi" animate={pha === 2 ? "mo" : "nghi"} whileHover={tat ? undefined : "mo"} whileFocus={tat ? undefined : "mo"} whileTap={{ scale: 0.98 }}
+      <motion.button type="button" data-gt-muc={x.cd.ma} onClick={() => onMo(x)} initial="nghi" animate={pha === 2 ? "mo" : "nghi"} whileHover={tat ? undefined : "mo"} whileFocus={tat ? undefined : "mo"} whileTap={{ scale: 0.98 }}
         variants={{ nghi: { y: 0 }, mo: { y: -5 } }} transition={LO_XO}
         className={`group relative flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-3xl border-0 bg-surface p-0 text-left font-sans shadow-sm transition-shadow duration-300 hover:shadow-xl ${dang ? "ring-2 ring-primary ring-offset-2 ring-offset-bg" : "ring-1 ring-line"}`}>
         <span className={`relative block overflow-hidden bg-gradient-to-br ${hinhCua(x.cd.ma).mau} px-4 pb-3 pt-3 text-white transition-[filter] duration-700 ${tat ? "saturate-[.45]" : ""}`}>
@@ -530,7 +554,7 @@ function KhoiMoKhoa({ vuaMo, children }) {
 
 function DongBai({ o, k = 0, onMo }) {
   return (
-    <motion.li initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3, delay: Math.min(0.03 * k, 0.4), ease: EASE }}>
+    <motion.li data-gt-muc={o.bai.ma} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3, delay: Math.min(0.03 * k, 0.4), ease: EASE }}>
       <button type="button" onClick={() => onMo(o)}
         className={`group flex w-full cursor-pointer items-center gap-3 rounded-2xl px-3 py-2.5 text-left font-sans transition-[background-color,transform,box-shadow,border-color] duration-200 hover:-translate-y-px hover:shadow-md motion-reduce:transform-none ${o.tt === "xong" ? DONG_XONG
           : o.tt === "hienTai" ? "border-2 border-solid border-primary bg-primary-soft shadow-[0_8px_24px_-12px_rgba(37,99,235,0.6)] ring-4 ring-primary/15"
@@ -872,6 +896,9 @@ export default function GiaoTrinhA1({ gt = GIAO_TRINH_A1, exercises, hist, biKho
   const r = useMemo(() => (du && doiTuong ? tienTrinhGiaoTrinh(gt, { exercises, hist, daDoc: du.daDoc, doiTuong, batDauTu: du.hocVien?.bat_dau_tu, kiemTraThi, biKhoa, laVip }) : null),
     [gt, exercises, hist, du, doiTuong, kiemTraThi, biKhoa, laVip]);
 
+  /* Về lại danh sách (Thoát khỏi bài/chủ đề, hoặc quay lại Luyện thi): cuộn tới dòng vừa rời, khi danh sách đã dựng. */
+  useCuonVeMuc(`${viTri.trang}:${viTri.ma || ""}:${r ? 1 : 0}`);
+
   /* Bài xếp lớp vừa làm xong mà chưa lưu điểm bắt đầu: tính theo bảng quy đổi rồi ghi (chỉ lần đầu). */
   const xl = r?.phan0.bai.find((o) => o.bai.loai === "xepLop");
   const canGhiBatDau = !!(xl?.xong && du?.hocVien && !du.hocVien.bat_dau_tu);
@@ -948,10 +975,10 @@ export default function GiaoTrinhA1({ gt = GIAO_TRINH_A1, exercises, hist, biKho
 
   let noiDung;
   if (viTri.trang === "chuDe" && timChuDe(viTri.ma)) {
-    noiDung = <TrangChuDe x={timChuDe(viTri.ma)} onBack={() => di({ trang: "banDo" })} onMoBai={moBai} />;
+    noiDung = <TrangChuDe x={timChuDe(viTri.ma)} onBack={() => { nhoCuon(viTri.ma); di({ trang: "banDo" }); }} onMoBai={moBai} />;
   } else if (viTri.trang === "bai" && r.timBai(viTri.ma)) {
     const o = r.timBai(viTri.ma);
-    const ve = () => di(viTri.tu ? { trang: "chuDe", ma: viTri.tu } : { trang: "banDo" });
+    const ve = () => { nhoCuon(viTri.ma); di(viTri.tu ? { trang: "chuDe", ma: viTri.tu } : { trang: "banDo" }); };
     noiDung = moDuoc(o) || o.tt === "sapCo"
       ? <TrangBai o={o} hist={hist} du={du} doiTuong={doiTuong} chuDe={o.noi.chuDe ? timChuDe(o.noi.chuDe) : null} soCd={dsChuDe.findIndex((x) => x.cd.ma === o.noi.chuDe) + 1} luu={!duLieu} onBack={ve} onMoBai={(ex) => onMoBai?.(ex, o.bai.ma, o.baiTap.map((e) => e.id))} onDaDoc={daDoc} onLuuTuDanhGia={luuTdg}
           onTiep={() => { const sau = tienTrinhGiaoTrinh(gt, { exercises, hist, daDoc: new Set([...du.daDoc, o.bai.ma]), doiTuong, batDauTu: du.hocVien?.bat_dau_tu, kiemTraThi, biKhoa, laVip }).hienTai; di(sau ? { trang: "bai", ma: sau.bai.ma, tu: sau.noi.chuDe || null } : { trang: "banDo" }); }} />

@@ -226,7 +226,7 @@ function ManCho({ dsDe, chon, paper, onStart, dangTai, lamPhanNoi, setLamPhanNoi
           const dang = g.level === tab;
           return (
             <button key={g.level} type="button" role="tab" aria-selected={dang} onClick={() => doiTab(g.level)}
-              className={`mcf-cau-vao flex shrink-0 cursor-pointer flex-col items-center rounded-2xl border-2 border-solid px-5 py-2.5 font-sans transition-all duration-200 ${
+              className={`mcf-cau-vao flex shrink-0 cursor-pointer flex-col items-center rounded-2xl border-2 border-solid px-5 py-2.5 font-sans transition-[transform,box-shadow,border-color] duration-200 ${
                 dang ? "-translate-y-0.5 border-primary bg-primary text-white shadow-[0_10px_24px_rgba(37,99,235,0.3)]" : "border-line bg-surface text-ink hover:-translate-y-0.5 hover:border-primary/50"}`}
               style={{ animationDelay: `${80 + k * 50}ms` }}>
               <span className="text-lg font-extrabold leading-none">{g.level}</span>
@@ -271,8 +271,11 @@ function ManCho({ dsDe, chon, paper, onStart, dangTai, lamPhanNoi, setLamPhanNoi
                 </span>
               </span>
               <span className="relative min-w-0 flex-1">
-                <span className="flex items-center gap-2">
-                  <span className="truncate text-[15px] font-extrabold text-ink">{phu || tenKyThi(e.level)}</span>
+                {/* 19/12 (chủ dự án): tên kỳ thi không co lại vì nhãn VIP (« DALF C1 » từng thành « DA… »);
+                    chật thì nhãn VIP xuống dòng. Tab trình độ chỉ chuyển dần vị trí, bóng, viền: chuyển dần cả
+                    màu chữ lẫn màu nền thì giữa chừng có chữ tối trên nền xanh. */}
+                <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="max-w-full shrink-0 truncate whitespace-nowrap text-[15px] font-extrabold text-ink">{phu || tenKyThi(e.level)}</span>
                   {e.chi_vip && (
                     <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-extrabold text-amber-950">
                       <Crown size={10} /> {coVip ? "VIP" : tr("Cần VIP", "VIP requis", "VIP only")}

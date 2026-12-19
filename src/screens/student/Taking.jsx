@@ -4,7 +4,7 @@ import { load, save, del } from "../../shared/storage.js";
 import { loadSubmissions, saveSubmission } from "../../shared/submissions.js";
 import { useT, tr } from "../../shared/i18n.jsx";
 import { SKILLS, fmtDate, isLate, exSkills, assignedTo, totalScore } from "../../shared/exercises.js";
-import { uid, norm, stripHtml, wordCount, vfOk, fillAccepted, fillOk, autoQ, ordreOk, tableauCells, tableauOk, diemCau, isQuestionAnswered, getUnansweredQuestionsCount, laBanGhi } from "../../shared/questions.js";
+import { cauKieuSo, uid, norm, stripHtml, wordCount, vfOk, fillAccepted, fillOk, autoQ, ordreOk, tableauCells, tableauOk, diemCau, isQuestionAnswered, getUnansweredQuestionsCount, laBanGhi } from "../../shared/questions.js";
 import GhiAmBaiNoi from "../exam/GhiAmBaiNoi.jsx";
 import GoiYNoi from "../practice/GoiYNoi.jsx";
 import DoiDapGiamKhao from "../practice/DoiDapGiamKhao.jsx";
@@ -240,7 +240,7 @@ function Taking({ ex, name, setSubmissions, done, apiGiamKhao = null }) {
       ) : q.type === "open" ? (
         <KhungViet cao={vietChia} value={answers[q.id] || ""} readOnly={locked} onChange={(html) => setAnswers({ ...answers, [q.id]: html })} />
       ) : (
-        <OTraLoi value={answers[q.id] || ""} disabled={locked} onChange={(v) => setAnswers({ ...answers, [q.id]: v })} />
+        <OTraLoi value={answers[q.id] || ""} disabled={locked} kieuSo={cauKieuSo(q)} onChange={(v) => setAnswers({ ...answers, [q.id]: v })} />
       )}
     </div>
   ));

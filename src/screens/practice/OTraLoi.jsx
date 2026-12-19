@@ -10,7 +10,8 @@ const DAU_PHAP = ["é", "è", "ê", "ë", "à", "â", "ç", "î", "ï", "ô", "�
 
 /* Ô điền một chỗ trống. `banPhimDau`: thanh ký tự dấu tiếng Pháp bên dưới (12/12, chủ dự án),
    chèn đúng chỗ con trỏ, cho người không có bộ gõ tiếng Pháp. */
-export default function OTraLoi({ value, onChange, disabled, dung = null, banPhimDau = false }) {
+/* `kieuSo` (19/12): đáp án là con số, nên bật bàn phím số trên điện thoại và không hiện thanh dấu. */
+export default function OTraLoi({ value, onChange, disabled, dung = null, banPhimDau = false, kieuSo = false }) {
   const o = useRef(null);
   const daCham = dung !== null;
   const vien = !daCham ? "border-line focus-within:border-primary focus-within:shadow-[0_0_0_4px_rgba(37,99,235,0.12)]"
@@ -36,11 +37,11 @@ export default function OTraLoi({ value, onChange, disabled, dung = null, banPhi
           {!daCham ? <PenLine size={16} /> : dung ? <CheckCircle2 size={16} /> : <XCircle size={16} />}
         </span>
         {/* data-khong-bang-dau (18/12): ô đã có bảng dấu riêng ngay dưới, bảng nổi ở đáy màn hình bật thêm thì trùng và che dãy số câu. */}
-        <input ref={o} data-o-tra-loi data-khong-bang-dau lang="fr" enterKeyHint="next" onKeyDown={sangCauSau} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)} autoComplete="off" spellCheck={false}
+        <input ref={o} data-o-tra-loi data-khong-bang-dau lang="fr" inputMode={kieuSo ? "decimal" : undefined} enterKeyHint="next" onKeyDown={sangCauSau} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)} autoComplete="off" spellCheck={false}
           placeholder={tr("Gõ câu trả lời của bạn…", "Tape ta réponse…", "Type your answer…")}
           className={`min-w-0 flex-1 border-0 bg-transparent py-2.5 font-sans text-[15px] font-semibold text-ink outline-none placeholder:font-normal placeholder:text-soft ${daCham && !dung ? "line-through" : ""}`} />
       </label>
-      {banPhimDau && !disabled && (
+      {banPhimDau && !kieuSo && !disabled && (
         <div className="mt-2 flex flex-wrap gap-1" aria-label={tr("Ký tự có dấu", "Caractères accentués", "Accented characters")}>
           {DAU_PHAP.map((k) => (
             <button key={k} type="button" lang="fr" onMouseDown={(e) => e.preventDefault()} onClick={() => chen(k)}
