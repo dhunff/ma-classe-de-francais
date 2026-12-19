@@ -343,14 +343,9 @@ body {
 .mcf-cnb-tt dt { color: #4B5563; }
 .mcf-cnb-tt dd { margin: 0; font-weight: 600; white-space: nowrap; }
 .mcf-cnb-web { font-size: 15pt; font-weight: 900; color: #1565D8; margin-bottom: 1mm; }
-.mcf-cnb-ky { display: flex; align-items: center; gap: 2mm; color: #1E3A8A; margin-bottom: 1mm; }
-.mcf-cnb-ky span { font-family: "Segoe Script", "Brush Script MT", "Snell Roundhand", cursive; font-size: 26pt; line-height: 1; border-bottom: 1.5px solid #1E3A8A; padding: 0 2mm 1mm; }
-.mcf-cnb-ky i { font-style: normal; font-size: 14pt; color: #1565D8; }
+.mcf-cnb-ky { display: block; width: 40mm; height: auto; margin-bottom: 0; }
 .mcf-cnb-chu { position: absolute; left: 0; right: 0; bottom: 6mm; font-size: 9pt; color: #33333F; font-family: var(--f-ui); }
-.mcf-cnb-huy { position: absolute; left: 158mm; top: 122mm; width: 44mm; height: 44mm; border-radius: 50%; background: #FECA01; color: #fff; box-shadow: 0 4px 12px rgba(0,0,0,.18);
-  display: flex; flex-direction: column; align-items: center; justify-content: center; transform: rotate(18deg); font-weight: 900; line-height: 1; }
-.mcf-cnb-huy span { font-size: 10pt; letter-spacing: 1.5px; }
-.mcf-cnb-huy b { font-size: 26pt; margin: 1mm 0; }
+.mcf-cnb-huy { position: absolute; left: 158mm; top: 122mm; width: 44mm; height: 44mm; border-radius: 50%; filter: drop-shadow(0 4px 8px rgba(0,0,0,.18)); transform: rotate(-8deg); }
 @media print {
   @page phieu { size: A4 portrait; margin: 0; }
   .mcf-in-phieu { position: static !important; display: block !important; background: none !important; padding: 0 !important; overflow: visible !important; }

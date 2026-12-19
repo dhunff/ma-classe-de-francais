@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
-import { Download, X, Award, PartyPopper, PawPrint } from "lucide-react";
+import { Download, X, Award, PartyPopper } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { useTenHocSinh } from "./PhieuTongKet.jsx";
 import QRCode from "qrcode";
@@ -77,11 +77,12 @@ function TrangChungNhanA1({ ten, ngay, cn, qr }) {
             </dl>
           </div>
           <b className="mcf-cnb-web">FRACILE.VN</b>
-          <div className="mcf-cnb-ky"><span>Léon</span><i aria-hidden="true"><PawPrint size={20} /></i></div>
+          {/* 19/12 (chủ dự án): chữ ký và huy hiệu là ảnh chủ dự án gửi, thay cho chữ dựng bằng CSS. */}
+          <img className="mcf-cnb-ky" src="/leon/chu-ky-leon.webp" alt="Léon" />
         </div>
         <p className="mcf-cnb-chu">{tr("Chứng nhận hoàn thành khoá học của Fracile, không phải bằng DELF.", "Certificat de fin de parcours Fracile. Ce n'est pas un diplôme DELF.", "Fracile course completion certificate. This is not a DELF diploma.")}</p>
       </div>
-      <div className="mcf-cnb-huy"><span>FRACILE</span><b>★</b><span>AVENTURE</span></div>
+      <img className="mcf-cnb-huy" src="/leon/huy-hieu-aventure.webp" alt="" />
     </section>
   );
 }
