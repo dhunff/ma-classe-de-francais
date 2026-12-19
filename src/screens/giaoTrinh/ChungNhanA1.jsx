@@ -53,7 +53,12 @@ export function MungXongA1({ chuDe, thu }) {
 /* 17/12 (lần 3): phần dưới theo bản mẫu thứ hai của chủ dự án: chữ có chân, câu « Bravo pour tes progrès ! »,
    chân trang có QR tra cứu + giờ học + ngày cấp + mã, FRACILE.VN và chữ ký Léon. `cn` = { ma, phut } từ máy chủ;
    chưa có (đang tải, lỗi, khách) thì để trống chỗ đó chứ không in số giả. */
-function TrangChungNhanA1({ ten, ngay, cn, qr }) {
+/* 19/12 (chủ dự án): chữ trên tờ chứng nhận luôn bằng tiếng Anh, không theo ngôn ngữ giao diện. */
+const gioAnh = (phut) => `${Math.floor(phut / 60)} h ${phut % 60} min`;
+const ngayAnh = () => new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+
+function TrangChungNhanA1({ ten, cn, qr }) {
+  const ngay = ngayAnh();
   return (
     <section className="mcf-pk-trang mcf-cnb">
       <p className="mcf-cnb-logo">FRACILE</p>
@@ -61,26 +66,26 @@ function TrangChungNhanA1({ ten, ngay, cn, qr }) {
       <p className="mcf-cnb-bravo">BRAVO !</p>
       <img className="mcf-cnb-leon" src="/leon/bravo-a1.webp" alt="" />
       <div className="mcf-cnb-to">
-        <p className="mcf-cnb-tieu">{tr("Chứng nhận", "Certificat", "Certificate")}</p>
-        <p className="mcf-cnb-phu">{tr("Hoàn thành giáo trình DELF A1", "Parcours DELF A1 terminé", "DELF A1 course completed")}</p>
-        <p className="mcf-cnb-xac">{tr("Chứng nhận học viên", "Ce certificat est décerné à", "This certifies that")}</p>
+        <p className="mcf-cnb-tieu">Certificate</p>
+        <p className="mcf-cnb-phu">DELF A1 course completed</p>
+        <p className="mcf-cnb-xac">This certifies that</p>
         <p className="mcf-cnb-ten">{ten || " "}</p>
-        <p className="mcf-cnb-xac lon">{tr("đã hoàn thành toàn bộ giáo trình tiếng Pháp A1 tại Fracile.", "a terminé l'intégralité du parcours de français A1 sur Fracile.", "has completed the whole A1 French course at Fracile.")}</p>
+        <p className="mcf-cnb-xac lon">has successfully completed the full A1 French course at Fracile.</p>
         <p className="mcf-cnb-bravo2" lang="fr">Bravo pour tes progrès !</p>
         <div className="mcf-cnb-chan">
           <div className="mcf-cnb-tt">
             {qr ? <img className="mcf-cnb-qr" src={qr} alt="" /> : <span className="mcf-cnb-qr trong" />}
             <dl>
-              <dt>{tr("Thời gian học", "Temps d'étude", "Study time")}</dt><dd>{cn ? dinhGio(cn.phut) : " "}</dd>
-              <dt>{tr("Ngày cấp", "Délivré le", "Issued on")}</dt><dd>{ngay}</dd>
-              <dt>{tr("Mã chứng nhận", "N° de certificat", "Certificate no.")}</dt><dd>{cn?.ma || " "}</dd>
+              <dt>Study time</dt><dd>{cn ? gioAnh(cn.phut) : " "}</dd>
+              <dt>Issued on</dt><dd>{ngay}</dd>
+              <dt>Certificate no.</dt><dd>{cn?.ma || " "}</dd>
             </dl>
           </div>
           <b className="mcf-cnb-web">FRACILE.VN</b>
           {/* 19/12 (chủ dự án): chữ ký và huy hiệu là ảnh chủ dự án gửi, thay cho chữ dựng bằng CSS. */}
           <img className="mcf-cnb-ky" src="/leon/chu-ky-leon.webp" alt="Léon" />
         </div>
-        <p className="mcf-cnb-chu">{tr("Chứng nhận hoàn thành khoá học của Fracile, không phải bằng DELF.", "Certificat de fin de parcours Fracile. Ce n'est pas un diplôme DELF.", "Fracile course completion certificate. This is not a DELF diploma.")}</p>
+        <p className="mcf-cnb-chu">Fracile course completion certificate. This is not an official DELF diploma.</p>
       </div>
       <img className="mcf-cnb-huy" src="/leon/huy-hieu-aventure.webp" alt="" />
     </section>
@@ -110,7 +115,6 @@ export default function ChungNhanA1({ chuDe, onDong, thu }) {
     QRCode.toString(duongTraCuu(cn.ma), { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#0E1B4D", light: "#FAF8F4" } })
       .then((svg) => setQr(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`)).catch(() => setQr(null));
   }, [cn?.ma]);
-  const ngay = new Date().toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
   const khungRef = useRef(null);
   const [zoom, setZoom] = useState(0.6);
   useLayoutEffect(() => {
@@ -159,7 +163,7 @@ export default function ChungNhanA1({ chuDe, onDong, thu }) {
       </div>
       <div ref={khungRef} className="mcf-phieu-khung w-full max-w-3xl">
         <div className="mcf-phieu-giay" style={{ zoom }}>
-          <TrangChungNhanA1 ten={ten.trim()} ngay={ngay} cn={cn} qr={qr} />
+          <TrangChungNhanA1 ten={ten.trim()} cn={cn} qr={qr} />
         </div>
       </div>
     </div>,
