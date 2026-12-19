@@ -842,6 +842,7 @@ export const KHOI_CD2 = {
   }
  ],
  "a1-cd2-np-vi-tri": [
+  { "loai": "hinh", "src": "/images/gt-a1/np-cd2-vi-tri.webp", "alt": "La place de l'adjectif : après le nom (une voiture rouge) ou avant le nom (un petit chien)" },
   {
    "loai": "doan",
    "html": "<h3>a) Văn bản dẫn nhập: quảng cáo nhận nuôi thú cưng</h3><p><em>Adoptez Félix ! C'est un petit chat noir, très mignon. Il a de grands yeux verts. C'est un jeune chat calme et gentil. Il cherche une famille sympathique et une jolie maison avec un grand jardin.</em></p>"
