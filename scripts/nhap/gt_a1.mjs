@@ -209,7 +209,7 @@ const GOI_Y_XL = {};
   const g = (q, hint, topicTag) => { GOI_Y_XL[q.id] = hint; return { ...q, topicTag, explanation: q.explanation ? `${q.explanation} ${hint}` : hint }; };
   const vf = (prompt, dung, giai) => qcm(prompt, ["Vrai", "Faux"], dung ? 0 : 1, giai);
   const xep = (manh, giai) => { const id = qid(); return { id, type: "ordre", prompt: "Remettez les mots dans l'ordre.", elements: manh.map((texte, k) => ({ id: `${id}e${k + 1}`, texte })), explanation: giai ?? `Câu đúng: ${manh.join(" ")}` }; };
-  them({ id: "gta1p0xl", bai: "a1-p0-xep-lop", ten: "Bài kiểm tra xếp lớp", consigne: "Làm một mạch, không xem lại bài học. Kết quả cho biết nên bắt đầu từ chủ đề nào. Phần Nghe sẽ được thêm khi có audio.",
+  them({ id: "gta1p0xl", bai: "a1-p0-xep-lop", ten: "Bài kiểm tra xếp lớp", consigne: "Làm một mạch, không xem lại bài học. Kết quả cho biết nên bắt đầu từ chủ đề nào.",
     van: vanSau(P0, /^8\.3/).map((p) => `<p>${p}</p>`).join(""),
     cau: () => [
       g(qcm("« Bonjour » nghĩa là :", ["Tạm biệt", "Xin chào", "Cảm ơn"], 1), "Lời chào phổ biến nhất khi gặp ai đó vào ban ngày.", "chao-hoi"),
@@ -737,7 +737,7 @@ bt("ÔL2", "gta1cd3ol2", "a1-cd3-on-lai", "Ôn: một người trong gia đình 
   const B = exSau(/^B\. Từ vựng và ngữ pháp/);
   const dB = ["onze heures moins le quart", "mangeons", "achète", "me lève", "vont", "faites", "prends", "Je ne bois jamais de café"];
   them({ id: "gta1cd3kt", bai: "a1-cd3-kiem-tra", ten: `${CD} · Bài kiểm tra cuối chủ đề`, timeLimit: 25,
-    consigne: "Ba phần: Từ vựng và ngữ pháp, Đọc (văn bản bên trên), Viết. Phần Nghe sẽ được thêm khi có audio. Đạt từ 50% thì sang phần tiếp theo.",
+    consigne: "Ba phần: Từ vựng và ngữ pháp, Đọc (văn bản bên trên), Viết. Đạt từ 50% thì sang phần tiếp theo.",
     van: `<p><strong>Phần C.</strong> ${vanSau(NG, /^C\. Đọc/)[0]}</p>`,
     cau: () => [
       ...B.items.slice(0, 8).map((it, i) => dien(`Từ vựng và ngữ pháp. ${tron(it)}`, [dB[i]])),
@@ -924,7 +924,7 @@ bt("ÔL1", "gta1cd4ol1", "a1-cd4-on-lai", "Ôn tổng hợp Chủ đề 1 đến
   const B = exSau(/^B\. Từ vựng và ngữ pháp/);
   const dB = [["du"], ["de"], ["de"], ["les"], ["buvons"], ["veux"], ["peuvent"], so1990("trois cent cinquante"), ["boucherie"]];
   them({ id: "gta1cd4kt", bai: "a1-cd4-kiem-tra", ten: `${CD} · Bài kiểm tra cuối chủ đề`, timeLimit: 25,
-    consigne: "Ba phần: Từ vựng và ngữ pháp, Đọc (văn bản bên trên), Viết. Phần Nghe sẽ được thêm khi có audio. Đạt từ 50% thì sang phần tiếp theo.",
+    consigne: "Ba phần: Từ vựng và ngữ pháp, Đọc (văn bản bên trên), Viết. Đạt từ 50% thì sang phần tiếp theo.",
     van: `<p><strong>Phần C.</strong> ${vanSau(NG, /^C\. Đọc/)[0]}</p>`,
     cau: () => [
       ...B.items.map((it, i) => dien(`Từ vựng và ngữ pháp. ${tron(it)}`, dB[i])),
@@ -1110,7 +1110,7 @@ bt("ÔL1", "gta1cd5ol1", "a1-cd5-on-lai", "Ôn tổng hợp Chủ đề 1 đến
   const B = exSau(/^B\. Từ vựng và ngữ pháp/);
   const dB = [["de la"], ["au"], ["du"], ["en"], ["Tournez"], ["Prends"], ["de"], ["troisième"], ["guichet"]];
   them({ id: "gta1cd5kt", bai: "a1-cd5-kiem-tra", ten: `${CD} · Bài kiểm tra cuối chủ đề`, timeLimit: 25,
-    consigne: "Ba phần: Từ vựng và ngữ pháp, Đọc (văn bản bên trên), Viết. Phần Nghe sẽ được thêm khi có audio. Đạt từ 50% thì sang phần tiếp theo.",
+    consigne: "Ba phần: Từ vựng và ngữ pháp, Đọc (văn bản bên trên), Viết. Đạt từ 50% thì sang phần tiếp theo.",
     van: `<p><strong>Phần C.</strong> ${vanSau(NG, /^C\. Đọc/)[0]}</p>`,
     cau: () => [
       ...B.items.map((it, i) => dien(`Từ vựng và ngữ pháp. ${tron(it)}`, dB[i])),

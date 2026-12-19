@@ -9,7 +9,13 @@
 
 /* Ô bảng nào là tiếng Pháp (09/12, bảng giáo trình bấm nghe được). Chữ riêng của tiếng Việt
  * (ă đ ơ ư, dấu thanh) thì không phải; ô trộn « Thân mật: Salut, Léo ! » thì lấy vế sau dấu « : ». */
-const VIET = /[ăđơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹáíóúýãõìòĩũ]/i;
+const CHU_RIENG_VIET = /[ăđơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹáíóúýãõìòĩũ]/i;
+/* 19/12 (chủ dự án): từ tiếng Việt chỉ mang dấu mà tiếng Pháp cũng có (« bài », « và ») hoặc không dấu (« cho »,
+   « khi ») hoặc chỉ mang dấu chung với tiếng Pháp (« chào », « nhà », « công ») lọt qua bộ ký tự trên, và « Production écrite bài 1 » bị gắn loa giọng Pháp. Không có « là »: tiếng Pháp
+   cũng dùng. */
+const TU_VIET = /(^|[\s(«"'])(bài|câu|và|cho|khi|nghe|trong|nhanh|hay|rồi|không|tên|trên|bên|tin|ghi|chia|thi|mua|ngày|hàng|thêm|tây|xe|công|xin|bà|chào|ông|khoai|sân|nhà|vé|luôn|hôm|sinh|viên|cà|bé|mèo|chim|rùa|sau|chua|chiên|hành|ngân|tàu|anh|nay|qua|tay|ga)(?=$|[\s,.;:!?)»"'])/i;
+export const laTiengViet = (s) => CHU_RIENG_VIET.test(String(s ?? "")) || TU_VIET.test(String(s ?? ""));
+const VIET = { test: laTiengViet };
 const CO_CHU = /[a-zàâçéèêëîïôûùüÿœæ]{2,}/i;
 export function cauPhap(o) {
   if (typeof o !== "string") return null;

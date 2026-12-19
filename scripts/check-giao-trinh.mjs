@@ -38,7 +38,7 @@ ca("nội dung học không có « — »", !chuHoc.includes("—"));
 ca("cờ phát hành là boolean", typeof MO_GIAO_TRINH_A1 === "boolean");
 /* Phần đọc chuyển từ Word (giai đoạn 2, 08/12): bài nào cũng có khối, khối đúng loại, không lọt chỗ
    dành cho người soạn ([HÌNH], [AUDIO], [CẦN KIỂM TRA], đáp án) và đối tượng khối hợp lệ. */
-const LOAI_KHOI = ["doan", "bang", "luuY", "loi", "vidu", "hoiThoai", "audio", "hinh", "mauCau", "tuDanhGia", "luyenNoi", "chuCai", "dau", "ipa", "tomTat"];
+const LOAI_KHOI = ["doan", "bang", "luuY", "loi", "vidu", "hoiThoai", "audio", "hinh", "mauCau", "tuDanhGia", "luyenNoi", "chuCai", "dau", "ipa", "tomTat", "tinhHuong"];
 // Chủ đề 2, 3 (08/12): mục « Ôn lại » chỉ có bài tập, không có phần đọc, nên nhận bài có bài tập thay cho phần đọc.
 const daNhap = [...GIAO_TRINH_A1.phan0.bai, ...GIAO_TRINH_A1.chang[0].chuDe.slice(0, 3).flatMap((cd) => cd.bai)].filter((b) => !b.loai);
 ca("Phần 0, Chủ đề 1 đến 3: mọi bài học thường có phần đọc hoặc bài tập", daNhap.every((b) => b.khoi.length > 0 || idBaiTap(b, "TP").length + idBaiTap(b, "JR").length > 0));

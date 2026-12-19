@@ -85,8 +85,49 @@ export const KHOI_CD1 = {
    "html": "<p>Bạn tìm thêm được từ nào nữa không? Ghi lại 5 từ và tra từ gốc tiếng Pháp.</p>"
   },
   {
-   "loai": "doan",
-   "html": "<h3>Quan sát tranh</h3><p>Theo bạn, trong mỗi cảnh người ta nói gì? Bonjour, Salut, Bonsoir hay Au revoir?</p>"
+   "loai": "tinhHuong",
+   "tieuDe": "Quan sát tranh",
+   "cauHoi": "Theo bạn, trong mỗi cảnh người ta nói gì? Bonjour, Salut, Bonsoir hay Au revoir? Chọn một câu rồi xem lời giải thích.",
+   "luaChon": [
+    "Bonjour",
+    "Salut",
+    "Bonsoir",
+    "Au revoir"
+   ],
+   "canh": [
+    {
+     "noi": "truong",
+     "buoi": "sang",
+     "gio": "8 h 00",
+     "moTa": "8 giờ sáng, Linh gặp cô giáo ở cổng trường.",
+     "dapAn": "Bonjour",
+     "giaiThich": "Ban ngày, với người lớn tuổi hoặc người mình nói « vous » (thầy cô, người lạ), ta chào Bonjour, thường kèm « madame » hoặc « monsieur »."
+    },
+    {
+     "noi": "cangTin",
+     "buoi": "chieu",
+     "gio": "12 h 15",
+     "moTa": "Giờ ăn trưa, Linh gặp Léo, bạn thân cùng lớp, ở căng tin.",
+     "dapAn": "Salut",
+     "giaiThich": "Với bạn bè, người mình nói « tu », ta chào thân mật Salut. Salut dùng được cả khi gặp lẫn khi chia tay."
+    },
+    {
+     "noi": "nhaHang",
+     "buoi": "toi",
+     "gio": "19 h 30",
+     "moTa": "7 giờ 30 tối, gia đình Linh bước vào nhà hàng, người phục vụ ra đón.",
+     "dapAn": "Bonsoir",
+     "giaiThich": "Từ khoảng 18 giờ, khi gặp ai đó buổi tối, ta chào Bonsoir thay cho Bonjour."
+    },
+    {
+     "noi": "tiemBanh",
+     "buoi": "sang",
+     "gio": "7 h 45",
+     "moTa": "Linh mua xong bánh mì, cầm túi bánh bước ra khỏi tiệm.",
+     "dapAn": "Au revoir",
+     "giaiThich": "Khi rời đi, ta chào tạm biệt Au revoir. Lịch sự hơn thì nói « Au revoir, madame » hoặc « Bonne journée ! »."
+    }
+   ]
   }
  ],
  "a1-cd1-tv-chao-hoi": [

@@ -2148,7 +2148,10 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
       )}
     <FocusShell zen={zen} setZen={setZen} title={ex.title} onThoat={toanMan ? back : null}
       hoiRoi={!graded && canLam.length - getUnansweredQuestionsCount(answers, canLam) > 0}
-      meta={[ex.level, exSkills(ex).join(" + "), tr(`${ex.questions.length} câu`, `${ex.questions.length} questions`, `${ex.questions.length} questions`), ex.timeLimit && !graded ? tr(`Thời gian làm bài: ${ex.timeLimit} phút`, `Temps limite : ${ex.timeLimit} min`, `Time limit: ${ex.timeLimit} min`) : null]}
+      meta={[...(/^a1-p0-(?!xep-lop)/.test(ex.giaoTrinh?.maBai || "")
+        /* 19/12 (chủ dự án): bài nhỏ « Làm quen kỳ thi » hỏi về đề thi bằng tiếng Việt, không phải ngữ pháp. */
+        ? [tr("DELF A1 · Tổng quan", "DELF A1 · Présentation", "DELF A1 · Overview")]
+        : [ex.level, exSkills(ex).join(" + ")]), tr(`${ex.questions.length} câu`, `${ex.questions.length} questions`, `${ex.questions.length} questions`), ex.timeLimit && !graded ? tr(`Thời gian làm bài: ${ex.timeLimit} phút`, `Temps limite : ${ex.timeLimit} min`, `Time limit: ${ex.timeLimit} min`) : null]}
       answered={canLam.length - getUnansweredQuestionsCount(answers, canLam)} total={canLam.length}
       remaining={!graded ? remaining : null} mau={{ nen: mauKn.dai, dam, Icon: mauKn.Icon }}>
       {/* Thu vào giữa, chừa hai bên (23/10, theo chủ dự án). */}

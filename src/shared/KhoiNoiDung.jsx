@@ -333,6 +333,9 @@ function BangTuongTac({ k, tuVung = false }) {
                         </td>
                       );
                     }
+                    // Ô pha « Chú ý từ chỉ sự thay đổi: changer, annuler… » (19/12): phần tiếng Việt để chữ thường,
+                    // loa đặt ngay ở vế tiếng Pháp cuối ô, không đứng sau cả ô như thể đọc chữ Việt.
+                    if (chuO.endsWith(cau)) return <td key={j} className={td}>{chuO.slice(0, chuO.length - cau.length)}{nutNghe(cau)}</td>;
                     return <td key={j} className={td}>{o}<NutNghe cau={cau} /></td>;
                   })}
                 </tr>

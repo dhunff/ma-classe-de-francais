@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Target, Languages, Clock, BookOpen, ChevronDown, Volume2, Check, Highlighter, Globe2 } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { docCau } from "../../shared/docCau.jsx";
+import { laTiengViet } from "../../shared/baiNho/phanTichBang.js";
 
 /* Tổng quan chủ đề (15/12/2026, theo chủ dự án): bảng « Mục | Nội dung » ở đầu bài khởi động
  * thành thẻ: hai thẻ mục tiêu (mục « • » thành chip), thẻ kỹ năng DELF có nhãn Trọng tâm / Phụ,
@@ -12,13 +13,18 @@ export const laTongQuan = (k) => k?.loai === "bang" && k.cot?.[0] === "Mục" &&
 
 const tho = (s) => String(s ?? "").replace(/<[^>]+>/g, "").trim();
 const tach = (s) => tho(s).split(/\s*•\s*/).map((x) => x.trim()).filter(Boolean);
+/* 19/12 (chủ dự án): chữ riêng của tiếng Việt (ă đ ơ ư, dấu thanh) thì không bao giờ đọc bằng giọng Pháp,
+   kể cả nhãn pha « Production orale phần 1 (entretien dirigé) ». Cùng luật với cauPhap (phanTichBang.js). */
+const coTiengViet = laTiengViet;
+/* Chip mục tiêu viết hoa chữ đầu cho đồng nhất; chip thuần tiếng Pháp (« être, avoir, s'appeler ») giữ nguyên. */
+const hoaDau = (m) => (coTiengViet(m) ? m.charAt(0).toLocaleUpperCase("vi") + m.slice(1) : m);
 
 function phanLoai(hang) {
   const o = { giaoTiep: [], ngonNgu: [], kyNang: [], thoiLuong: "", nguon: [], khac: [] };
   for (const [nhan, gt] of hang) {
     const n = tho(nhan).toLowerCase();
-    if (n.includes("giao tiếp")) o.giaoTiep = tach(gt);
-    else if (n.includes("ngôn ngữ")) o.ngonNgu = tach(gt);
+    if (n.includes("giao tiếp")) o.giaoTiep = tach(gt).map(hoaDau);
+    else if (n.includes("ngôn ngữ")) o.ngonNgu = tach(gt).map(hoaDau);
     else if (n.includes("kỹ năng")) {
       const chinh = n.includes("trọng tâm");
       for (const m of tach(gt)) {
@@ -77,6 +83,7 @@ function TheMucTieu({ icon: Icon, tieuDe, muc, tien, kiem, nam, onLat, tre }) {
 }
 
 export function NutDocFr({ chu }) {
+  if (coTiengViet(chu)) return <span className="inline-flex items-center rounded-full border border-solid border-line bg-surface px-2.5 py-1 font-sans text-xs font-bold text-ink">{chu}</span>;
   return (
     <button type="button" onClick={() => docCau(chu)} lang="fr" title={tr("Nghe", "Écouter", "Listen")}
       className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-solid border-primary/25 bg-surface px-2.5 py-1 font-sans text-xs font-bold text-primary transition-all duration-200 hover:-translate-y-0.5 hover:border-primary hover:bg-primary-soft motion-reduce:transition-none motion-reduce:hover:translate-y-0">
