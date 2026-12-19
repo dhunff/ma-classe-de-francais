@@ -283,6 +283,7 @@ export const KHOI_CD2 = {
   }
  ],
  "a1-cd2-tv-tinh-cach": [
+  { "loai": "hinh", "src": "/images/gt-a1/tv-cd2-caractere.webp", "alt": "Le caractère : six paires de contraires avec le masculin et le féminin" },
   {
    "loai": "bang",
    "cot": [
