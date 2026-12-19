@@ -1118,6 +1118,10 @@ const mockPendingTasks = [
     questions: qs(6), deadline: day(5), createdAt: hoursAgo(20) },
 ];
 
+/* Dải VIP ở cây trình độ (19/12): chép câu chữ khoá vip.* của shared/i18n.jsx để xem bố cục. */
+const tVipThu = (k, v) => ({ "vip.title": `Gói VIP: ${v?.gia}/tháng`, "vip.b1": "Mở mọi bài trả phí", "vip.b2": "Mọi đề thi thử", "vip.b4": "Vào thẳng mọi kỹ năng nhỏ", "vip.b3": "30 ngày, gia hạn không mất ngày", "vip.cta": `Đăng ký VIP ${v?.gia}` }[k] || k);
+import VipBanner from "./screens/practice/VipBanner.jsx";
+
 /* Màn làm bài: chỉ nạp khi bấm xem vì PracticeHub chạm storageShim. Chấm bằng hàm giả,
    không gọi máy chủ. Đủ dạng hay gặp: đáp án ngắn, đáp án dài, Đúng/Sai, điền từ. */
 const PracticeWorkspaceThu = React.lazy(() => import("./PracticeHub.jsx").then((m) => ({ default: m.PracticeWorkspace })));
@@ -1300,6 +1304,7 @@ function LuyenCapThu() {
       {ma && <div className="mb-4"><MeoKyNho ma={ma} /></div>}
       {ma ? <ChiTietKyNho ma={ma} exercises={ids} hist={hist} biKhoa={biKhoa} onBack={() => { setBaoKhoa(null); setMa(null); }} onMoKyNho={moBuoc} canhBao={baoKhoa} laVip={vipThu} onMuaVip={() => {}} giaVip="99.000 ₫" onLam={() => {}} renderThe={the} />
         : <LuyenTheoCap cap={cap} capHoSo="B1" onDoiCap={setCap} exercises={ids} hist={hist} biKhoa={biKhoa} canhBao={baoKhoa} laVip={vipThu} onMuaVip={() => {}} giaVip="99.000 ₫" onThanhTuu={() => setThanhTuu(true)} onDoiKyThi={() => setKyThi(null)}
+            dangVip={vipThu ? null : <VipBanner vipDen={null} toanQuyen={false} t={tVipThu} onMua={() => {}} />}
             onMoKyNho={moBuoc} />}
       </>}
     </div>

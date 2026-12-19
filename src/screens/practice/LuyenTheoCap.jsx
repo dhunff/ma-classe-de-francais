@@ -162,7 +162,7 @@ export function capDelfDaXem(capHoSo) {
 }
 
 /* Trang một trình độ: chọn trình độ, bước tiếp theo, bốn kỹ năng lớn. */
-export function LuyenTheoCap({ cap, capHoSo, onDoiCap, onDoiKyThi, exercises, hist, biKhoa, onMoKyNho, canhBao, laVip, onMuaVip, giaVip, onThanhTuu, onMoBaiGiaoTrinh, giaoTrinhThu }) {
+export function LuyenTheoCap({ cap, capHoSo, onDoiCap, onDoiKyThi, exercises, hist, biKhoa, onMoKyNho, canhBao, laVip, onMuaVip, giaVip, onThanhTuu, onMoBaiGiaoTrinh, giaoTrinhThu, dangVip = null }) {
   /* Giáo trình A1 (08/12, docs/thiet-ke-giao-trinh-A1.md): A1 đi theo giáo trình thay cho cây kỹ năng.
      « Ôn theo kỹ năng » chỉ hiện khi mọi kỹ năng nhỏ A1 có ít nhất `duKien` bài (chủ dự án 08/12).
      MO_GIAO_TRINH_A1 còn false thì học sinh thấy cây như cũ; preview.html bật bằng `giaoTrinhThu`. */
@@ -188,7 +188,7 @@ export function LuyenTheoCap({ cap, capHoSo, onDoiCap, onDoiKyThi, exercises, hi
     <div>
       {/* 16/11 (chủ dự án): Luyện thi chia hai kỳ thi, chọn ở cửa vào (ChonKyThi). Ở đây chỉ còn
           nhãn kỳ thi đang luyện và lối quay lại cửa đó. */}
-      <div className="mcf-cau-vao mb-4 flex flex-wrap items-center gap-3">
+      <div className="mcf-cau-vao mb-3 flex flex-wrap items-center gap-3">
         {onDoiKyThi && (
           <button type="button" onClick={() => { phat("bam"); onDoiKyThi(); }}
             className="group inline-flex cursor-pointer items-center gap-1 rounded-full border border-solid border-line bg-surface py-2 pl-2.5 pr-4 font-sans text-sm font-bold text-ink transition-colors hover:border-primary hover:text-primary">
@@ -206,7 +206,7 @@ export function LuyenTheoCap({ cap, capHoSo, onDoiCap, onDoiKyThi, exercises, hi
           {" "}<Link to="/etudiant/tcf-canada" className="font-bold text-primary no-underline hover:underline">{tr("Vào thi thử TCF", "Passer un TCF blanc", "Take a mock TCF")}</Link>
         </p>
       ) : (
-      <div ref={dai} role="tablist" aria-label={tr("Trình độ", "Niveau", "Level")} className="no-scrollbar mb-5 flex gap-2 overflow-x-auto pb-1">
+      <div ref={dai} role="tablist" aria-label={tr("Trình độ", "Niveau", "Level")} className="no-scrollbar mb-4 flex gap-2 overflow-x-auto pb-1">
         {CAP_DO.map((c) => {
           const dang = c === cap;
           const x = moiCap[c];
@@ -224,18 +224,27 @@ export function LuyenTheoCap({ cap, capHoSo, onDoiCap, onDoiKyThi, exercises, hi
       )}
 
       {coGiaoTrinh && duOnKyNang && (
-        <div role="tablist" aria-label={tr("Cách học", "Mode", "Mode")} className="mb-4 inline-flex gap-1 rounded-full bg-surface2 p-1">
-          {[[false, tr("Giáo trình", "Parcours", "Course")], [true, tr("Ôn theo kỹ năng", "Par compétence", "By skill")]].map(([v, ten]) => (
-            <button key={ten} type="button" role="tab" aria-selected={onKyNang === v} onClick={() => { phat("bam"); setOnKyNang(v); }}
-              className={`cursor-pointer rounded-full border-0 px-4 py-1.5 font-sans text-sm font-bold ${onKyNang === v ? "bg-primary text-on-primary" : "bg-transparent text-ink"}`}>{ten}</button>
-          ))}
+        <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          <div role="tablist" aria-label={tr("Cách học", "Mode", "Mode")} className="inline-flex shrink-0 gap-1 rounded-full bg-surface2 p-1">
+            {[[false, tr("Giáo trình", "Parcours", "Course")], [true, tr("Ôn theo kỹ năng", "Par compétence", "By skill")]].map(([v, ten]) => (
+              <button key={ten} type="button" role="tab" aria-selected={onKyNang === v} onClick={() => { phat("bam"); setOnKyNang(v); }}
+                className={`cursor-pointer rounded-full border-0 px-4 py-1.5 font-sans text-sm font-bold ${onKyNang === v ? "bg-primary text-on-primary" : "bg-transparent text-ink"}`}>{ten}</button>
+            ))}
+          </div>
+          {/* 19/12: một dòng nói rõ khi nào chọn cách nào, đổi theo cách đang chọn. */}
+          <p className="m-0 min-w-[14rem] flex-1 text-xs text-soft">
+            {onKyNang
+              ? tr("Luyện sâu từng mảng Nghe, Đọc, Viết, Nói khi muốn vá chỗ còn yếu.", "Travaillez à fond l'oral, l'écrit, la lecture ou l'écoute pour combler un point faible.", "Drill listening, reading, writing or speaking to shore up a weak spot.")
+              : tr("Học tuần tự theo chủ đề từ gốc, bài sau mở khi xong bài trước. Hợp với người mới.", "Apprenez thème par thème depuis la base, chaque leçon ouvre la suivante. Idéal pour débuter.", "Learn topic by topic from the basics, each lesson unlocks the next. Best for beginners.")}
+          </p>
         </div>
       )}
 
       {laGiaoTrinh ? (
         <GiaoTrinhA1 exercises={exercises} hist={hist} biKhoa={biKhoa} laVip={laVip} onMoBai={onMoBaiGiaoTrinh} duLieu={giaoTrinhThu} />
       ) : (<>
-      {!laVip && (
+      {dangVip}
+      {!laVip && !dangVip && (
         <p className="m-0 mb-4 flex items-start gap-2 text-xs font-semibold text-soft">
           <Crown size={14} className="mt-px shrink-0 text-warn" />
           {tr("Miễn phí: bài nền của mọi kỹ năng ở mọi trình độ, mở lần lượt từng bước. VIP: vào thẳng mọi kỹ năng nhỏ, thêm bài luyện sâu để nhớ lâu và sát đề thi.", "Gratuit : les exercices de base de chaque compétence, à tous les niveaux, étape par étape. VIP : accès direct à toutes les sous-compétences et exercices en plus pour mieux retenir et coller à l'examen.", "Free: core exercises for every skill at every level, one step at a time. VIP: open any sub-skill right away, plus extra practice to remember longer and match the exam.")}

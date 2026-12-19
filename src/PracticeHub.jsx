@@ -1032,6 +1032,10 @@ ${r.error?.message ?? ""}`); return; }
   };
 
   /* -------- Home dashboard -------- */
+  const dangVip = (
+    <VipBanner vipDen={vipDen} toanQuyen={toanQuyen} t={t}
+      onMua={() => { if (isGuest) return requireLogin(); setPayFor(goiVip(t("vip.pay_title"))); }} />
+  );
   return (
     <div className="mx-auto max-w-5xl">
       {MatModal()}
@@ -1043,15 +1047,17 @@ ${r.error?.message ?? ""}`); return; }
         const daLam = exercises.filter((e) => hist[e.id]).length;
         const pct = tong ? Math.round((daLam / tong) * 100) : 0;
         return (
-          <header className="mcf-cau-vao relative mb-6 overflow-hidden rounded-3xl bg-gradient-to-br from-amber-300 via-amber-400 to-orange-400 p-6 text-amber-950 shadow-[0_20px_50px_rgba(245,158,11,0.35)]">
+          /* 19/12: với học sinh khối đầu thu thành một dải thấp (Léon nhỏ, một dòng mô tả, ẩn trên màn hẹp),
+             để bài học hiện ngay trong màn hình đầu. Giáo viên giữ khối lớn có nút « Bài tập mới ». */
+          <header className={`mcf-cau-vao relative overflow-hidden rounded-3xl bg-gradient-to-br from-amber-300 via-amber-400 to-orange-400 text-amber-950 ${teacher ? "mb-6 p-6 shadow-[0_20px_50px_rgba(245,158,11,0.35)]" : "mb-4 px-4 py-3 shadow-[0_10px_28px_rgba(245,158,11,0.28)]"}`}>
             <span aria-hidden className="absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/25" />
             <span aria-hidden className="absolute -bottom-20 left-1/3 h-44 w-44 rounded-full bg-yellow-100/40 blur-2xl" />
-            <div className="relative flex flex-wrap items-center gap-4">
-              <Leon cam="lam-viec" size={104} className="mcf-leon-bay shrink-0 drop-shadow-[0_12px_18px_rgba(0,0,0,0.3)] max-sm:h-20 max-sm:w-20" />
+            <div className={`relative flex flex-wrap items-center ${teacher ? "gap-4" : "gap-3"}`}>
+              <Leon cam="lam-viec" size={teacher ? 104 : 52} className={`mcf-leon-bay shrink-0 drop-shadow-[0_12px_18px_rgba(0,0,0,0.3)] ${teacher ? "max-sm:h-20 max-sm:w-20" : ""}`} />
               <div className="min-w-0 flex-1">
-                <h2 className="m-0 text-3xl font-extrabold tracking-tight">{t("practice.library_title")}</h2>
-                <p className="m-0 mt-1 text-sm text-amber-900">{teacher ? tr("Chọn kỹ năng, chọn trình độ rồi luyện. Mỗi bài có Từ vựng, Giải thích và đáp án sau khi nộp.", "Choisissez une compétence et un niveau. Chaque exercice a son vocabulaire, ses explications et son corrigé après envoi.", "Pick a skill and a level. Every exercise has vocabulary, explanations and an answer key after you submit.") : tr("Chọn trình độ rồi đi lần lượt từng kỹ năng nhỏ. Xong bước này, bước sau tự mở.", "Choisissez un niveau et avancez compétence par compétence. Chaque étape ouvre la suivante.", "Pick a level and go skill by skill. Each step unlocks the next.")}</p>
-                <div className="mt-3 flex flex-wrap gap-2 text-xs font-extrabold">
+                <h2 className={`m-0 font-extrabold tracking-tight ${teacher ? "text-3xl" : "text-xl"}`}>{t("practice.library_title")}</h2>
+                <p className={`m-0 text-amber-900 ${teacher ? "mt-1 text-sm" : "text-xs max-sm:hidden"}`}>{teacher ? tr("Chọn kỹ năng, chọn trình độ rồi luyện. Mỗi bài có Từ vựng, Giải thích và đáp án sau khi nộp.", "Choisissez une compétence et un niveau. Chaque exercice a son vocabulaire, ses explications et son corrigé après envoi.", "Pick a skill and a level. Every exercise has vocabulary, explanations and an answer key after you submit.") : tr("Chọn trình độ rồi đi lần lượt từng kỹ năng nhỏ. Xong bước này, bước sau tự mở.", "Choisissez un niveau et avancez compétence par compétence. Chaque étape ouvre la suivante.", "Pick a level and go skill by skill. Each step unlocks the next.")}</p>
+                <div className={`flex flex-wrap gap-2 text-xs font-extrabold ${teacher ? "mt-3" : "mt-1.5"}`}>
                   <span className="rounded-full bg-white/45 px-3 py-1">{tong} {tr("bài", "exercices", "exercises")}</span>
                   {!teacher && <span className="rounded-full bg-white/45 px-3 py-1">{daLam} {tr("đã làm", "faits", "done")} · {pct}%</span>}
                   {xp !== null && (
@@ -1084,10 +1090,9 @@ ${r.error?.message ?? ""}`); return; }
         </div>
       )}
       {teacher && topTab === "suivi" ? renderSuivi() : null}
-      {role === "eleve" && !oCuaChon && (
-        <VipBanner vipDen={vipDen} toanQuyen={toanQuyen} t={t}
-          onMua={() => { if (isGuest) return requireLogin(); setPayFor(goiVip(t("vip.pay_title"))); }} />
-      )}
+      {/* 19/12: dải VIP KHÔNG còn đứng trên mọi tab. Ở cây trình độ, LuyenTheoCap đặt nó dưới thanh chọn
+          và bỏ hẳn ở chế độ Giáo trình (mở miễn phí theo tiến độ); ở tab Thư viện bài thì hiện ở đây. */}
+      {role === "eleve" && !oCuaChon && thuVien === true && dangVip}
       {payFor && <PaymentModal ex={payFor} student={name} config={payCfg}
         onClose={() => setPayFor(null)} onUnlocked={sauKhiMoKhoa} />}
       {teacher && topTab === "suivi" ? null : (<>
@@ -1115,6 +1120,7 @@ ${r.error?.message ?? ""}`); return; }
       ) : !teacher && !thuVien ? (
         <LuyenTheoCap cap={capMacDinh(capChon, capHoSo, exercises, hist)} capHoSo={capHoSo} onDoiCap={doiCap} onDoiKyThi={() => { setKyThi(null); setThuVien(false); }}
           exercises={exercises} hist={hist} biKhoa={biKhoa} onMoKyNho={moKyNho} canhBao={canhBaoLt} laVip={fullAccess} onMuaVip={muaVip} giaVip={fmtPrice(VIP.gia)} onThanhTuu={() => setThuVien("thanhTuu")}
+          dangVip={role === "eleve" ? dangVip : null}
           onMoBaiGiaoTrinh={(ex, ma) => { if (isGuest) return requireLogin(); setView({ page: "quiz", exId: ex.id, giaoTrinh: ma }); window.scrollTo(0, 0); }} />
       ) : (
       <div id="tour-xp-grid" className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">

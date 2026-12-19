@@ -80,8 +80,9 @@ function TrainButton({ onStart, onPickMaterial }) {
    `Default`, 06/10) — hình minh hoạ chung, không phải ngữ liệu. Ảnh mặc định
    tải hỏng thì lùi về ô trung tính mang ký hiệu kỹ năng như trước. */
 function Thumb({ ex }) {
-  // bg-surface2 (18/12): ảnh lazy-load chưa về thì khung vẫn có nền, không thành khoảng trắng lớn trên thẻ.
-  const base = "aspect-video w-full shrink-0 overflow-hidden rounded-2xl bg-surface2";
+  // 19/12: khung tỉ lệ, bo góc và nền nằm ở thẻ bọc ngoài (ExerciseCard), ảnh chỉ lấp đầy khung.
+  // Ảnh lazy-load chưa về thì vẫn thấy khung nền, không thành khoảng trắng lớn trên thẻ.
+  const base = "h-full w-full";
   const [hong, setHong] = useState(false);
 
   if (ex.imageUrl) {
@@ -117,7 +118,7 @@ export default function ExerciseCard({
 
   return (
     <article className="flex h-full flex-col gap-3 rounded-3xl border border-solid border-line bg-surface p-4 shadow-sm transition-shadow hover:shadow-md">
-      <div className={`relative ${locked ? "opacity-75" : ""}`}>
+      <div className={`relative aspect-video w-full shrink-0 overflow-hidden rounded-2xl bg-gradient-to-br from-surface2 to-primary-soft ${locked ? "opacity-90" : ""}`}>
         <Thumb ex={ex} />
         {locked && (
           <span className="absolute left-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-black/55 text-white">
@@ -164,7 +165,10 @@ export default function ExerciseCard({
             (ảnh thẻ đã cho biết loại bài); giáo viên (có teacherActions) vẫn thấy để quản lý kho bài. */}
         {(() => {
           const ds = [
-            locked && nQ === 0 ? tr("Bài VIP", "Exercice VIP", "VIP exercise") : null,
+            /* 19/12: thay « Bài VIP » bằng cách mở bài; mua lẻ và đổi XP đều mở vĩnh viễn. */
+            locked && nQ === 0 ? (giaXp
+              ? tr("Mở vĩnh viễn bằng XP tích luỹ, hoặc mở cùng gói VIP", "Débloquez-le à vie avec vos XP, ou avec l'offre VIP", "Unlock it for good with your XP, or with the VIP plan")
+              : tr("Mua lẻ để mở vĩnh viễn, hoặc mở cùng gói VIP", "Achetez-le pour l'avoir à vie, ou passez VIP", "Buy it to keep it for good, or go VIP")) : null,
             teacherActions && !(locked && nQ === 0) ? `${nQ} ${tr("câu", "question", "question")}${nQ > 1 ? "s" : ""}` : null,
             teacherActions && typesLabel ? typesLabel : null,
             teacherActions && ex.audioUrl ? "🎧" : null,

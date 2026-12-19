@@ -21,14 +21,14 @@ export default function TabLuyenTap({ tab, onDoi }) {
   return (
     <MotionConfig reducedMotion="user">
       <div id="tour-xp-grid" role="tablist" aria-label={tr("Luyện tập", "Entraînement", "Practice")}
-        className="mb-6 grid grid-cols-2 gap-2 rounded-3xl border border-solid border-line bg-surface p-2 shadow-sm">
+        className="mb-4 grid grid-cols-2 gap-2 rounded-3xl border border-solid border-line bg-surface p-1.5 shadow-sm">
         {TAB().map(({ k, Icon, ten, phu, mau, nen }, i) => {
           const chon = tab === k;
           return (
             <motion.button key={String(k)} type="button" role="tab" aria-selected={chon} onClick={() => onDoi(k)}
               initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ ...LO_XO, delay: i * 0.06 }}
               whileTap={{ scale: 0.97 }}
-              className={`relative flex cursor-pointer items-center gap-3 overflow-hidden rounded-2xl border-0 bg-transparent px-3 py-3 text-left font-sans transition-colors sm:px-4 ${chon ? "text-white" : "text-ink hover:bg-surface2"}`}>
+              className={`relative flex cursor-pointer items-center gap-3 overflow-hidden rounded-2xl border-0 bg-transparent px-3 py-2 text-left font-sans transition-colors sm:px-4 ${chon ? "text-white" : "text-ink hover:bg-surface2"}`}>
               {chon && (
                 <motion.span layoutId="luyen-tap-tab" transition={LO_XO} aria-hidden
                   className={`absolute inset-0 rounded-2xl bg-gradient-to-br ${mau} shadow-md`}>
@@ -38,8 +38,8 @@ export default function TabLuyenTap({ tab, onDoi }) {
               <motion.span key={chon ? "chon" : "khong"}
                 initial={chon ? { scale: 0.6, rotate: -15 } : false} animate={{ scale: 1, rotate: 0 }}
                 transition={{ type: "spring", stiffness: 500, damping: 14 }}
-                className={`relative grid h-11 w-11 shrink-0 place-items-center rounded-xl ${chon ? "bg-white/25 text-white" : nen}`}>
-                <Icon size={22} strokeWidth={2.2} />
+                className={`relative grid h-9 w-9 shrink-0 place-items-center rounded-xl ${chon ? "bg-white/25 text-white" : nen}`}>
+                <Icon size={19} strokeWidth={2.2} />
               </motion.span>
               <span className="relative min-w-0">
                 <span className="block text-[15px] font-extrabold leading-tight">{ten}</span>

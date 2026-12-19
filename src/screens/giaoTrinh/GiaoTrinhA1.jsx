@@ -373,7 +373,7 @@ function BanDo({ r, doiTuong, onDoiDoiTuong, onMoChuDe, onMoBai }) {
   return (
     <div className="grid gap-5">
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE }}
-        className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-blue-600 via-indigo-600 to-violet-600 p-5 text-white shadow-[0_20px_50px_-20px_rgba(49,46,129,0.6)] sm:p-6">
+        className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-blue-600 via-indigo-600 to-violet-600 p-4 text-white shadow-[0_20px_50px_-20px_rgba(49,46,129,0.6)] sm:p-5">
         <NenTrangTri />
         {/* Ba hình bay nhẹ phía phải, lấy từ ba chủ đề đầu (trang trí). */}
         <span aria-hidden className="pointer-events-none absolute inset-y-0 right-4 hidden w-56 sm:block">
@@ -389,12 +389,12 @@ function BanDo({ r, doiTuong, onDoiDoiTuong, onMoChuDe, onMoBai }) {
           <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-extrabold backdrop-blur">{doiTuong === "JR" ? "Junior" : "Tout public"}</span>
           <button type="button" onClick={onDoiDoiTuong} className="cursor-pointer rounded-full border-0 bg-transparent px-2 py-1 font-sans text-xs font-bold text-white/90 underline-offset-2 hover:underline">{tr("Đổi bản", "Changer", "Switch")}</button>
         </div>
-        <h2 className="relative m-0 mt-2 text-2xl font-extrabold sm:text-3xl">{tr("Giáo trình DELF A1", "Parcours DELF A1", "DELF A1 course")}</h2>
+        <h2 className="relative m-0 mt-1.5 text-xl font-extrabold sm:text-2xl">{tr("Giáo trình DELF A1", "Parcours DELF A1", "DELF A1 course")}</h2>
         <p className="relative m-0 mt-1 max-w-md text-sm text-white/85">{tr("Đi từng bước, từ câu chào đầu tiên tới ngày thi.", "Pas à pas, du premier bonjour jusqu'à l'examen.", "Step by step, from your first hello to exam day.")}</p>
         {tiep ? (
           <motion.button type="button" onClick={() => onMoBai(tiep)} whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }} transition={LO_XO}
-            className="group relative mt-4 flex w-full max-w-xl cursor-pointer flex-wrap items-center gap-3 rounded-2xl border-0 bg-white p-3 text-left font-sans text-ink shadow-lg">
-            <Leon cam="lam-viec" size={52} className="shrink-0" />
+            className="group relative mt-3 flex w-full max-w-xl cursor-pointer flex-wrap items-center gap-3 rounded-2xl border-0 bg-white px-3 py-2 text-left font-sans text-ink shadow-lg">
+            <Leon cam="lam-viec" size={44} className="shrink-0" />
             <span className="min-w-[10rem] flex-1">
               <span className="block text-[11px] font-bold uppercase tracking-wide text-primary">{tr("Bài tiếp theo của bạn", "Votre prochaine leçon", "Your next lesson")}</span>
               <span className="mt-0.5 block text-base font-extrabold leading-snug">{tiep.bai.ten}</span>
