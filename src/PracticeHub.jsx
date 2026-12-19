@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useLayoutEffect, useCallback, useMemo } from "react";
 import { createPortal } from "react-dom";
-import { useLocation } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
+import { diTiepGiaoTrinh, khungCuon } from "./screens/giaoTrinh/GiaoTrinhA1.jsx";
 import {
   Shapes, Timer, Headphones, Mic, Volume2, BookOpen, PenLine, Puzzle, BookA, ArrowRight, Play, PackageOpen, Star, Users, RefreshCw, ChevronRight,
   RotateCcw, CheckCircle2, XCircle, Plus, ChevronLeft, PartyPopper, Trash2, Pencil, Copy, MoreVertical, Folder, FolderPlus, Image as ImageIcon, ChevronDown, Lightbulb, FileCheck,
@@ -161,11 +162,16 @@ function PracticeHubInner({ role = "eleve", name = "", accounts = [], onRequireL
   /* Luyện theo trình độ (01/11): học sinh và khách vào cây trình độ, giáo viên giữ màn cũ.
      « Thư viện bài » là bài bổ sung, tách hẳn khỏi cây: học sinh chỉ thấy bài không thuộc cây. */
   const [capHoSo, setCapHoSo] = useState(null);
-  const [capChon, setCapChon] = useState(() => { try { return localStorage.getItem("mcf-luyen-cap"); } catch { return null; } });
+  /* 19/12: kỳ thi, trình độ, cách học nằm trên URL (?exam=delf&level=A1&mode=ky-nang) để quay ra từ một
+     kỹ năng, một bài hay một trang khác vẫn về đúng chỗ. Vào từ menu (URL trống) thì vẫn ở cửa chọn. */
+  const [thamSo, datThamSo] = useSearchParams();
+  const capUrl = thamSo.get("level");
+  const [capChon, setCapChon] = useState(() => { if (CAP_DO.includes(capUrl) || capUrl === CAP_TCF) return capUrl; try { return localStorage.getItem("mcf-luyen-cap"); } catch { return null; } });
   const [thuVien, setThuVien] = useState(false);
   /* 16/11 (chủ dự án): mới vào Luyện thi chỉ thấy hai ô DELF · DALF và TCF; chọn rồi mới vào cây.
      Không nhớ qua lần vào sau: mỗi lần mở mục Luyện thi lại bắt đầu ở cửa chọn. */
-  const [kyThi, setKyThi] = useState(null);
+  const [kyThi, setKyThi] = useState(() => (role !== "prof" && ["delf", "tcf"].includes(thamSo.get("exam")) ? thamSo.get("exam") : null));
+  const [onKyNang, setOnKyNang] = useState(() => thamSo.get("mode") === "ky-nang");
   const oCuaChon = !teacher && !kyThi;
   const chonKyThi = (k) => { setKyThi(k); doiCap(k === "tcf" ? CAP_TCF : capDelfDaXem(capHoSo)); };
   const [canhBaoLt, setCanhBaoLt] = useState(null);
@@ -354,6 +360,56 @@ function PracticeHubInner({ role = "eleve", name = "", accounts = [], onRequireL
 
   const blank = () => ({ id: uid(), title: "", level: "B1", skill: "Grammaire", skills: ["Grammaire"], consigne: "", usageType: "practice", deadline: "", audioUrl: "", readingText: "", imageUrl: "", timeLimit: "", targeted: false, assignedClasses: [], assignedExtra: [], assignedTo: null, createdAt: Date.now(), questions: [] });
 
+  /* Ghi kỳ thi, trình độ, cách học lên URL (replace, không thêm lịch sử). */
+  const capHienTai = kyThi ? capMacDinh(capChon, capHoSo, exercises, hist) : null;
+  useEffect(() => {
+    if (teacher) return;
+    const p = new URLSearchParams(thamSo);
+    const dat = (k, v) => (v ? p.set(k, v) : p.delete(k));
+    dat("exam", kyThi); dat("level", capHienTai); dat("mode", kyThi && onKyNang ? "ky-nang" : null);
+    if (p.toString() !== thamSo.toString()) datThamSo(p, { replace: true });
+  }, [teacher, kyThi, capHienTai, onKyNang]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /* Vị trí cuộn (19/12): chỉ <main> cuộn (AppLayout). Nhớ theo trang (cây, một kỹ năng nhỏ) trong
+     sessionStorage, khôi phục khi quay về. Bài, giáo trình tải dữ liệu sau nên thử lại tới khi đủ cao. */
+  const khoaCuon = teacher ? null : view.page === "home" ? "home" : view.page === "kyNho" ? `kyNho:${view.ma}` : null;
+  const khoaCuonRef = useRef(khoaCuon);
+  khoaCuonRef.current = khoaCuon;
+  useEffect(() => {
+    const el = khungCuon();
+    const dich = el === document.scrollingElement ? window : el;
+    if (!el || teacher) return undefined;
+    let cho = 0;
+    const nghe = () => {
+      if (cho) return;
+      cho = requestAnimationFrame(() => {
+        cho = 0;
+        const k = khoaCuonRef.current;
+        if (!k) return;
+        try { const m = JSON.parse(sessionStorage.getItem("mcf-lt-cuon") || "{}"); m[k] = el.scrollTop; sessionStorage.setItem("mcf-lt-cuon", JSON.stringify(m)); } catch { /* bỏ qua */ }
+      });
+    };
+    dich.addEventListener("scroll", nghe, { passive: true });
+    return () => { dich.removeEventListener("scroll", nghe); if (cho) cancelAnimationFrame(cho); };
+  }, [teacher]);
+  const lanDauCuon = useRef(true);
+  useEffect(() => {
+    const dau = lanDauCuon.current;
+    lanDauCuon.current = false;
+    const el = khungCuon();
+    if (!el || !khoaCuon) return undefined;
+    if (dau && !thamSo.get("exam")) return undefined;
+    let y = 0;
+    try { y = JSON.parse(sessionStorage.getItem("mcf-lt-cuon") || "{}")[khoaCuon] || 0; } catch { /* bỏ qua */ }
+    if (y <= 0) return undefined;
+    let lan = 0;
+    const id = setInterval(() => {
+      lan += 1;
+      if (el.scrollHeight - el.clientHeight >= y - 2 || lan > 40) { el.scrollTop = y; clearInterval(id); }
+    }, 75);
+    return () => clearInterval(id);
+  }, [khoaCuon]); // eslint-disable-line react-hooks/exhaustive-deps
+
   if (!loaded) return <p style={{ color: C.soft, textAlign: "center" }}>Chargement…</p>;
 
   if (view.page === "builder") {
@@ -438,6 +494,12 @@ ${r.error?.message ?? ""}`); return; }
     }
 
     /* key: sang bài tiếp theo phải dựng màn làm bài mới, không mang theo đáp án, điểm của bài trước. */
+    /* Bài mở từ Giáo trình (19/12): bài tập kế tiếp trong cùng bài học, hết thì sang phần sau của chủ đề. */
+    const dsGt = view.giaoTrinh ? view.dsGt || [] : [];
+    const sauGt = view.giaoTrinh ? exercises.find((e) => e.id === dsGt[dsGt.indexOf(ex.id) + 1]) : null;
+    const tiepGt = view.giaoTrinh && !teacher ? (sauGt
+      ? { title: sauGt.title, mo: () => { setView({ ...view, exId: sauGt.id }); khungCuon().scrollTo(0, 0); } }
+      : { title: tr("Phần tiếp theo của giáo trình", "Partie suivante du parcours", "Next part of the course"), mo: () => { diTiepGiaoTrinh(view.giaoTrinh); setView({ page: "home" }); } }) : null;
     const tiep = teacher || view.giaoTrinh ? null : baiTiepTheo(ex, exercises, hist, biKhoa, fullAccess, { kyVuot: kyDangVuot(doKhoDL.luot, kyCuaLuot), doKho: doKhoDL.doKho });
     return (
       <>
@@ -445,7 +507,7 @@ ${r.error?.message ?? ""}`); return; }
         <PracticeWorkspace key={ex.id} ex={ex} back={back} toanMan={!teacher} soTu={role === "eleve" && !!name} kyNho={view.kyNho || kyNhoCuaBai(ex)}
           onFinish={(score, max) => saveHist(ex.id, score, max)}
           onMuaVip={fullAccess ? null : () => setPayFor(goiVip(t("vip.pay_title")))}
-          baiTiep={tiep && { title: tiep.title, mo: () => { setView({ page: "quiz", kyNho: kyNhoCuaBai(tiep), exId: tiep.id }); window.scrollTo(0, 0); } }} />
+          baiTiep={tiepGt || (tiep && { title: tiep.title, mo: () => { setView({ page: "quiz", kyNho: kyNhoCuaBai(tiep), exId: tiep.id }); window.scrollTo(0, 0); } })} />
       </>
     );
   }
@@ -1121,7 +1183,8 @@ ${r.error?.message ?? ""}`); return; }
         <LuyenTheoCap cap={capMacDinh(capChon, capHoSo, exercises, hist)} capHoSo={capHoSo} onDoiCap={doiCap} onDoiKyThi={() => { setKyThi(null); setThuVien(false); }}
           exercises={exercises} hist={hist} biKhoa={biKhoa} onMoKyNho={moKyNho} canhBao={canhBaoLt} laVip={fullAccess} onMuaVip={muaVip} giaVip={fmtPrice(VIP.gia)} onThanhTuu={() => setThuVien("thanhTuu")}
           dangVip={role === "eleve" ? dangVip : null}
-          onMoBaiGiaoTrinh={(ex, ma) => { if (isGuest) return requireLogin(); setView({ page: "quiz", exId: ex.id, giaoTrinh: ma }); window.scrollTo(0, 0); }} />
+          onKyNang={onKyNang} onDoiOnKyNang={setOnKyNang}
+          onMoBaiGiaoTrinh={(ex, ma, ds) => { if (isGuest) return requireLogin(); setView({ page: "quiz", exId: ex.id, giaoTrinh: ma, dsGt: ds }); window.scrollTo(0, 0); }} />
       ) : (
       <div id="tour-xp-grid" className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {CATS.map((cat, i) => {

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { motion, MotionConfig, useReducedMotion } from "framer-motion";
 import { ArrowRight, ChevronLeft, Check, Lock, LockOpen, Play, Flag, BookOpen, GraduationCap, Users, Trophy, Layers, ClipboardCheck, X, RotateCcw, Download } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
@@ -23,6 +23,22 @@ import ManDoc from "../practice/ManDoc.jsx";
  * `duLieu` (chỉ dùng ở preview.html) thay cho phần đọc máy chủ; khi đó các lệnh ghi chỉ đổi state tại chỗ. */
 
 const KHOA_VI_TRI = "mcf-gt-a1";
+/* 19/12: nút « Bài tiếp theo » ở màn kết quả của bài tập cuối trong một bài học. Giáo trình mở lại ở phần
+   sau của cùng chủ đề (tính lúc dựng, khi đã có điểm mới), không phải ở bản đồ. Xoá vị trí cuộn cũ để
+   PracticeHub không kéo trang về chỗ của bài vừa xong. */
+/* Phần tử đang cuộn trang: <main> trong vỏ app (AppLayout), cả tài liệu ở trang khách. */
+export function khungCuon() {
+  const m = typeof document !== "undefined" ? document.querySelector("main") : null;
+  return m && /auto|scroll/.test(window.getComputedStyle(m).overflowY) ? m : document.scrollingElement;
+}
+export function diTiepGiaoTrinh(maBai) {
+  try {
+    sessionStorage.setItem(KHOA_VI_TRI, JSON.stringify({ trang: "tiep", tu: maBai }));
+    const m = JSON.parse(sessionStorage.getItem("mcf-lt-cuon") || "{}");
+    delete m.home;
+    sessionStorage.setItem("mcf-lt-cuon", JSON.stringify(m));
+  } catch { /* bỏ qua */ }
+}
 const tenVi = (x) => x.tenVi || x.ten;
 const NHOM = () => [
   ["khoiDong", tr("Khởi động", "Échauffement", "Warm-up")],
@@ -363,8 +379,10 @@ function DuongNoi() {
   );
 }
 
-function BanDo({ r, doiTuong, onDoiDoiTuong, onMoChuDe, onMoBai }) {
+function BanDo({ r, doiTuong, onDoiDoiTuong, onMoChuDe, onMoBai, onOnKyNang, onThiThu }) {
   const tiep = r.hienTai;
+  /* « Làm quen kỳ thi » mở hay đóng: nhớ trong phiên, để mở một bài rồi quay ra vẫn còn mở (19/12). */
+  const [moLamQuen, setMoLamQuen] = useState(() => { try { return sessionStorage.getItem("mcf-gt-lam-quen") === "1"; } catch { return false; } });
   const [vuaMo, xongMung] = useVuaMo(r);
   const [loaiMo, maMo] = vuaMo ? [vuaMo.split(":")[0], vuaMo.slice(vuaMo.indexOf(":") + 1)] : [];
   const cdMo = loaiMo === "cd" ? r.chang.flatMap((c) => c.chuDe).find((x) => x.cd.ma === maMo) : null;
@@ -413,7 +431,8 @@ function BanDo({ r, doiTuong, onDoiDoiTuong, onMoChuDe, onMoBai }) {
 
       {/* « Làm quen kỳ thi » (Phần 0) LUÔN thu một dòng, bấm mới mở (10/12, chủ dự án: « đừng để phần 0,
           để thành làm quen kỳ thi thôi, ấn vào mới hiện »). Chưa xếp lớp thì lời nhắc nằm ngay dưới tên. */}
-      <details className="group rounded-3xl border border-solid border-line bg-surface p-4">
+      <details open={moLamQuen} onToggle={(e) => { const mo = e.currentTarget.open; setMoLamQuen(mo); try { sessionStorage.setItem("mcf-gt-lam-quen", mo ? "1" : "0"); } catch { /* bỏ qua */ } }}
+        className="group rounded-3xl border border-solid border-line bg-surface p-4">
         <summary className="flex cursor-pointer list-none items-center gap-2 text-base font-extrabold text-ink">
           {r.daXepLop && <span className="grid h-7 w-7 place-items-center rounded-full bg-ok text-white"><Check size={14} strokeWidth={3} /></span>}
           <span className="min-w-0 flex-1">
@@ -457,12 +476,17 @@ function BanDo({ r, doiTuong, onDoiDoiTuong, onMoChuDe, onMoBai }) {
       })}
 
       <div className="grid gap-4 md:grid-cols-2">
-        {[[r.khoiB, Layers, "from-violet-500 to-indigo-700"], [r.khoiC, Trophy, "from-orange-500 to-rose-600"]].filter(([k]) => k).map(([k, Icon, mau], j) => {
-          const mo = k.tt === "mo";
+        {[[r.khoiB, Layers, "from-violet-500 to-indigo-700", onOnKyNang], [r.khoiC, Trophy, "from-orange-500 to-rose-600", onThiThu]].filter(([k]) => k).map(([k, Icon, mau, diNgoai], j) => {
+          /* 19/12: khối chưa có bài (Chặng 3 đang soạn) không khoá chết: B sang « Ôn theo kỹ năng » cùng
+             trình độ, C sang Thi thử. Khi khối có bài thật thì về lại luật mở sau Kiểm tra giữa chặng 3. */
+          const thay = k.bai.length === 0 ? diNgoai || null : null;
+          const mo = k.tt === "mo" || !!thay;
+          const The = thay ? motion.button : motion.div;
           return (
             <KhoiMoKhoa key={k.ma} vuaMo={khoiMo === k}>
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: 0.3 + 0.08 * j, ease: EASE }}
-              className={`group relative flex items-center gap-4 overflow-hidden rounded-3xl bg-gradient-to-br p-5 text-white shadow-md ${mo ? mau : "from-slate-500 to-slate-700"}`}>
+            <The {...(thay ? { type: "button", onClick: () => { phat("bam"); thay(); }, whileHover: { y: -3 }, whileTap: { scale: 0.98 } } : {})}
+              initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: 0.3 + 0.08 * j, ease: EASE }}
+              className={`group relative flex w-full items-center gap-4 overflow-hidden rounded-3xl border-0 bg-gradient-to-br p-5 text-left font-sans text-white shadow-md ${thay ? "cursor-pointer hover:shadow-lg" : ""} ${mo ? mau : "from-slate-500 to-slate-700"}`}>
               <NenTrangTri />
               <motion.span className="relative grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/20 backdrop-blur" whileHover={{ rotate: -8, scale: 1.06 }} transition={LO_XO}>
                 {mo ? <Icon size={26} /> : <Lock size={22} />}
@@ -470,9 +494,14 @@ function BanDo({ r, doiTuong, onDoiDoiTuong, onMoChuDe, onMoBai }) {
               <span className="relative min-w-0 flex-1">
                 <span className="block text-base font-extrabold">{k.ten}</span>
                 <span className="block text-sm font-semibold text-white/90">{tenVi(k)}</span>
-                <span className="mt-1 block text-xs text-white/80">{mo ? (k.bai.length ? tr("Đã mở", "Ouvert", "Open") : tr("Đang soạn", "En préparation", "Being prepared")) : tr("Mở sau Kiểm tra giữa chặng 3", "Après l'évaluation de l'étape 3", "Opens after the stage 3 test")}</span>
+                <span className="mt-1 block text-xs text-white/85">{thay
+                  ? (k === r.khoiB
+                    ? tr("Chặng 3 đang soạn. Trong lúc chờ, luyện ngay ở Ôn theo kỹ năng.", "L'étape 3 est en préparation. En attendant, entraînez-vous par compétence.", "Stage 3 is being prepared. Meanwhile, practise by skill.")
+                    : tr("Chặng 3 đang soạn. Trong lúc chờ, làm đề ở Thi thử.", "L'étape 3 est en préparation. En attendant, faites un examen blanc.", "Stage 3 is being prepared. Meanwhile, take a mock exam."))
+                  : mo ? (k.bai.length ? tr("Đã mở", "Ouvert", "Open") : tr("Đang soạn", "En préparation", "Being prepared")) : tr("Mở sau Kiểm tra giữa chặng 3", "Après l'évaluation de l'étape 3", "Opens after the stage 3 test")}</span>
               </span>
-            </motion.div>
+              {thay && <ArrowRight size={20} className="relative shrink-0 transition-transform group-hover:translate-x-1" />}
+            </The>
             </KhoiMoKhoa>
           );
         })}
@@ -814,7 +843,7 @@ function MeoLeon({ k }) {
   );
 }
 
-export default function GiaoTrinhA1({ gt = GIAO_TRINH_A1, exercises, hist, biKhoa, laVip, onMoBai, duLieu, kiemTraThi }) {
+export default function GiaoTrinhA1({ gt = GIAO_TRINH_A1, exercises, hist, biKhoa, laVip, onMoBai, duLieu, kiemTraThi, onOnKyNang = null }) {
   const [du, setDu] = useState(duLieu || null);
   const [loiDoc, setLoiDoc] = useState(null);
   const [dangLuu, setDangLuu] = useState(false);
@@ -822,6 +851,15 @@ export default function GiaoTrinhA1({ gt = GIAO_TRINH_A1, exercises, hist, biKho
   const [doiBan, setDoiBan] = useState(false);
   const [viTri, setViTri] = useState(() => { try { return JSON.parse(sessionStorage.getItem(KHOA_VI_TRI)) || { trang: "banDo" }; } catch { return { trang: "banDo" }; } });
   const di = (v) => { setViTri(v); try { sessionStorage.setItem(KHOA_VI_TRI, JSON.stringify(v)); } catch { /* bỏ qua */ } };
+  const dieuHuong = useNavigate();
+  /* Bấm mục còn khoá (19/12): thông báo nổi ở đáy màn, rung nhẹ, gọi tên bài phải học trước. Trước đây
+     dải cảnh báo nằm ở đầu trang nên học sinh đang cuộn ở Chặng 1 không thấy gì. */
+  const [baoKhoa, setBaoKhoa] = useState(null);
+  useEffect(() => {
+    if (!baoKhoa) return undefined;
+    const t = setTimeout(() => setBaoKhoa(null), 7000);
+    return () => clearTimeout(t);
+  }, [baoKhoa]);
 
   useEffect(() => {
     if (duLieu) return undefined;
@@ -837,6 +875,19 @@ export default function GiaoTrinhA1({ gt = GIAO_TRINH_A1, exercises, hist, biKho
   /* Bài xếp lớp vừa làm xong mà chưa lưu điểm bắt đầu: tính theo bảng quy đổi rồi ghi (chỉ lần đầu). */
   const xl = r?.phan0.bai.find((o) => o.bai.loai === "xepLop");
   const canGhiBatDau = !!(xl?.xong && du?.hocVien && !du.hocVien.bat_dau_tu);
+
+  /* « Bài tiếp theo » từ màn kết quả (diTiepGiaoTrinh): phần mở được kế sau trong cùng chủ đề, không có
+     thì bài đang chờ, cuối cùng là chính bài vừa học. */
+  useEffect(() => {
+    if (viTri.trang !== "tiep" || !r) return;
+    const o = r.timBai(viTri.tu);
+    const ds = o?.noi.chuDe ? (r.chang.flatMap((c) => c.chuDe).find((x) => x.cd.ma === o.noi.chuDe)?.bai || []) : r.phan0.bai;
+    const i = ds.findIndex((x) => x.bai.ma === viTri.tu);
+    const sau = i >= 0 ? ds.slice(i + 1).find((x) => moDuoc(x)) : null;
+    const dich = sau || (r.hienTai && moDuoc(r.hienTai) ? r.hienTai : null) || o;
+    di(dich ? { trang: "bai", ma: dich.bai.ma, tu: dich.noi.chuDe || null } : { trang: "banDo" });
+    khungCuon().scrollTo(0, 0);
+  }, [r, viTri.trang]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!canGhiBatDau) return;
     const ex = xl.baiTap[0];
@@ -877,11 +928,23 @@ export default function GiaoTrinhA1({ gt = GIAO_TRINH_A1, exercises, hist, biKho
   const dsChuDe = r.chang.flatMap((c) => c.chuDe);
   const timChuDe = (ma) => dsChuDe.find((x) => x.cd.ma === ma);
   /* Mở một bài: bài khoá không mở, nói rõ phải làm gì trước (không disabled câm). */
-  const [canhBao, setCanhBao] = [viTri.canhBao, (c) => di({ ...viTri, canhBao: c })];
+  const bao = (loai) => { phat("sai"); setBaoKhoa((b) => ({ loai, n: (b?.n || 0) + 1 })); };
   const moBai = (o) => {
-    if (!moDuoc(o) && o.tt !== "sapCo") { phat("bam"); setCanhBao(o.bai.ma); return; }
+    if (!moDuoc(o) && o.tt !== "sapCo") { bao("khoa"); return; }
     phat("bam"); di({ trang: "bai", ma: o.bai.ma, tu: viTri.trang === "chuDe" ? viTri.ma : null });
   };
+  const moChuDe = (x) => {
+    if (x.tt === "khoa" || x.tt === "sapCo") { bao(x.tt); return; }
+    phat("bam"); di({ trang: "chuDe", ma: x.cd.ma });
+  };
+  const toiBaiCho = () => {
+    setBaoKhoa(null);
+    if (!r.hienTai) return;
+    phat("bam");
+    di({ trang: "bai", ma: r.hienTai.bai.ma, tu: r.hienTai.noi.chuDe || null });
+    khungCuon().scrollTo({ top: 0, behavior: "smooth" });
+  };
+  const propBanDo = { r, doiTuong, onDoiDoiTuong: () => setDoiBan(true), onMoChuDe: moChuDe, onMoBai: moBai, onOnKyNang, onThiThu: () => dieuHuong("/etudiant/examen") };
 
   let noiDung;
   if (viTri.trang === "chuDe" && timChuDe(viTri.ma)) {
@@ -890,11 +953,11 @@ export default function GiaoTrinhA1({ gt = GIAO_TRINH_A1, exercises, hist, biKho
     const o = r.timBai(viTri.ma);
     const ve = () => di(viTri.tu ? { trang: "chuDe", ma: viTri.tu } : { trang: "banDo" });
     noiDung = moDuoc(o) || o.tt === "sapCo"
-      ? <TrangBai o={o} hist={hist} du={du} doiTuong={doiTuong} chuDe={o.noi.chuDe ? timChuDe(o.noi.chuDe) : null} soCd={dsChuDe.findIndex((x) => x.cd.ma === o.noi.chuDe) + 1} luu={!duLieu} onBack={ve} onMoBai={(ex) => onMoBai?.(ex, o.bai.ma)} onDaDoc={daDoc} onLuuTuDanhGia={luuTdg}
+      ? <TrangBai o={o} hist={hist} du={du} doiTuong={doiTuong} chuDe={o.noi.chuDe ? timChuDe(o.noi.chuDe) : null} soCd={dsChuDe.findIndex((x) => x.cd.ma === o.noi.chuDe) + 1} luu={!duLieu} onBack={ve} onMoBai={(ex) => onMoBai?.(ex, o.bai.ma, o.baiTap.map((e) => e.id))} onDaDoc={daDoc} onLuuTuDanhGia={luuTdg}
           onTiep={() => { const sau = tienTrinhGiaoTrinh(gt, { exercises, hist, daDoc: new Set([...du.daDoc, o.bai.ma]), doiTuong, batDauTu: du.hocVien?.bat_dau_tu, kiemTraThi, biKhoa, laVip }).hienTai; di(sau ? { trang: "bai", ma: sau.bai.ma, tu: sau.noi.chuDe || null } : { trang: "banDo" }); }} />
-      : <BanDo r={r} doiTuong={doiTuong} onDoiDoiTuong={() => setDoiBan(true)} onMoChuDe={(x) => di({ trang: "chuDe", ma: x.cd.ma })} onMoBai={moBai} />;
+      : <BanDo {...propBanDo} />;
   } else {
-    noiDung = <BanDo r={r} doiTuong={doiTuong} onDoiDoiTuong={() => setDoiBan(true)} onMoChuDe={(x) => { phat("bam"); di({ trang: "chuDe", ma: x.cd.ma }); }} onMoBai={moBai} />;
+    noiDung = <BanDo {...propBanDo} />;
   }
   /* Chuyển trang (bản đồ → chủ đề → bài): trượt vào, không có hiệu ứng thoát (khung thoát dở nằm lại
      khi tab ngừng vẽ, xem bẫy rAF trong CLAUDE.md). Tắt theo cài đặt « giảm chuyển động » của máy. */
@@ -902,14 +965,29 @@ export default function GiaoTrinhA1({ gt = GIAO_TRINH_A1, exercises, hist, biKho
   return (
     <MotionConfig reducedMotion="user">
     <div>
-      {canhBao && r.hienTai && (
-        <div role="status" className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl bg-warn-soft p-3 text-sm text-ink">
-          <Lock size={16} className="shrink-0 text-warn" />
-          <span className="flex-1">{tr("Bài này mở khi bạn học xong bài trước. Bài đang chờ bạn:", "Cette leçon s'ouvre après la précédente. Leçon en cours :", "This lesson opens after the previous one. Your current lesson:")} <strong>{r.hienTai.bai.ten}</strong></span>
-          <button type="button" onClick={() => di({ trang: "bai", ma: r.hienTai.bai.ma, tu: r.hienTai.noi.chuDe || null })}
-            className="cursor-pointer rounded-xl border-0 bg-primary px-3 py-1.5 font-sans text-xs font-extrabold text-on-primary">{tr("Tới bài đó", "Y aller", "Go there")}</button>
-        </div>
-      )}
+      {baoKhoa && createPortal(
+        <div className="pointer-events-none fixed inset-x-0 bottom-6 z-[60] flex justify-center px-4">
+          <motion.div key={baoKhoa.n} role="status" aria-live="polite"
+            initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0, x: [0, -9, 9, -6, 6, -2, 0] }}
+            transition={{ opacity: { duration: 0.2 }, y: { duration: 0.25, ease: EASE }, x: { duration: 0.45, delay: 0.15 } }}
+            className="pointer-events-auto flex w-full max-w-lg flex-wrap items-center gap-3 rounded-2xl border border-solid border-amber-300/70 bg-surface p-3.5 text-sm text-ink shadow-[0_18px_40px_-14px_rgba(15,23,42,0.45)]">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-warn-soft text-warn"><Lock size={17} /></span>
+            <span className="min-w-[12rem] flex-1">
+              <span className="block font-extrabold">{baoKhoa.loai === "sapCo" ? tr("Phần này đang được soạn", "Partie en préparation", "This part is being prepared") : tr("Phần này chưa mở", "Pas encore ouvert", "Not open yet")}</span>
+              {r.hienTai
+                ? <span className="block text-soft">{baoKhoa.loai === "sapCo" ? tr("Trong lúc chờ, học tiếp:", "En attendant, continuez :", "Meanwhile, continue with:") : tr("Học xong bài này trước để mở:", "Terminez d'abord :", "Finish this first to unlock it:")} <strong className="text-ink">{r.hienTai.bai.ten}</strong></span>
+                : <span className="block text-soft">{tr("Phần này sẽ mở khi giáo trình có thêm bài.", "Elle s'ouvrira quand le parcours sera complété.", "It opens once the course has more lessons.")}</span>}
+            </span>
+            {r.hienTai && (
+              <button type="button" onClick={toiBaiCho}
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border-0 bg-primary px-3.5 py-2 font-sans text-xs font-extrabold text-on-primary">
+                {tr("Đi tới bài đó", "Y aller", "Go there")} <ArrowRight size={14} />
+              </button>
+            )}
+            <button type="button" onClick={() => setBaoKhoa(null)} aria-label={tr("Đóng", "Fermer", "Close")}
+              className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-lg border-0 bg-transparent text-soft hover:bg-surface2"><X size={15} /></button>
+          </motion.div>
+        </div>, document.body)}
       <motion.div key={khoaTrang} initial={{ opacity: 0, x: viTri.trang === "banDo" ? -18 : 18 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.35, ease: EASE }}>
         {noiDung}
       </motion.div>

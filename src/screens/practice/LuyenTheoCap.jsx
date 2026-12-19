@@ -9,7 +9,7 @@ import { GHI_CHU } from "../../content/luyenTap/ghiChuKyNang.js";
 import { CAP_DO, CAP_TCF, KY_LON, tongCap, duongKyLon, baiCuaKyNang, dsBaiKyNho, timKyNho, NGUONG_DAT, NGUONG_F } from "../../shared/tienTrinhLuyenTap.js";
 import { hangBai, hangKyNho, hangSau, tinhKyLon } from "../../shared/hangLuyenTap.js";
 import HuyHieuHang from "./HuyHieuHang.jsx";
-import GiaoTrinhA1 from "../giaoTrinh/GiaoTrinhA1.jsx";
+import GiaoTrinhA1, { khungCuon } from "../giaoTrinh/GiaoTrinhA1.jsx";
 import { MO_GIAO_TRINH_A1 } from "../../content/giaoTrinh/a1/index.js";
 import { duBaiOnKyNang } from "../../shared/tienTrinhGiaoTrinh.js";
 import { KY_NANG } from "../../content/luyenTap/kyNang.js";
@@ -162,13 +162,16 @@ export function capDelfDaXem(capHoSo) {
 }
 
 /* Trang một trình độ: chọn trình độ, bước tiếp theo, bốn kỹ năng lớn. */
-export function LuyenTheoCap({ cap, capHoSo, onDoiCap, onDoiKyThi, exercises, hist, biKhoa, onMoKyNho, canhBao, laVip, onMuaVip, giaVip, onThanhTuu, onMoBaiGiaoTrinh, giaoTrinhThu, dangVip = null }) {
+export function LuyenTheoCap({ cap, capHoSo, onDoiCap, onDoiKyThi, exercises, hist, biKhoa, onMoKyNho, canhBao, laVip, onMuaVip, giaVip, onThanhTuu, onMoBaiGiaoTrinh, giaoTrinhThu, dangVip = null, onKyNang: onKyNangNgoai, onDoiOnKyNang }) {
   /* Giáo trình A1 (08/12, docs/thiet-ke-giao-trinh-A1.md): A1 đi theo giáo trình thay cho cây kỹ năng.
      « Ôn theo kỹ năng » chỉ hiện khi mọi kỹ năng nhỏ A1 có ít nhất `duKien` bài (chủ dự án 08/12).
      MO_GIAO_TRINH_A1 còn false thì học sinh thấy cây như cũ; preview.html bật bằng `giaoTrinhThu`. */
   const coGiaoTrinh = cap === "A1" && (MO_GIAO_TRINH_A1 || !!giaoTrinhThu);
   const duOnKyNang = useMemo(() => duBaiOnKyNang(KY_NANG.A1, (kn) => baiCuaKyNang(kn, exercises).length), [exercises]);
-  const [onKyNang, setOnKyNang] = useState(false);
+  /* 19/12: cách học do PracticeHub giữ (trên URL) để quay ra từ một kỹ năng vẫn đúng tab; trang xem thử tự giữ. */
+  const [onKyNangTrong, setOnKyNangTrong] = useState(false);
+  const onKyNang = onKyNangNgoai ?? onKyNangTrong;
+  const setOnKyNang = onDoiOnKyNang || setOnKyNangTrong;
   const laGiaoTrinh = coGiaoTrinh && !(duOnKyNang && onKyNang);
   const moiCap = useMemo(() => Object.fromEntries([...CAP_DO, CAP_TCF].map((c) => [c, tongCap(c, exercises, hist, biKhoa, laVip)])), [exercises, hist, biKhoa, laVip]);
   const laTcf = cap === CAP_TCF;
@@ -241,7 +244,8 @@ export function LuyenTheoCap({ cap, capHoSo, onDoiCap, onDoiKyThi, exercises, hi
       )}
 
       {laGiaoTrinh ? (
-        <GiaoTrinhA1 exercises={exercises} hist={hist} biKhoa={biKhoa} laVip={laVip} onMoBai={onMoBaiGiaoTrinh} duLieu={giaoTrinhThu} />
+        <GiaoTrinhA1 exercises={exercises} hist={hist} biKhoa={biKhoa} laVip={laVip} onMoBai={onMoBaiGiaoTrinh} duLieu={giaoTrinhThu}
+          onOnKyNang={duOnKyNang ? () => { setOnKyNang(true); khungCuon().scrollTo({ top: 0, behavior: "smooth" }); } : null} />
       ) : (<>
       {dangVip}
       {!laVip && !dangVip && (
