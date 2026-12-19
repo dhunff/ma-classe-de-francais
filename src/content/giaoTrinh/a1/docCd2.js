@@ -911,6 +911,7 @@ export const KHOI_CD2 = {
   }
  ],
  "a1-cd2-np-cest": [
+  { "loai": "hinh", "src": "/images/gt-a1/np-cd2-cest.webp", "alt": "C'est ou Il est : c'est + nom (C'est un bon médecin), il est + adjectif ou profession (Il est médecin)" },
   {
    "loai": "doan",
    "html": "<h3>a) Văn bản dẫn nhập: trên mạng xã hội</h3><p><em>Sur la photo, c'est ma tante Huong. Elle est professeure, elle est très drôle. C'est une femme dynamique. Elle a soixante-douze ans ! À côté, c'est mon oncle Marc. Il est français. C'est un homme calme. Il a quatre-vingt-un ans.</em></p>"
