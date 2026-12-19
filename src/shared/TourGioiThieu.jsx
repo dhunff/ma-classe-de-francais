@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { SU_KIEN_HO_SO, hoSoDangCho } from "./hoSoCho.js";
 import Joyride, { STATUS, ACTIONS, EVENTS } from "react-joyride";
 import { Leon } from "./leon.jsx";
@@ -99,14 +100,30 @@ export default function TourGioiThieu({ khoa, steps, sanSang = true, giao, choXo
     return () => clearTimeout(hen);
   }, [khoa, sanSang, choXong, luot]);
 
+  const ketThuc = () => {
+    danhDau(khoa);
+    setChay(false);
+    try { window.dispatchEvent(new Event(SU_KIEN_XONG)); } catch { /* bỏ qua */ }
+  };
+  /* Nút ✕, « Bỏ qua », Esc, bấm vùng tối (đều ra ACTIONS.CLOSE ở STEP_AFTER) hay đi hết tour: lưu cờ đã xem. */
   const xuLy = ({ status, action, type }) => {
     if ([STATUS.FINISHED, STATUS.SKIPPED].includes(status)
-        || (action === ACTIONS.CLOSE && type === EVENTS.STEP_AFTER)) {
-      danhDau(khoa);
-      setChay(false);
-      try { window.dispatchEvent(new Event(SU_KIEN_XONG)); } catch { /* bỏ qua */ }
-    }
+        || (action === ACTIONS.CLOSE && type === EVENTS.STEP_AFTER)) ketThuc();
   };
+
+  /* 19/12 (chủ dự án): người học đổi trang, bằng thanh bên hay link trong bước, thì tour tự đóng và tính là đã xem;
+     để nguyên thì tour của trang cũ trỏ vào phần tử không còn đó. */
+  const { pathname } = useLocation();
+  const duongLuc = useRef(pathname);
+  useEffect(() => {
+    if (!chay) { duongLuc.current = pathname; return; }
+    if (pathname !== duongLuc.current) ketThuc();
+  }, [pathname, chay]);
+  /* Tour nằm trong màn bị gỡ khi đổi trang (Tài khoản, Luyện thi) thì effect trên không kịp chạy:
+     lúc gỡ mà tour còn đang mở cũng tính là đã xem. */
+  const chayRef = useRef(false);
+  chayRef.current = chay;
+  useEffect(() => () => { if (chayRef.current) danhDau(khoa); }, [khoa]);
 
   if (!chay) return null;
   return (
@@ -115,6 +132,11 @@ export default function TourGioiThieu({ khoa, steps, sanSang = true, giao, choXo
       run={chay}
       continuous
       showSkipButton
+      /* 19/12 (chủ dự án): ghi rõ, đừng dựa vào mặc định: vùng tối và Esc đóng tour, phần tử đang chiếu
+         sáng vẫn bấm được, nhờ spotlightClicks. */
+      disableOverlayClose={false}
+      disableCloseOnEsc={false}
+      spotlightClicks
       /* 18/12: bỏ disableOverlayClose: bấm vùng tối (hoặc Esc) là thoát tour và tính là đã xem, vì xuLy bắt
          action CLOSE; người mới không bị chặn khi muốn bấm sang mục khác ở thanh bên. */
       /* 09/10: KHÔNG để Joyride « sửa » cha cuộn. Khi <main> chưa đủ dài để cuộn,

@@ -12,7 +12,7 @@ import { gradeRemote } from "../../shared/gradeRemote.js";
 import { useDemThoiGianCau } from "../../shared/demThoiGianCau.js";
 import { ghiSuKien } from "../../shared/suKien.js";
 import { diemUocLuongTCF, nclcTCF, capTcfTP, diemCauTCF, SO_CAU_TCF } from "../../shared/tcfCanada.js";
-import { EXAM_STRUCTURE, LA_TCF, loaiDe, tenKyThi, sectionScore, verdict, ghiPhan, gomTheoKyNang, NGUONG_PHAN, khongCham }
+import { EXAM_STRUCTURE, THOI_GIAN_THI, LA_TCF, loaiDe, tenKyThi, sectionScore, verdict, ghiPhan, gomTheoKyNang, NGUONG_PHAN, khongCham }
   from "./examPaper.js";
 import GhiAmBaiNoi from "./GhiAmBaiNoi.jsx";
 import KiemTraMic from "./KiemTraMic.jsx";
@@ -163,6 +163,14 @@ function ManCho({ dsDe, chon, paper, onStart, dangTai, lamPhanNoi, setLamPhanNoi
     if (dau && paper?.id !== dau.id) chon(dau.id);
   };
   const deDangChon = deTab.some((e) => e.id === paper?.id) ? paper : null;
+  /* 19/12 (chủ dự án): dòng cam kết đọc THOI_GIAN_THI theo tab đang chọn, ngay lập tức, không chờ
+     tải đề (trước đó nháy « 1 giờ 55 phút » hay giữ số của tab cũ). Đề lạ không có trong bảng thì
+     lùi về phép cộng theo đề (tongPhut) như cũ. Đề đã tải mà không có phần Nói thì không cộng. */
+  const chuanTG = THOI_GIAN_THI[tcf ? levelTcf : tab];
+  const lamNoiTG = lamPhanNoi && (deDangChon ? coPhanNoi : true);
+  const phutLamBai = chuanTG ? chuanTG.examMinutes - (lamNoiTG ? 0 : chuanTG.speakingMinutes) : tongPhut - phutChuanBiTinh;
+  const phutChuanBiCK = chuanTG ? (lamNoiTG ? chuanTG.speakingPrepMinutes : 0) : phutChuanBiTinh;
+  const phutCamKet = chuanTG ? phutLamBai + phutChuanBiCK : tongPhut;
   const khoaVip = !!deDangChon?.chi_vip && !coVip;
   const MAU_KY = loai === "tcf" ? "from-rose-600 to-orange-500" : loai === "tcf_tp" ? "from-violet-700 to-fuchsia-500" : "from-blue-600 to-indigo-600";
   const canThuMic = coPhanNoi && lamPhanNoi && !micOk;
@@ -376,16 +384,16 @@ function ManCho({ dsDe, chon, paper, onStart, dangTai, lamPhanNoi, setLamPhanNoi
         <div className="flex items-center gap-3 px-4 py-2.5">
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-primary to-indigo-600 text-white shadow-[0_4px_10px_rgba(37,99,235,0.3)]"><Timer size={15} /></span>
           <span className="min-w-0 flex-1">
-            {/* 18/12: lúc đề đang tải, tongPhut còn tính theo đề cũ hoặc cấu trúc mặc định: chưa in số. */}
-            {dangTai || !paper
+            {/* Bảng chuẩn có số ngay theo tab; chỉ đề ngoài bảng mới phải chờ tải đề. */}
+            {!chuanTG && (dangTai || !paper)
               ? <span className="text-soft">{tr("Đang tính thời lượng…", "Calcul de la durée…", "Working out the duration…")}</span>
               : <>
-                {tr("Tôi có", "J'ai", "I have")} <strong>{gioPhut(tongPhut)} {tr("liên tục", "d'affilée", "in a row")}</strong>{tr(", không rời bài thi", ", sans quitter l'examen", ", without leaving the exam")}
-                {phutChuanBiTinh > 0 && (
-                  <span className="mt-0.5 block text-xs text-soft">
-                    {tr(`${tongPhut - phutChuanBiTinh}′ làm bài + ${phutChuanBiTinh}′ chuẩn bị phần Nói`, `${tongPhut - phutChuanBiTinh}′ d'épreuves + ${phutChuanBiTinh}′ de préparation à l'oral`, `${tongPhut - phutChuanBiTinh}′ of papers + ${phutChuanBiTinh}′ speaking prep`)}
-                  </span>
-                )}
+                {tr("Tôi có", "J'ai", "I have")} <strong>{gioPhut(phutCamKet)} {tr("liên tục", "d'affilée", "in a row")}</strong>{tr(", không rời bài thi", ", sans quitter l'examen", ", without leaving the exam")}
+                <span className="mt-0.5 block text-xs tabular-nums text-soft">
+                  {phutChuanBiCK > 0
+                    ? tr(`${phutLamBai}′ làm bài + ${phutChuanBiCK}′ chuẩn bị Nói`, `${phutLamBai}′ d'épreuves + ${phutChuanBiCK}′ de préparation à l'oral`, `${phutLamBai}′ of papers + ${phutChuanBiCK}′ speaking prep`)
+                    : tr(`${phutLamBai}′ làm bài, không làm phần Nói`, `${phutLamBai}′ d'épreuves, sans l'oral`, `${phutLamBai}′ of papers, no speaking part`)}
+                </span>
               </>}
           </span>
           <CongTac bat={sanSang} onDoi={(v) => { phat(v ? "dung" : "bam"); setSanSang(v); }} nhan={tr("Tôi sẵn sàng", "Je suis prêt(e)", "I'm ready")} />
@@ -411,7 +419,7 @@ function ManCho({ dsDe, chon, paper, onStart, dangTai, lamPhanNoi, setLamPhanNoi
           : tr("Bắt đầu thi", "Commencer l'examen", "Start the exam")}
       </button>
       {moHop && (
-        <HopBatDau tongPhut={tongPhut} luot={luot} dangMo={dangMo} loi={loiMo}
+        <HopBatDau tongPhut={phutCamKet} luot={luot} dangMo={dangMo} loi={loiMo}
           onHuy={() => setMoHop(false)} onDongY={dongY} />
       )}
       </>}

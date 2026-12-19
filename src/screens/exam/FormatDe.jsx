@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Headphones, BookOpen, PenLine, Mic, Puzzle, LayoutList, Clock, X } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
+import { THOI_GIAN_THI } from "./examPaper.js";
 
 /* Khối « Format đề » trên màn chọn đề thi thử (15/11, chủ dự án): gom danh sách kỹ năng (trước là
  * thẻ « Cấu trúc đề » của DELF và lưới thẻ bài thi của TCF) vào MỘT mục thu gọn, nói chi tiết từng
@@ -200,7 +201,10 @@ export default function FormatDe({ ma }) {
   const tcf = ma === "TCF" || ma === "TCF_TP";
   /* 16/11 (chủ dự án): tổng làm tròn tới 5 phút. Phần nói ghi khoảng (« 6 – 8 ») nên tổng cộng theo cận
      dưới ra số lẻ (A2 ≈ 1h46); con số này vốn là ước lượng (≈), làm tròn đọc dễ hơn. */
-  const tong = Math.round(ds.reduce((n, p) => n + soPhut(p.phut), 0) / 5) * 5;
+  /* 19/12 (chủ dự án): tổng lấy từ THOI_GIAN_THI, cùng số với thẻ đề và dòng cam kết; phép cộng ước
+     lượng (≈) chỉ còn cho trình độ ngoài bảng. Giờ chuẩn bị Nói ghi riêng ngay dưới. */
+  const chuan = THOI_GIAN_THI[ma];
+  const tong = chuan ? chuan.examMinutes : Math.round(ds.reduce((n, p) => n + soPhut(p.phut), 0) / 5) * 5;
   return (
     <NutCuaSo icon={LayoutList} nhan={tr("Format đề", "Format", "Format")} phu={tenKy(ma)} rong="max-w-3xl"
       tieuDe={`${tr("Format đề", "Format de l'épreuve", "Exam format")} ${tenKy(ma)}`}>
@@ -208,8 +212,13 @@ export default function FormatDe({ ma }) {
       <div className="rounded-2xl bg-surface2 p-4">
         <div className="flex items-baseline justify-between gap-3">
           <span className="text-xs font-bold text-soft">{tr("Thời gian làm bài", "Durée des épreuves", "Exam time")}</span>
-          <span className="text-lg font-extrabold tabular-nums text-ink">≈ {dongHo(tong)}</span>
+          <span className="text-lg font-extrabold tabular-nums text-ink">{chuan ? `${dongHo(tong)} (${tong}′)` : `≈ ${dongHo(tong)}`}</span>
         </div>
+        {chuan?.speakingPrepMinutes > 0 && (
+          <p className="m-0 mt-0.5 text-right text-xs tabular-nums text-soft">
+            {tr(`+ ${chuan.speakingPrepMinutes}′ chuẩn bị Nói: ngồi thi ${tong + chuan.speakingPrepMinutes}′`, `+ ${chuan.speakingPrepMinutes}′ de préparation à l'oral : ${tong + chuan.speakingPrepMinutes}′ au total`, `+ ${chuan.speakingPrepMinutes}′ speaking prep: ${tong + chuan.speakingPrepMinutes}′ in total`)}
+          </p>
+        )}
         <div className="mt-2 flex h-3 gap-1 overflow-hidden rounded-full">
           {ds.map((p) => <span key={p.code} title={`${t3(VI[p.code])} · ${p.phut}′`} className={`h-full bg-gradient-to-r ${MAU[p.code]}`} style={{ flexGrow: soPhut(p.phut) }} />)}
         </div>

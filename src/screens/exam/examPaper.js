@@ -75,6 +75,24 @@ export const LA_TCF = (level) => level === "TCF" || level === "TCF_TP";
 /* Trang thi của từng loại đề: "delf" | "tcf" (Canada) | "tcf_tp" (tout public). */
 export const loaiDe = (level) => (level === "TCF" ? "tcf" : level === "TCF_TP" ? "tcf_tp" : "delf");
 /* Tên kỳ thi để hiện (tiêu đề tờ đề, trình soạn đề). */
+/* Thời gian chuẩn theo trình độ (19/12, chủ dự án: thẻ đề « 90′ », Format đề « ≈ 1h25 » và dòng cam kết
+   « 1 giờ 40 phút » là ba con số không giải thích). MỘT nguồn cho cả ba chỗ, đọc ngay theo tab trình độ
+   nên không phải chờ tải đề.
+     examMinutes          tổng phút các phần thi = duration_min của đề (số trên thẻ đề)
+     speakingMinutes      phút phần Nói trong tổng đó (bỏ phần Nói thì trừ ra)
+     speakingPrepMinutes  phút chuẩn bị Nói (meta.bocTham.chuanBi), cộng thêm vào thời gian ngồi thi
+   Đối chiếu 19/12 với mọi đề đã phát hành (exams.duration_min, exam_sections.minutes, bocTham.chuanBi):
+   khớp cả bảy trình độ. Đề mới lệch bảng thì sửa bảng ở đây. */
+export const THOI_GIAN_THI = {
+  A1: { examMinutes: 90, speakingMinutes: 10, speakingPrepMinutes: 10 },
+  A2: { examMinutes: 112, speakingMinutes: 12, speakingPrepMinutes: 10 },
+  B1: { examMinutes: 130, speakingMinutes: 15, speakingPrepMinutes: 10 },
+  B2: { examMinutes: 170, speakingMinutes: 20, speakingPrepMinutes: 30 },
+  C1: { examMinutes: 270, speakingMinutes: 30, speakingPrepMinutes: 60 },
+  TCF: { examMinutes: 167, speakingMinutes: 12, speakingPrepMinutes: 2 },
+  TCF_TP: { examMinutes: 157, speakingMinutes: 12, speakingPrepMinutes: 2 },
+};
+
 export const tenKyThi = (level) => (level === "TCF" ? "TCF Canada" : level === "TCF_TP" ? "TCF tout public" : level === "C1" || level === "C2" ? `DALF ${level}` : `DELF ${level ?? ""}`);
 
 /* Tên đầy đủ của một kỹ năng, tra theo `code`.
