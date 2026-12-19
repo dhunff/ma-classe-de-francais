@@ -729,6 +729,7 @@ export const KHOI_CD2 = {
   }
  ],
  "a1-cd2-np-tinh-tu": [
+  { "loai": "hinh", "src": "/images/gt-a1/np-cd2-tinh-tu.webp", "alt": "L'adjectif : masculin et féminin, six règles avec exemples, et le pluriel en -s" },
   {
    "loai": "doan",
    "html": "<h3>a) Văn bản dẫn nhập: hai anh em sinh đôi</h3><p><em>Tom et Zoé sont jumeaux, mais ils sont très différents ! Tom est grand et brun. Zoé est grande et blonde. Tom est sportif, Zoé est sportive aussi. Tom est sérieux, Zoé est un peu paresseuse. Tom est gentil, Zoé est gentille aussi. Leurs parents sont très fiers ! Ils sont beaux, mais leur grand-mère dit : « Ma petite-fille est la plus belle ! »</em></p>"
