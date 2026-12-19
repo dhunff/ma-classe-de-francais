@@ -123,6 +123,13 @@ function PracticeHubInner({ role = "eleve", name = "", accounts = [], onRequireL
   const [suivi, setSuivi] = useState(null);          // null = en cours de chargement
   const [suiviOpen, setSuiviOpen] = useState(null);  // ligne dépliée
   const [matModal, setMatModal] = useState(null);    // {exId, kind: "vocab"|"expl"|"corrige"}
+  /* 19/12: Esc đóng cửa sổ « Từ vựng / Giải thích và mẹo / Đề và đáp án ». */
+  useEffect(() => {
+    if (!matModal) return undefined;
+    const khiPhim = (e) => { if (e.key === "Escape") setMatModal(null); };
+    window.addEventListener("keydown", khiPhim);
+    return () => window.removeEventListener("keydown", khiPhim);
+  }, [matModal]);
   const [trainMenu, setTrainMenu] = useState(null);  // id thẻ đang mở dropdown → nâng z-index
   const teacher = role === "prof";
   const [exercises, setExercises] = useState([]);
@@ -1415,6 +1422,7 @@ const nhanDang = (q) => laVraiFaux(q) ? tr("Đúng / Sai", "Vrai / Faux", "True 
 export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang = null, kyNho = null, baiTiep = null, onMuaVip = null, apiGoiY = API_GOI_Y, apiBaoLoi = undefined, loiNgheThu = undefined, toanMan = false, apiGiamKhao = null }) {
   const [answers, setAnswers] = useState({});
   const [confirmCount, setConfirmCount] = useState(null);   // ⚠️ copie incomplète
+  const [chanNoi, setChanNoi] = useState(false);   // bài Nói chưa có bản ghi nào: chặn Hoàn thành
   const t = useT();
   const [graded, setGraded] = useState(false);
   const [remote, setRemote] = useState(null);   // kết quả chấm từ máy chủ
@@ -1567,6 +1575,8 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
   };
 
   const grade = async (timedOut = false) => {
+    /* 19/12 (chủ dự án): bài Nói chưa ghi câu nào thì KHÔNG nộp (nộp là cộng XP và mở bài sau ở máy chủ). */
+    if (ex.ghiAm && !timedOut && ex.questions.some((q) => q.type === "open") && !ex.questions.some((q) => q.type === "open" && q.id in diemNoi)) { setChanNoi(true); return; }
     gradedRef.current = true;
     phat(timedOut ? "hetGio" : "nop");
     setDangCham(true);
@@ -1679,7 +1689,9 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
   /* 10/12 (chủ dự án: « phần Viết cũng bố cục như nghe với đọc »): bài Viết có câu viết tự do cũng dùng
      ManDoc: cột trái là đề bài (consigne, tài liệu, ảnh), cột phải là khung viết. */
   /* 10/12 tối: phần CHUẨN BỊ của bài Nói B2 (PO-1, PO-2: viết, không ghi âm) đi cùng nhánh này. */
-  const laVietChia = !laNoi && !laNgheChia && (exSkills(ex).includes("Production écrite") || exSkills(ex).includes("Production orale")) && ex.questions.some((q) => q.type === "open");
+  /* 19/12 (chủ dự án): bài Viết KHÔNG có câu tự do (điền phiếu, điền từ: « fiche d'hôtel ») cũng vào màn này, để
+     mọi kỹ năng chung một khung « Thoát » thay vì thanh « Quay lại » của màn cũ. */
+  const laVietChia = !laNoi && !laNgheChia && (exSkills(ex).includes("Production écrite") || (exSkills(ex).includes("Production orale") && ex.questions.some((q) => q.type === "open")));
   /* 10/12 tối (chủ dự án: « đưa bài Nói sang màn chia đôi »): bài ghi âm cũng dùng ManDoc. Cột trái là đề, thẻ
      tình huống hoặc tài liệu (`DeBaiViet`), cột phải là các câu, mỗi câu một bộ ghi âm; bài nhập vai, trò
      chuyện, tranh luận có thêm chế độ đối đáp với giám khảo AI (DoiDapGiamKhao). */
@@ -2036,30 +2048,47 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
         </div>
   ) : null;
 
+  /* Bài Nói: câu ghi âm chưa có bản ghi cũng tính là chưa làm; chưa ghi câu nào thì chặn hẳn. */
+  const cauNoi = laNoi ? ex.questions.filter((q) => q.type === "open") : [];
+  const soNoiChuaGhi = cauNoi.filter((q) => !(q.id in diemNoi)).length;
   const nopBai = () => {
     if (dangCham) return;
-    const n = getUnansweredQuestionsCount(answers, canLam);
+    if (cauNoi.length > 0 && soNoiChuaGhi === cauNoi.length) { setChanNoi(true); return; }
+    const n = getUnansweredQuestionsCount(answers, canLam) + soNoiChuaGhi;
     if (n > 0) setConfirmCount(n); else grade(false);
   };
+  const hopChanNoi = chanNoi && typeof document !== "undefined" ? createPortal(
+    <div className="mcf-float fixed inset-0 z-[9999] grid place-items-center bg-[rgba(15,23,42,.45)] p-4 backdrop-blur-sm" onClick={() => setChanNoi(false)}>
+      <div role="alertdialog" aria-modal="true" aria-labelledby="chan-noi-tieu-de" onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-md rounded-3xl border border-solid border-line bg-surface p-6 text-ink shadow-xl">
+        <span className="grid h-12 w-12 place-items-center rounded-2xl bg-warn-soft text-warn"><Mic size={22} /></span>
+        <h3 id="chan-noi-tieu-de" className="m-0 mt-3 font-display text-xl font-extrabold">{tr("Bạn chưa ghi âm câu nào", "Aucun enregistrement", "No recording yet")}</h3>
+        <p className="m-0 mt-2 text-sm leading-relaxed text-soft">{tr("Bài nói chỉ hoàn thành khi có bản ghi. Hãy ghi âm ít nhất một câu trả lời rồi bấm « Hoàn thành bài ». Bài chưa ghi âm không được tính XP và không mở bài tiếp theo.", "Enregistrez au moins une réponse avant de terminer. Sans enregistrement, l'exercice ne compte pas (pas d'XP, pas de déblocage).", "Record at least one answer before finishing. Without a recording the exercise doesn't count (no XP, nothing unlocked).")}</p>
+        <button type="button" autoFocus onClick={() => { setChanNoi(false); const c = cauNoi.find((q) => !(q.id in diemNoi)); if (c) toiCau(c.id); }}
+          className="mt-5 inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl border-0 px-5 font-sans text-sm font-extrabold text-white shadow-md" style={{ background: dam }}>
+          <Mic size={16} /> {tr("Quay lại ghi âm", "Enregistrer", "Go record")}
+        </button>
+      </div>
+    </div>, document.body) : null;
 
   if (laManDoc) {
     return (
       <ManDoc ex={ex} luu={soTu} dam={dam} remaining={!graded ? remaining : null} daNop={!!graded} onThoat={back} apiBaoLoi={apiBaoLoi}
-        thanhNghe={laNgheChia ? <AudioBar src={ex.audioLuyen || ex.audioUrl} stickyTop={0} nen={mauKn.dai} dam={dam} /> : null}
+        thanhNghe={laNgheChia ? <AudioBar src={ex.audioLuyen || ex.audioUrl} stickyTop={0} nen={mauKn.dai} dam={dam} luyenTap /> : null}
         tenTrai={laNgheChia ? tr("Lời nghe", "Transcription", "Transcript") : laVietChia || laNoiChia ? tr("Đề bài", "Sujet", "Task") : null}
         tenPhai={laVietChia ? tr("Bài làm", "Votre copie", "Your answer") : laNoiChia ? tr("Bài nói", "À l'oral", "Speaking") : null}
         anHuongDan={laVietChia || laNoiChia}
         tungCau={laNoiChia}
         deTrai={laVietChia || laNoiChia ? <DeBaiViet ex={ex} dam={dam} /> : null}
         phuTrai={laNgheChia && coLoiNghe
-          ? <LoiNgheBai key={graded ? "da-nop" : "chua-nop"} exId={ex.id} onMuaVip={onMuaVip} cau={canLam} dapAn={dapAnQcm} truocNop={!graded} thu={loiNgheThu} />
+          ? <LoiNgheBai key={graded ? "da-nop" : "chua-nop"} exId={ex.id} onMuaVip={onMuaVip} cau={canLam} dapAn={dapAnQcm} truocNop={!graded} thu={loiNgheThu} chiaDoi />
           : null}
         cau={dangGk ? [] : ex.questions.map((q, i) => ({ id: q.id, loai: laNoi && q.type === "open" ? "noi" : laVraiFaux(q) ? "vraiFaux" : q.type, xong: xongCau(q), dung: graded && autoQ(q) ? isGood(q) : undefined, node: questionCards[i] }))}
         tenPhan={ex.title}
         dongDaLam={moiCau.length > 0 ? tr(`Đã làm ${soCauXong} / ${moiCau.length}`, `${soCauXong} / ${moiCau.length} réponses`, `${soCauXong} / ${moiCau.length} answered`) : null}
         dauCauHoi={<>
           {theKetQua}
-          {kyNho && !graded && !dangGk && <div className="mb-4"><MeoKyNho ma={kyNho} /></div>}
+          {kyNho && !graded && <div className="mb-4"><MeoKyNho ma={kyNho} /></div>}
           {coGiamKhao && !graded && (
             <div role="tablist" className="mb-4 inline-flex rounded-xl bg-surface2 p-1">
               {[[false, tr("Từng câu", "Question par question", "One by one")], [true, tr("Giám khảo AI", "Examinateur IA", "AI examiner")]].map(([gt, nhan]) => (
@@ -2090,6 +2119,7 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
             {confirmCount != null && (
               <ConfirmSubmitModal count={confirmCount} onCancel={() => setConfirmCount(null)} onConfirm={() => { setConfirmCount(null); grade(false); }} />
             )}
+            {hopChanNoi}
           </>
         ) : (
           <>
@@ -2125,7 +2155,7 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
       <div className="mx-auto max-w-6xl">
       {toanMan && kyNho && <div className="mb-4"><MeoKyNho ma={kyNho} /></div>}
       <BocSoTu bat={soTu} ex={ex} stickyTop={zen ? FOCUS_TOP : 8}>
-      {ex.consigne && <KhoiDeBai html={ex.consigne} dam={dam} />}
+      {ex.consigne && <KhoiDeBai html={ex.consigne} dam={dam} ex={ex} />}
       {choSuaTruoc && !graded && !Object.keys(banTruoc).length && (
         <p className="m-0 mb-3 flex items-start gap-2 rounded-2xl bg-warn-soft px-4 py-3 text-[13px] font-semibold leading-relaxed text-ink">
           <RotateCcw size={15} className="mt-0.5 shrink-0 text-warn" />
@@ -2183,11 +2213,7 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
           )}
           <button type="button" disabled={dangCham || doiChamNoi} className={`${!zen && remaining != null ? "" : "ml-auto"} h-11 shrink-0 rounded-xl border-0 px-4 font-sans text-sm font-extrabold text-white shadow-md sm:px-6 transition-transform hover:-translate-y-0.5 motion-reduce:hover:translate-y-0`}
             style={{ background: dam, opacity: dangCham || doiChamNoi ? 0.6 : 1, cursor: dangCham || doiChamNoi ? "wait" : "pointer" }}
-            onClick={() => {
-              if (dangCham) return;
-              const n = getUnansweredQuestionsCount(answers, canLam);
-              if (n > 0) setConfirmCount(n); else grade(false);
-            }}>
+            onClick={nopBai}>
             {dangCham || doiChamNoi ? tr("Đang chấm…", "Correction en cours…", "Grading…") : <>{laNoi ? tr("Hoàn thành bài", "Terminer", "Finish") : <><span className="sm:hidden">{tr("Nộp bài", "Envoyer", "Submit")}</span><span className="hidden sm:inline">{t("submit_button")}</span></>}</>}
           </button>
         </div>
@@ -2196,6 +2222,7 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
             onCancel={() => setConfirmCount(null)}
             onConfirm={() => { setConfirmCount(null); grade(false); }} />
         )}
+        {hopChanNoi}
         </>
       ) : theKetQua}
       </div>

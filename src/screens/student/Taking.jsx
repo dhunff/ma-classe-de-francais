@@ -351,7 +351,7 @@ function Taking({ ex, name, setSubmissions, done, apiGiamKhao = null }) {
       )}
       <div className="mx-auto max-w-6xl">
       <BocSoTu bat ex={ex} stickyTop={zen ? FOCUS_TOP : 8}>
-      {ex.consigne && <KhoiDeBai html={ex.consigne} />}
+      {ex.consigne && <KhoiDeBai html={ex.consigne} ex={ex} />}
 
       {ex.imageUrl && (
         <div style={{ marginBottom: 16 }}>

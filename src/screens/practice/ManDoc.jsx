@@ -9,6 +9,7 @@ import { docSoTu, themTu, xoaTu, suaDoanTo } from "../../shared/soTu.js";
 import { baoLoiBai, LOAI_BAO_LOI } from "../../shared/baoLoiBai.js";
 import HoiLeon from "../../shared/HoiLeon.jsx";
 import { chiaTaiLieu, TaiLieuThe } from "./TaiLieuThe.jsx";
+import DichDe from "./DichDe.jsx";
 
 /* Màn làm bài ĐỌC (và NGHE, 09/12 chiều) chia đôi (09/12, theo chủ dự án: lấy BỐ CỤC và TÍNH NĂNG của một màn luyện đọc mẫu,
  * không lấy nhận diện của trang đó). Dùng cho mọi bài có văn bản đọc ở Luyện tập, giáo trình và bài được
@@ -85,15 +86,21 @@ const NHAN_LOAI = () => ({
 });
 
 /* Nút có lời giải thích hai dòng (tiêu đề + mô tả) khi rê chuột hoặc chọn bằng bàn phím. */
+/* 19/12: lời giải thích hiện theo STATE, không theo :hover/:focus-within của CSS. Bấm « Thoát » thì nút còn giữ
+   tiêu điểm trong lúc chuyển trang, nên bản CSS cũ để lại bóng tối kẹt trên màn hình. Bấm là ẩn và nhả tiêu điểm. */
 function NutGiai({ tieuDe, moTa, onClick, bat = false, canTrai = false, children, className = "", ...con }) {
+  const [hien, setHien] = useState(false);
   return (
-    <span className="group relative inline-flex">
-      <button type="button" onClick={onClick} aria-pressed={bat} aria-label={tieuDe}
+    <span className="relative inline-flex" onMouseEnter={() => setHien(true)} onMouseLeave={() => setHien(false)}>
+      <button type="button" aria-pressed={bat} aria-label={tieuDe}
+        onClick={(e) => { setHien(false); e.currentTarget.blur(); onClick?.(e); }}
+        onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) setHien(true); }} onBlur={() => setHien(false)}
+        onKeyDown={(e) => { if (e.key === "Escape") setHien(false); }}
         className={"grid h-9 min-w-9 cursor-pointer place-items-center rounded-xl border-0 px-2 font-sans text-sm font-bold transition-colors "
           + (bat ? "bg-primary-soft text-primary" : "bg-transparent text-soft hover:bg-surface2 hover:text-ink") + " " + className} {...con}>
         {children}
       </button>
-      <span role="tooltip" className={"pointer-events-none absolute top-full z-[70] mt-2 hidden w-60 rounded-xl bg-ink px-3 py-2 text-left shadow-lg group-hover:block group-focus-within:block " + (canTrai ? "left-0" : "right-0")}>
+      <span role="tooltip" className={"pointer-events-none absolute top-full z-[70] mt-2 w-60 rounded-xl bg-ink px-3 py-2 text-left shadow-lg " + (hien ? "block " : "hidden ") + (canTrai ? "left-0" : "right-0")}>
         <span className="block text-[13px] font-extrabold text-bg">{tieuDe}</span>
         <span className="mt-0.5 block text-xs font-medium leading-snug text-bg opacity-80">{moTa}</span>
       </span>
@@ -114,6 +121,7 @@ export function DeBaiViet({ ex, dam = "var(--mcf-primary)" }) {
         <div className="rounded-2xl border border-solid border-line bg-surface px-5 py-4">
           <span className="inline-block rounded-full px-2.5 py-0.5 text-xs font-extrabold text-white" style={{ background: dam }}>{tr("Đề bài", "Sujet", "Task")}</span>
           <div className="mt-2 text-[16.5px] leading-relaxed text-ink [&_p]:m-0 [&_p+p]:mt-2" dangerouslySetInnerHTML={{ __html: ex.consigne }} />
+          <DichDe ex={ex} />
         </div>
       )}
       {ex.imageUrl && (
@@ -440,6 +448,7 @@ export default function ManDoc({
               <div className="min-w-0">
                 <p className="m-0 text-xs font-extrabold uppercase tracking-wide text-soft">{tr("Hướng dẫn làm bài", "Consigne", "Instructions")}</p>
                 <div lang="fr" className="mt-1 text-[15px] font-semibold leading-relaxed text-ink [&_p]:m-0" dangerouslySetInnerHTML={{ __html: ex.consigne }} />
+                <DichDe ex={ex} />
               </div>
             </div>
           )}

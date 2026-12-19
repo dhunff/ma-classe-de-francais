@@ -1,11 +1,12 @@
 import React from "react";
 import { tr } from "../../shared/i18n.jsx";
 import { Leon } from "../../shared/leon.jsx";
+import DichDe from "./DichDe.jsx";
 
 /* Khối « Đề bài » ở màn làm bài (luyện tập + bài được giao), làm lại 01/11: Léon đọc đề
    trong bong bóng thoại. `dam` là màu đậm của kỹ năng, chỉ dùng làm nền nhãn (chữ trắng)
    để đọc được ở cả bản sáng lẫn tối. */
-export default function KhoiDeBai({ html, dam = "var(--mcf-primary)" }) {
+export default function KhoiDeBai({ html, dam = "var(--mcf-primary)", ex = null }) {
   return (
     <div className="mb-5 flex items-end gap-3">
       <Leon cam="hoc" size={72} className="shrink-0 max-sm:h-14 max-sm:w-14" />
@@ -14,6 +15,7 @@ export default function KhoiDeBai({ html, dam = "var(--mcf-primary)" }) {
         <span className="inline-block rounded-full px-2.5 py-0.5 text-xs font-extrabold text-white" style={{ background: dam }}>{tr("Đề bài", "Consigne", "Instructions")}</span>
         {/* Nội dung do giáo viên soạn, cùng mức tin cậy với văn bản đọc. */}
         <div className="mt-2 text-base font-semibold leading-relaxed text-ink" dangerouslySetInnerHTML={{ __html: html }} />
+        <DichDe ex={ex} />
       </div>
     </div>
   );

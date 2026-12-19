@@ -72,7 +72,7 @@ const boThe = (h) => (h || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").tri
 /* `thu`: dữ liệu dựng sẵn cho trang xem thử (preview.html), bỏ qua rpc. `cau`: câu hỏi của bài, để tô đáp án. */
 /* `truocNop` (09/12, màn Nghe chia đôi): cột trái hiện chỗ dành cho lời nghe từ lúc làm bài. Khi đó KHÔNG
    bao giờ in lời nghe (giáo viên đọc được cả trước khi nộp), chỉ báo bài có lời nghe và ai xem được. */
-export default function LoiNgheBai({ exId, onMuaVip, thu, cau, dapAn, truocNop = false }) {
+export default function LoiNgheBai({ exId, onMuaVip, thu, cau, dapAn, truocNop = false, chiaDoi = false }) {
   const [kq, setKq] = useState(thu);
   const [mo, setMo] = useState(null); // { p: số đoạn, so: [số câu] }
   useEffect(() => {
@@ -83,7 +83,24 @@ export default function LoiNgheBai({ exId, onMuaVip, thu, cau, dapAn, truocNop =
   }, [exId, thu]);
 
   if (kq === undefined) return <p className="m-0 mt-4 text-center text-sm text-soft"><Loader2 size={14} className="inline animate-spin" /> {tr("Đang tải lời nghe…", "Chargement de la transcription…", "Loading transcript…")}</p>;
-  if (!kq) return null;
+  /* 19/12 (chủ dự án): ở màn chia đôi, cột lời nghe không được trắng trơn. Trước khi nộp luôn báo lời nghe mở sau
+     khi nộp; nộp rồi mà bài chưa có lời nghe trong DB (hoặc lượt chưa ghi) thì nói thẳng. */
+  if (!kq || (kq.khoa === "chua_nop" && !truocNop)) {
+    if (!chiaDoi) return null;
+    return (
+      <section className="mt-5 flex items-start gap-3 rounded-3xl border border-dashed border-line bg-surface2 p-5 text-left">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary"><Headphones size={18} /></span>
+        <div className="min-w-0">
+          <p className="m-0 text-sm font-extrabold text-ink">{tr("Lời nghe", "Transcription", "Transcript")}</p>
+          <p className="m-0 mt-1 text-sm text-soft">{truocNop
+            ? tr("Lời nghe sẽ mở sau khi bạn nộp bài.", "La transcription s'ouvrira après l'envoi.", "The transcript opens after you submit.")
+            : !kq
+              ? tr("Bài nghe này chưa có lời nghe soạn sẵn. Chúng tôi đang bổ sung, bạn quay lại sau nhé.", "Ce document n'a pas encore de transcription. Nous la préparons, revenez plus tard.", "This recording has no transcript yet. We're adding it, check back later.")
+              : tr("Chưa đọc được lượt nộp vừa rồi. Tải lại trang để xem lời nghe.", "Votre envoi n'est pas encore enregistré. Rechargez la page pour voir la transcription.", "Your submission isn't recorded yet. Reload the page to see the transcript.")}</p>
+        </div>
+      </section>
+    );
+  }
   if (truocNop) {
     return (
       <section className="mt-5 flex items-start gap-3 rounded-3xl border border-dashed border-line bg-surface2 p-5 text-left">
@@ -92,7 +109,7 @@ export default function LoiNgheBai({ exId, onMuaVip, thu, cau, dapAn, truocNop =
           <p className="m-0 text-sm font-extrabold text-ink">{tr("Lời nghe và phân tích bài", "Transcription et analyse", "Transcript and analysis")}</p>
           <p className="m-0 mt-1 text-sm text-soft">{kq.khoa === "vip"
             ? tr("Bài này có lời nghe. Tài khoản VIP đọc được ở cột này sau khi nộp bài.", "Ce document a une transcription, lisible ici après envoi pour les comptes VIP.", "This recording has a transcript; VIP accounts can read it here after submitting.")
-            : tr("Lời nghe sẽ hiện ở cột này ngay khi bạn nộp bài, kèm chỗ chứa đáp án từng câu.", "La transcription apparaîtra ici dès l'envoi, avec l'emplacement de chaque réponse.", "The transcript will appear here once you submit, showing where each answer is.")}</p>
+            : tr("Lời nghe sẽ mở sau khi bạn nộp bài, kèm chỗ chứa đáp án từng câu.", "La transcription s'ouvrira après l'envoi, avec l'emplacement de chaque réponse.", "The transcript opens after you submit, showing where each answer is.")}</p>
         </div>
       </section>
     );
