@@ -423,6 +423,7 @@ export const KHOI_CD2 = {
   }
  ],
  "a1-cd2-tv-ban-be": [
+  { "loai": "hinh", "src": "/images/gt-a1/tv-cd2-entourage.webp", "alt": "Mon entourage : un ami, la meilleure amie, un voisin, un collègue, un camarade de classe, un colocataire" },
   {
    "loai": "doan",
    "html": "<h3>Bạn bè, hàng xóm, đồng nghiệp</h3>",
