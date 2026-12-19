@@ -525,6 +525,7 @@ export const KHOI_CD2 = {
   }
  ],
  "a1-cd2-np-so-huu": [
+  { "loai": "hinh", "src": "/images/gt-a1/np-cd2-so-huu.webp", "alt": "Les adjectifs possessifs : mon, ma, mes, ton, ta, tes, son, sa, ses, notre, nos, votre, vos, leur, leurs" },
   {
    "loai": "doan",
    "html": "<h3>a) Văn bản dẫn nhập: ảnh gia đình của Linh</h3><p><em>Voici ma famille. Mon père s'appelle Hùng, il est médecin. Ma mère s'appelle Mai. Mes parents sont très gentils. J'ai un frère : son prénom est Nam. Sa copine s'appelle Julie, elle est française. Ses yeux sont bleus. Et voici notre chien, Bông ! Et vous, comment s'appelle votre chien ? Vos enfants aiment les animaux ?</em></p>"
