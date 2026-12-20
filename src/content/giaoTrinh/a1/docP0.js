@@ -401,7 +401,7 @@ export const KHOI_P0 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>Lưới chấm bài Viết số 2 (15 điểm)</h3><p>Bài Viết số 2 chấm theo lưới tiêu chí. Bảng sau diễn giải các tiêu chí của lưới A1 hiện hành.</p>"
+   "html": "<h3>Lưới chấm bài Viết số 2 (15 điểm)</h3><p>Bài Viết số 2 chấm theo lưới A1 hiện hành của France Éducation International: năm tiêu chí, mỗi tiêu chí 3 điểm. Mỗi tiêu chí chỉ có bốn mức: 0 (không làm, quá ít), 0,5 (dưới mức A1), 2 (đạt A1), 3 (trên A1).</p><p><strong>Điểm liệt độ dài:</strong> viết dưới một nửa số từ đề yêu cầu (đề 40 từ thì từ 19 từ trở xuống) là 0 điểm cả bài số 2. Lạc đề hoàn toàn thì 0 điểm ở ba tiêu chí đầu.</p>"
   },
   {
    "loai": "bang",
@@ -413,88 +413,84 @@ export const KHOI_P0 = {
    ],
    "hang": [
     [
-     "Respect de la consigne (Tôn trọng yêu cầu đề)",
-     "0 đến 1",
-     "Đúng loại văn bản, đúng chủ đề, đủ độ dài tối thiểu",
-     "Đề yêu cầu mời bạn đi ăn sinh nhật, em lại kể kỳ nghỉ; chỉ viết 25 từ"
+     "Réalisation de la tâche (Hoàn thành yêu cầu đề)",
+     "0 / 0,5 / 2 / 3",
+     "Đúng loại tin nhắn, trả lời đủ các ý đề hỏi (ngày, giờ, nơi, hoạt động...) bằng câu đơn giản",
+     "Đề hỏi 3 ý, chỉ trả lời 1 ý; đề mời đi sinh nhật lại kể kỳ nghỉ"
     ],
     [
-     "Correction sociolinguistique (Phù hợp văn hóa giao tiếp)",
-     "0 đến 1",
+     "Cohérence et cohésion (Mạch lạc, liên kết)",
+     "0 / 0,5 / 2 / 3",
+     "Câu nối với nhau bằng et, mais, alors, parce que; ý sắp xếp hợp lý",
+     "Liệt kê các câu rời không nối, ý nhảy lung tung"
+    ],
+    [
+     "Adéquation sociolinguistique (Phù hợp văn hóa giao tiếp)",
+     "0 / 0,5 / 2 / 3",
      "Có lời chào và lời kết phù hợp, dùng tu/vous đúng người nhận",
      "Viết cho bạn thân mà mở đầu Madame, Monsieur; không chào, không ký tên"
     ],
     [
-     "Capacité à informer et/ou à décrire (Khả năng cung cấp thông tin, mô tả)",
-     "0 đến 4",
-     "Trả lời đủ các ý đề hỏi (ngày, giờ, nơi, hoạt động...) bằng câu đơn giản",
-     "Đề hỏi 3 ý, chỉ trả lời 1 ý"
-    ],
-    [
-     "Lexique, orthographe lexicale (Từ vựng, chính tả từ)",
-     "0 đến 3",
+     "Lexique (Từ vựng)",
+     "0 / 0,5 / 2 / 3",
      "Từ vựng đủ cho chủ đề, viết đúng chính tả từ thông dụng",
      "Viết « restorant », dùng một từ lặp lại liên tục"
     ],
     [
-     "Morphosyntaxe, orthographe grammaticale (Ngữ pháp)",
-     "0 đến 4",
+     "Morphosyntaxe (Ngữ pháp)",
+     "0 / 0,5 / 2 / 3",
      "Chia động từ hiện tại đúng, giống và số đúng, câu đơn giản đúng cấu trúc",
      "« Je suis 20 ans », « nous mange »"
-    ],
-    [
-     "Cohérence et cohésion (Mạch lạc, liên kết)",
-     "0 đến 2",
-     "Câu nối với nhau bằng et, mais, après, parce que; ý sắp xếp hợp lý",
-     "Liệt kê các câu rời không nối, ý nhảy lung tung"
     ]
    ]
   },
   {
    "loai": "doan",
-   "html": "<h3>Lưới chấm bài Nói (25 điểm)</h3><p>Bài Nói chấm theo hai nhóm tiêu chí: tiêu chí riêng cho từng phần thi và tiêu chí ngôn ngữ chung cho cả bài.</p>"
+   "html": "<h3>Lưới chấm bài Nói (25 điểm)</h3><p>Bài Nói chấm theo lưới A1 hiện hành của France Éducation International: ba tiêu chí cho ba phần thi (12 điểm) và ba tiêu chí ngôn ngữ chung cho cả bài (13 điểm). Mỗi tiêu chí chỉ có bốn mức: không làm, dưới mức A1, đạt A1, trên A1.</p>"
   },
   {
    "loai": "bang",
    "cot": [
     "Nhóm",
     "Tiêu chí",
+    "Điểm",
     "Diễn giải"
    ],
    "hang": [
     [
-     "Phần 1. Entretien dirigé",
-     "Peut se présenter et parler de soi",
+     "Phần 1",
+     "Réalisation de la tâche : entretien dirigé",
+     "0 / 1 / 2,5 / 4",
      "Giới thiệu được bản thân, trả lời câu hỏi cá nhân đơn giản (tên, tuổi, quốc tịch, sở thích...)"
     ],
     [
-     "Phần 2. Échange d'informations",
-     "Peut poser des questions personnelles simples",
-     "Đặt được câu hỏi đúng ý thẻ từ khóa, hiểu câu trả lời của giám khảo"
+     "Phần 2",
+     "Réalisation de la tâche : échange d'informations",
+     "0 / 1 / 2,5 / 4",
+     "Đặt được câu hỏi đúng ý thẻ từ khóa, đa dạng, hiểu câu trả lời của giám khảo"
     ],
     [
-     "Phần 3. Dialogue simulé",
-     "Peut demander ou donner quelque chose, se débrouiller avec les nombres, les quantités, l'argent",
-     "Hoàn thành giao dịch: hỏi giá, nói số lượng, trả tiền đúng"
-    ],
-    [
-     "Phần 3. Dialogue simulé",
-     "Peut utiliser les formes de politesse élémentaires",
-     "Dùng Bonjour, s'il vous plaît, merci, au revoir, je voudrais"
+     "Phần 3",
+     "Réalisation de la tâche : dialogue simulé",
+     "0 / 1 / 2,5 / 4",
+     "Hoàn thành giao dịch (hỏi giá, nói số lượng, trả tiền đúng) và dùng phép lịch sự cơ bản (Bonjour, s'il vous plaît, merci, au revoir)"
     ],
     [
      "Toàn bài",
-     "Lexique (étendue et maîtrise)",
+     "Lexique",
+     "0 / 1 / 3 / 5",
      "Có đủ từ cho các chủ đề quen thuộc, dùng từ đúng"
     ],
     [
      "Toàn bài",
      "Morphosyntaxe",
+     "0 / 1 / 2,5 / 4",
      "Dùng đúng một số cấu trúc đơn giản đã học (chia động từ, câu hỏi, giống, số)"
     ],
     [
      "Toàn bài",
      "Maîtrise du système phonologique",
+     "0 / 1 / 2,5 / 4",
      "Phát âm đủ rõ để người nghe hiểu, dù còn giọng nước ngoài"
     ]
    ]

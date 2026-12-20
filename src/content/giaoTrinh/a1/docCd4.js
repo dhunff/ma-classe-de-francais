@@ -2073,22 +2073,20 @@ export const KHOI_CD4 = {
    "loai": "bang",
    "cot": [
     "Tiêu chí",
+    "Điểm",
     "Thí sinh cần làm được",
     "Dấu hiệu chưa đạt"
    ],
    "hang": [
     [
-     "Peut demander ou donner quelque chose, se débrouiller avec les nombres, les quantités, l'argent",
-     "Nói rõ món muốn mua, số lượng, hỏi giá, hiểu giá giám khảo nói, đưa đúng số tiền, kiểm tra tiền thối",
-     "Chỉ đọc tên món, không nói số lượng, đưa sai tiền vì không nghe được giá"
-    ],
-    [
-     "Peut utiliser les formes de politesse élémentaires",
-     "Bonjour, s'il vous plaît, merci, au revoir, je voudrais, vous avez... ?",
-     "Không chào, dùng « je veux » với người bán, quên cảm ơn"
+     "Réalisation de la tâche : dialogue simulé (gồm cả phép lịch sự)",
+     "0 / 1 / 2,5 / 4",
+     "Nói rõ món muốn mua, số lượng, hỏi giá, hiểu giá giám khảo nói, đưa đúng số tiền, kiểm tra tiền thối; chào, s'il vous plaît, merci, au revoir, je voudrais, vous avez... ?",
+     "Chỉ đọc tên món, không nói số lượng, đưa sai tiền vì không nghe được giá; không chào, dùng « je veux » với người bán, quên cảm ơn"
     ],
     [
      "Lexique, morphosyntaxe, phonologie (chung cho cả bài nói)",
+     "5 + 4 + 4",
      "Từ thực phẩm và đơn vị đúng, mạo từ bộ phận, số và giá đọc rõ",
      "Lẫn du / de la, đọc số sai, âm mũi thành « ng »"
     ]
@@ -2096,7 +2094,7 @@ export const KHOI_CD4 = {
   },
   {
    "loai": "doan",
-   "html": "<p>điểm tối đa từng tiêu chí với lưới chấm chính thức hiện hành (xem Phần 0, mục 3.4).</p>"
+   "html": "<p>Lưới đầy đủ của cả bài Nói (25 điểm) ở Phần 0, mục Lưới chấm bài Nói.</p>"
   },
   {
    "loai": "doan",

@@ -29,12 +29,11 @@ la(lech.chua_chac === false && lech.diem.monologue === 3, "0, 3, 5 ở thang 0/1
    bật theo TỔNG: ba tổng không có cặp nào trong vòng 3 điểm. */
 const tat = (v) => ({ diem: { monologue: v, interaction: v, lexique: v, morpho: v, phono: v } });
 la(gopDiemPO("B2", [tat(0), tat(3), tat(5)]).chua_chac, "ba tổng 0, 15, 25 không có cặp nào gần nhau thì chưa chắc");
-la(gopDiemPO("A1", [{ diem: { entretien: 0 } }, { diem: { entretien: 2.5 } }, { diem: { entretien: 5 } }]).chua_chac, "A1: ba lượt cách nhau quá 1 điểm ở một tiêu chí thì chưa chắc");
-
-// A1 thang nửa điểm: lệch quá 1 điểm mới tính là lớn.
-la(!gopDiemPO("A1", [{ diem: { entretien: 3 } }, { diem: { entretien: 4 } }]).can_luot_ba, "A1: lệch 1 điểm chưa cần lượt ba");
-la(gopDiemPO("A1", [{ diem: { entretien: 2.5 } }, { diem: { entretien: 4 } }]).can_luot_ba, "A1: lệch 1,5 điểm cần lượt ba");
-la(gopDiemPO("A1", [{ diem: { entretien: 3 } }, { diem: { entretien: 3.5 } }]).diem.entretien === 3.5, "A1: trung bình 3,25 về mức nửa điểm gần nhất, hoà lấy cao");
+// A1 (20/12) dùng thang bốn mức như A2: lệch quá MỘT mức mới tính là lớn.
+la(!gopDiemPO("A1", [{ diem: { entretien: 1 } }, { diem: { entretien: 2.5 } }]).can_luot_ba, "A1: lệch một mức chưa cần lượt ba");
+la(gopDiemPO("A1", [{ diem: { entretien: 1 } }, { diem: { entretien: 4 } }]).can_luot_ba, "A1: lệch hai mức cần lượt ba");
+la(gopDiemPO("A1", [{ diem: { entretien: 2.5 } }, { diem: { entretien: 4 } }]).diem.entretien === 4, "A1: trung bình 3,25 về mức gần nhất trên grille, hoà lấy cao");
+la(gopDiemPO("A1", [{ diem: { lexique: 1 } }, { diem: { lexique: 5 } }, { diem: { lexique: 3 } }]).diem.lexique === 3, "A1: lexique 0/1/3/5, ba lượt lấy trung vị");
 
 // Giá trị lạ bị bỏ, không kẹp; lượt rỗng không tính.
 const bo = gopDiemPO("B1", [{ diem: { entretien: 3, phono: 9, lexique: 3 } }, { diem: { entretien: 2.5, phono: "x" } }, { tong_quat: "rỗng" }, null]);

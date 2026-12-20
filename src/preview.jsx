@@ -1224,8 +1224,8 @@ const apiGkThu = async (b) => {
   if (b.viec === "bat_dau") { apiGkThu.n = 0; return { ok: true, phienId: "thu", kieu: "nhap_vai", cap: "A1", replique: GK_LOI[0], audio: "", fin: false }; }
   if (b.viec === "luot") { apiGkThu.n += 1; return { ok: true, chep_loi: b.chu ?? "Bonjour madame, je voudrais une baguette.", replique: GK_LOI[Math.min(apiGkThu.n, 3)], audio: "", fin: apiGkThu.n >= 3 }; }
   return { ok: true, ket_qua: {
-    diem: { dialogue: 3, politesse: 3, lexique: 2, morpho: 1.5, phono: 2 }, tong: { tong: 11.5, toiDa: 17 },
-    ly_do: { dialogue: "Bạn hỏi mua được và đổi sang món khác khi hết bánh.", politesse: "Chào, cảm ơn, tạm biệt đầy đủ.", lexique: "Đủ từ cho tình huống, còn lặp « je veux ».", morpho: "Thiếu mạo từ ở « je voudrais croissant ».", phono: "Một vài từ máy chép lệch, có thể do phát âm chưa rõ." },
+    diem: { dialogue: 2.5, lexique: 3, morpho: 2.5, phono: 2.5 }, tong: { tong: 10.5, toiDa: 17 },
+    ly_do: { dialogue: "Bạn hỏi mua được và đổi sang món khác khi hết bánh, chào, cảm ơn, tạm biệt đầy đủ.", lexique: "Đủ từ cho tình huống, còn lặp « je veux ».", morpho: "Thiếu mạo từ ở « je voudrais croissant ».", phono: "Một vài từ máy chép lệch, có thể do phát âm chưa rõ." },
     tong_quat: "Bạn giữ được cuộc mua bán tới cuối và lịch sự. Lần sau dùng « je voudrais » thay cho « je veux » và nhớ mạo từ.",
     loi: [{ trich: "je voudrais croissant", sua: "je voudrais un croissant", loai: "article", giai_thich: "Danh từ đếm được cần mạo từ." }],
     cau_hay: [{ cau: "Alors, je vais prendre un croissant, s'il vous plaît.", khi_nao: "khi người bán báo hết món bạn muốn" }],

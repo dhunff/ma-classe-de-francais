@@ -2102,27 +2102,28 @@ export const KHOI_CD1 = {
    "loai": "bang",
    "cot": [
     "Tiêu chí",
+    "Điểm",
     "Giám khảo kiểm tra"
    ],
    "hang": [
     [
-     "Hiểu và trả lời đúng câu hỏi",
-     "Thí sinh hiểu câu hỏi đơn giản về bản thân và trả lời phù hợp, có thể xin nhắc lại"
+     "Réalisation de la tâche : entretien dirigé (phần 1)",
+     "0 / 1 / 2,5 / 4",
+     "Hiểu câu hỏi đơn giản về bản thân, trả lời phù hợp; nói được tên, tuổi, quốc tịch, nơi ở, nghề hoặc lớp, sở thích bằng câu đơn giản, có thêm chi tiết nhỏ"
     ],
     [
-     "Giới thiệu bản thân",
-     "Nói được tên, tuổi, quốc tịch, nơi ở, nghề hoặc lớp, sở thích bằng câu đơn giản"
-    ],
-    [
-     "Từ vựng (toàn bài Nói)",
+     "Lexique (toàn bài Nói)",
+     "0 / 1 / 3 / 5",
      "Có đủ từ cơ bản cho tình huống"
     ],
     [
-     "Ngữ pháp (toàn bài Nói)",
+     "Morphosyntaxe (toàn bài Nói)",
+     "0 / 1 / 2,5 / 4",
      "Dùng đúng một số cấu trúc đơn giản đã học (être, avoir, động từ -er, hợp giống)"
     ],
     [
-     "Phát âm (toàn bài Nói)",
+     "Phonologie (toàn bài Nói)",
+     "0 / 1 / 2,5 / 4",
      "Phát âm đủ rõ để người nghe hiểu được"
     ]
    ]

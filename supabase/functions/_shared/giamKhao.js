@@ -45,7 +45,7 @@ export function tieuChiPhien(cap, kieu) {
   const g = GRILLE_PO[cap];
   if (!g) return [];
   const nhiemVu = {
-    A1: { tro_chuyen: ["entretien"], nhap_vai: ["dialogue", "politesse"], tranh_luan: ["entretien"] },
+    A1: { tro_chuyen: ["entretien"], nhap_vai: ["dialogue"], tranh_luan: ["entretien"] },
     A2: { tro_chuyen: ["entretien"], nhap_vai: ["interaction"], tranh_luan: ["interaction"] },
     B1: { tro_chuyen: ["entretien"], nhap_vai: ["interaction"], tranh_luan: ["point_de_vue"] },
     B2: { tro_chuyen: ["interaction"], nhap_vai: ["interaction"], tranh_luan: ["interaction"] },

@@ -3,7 +3,9 @@
  * Éducation international (chủ dự án cung cấp, A1 · A2 · B1 · B2). Mỗi thang
  * cộng đúng 25.
  *
- * A1 dùng thang cũ chấm từng nửa điểm; A2–B2 dùng thang mới bốn mức:
+ * 20/12: A1 cũng dùng thang mới bốn mức (grille A1 bản delfdalf.ch « Nouvelles grilles »,
+ * entretien/échange/dialogue 0/1/2,5/4, lexique 0/1/3/5, morpho/phono 0/1/2,5/4).
+ * A1 đến B2 dùng thang mới bốn mức:
  *   Non répondu ou production insuffisante / En dessous du niveau ciblé /
  *   Au niveau ciblé / Au-dessus (niveau +).
  * `muc` là ĐÚNG các giá trị in trên tờ grille, không nội suy thêm.
@@ -25,15 +27,14 @@ const NHAN_MUC = (cap) => [
 
 export const GRILLE_PO = {
   A1: {
-    kieu: "nua",
+    kieu: "bon",
     criteres: [
-      { id: "entretien", max: 5, nhom: "Entretien dirigé", label: "Peut se présenter et parler de soi en répondant à des questions personnelles simples, lentement et clairement formulées.", vi: "Giới thiệu bản thân, trả lời câu hỏi cá nhân đơn giản." },
-      { id: "echange", max: 4, nhom: "Échange d'informations", label: "Peut poser des questions personnelles simples sur des sujets familiers et concrets et manifester qu'il/elle a compris la réponse.", vi: "Đặt câu hỏi đơn giản và cho thấy đã hiểu câu trả lời." },
-      { id: "dialogue", max: 4, nhom: "Dialogue simulé", label: "Peut demander ou donner quelque chose à quelqu'un, comprendre ou donner des instructions simples sur des sujets concrets de la vie quotidienne.", vi: "Hỏi, đưa đồ vật; hiểu và đưa chỉ dẫn đơn giản đời thường." },
-      { id: "politesse", max: 3, nhom: "Dialogue simulé", label: "Peut établir un contact social de base en utilisant les formes de politesse les plus élémentaires.", vi: "Chào hỏi, dùng công thức lịch sự cơ bản." },
-      { id: "lexique", max: 3, nhom: "Pour l'ensemble de l'épreuve", label: "Lexique (étendue) / correction lexicale", vi: "Vốn từ và dùng từ đúng." },
-      { id: "morpho", max: 3, nhom: "Pour l'ensemble de l'épreuve", label: "Morphosyntaxe / correction grammaticale", vi: "Ngữ pháp, cấu trúc câu." },
-      { id: "phono", max: 3, nhom: "Pour l'ensemble de l'épreuve", label: "Maîtrise du système phonologique", vi: "Phát âm dễ hiểu." },
+      { id: "entretien", max: 4, nhom: "Compétences pragmatique et sociolinguistique", label: "Réalisation de la tâche : entretien dirigé", vi: "Hoàn thành phần trò chuyện có hướng dẫn." },
+      { id: "echange", max: 4, nhom: "Compétences pragmatique et sociolinguistique", label: "Réalisation de la tâche : échange d'informations", vi: "Hoàn thành phần trao đổi thông tin (đặt câu hỏi từ thẻ)." },
+      { id: "dialogue", max: 4, nhom: "Compétences pragmatique et sociolinguistique", label: "Réalisation de la tâche : dialogue simulé", vi: "Hoàn thành phần hội thoại tình huống, kể cả phép lịch sự." },
+      { id: "lexique", max: 5, nhom: "Compétence linguistique", label: "Lexique", vi: "Từ vựng." },
+      { id: "morpho", max: 4, nhom: "Compétence linguistique", label: "Morphosyntaxe", vi: "Ngữ pháp." },
+      { id: "phono", max: 4, nhom: "Compétence linguistique", label: "Maîtrise du système phonologique", vi: "Phát âm." },
     ],
   },
   A2: {
