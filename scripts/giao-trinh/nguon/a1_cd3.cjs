@@ -353,6 +353,13 @@ EX("Bài NP4.4 (Bậc 4) Khảo sát lớp", "Préparez 6 questions (heure, fré
 A("NP4.4", "Gợi ý câu hỏi: À quelle heure tu te lèves ? • Tu prends le petit-déjeuner tous les jours ? • Tu vas au travail / à l'école comment ? • Tu fais souvent du sport ? • Tu regardes la télé le soir ? • À quelle heure tu te couches ? Câu so sánh: Lan se lève à 6 h, mais Minh se lève à 7 h. Nous faisons souvent du sport.");
 
 // ---- 3.5
+H3("Làm quen Nói phần 2: đặt câu hỏi từ thẻ từ khoá");
+NOTE("Nói phần 2 (Échange d'informations):", "Ở bài kiểm tra giữa chặng 1 và đề DELF A1, bạn rút thẻ, mỗi thẻ chỉ có MỘT từ khoá (« Réveil ? »). Bạn phải biến nó thành **một câu hỏi đầy đủ có động từ** và hỏi giám khảo. Ví dụ: Réveil ? → À quelle heure est-ce que vous vous réveillez ? • Sport ? → Vous faites du sport ? • Famille ? → Vous avez des frères et sœurs ? Hỏi giám khảo thì dùng **vous**. Không đọc to từ khoá rồi dừng: « Sport ? » một mình không được điểm.");
+T(["Thẻ", "Câu hỏi mẫu"], [
+  ["Prénom ?", "Comment est-ce que vous vous appelez ?"], ["Famille ?", "Vous avez des enfants ?"], ["Réveil ?", "À quelle heure est-ce que vous vous réveillez ?"],
+  ["Petit-déjeuner ?", "Qu'est-ce que vous prenez au petit-déjeuner ?"], ["Sport ?", "Vous faites du sport ? Quand ?"], ["Week-end ?", "Qu'est-ce que vous faites le week-end ?"],
+], W2);
+P("Trên FRACILE: luyện với giám khảo AI ở cuối bài « Hỏi giờ và hỏi tần suất » (6 thẻ, giám khảo trả lời từng câu hỏi của bạn).");
 H2("3.5 Giới từ thời gian");
 H3("a) Văn bản dẫn nhập: thông tin câu lạc bộ thể thao");
 P("_Club Sport Plus : ouvert du lundi au samedi, de 7 h à 22 h. Fermé le dimanche. Cours de yoga le mardi et le jeudi à 18 h 30. Cours de natation pour enfants le mercredi après-midi. Attention : lundi 25 mai, le club est fermé. En été, en juillet et en août, le club ouvre à 8 h._");
@@ -599,6 +606,7 @@ NOTE("Bản chép lời [TP]:", "Coucou chéri, c'est Julie. Je rentre tard ce s
 NOTE("Bản chép lời [JR]:", "Coucou Hugo, c'est maman. Je rentre à 19 h 30 ce soir, je suis au travail. Fais la vaisselle et promène le chien, s'il te plaît. Et achète des œufs au supermarché, pour la crêpe partie de ta sœur demain. Il y a de l'argent sur la table de la cuisine. Bisous !");
 A("Bài nghe 3", "[TP] 1 vers 21 h • 2 C, D • 3 du pain • 4 B • 5 le supermarché est fermé. [JR] 1 19 h 30 • 2 A, C • 3 des œufs • 4 A • 5 pour la fête (crêpe partie) de sa sœur demain.");
 NOTE("Chiến lược rút ra:", "1. Gạch chân từ hỏi trước khi nghe, đoán loại thông tin (giờ, ngày, đồ vật). 2. Tin nhắn có **từ đổi ý**: non pardon, au lieu de, annulé, finalement. Đáp án là thông tin sau các từ này. 3. Lần nghe 1 ghi nhanh số và từ khóa; lần nghe 2 kiểm tra. 4. Câu chọn 2 hình: nghe đủ cả hai việc, đừng dừng ở việc đầu tiên.");
+NOTE("Chuẩn bị dạng Nghe bài 4: ghép 5 hội thoại ngắn với 6 hình", "Ở bài kiểm tra giữa chặng 1 và đề DELF A1, bài Nghe 4 có 5 hội thoại rất ngắn và **6 hình**: một hình là **bẫy, không dùng**. Cách làm: 1. Có 30 giây trước khi nghe: nhìn nhanh cả 6 hình, gọi tên bằng tiếng Pháp nơi chốn hoặc hành động của mỗi hình (au café, à la gare, il fait la cuisine...). 2. Mỗi hội thoại chỉ nghe tìm MỘT từ khoá khớp với hình. 3. Không chắc thì để trống, nghe lần 2 rồi điền; hình còn thừa ở cuối thường là hình bẫy. 4. Mỗi hình dùng một lần.");
 H2("7.2 Kỹ năng phụ: Compréhension des écrits (lịch hoạt động)");
 P("**[TP]** _Médiathèque Jean Moulin. Horaires : mardi et jeudi de 13 h à 19 h • mercredi et samedi de 10 h à 18 h • vendredi de 10 h à 20 h • fermée le dimanche et le lundi. Atelier « Conversation en français » : le samedi de 10 h 30 à 12 h, gratuit, inscription à l'accueil. Prêt de livres : 3 semaines maximum. Fermeture du 1er au 15 août._");
 P("**[JR]** _Maison des jeunes « Le Spot ». Ouverte du mardi au samedi, de 14 h à 19 h ; le mercredi de 10 h à 19 h. Activités : théâtre le mardi à 17 h • hip-hop le mercredi à 15 h • jeux vidéo le vendredi de 17 h à 19 h • sortie vélo le samedi à 14 h (apportez votre casque !). Inscription : 10 € par an. Pour les jeunes de 11 à 17 ans._");

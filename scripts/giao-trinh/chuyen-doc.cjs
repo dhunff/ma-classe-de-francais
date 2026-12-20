@@ -41,7 +41,7 @@ const CAU_HINH = {
       "2.5": "a1-cd2-tv-vat-nuoi", "2.6": "a1-cd2-tv-ban-be", "2.7": null,
       "3.1": "a1-cd2-np-so-huu", "3.2": "a1-cd2-np-mao-tu", "3.3": "a1-cd2-np-tinh-tu", "3.4": "a1-cd2-np-vi-tri", "3.5": "a1-cd2-np-cest",
       4: "a1-cd2-giao-tiep", 5: "a1-cd2-ngu-am", 6: "a1-cd2-doc-hieu",
-      "7.1": "a1-cd2-de-doc", "7.2": "a1-cd2-de-noi-1",
+      "7.1": "a1-cd2-de-doc", "7.2": "a1-cd2-de-noi-1", "7.3": "a1-cd2-de-nghe",
       8: "a1-cd2-on-lai", 9: "a1-cd2-kiem-tra", 10: "a1-cd2-tu-danh-gia", 11: "a1-cd2-tong-ket", 12: null, 13: null,
     },
   },

@@ -573,24 +573,26 @@ bt("ÔL2", "gta1cd2ol2", "a1-cd2-on-lai", "Ôn: đặt câu hỏi", "dien", { th
   5: ["Tu as des frères ?", "Vous avez des frères et sœurs ?", "Est-ce que tu as des frères et sœurs ?", "Tu as des frères et des sœurs ?"], 6: ["Tu es de quelle nationalité ?", "Vous êtes de quelle nationalité ?", "Quelle est votre nationalité ?"],
   7: ["C'est qui ?", "Qui c'est ?"], 8: ["Comment il est ?", "Comment est-il ?"] } });
 
-/* Bài kiểm tra cuối chủ đề 2: A, B, C, D (25 phút), đủ bốn phần. */
+/* Bài kiểm tra cuối chủ đề 2 (file prompt Phần 5, 20/12): khung 25 điểm như CĐ3 đến CĐ5, Nghe 6 + Từ vựng
+   và ngữ pháp 9 + Đọc 5 + Viết 5 (tin nhắn 40 từ). Phần A (nghe) chờ audio CD2-TEST-01. */
 {
-  const A = exSau(/^A\. Từ vựng/), B = exSau(/^B\. Ngữ pháp/);
-  const dA = ["tante", "cousin", "travailleur", "veuve", "roux"], dB = ["sa", "Mon", "de", "sportives", null, "gentille", "C'est", "quatre-vingt-douze"];
+  const B = exSau(/^B\. Từ vựng và ngữ pháp/);
+  const dB = ["tante", "cousin", "travailleur", "sa", "Mon", "de", "sportives", "gentille", "C'est"];
   them({ id: "gta1cd2kt", bai: "a1-cd2-kiem-tra", ten: `${CD} · Bài kiểm tra cuối chủ đề`, timeLimit: 25,
-    consigne: "Bốn phần: Từ vựng, Ngữ pháp, Đọc (văn bản bên trên), Viết. Đạt từ 50% thì sang Chủ đề 3.",
+    consigne: "Ba phần trên máy: Từ vựng và ngữ pháp, Đọc (văn bản bên trên), Viết tin nhắn 40 từ. Phần Nghe vào bài khi có audio. Đạt từ 50% thì sang Chủ đề 3.",
     van: `<p><strong>Phần C.</strong> ${vanSau(NG, /^C\. Đọc hiểu/)[0]}</p>`,
     cau: () => [
-      ...A.items.map((it, i) => dien(`Từ vựng. ${tron(it)}`, [dA[i]])),
-      ...B.items.map((it, i) => (i === 4 ? qcm("Ngữ pháp. Chọn câu đúng :", ["C'est un petit chat noir.", "C'est un noir petit chat.", "C'est un chat noir petit."], 0, "Đáp án: C'est un petit chat noir. « petit » (nhóm BAGS) đứng trước danh từ, tính từ màu đứng sau.") : dienHoacChon(`Ngữ pháp. ${tron(it)}`, dB[i]))),
+      ...B.items.map((it, i) => dienHoacChon(`${i < 3 ? "Từ vựng" : "Ngữ pháp"}. ${tron(it)}`, dB[i])),
       dien("Đọc. Oliver arrive quel jour ?", ["dimanche", "le dimanche", "Il arrive dimanche"]), dien("Đọc. Oliver arrive à quelle heure ?", ["À 11 h", "11 h", "11h", "à 11h", "à 11 heures", "onze heures"]),
       qcmXoay("Đọc. Comment reconnaître Oliver ?", ["Il est grand, il a les cheveux blonds et il porte un pull vert.", "Il est petit, il a les cheveux noirs et il porte un pull bleu.", "Il est grand, il a les cheveux roux et il porte une veste verte."], 0),
       dien("Đọc. Oliver a combien de sœurs ?", ["Deux", "2", "deux sœurs", "Il a deux sœurs"]),
       qcmXoay("Đọc. Qu'est-ce que Hugo demande à Nina ?", ["De venir avec lui à la gare.", "De préparer un gâteau pour Oliver.", "D'écrire un message à Oliver."], 0),
-      viet("Viết. Décrivez une personne de votre famille (30 à 40 mots) : nom, âge, profession ou classe, physique, caractère."),
+      viet("Viết. Vous avez un nouveau correspondant français, Tom. Écrivez-lui un message pour présenter votre famille : combien de personnes, leur âge, leur physique et leur caractère. Posez-lui une question. (40 mots minimum)",
+        "Salut Tom ! Dans ma famille, nous sommes quatre. Mon père a cinquante ans, il est grand et très drôle. Ma mère est petite et gentille. J'ai une sœur, elle a douze ans, elle est bavarde mais sympa. Et toi, tu as des frères et sœurs ? À bientôt ! Minh"),
     ] });
+  CHUA_AUDIO.push("gta1cd2kt: phần A (nghe, 6 điểm) chờ audio CD2-TEST-01");
 }
-for (const [k, ma] of [["NP5.2", "CD2-GR-01"], ["NA1", "CD2-PHON-01"], ["NA2", "CD2-PHON-02"]]) CHUA_AUDIO.push(`CD2 ${k}: chờ audio ${ma}`);
+for (const [k, ma] of [["NP5.2", "CD2-GR-01"], ["NA1", "CD2-PHON-01"], ["NA2", "CD2-PHON-02"], ["Bài nghe 1 (a1-cd2-de-nghe)", "CD2-CO-01 TP/JR"]]) CHUA_AUDIO.push(`CD2 ${k}: chờ audio ${ma}`);
 
 /* ===== CHỦ ĐỀ 3 (Vie quotidienne) ===== */
 NG = CD3; MA = "a1-cd3"; CD = "Vie quotidienne";
@@ -1364,7 +1366,7 @@ for (const [i, b] of BAI.entries()) {
   if (thay) {
     ra.push(`do $$ begin if exists (select 1 from public.attempts where exercise_id = ${q(b.id)}) then raise exception 'Bài ${b.id} đã có lượt làm, không thay câu hỏi'; end if; end $$;`);
     // Văn bản và đề bài cũng đổi (ảnh thay chữ): ghi lại hai cột này, không đụng meta, title, quyền giao.
-    ra.push(`update public.exercises set reading_text = ${q(exRow.reading_text)}, consigne = ${q(exRow.consigne)} where id = ${q(b.id)} and store = 'assignment';`);
+    ra.push(`update public.exercises set reading_text = ${q(exRow.reading_text)}, consigne = ${q(exRow.consigne)} where id = ${q(b.id)};`);  // bài đã xuất bản nằm ở kho practice: không lọc theo kho
     ra.push(`delete from public.questions where exercise_id = ${q(b.id)};`);
     ra.push(`insert into public.questions (id, exercise_id, ord, type, prompt, payload, answer_key, explanation) values\n  ${dong};`);
     continue;

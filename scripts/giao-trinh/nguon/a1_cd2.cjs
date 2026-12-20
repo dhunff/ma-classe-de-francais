@@ -689,6 +689,21 @@ T(["Học sinh nói", "Sửa", "Lý do"], [
   ["Mon ami ? Grand. Sympa.", "Mon ami s'appelle Bảo. Il est grand et sympa.", "Trả lời câu đầy đủ, thêm chi tiết"],
 ], W3);
 
+H2("7.3 Kỹ năng phụ: Compréhension de l'oral (tin nhắn thoại tả người)");
+NOTE("Cách làm bài nghe:", "Dạng bài Nghe 2 của đề (tin nhắn thoại) và câu tả người ở bài kiểm tra giữa chặng 1: nghe **2 lần**, có 30 giây đọc câu hỏi trước. Câu chọn hình: trước khi nghe, nhìn 3 hình và gọi tên điểm KHÁC nhau (tóc dài hay ngắn, có kính hay không, cao hay thấp). Lúc nghe chỉ cần bắt đúng các từ đó.");
+H3("Bài nghe 1. Tin nhắn thoại: ai đến đón? (5 điểm)");
+P("[AUDIO: CD2-CO-01 TP / CD2-CO-01 JR]");
+EX("", "Lisez les questions. Écoutez le message et répondez.", [
+  "[TP] Qui va chercher Claire à l'aéroport ? A. Son frère  B. Son cousin  C. Son oncle / [JR] Qui va chercher Léo à l'école ? A. Sa grand-mère  B. Sa tante  C. Sa sœur  (1 point)",
+  "[HÌNH: TP: A. người đàn ông cao, tóc ngắn màu nâu, đeo kính; B. người đàn ông thấp, tóc dài, không kính; C. người đàn ông cao, hói, không kính. JR: A. người phụ nữ thấp, tóc trắng ngắn, đeo kính; B. người phụ nữ cao, tóc vàng dài; C. người phụ nữ thấp, tóc đen dài, không kính] Quelle est la personne ? (2 points)",
+  "[TP] Il a quel âge ? / [JR] Elle a quel âge ? (1 point)",
+  "[TP] Il arrive à quelle heure ? / [JR] Elle arrive à quelle heure ? (1 point)",
+]);
+NOTE("Bản chép lời [TP]:", "Allô Claire, c'est Marc. Désolé, je ne peux pas venir à l'aéroport ce soir. C'est mon cousin Julien qui vient te chercher. Il a trente-deux ans. Il est grand, il a les cheveux courts et bruns, et il porte des lunettes. Il arrive à vingt heures quinze, devant la sortie numéro deux. Bon voyage, à demain !");
+NOTE("Bản chép lời [JR]:", "Coucou Léo, c'est maman. Ce soir, je travaille tard. C'est ta grand-mère qui vient te chercher à l'école. Elle a soixante-huit ans. Elle est petite, elle a les cheveux blancs et courts, et elle porte des lunettes. Elle arrive à seize heures trente, devant le portail. Bisous, à ce soir !");
+A("Bài nghe 1 CĐ2", "[TP] 1 B (mon cousin Julien) • 2 A (grand, cheveux courts et bruns, lunettes) • 3 32 ans • 4 20 h 15. [JR] 1 A (ta grand-mère) • 2 A (petite, cheveux blancs et courts, lunettes) • 3 68 ans • 4 16 h 30.");
+NOTE("Chiến lược rút ra:", "1. Câu « Qui ? » trả lời bằng **quan hệ gia đình** (cousin, grand-mère), không phải tên riêng. 2. Bẫy hay gặp: người nhắn tin (Marc, maman) KHÔNG phải người đến đón. 3. Hình đúng phải khớp CẢ BA chi tiết (chiều cao, tóc, kính); hình sai thường đúng một chi tiết, sai chi tiết còn lại. 4. Số tuổi từ 70 đến 99 nghe kỹ: soixante-huit (68) khác soixante-dix-huit (78).");
+
 // ================= 8. ÔN LẠI =================
 H1("8. Ôn lại Chủ đề 1");
 EX("Bài ÔL1. Hoàn thành hồ sơ", "Complétez avec être, avoir, s'appeler, habiter.", ["Ma sœur ___ Linh.", "Elle ___ vingt ans.", "Elle ___ étudiante.", "Elle ___ à Hanoï.", "Mes parents ___ vietnamiens.", "Ils ___ deux enfants.", "Nous ___ un chat.", "Tu ___ comment ?", "Vous ___ à Paris ?", "Je ___ fille unique."]);
@@ -699,20 +714,25 @@ A("ÔL2", "1. Comment il s'appelle / Comment s'appelle ton frère • 2. Quel â
 // ================= 9. KIỂM TRA =================
 BR();
 H1("9. Bài kiểm tra cuối chủ đề (25 điểm, 25 phút)");
-H2("A. Từ vựng (5 điểm)");
-EX("", "Complétez.", ["La sœur de mon père est ma ___ .", "Le fils de ma tante est mon ___ .", "Le contraire de « paresseux » : ___ .", "Ma grand-mère n'a plus de mari, il est mort : elle est ___ .", "Il a les cheveux ___ (màu đỏ hung)."]);
-H2("B. Ngữ pháp (8 điểm)");
+H2("A. Nghe (6 điểm)");
+P("[AUDIO: CD2-TEST-01] Nghe 2 lần.");
+EX("", "Répondez.", ["Qui parle ? A. La mère de Sophie  B. La tante de Sophie  C. L'amie de Sophie  (1 point)", "[HÌNH: A. cô bé cao, tóc vàng dài, váy đỏ; B. cô bé thấp, tóc nâu ngắn, kính, váy đỏ; C. cô bé thấp, tóc nâu ngắn, không kính, áo xanh] Quelle est Emma ? (2 points)", "Emma a quel âge ? (1 point)", "Emma a combien de frères ? (1 point)", "Comment est Emma ? A. Timide  B. Bavarde  C. Paresseuse  (1 point)"]);
+NOTE("Bản chép lời:", "Bonjour Sophie, c'est Nathalie, ta tante. Demain, ma fille Emma vient chez toi pour la fête. Elle a neuf ans. Elle est petite, elle a les cheveux bruns et courts, elle porte des lunettes et une robe rouge. Elle a deux frères, mais ils ne viennent pas. Attention, Emma est un peu timide ! Merci et à demain !");
+H2("B. Từ vựng và ngữ pháp (9 điểm)");
 EX("", "Choisissez ou complétez.", [
+  "La sœur de mon père est ma ___ .", "Le fils de ma tante est mon ___ .", "Le contraire de « paresseux » : ___ .",
   "Paul aime (son / sa) ___ sœur.", "(Ma / Mon) ___ amie s'appelle Inès.", "Je n'ai pas (un / de) ___ chien.", "Mes sœurs sont (sportifs / sportives) ___ .",
-  "C'est un chat (noir petit / petit noir) → ___ .", "Ma mère est (gentil) ___ .", "(C'est / Il est) ___ mon voisin.", "92 en lettres : ___ .",
+  "Ma mère est (gentil) ___ .", "(C'est / Il est) ___ mon voisin.",
 ]);
-H2("C. Đọc hiểu (6 điểm)");
+H2("C. Đọc hiểu (5 điểm)");
 P("_Salut Nina ! Je te présente mon correspondant anglais, Oliver. Il arrive dimanche à 11 h à la gare. Il a 16 ans. Il est grand, il a les cheveux blonds et il porte un pull vert. Il est drôle et très poli. Il a deux sœurs et un chien. Tu peux venir avec moi à la gare ? Merci ! Hugo_");
-EX("", "Répondez.", ["Oliver arrive quel jour et à quelle heure ? (2 points)", "Comment reconnaître Oliver ? (2 éléments, 2 points)", "Oliver a combien de sœurs ? (1 point)", "Qu'est-ce que Hugo demande à Nina ? (1 point)"]);
-H2("D. Viết (6 điểm)");
-P("_Décrivez une personne de votre famille (30 à 40 mots) : nom, âge, profession ou classe, physique, caractère._");
-P("Chấm: nội dung đủ 5 ý (2,5 đ) • hợp giống, tính từ sở hữu đúng (2 đ) • từ vựng phù hợp (1 đ) • độ dài (0,5 đ).");
-A("Bài kiểm tra", "A. 1 tante • 2 cousin • 3 travailleur • 4 veuve • 5 roux. B. 1 sa • 2 Mon • 3 de • 4 sportives • 5 un petit chat noir • 6 gentille • 7 C'est • 8 quatre-vingt-douze. C. 1 dimanche, 11 h • 2 grand, cheveux blonds, pull vert (2 ý) • 3 deux • 4 de venir avec lui à la gare. D. Theo thang chấm.");
+EX("", "Répondez.", ["Oliver arrive quel jour et à quelle heure ? (1 point)", "Comment reconnaître Oliver ? (2 éléments, 2 points)", "Oliver a combien de sœurs ? (1 point)", "Qu'est-ce que Hugo demande à Nina ? (1 point)"]);
+NOTE("Cách viết tin nhắn 40 từ chuẩn DELF A1 (Viết bài 2):", "Bài kiểm tra giữa chặng 1 và đề DELF A1 có bài viết tin nhắn **tối thiểu 40 từ** (15 trên 25 điểm phần Viết). Viết theo khung 4 bước: **1. Lời chào**: Salut Tom ! / Bonjour Madame, • **2. Trả lời ĐỦ mọi ý đề hỏi**, mỗi ý một câu, nối bằng et, mais • **3. Một câu hỏi ngắn** cho người nhận: Et toi, tu as des frères ? • **4. Lời kết + ký tên**: À bientôt ! Lan. Đếm từ trước khi nộp: lời chào và tên cũng tính là từ, nhưng thiếu một ý của đề là mất điểm nội dung dù đủ 40 từ.");
+H2("D. Viết (5 điểm)");
+P("_Vous avez un nouveau correspondant français, Tom. Écrivez-lui un message pour présenter votre famille : combien de personnes, leur âge, leur physique et leur caractère. Posez-lui une question. (40 mots minimum)_");
+P("Chấm: lời chào, lời kết, câu hỏi cho người nhận (1 đ) • nội dung đủ các ý (1,5 đ) • hợp giống, tính từ sở hữu đúng (1,5 đ) • từ nối, độ dài từ 40 từ (1 đ).");
+P("_Bài mẫu: Salut Tom ! Dans ma famille, nous sommes quatre. Mon père a cinquante ans, il est grand et très drôle. Ma mère est petite et gentille. J'ai une sœur, elle a douze ans, elle est bavarde mais sympa. Et toi, tu as des frères et sœurs ? À bientôt ! Minh (49 mots)_");
+A("Bài kiểm tra", "A. 1 B (ta tante) • 2 B (petite, cheveux bruns et courts, lunettes, robe rouge) • 3 9 ans • 4 deux • 5 A (timide). B. 1 tante • 2 cousin • 3 travailleur • 4 sa • 5 Mon • 6 de • 7 sportives • 8 gentille • 9 C'est. C. 1 dimanche, 11 h • 2 grand, cheveux blonds, pull vert (2 ý) • 3 deux • 4 de venir avec lui à la gare. D. Theo thang chấm.");
 
 // ================= 10. TỰ ĐÁNH GIÁ =================
 H1("10. Tự đánh giá");
@@ -753,7 +773,7 @@ H1("13. Phụ lục giáo viên");
 H2("13.1 Danh sách audio cần thu âm");
 T(["Mã", "Nội dung", "Vị trí"], [
   ["CD2-GR-01", "10 số từ 70 đến 100", "NP5.2"], ["CD2-PHON-01", "10 tính từ: nam hay nữ", "NA1"], ["CD2-PHON-02", "10 cụm số ít / số nhiều", "NA2"],
-  ["CD2-PHON-03", "dictée", "5.3"], ["(tùy chọn)", "4 hội thoại mục 4", "4.1 đến 4.4"], ["(tùy chọn)", "Bộ câu hỏi Nói 1 và 2 (giọng giám khảo)", "7.2"],
+  ["CD2-PHON-03", "dictée", "5.3"], ["CD2-CO-01 TP / JR", "Tin nhắn thoại tả người đến đón", "7.3"], ["CD2-TEST-01", "Tin nhắn thoại của dì: tả Emma", "9 A"], ["(tùy chọn)", "4 hội thoại mục 4", "4.1 đến 4.4"], ["(tùy chọn)", "Bộ câu hỏi Nói 1 và 2 (giọng giám khảo)", "7.2"],
 ], W3);
 P("Bản chép lời nằm ngay dưới từng bài (khung « Bản chép lời »). Tốc độ chậm vừa, mỗi bài đọc 2 lần.");
 H2("13.2 Kế hoạch 6 buổi (90 phút/buổi)");

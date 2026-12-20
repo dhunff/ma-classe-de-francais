@@ -93,6 +93,7 @@ const CD2 = {
     b("a1-cd2-doc-hieu", "hoc", "Đọc hiểu theo chủ đề"),
     b("a1-cd2-de-doc", "luyenDe", "Đọc: thư mời, tin nhắn, email"),
     b("a1-cd2-de-noi-1", "luyenDe", "Nói phần 1: câu hỏi về gia đình"),
+    b("a1-cd2-de-nghe", "luyenDe", "Nghe: tin nhắn thoại tả người"),
     b("a1-cd2-on-lai", "tongKet", "Ôn lại Chủ đề 1"),
     b("a1-cd2-kiem-tra", "tongKet", "Bài kiểm tra cuối chủ đề", { loai: "kiemTra", nguongDat: 0.5 }),
     b("a1-cd2-tu-danh-gia", "tongKet", "Tự đánh giá"),

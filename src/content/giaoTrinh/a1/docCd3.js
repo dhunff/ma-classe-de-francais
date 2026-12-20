@@ -928,6 +928,50 @@ export const KHOI_CD3 = {
   {
    "loai": "doan",
    "html": "<h3>f) Bài tập</h3><p>Réponses : a.</p><ul><li>Le mercredi.</li><li>b.</li></ul><ul><li>De 8 h à 16 h.</li><li>c.</li></ul><ul><li>Il est trois heures.</li><li>d.</li></ul><ul><li>À 20 h 45.</li><li>e.</li></ul><ul><li>Deux fois.</li><li>f.</li></ul><ul><li>À onze heures.</li><li>g.</li></ul><ul><li>Une heure et demie.</li><li>h.</li></ul><p>Non, rarement.</p>"
+  },
+  {
+   "loai": "doan",
+   "html": "<h3>Làm quen Nói phần 2: đặt câu hỏi từ thẻ từ khoá</h3><p>Ở bài kiểm tra giữa chặng 1 và đề DELF A1, bạn rút thẻ, mỗi thẻ chỉ có MỘT từ khoá (« Réveil ? »). Bạn phải biến nó thành <strong>một câu hỏi đầy đủ có động từ</strong> và hỏi giám khảo bằng <strong>vous</strong>. « Sport ? » nói một mình không được điểm.</p>"
+  },
+  {
+   "loai": "bang",
+   "cot": [
+    "Thẻ",
+    "Câu hỏi mẫu"
+   ],
+   "hang": [
+    [
+     "Prénom ?",
+     "Comment est-ce que vous vous appelez ?"
+    ],
+    [
+     "Famille ?",
+     "Vous avez des enfants ?"
+    ],
+    [
+     "Réveil ?",
+     "À quelle heure est-ce que vous vous réveillez ?"
+    ],
+    [
+     "Petit-déjeuner ?",
+     "Qu'est-ce que vous prenez au petit-déjeuner ?"
+    ],
+    [
+     "Sport ?",
+     "Vous faites du sport ? Quand ?"
+    ],
+    [
+     "Week-end ?",
+     "Qu'est-ce que vous faites le week-end ?"
+    ]
+   ]
+  },
+  {
+   "loai": "dongVaiAI",
+   "id": "gtdv-cd3-5",
+   "ten": "Luyện với giám khảo: 6 thẻ từ khoá",
+   "vai": "Bạn là thí sinh. Lần lượt dùng 6 thẻ Prénom ?, Famille ?, Réveil ?, Petit-déjeuner ?, Sport ?, Week-end ? để đặt 6 câu hỏi đầy đủ cho giám khảo (dùng vous), mỗi lượt một câu.",
+   "ai": "Giám khảo DELF. Trả lời ngắn từng câu hỏi của bạn. Bạn chỉ nói từ khoá trơn thì giám khảo đề nghị bạn đặt lại một câu hỏi đầy đủ."
   }
  ],
  "a1-cd3-np-gioi-tu": [
@@ -1636,6 +1680,17 @@ export const KHOI_CD3 = {
   }
  ],
  "a1-cd3-de-nghe": [
+  {
+   "loai": "luuY",
+   "tieuDe": "Chuẩn bị dạng Nghe bài 4: ghép 5 hội thoại ngắn với 6 hình",
+   "ds": [
+    "Ở bài kiểm tra giữa chặng 1 và đề DELF A1, bài Nghe 4 có 5 hội thoại rất ngắn và <strong>6 hình</strong>: một hình là <strong>bẫy, không dùng</strong>.",
+    "1. Có 30 giây trước khi nghe: nhìn nhanh cả 6 hình, gọi tên bằng tiếng Pháp nơi chốn hoặc hành động của mỗi hình (au café, à la gare, il fait la cuisine...).",
+    "2. Mỗi hội thoại chỉ nghe tìm MỘT từ khoá khớp với hình.",
+    "3. Không chắc thì để trống, nghe lần 2 rồi điền; hình còn thừa ở cuối thường là hình bẫy.",
+    "4. Mỗi hình dùng một lần."
+   ]
+  },
   {
    "loai": "luuY",
    "tieuDe": "Chiến lược rút ra",

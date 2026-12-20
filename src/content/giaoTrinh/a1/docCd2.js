@@ -1697,10 +1697,34 @@ export const KHOI_CD2 = {
    "doiTuong": "JR"
   }
  ],
+ "a1-cd2-de-nghe": [
+  {
+   "loai": "luuY",
+   "tieuDe": "Cách làm bài nghe",
+   "ds": [
+    "Dạng bài Nghe 2 của đề (tin nhắn thoại) và câu tả người ở bài kiểm tra giữa chặng 1: nghe <strong>2 lần</strong>, có 30 giây đọc câu hỏi trước. Câu chọn hình: trước khi nghe, nhìn 3 hình và gọi tên điểm KHÁC nhau (tóc dài hay ngắn, có kính hay không, cao hay thấp). Lúc nghe chỉ cần bắt đúng các từ đó."
+   ]
+  },
+  {
+   "loai": "doan",
+   "html": "<h3>Bài nghe 1. Tin nhắn thoại: ai đến đón? (5 điểm)</h3><p>Bài nghe có hai bản: <strong>[TP]</strong> anh Marc nhắn Claire về người đón ở sân bay, <strong>[JR]</strong> mẹ nhắn Léo về người đón ở trường. Bốn câu hỏi: ai đến đón (quan hệ gia đình), chọn hình người đó, tuổi, giờ đến.</p><p>Phần nghe có audio sẽ mở ngay tại đây khi thu âm xong (CD2-CO-01).</p>"
+  },
+  {
+   "loai": "luuY",
+   "tieuDe": "Chiến lược rút ra",
+   "ds": [
+    "1. Câu « Qui ? » trả lời bằng <strong>quan hệ gia đình</strong> (cousin, grand-mère), không phải tên riêng. 2. Bẫy hay gặp: người nhắn tin KHÔNG phải người đến đón. 3. Hình đúng phải khớp CẢ BA chi tiết (chiều cao, tóc, kính); hình sai thường đúng một chi tiết, sai chi tiết còn lại. 4. Số tuổi từ 70 đến 99 nghe kỹ: soixante-huit (68) khác soixante-dix-huit (78)."
+   ]
+  }
+ ],
  "a1-cd2-kiem-tra": [
   {
    "loai": "doan",
-   "html": "<p>Bài kiểm tra làm trong <strong>25 phút</strong>, gồm bốn phần: Từ vựng, Ngữ pháp, Đọc hiểu, Viết. Làm một mạch, không xem lại bài học. Đạt từ 50 % thì sang Chủ đề 3.</p><p>Trước khi làm, bạn nên làm bài <strong>Ôn lại</strong> của chủ đề này và làm lại bài Kiểm tra đầu vào để so sánh.</p>"
+   "html": "<p>Bài kiểm tra làm trong <strong>25 phút</strong>, 25 điểm, gồm bốn phần như các chủ đề sau: <strong>Nghe</strong> (6 điểm), <strong>Từ vựng và ngữ pháp</strong> (9 điểm), <strong>Đọc hiểu</strong> (5 điểm), <strong>Viết</strong> (5 điểm). Làm một mạch, không xem lại bài học. Đạt từ 50 % thì sang Chủ đề 3.</p><p>Trước khi làm, bạn nên làm bài <strong>Ôn lại</strong> của chủ đề này và làm lại bài Kiểm tra đầu vào để so sánh.</p><p>Phần Nghe (CD2-TEST-01) sẽ vào bài kiểm tra khi thu âm xong.</p>"
+  },
+  {
+   "loai": "doan",
+   "html": "<h3>Cách viết tin nhắn 40 từ chuẩn DELF A1 (Viết bài 2)</h3><p>Bài kiểm tra giữa chặng 1 và đề DELF A1 có bài viết tin nhắn <strong>tối thiểu 40 từ</strong> (15 trên 25 điểm phần Viết). Viết theo khung 4 bước:</p><ol><li><strong>Lời chào</strong> : Salut Tom ! / Bonjour Madame,</li><li><strong>Trả lời ĐỦ mọi ý đề hỏi</strong>, mỗi ý một câu, nối bằng et, mais.</li><li><strong>Một câu hỏi ngắn</strong> cho người nhận : Et toi, tu as des frères ?</li><li><strong>Lời kết và ký tên</strong> : À bientôt ! Lan</li></ol><p>Ô viết có bộ đếm từ ở góc dưới. Lời chào và tên cũng tính là từ, nhưng thiếu một ý của đề là mất điểm nội dung dù đủ 40 từ.</p>"
   }
  ],
  "a1-cd2-tu-danh-gia": [
