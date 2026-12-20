@@ -1419,7 +1419,19 @@ const nhanDang = (q) => laVraiFaux(q) ? tr("Đúng / Sai", "Vrai / Faux", "True 
   : q.type === "fill" ? tr("Điền từ", "Complétez", "Fill in") : q.type === "ordre" ? tr("Sắp xếp câu", "Remettez en ordre", "Word order")
   : q.type === "apparier" ? tr("Nối cặp", "Associez", "Matching") : q.type === "qcm" ? tr("Trắc nghiệm", "QCM", "Multiple choice") : QTYPES[q.type];
 
-export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang = null, kyNho = null, baiTiep = null, onMuaVip = null, apiGoiY = API_GOI_Y, apiBaoLoi = undefined, loiNgheThu = undefined, toanMan = false, apiGiamKhao = null }) {
+export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, chamBang = null, kyNho = null, baiTiep = null, onMuaVip = null, apiGoiY = API_GOI_Y, apiBaoLoi = undefined, loiNgheThu = undefined, toanMan = false, apiGiamKhao = null }) {
+  /* Bốc thẻ (Kiểm tra giữa chặng 1, Nói phần 2): meta.bocThe = { tien, so }. Trong các câu có đề bắt đầu
+     bằng `tien`, mỗi lượt chỉ giữ `so` câu rút ngẫu nhiên, như thí sinh rút thẻ lúc bắt đầu chuẩn bị.
+     Rút lại khi bấm Làm lại (luotBoc). Câu nói không chấm điểm nên bỏ bớt câu không ảnh hưởng điểm. */
+  const [luotBoc, setLuotBoc] = useState(0);
+  const ex = useMemo(() => {
+    const bt = exGoc?.bocThe;
+    if (!bt?.tien || !bt?.so || !Array.isArray(exGoc.questions)) return exGoc;
+    const the = exGoc.questions.filter((q) => (q.prompt || "").startsWith(bt.tien));
+    if (the.length <= bt.so) return exGoc;
+    const giu = new Set([...the].sort(() => Math.random() - 0.5).slice(0, bt.so).map((q) => q.id));
+    return { ...exGoc, questions: exGoc.questions.filter((q) => !the.includes(q) || giu.has(q.id)) };
+  }, [exGoc, luotBoc]);
   const [answers, setAnswers] = useState({});
   const [confirmCount, setConfirmCount] = useState(null);   // ⚠️ copie incomplète
   const [chanNoi, setChanNoi] = useState(false);   // bài Nói chưa có bản ghi nào: chặn Hoàn thành
@@ -1648,7 +1660,7 @@ export function PracticeWorkspace({ ex, back, onFinish, soTu = false, chamBang =
     phat("tiep");
     moLuc.current = Date.now(); demCau.current.datLai();
     gradedRef.current = false; setGraded(false); setAnswers({}); setRemote(null); setDiemMayChu(null); setLuotId(null);
-    setDiemNoi({}); setLuotLai(Date.now()); setBanTruoc({});
+    setDiemNoi({}); setLuotLai(Date.now()); setBanTruoc({}); setLuotBoc((n) => n + 1);
   };
 
   /* Điểm hiển thị phải cộng theo ĐƠN VỊ, không theo số câu: một bảng OUI/NON

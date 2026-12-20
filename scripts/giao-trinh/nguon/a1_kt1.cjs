@@ -98,7 +98,7 @@ EX("", null, [
   "Le rendez-vous de départ est quel jour ? (1 point)",
   "Le nouveau rendez-vous est à quelle heure ? (2 points)",
   "Qu'est-ce qu'il faut faire ? (1 point)",
-  "Écrivez le numéro de téléphone : 0_ ___ ___ ___ ___ (1 point)",
+  "Écrivez le numéro de téléphone (5 groupes de 2 chiffres) : __ __ __ __ __ (1 point)",
 ]);
 NOTE("Bản chép lời [TP]:", "Bonjour monsieur Tran, ici le cabinet du docteur Leroy. Votre rendez-vous de jeudi est annulé. Nous vous proposons vendredi, à onze heures moins le quart, au lieu de neuf heures. Merci de rappeler pour confirmer au zéro quatre, soixante-dix-huit, quatre-vingt-douze, quinze, trente. Bonne journée !");
 NOTE("Bản chép lời [JR]:", "Bonjour, ici l'école de musique Mozart. Le cours de guitare de Lina de mardi est annulé, le professeur est malade. Le cours a lieu samedi à quinze heures quarante-cinq, et pas à quatorze heures. Merci de rappeler l'école pour confirmer au zéro trois, quatre-vingt-un, soixante-quatorze, vingt-deux, quatre-vingt-dix. Merci !");
@@ -167,7 +167,7 @@ EX("", null, [
 BR();
 H1("3. Production écrite (25 điểm)");
 H2("Bài 1 (10 điểm)");
-P("**[TP]** _Vous voulez vous inscrire au centre sportif « Forme et Santé ». Complétez la fiche._");
+P("**[TP]** _Vous voulez vous inscrire au centre sportif « Forme et Santé ». Complétez la fiche. Cours proposés : yoga (lundi, mercredi 19 h) • zumba (mardi 18 h 30) • natation (samedi 9 h)._");
 P("**[JR]** _Vous voulez vous inscrire au club sport de votre collège. Complétez la fiche._");
 T(["[TP] Fiche d'inscription", "[JR] Fiche d'inscription"], [
   ["Nom : ___", "Nom : ___"], ["Prénom : ___", "Prénom : ___"], ["Date de naissance : ___", "Âge : ___"], ["Nationalité : ___", "Nationalité : ___"],
@@ -198,7 +198,6 @@ P("_Vous posez des questions à l'examinateur à l'aide des cartes. Vous tirez 6
 T(["Thẻ 1 đến 4", "Thẻ 5 đến 8", "Thẻ 9 đến 12"], [
   ["Prénom ?", "Frères et sœurs ?", "Réveil ?"], ["Nationalité ?", "Enfants ?", "Petit-déjeuner ?"], ["Âge ?", "Animal ?", "Week-end ?"], ["Profession ? [TP] / Classe ? [JR]", "Cheveux ?", "Ménage ?"],
 ], W3);
-P("Ví dụ câu hỏi tốt: _Réveil ?_ → _À quelle heure est-ce que vous vous réveillez ?_ • _Animal ?_ → _Vous avez un animal ?_ • _Ménage ?_ → _Qui fait le ménage chez vous ?_");
 H2("4.3 Lưới chấm Nói (thang 25, điều chỉnh cho bài kiểm tra 2 phần)");
 T(["Tiêu chí", "Điểm", "Mô tả mức tối đa"], [
   ["Phần 1. Peut se présenter et parler de soi, de sa famille, de sa journée", "0 đến 7", "Trả lời được mọi câu hỏi bằng câu đầy đủ, có thêm chi tiết; hiểu câu hỏi mà không cần nhắc lại nhiều"],
@@ -247,6 +246,7 @@ P("_Salut Pierre ! Mon nouveau travail est super. Je travaille du lundi au vendr
 H3("Bài mẫu [JR] (66 từ)");
 P("_Salut Hugo ! Je m'appelle Minh, j'ai 13 ans. J'habite à Hanoï avec mes parents et ma sœur. Mon père est grand et drôle, ma mère est petite et gentille. Ma sœur a 9 ans, elle est bavarde ! Le matin, je me lève à 6 h et je vais à l'école à vélo. Après l'école, je fais mes devoirs. Et toi ? À bientôt ! Minh_");
 H2("5.4 Nói: gợi ý chấm nhanh");
+P("Giáo viên bốc 6 trong 12 thẻ cho thí sinh; KHÔNG cho xem câu mẫu trước khi thi. Ví dụ câu hỏi tốt (chỉ dùng khi chữa bài): _Réveil ?_ → _À quelle heure est-ce que vous vous réveillez ?_ • _Animal ?_ → _Vous avez un animal ?_ • _Ménage ?_ → _Qui fait le ménage chez vous ?_");
 T(["Mức", "Phần 1 (/7)", "Phần 2 (/7)"], [
   ["Tốt", "6 đến 7: trả lời đủ, câu đầy đủ, có chi tiết", "6 đến 7: 6 câu hỏi đúng, đa dạng (est-ce que, quel, à quelle heure)"],
   ["Đạt", "4 đến 5: trả lời được đa số, câu ngắn, vài lỗi", "4 đến 5: 4 đến 5 câu hỏi hiểu được"],

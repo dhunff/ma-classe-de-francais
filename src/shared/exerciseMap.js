@@ -48,6 +48,8 @@ export const EX_META = [
   "vocabulaire", "explications",
   /* Bài nói ở màn luyện tập (01/11): bật bộ ghi âm. */
   "ghiAm",
+  /* Bốc ngẫu nhiên một số câu mỗi lượt (20/12, Nói phần 2 Kiểm tra giữa chặng 1). */
+  "bocThe",
   /* isPremium + price: Builder.jsx:336 ghi hai trường này khi giáo viên bật
      "bài trả phí". Thiếu chúng ở đây thì `toRows` lặng lẽ vứt đi — giáo viên
      bật khoá, bấm lưu, bài quay về miễn phí, và KHÔNG có gì báo. Cả tường phí

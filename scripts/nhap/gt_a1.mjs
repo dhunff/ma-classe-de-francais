@@ -1242,7 +1242,7 @@ CHUA_AUDIO.push("CD5 4.6 (đóng vai hai người) không chuyển: chỉ hợp 
   const mauI = (dt) => { const i = NG.findIndex((e) => e.k === "h3" && e.x.startsWith(`Bài mẫu [${dt}]`)); return tron(NG[i + 1].x); };
   for (const [c, dt] of [[0, "TP"], [1, "JR"]]) them({ id: `gta1kt1viet${dt.toLowerCase()}`, bai: "a1-c1-kiem-tra", dt, ten: `${CD} · Kiểm tra giữa chặng: Viết (${TEN_DT[dt]})`, timeLimit: 30,
     consigne: "Hai bài, 30 phút. Bài 1: điền phiếu (thông tin có thể tưởng tượng nhưng phải hợp lý). Bài 2: viết tin nhắn, ít nhất 40 từ.",
-    cau: () => [phieu(doanDt(b1, dt).s, bangPhieu.rows.map((r) => tron(r[c]).replace(/\s*:\s*_*$/, ""))), viet(doanDt(b2, dt).s, mauI(dt))] });
+    cau: () => [phieu(doanDt(b1, dt).s + (dt === "TP" ? " Cours proposés : yoga (lundi, mercredi 19 h) • zumba (mardi 18 h 30) • natation (samedi 9 h)." : ""), bangPhieu.rows.map((r) => tron(r[c]).replace(/\s*:\s*_*$/, ""))), viet(doanDt(b2, dt).s, mauI(dt))] });
 
   // Nói: phần 1 lấy 8 trong 10 câu (bỏ « épeler » và câu thứ 7, đề cho chọn 6 đến 8); phần 2: 6 thẻ.
   const poI = h1(/^4\. Production orale/);
@@ -1250,9 +1250,12 @@ CHUA_AUDIO.push("CD5 4.6 (đóng vai hai người) không chuyển: chỉ hợp 
   // Thẻ 1 đến 4 có « Profession ? [TP] / Classe ? [JR] »: hỏi giám khảo « classe » thì lạ, nên cả hai bản dùng Nationalité và Âge.
   const THE = { TP: [["Nationalité ?", "Quelle est votre nationalité ?"], ["Âge ?", "Quel âge avez-vous ?"]] };
   THE.JR = THE.TP;
-  const theChung = [["Frères et sœurs ?", "Vous avez des frères et sœurs ?"], ["Animal ?", "Vous avez un animal ?"], ["Réveil ?", "À quelle heure est-ce que vous vous réveillez ?"], ["Ménage ?", "Qui fait le ménage chez vous ?"]];
-  for (const dt of ["TP", "JR"]) them({ id: `gta1kt1noi${dt.toLowerCase()}`, bai: "a1-c1-kiem-tra", dt, ghiAm: true, ten: `${CD} · Kiểm tra giữa chặng: Nói (${TEN_DT[dt]})`,
-    consigne: "Phần 1 (Entretien dirigé): trả lời câu hỏi của giám khảo bằng câu trọn vẹn. Phần 2 (Échange d'informations): với mỗi thẻ, đặt MỘT câu hỏi cho giám khảo (dùng vous, có động từ).",
+  // Phần 6 (20/12): đủ 12 thẻ của đề, mỗi lượt bốc 6 (meta.bocThe); câu mẫu ở answer_key, chỉ hiện sau khi nộp.
+  const theChung = [["Prénom ?", "Comment vous appelez-vous ?"], ["Frères et sœurs ?", "Vous avez des frères et sœurs ?"], ["Enfants ?", "Vous avez des enfants ?"], ["Animal ?", "Vous avez un animal ?"],
+    ["Cheveux ?", "Vous avez les cheveux longs ou courts ?"], ["Réveil ?", "À quelle heure est-ce que vous vous réveillez ?"], ["Petit-déjeuner ?", "Qu'est-ce que vous prenez au petit-déjeuner ?"],
+    ["Week-end ?", "Qu'est-ce que vous faites le week-end ?"], ["Ménage ?", "Qui fait le ménage chez vous ?"], ["Profession ?", "Qu'est-ce que vous faites dans la vie ?"]];
+  for (const dt of ["TP", "JR"]) them({ id: `gta1kt1noi${dt.toLowerCase()}`, bai: "a1-c1-kiem-tra", dt, ghiAm: true, bocThe: { tien: "Phần 2.", so: 6 }, ten: `${CD} · Kiểm tra giữa chặng: Nói (${TEN_DT[dt]})`,
+    consigne: "Phần 1 (Entretien dirigé): trả lời câu hỏi của giám khảo bằng câu trọn vẹn. Phần 2 (Échange d'informations): bạn bốc ngẫu nhiên 6 trong 12 thẻ; với mỗi thẻ, đặt MỘT câu hỏi cho giám khảo (dùng vous, có động từ).",
     cau: () => [...boHoi(dt).map((x) => viet(`Phần 1. ${x}`)), ...[...THE[dt], ...theChung].map(([t, m]) => viet(`Phần 2. Posez une question à l'examinateur avec la carte : « ${t} »`, m))] });
 
   CHUA_AUDIO.push("KT1 Nghe (25 điểm): bài 1 đến 3 chờ audio KT1-CO-01..03 TP/JR, bài 4 chờ audio KT1-CO-04 và 6 hình");
@@ -1355,7 +1358,7 @@ for (const [i, b] of BAI.entries()) {
     id: b.id, title: `[NHÁP] ${b.ten}`, level: "A1", skills: [b.ghiAm ? "Production orale" : b.questions.some((x) => x.type === "open" || x.type === "formulaire") && b.questions.every((x) => x.type === "open" || x.type === "formulaire") ? "Production écrite" : b.van ? "Lecture" : "Grammaire"],
     audioUrl: "", imageUrl: "", consigne: b.consigne ? `<p>${b.consigne}</p>` : "", readingText: b.van || "", questions: b.questions,
     usageType: "assignment", targeted: true, assignedTo: ["__nhap__"], assignedClasses: [], assignedExtra: [], createdAt: moc + i * 1000,
-    giaoTrinh: { cap: "A1", maBai: b.bai, doiTuong: b.dt || null }, ...(b.ghiAm ? { ghiAm: true } : {}), ...(b.timeLimit ? { timeLimit: b.timeLimit } : {}),
+    giaoTrinh: { cap: "A1", maBai: b.bai, doiTuong: b.dt || null }, ...(b.ghiAm ? { ghiAm: true } : {}), ...(b.bocThe ? { bocThe: b.bocThe } : {}), ...(b.timeLimit ? { timeLimit: b.timeLimit } : {}),
   };
   const { exRow, qRows } = toRows(ex, "assignment");
   exRow.store = "assignment";
