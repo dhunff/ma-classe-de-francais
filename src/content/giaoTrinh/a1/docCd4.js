@@ -1847,7 +1847,8 @@ export const KHOI_CD4 = {
    "loai": "luuY",
    "tieuDe": "Chú ý",
    "ds": [
-    "Khi sau n hoặc m là một nguyên âm (hoặc một n, m nữa), <strong>không có âm mũi</strong>: <em>ba<strong>n</strong>ane</em> [banan], <em>to<strong>m</strong>ate</em>, <em>a<strong>nn</strong>ée</em>, <em>po<strong>mm</strong>e</em>. So sánh: <em>bon</em> [bɔ̃] / <em>bonne</em> [bɔn] (mục 5.2)."
+    "Khi sau n hoặc m là một nguyên âm (hoặc một n, m nữa), <strong>không có âm mũi</strong>: <em>ba<strong>n</strong>ane</em> [banan], <em>to<strong>m</strong>ate</em>, <em>a<strong>nn</strong>ée</em>, <em>po<strong>mm</strong>e</em>. So sánh: <em>bon</em> [bɔ̃] / <em>bonne</em> [bɔn] (mục 5.2).",
+    "<em>un, parfum, brun</em> vốn có âm mũi riêng [œ̃], nên từ điển vẫn ghi <em>un</em> [œ̃], <em>brun</em> [bʁœ̃]. Ngày nay ở Pháp, đa số người nói gộp âm này thành [ɛ̃], nên bảng trên xếp un, um vào hàng [ɛ̃]."
    ]
   },
   {
@@ -1896,7 +1897,7 @@ export const KHOI_CD4 = {
     [
      "blanc (trắng)",
      "blond (vàng hoe)",
-     ""
+     "—"
     ],
     [
      "franc (thẳng thắn)",

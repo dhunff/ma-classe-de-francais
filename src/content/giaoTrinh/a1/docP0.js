@@ -785,7 +785,7 @@ export const KHOI_P0 = {
      "A",
      "a",
      "N",
-     "en-nờ"
+     "en-nơ"
     ],
     [
      "B",
@@ -809,13 +809,13 @@ export const KHOI_P0 = {
      "E",
      "ơ",
      "R",
-     "e-rờ (âm họng)"
+     "e-rơ (âm họng)"
     ],
     [
      "F",
-     "ép-phờ",
+     "ép-phơ",
      "S",
-     "ét-xờ"
+     "ét-xơ"
     ],
     [
      "G",
@@ -825,7 +825,7 @@ export const KHOI_P0 = {
     ],
     [
      "H",
-     "át-sờ",
+     "át-sơ",
      "U",
      "uy (môi tròn)"
     ],
@@ -839,23 +839,23 @@ export const KHOI_P0 = {
      "J",
      "gi",
      "W",
-     "đúp-lơ-vê"
+     "đúp-lơ vê"
     ],
     [
      "K",
      "ka",
      "X",
-     "íc-xờ"
+     "ích-xơ"
     ],
     [
      "L",
-     "en-lờ",
+     "e-lơ",
      "Y",
      "i-grếch"
     ],
     [
      "M",
-     "em-mờ",
+     "em-mơ",
      "Z",
      "dét"
     ]

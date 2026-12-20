@@ -929,7 +929,7 @@ bt("ÔL1", "gta1cd4ol1", "a1-cd4-on-lai", "Ôn tổng hợp Chủ đề 1 đến
     cau: () => [
       ...B.items.map((it, i) => dien(`Từ vựng và ngữ pháp. ${tron(it)}`, dB[i])),
       dien("Đọc. Combien coûte une baguette ?", ["1,20 €", "1,20", "1,20€", "un euro vingt", "1,20 euro"]),
-      dien("Đọc. Vous achetez 5 croissants. Vous avez combien de croissants ?", ["Six", "6", "six croissants", "6 croissants"]),
+      dien("Đọc. Vous payez 5 croissants. Vous repartez avec combien de croissants ?", ["Six", "6", "six croissants", "6 croissants"]),
       dien("Đọc. La boulangerie est fermée quel jour ?", ["Le mardi", "mardi"]),
       dien("Đọc. Elle ferme à quelle heure ?", ["À 19 h 30", "19 h 30", "19h30", "à 19h30", "à sept heures et demie"]),
       dien("Đọc. La tarte est pour combien de personnes ?", ["Six", "6", "six personnes", "6 personnes", "pour six personnes"]),

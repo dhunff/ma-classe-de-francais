@@ -890,7 +890,7 @@ export const KHOI_CD3 = {
   },
   {
    "loai": "doan",
-   "html": "<ul><li>Trạng từ tần suất đứng <strong>sau động từ</strong> đã chia: <em>Je mange souvent au restaurant.</em> Với động từ phản thân: <em>Je me lève toujours tôt.</em></li><li><strong>parfois, de temps en temps</strong> có thể đứng đầu câu: <em>Parfois, je vais à la piscine.</em></li><li><strong>ne... jamais</strong> bao quanh động từ như ne... pas, và sau jamais thì un, une, des thành <strong>de</strong>: <em>Je ne prends jamais de café.</em></li></ul>"
+   "html": "<ul><li>Trạng từ tần suất đứng <strong>sau động từ</strong> đã chia: <em>Je mange souvent au restaurant.</em> Với động từ phản thân: <em>Je me lève toujours tôt.</em></li><li><strong>parfois, de temps en temps</strong> có thể đứng đầu câu: <em>Parfois, je vais à la piscine.</em></li><li><strong>ne... jamais</strong> bao quanh động từ như ne... pas, và sau jamais thì un, une, des, du, de la, de l' đều thành <strong>de</strong> (<strong>d'</strong> trước nguyên âm): <em>Je ne prends jamais de café.</em></li></ul>"
   },
   {
    "loai": "doan",

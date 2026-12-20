@@ -331,13 +331,13 @@ export const KHOI_CD1 = {
      "D",
      "đê",
      "Q",
-     "ky"
+     "ky (môi tròn)"
     ],
     [
      "E",
      "ơ",
      "R",
-     "e-rơ"
+     "e-rơ (âm họng)"
     ],
     [
      "F",
@@ -377,7 +377,7 @@ export const KHOI_CD1 = {
     ],
     [
      "L",
-     "eo-lơ",
+     "e-lơ",
      "Y",
      "i-grếch"
     ],
@@ -1456,12 +1456,12 @@ export const KHOI_CD1 = {
     ],
     [
      "Quelle + danh từ giống cái",
-     "",
+     "cái gì, nào",
      "Quelle est votre nationalité ? Quelle est votre adresse ?"
     ],
     [
      "Quels / Quelles + số nhiều",
-     "",
+     "cái gì, nào",
      "Quelles langues parlez-vous ?"
     ],
     [
@@ -2550,42 +2550,42 @@ export const KHOI_CD1 = {
    "muc": [
     {
      "ma": "m1",
-     "fr": "saluer et prendre congé",
-     "vi": "chào, tạm biệt"
+     "fr": "... chào hỏi và tạm biệt đúng tình huống",
+     "vi": ""
     },
     {
      "ma": "m2",
-     "fr": "dire mon nom et l'épeler",
+     "fr": "... nói tên và đánh vần tên mình",
      "vi": ""
     },
     {
      "ma": "m3",
-     "fr": "dire mon âge, ma nationalité, ma ville",
+     "fr": "... nói tuổi, quốc tịch, thành phố mình sống",
      "vi": ""
     },
     {
      "ma": "m4",
-     "fr": "parler de ma profession ou de ma classe",
+     "fr": "... nói nghề nghiệp hoặc lớp mình đang học",
      "vi": ""
     },
     {
      "ma": "m5",
-     "fr": "compter de 0 à 69 et dire un numéro de téléphone",
+     "fr": "... đếm từ 0 đến 69 và đọc số điện thoại",
      "vi": ""
     },
     {
      "ma": "m6",
-     "fr": "poser des questions sur l'identité de quelqu'un",
+     "fr": "... hỏi thông tin cá nhân của người khác",
      "vi": ""
     },
     {
      "ma": "m7",
-     "fr": "remplir une fiche avec mes informations",
+     "fr": "... điền phiếu thông tin của mình",
      "vi": ""
     },
     {
      "ma": "m8",
-     "fr": "demander de répéter quand je ne comprends pas",
+     "fr": "... nhờ nhắc lại khi chưa hiểu",
      "vi": ""
     }
    ]
