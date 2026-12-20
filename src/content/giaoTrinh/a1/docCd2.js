@@ -102,7 +102,7 @@ export const KHOI_CD2 = {
     ],
     [
      "le bébé",
-     "— (luôn dùng le bébé)",
+     "(luôn dùng le bébé)",
      "em bé (luôn giống đực)"
     ],
     [
@@ -1424,12 +1424,12 @@ export const KHOI_CD2 = {
     ],
     [
      "Giới thiệu người",
-     "—",
+     "(không có)",
      "Je te présente... / Je vous présente... / Voici..."
     ],
     [
      "Đáp lời giới thiệu",
-     "—",
+     "(không có)",
      "Enchanté(e) ! / Ravi(e) de vous rencontrer."
     ],
     [
@@ -1444,7 +1444,7 @@ export const KHOI_CD2 = {
     ],
     [
      "Khen",
-     "—",
+     "(không có)",
      "Elle est jolie ! / Il est trop mignon !"
     ],
     [
@@ -1454,7 +1454,7 @@ export const KHOI_CD2 = {
     ],
     [
      "Nói điểm giống",
-     "—",
+     "(không có)",
      "Il ressemble à son père. / Elle a les yeux de sa mère."
     ],
     [

@@ -1897,7 +1897,7 @@ export const KHOI_CD4 = {
     [
      "blanc (trắng)",
      "blond (vàng hoe)",
-     "—"
+     "(không có)"
     ],
     [
      "franc (thẳng thắn)",
