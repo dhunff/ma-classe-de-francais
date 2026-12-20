@@ -48,12 +48,12 @@ for (const lv of ["A1","A2","B1","B2"]) {
   if (!GRILLE[lv]) no("thiếu grille " + lv); else pass++;
 }
 
-/* A1/A2 là bản phỏng theo — cờ đó phải CÓ, vì giao diện dựa vào nó để nói rõ
+/* A2 là bản phỏng theo — cờ đó phải CÓ, vì giao diện dựa vào nó để nói rõ
    với người học rằng thang này không sao y bản chính thức. */
-for (const lv of ["A1","A2"]) {
+for (const lv of ["A2"]) {
   if (GRILLE[lv] && GRILLE[lv].adapted !== true) no(lv + ": thiếu cờ adapted"); else pass++;
 }
-for (const lv of ["B1","B2"]) {
+for (const lv of ["A1","B1","B2"]) {
   if (GRILLE[lv] && GRILLE[lv].adapted) no(lv + ": KHÔNG được gắn cờ adapted — bám grille chính thức"); else pass++;
 }
 

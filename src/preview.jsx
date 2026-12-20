@@ -667,12 +667,12 @@ const NHAN_XET_MAU = { model: "gpt-6-luna", goiY: {
   tong_quat: "Bài viết đáp ứng được yêu cầu cơ bản của đề: bạn mời bạn sang chơi và nêu được hoạt động. Câu ngắn, dễ hiểu nhưng còn lỗi chia động từ và thiếu từ nối.",
   nhan_dinh_trinh_do: "Gần đạt trình độ A1: giao tiếp được ý chính, cần chắc hơn về chia động từ ở thì hiện tại.",
   tieu_chi: {
-    consigne: { diem: 2.5, nhan_xet: "Đúng loại văn bản và đủ số từ.", diem_manh: "Bạn viết đúng thể loại thư mời, có người nhận rõ ràng.", can_cai_thien: "Thiếu ngày hẹn cụ thể mà đề yêu cầu.", trich_dan: "Viens chez moi en juillet !" },
-    fiche: { diem: 2, nhan_xet: "Phiếu điền gần đủ.", diem_manh: "Các ô tên, quốc tịch, nghề nghiệp đúng.", can_cai_thien: "Ô ngày sinh viết sai định dạng.", trich_dan: "" },
-    informer: { diem: 3.5, nhan_xet: "Nêu được hoạt động nhưng còn sơ sài.", diem_manh: "Có ba hoạt động cụ thể.", can_cai_thien: "Mỗi hoạt động nên thêm một chi tiết (nơi, giờ).", trich_dan: "On va à la plage et au musée." },
-    lexique: { diem: 3, nhan_xet: "Từ vựng đủ dùng ở A1.", diem_manh: "Dùng đúng từ chỉ địa điểm.", can_cai_thien: "Lặp lại « aller » nhiều lần.", trich_dan: "" },
-    morpho: { diem: 2.5, nhan_xet: "Còn lỗi chia động từ.", diem_manh: "Mạo từ dùng đúng.", can_cai_thien: "Chia sai động từ với « nous ».", trich_dan: "Nous visiter le musée" },
-    coherence: { diem: 2, nhan_xet: "Ý rời rạc.", diem_manh: "Có lời chào đầu thư.", can_cai_thien: "Thiếu từ nối giữa các câu.", trich_dan: "" },
+    consigne: { diem: 2, nhan_xet: "Đúng loại văn bản và đủ số từ.", diem_manh: "Bạn viết đúng thể loại thư mời, có người nhận rõ ràng.", can_cai_thien: "Thiếu ngày hẹn cụ thể mà đề yêu cầu.", trich_dan: "Viens chez moi en juillet !" },
+    fiche: { diem: 7, nhan_xet: "Phiếu điền gần đủ.", diem_manh: "Các ô tên, quốc tịch, nghề nghiệp đúng.", can_cai_thien: "Ô ngày sinh viết sai định dạng.", trich_dan: "" },
+    sociolang: { diem: 2, nhan_xet: "Có lời chào và ký tên, dùng tu đúng với bạn.", diem_manh: "Mở đầu « Salut Léa ! » hợp người nhận.", can_cai_thien: "Kết thư bằng một lời hẹn, ví dụ « À samedi ! ».", trich_dan: "Salut Léa !" },
+    lexique: { diem: 2, nhan_xet: "Từ vựng đủ dùng ở A1.", diem_manh: "Dùng đúng từ chỉ địa điểm.", can_cai_thien: "Lặp lại « aller » nhiều lần.", trich_dan: "" },
+    morpho: { diem: 2, nhan_xet: "Còn lỗi chia động từ.", diem_manh: "Mạo từ dùng đúng.", can_cai_thien: "Chia sai động từ với « nous ».", trich_dan: "Nous visiter le musée" },
+    coherence: { diem: 0.5, nhan_xet: "Ý rời rạc.", diem_manh: "Có lời chào đầu thư.", can_cai_thien: "Thiếu từ nối giữa các câu.", trich_dan: "" },
   },
   uu_tien: ["Chia đúng động từ nhóm 1 ở ngôi « nous »", "Thêm lời chào và kết thư đúng kiểu thư thân mật", "Dùng « et », « mais » để nối hai câu ngắn"],
   cau_mau: [{ goc: "Nous visiter le musée", sua: "Nous visitons le musée.", vi_sao: "Động từ phải chia theo ngôi « nous »." }],
@@ -692,15 +692,15 @@ const NHAN_XET_MAU = { model: "gpt-6-luna", goiY: {
   ],
 } };
 const BAI_LAM_MAU = "Salut Paul,\nViens chez moi en juillet ! On va à la plage et au musée. Nous visiter la musée d'Orsay, c'est tres beau. Le soir, on mange une glace.\nBisous,\nLéa";
-/* 06/11 bản 2: bài luyện viết CÓ điểm theo thang A1 không có « fiche » (22 điểm), gợi ý tăng điểm, bài viết lại. */
+/* 06/11 bản 2: bài luyện viết CÓ điểm theo thang A1 không có « fiche » (15 điểm, từ 20/12), gợi ý tăng điểm, bài viết lại. */
 const NHAN_XET_LUYEN_MAU = (() => {
   const { fiche, ...tieu_chi } = NHAN_XET_MAU.goiY.tieu_chi;
   return { ...NHAN_XET_MAU.goiY, loai: "luyen", tieu_chi, tong: 13.5, tong_toi_da: 22, so_cham_duoc: 5, so_tieu_chi: 5,
     loi_leon: "Thư mời của bạn vui lắm! Allez, sửa lại vài động từ là hoàn hảo.",
     tang_diem: [
-      { tieu_chi: "informer", viec: "Thêm ngày giờ cụ thể cho từng hoạt động, ví dụ « samedi matin, on va à la plage ».", them: 1.5 },
+      { tieu_chi: "consigne", viec: "Thêm ngày giờ cụ thể cho từng hoạt động, ví dụ « samedi matin, on va à la plage ».", them: 1 },
       { tieu_chi: "morpho", viec: "Chia lại « Nous visiter » thành « Nous visitons » và kiểm mọi động từ đi với « nous ».", them: 1 },
-      { tieu_chi: "coherence", viec: "Nối các câu ngắn bằng « et », « puis », « après ».", them: 0.5 },
+      { tieu_chi: "coherence", viec: "Nối các câu ngắn bằng « et », « puis », « après ».", them: 1.5 },
     ],
     bai_sua: "Salut Paul,\nViens chez moi en juillet ! Samedi matin, on va à la plage, puis l'après-midi, nous visitons le musée d'Orsay. C'est très beau ! Le soir, on mange une glace ensemble.\nÀ bientôt,\nLéa" };
 })();

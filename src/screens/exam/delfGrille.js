@@ -13,7 +13,9 @@
  * bỏ hàm đó — một bản duy nhất thì không có gì để trôi khỏi nhau.
  */
 
-/* ⚠️ A1 và A2 là bản PHỎNG THEO, quy về thang 25 — nói rõ để không ai tưởng
+/* 20/12: A1 nay theo grille CHÍNH THỨC (xem ngay trên mục A1); đoạn dưới còn đúng cho A2.
+ *
+ * ⚠️ A1 và A2 là bản PHỎNG THEO, quy về thang 25 — nói rõ để không ai tưởng
  * đây là bản sao y grille chính thức.
  *
  * Đề thi thật ở hai trình độ này chia Production écrite thành HAI bài tập với
@@ -26,35 +28,40 @@
  * B2 thì bám sát grille chính thức vì đó là hai trình độ hệ thống nhắm tới.
  */
 export const GRILLE = {
+  /* A1 (20/12): theo grille CHÍNH THỨC « Nouvelles grilles » (delfdalf.ch, Grille_PE_A1.pdf):
+     bài 1 điền phiếu 10 điểm (chấm từng ô, ở đây gộp thành một tiêu chí) + bài 2 năm tiêu chí
+     × 3 điểm, mỗi tiêu chí chỉ có bốn mức 0 / 0,5 / 2 / 3 (mốc ở peBareme.js). Dưới 20 từ
+     (≤ 50 % của 40) thì bài 2 được 0 ở mọi tiêu chí. Bài Luyện tập không có phiếu: cham-pe bỏ
+     tiêu chí « fiche ». Phải khớp _thang_pe (migration 296). */
   A1: {
     minWords: 40,
-    consigne: "Remplir une fiche et rédiger quelques phrases simples sur soi ou son quotidien.",
-    adapted: true,
+    consigne: "Exercice 1 : remplir une fiche. Exercice 2 : rédiger un message simple (au moins 40 mots).",
+    adapted: false,
     criteres: [
-      { id: "consigne",  max: 3, label: "Respect de la consigne",
-        label_vi: "Bám sát đề bài",
-        aide: "Répond bien à ce qui est demandé et respecte la longueur indiquée.",
-        aide_vi: "Trả lời đúng thứ đề hỏi, và viết đủ số từ yêu cầu." },
-      { id: "fiche",     max: 3, label: "Capacité à remplir une fiche",
+      { id: "fiche",     max: 10, label: "Exercice 1 : remplir une fiche",
         label_vi: "Điền phiếu thông tin",
-        aide: "Donne nom, âge, nationalité, adresse ou profession sans se tromper de case.",
-        aide_vi: "Điền đúng ô: họ tên, tuổi, quốc tịch, địa chỉ hoặc nghề nghiệp." },
-      { id: "informer",  max: 6, label: "Capacité à informer et à décrire",
-        label_vi: "Giới thiệu và mô tả",
-        aide: "Écrit des phrases simples sur soi, ses goûts, ses activités.",
-        aide_vi: "Viết được câu đơn giản về bản thân, sở thích và việc mình làm." },
-      { id: "lexique",   max: 5, label: "Lexique et orthographe lexicale",
-        label_vi: "Vốn từ và mặt chữ",
-        aide: "Utilise un répertoire élémentaire de mots isolés et d'expressions.",
-        aide_vi: "Dùng được vốn từ cơ bản — từ rời và vài cụm quen thuộc." },
-      { id: "morpho",    max: 5, label: "Morphosyntaxe et orthographe grammaticale",
-        label_vi: "Hợp giống–số và chia động từ",
-        aide: "Emploie avec un contrôle limité des structures et des formes apprises.",
-        aide_vi: "Dùng được các cấu trúc đã học; còn sai nhưng vẫn hiểu được." },
+        aide: "Chaque information demandée est donnée dans la bonne case (nom, âge, nationalité, adresse, profession…).",
+        aide_vi: "Bài 1: điền đúng từng ô của phiếu (họ tên, tuổi, quốc tịch, địa chỉ, nghề…)." },
+      { id: "consigne",  max: 3, label: "Réalisation de la tâche",
+        label_vi: "Bám sát đề bài",
+        aide: "Peut écrire un message personnel sous forme d'une suite d'expressions et de phrases simples en adéquation avec la tâche.",
+        aide_vi: "Bài 2: đúng loại tin nhắn, trả lời đủ các ý đề hỏi bằng câu đơn giản, viết đủ số từ." },
       { id: "coherence", max: 3, label: "Cohérence et cohésion",
         label_vi: "Mạch lạc và liên kết",
-        aide: "Relie les mots avec des connecteurs très élémentaires : et, alors, mais.",
-        aide_vi: "Nối câu bằng những từ đơn giản nhất: et, alors, mais." },
+        aide: "Relie des groupes de mots avec des connecteurs simples tels que « et », « mais », « alors », « parce que ».",
+        aide_vi: "Bài 2: nối câu bằng et, mais, alors, parce que; ý theo thứ tự hợp lý." },
+      { id: "sociolang", max: 3, label: "Adéquation sociolinguistique",
+        label_vi: "Chọn đúng giọng văn",
+        aide: "Utilise les formules de salutation et de prise de congé ; choisit tu ou vous selon le destinataire.",
+        aide_vi: "Bài 2: có lời chào, lời kết, ký tên; dùng tu hay vous đúng người nhận." },
+      { id: "lexique",   max: 3, label: "Lexique",
+        label_vi: "Vốn từ và mặt chữ",
+        aide: "Possède un répertoire élémentaire de mots et d'expressions relatifs à des situations concrètes.",
+        aide_vi: "Bài 2: dùng được vốn từ cơ bản của chủ đề, viết đúng chính tả từ quen." },
+      { id: "morpho",    max: 3, label: "Morphosyntaxe",
+        label_vi: "Hợp giống–số và chia động từ",
+        aide: "Utilise de façon limitée des structures très simples ; les erreurs ne gênent pas la compréhension.",
+        aide_vi: "Bài 2: chia động từ hiện tại, hợp giống số, câu đơn giản; còn sai nhưng vẫn hiểu được." },
     ],
   },
   A2: {

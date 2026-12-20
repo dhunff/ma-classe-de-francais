@@ -43,41 +43,41 @@ export const BAREME = {
      Mốc bám vào việc CỤ THỂ người học phải nhìn thấy trong bài, không bám vào
      tên khái niệm. Người ở trình độ này chưa biết "connecteur" là gì. */
   A1: {
-    consigne: [
-      [3, "Làm đúng việc đề yêu cầu và viết đủ số từ"],
-      [2, "Đúng việc nhưng bài hơi ngắn"],
-      [1, "Chỉ làm được một phần đề bài"],
-      [0, "Không làm đúng việc đề yêu cầu"],
-    ],
     fiche: [
-      [3, "Điền đúng mọi ô: họ tên, tuổi, quốc tịch, địa chỉ"],
-      [2, "Điền đúng phần lớn, nhầm một hai ô"],
-      [1, "Điền được vài ô, nhầm nhiều chỗ"],
+      [10, "Điền đúng mọi ô của phiếu"],
+      [7, "Đúng phần lớn, nhầm hoặc bỏ hai ba ô"],
+      [4, "Chỉ đúng khoảng một nửa số ô"],
       [0, "Không điền được, hoặc điền sai hết"],
     ],
-    informer: [
-      [6, "Nhiều câu đơn giản về mình, sở thích và việc mình làm"],
-      [4, "Viết được vài câu, nội dung còn mỏng"],
-      [2, "Chỉ được một hai câu rời rạc"],
-      [0, "Không viết được câu nào về bản thân"],
-    ],
-    lexique: [
-      [5, "Dùng đúng vốn từ cơ bản, viết đúng chính tả từ quen"],
-      [3, "Đủ từ để hiểu, nhưng sai chính tả nhiều"],
-      [1, "Rất ít từ, người đọc phải đoán"],
-      [0, "Không đủ từ để diễn đạt"],
-    ],
-    morpho: [
-      [5, "Các câu đã học dùng đúng, lỗi không cản việc hiểu"],
-      [3, "Đúng ở câu quen, sai khi ghép câu dài hơn"],
-      [1, "Sai nhiều, người đọc phải tự ghép nghĩa"],
-      [0, "Không kiểm soát được cấu trúc câu"],
+    consigne: [
+      [3, "Tin nhắn đủ các ý đề hỏi, có thêm chi tiết (thích, không thích…)"],
+      [2, "Câu ngắn, đơn giản, đúng việc đề yêu cầu"],
+      [0.5, "Chỉ vài từ rời hoặc câu rất ngắn, chưa đáp ứng đề"],
+      [0, "Không làm, lạc đề hẳn, hoặc từ 19 từ trở xuống"],
     ],
     coherence: [
-      [3, "Nối câu bằng et, alors, mais một cách hợp lý"],
-      [2, "Có nối câu nhưng lặp đi lặp lại một từ"],
-      [1, "Các câu đứng rời, gần như không nối"],
-      [0, "Không có liên kết nào giữa các câu"],
+      [3, "Nối câu bằng alors, parce que, hoặc theo thứ tự thời gian; hầu như không đứt ý"],
+      [2, "Nối được bằng et, mais; bài nhìn chung mạch lạc"],
+      [0.5, "Câu rời, không nối, đứt ý nhiều chỗ"],
+      [0, "Không làm hoặc quá ngắn để chấm"],
+    ],
+    sociolang: [
+      [3, "Chào, kết, ký tên đúng kiểu; tu hay vous hợp người nhận, có lời cảm ơn hoặc hẹn gặp"],
+      [2, "Có lời chào và lời kết đơn giản phù hợp"],
+      [0.5, "Thiếu chào hoặc kết, lẫn tu và vous"],
+      [0, "Không làm hoặc quá ngắn để chấm"],
+    ],
+    lexique: [
+      [3, "Đủ từ cho chủ đề, có vài từ đa dạng, chính tả từ quen đúng"],
+      [2, "Đủ từ cơ bản để hiểu, còn sai chính tả"],
+      [0.5, "Rất ít từ, người đọc phải đoán"],
+      [0, "Không làm hoặc quá ngắn để chấm"],
+    ],
+    morpho: [
+      [3, "Câu đơn giản đúng, ít lỗi chia động từ và hợp giống số"],
+      [2, "Câu quen đúng, lỗi không cản việc hiểu"],
+      [0.5, "Sai nhiều, người đọc phải tự ghép nghĩa"],
+      [0, "Không làm hoặc quá ngắn để chấm"],
     ],
   },
 

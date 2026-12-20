@@ -11,7 +11,7 @@
 import { bocJSON } from "./goiYPE.js";
 
 export const KY_VONG = {
-  A1: "A1 : phrases simples et isolées, vocabulaire élémentaire du quotidien, informations personnelles. Ne pas exiger de connecteurs complexes ; valoriser la communication réussie.",
+  A1: "A1 : phrases simples et isolées, vocabulaire élémentaire du quotidien, informations personnelles. Ne pas exiger de connecteurs complexes ; valoriser la communication réussie. Grille officielle de l'exercice 2 : chaque critère vaut 0, 0,5, 2 ou 3 uniquement (non répondu, en dessous de A1, A1, A1+). Manque de matière évaluable : si le texte compte 19 mots ou moins, attribuer 0 à tous les critères de l'exercice 2.",
   A2: "A2 : phrases simples reliées par et, mais, parce que ; décrire, raconter un événement au passé composé, inviter, remercier, s'excuser.",
   B1: "B1 : texte articulé, exprimer et justifier une opinion, raconter une expérience ; passé composé / imparfait, connecteurs courants.",
   B2: "B2 : argumentation structurée et nuancée (introduction, arguments illustrés, conclusion), registre adapté, phrases complexes, vocabulaire précis.",

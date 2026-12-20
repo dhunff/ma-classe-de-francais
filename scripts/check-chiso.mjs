@@ -30,7 +30,11 @@ const than = (ten) => {
 };
 
 // 1. _thang_pe ↔ delfGrille ---------------------------------------------------
-const thangPe = than("_thang_pe");
+/* 20/12: _thang_pe có thể được định nghĩa lại ở migration sau 247 (296: thang Viết A1 mới): đọc bản MỚI NHẤT. */
+const tepThangPe = fs.readdirSync("supabase/migrations").filter((f) => /^\d+_.*\.sql$/.test(f)
+  && fs.readFileSync(`supabase/migrations/${f}`, "utf8").includes("function public._thang_pe(")).sort().pop();
+const sqlPe = boChuThichSql(fs.readFileSync(`supabase/migrations/${tepThangPe}`, "utf8"));
+const thangPe = (() => { const i = sqlPe.indexOf("function public._thang_pe("); const x = sqlPe.indexOf("$", i), y = sqlPe.indexOf("$", x + 2); return sqlPe.slice(x + 2, y); })();
 for (const cap of ["A1", "A2", "B1", "B2", "C1"]) {
   const m = thangPe.match(new RegExp(`when '${cap}' then '([^']*)'`));
   const sqlObj = m ? JSON.parse(m[1]) : null;
