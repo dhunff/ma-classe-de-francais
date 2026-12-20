@@ -531,8 +531,9 @@ export const KHOI_CD2 = {
    "html": "<h3>a) Văn bản dẫn nhập: ảnh gia đình của Linh</h3><p><em>Voici ma famille. Mon père s'appelle Hùng, il est médecin. Ma mère s'appelle Mai. Mes parents sont très gentils. J'ai un frère : son prénom est Nam. Sa copine s'appelle Julie, elle est française. Ses yeux sont bleus. Et voici notre chien, Bông ! Et vous, comment s'appelle votre chien ? Vos enfants aiment les animaux ?</em></p>"
   },
   {
-   "loai": "doan",
-   "html": "<h3>b) Quan sát</h3><ol><li>Gạch chân các từ đứng trước danh từ chỉ người hoặc vật sở hữu (ma, mon...).</li><li>Vì sao nói « mon père » nhưng « ma mère »?</li><li>« Sa copine » là bạn gái của ai? Từ « sa » có cho biết người sở hữu là nam hay nữ không?</li></ol>"
+   "loai": "quanSat",
+   "tieuDe": "b) Quan sát",
+   "cau": [{"hoi":"Gạch chân các từ đứng trước danh từ chỉ người hoặc vật sở hữu (ma, mon...).","dap":"<em>ma</em> famille, <em>mon</em> père, <em>ma</em> mère, <em>mes</em> parents, <em>son</em> prénom, <em>sa</em> copine, <em>ses</em> yeux, <em>notre</em> chien, <em>votre</em> chien, <em>vos</em> enfants."},{"hoi":"Vì sao nói « mon père » nhưng « ma mère »?","dap":"Vì <em>père</em> giống đực, <em>mère</em> giống cái. Từ sở hữu theo giống và số của <strong>danh từ đứng sau</strong>, không theo người nói."},{"hoi":"« Sa copine » là bạn gái của ai? Từ « sa » có cho biết người sở hữu là nam hay nữ không?","dap":"Bạn gái của <strong>Nam</strong>, anh trai của Linh. Nhưng « sa » không cho biết người sở hữu là nam hay nữ: nó chỉ cho biết <em>copine</em> là giống cái. « sa copine » có thể là bạn gái của anh ấy hay của cô ấy."}]
   },
   {
    "loai": "doan",
@@ -653,8 +654,9 @@ export const KHOI_CD2 = {
    ]
   },
   {
-   "loai": "doan",
-   "html": "<h3>b) Quan sát</h3><ol><li>Tìm các từ un, une, des và le, la, les. Khi nào dùng nhóm nào?</li><li>Sau « je n'ai pas », un / une / des biến thành gì?</li></ol>"
+   "loai": "quanSat",
+   "tieuDe": "b) Quan sát",
+   "cau": [{"hoi":"Tìm các từ un, une, des và le, la, les. Khi nào dùng nhóm nào?","dap":"<em>une</em> sœur, <em>un</em> animal, <em>un</em> chat, <em>des</em> cousins; <em>le</em> chat de Linh, <em>les</em> cousins de ma mère. un, une, des: nhắc lần đầu, một cái bất kỳ. le, la, les: cái đã xác định, ai cũng biết là cái nào."},{"hoi":"Sau « je n'ai pas », un / une / des biến thành gì?","dap":"Thành <strong>de</strong> (<strong>d'</strong> trước nguyên âm): <em>je n'ai pas d'animal, je n'ai pas de frère</em>."}]
   },
   {
    "loai": "doan",
@@ -735,8 +737,9 @@ export const KHOI_CD2 = {
    "html": "<h3>a) Văn bản dẫn nhập: hai anh em sinh đôi</h3><p><em>Tom et Zoé sont jumeaux, mais ils sont très différents ! Tom est grand et brun. Zoé est grande et blonde. Tom est sportif, Zoé est sportive aussi. Tom est sérieux, Zoé est un peu paresseuse. Tom est gentil, Zoé est gentille aussi. Leurs parents sont très fiers ! Ils sont beaux, mais leur grand-mère dit : « Ma petite-fille est la plus belle ! »</em></p>"
   },
   {
-   "loai": "doan",
-   "html": "<h3>b) Quan sát</h3><ol><li>So sánh tính từ đi với Tom và với Zoé. Thêm chữ gì cho giống cái?</li><li>sportif thành gì? sérieux thành gì? gentil thành gì?</li><li>Khi nói về « leurs parents », tính từ thay đổi thế nào?</li></ol>"
+   "loai": "quanSat",
+   "tieuDe": "b) Quan sát",
+   "cau": [{"hoi":"So sánh tính từ đi với Tom và với Zoé. Thêm chữ gì cho giống cái?","dap":"grand → grand<strong>e</strong>, blond → blond<strong>e</strong>: thêm -e cho giống cái."},{"hoi":"sportif thành gì? sérieux thành gì? gentil thành gì?","dap":"sportif → sporti<strong>ve</strong> (-f thành -ve). sérieux → sérieu<strong>se</strong> (-eux thành -euse, như paresseuse). gentil → genti<strong>lle</strong> (gấp đôi l rồi thêm e)."},{"hoi":"Khi nói về « leurs parents », tính từ thay đổi thế nào?","dap":"Số nhiều thêm <strong>-s</strong>: <em>ils sont fiers</em>; beau → beau<strong>x</strong> (thêm -x)."}]
   },
   {
    "loai": "doan",
@@ -848,8 +851,9 @@ export const KHOI_CD2 = {
    "html": "<h3>a) Văn bản dẫn nhập: quảng cáo nhận nuôi thú cưng</h3><p><em>Adoptez Félix ! C'est un petit chat noir, très mignon. Il a de grands yeux verts. C'est un jeune chat calme et gentil. Il cherche une famille sympathique et une jolie maison avec un grand jardin.</em></p>"
   },
   {
-   "loai": "doan",
-   "html": "<h3>b) Quan sát</h3><ol><li>Tìm các tính từ đứng <strong>trước</strong> danh từ.</li><li>Tìm các tính từ đứng <strong>sau</strong> danh từ.</li><li>Tính từ chỉ màu đứng trước hay sau?</li></ol>"
+   "loai": "quanSat",
+   "tieuDe": "b) Quan sát",
+   "cau": [{"hoi":"Tìm các tính từ đứng <strong>trước</strong> danh từ.","dap":"<em>petit</em> chat, <em>grands</em> yeux, <em>jeune</em> chat, <em>jolie</em> maison, <em>grand</em> jardin."},{"hoi":"Tìm các tính từ đứng <strong>sau</strong> danh từ.","dap":"chat <em>noir</em>, <em>mignon</em>, yeux <em>verts</em>, <em>calme</em>, <em>gentil</em>, famille <em>sympathique</em>."},{"hoi":"Tính từ chỉ màu đứng trước hay sau?","dap":"Đứng <strong>sau</strong>: <em>un chat noir, des yeux verts</em>."}]
   },
   {
    "loai": "doan",
@@ -917,8 +921,9 @@ export const KHOI_CD2 = {
    "html": "<h3>a) Văn bản dẫn nhập: trên mạng xã hội</h3><p><em>Sur la photo, c'est ma tante Huong. Elle est professeure, elle est très drôle. C'est une femme dynamique. Elle a soixante-douze ans ! À côté, c'est mon oncle Marc. Il est français. C'est un homme calme. Il a quatre-vingt-un ans.</em></p>"
   },
   {
-   "loai": "doan",
-   "html": "<h3>b) Quan sát</h3><ol><li>Sau « c'est » là gì: tên người, mạo từ + danh từ, hay tính từ?</li><li>Sau « elle est / il est » là gì?</li></ol>"
+   "loai": "quanSat",
+   "tieuDe": "b) Quan sát",
+   "cau": [{"hoi":"Sau « c'est » là gì: tên người, mạo từ + danh từ, hay tính từ?","dap":"Sau « c'est » là <strong>tên người</strong> hoặc một nhóm có từ đứng trước danh từ (<em>c'est ma tante Huong, c'est une femme dynamique, c'est un homme calme</em>). Không có « c'est » + tính từ chỉ người."},{"hoi":"Sau « elle est / il est » là gì?","dap":"Sau « elle est / il est » là <strong>tính từ</strong> (<em>très drôle, français</em>) hoặc <strong>nghề không có mạo từ</strong> (<em>elle est professeure</em>)."}]
   },
   {
    "loai": "doan",

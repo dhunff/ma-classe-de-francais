@@ -957,8 +957,9 @@ export const KHOI_CD1 = {
    ]
   },
   {
-   "loai": "doan",
-   "html": "<h3>b) Quan sát</h3><ol><li>Gạch chân tất cả các từ chỉ người làm chủ ngữ (je, tu...).</li><li>Thầy giáo nói « vous » với ai? Nói « tu » với ai?</li><li>Trong câu cuối, « on » có nghĩa là gì?</li></ol>"
+   "loai": "quanSat",
+   "tieuDe": "b) Quan sát",
+   "cau": [{"hoi":"Gạch chân tất cả các từ chỉ người làm chủ ngữ (je, tu...).","dap":"Chủ ngữ trong bài: <em>je</em> (je m'appelle, je suis), <em>vous</em> (vous êtes), <em>tu</em> (tu t'appelles), <em>elle</em> (elle est), <em>il</em> (il s'appelle, il est), <em>nous</em> (nous sommes), <em>on</em> (on est). « Toi », « lui » đứng đầu câu chỉ để nhấn mạnh, không phải chủ ngữ."},{"hoi":"Thầy giáo nói « vous » với ai? Nói « tu » với ai?","dap":"« Vous » khi nói với <strong>cả lớp</strong> (nhiều người): <em>Vous êtes prêts ?</em> « Tu » khi hỏi riêng <strong>một bạn</strong> (Lan): <em>Toi, tu t'appelles comment ?</em>"},{"hoi":"Trong câu cuối, « on » có nghĩa là gì?","dap":"« On » ở đây = <strong>nous</strong> (chúng mình), cách nói thân mật. Động từ chia như với il: <em>on est</em>."}]
   },
   {
    "loai": "doan",
@@ -1030,8 +1031,9 @@ export const KHOI_CD1 = {
    "html": "<h3>a) Văn bản dẫn nhập: ba hồ sơ sinh viên quốc tế</h3><p><em>Je m'appelle Ana. Je suis brésilienne. J'ai vingt-deux ans. Je suis étudiante en médecine.</em></p><p><em>Lui, il s'appelle Kenji. Il est japonais. Il a dix-neuf ans. Il est étudiant en informatique.</em></p><p><em>Nous, nous nous appelons Lan et Mai. Nous sommes vietnamiennes. Nous avons vingt ans. Nous sommes étudiantes en économie.</em></p>"
   },
   {
-   "loai": "doan",
-   "html": "<h3>b) Quan sát</h3><ol><li>Động từ nào dùng để nói tuổi?</li><li>Động từ nào dùng để nói quốc tịch và nghề nghiệp?</li><li>Sau « je suis » có « une » trước nghề nghiệp không?</li></ol>"
+   "loai": "quanSat",
+   "tieuDe": "b) Quan sát",
+   "cau": [{"hoi":"Động từ nào dùng để nói tuổi?","dap":"<strong>avoir</strong>: <em>j'ai vingt-deux ans, il a dix-neuf ans, nous avons vingt ans</em>. Tiếng Pháp nói « có » tuổi, không nói « là » tuổi."},{"hoi":"Động từ nào dùng để nói quốc tịch và nghề nghiệp?","dap":"<strong>être</strong>: <em>je suis brésilienne, il est japonais, nous sommes étudiantes</em>."},{"hoi":"Sau « je suis » có « une » trước nghề nghiệp không?","dap":"Không. <em>Je suis étudiante</em>: nghề đứng ngay sau être thì không có mạo từ un, une."}]
   },
   {
    "loai": "doan",
@@ -1157,8 +1159,9 @@ export const KHOI_CD1 = {
    "html": "<h3>a) Văn bản dẫn nhập: bài đăng làm quen trên diễn đàn</h3><p><em>Salut tout le monde ! Je m'appelle Tuan, j'habite à Hô Chi Minh-Ville. Je travaille dans une banque. Je parle vietnamien et anglais, et j'étudie le français le soir. J'aime la musique et le cinéma. Ma femme et moi, nous habitons près du centre. Elle travaille dans un hôpital. Et vous, vous habitez où ? Vous parlez quelles langues ?</em></p>"
   },
   {
-   "loai": "doan",
-   "html": "<h3>b) Quan sát</h3><ol><li>Tìm 5 động từ có đuôi -er ở dạng nguyên mẫu (ví dụ: habiter).</li><li>So sánh đuôi của « je travaille », « nous habitons », « vous parlez ».</li><li>Vì sao viết « j'habite » mà không viết « je habite »?</li></ol>"
+   "loai": "quanSat",
+   "tieuDe": "b) Quan sát",
+   "cau": [{"hoi":"Tìm 5 động từ có đuôi -er ở dạng nguyên mẫu (ví dụ: habiter).","dap":"<em>habiter, travailler, parler, étudier, aimer</em>."},{"hoi":"So sánh đuôi của « je travaille », « nous habitons », « vous parlez ».","dap":"je + <strong>-e</strong> (travaille), nous + <strong>-ons</strong> (habitons), vous + <strong>-ez</strong> (parlez). Đuôi -e của je đọc câm."},{"hoi":"Vì sao viết « j'habite » mà không viết « je habite »?","dap":"« habite » bắt đầu bằng h câm, đọc như nguyên âm, nên <em>je</em> rút thành <em>j'</em>: <em>j'habite, j'aime, j'étudie</em>."}]
   },
   {
    "loai": "doan",
@@ -1250,8 +1253,9 @@ export const KHOI_CD1 = {
    "html": "<h3>a) Văn bản dẫn nhập</h3><p>[TP] <em>Liste des invités du congrès: M.</p><ul><li>Pierre Blanc, français, médecin</li><li>Mme Julie Blanc, française, médecin</li><li>M.</li></ul><ul><li>Ken Sato, japonais, ingénieur</li><li>Mme Ana Costa, brésilienne, avocate</li><li>M.</li></ul><ul><li>Minh Le, vietnamien, informaticien</li><li>Mme Hoa Le, vietnamienne, informaticienne.</em></li></ul><p>[JR] <em>Classe internationale:</p><ul><li>Léo, français, collégien</li><li>Chloé, française, collégienne</li><li>Min-jun, coréen, lycéen</li><li>Sara, italienne, lycéenne.</em></li></ul>"
   },
   {
-   "loai": "doan",
-   "html": "<h3>b) Quan sát</h3><ol><li>So sánh: français / française, vietnamien / vietnamienne, informaticien / informaticienne. Giống cái thêm gì?</li><li>« médecin » có đổi ở giống cái không?</li><li>Tìm các cặp có cách đổi khác (avocat / avocate, collégien / collégienne).</li></ol>"
+   "loai": "quanSat",
+   "tieuDe": "b) Quan sát",
+   "cau": [{"hoi":"So sánh: français / française, vietnamien / vietnamienne, informaticien / informaticienne. Giống cái thêm gì?","dap":"Thêm <strong>-e</strong>: français → française. Đuôi -ien thì gấp đôi n rồi thêm e: vietnamien → vietnamienne, informaticien → informaticienne."},{"hoi":"« médecin » có đổi ở giống cái không?","dap":"Không đổi: <em>M. Pierre Blanc, médecin</em> và <em>Mme Julie Blanc, médecin</em>."},{"hoi":"Tìm các cặp có cách đổi khác (avocat / avocate, collégien / collégienne).","dap":"avocat → avocate (thêm e, đọc thêm âm t); collégien → collégienne, lycéen → lycéenne (gấp đôi n + e)."}]
   },
   {
    "loai": "doan",
@@ -1390,8 +1394,9 @@ export const KHOI_CD1 = {
    ]
   },
   {
-   "loai": "doan",
-   "html": "<h3>b) Quan sát</h3><ol><li>Tìm 3 cách khác nhau để đặt câu hỏi Có / Không.</li><li>Khi nào dùng « quel », khi nào dùng « quelle »?</li><li>So sánh: à Lyon, au Canada, aux États-Unis, en France.</li></ol>"
+   "loai": "quanSat",
+   "tieuDe": "b) Quan sát",
+   "cau": [{"hoi":"Tìm 3 cách khác nhau để đặt câu hỏi Có / Không.","dap":"Trong bài có hai cách: lên giọng cuối câu (<em>Vous parlez anglais ?</em>) và thêm <em>Est-ce que</em> (<em>Est-ce que vous êtes japonais ?</em>). Cách thứ ba, trang trọng hơn, là đảo chủ ngữ ra sau động từ: <em>Parlez-vous anglais ?</em>"},{"hoi":"Khi nào dùng « quel », khi nào dùng « quelle »?","dap":"<em>quel</em> + danh từ giống đực (<em>quel est votre numéro</em>), <em>quelle</em> + danh từ giống cái (<em>quelle est votre adresse</em>)."},{"hoi":"So sánh: à Lyon, au Canada, aux États-Unis, en France.","dap":"<em>à</em> + thành phố (à Lyon); <em>au</em> + nước giống đực (le Canada → au Canada); <em>aux</em> + nước số nhiều (les États-Unis → aux États-Unis); <em>en</em> + nước giống cái (la France → en France)."}]
   },
   {
    "loai": "doan",

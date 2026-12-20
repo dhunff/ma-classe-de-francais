@@ -517,8 +517,9 @@ export const KHOI_CD3 = {
    "html": "<h3>a) Văn bản dẫn nhập: gia đình Moreau đi chợ</h3><p><em>Le samedi, nous commençons la journée tôt. Nous mangeons à 8 heures, puis nous achetons des fruits au marché. Mon père achète toujours des pommes, mais ma sœur préfère les fraises. Moi, je préfère les bananes ! Et vous, vous préférez quoi ? Le dimanche, nous ne commençons pas tôt : nous mangeons à 10 heures !</em></p>"
   },
   {
-   "loai": "doan",
-   "html": "<h3>b) Quan sát</h3><ol><li>Vì sao viết « nous mangeons » (có e) mà không viết « nous mangons »?</li><li>Vì sao viết « nous commençons » (ç)?</li><li>So sánh « j'achète » và « nous achetons », « je préfère » và « vous préférez ». Dấu thay đổi ở đâu?</li></ol>"
+   "loai": "quanSat",
+   "tieuDe": "b) Quan sát",
+   "cau": [{"hoi":"Vì sao viết « nous mangeons » (có e) mà không viết « nous mangons »?","dap":"g đứng trước o đọc cứng [g]. Thêm e để giữ âm mềm [ʒ] như trong manger: <em>nous mangeons</em>."},{"hoi":"Vì sao viết « nous commençons » (ç)?","dap":"c đứng trước o đọc [k]. Dấu ç giữ âm [s]: <em>nous commençons</em>."},{"hoi":"So sánh « j'achète » và « nous achetons », « je préfère » và « vous préférez ». Dấu thay đổi ở đâu?","dap":"Dấu đổi ở <strong>je, tu, il, ils</strong> (đuôi câm): <em>j'achète, je préfère</em>. Với <strong>nous, vous</strong> thì không: <em>nous achetons, vous préférez</em>."}]
   },
   {
    "loai": "doan",
@@ -604,8 +605,9 @@ export const KHOI_CD3 = {
    "html": "<h3>a) Văn bản dẫn nhập: buổi sáng của Emma</h3><p><em>Je me réveille à 6 h 30, mais je me lève à 6 h 45 ! Je me douche, je m'habille et je me brosse les dents. Mon frère, lui, se lève très tard. Mes parents se lèvent à 6 h. Le week-end, nous nous reposons. Et vous, vous vous levez à quelle heure ? Moi, le dimanche, je ne me lève pas avant 10 h !</em></p>"
   },
   {
-   "loai": "doan",
-   "html": "<h3>b) Quan sát</h3><ol><li>Gạch chân các từ nhỏ đứng giữa chủ ngữ và động từ (me, se...).</li><li>Từ đó thay đổi theo chủ ngữ thế nào?</li><li>Ở câu phủ định, ne và pas đứng ở đâu?</li></ol>"
+   "loai": "quanSat",
+   "tieuDe": "b) Quan sát",
+   "cau": [{"hoi":"Gạch chân các từ nhỏ đứng giữa chủ ngữ và động từ (me, se...).","dap":"<em>me</em> réveille, <em>me</em> lève, <em>me</em> douche, <em>m'</em>habille, <em>me</em> brosse, <em>se</em> lève, <em>se</em> lèvent, <em>nous</em> reposons, <em>vous</em> levez."},{"hoi":"Từ đó thay đổi theo chủ ngữ thế nào?","dap":"Theo chủ ngữ: je → me (m' trước nguyên âm), tu → te, il / elle / on → se, nous → nous, vous → vous, ils / elles → se."},{"hoi":"Ở câu phủ định, ne và pas đứng ở đâu?","dap":"<strong>ne</strong> đứng trước từ nhỏ, <strong>pas</strong> sau động từ: <em>je ne me lève pas</em>."}]
   },
   {
    "loai": "doan",
@@ -703,8 +705,9 @@ export const KHOI_CD3 = {
    "html": "<h3>a) Văn bản dẫn nhập: lịch tuần của Karim</h3><p><em>Le lundi, je vais au bureau en métro. Le mercredi, je prends le vélo. Le soir, je fais du sport : je vais à la piscine ou je fais du tennis. Ma femme fait les courses le samedi, et nous allons au marché ensemble. Nos enfants font leurs devoirs le soir. Ils prennent le bus pour aller à l'école. Et toi, tu vas au travail comment ?</em></p>"
   },
   {
-   "loai": "doan",
-   "html": "<h3>b) Quan sát</h3><ol><li>Tìm các dạng của faire, aller, prendre trong văn bản.</li><li>Sau « aller », dùng à, au hay à la? Sau « faire », dùng du hay de la?</li></ol>"
+   "loai": "quanSat",
+   "tieuDe": "b) Quan sát",
+   "cau": [{"hoi":"Tìm các dạng của faire, aller, prendre trong văn bản.","dap":"faire: <em>je fais, fait, font</em>. aller: <em>je vais, nous allons, tu vas</em>. prendre: <em>je prends, ils prennent</em>."},{"hoi":"Sau « aller », dùng à, au hay à la? Sau « faire », dùng du hay de la?","dap":"<em>au</em> + danh từ giống đực (au bureau, au marché), <em>à la</em> + giống cái (à la piscine), <em>à l'</em> + nguyên âm (à l'école). <em>du</em> + môn giống đực (du sport, du tennis), <em>de la</em> + môn giống cái (de la natation)."}]
   },
   {
    "loai": "doan",
@@ -841,8 +844,9 @@ export const KHOI_CD3 = {
    ]
   },
   {
-   "loai": "doan",
-   "html": "<h3>b) Quan sát</h3><ol><li>Câu hỏi giờ hiện tại và câu hỏi giờ của một hoạt động khác nhau thế nào?</li><li>Trạng từ toujours, souvent đứng ở đâu so với động từ?</li><li>Trong câu với « jamais », có những từ nào?</li></ol>"
+   "loai": "quanSat",
+   "tieuDe": "b) Quan sát",
+   "cau": [{"hoi":"Câu hỏi giờ hiện tại và câu hỏi giờ của một hoạt động khác nhau thế nào?","dap":"Giờ bây giờ: <em>Quelle heure est-il ?</em> → <em>Il est dix heures.</em> Giờ của một việc: <em>À quelle heure vous vous levez ?</em> → <em>à six heures</em> (có <strong>à</strong>)."},{"hoi":"Trạng từ toujours, souvent đứng ở đâu so với động từ?","dap":"Đứng ngay <strong>sau</strong> động từ: <em>je me lève toujours, vous faites souvent</em>."},{"hoi":"Trong câu với « jamais », có những từ nào?","dap":"<strong>ne</strong> và <strong>jamais</strong> bao quanh động từ: <em>je ne vais jamais au restaurant</em>."}]
   },
   {
    "loai": "doan",
@@ -932,8 +936,9 @@ export const KHOI_CD3 = {
    "html": "<h3>a) Văn bản dẫn nhập: thông tin câu lạc bộ thể thao</h3><p><em>Club Sport Plus : ouvert du lundi au samedi, de 7 h à 22 h. Fermé le dimanche. Cours de yoga le mardi et le jeudi à 18 h 30. Cours de natation pour enfants le mercredi après-midi. Attention : lundi 25 mai, le club est fermé. En été, en juillet et en août, le club ouvre à 8 h.</em></p>"
   },
   {
-   "loai": "doan",
-   "html": "<h3>b) Quan sát</h3><ol><li>Tìm các giới từ đi với giờ (à, de... à).</li><li>« le mardi » và « lundi 25 mai » khác nhau thế nào?</li><li>Với tháng và mùa, dùng giới từ gì?</li></ol>"
+   "loai": "quanSat",
+   "tieuDe": "b) Quan sát",
+   "cau": [{"hoi":"Tìm các giới từ đi với giờ (à, de... à).","dap":"<em>de 7 h à 22 h</em> (khoảng giờ), <em>à 18 h 30</em>, <em>à 8 h</em> (một giờ cụ thể)."},{"hoi":"« le mardi » và « lundi 25 mai » khác nhau thế nào?","dap":"<em>le mardi</em> = mỗi thứ Ba, lặp lại hằng tuần. <em>lundi 25 mai</em> = một ngày cụ thể, không có mạo từ."},{"hoi":"Với tháng và mùa, dùng giới từ gì?","dap":"<em>en</em>: <em>en juillet, en août, en été</em>."}]
   },
   {
    "loai": "doan",

@@ -759,8 +759,9 @@ export const KHOI_CD5 = {
    "html": "<h3>a) Văn bản dẫn nhập: tin nhắn của Julie</h3><p><em>Salut Hoa ! Bienvenue dans mon quartier ! Voici où sont les lieux importants. Mon immeuble est au 8, rue des Lilas, entre la boulangerie et la pharmacie. En face de mon immeuble, il y a un joli parc. La poste est à côté de la banque, sur la place. Le supermarché est près de la place, derrière l'église. La gare n'est pas loin : elle est à dix minutes à pied, au bout de l'avenue. Devant la gare, il y a un arrêt de bus. Attention, l'hôpital est loin de chez moi : il faut prendre le bus. À bientôt ! Julie</em></p>"
   },
   {
-   "loai": "doan",
-   "html": "<h3>b) Quan sát</h3><ol><li>Gạch chân các từ chỉ vị trí (entre, en face de, à côté de…).</li><li>Sau « à côté », « en face », « près », « loin » luôn có từ nào?</li><li>So sánh « près de la place » và « loin de chez moi ». « Entre » đi với những từ nào?</li></ol>"
+   "loai": "quanSat",
+   "tieuDe": "b) Quan sát",
+   "cau": [{"hoi":"Gạch chân các từ chỉ vị trí (entre, en face de, à côté de…).","dap":"<em>au</em> 8 rue des Lilas, <em>entre</em>, <em>en face de</em>, <em>à côté de</em>, <em>sur</em> la place, <em>près de</em>, <em>derrière</em>, <em>au bout de</em>, <em>devant</em>, <em>loin de</em>."},{"hoi":"Sau « à côté », « en face », « près », « loin » luôn có từ nào?","dap":"Luôn có <strong>de</strong>: à côté de, en face de, près de, loin de (de + le thành du: près du parc)."},{"hoi":"So sánh « près de la place » và « loin de chez moi ». « Entre » đi với những từ nào?","dap":"Cả hai đều có <strong>de</strong>. <em>près de la place</em>: de + la + danh từ. <em>loin de chez moi</em>: de + chez moi, không có mạo từ. <em>entre ... et ...</em>: <em>entre la boulangerie et la pharmacie</em>."}]
   },
   {
    "loai": "doan",
@@ -876,8 +877,9 @@ export const KHOI_CD5 = {
    "html": "<h3>a) Văn bản dẫn nhập: samedi en ville</h3><p><em>Le samedi, Thomas fait beaucoup de choses en ville ! Le matin, il va au marché, puis à la boulangerie et à l'office de tourisme pour son ami. À midi, il mange au restaurant à côté du musée. L'après-midi, il va aux Galeries Lafayette pour acheter un cadeau. Le soir, il revient du centre-ville à pied et il passe devant la mairie. Il rentre de la piscine vers 19 h. Sa sœur, elle, rentre des magasins très tard, avec beaucoup de sacs !</em></p>"
   },
   {
-   "loai": "doan",
-   "html": "<h3>b) Quan sát</h3><ol><li>Tìm các dạng của « à » trước tên nơi chốn: à la, à l', au, aux. Khi nào dùng au?</li><li>Tìm các dạng của « de »: du, de la, des. « du musée » là de + gì?</li><li>Vì sao viết « à l'office » mà không viết « au office »?</li></ol>"
+   "loai": "quanSat",
+   "tieuDe": "b) Quan sát",
+   "cau": [{"hoi":"Tìm các dạng của « à » trước tên nơi chốn: à la, à l', au, aux. Khi nào dùng au?","dap":"<em>au</em> marché, <em>à la</em> boulangerie, <em>à l'</em>office de tourisme, <em>au</em> restaurant, <em>aux</em> Galeries Lafayette. <em>au</em> = à + le, trước danh từ giống đực bắt đầu bằng phụ âm (le marché → au marché)."},{"hoi":"Tìm các dạng của « de »: du, de la, des. « du musée » là de + gì?","dap":"<em>du</em> musée, <em>du</em> centre-ville, <em>de la</em> piscine, <em>des</em> magasins. <em>du musée</em> = de + <strong>le</strong> musée."},{"hoi":"Vì sao viết « à l'office » mà không viết « au office »?","dap":"« office » bắt đầu bằng nguyên âm, nên dùng <em>à l'</em> (không dùng au)."}]
   },
   {
    "loai": "doan",
@@ -988,8 +990,9 @@ export const KHOI_CD5 = {
    ]
   },
   {
-   "loai": "doan",
-   "html": "<h3>b) Quan sát</h3><ol><li>Tìm các dạng của venir trong đoạn hội thoại.</li><li>« Je viens du Canada », « je viens d'Espagne », « ils viennent des États-Unis »: vì sao có du, d', des?</li><li>Đi đến nước nào thì dùng en, đi đến nước nào thì dùng au?</li></ol>"
+   "loai": "quanSat",
+   "tieuDe": "b) Quan sát",
+   "cau": [{"hoi":"Tìm các dạng của venir trong đoạn hội thoại.","dap":"<em>tu viens, je viens, mes amis viennent, vous venez, il vient</em>."},{"hoi":"« Je viens du Canada », « je viens d'Espagne », « ils viennent des États-Unis »: vì sao có du, d', des?","dap":"<em>du</em> Canada: le Canada giống đực (de + le). <em>d'</em>Espagne: nước giống cái thì chỉ dùng de, trước nguyên âm thành d'. <em>des</em> États-Unis: nước số nhiều (de + les)."},{"hoi":"Đi đến nước nào thì dùng en, đi đến nước nào thì dùng au?","dap":"<em>en</em> + nước giống cái (en Italie, en Espagne); <em>au</em> + nước giống đực (au Portugal, au Canada); <em>aux</em> + nước số nhiều (aux États-Unis)."}]
   },
   {
    "loai": "doan",
@@ -1120,8 +1123,9 @@ export const KHOI_CD5 = {
    "html": "<h3>a) Văn bản dẫn nhập: pour aller chez moi</h3><p><em>Salut Maxime ! Pour venir chez moi samedi, c'est facile. Prends le métro, ligne 3, et descends à la station République. Sors du métro et va tout droit dans l'avenue. Au feu, traverse et tourne à gauche, rue des Roses. Continue jusqu'à la boulangerie : j'habite au numéro 12, au troisième étage. Ne prends pas l'ascenseur, il est en panne ! Viens vers 19 h. Et n'oublie pas ta guitare ! Sarah</em></p><p><em>Message de la mairie : Visitez notre vieille ville ! Allez à l'office de tourisme, prenez un plan gratuit et suivez les flèches bleues. Venez nombreux !</em></p>"
   },
   {
-   "loai": "doan",
-   "html": "<h3>b) Quan sát</h3><ol><li>Tìm các động từ ra lệnh, chỉ dẫn trong hai văn bản. Có chủ ngữ (tu, vous) không?</li><li>So sánh « prends » và « prenez », « va » và « allez ». Khi nào dùng dạng nào?</li><li>« Tourne » ở mệnh lệnh khác « tu tournes » ở hiện tại thế nào?</li></ol>"
+   "loai": "quanSat",
+   "tieuDe": "b) Quan sát",
+   "cau": [{"hoi":"Tìm các động từ ra lệnh, chỉ dẫn trong hai văn bản. Có chủ ngữ (tu, vous) không?","dap":"Sarah: <em>prends, descends, sors, va, traverse, tourne, continue, ne prends pas, viens, n'oublie pas</em>. Tòa thị chính: <em>visitez, allez, prenez, suivez, venez</em>. Không. Mệnh lệnh không có chủ ngữ."},{"hoi":"So sánh « prends » và « prenez », « va » và « allez ». Khi nào dùng dạng nào?","dap":"<em>prends, va</em>: nói với một người thân (tu). <em>prenez, allez</em>: nói lịch sự hoặc với nhiều người (vous)."},{"hoi":"« Tourne » ở mệnh lệnh khác « tu tournes » ở hiện tại thế nào?","dap":"Động từ đuôi -er (và aller) bỏ -s ở mệnh lệnh: <em>tu tournes → tourne, tu vas → va</em>."}]
   },
   {
    "loai": "doan",
@@ -1225,8 +1229,9 @@ export const KHOI_CD5 = {
    "html": "<h3>a) Văn bản dẫn nhập: le plan du centre commercial</h3><p><em>Bienvenue au centre commercial Les Arcades ! Au rez-de-chaussée, il y a un supermarché, une pharmacie et deux cafés. Au premier étage, il y a des magasins de vêtements et une librairie. Au deuxième étage, il y a un cinéma et des restaurants. Au troisième étage, il y a un parking. Attention : il n'y a pas de toilettes au rez-de-chaussée, elles sont au premier étage. Il n'y a pas de banque, mais il y a un distributeur à l'entrée. Est-ce qu'il y a un ascenseur ? Oui, il y a deux ascenseurs, à droite de l'entrée principale.</em></p>"
   },
   {
-   "loai": "doan",
-   "html": "<h3>b) Quan sát</h3><ol><li>Tìm các câu có « il y a » và « il n'y a pas ». Sau « il n'y a pas », mạo từ un, une, des thành gì?</li><li>Tìm các từ chỉ thứ tự: premier, deuxième… Chúng được tạo thế nào từ số đếm?</li><li>« Au rez-de-chaussée » là tầng mấy theo cách đếm ở Việt Nam?</li></ol>"
+   "loai": "quanSat",
+   "tieuDe": "b) Quan sát",
+   "cau": [{"hoi":"Tìm các câu có « il y a » và « il n'y a pas ». Sau « il n'y a pas », mạo từ un, une, des thành gì?","dap":"<em>il y a un supermarché, il y a des magasins, il y a un cinéma, il y a un parking, il n'y a pas de toilettes, il n'y a pas de banque, il y a un distributeur, est-ce qu'il y a un ascenseur ?, il y a deux ascenseurs</em>. Thành <strong>de</strong> (d' trước nguyên âm): <em>pas de toilettes, pas de banque</em>."},{"hoi":"Tìm các từ chỉ thứ tự: premier, deuxième… Chúng được tạo thế nào từ số đếm?","dap":"Số đếm + <strong>-ième</strong>: deux → deuxième, trois → troisième. Riêng « thứ nhất » là <em>premier</em>."},{"hoi":"« Au rez-de-chaussée » là tầng mấy theo cách đếm ở Việt Nam?","dap":"Tầng 1. Ở Pháp tầng trệt không đếm, nên <em>premier étage</em> là tầng 2 theo cách đếm ở Việt Nam."}]
   },
   {
    "loai": "doan",

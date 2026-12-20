@@ -803,8 +803,9 @@ export const KHOI_CD4 = {
    "html": "<h3>a) Văn bản dẫn nhập: bữa sáng nhà Garnier</h3><p><em>Chez les Garnier, le petit-déjeuner, c'est sacré ! Monsieur Garnier boit du café et il mange du pain avec du beurre et de la confiture. Madame Garnier préfère le thé : elle boit du thé vert et elle mange des céréales avec du lait. Les enfants, Hugo et Zoé, boivent du chocolat chaud. Hugo adore les croissants, mais Zoé préfère le pain. Le dimanche, ils mangent des crêpes et ils boivent de l'eau ou du jus d'orange. Et vous, qu'est-ce que vous mangez le matin ?</em></p>"
   },
   {
-   "loai": "doan",
-   "html": "<h3>b) Quan sát</h3><ol><li>Gạch chân các từ đứng trước tên đồ ăn, đồ uống (du, de la, de l', des).</li><li>So sánh: « il mange du pain » và « Zoé préfère le pain ». Vì sao một câu dùng du, câu kia dùng le?</li><li>Khi nào dùng du, khi nào dùng de la, khi nào dùng de l'?</li></ol>"
+   "loai": "quanSat",
+   "tieuDe": "b) Quan sát",
+   "cau": [{"hoi":"Gạch chân các từ đứng trước tên đồ ăn, đồ uống (du, de la, de l', des).","dap":"<em>du</em> café, <em>du</em> pain, <em>du</em> beurre, <em>de la</em> confiture, <em>du</em> thé, <em>des</em> céréales, <em>du</em> lait, <em>du</em> chocolat, <em>des</em> crêpes, <em>de l'</em>eau, <em>du</em> jus d'orange."},{"hoi":"So sánh: « il mange du pain » và « Zoé préfère le pain ». Vì sao một câu dùng du, câu kia dùng le?","dap":"<em>il mange du pain</em>: ăn một ít bánh mì, không nói bao nhiêu. <em>Zoé préfère le pain</em>: nói về bánh mì nói chung. Sau aimer, adorer, préférer dùng le, la, les."},{"hoi":"Khi nào dùng du, khi nào dùng de la, khi nào dùng de l'?","dap":"<em>du</em> + danh từ giống đực, <em>de la</em> + giống cái, <em>de l'</em> + danh từ bắt đầu bằng nguyên âm hoặc h câm (de l'eau)."}]
   },
   {
    "loai": "doan",
@@ -885,8 +886,9 @@ export const KHOI_CD4 = {
    "html": "<h3>a) Văn bản dẫn nhập: tủ lạnh trống của Thomas</h3><p><em>Thomas est étudiant. Ce soir, il a faim, mais son frigo est presque vide ! Il n'y a pas de viande, il n'y a pas de légumes et il n'y a plus de lait. Il y a encore du beurre et un peu de fromage, mais il n'y a pas de pain. « Bon, je ne mange pas de pâtes ce soir, je n'ai pas de sauce. » Thomas téléphone à son amie Inès : « Tu as des œufs ? On fait une omelette ? » Inès répond : « Désolée, je n'ai pas d'œufs. Mais ce n'est pas un problème : on va au restaurant ! »</em></p>"
   },
   {
-   "loai": "doan",
-   "html": "<h3>b) Quan sát</h3><ol><li>Tìm các câu phủ định trong văn bản. Sau « pas », mạo từ du, de la, des đổi thành gì?</li><li>Trước « œufs », vì sao viết « pas d' »?</li><li>Câu « ce n'est pas un problème » có dùng « de » không? Vì sao?</li></ol>"
+   "loai": "quanSat",
+   "tieuDe": "b) Quan sát",
+   "cau": [{"hoi":"Tìm các câu phủ định trong văn bản. Sau « pas », mạo từ du, de la, des đổi thành gì?","dap":"<em>il n'y a pas de viande, pas de légumes, il n'y a plus de lait, il n'y a pas de pain, je ne mange pas de pâtes, je n'ai pas de sauce, je n'ai pas d'œufs, ce n'est pas un problème</em>. Thành <strong>de</strong>."},{"hoi":"Trước « œufs », vì sao viết « pas d' »?","dap":"« œufs » bắt đầu bằng nguyên âm, nên de thành <strong>d'</strong>."},{"hoi":"Câu « ce n'est pas un problème » có dùng « de » không? Vì sao?","dap":"Không. Sau <strong>être</strong> mạo từ giữ nguyên: <em>ce n'est pas un problème</em>. un, une, des, du, de la chỉ đổi thành de sau các động từ như avoir, il y a, manger, boire."}]
   },
   {
    "loai": "doan",
@@ -982,8 +984,9 @@ export const KHOI_CD4 = {
    "html": "<h3>a) Văn bản dẫn nhập: công thức crêpe</h3><p><em>Les crêpes de Mamie Jeanne (pour 4 personnes) : 250 grammes de farine, un demi-litre de lait, 3 œufs, un peu de sel, deux cuillères de sucre et un peu de beurre. Mélangez la farine, les œufs et le lait. Attention : pas trop de sucre ! Laissez reposer une heure. Faites cuire les crêpes dans une poêle chaude. Avec les crêpes, mangez de la confiture ou du chocolat. Vous n'avez pas assez de lait ? Ajoutez un peu d'eau. Avec cette recette, il y a beaucoup de crêpes : quinze ou seize !</em></p>"
   },
   {
-   "loai": "doan",
-   "html": "<h3>b) Quan sát</h3><ol><li>Tìm các từ chỉ số lượng: un peu, beaucoup, trop, assez. Sau các từ này là từ gì?</li><li>So sánh « du lait » và « un demi-litre de lait ». Mạo từ thay đổi thế nào?</li><li>Viết lại danh sách nguyên liệu bằng tiếng Việt.</li></ol>"
+   "loai": "quanSat",
+   "tieuDe": "b) Quan sát",
+   "cau": [{"hoi":"Tìm các từ chỉ số lượng: un peu, beaucoup, trop, assez. Sau các từ này là từ gì?","dap":"<em>un peu de sel, un peu de beurre, pas trop de sucre, pas assez de lait, un peu d'eau, beaucoup de crêpes</em>. Luôn là <strong>de</strong> (d') + danh từ, không có mạo từ."},{"hoi":"So sánh « du lait » và « un demi-litre de lait ». Mạo từ thay đổi thế nào?","dap":"<em>du lait</em> (không nói bao nhiêu) → <em>un demi-litre de lait</em> (có số lượng): du thành <strong>de</strong>."},{"hoi":"Viết lại danh sách nguyên liệu bằng tiếng Việt.","dap":"250 gam bột mì, nửa lít sữa, 3 quả trứng, một chút muối, hai thìa đường, một chút bơ."}]
   },
   {
    "loai": "doan",
@@ -1118,8 +1121,9 @@ export const KHOI_CD4 = {
    ]
   },
   {
-   "loai": "doan",
-   "html": "<h3>b) Quan sát</h3><ol><li>Tìm các dạng của vouloir, pouvoir, boire, prendre trong đoạn hội thoại.</li><li>« Je voudrais » và « je veux »: câu nào lịch sự hơn?</li><li>Sau vouloir và pouvoir, động từ thứ hai ở dạng nào?</li></ol>"
+   "loai": "quanSat",
+   "tieuDe": "b) Quan sát",
+   "cau": [{"hoi":"Tìm các dạng của vouloir, pouvoir, boire, prendre trong đoạn hội thoại.","dap":"vouloir: <em>vous voulez, je voudrais, nous voulons</em>. pouvoir: <em>on peut, vous pouvez, nous ne pouvons pas</em>. boire: <em>ils boivent, je bois</em>. prendre: <em>je prends</em>."},{"hoi":"« Je voudrais » và « je veux »: câu nào lịch sự hơn?","dap":"<em>Je voudrais</em> lịch sự hơn. <em>Je veux</em> nói với người bán nghe như ra lệnh. <em>J'aimerais</em> cũng lịch sự."},{"hoi":"Sau vouloir và pouvoir, động từ thứ hai ở dạng nào?","dap":"Ở dạng <strong>nguyên mẫu</strong>: <em>vous voulez boire, on peut manger, vous pouvez prendre</em>."}]
   },
   {
    "loai": "doan",
@@ -1251,8 +1255,9 @@ export const KHOI_CD4 = {
    ]
   },
   {
-   "loai": "doan",
-   "html": "<h3>b) Quan sát</h3><ol><li>Tìm các câu hỏi có « combien ». Khi nào dùng « combien de »?</li><li>« cinq cents grammes » và « deux cent cinquante grammes »: chữ « cents » có s khi nào?</li><li>Tìm ba cách hỏi giá trong đoạn hội thoại.</li></ol>"
+   "loai": "quanSat",
+   "tieuDe": "b) Quan sát",
+   "cau": [{"hoi":"Tìm các câu hỏi có « combien ». Khi nào dùng « combien de »?","dap":"<em>Les fraises, c'est combien ? Combien coûte le kilo ? Vous voulez combien de citrons ? Ça fait combien en tout ?</em> <em>combien de</em> + danh từ, khi hỏi số lượng: <em>combien de citrons</em>."},{"hoi":"« cinq cents grammes » và « deux cent cinquante grammes »: chữ « cents » có s khi nào?","dap":"<em>cents</em> có s khi là trăm chẵn, không có số theo sau: <em>cinq cents</em>. Có số theo sau thì không s: <em>deux cent cinquante</em>."},{"hoi":"Tìm ba cách hỏi giá trong đoạn hội thoại.","dap":"<em>C'est combien ?</em> • <em>Combien coûte le kilo ?</em> • <em>Ça fait combien ?</em>"}]
   },
   {
    "loai": "doan",
