@@ -12,6 +12,16 @@ const wordCount = (h) => { const t = stripHtml(h); return t ? t.split(" ").lengt
 const vfOk = (q, ans) => ans != null && ans.choice === q.answer;
 const fillAccepted = (q) => q.accepted ?? q.answer ?? "";  // tương thích bài import cũ dùng "answer"
 
+/* 19/12 (chủ dự án): câu điền mà đáp án là CON SỐ thì ô gõ bật bàn phím số và ẩn thanh dấu tiếng Pháp.
+   Luật: vế đầu của `accepted` là số (« 4 », « 49,5 ») và không vế nào có khoảng trắng (« 2|deux|2 nuits »
+   của bài phiếu là bài VIẾT, giữ bàn phím chữ). Học sinh không nhận đáp án, nên máy chủ ghi kết quả
+   luật này vào `payload.kieuSo` (migration 293, toRows ở exerciseMap.js); trình duyệt đọc cờ đó. */
+const laDapAnSo = (accepted) => {
+  const ds = String(accepted ?? "").split("|").map((v) => v.trim());
+  return ds[0] !== "" && /^\d+([.,]\d+)?$/.test(ds[0]) && ds.every((v) => !/\s/.test(v));
+};
+const cauKieuSo = (q) => q.kieuSo === true || (q.type === "fill" && laDapAnSo(fillAccepted(q)));
+
 /* Chấm câu điền từ / chia động từ. Thân hàm đã chuyển sang gradingEngine.js,
    nhưng TÊN và chữ ký giữ nguyên: năm nơi đang gọi nó (Taking, PracticeHub,
    Student, TeacherScreens) phải cùng đi qua một đường chấm, nếu không màn
@@ -137,6 +147,9 @@ const apparierDiem = (q, ans) => {
 };
 const apparierOk = (q, ans) => { const d = apparierDiem(q, ans); return d.tong > 0 && d.dung === d.tong; };
 
+/* Câu nói của bài được giao (10/12): câu trả lời là { ghiAm: đường dẫn trong kho bai-noi, diem? }, không phải HTML. */
+const laBanGhi = (a) => !!(a && typeof a === "object" && typeof a.ghiAm === "string" && a.ghiAm);
+
 const isQuestionAnswered = (q, answers) => {
   const a = answers ? answers[q.id] : undefined;
   switch (q.type) {
@@ -148,7 +161,7 @@ const isQuestionAnswered = (q, answers) => {
     }
     case "ordre": return Array.isArray(a) && a.length === (q.elements || []).length && a.length > 0;
     case "vf": return a?.choice != null && (a.choice === 2 || String(a.just || "").trim() !== "");
-    case "open": return stripHtml(a) !== "";
+    case "open": return laBanGhi(a) || (typeof a !== "object" && stripHtml(a) !== "");
     case "apparier": { const it = q.items || []; return it.length > 0 && it.every((x) => a && a[x.id]); }
     /* PHIẾU (« formulaire », A1 viết bài 1): thông tin cá nhân, không có đáp án
        đúng nên KHÔNG chấm tự động (autoQ false), chỉ đếm là đã làm khi đủ ô. */
@@ -159,4 +172,4 @@ const isQuestionAnswered = (q, answers) => {
 const getUnansweredQuestionsCount = (answers, questions) =>
   (Array.isArray(questions) ? questions : []).filter((q) => !isQuestionAnswered(q, answers)).length;
 
-export { uid, norm, stripHtml, wordCount, vfOk, fillAccepted, fillOk, autoQ, ordreOk, seedShuffle, tableauCells, tableauOk, tableauDiem, apparierDiem, apparierOk, diemCau, isQuestionAnswered, getUnansweredQuestionsCount };
+export { laDapAnSo, cauKieuSo, uid, norm, stripHtml, wordCount, vfOk, fillAccepted, fillOk, autoQ, ordreOk, seedShuffle, tableauCells, tableauOk, tableauDiem, apparierDiem, apparierOk, diemCau, isQuestionAnswered, getUnansweredQuestionsCount, laBanGhi };
