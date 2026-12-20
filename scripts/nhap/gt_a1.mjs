@@ -18,6 +18,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { toRows } from "../../src/shared/exerciseMap.js";
+import { themBienThe, themBuoi } from "./bienTheGT.mjs";
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "giao-trinh");
 const docNguon = (ten) => {
@@ -100,7 +101,8 @@ const qcmHinh = (prompt, ds, dung, heSo = 2) => {
 const dien = (prompt, accepted, giai) => {
   // Chính tả 1990 nối gạch mọi số ghép: nhận cả « vingt-et-un » bên cạnh « vingt et un ».
   const them = accepted.flatMap((x) => (/\b(vingt|trente|quarante|cinquante|soixante) et (un|une|onze)\b/i.test(x) ? [x.replace(/\b(vingt|trente|quarante|cinquante|soixante) et (un|une|onze)\b/gi, "$1-et-$2")] : []));
-  const ds = [...new Set([...accepted, ...them].map((x) => x.trim()).filter(Boolean))];
+  // Phần 3 (20/12): ba cách đặt câu hỏi, « d' » gõ liền từ sau (scripts/nhap/bienTheGT.mjs).
+  const ds = [...new Set(themBienThe(prompt, [...accepted, ...them]).map((x) => x.trim()).filter(Boolean))];
   if (!ds.length) throw new Error("Điền thiếu đáp án: " + prompt);
   if (ds.some((x) => x.includes("|"))) throw new Error("Đáp án có « | »: " + prompt);
   return { id: qid(), type: "fill", prompt, accepted: ds.join("|"), explanation: giai ?? loiGiai(ds[0]) };
@@ -111,6 +113,18 @@ const ghep = (prompt, items, choix, dap) => {
   const I = items.map((texte, i) => ({ id: `${exId}i${i + 1}`, texte }));
   const C = choix.map((texte, i) => ({ id: `${exId}k${i + 1}`, texte }));
   return { id: qid(), type: "apparier", prompt, items: I, choix: C, answers: Object.fromEntries(I.map((x, k) => [x.id, C[dap[k]].id])) };
+};
+
+/* Câu có « (a / b) » mà đáp án là một trong các phương án: nút chọn ngay trong câu (qcm), không bắt gõ lại
+   (file prompt Phần 3, bẫy 1, 20/12). Không có ngoặc lựa chọn thì vẫn là câu điền. */
+const dienHoacChon = (s, dung) => {
+  const m = s.match(/\(([^()]*\/[^()]*)\)/);
+  const pa = m ? m[1].split("/").map((x) => x.trim()) : [];
+  const k = pa.findIndex((x) => x.toLowerCase() === String(dung).trim().toLowerCase());
+  if (!m || k < 0) return dien(s, String(dung).split(" / ").map((x) => x.trim()));
+  let de = s.replace(m[0], "").replace(/\s{2,}/g, " ").replace(/\s+([.,])/g, "$1").trim();
+  if (!de.includes("___")) de = de.replace(/^(.*?)(\s)/, "$1 ___$2");
+  return qcm(de, pa, k, loiGiai(pa[k]));
 };
 
 /* Bài tách từ một EX theo kiểu chung. */
@@ -142,7 +156,9 @@ const tuEx = {
       if (m && m[2]) ds.push(b.replace(new RegExp("\\s*" + m[2].replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*$"), ""));
     }
     ds.push(...(them[i + 1] || []));
-    return dien(s, ds.map((x) => x.replace(/\s*[.]$/, "")), loiGiai(bien[0], d.chu));
+    // CĐ1 NP5.4: đáp án hiện trong lời giải là bản est-ce que thay cho đảo ngữ (file prompt Phần 3, bẫy 3).
+    const hien = exId === "gta1cd1np54" ? themBienThe(s, [bien[0], ...ds], true)[0] : bien[0];
+    return dien(s, ds.map((x) => x.replace(/\s*[.]$/, "")), loiGiai(hien, d.chu));
   }),
 };
 
@@ -566,7 +582,7 @@ bt("ÔL2", "gta1cd2ol2", "a1-cd2-on-lai", "Ôn: đặt câu hỏi", "dien", { th
     van: `<p><strong>Phần C.</strong> ${vanSau(NG, /^C\. Đọc hiểu/)[0]}</p>`,
     cau: () => [
       ...A.items.map((it, i) => dien(`Từ vựng. ${tron(it)}`, [dA[i]])),
-      ...B.items.map((it, i) => (i === 4 ? dien(`Ngữ pháp. ${tron(it)}`, ["un petit chat noir", "petit noir", "C'est un petit chat noir"]) : dien(`Ngữ pháp. ${tron(it)}`, [dB[i]]))),
+      ...B.items.map((it, i) => (i === 4 ? qcm("Ngữ pháp. Chọn câu đúng :", ["C'est un petit chat noir.", "C'est un noir petit chat.", "C'est un chat noir petit."], 0, "Đáp án: C'est un petit chat noir. « petit » (nhóm BAGS) đứng trước danh từ, tính từ màu đứng sau.") : dienHoacChon(`Ngữ pháp. ${tron(it)}`, dB[i]))),
       dien("Đọc. Oliver arrive quel jour ?", ["dimanche", "le dimanche", "Il arrive dimanche"]), dien("Đọc. Oliver arrive à quelle heure ?", ["À 11 h", "11 h", "11h", "à 11h", "à 11 heures", "onze heures"]),
       qcmXoay("Đọc. Comment reconnaître Oliver ?", ["Il est grand, il a les cheveux blonds et il porte un pull vert.", "Il est petit, il a les cheveux noirs et il porte un pull bleu.", "Il est grand, il a les cheveux roux et il porte une veste verte."], 0),
       dien("Đọc. Oliver a combien de sœurs ?", ["Deux", "2", "deux sœurs", "Il a deux sœurs"]),
@@ -579,8 +595,9 @@ for (const [k, ma] of [["NP5.2", "CD2-GR-01"], ["NA1", "CD2-PHON-01"], ["NA2", "
 /* ===== CHỦ ĐỀ 3 (Vie quotidienne) ===== */
 NG = CD3; MA = "a1-cd3"; CD = "Vie quotidienne";
 bt("Kiểm tra đầu vào", "gta1cd3dauvao", "a1-cd3-khoi-dong", "Bạn đã biết gì?", "abc", { consigne: "Chọn đáp án đúng. Làm lại bài này trước bài kiểm tra cuối chủ đề để so sánh." });
-bt("TV1", "gta1cd3tv1", "a1-cd3-tv-gio", "Đọc giờ bằng chữ", (ex, dap) => ex.items.map((it, i) => dien(`${tron(it)} = ___`, [dapAn(dap)[i].v])));
-bt("TV3", "gta1cd3tv3", "a1-cd3-tv-gio", "Giờ 24 h sang giờ thường", "dien", { them: { 1: ["une heure de l'après-midi"], 5: ["sept heures du soir"], 9: ["midi et demie"] } });
+// Giờ: nhận cả có và không có buổi (du matin, de l'après-midi, du soir), Phần 3 bẫy 4.
+bt("TV1", "gta1cd3tv1", "a1-cd3-tv-gio", "Đọc giờ bằng chữ", (ex, dap) => ex.items.map((it, i) => dien(`${tron(it)} = ___`, themBuoi(tron(it), [dapAn(dap)[i].v]), loiGiai(dapAn(dap)[i].v))));
+bt("TV3", "gta1cd3tv3", "a1-cd3-tv-gio", "Giờ 24 h sang giờ thường", (ex, dap) => ex.items.map((it, i) => { const d = dapAn(dap)[i]; const v = d.v.split(" / ").map((x) => x.trim()); return dien(tron(it), themBuoi(tron(it), [...v, ...(i === 8 ? ["midi et demie"] : [])]), loiGiai(v[0], d.chu)); }));
 bt("TV5", "gta1cd3tv5", "a1-cd3-tv-viec-nha", "Công việc nhà", (ex, dap) => {
   // Hình Icons8 bộ « color », theo thứ tự đề: rửa bát, hút bụi, giặt đồ, đổ rác, dọn giường, nấu ăn, dắt chó, tưới cây, dọn bàn, là quần áo.
   const HINH = ["8Imb7z4h6E8M", 13278, 12834, 13086, 12839, "Bao85O4hGewf", "gYAzXGGAG9WE", 16539, 40881, 12267];
@@ -626,7 +643,7 @@ bt("NP4.3", "gta1cd3np43", "a1-cd3-np-hoi-gio", "Đặt câu hỏi về giờ v�
     6: ["À quelle heure part le train ?", "À quelle heure le train part ?"], 7: ["Est-ce que tu fais souvent la cuisine ?", "Vous faites souvent la cuisine ?"], 8: ["Le cours dure combien de temps ?"],
     9: ["Ils vont à la piscine quand ?", "Quand vont-ils à la piscine ?", "Quel jour ils vont à la piscine ?"], 10: ["Il se couche à quelle heure ?", "À quelle heure se couche-t-il ?", "À quelle heure est-ce qu'il se couche ?"] };
   return ex.items.map((it, i) => dien(`${tron(it.replace(/\*\*(.*?)\*\*/, "« $1 »"))} → ___`, [...dapAn(dap)[i].v.split(" / "), ...(themNp43[i + 1] || [])]));
-}, { consigne: "Đặt câu hỏi cho phần trong « » (giờ, ngày, tần suất)." });
+}, { consigne: "Đặt câu hỏi cho phần trong « » (giờ, ngày, tần suất). Hỏi bằng tu (vous cũng được). Cả ba cách đều đúng: lên giọng, est-ce que, đảo ngữ." });
 bt("NP4.4", "gta1cd3np44", "a1-cd3-np-hoi-gio", "Chuẩn bị câu hỏi khảo sát", (ex, dap) => [viet("Viết 6 câu hỏi (giờ, tần suất) để hỏi một người bạn về một ngày bình thường của họ.", tron(dap).replace(/^Gợi ý câu hỏi:\s*/, "").replace(/\sCâu so sánh:.*$/, "").replace(/\s•\s/g, " "))],
   { consigne: "Préparez 6 questions (heure, fréquence)." });
 
@@ -811,7 +828,7 @@ bt("NP5.3", "gta1cd4np53", "a1-cd4-np-combien", "Đặt câu hỏi với combien
     4: ["Combien d'élèves il y a ?", "Combien y a-t-il d'élèves ?"], 5: ["Vous achetez combien d'œufs ?", "Combien d'œufs tu achètes ?"], 6: ["Le menu coûte combien ?", "C'est combien, le menu ?"],
     7: ["Combien d'enfants a-t-elle ?", "Combien d'enfants elle a ?"], 8: ["Le vélo coûte combien ?", "C'est combien, le vélo ?"], 9: ["Vous prenez combien de croissants ?", "Combien de croissants tu prends ?"], 10: ["Le livre coûte combien ?", "C'est combien, le livre ?"] };
   return ex.items.map((it, i) => dien(`${tron(it.replace(/\*\*(.*?)\*\*/, "« $1 »"))} → ___`, [...dapAn(dap)[i].v.split(" / "), ...(themNp53[i + 1] || [])]));
-}, { consigne: "Đặt câu hỏi cho phần trong « »." });
+}, { consigne: "Đặt câu hỏi cho phần trong « », dùng tu hoặc vous. Cả ba cách đều đúng: lên giọng, est-ce que, đảo ngữ." });
 bt("NP5.4", "gta1cd4np54", "a1-cd4-np-combien", "Giá ở nước em", (ex, dap) => [viet(tron(ex.instr), mauViet(dap))]);
 
 ht("HT 4.1", "gta1cd4ht41", /^4\.1/, "Hội thoại: ở hàng rau quả", "TP", () => [
@@ -915,7 +932,7 @@ bt("ÔL1", "gta1cd4ol1", "a1-cd4-on-lai", "Ôn tổng hợp Chủ đề 1 đến
     if (i === 11) return tungO([["Je travaille ___ lundi au vendredi.", ["du"]], ["Je travaille du lundi ___ vendredi.", ["au"]]]);
     if (i === 16) return tungO([["C'est un garçon ___ (sportif) et gentil.", ["sportif"]], ["C'est un garçon sportif et ___ (gentil).", ["gentil"]]]);
     if ((s.match(/___/g) || []).length !== 1) throw new Error("ÔL1 câu nhiều ô chưa tách: " + s);
-    return [dien(s, d[i].v.split(" / ").map((x) => x.trim()))];
+    return [dienHoacChon(s, d[i].v)];
   });
 }, { consigne: "Complétez. Mỗi câu một chỗ trống." });
 
@@ -1101,7 +1118,7 @@ bt("ÔL1", "gta1cd5ol1", "a1-cd5-on-lai", "Ôn tổng hợp Chủ đề 1 đến
   return ex.items.map((it, i) => {
     const s = tron(it);
     if ((s.match(/___/g) || []).length !== 1) throw new Error("ÔL1 CD5 câu nhiều ô: " + s);
-    return dien(s, d[i].v.split(" / ").map((x) => x.trim()));
+    return dienHoacChon(s, d[i].v);
   });
 }, { consigne: "Complétez. Mỗi câu một chỗ trống." });
 
