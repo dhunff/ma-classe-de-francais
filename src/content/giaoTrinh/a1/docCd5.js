@@ -1769,10 +1769,11 @@ export const KHOI_CD5 = {
     ]
    ]
   },
-  {
-   "loai": "doan",
-   "html": "<h3>Đóng vai</h3><ol><li><strong>Tình huống 1 (dùng chung). Hỏi đường.</strong> Thẻ vai A (người hỏi): bạn ở trước nhà ga, bạn muốn đến bưu điện, hỏi đường, hỏi có xa không, cảm ơn. Thẻ vai B (người đi đường) (bản đồ: nhà ga ở cuối avenue Foch; đi thẳng 200 m tới ngã tư có đèn; rẽ phải vào rue Pasteur; bưu điện ở bên trái, cạnh ngân hàng, đối diện công viên): chỉ đường bằng mệnh lệnh thức, nói vị trí và thời gian đi bộ.</li><li><strong>Tình huống 2 [TP]. Ở quầy bán vé.</strong> Thẻ vai A (khách): mua vé khứ hồi đi Lyon, đi thứ Sáu buổi sáng, về Chủ nhật buổi tối, hỏi giá, hỏi sân ga. Thẻ vai B (nhân viên) (bảng giờ tàu: vendredi 7 h 45 → 9 h 50, 10 h 15 → 12 h 20 ; dimanche 18 h 30 → 20 h 35, 20 h 10 → 22 h 15 ; aller-retour 76 € ; quai 5): đưa giờ tàu, giá, sân ga.</li><li><strong>Tình huống 2 [JR]. Bạn mới ở trường.</strong> Thẻ vai A (học sinh mới): hỏi đường đến căng tin, nhà thi đấu và thư viện trường. Thẻ vai B (học sinh cũ) (sơ đồ trường: tầng trệt có căng tin bên phải cửa vào và sân trường phía sau; tầng một có thư viện CDI ở cuối hành lang; nhà thi đấu ở sau sân trường): chỉ đường, rủ đi cùng.</li><li><strong>Tình huống 3. Lên kế hoạch một ngày ở thành phố.</strong> A và B có một ngày ở thành phố. Mỗi người đề nghị 3 nơi muốn đến, cùng chọn thứ tự, phương tiện đi lại và chỗ hẹn gặp (bản đồ thành phố có musée, parc, centre commercial, cinéma, tour panoramique, các tuyến métro 1 và 2).</li></ol>"
-  }
+  {"loai":"doan","html":"<h3>Đóng vai với AI</h3><p>Sách in là hoạt động hai người. Ở đây bạn giữ <strong>thẻ vai A</strong>, AI giữ <strong>thẻ vai B</strong> và nói tiếng Pháp với bạn. Đọc kỹ vai của mình, bấm « Bắt đầu », rồi ghi âm từng lượt (không tiện nói thì gõ). Xong phiên, AI nhận xét theo tiêu chí phần Nói DELF A1.</p>"},
+  {"loai":"dongVaiAI","id":"gtdv-cd5-1","ten":"1. Hỏi đường","vai":"Bạn ở trước nhà ga, muốn đến bưu điện: hỏi đường, hỏi có xa không, cảm ơn.","ai":"Người đi đường, có bản đồ khu phố. Lần đầu người đó nói hơi nhanh."},
+  {"loai":"dongVaiAI","id":"gtdv-cd5-2","ten":"2. Ở quầy bán vé","vai":"Mua vé khứ hồi đi Lyon, đi thứ Sáu buổi sáng, về Chủ nhật buổi tối, hỏi giá, hỏi sân ga.","ai":"Nhân viên quầy vé, có bảng giờ tàu. Một chuyến có thể đã hết chỗ.","dt":"TP"},
+  {"loai":"dongVaiAI","id":"gtdv-cd5-3","ten":"2. Bạn mới ở trường","vai":"Bạn là học sinh mới: hỏi đường đến căng tin, nhà thi đấu và thư viện trường (CDI).","ai":"Học sinh cũ, có sơ đồ trường.","dt":"JR"},
+  {"loai":"dongVaiAI","id":"gtdv-cd5-4","ten":"3. Lên kế hoạch một ngày ở thành phố","vai":"Đề nghị 3 nơi muốn đến (musée, parc, centre commercial, cinéma, tour panoramique), cùng chọn thứ tự, phương tiện (métro 1 hoặc 2) và chỗ hẹn gặp.","ai":"Người bạn đi cùng, cũng có 3 đề nghị và một nơi không thích."}
  ],
  "a1-cd5-ngu-am": [
   {

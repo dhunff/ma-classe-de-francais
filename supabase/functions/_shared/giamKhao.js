@@ -37,7 +37,8 @@ export const SO_LUOT = {
   tranh_luan: { A1: 3, A2: 4, B1: 4, B2: 6, TCF: 5, TCF_TP: 5 },
 };
 export const TRAN_LUOT = 10;
-export const soLuot = (kieu, cap) => Math.min(TRAN_LUOT, SO_LUOT[kieu]?.[cap] ?? 5);
+/* tuy: số lượt riêng của bài (meta.soLuot, 20/12: đóng vai giáo trình như phỏng vấn 8 câu, « Qui est-ce ? »). */
+export const soLuot = (kieu, cap, tuy) => Math.min(TRAN_LUOT, Number(tuy) >= 3 ? Number(tuy) : SO_LUOT[kieu]?.[cap] ?? 5);
 
 /* Tiêu chí của grille PO được chấm trong một phiên đối đáp: tiêu chí nhiệm vụ đúng với kiểu đối đáp,
    cộng ba tiêu chí ngôn ngữ. Phần độc thoại không có trong phiên nên không chấm. */
@@ -119,7 +120,7 @@ export function vanHoiThoai(luot) {
    các câu của bài: với nhập vai là các bước, với trò chuyện là chủ đề gợi ý). */
 export function loiNhacGiamKhao({ cap, kieu, de, luot }) {
   const soHs = (luot ?? []).filter((l) => l.ai === "hs").length;
-  const toiDa = soLuot(kieu, cap);
+  const toiDa = soLuot(kieu, cap, de?.soLuot);
   const conLai = toiDa - soHs;
   const heThong = [
     ...LUAT_CHUNG,

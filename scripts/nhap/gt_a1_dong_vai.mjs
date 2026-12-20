@@ -1,0 +1,118 @@
+/* Đóng vai 1-1 với AI cho Giáo trình A1 (20/12, file prompt Phần 2, Mẫu 1).
+ * Sách in là hoạt động hai người (thẻ vai A / B). Trên web học sinh giữ thẻ A, AI (Edge Function
+ * giam-khao, kiểu nhap_vai) giữ thẻ B: thẻ B nằm ở reading_text, học sinh không thấy trên trang.
+ *
+ * Mỗi bài: store 'assignment', meta.assignedTo ["__giao_trinh__"] để KHÔNG hiện ở « Bài được giao »,
+ * KHÔNG có meta.giaoTrinh (không tính vào tiến độ giáo trình), meta.dongVaiGT để giam-khao đếm hạn
+ * mức riêng (8 phiên / 24 giờ), meta.soLuot khi tình huống cần nhiều lượt hơn mặc định A1 (4).
+ * Trang giáo trình nhúng bằng khối { loai: "dongVaiAI", id, ... } (src/screens/giaoTrinh/TheDongVaiAI.jsx).
+ *
+ * Chạy: node scripts/nhap/gt_a1_dong_vai.mjs > supabase/migrations/297_gt_a1_dong_vai_ai.sql
+ * Chạy lại không nhân đôi: id cố định, on conflict cập nhật đề (bài này không có câu hỏi, không lượt làm). */
+import { toRows } from "../../src/shared/exerciseMap.js";
+
+export const DONG_VAI = [
+  // ── CĐ1 ──
+  { id: "gtdv-cd1-1", ten: "Quầy lễ tân khách sạn", dt: "TP",
+    consigne: "Vous êtes réceptionniste dans un hôtel. Saluez le client, demandez son nom (faites épeler), sa nationalité, son numéro de téléphone et son e-mail. Souhaitez-lui une bonne journée.",
+    the: "Tu es le client, un touriste qui arrive à l'hôtel. Identité : Anna Kowalski (épelle K-O-W-A-L-S-K-I si on te le demande), polonaise, téléphone 06 48 22 17 90, e-mail anna.kow@mail.pl. Réponds simplement. Une fois, fais semblant de ne pas comprendre et demande « Pardon, vous pouvez répéter ? ». Ne pose pas de complication supplémentaire.",
+    soLuot: 6 },
+  { id: "gtdv-cd1-2", ten: "Gặp người mới ở bữa tiệc",
+    consigne: "Vous êtes à une fête. Saluez, présentez-vous (nom, nationalité, profession ou classe) et posez 4 questions à l'autre personne.",
+    the: "Tu es Léa Martin, 24 ans, française, infirmière à Lyon, tu aimes le cinéma et le tennis. Réponds aux questions, puis pose à ton tour 3 questions au candidat (une à la fois). Termine par un au revoir. Pas de complication.",
+    soLuot: 6 },
+  { id: "gtdv-cd1-3", ten: "Bạn trao đổi thư gọi video lần đầu", dt: "JR",
+    consigne: "Tu es un élève vietnamien. Ton correspondant français t'appelle en vidéo pour la première fois. Réponds à ses questions et pose-lui des questions sur sa ville et sa classe.",
+    the: "Tu es Hugo, 14 ans, élève de quatrième à Nantes, correspondant français du candidat. Tu ouvres l'appel. Demande son nom, son âge, sa classe, les langues qu'il parle, sa matière préférée (une question à la fois). Réponds à ses questions : Nantes est une ville sur la Loire, ta classe a 28 élèves, ta matière préférée est l'histoire. Ton amical, tutoiement. Pas de complication.",
+    soLuot: 6 },
+  // ── CĐ2 ──
+  { id: "gtdv-cd2-1", ten: "Trao đổi ảnh gia đình",
+    consigne: "Présentez votre famille sur une photo (au moins 4 personnes : nom, lien, âge, physique, caractère), puis répondez aux questions.",
+    the: "Tu es Camille, une amie. Écoute la présentation de la famille du candidat et pose-lui 3 questions (une à la fois) sur les personnes qu'il présente. Ensuite, si on te le demande, présente ta famille : ton père Paul (52 ans, grand, calme), ta mère Isabelle (49 ans, blonde, drôle), ton frère Théo (17 ans, sportif) et ton chat Pompon. Pas de complication.",
+    soLuot: 6 },
+  { id: "gtdv-cd2-2", ten: "Người hàng xóm mới ở thang máy", dt: "TP",
+    consigne: "Vous rencontrez votre nouveau voisin dans l'ascenseur. Saluez-le, présentez-vous et présentez votre famille, posez des questions sur sa famille et ses animaux, puis dites au revoir.",
+    the: "Tu es Mme Dubois, la nouvelle voisine du troisième étage. Tu es mariée, tu as deux enfants (Léo, 8 ans, et Inès, 5 ans) et un petit chien noir qui s'appelle Filou. Tu ouvres par « Bonjour ! Vous habitez ici ? ». Réponds aux questions, pose une ou deux questions simples. Complication légère : l'ascenseur arrive à ton étage, tu dois partir bientôt." },
+  { id: "gtdv-cd2-3", ten: "Giới thiệu học sinh mới cho bạn thân", dt: "JR",
+    consigne: "Tu présentes le nouvel élève de ta classe à ton meilleur ami : nom, nationalité, âge, physique, caractère, goûts.",
+    the: "Tu es Nathan, le meilleur ami du candidat. Tu as vu un nouvel élève dans la classe et tu es curieux : demande comment il s'appelle, d'où il vient, son âge, comment il est (physique, caractère), ce qu'il aime. Une question à la fois, tutoiement, ton enthousiaste. Pas de complication.",
+    soLuot: 5 },
+  { id: "gtdv-cd2-4", ten: "Trò chơi « Qui est-ce ? »",
+    consigne: "Devinez la personne secrète parmi les huit visages de la page. Posez des questions fermées (Il porte des lunettes ? Elle a les cheveux longs ?) et trouvez la personne en 6 questions maximum.",
+    the: "C'est le jeu « Qui est-ce ? ». Les huit personnes : Lucas (homme, cheveux courts bruns, lunettes, barbe, pas de chapeau) ; Hugo (homme, cheveux courts blonds, pas de lunettes, pas de barbe, casquette) ; Karim (homme, chauve, lunettes, moustache, pas de chapeau) ; Paul (homme, cheveux bruns frisés, pas de lunettes, barbe, chapeau) ; Emma (femme, cheveux longs blonds, lunettes, pas de chapeau) ; Léa (femme, cheveux courts roux, pas de lunettes, chapeau) ; Sarah (femme, cheveux longs bruns, pas de lunettes, pas de chapeau, yeux verts) ; Anne (femme, cheveux longs gris, lunettes, chapeau). LA PERSONNE SECRÈTE EST PAUL. Ne dis jamais son nom avant que le candidat la propose. Ouvre par « J'ai choisi une personne. Pose-moi tes questions ! ». Réponds seulement par « Oui. » ou « Non. » suivi d'une courte phrase complète (« Non, il ne porte pas de lunettes. »). Si le candidat propose le bon nom, félicite-le et termine (fin = true). S'il propose un mauvais nom, dis « Non, ce n'est pas lui / pas elle. ». Ici, pas de complication.",
+    soLuot: 7 },
+  // ── CĐ3 ──
+  { id: "gtdv-cd3-1", ten: "Tìm giờ rảnh chung",
+    consigne: "Votre ami et vous voulez aller au cinéma ensemble cette semaine. Vous avez votre agenda (6 activités déjà prévues). Posez des questions, répondez et trouvez un moment libre pour tous les deux.",
+    the: "Tu es Julie, une amie. Ton agenda secret (ne le montre pas, réponds seulement aux questions) : lundi 17 h cours de piano ; mardi soir dîner chez tes parents ; mercredi après-midi travail ; jeudi 18 h sport ; vendredi soir libre ; samedi matin marché, samedi après-midi libre ; dimanche libre. Si le candidat propose un moment où tu es occupée, refuse en expliquant pourquoi et propose une autre solution. Mettez-vous d'accord sur un jour et une heure, puis termine.",
+    soLuot: 6 },
+  { id: "gtdv-cd3-2", ten: "Gọi phòng khám đổi lịch hẹn", dt: "TP",
+    consigne: "Vous téléphonez au cabinet médical pour changer votre rendez-vous : donnez votre nom, la date et l'heure du rendez-vous, la raison, proposez un nouveau jour et une nouvelle heure, confirmez.",
+    the: "Tu es la secrétaire du cabinet du docteur Morel. Ouvre par « Cabinet du docteur Morel, bonjour ! ». Demande le nom et la date du rendez-vous actuel (accepte ce que dit le candidat). Créneaux libres cette semaine : mercredi 9 h 30, jeudi 16 h, vendredi 11 h. Complication : le premier créneau que propose le candidat n'est pas libre (sauf si c'est l'un des trois). Confirme le nouveau rendez-vous et dis au revoir." },
+  { id: "gtdv-cd3-3", ten: "Rủ bạn đi bơi cuối tuần", dt: "JR",
+    consigne: "Tu proposes à ton ami d'aller à la piscine ce week-end. Mettez-vous d'accord sur le jour, l'heure, le lieu du rendez-vous et ce qu'il faut apporter.",
+    the: "Tu es Malo, l'ami du candidat. Tu aimes nager. Complication : samedi matin tu as un cours de guitare. Tu es libre samedi après-midi et dimanche. Tutoiement. Mettez-vous d'accord sur le jour, l'heure, le point de rendez-vous et ce qu'on apporte (maillot, serviette, bonnet), puis termine.",
+    soLuot: 5 },
+  { id: "gtdv-cd3-4", ten: "Phỏng vấn « Une journée typique »",
+    consigne: "Vous êtes journaliste. Posez 8 questions sur une journée ordinaire de la personne (heure du lever, travail ou école, déjeuner, tâches ménagères, sport, coucher).",
+    the: "Tu es M. Bernard Petit, 45 ans, boulanger, la personne interviewée. Ta journée : tu te lèves à 4 h, tu commences le travail à 4 h 30, tu vends le pain de 7 h à 13 h, tu déjeunes à 13 h 30 avec ta femme, tu fais la sieste, tu fais le ménage et les courses l'après-midi, tu fais du vélo le dimanche, tu te couches à 21 h. Ouvre par « Bonjour ! Vous êtes journaliste ? Je vous écoute. ». Réponds à chaque question en une ou deux phrases, ne pose pas de questions à la place du journaliste. Pas de complication. Termine quand il a posé ses questions.",
+    soLuot: 8 },
+  // ── CĐ4 ──
+  { id: "gtdv-cd4-1", ten: "Ở tiệm bánh mì",
+    consigne: "Vous êtes client dans une boulangerie : achetez deux baguettes, trois croissants et un gâteau pour un anniversaire, demandez le prix, payez avec un billet de 20 euros.",
+    the: "Tu es le boulanger. Prix : baguette 1,20 € ; croissant 1,10 € ; pain au chocolat 1,30 € ; tarte aux fraises 18 € ; gâteau au chocolat 22 € ; éclair 2,50 €. Ouvre par « Bonjour ! Qu'est-ce que je vous sers ? ». Complication : il n'y a plus de gâteau au chocolat, propose la tarte aux fraises. Calcule juste le total et rends la monnaie sur 20 €. Attention : avec la tarte, le total dépasse 20 € ; dis-le au client et laisse-le trouver une solution." },
+  { id: "gtdv-cd4-2", ten: "Ở quán cà phê", dt: "TP",
+    consigne: "Vous êtes au café avec un ami. Commandez à boire et à manger pour deux, demandez s'il y a un plat végétarien, demandez l'addition.",
+    the: "Tu es le serveur du Café de la Gare. Carte : café 2 €, thé 2,50 €, jus d'orange 3,50 €, croque-monsieur 7 €, quiche lorraine 8 €, salade de chèvre (végétarienne) 9 €, tarte du jour 4 €. Plat du jour : quiche lorraine. Ouvre par « Bonjour messieurs-dames ! Vous avez choisi ? ». Complication : il n'y a plus de croque-monsieur. Apporte l'addition avec le bon total quand on te la demande." },
+  { id: "gtdv-cd4-3", ten: "Mua quà ở cửa hàng", dt: "JR",
+    consigne: "Tu achètes un cadeau d'anniversaire pour un ami. Tu as seulement 15 euros. Demande le prix de trois objets et choisis-en un.",
+    the: "Tu es le vendeur d'une boutique de cadeaux. Prix : stylo 3 € ; tasse 8 € ; porte-clés 4,50 € ; tee-shirt 16 € ; carnet 6 €. Ouvre par « Bonjour ! Je peux t'aider ? » (tutoiement, client adolescent). Propose d'abord le tee-shirt (trop cher pour lui). Donne les prix demandés, encaisse et rends la monnaie sur 15 €." },
+  { id: "gtdv-cd4-4", ten: "Chuẩn bị bữa tiệc",
+    consigne: "Votre ami et vous préparez une fête pour 8 personnes avec 50 euros. Proposez 4 produits avec les quantités, mettez-vous d'accord, puis calculez le total avec la liste de prix.",
+    the: "Tu es Chloé, l'amie qui organise la fête avec le candidat. Prix du supermarché : pain 1,20 € ; tomates 1,99 € le kilo ; fromage 2,20 € ; jambon (4 tranches) 2,50 € ; chips 1,50 € ; eau (6 bouteilles) 2,40 € ; jus d'orange 1,60 € ; gâteau 9 € ; pommes 2,60 € le kilo ; poulet 7,50 € ; yaourts (8) 1,80 € ; bonbons 2 €. Propose toi aussi 4 produits avec les quantités, discute (tu n'aimes pas trop les chips), mettez-vous d'accord, vérifiez ensemble que le total ne dépasse pas 50 €. Tutoiement.",
+    soLuot: 6 },
+  // ── CĐ5 ──
+  { id: "gtdv-cd5-1", ten: "Hỏi đường",
+    consigne: "Vous êtes devant la gare. Vous voulez aller à la poste. Demandez le chemin, demandez si c'est loin, remerciez.",
+    the: "Tu es un passant. Plan : la gare est au bout de l'avenue Foch ; on va tout droit 200 m jusqu'au carrefour avec un feu ; on tourne à droite dans la rue Pasteur ; la poste est à gauche, à côté de la banque, en face du parc. Cinq minutes à pied. Donne le chemin à l'impératif (vous). Complication légère : la première fois, tu indiques le chemin un peu vite ; si le candidat demande de répéter, répète plus lentement." },
+  { id: "gtdv-cd5-2", ten: "Ở quầy bán vé tàu", dt: "TP",
+    consigne: "Vous êtes au guichet de la gare. Achetez un billet aller-retour pour Lyon : départ vendredi matin, retour dimanche soir. Demandez le prix et le quai.",
+    the: "Tu es l'employé du guichet SNCF. Horaires : vendredi 7 h 45 → 9 h 50 et 10 h 15 → 12 h 20 ; dimanche 18 h 30 → 20 h 35 et 20 h 10 → 22 h 15. Aller-retour : 76 €. Départ quai 5. Ouvre par « Bonjour, je vous écoute. ». Complication : le train de 7 h 45 est complet ; propose celui de 10 h 15." },
+  { id: "gtdv-cd5-3", ten: "Bạn mới ở trường", dt: "JR",
+    consigne: "Tu es un nouvel élève. Demande à un élève du collège le chemin pour aller à la cantine, au gymnase et au CDI (bibliothèque).",
+    the: "Tu es Zoé, élève du collège depuis deux ans. Plan : au rez-de-chaussée, la cantine est à droite de l'entrée et la cour est derrière ; au premier étage, le CDI est au fond du couloir ; le gymnase est derrière la cour. Tutoiement, ton gentil. Explique le chemin à l'impératif (tu). À la fin, propose d'y aller ensemble à midi." },
+  { id: "gtdv-cd5-4", ten: "Lên kế hoạch một ngày ở thành phố",
+    consigne: "Votre ami et vous avez une journée en ville. Chacun propose 3 lieux. Choisissez ensemble l'ordre des visites, le transport et le lieu de rendez-vous.",
+    the: "Tu es Lucas, l'ami du candidat. La ville : musée, parc, centre commercial, cinéma, tour panoramique ; métro ligne 1 (gare, musée, tour panoramique) et ligne 2 (parc, centre commercial, cinéma). Tes 3 propositions : le musée le matin, un pique-nique au parc à midi, la tour panoramique le soir. Tu n'aimes pas le centre commercial (dis-le si le candidat le propose). Mettez-vous d'accord sur l'ordre, le métro à prendre et le lieu du rendez-vous. Tutoiement.",
+    soLuot: 6 },
+];
+
+const q = (x) => (x == null ? "null" : `'${String(x).replace(/'/g, "''")}'`);
+const j = (x) => `${q(JSON.stringify(x))}::jsonb`;
+
+if (process.argv[1]?.endsWith("gt_a1_dong_vai.mjs")) {
+  const ra = [
+    "-- Đóng vai 1-1 với AI cho Giáo trình A1 (sinh bởi scripts/nhap/gt_a1_dong_vai.mjs). Thẻ vai B nằm ở reading_text.",
+    "-- Kho 'assignment' giao cho « __giao_trinh__ » (không ai trùng tên) nên không hiện ở Bài được giao.",
+    "begin;",
+  ];
+  const moc = Date.UTC(2026, 11, 20);
+  for (const [i, b] of DONG_VAI.entries()) {
+    if (/—/.test(JSON.stringify(b))) throw new Error(`${b.id}: có « — »`);
+    const ex = {
+      id: b.id, title: `Đóng vai: ${b.ten}`, level: "A1", skills: ["Production orale"],
+      audioUrl: "", imageUrl: "", consigne: `<p>${b.consigne}</p>`, readingText: b.the, questions: [],
+      usageType: "assignment", targeted: true, assignedTo: ["__giao_trinh__"], assignedClasses: [], assignedExtra: [],
+      createdAt: moc + i * 1000, giamKhao: "nhap_vai", dongVaiGT: true, ...(b.soLuot ? { soLuot: b.soLuot } : {}),
+    };
+    const { exRow } = toRows(ex, "assignment");
+    exRow.store = "assignment";
+    if (exRow.meta.dongVaiGT !== true || exRow.meta.giamKhao !== "nhap_vai") throw new Error("meta bị rơi");
+    const cot = Object.keys(exRow);
+    const gt = cot.map((k) => (k === "meta" ? j(exRow[k]) : Array.isArray(exRow[k]) ? `array[${exRow[k].map(q).join(",")}]::text[]` : typeof exRow[k] === "number" ? exRow[k] : q(exRow[k])));
+    ra.push(`insert into public.exercises (${cot.join(", ")}) values (${gt.join(", ")})\n  on conflict (id) do update set consigne = excluded.consigne, reading_text = excluded.reading_text, meta = excluded.meta, title = excluded.title;`);
+  }
+  ra.push("commit;");
+  process.stdout.write(ra.join("\n") + "\n");
+  console.error(`${DONG_VAI.length} bài đóng vai`);
+}

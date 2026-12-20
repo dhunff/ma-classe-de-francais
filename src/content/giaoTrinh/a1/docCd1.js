@@ -1948,35 +1948,10 @@ export const KHOI_CD1 = {
     ]
    ]
   },
-  {
-   "loai": "doan",
-   "html": "<h3>Đóng vai</h3>"
-  },
-  {
-   "loai": "bang",
-   "cot": [
-    "Tình huống",
-    "Thẻ vai A",
-    "Thẻ vai B"
-   ],
-   "hang": [
-    [
-     "1. [TP] Quầy lễ tân khách sạn",
-     "Bạn là lễ tân. Chào khách, hỏi tên (nhờ đánh vần), quốc tịch, số điện thoại, email. Chúc khách một ngày tốt lành.",
-     "Bạn là khách du lịch. Trả lời câu hỏi (dùng thông tin thật hoặc tưởng tượng). Hỏi lại một lần khi không hiểu."
-    ],
-    [
-     "2. [TP] [JR] Gặp người mới ở bữa tiệc",
-     "Chào, tự giới thiệu (tên, quốc tịch, nghề hoặc lớp). Hỏi 4 câu về người kia.",
-     "Trả lời, rồi hỏi lại 3 câu. Kết thúc bằng một lời chào tạm biệt."
-    ],
-    [
-     "3. [JR] Bạn trao đổi thư (correspondant) gọi video lần đầu",
-     "Bạn là học sinh Pháp. Hỏi tên, tuổi, lớp, ngôn ngữ, môn học yêu thích.",
-     "Bạn là học sinh Việt Nam. Trả lời và hỏi lại về thành phố, lớp của bạn Pháp."
-    ]
-   ]
-  }
+  {"loai":"doan","html":"<h3>Đóng vai với AI</h3><p>Sách in là hoạt động hai người. Ở đây bạn giữ <strong>thẻ vai A</strong>, AI giữ <strong>thẻ vai B</strong> và nói tiếng Pháp với bạn. Đọc kỹ vai của mình, bấm « Bắt đầu », rồi ghi âm từng lượt (không tiện nói thì gõ). Xong phiên, AI nhận xét theo tiêu chí phần Nói DELF A1.</p>"},
+  {"loai":"dongVaiAI","id":"gtdv-cd1-1","ten":"1. Quầy lễ tân khách sạn","vai":"Bạn là lễ tân. Chào khách, hỏi tên (nhờ đánh vần), quốc tịch, số điện thoại, email. Chúc khách một ngày tốt lành.","ai":"Một khách du lịch vừa tới khách sạn. Khách sẽ có lúc chưa hiểu và nhờ bạn nhắc lại.","dt":"TP"},
+  {"loai":"dongVaiAI","id":"gtdv-cd1-2","ten":"2. Gặp người mới ở bữa tiệc","vai":"Chào, tự giới thiệu (tên, quốc tịch, nghề hoặc lớp). Hỏi 4 câu về người kia.","ai":"Một người bạn mới quen ở bữa tiệc. Người đó trả lời rồi hỏi lại bạn 3 câu, cuối cùng chào tạm biệt."},
+  {"loai":"dongVaiAI","id":"gtdv-cd1-3","ten":"3. Bạn trao đổi thư gọi video lần đầu","vai":"Bạn là học sinh Việt Nam. Trả lời câu hỏi, rồi hỏi lại về thành phố và lớp của bạn Pháp.","ai":"Bạn trao đổi thư người Pháp. Bạn ấy mở cuộc gọi và hỏi tên, tuổi, lớp, ngôn ngữ, môn học yêu thích.","dt":"JR"}
  ],
  "a1-cd1-ngu-am": [
   {

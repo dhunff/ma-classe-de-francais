@@ -29,7 +29,7 @@ const goiMacDinh = async (body) => {
 };
 
 const loiChu = (kq) => ({
-  HET_LUOT: tr("Hôm nay bạn đã dùng hết lượt đối đáp với giám khảo AI (3 phiên mỗi 24 giờ). Gói VIP không giới hạn.", "Vous avez utilisé vos séances avec l'examinateur IA (3 par 24 heures). L'offre VIP est illimitée.", "You've used your examiner sessions (3 per 24 hours). VIP is unlimited."),
+  HET_LUOT: tr(`Hôm nay bạn đã dùng hết lượt đối đáp với AI (${(kq?.han_muc ?? 3)} phiên mỗi 24 giờ). Gói VIP không giới hạn.`, `Vous avez utilisé vos séances avec l'IA (${(kq?.han_muc ?? 3)} par 24 heures). L'offre VIP est illimitée.`, `You've used your AI sessions (${(kq?.han_muc ?? 3)} per 24 hours). VIP is unlimited.`),
   HET_LUOT_VIP: loiTranVip(),
   KHONG_NGHE_RO: tr("Máy không nghe rõ câu vừa rồi. Nói lại gần micro hơn nhé.", "Je n'ai pas bien entendu. Rapprochez-vous du micro et recommencez.", "Couldn't hear that clearly. Move closer to the mic and try again."),
   CHUA_CAU_HINH_KHOA: tr("Máy chủ chưa có khoá AI. Đây là việc của người quản trị, thử lại cũng vậy.", "Le serveur n'a pas de clé IA. C'est à l'administrateur de la configurer.", "The server has no AI key. An administrator needs to set it."),

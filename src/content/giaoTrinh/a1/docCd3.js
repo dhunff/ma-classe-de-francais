@@ -1427,10 +1427,11 @@ export const KHOI_CD3 = {
     ]
    ]
   },
-  {
-   "loai": "doan",
-   "html": "<h3>Đóng vai</h3><ol><li><strong>Tình huống 1 (dùng chung). Tìm giờ rảnh chung.</strong> Mỗi người tự viết lịch tuần của mình với 6 việc đã kín (cours de piano lundi 17 h, dentiste mardi 10 h, sport jeudi 18 h...), không cho bạn xem. Hỏi và trả lời để tìm thời gian đi xem phim cùng nhau.</li><li><strong>Tình huống 2 [TP].</strong> Em gọi điện cho phòng khám để đổi lịch hẹn: nói tên, ngày giờ cũ, lý do, đề nghị ngày giờ mới, xác nhận.</li><li><strong>Tình huống 2 [JR].</strong> Em rủ bạn đi bơi cuối tuần. Bạn bận buổi sáng thứ bảy. Hai người thống nhất ngày, giờ, chỗ gặp và mang gì.</li><li><strong>Tình huống 3. Phỏng vấn « Une journée typique ».</strong> Một người là nhà báo, hỏi 8 câu về một ngày bình thường (giờ dậy, đi làm hoặc đi học, ăn trưa, việc nhà, thể thao, giờ ngủ). Đổi vai.</li></ol>"
-  }
+  {"loai":"doan","html":"<h3>Đóng vai với AI</h3><p>Sách in là hoạt động hai người. Ở đây bạn giữ <strong>thẻ vai A</strong>, AI giữ <strong>thẻ vai B</strong> và nói tiếng Pháp với bạn. Đọc kỹ vai của mình, bấm « Bắt đầu », rồi ghi âm từng lượt (không tiện nói thì gõ). Xong phiên, AI nhận xét theo tiêu chí phần Nói DELF A1.</p>"},
+  {"loai":"dongVaiAI","id":"gtdv-cd3-1","ten":"1. Tìm giờ rảnh chung","vai":"Tự viết lịch tuần của mình với 6 việc đã kín (cours de piano lundi 17 h, dentiste mardi 10 h...). Hỏi và trả lời để tìm thời gian đi xem phim cùng nhau.","ai":"Một người bạn có lịch tuần riêng, bạn không xem được. Bạn ấy sẽ từ chối giờ mình bận và đề xuất giờ khác."},
+  {"loai":"dongVaiAI","id":"gtdv-cd3-2","ten":"2. Gọi phòng khám đổi lịch hẹn","vai":"Nói tên, ngày giờ hẹn cũ, lý do, đề nghị ngày giờ mới, xác nhận.","ai":"Thư ký phòng khám. Giờ đầu tiên bạn đề nghị có thể đã kín.","dt":"TP"},
+  {"loai":"dongVaiAI","id":"gtdv-cd3-3","ten":"2. Rủ bạn đi bơi cuối tuần","vai":"Rủ bạn đi bơi cuối tuần. Thống nhất ngày, giờ, chỗ gặp và mang gì.","ai":"Người bạn được rủ. Bạn ấy bận một buổi trong cuối tuần.","dt":"JR"},
+  {"loai":"dongVaiAI","id":"gtdv-cd3-4","ten":"3. Phỏng vấn « Une journée typique »","vai":"Bạn là nhà báo. Hỏi 8 câu về một ngày bình thường (giờ dậy, đi làm hoặc đi học, ăn trưa, việc nhà, thể thao, giờ ngủ).","ai":"Người được phỏng vấn, có một ngày làm việc khá đặc biệt."}
  ],
  "a1-cd3-ngu-am": [
   {

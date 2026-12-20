@@ -37,6 +37,10 @@ import { locLoi } from "../_shared/loiViet.js";
 import { doTroiChay, dongTroiChay, GOI_Y_CHEP_TU_DEM } from "../_shared/troiChay.js";
 
 const HAN_MUC_PHIEN = 3;
+/* Đóng vai trong Giáo trình A1 (20/12, chủ dự án chọn « hạn mức riêng »): bài id « gtdv-… » có
+   meta.dongVaiGT, đếm riêng 8 phiên / 24 giờ, không ăn vào 3 phiên luyện thi. */
+const HAN_MUC_GT = 8;
+const TIEN_TO_GT = "gtdv-";
 const TRAN_BYTE = 8 * 1024 * 1024;
 const DUOI = new Set(["webm", "mp4", "m4a", "mp3", "wav", "mpeg"]); // OpenAI KHÔNG nhận ogg (nhan-xet-noi)
 const TOC = { A1: 0.85, A2: 0.92, B1: 1, B2: 1.05, C1: 1.08 } as Record<string, number>;
@@ -66,7 +70,7 @@ Deno.serve(async (req) => {
     const { data: ex } = await admin.from("exercises").select("id, title, level, consigne, reading_text, store, meta").eq("id", exerciseId).maybeSingle();
     if (!ex || (ex.store !== "practice" && ex.store !== "assignment")) return null;
     const { data: qs } = await admin.from("questions").select("prompt, ord").eq("exercise_id", exerciseId).order("ord");
-    return { ex, de: { tieuDe: ex.title, consigne: ex.consigne, tinhHuong: ex.reading_text, cauHoi: (qs ?? []).map((q: any) => q.prompt).filter(Boolean).slice(0, 10) } };
+    return { ex, de: { tieuDe: ex.title, consigne: ex.consigne, tinhHuong: ex.reading_text, cauHoi: (qs ?? []).map((q: any) => q.prompt).filter(Boolean).slice(0, 10), soLuot: ex.meta?.soLuot } };
   };
 
   /* Một lượt giám khảo: gọi mô hình, kiểm, gọi lại MỘT lần nếu hỏng; rồi đọc thành tiếng. */
@@ -109,7 +113,10 @@ Deno.serve(async (req) => {
     const d = await docDe(exerciseId);
     /* Quyền mở: bài luyện tập qua can_open_exercise (tường phí); bài được giao (10/12) thì người gọi phải
        nằm trong meta.assignedTo (tên hồ sơ, rỗng = cả lớp, như shared/exercises.js › assignedTo) hoặc là giáo viên. */
-    if (d?.ex.store === "assignment") {
+    const laGT = exerciseId.startsWith(TIEN_TO_GT) && d?.ex.meta?.dongVaiGT === true;
+    if (laGT) {
+      /* Bài đóng vai giáo trình: ai đăng nhập cũng mở được (assignedTo « __giao_trinh__ » chỉ để giấu khỏi Bài được giao). */
+    } else if (d?.ex.store === "assignment") {
       const { data: laGv } = await asCaller.rpc("is_teacher");
       const { data: hs0 } = await admin.from("profiles").select("name").eq("id", userId).maybeSingle();
       const giao = Array.isArray(d.ex.meta?.assignedTo) ? d.ex.meta.assignedTo : [];
@@ -123,9 +130,12 @@ Deno.serve(async (req) => {
 
     const { data: hs } = await admin.from("profiles").select("vip_den").eq("id", userId).maybeSingle();
     const laVip = !!hs?.vip_den && new Date(hs.vip_den).getTime() > Date.now();
-    const { count } = await admin.from("giam_khao_phien").select("id", { count: "exact", head: true })
+    let dem = admin.from("giam_khao_phien").select("id", { count: "exact", head: true })
       .eq("user_id", userId).gte("created_at", new Date(Date.now() - 24 * 3600_000).toISOString());
-    if (!laVip && (count ?? 0) >= HAN_MUC_PHIEN) return json(429, { ok: false, ma: "HET_LUOT", han_muc: HAN_MUC_PHIEN });
+    dem = laGT ? dem.like("exercise_id", TIEN_TO_GT + "%") : dem.not("exercise_id", "like", TIEN_TO_GT + "%");
+    const { count } = await dem;
+    const hanMuc = laGT ? HAN_MUC_GT : HAN_MUC_PHIEN;
+    if (!laVip && (count ?? 0) >= hanMuc) return json(429, { ok: false, ma: "HET_LUOT", han_muc: hanMuc });
     if (laVip) { const tran = await tranVip(admin, userId, "giam-khao"); if (tran) return tran; }
 
     const cap = capCua(d.ex);
@@ -135,7 +145,7 @@ Deno.serve(async (req) => {
     const { data: ph, error } = await admin.from("giam_khao_phien")
       .insert({ user_id: userId, exercise_id: exerciseId, cap, kieu, luot }).select("id").single();
     if (error || !ph) return json(500, { ok: false, ma: "LUU_LOI", chi_tiet: error?.message });
-    return json(200, { ok: true, phienId: ph.id, kieu, cap, so_luot: soLuot(kieu, cap), replique: gk.replique, audio: gk.audio, fin: false });
+    return json(200, { ok: true, phienId: ph.id, kieu, cap, so_luot: soLuot(kieu, cap, d.de.soLuot), replique: gk.replique, audio: gk.audio, fin: false });
   }
 
   // Hai việc sau cần một phiên của CHÍNH người gọi.
@@ -148,7 +158,10 @@ Deno.serve(async (req) => {
     if (ph.trang_thai !== "dang") return json(409, { ok: false, ma: "PHIEN_DA_KET_THUC" });
     const luot: any[] = Array.isArray(ph.luot) ? ph.luot : [];
     const soHs = luot.filter((l) => l.ai === "hs").length;
-    if (soHs >= Math.min(TRAN_LUOT, soLuot(ph.kieu, ph.cap))) return json(409, { ok: false, ma: "HET_LUOT_TRONG_PHIEN" });
+    const d = await docDe(ph.exercise_id);
+    if (!d) return json(404, { ok: false, ma: "KHONG_THAY_BAI" });
+    const toiDa = soLuot(ph.kieu, ph.cap, d.de.soLuot);
+    if (soHs >= toiDa) return json(409, { ok: false, ma: "HET_LUOT_TRONG_PHIEN" });
 
     let chu = "", words: any[] | null = null, go = false;
     if (typeof than?.audio === "string" && than.audio) {
@@ -183,9 +196,7 @@ Deno.serve(async (req) => {
     if (go && chu.length < 1) return json(400, { ok: false, ma: "TRONG" });
 
     const moi = [...luot, { ai: "hs", chu: chu.slice(0, 3000), ...(go ? { go: true } : {}), ...(words ? { words: words.slice(0, 1500) } : {}) }];
-    const het = moi.filter((l) => l.ai === "hs").length >= soLuot(ph.kieu, ph.cap);
-    const d = await docDe(ph.exercise_id);
-    if (!d) return json(404, { ok: false, ma: "KHONG_THAY_BAI" });
+    const het = moi.filter((l) => l.ai === "hs").length >= toiDa;
     const gk = await luotGiamKhao(ph.cap, ph.kieu, d.de, moi.map(({ ai, chu }) => ({ ai, chu })));
     if (!gk) {
       /* Giám khảo hỏng: vẫn giữ lời thí sinh vừa nói để không mất lượt. */

@@ -6,6 +6,7 @@ import { GhiNhoNhanh, coGhiNhoNhanh } from "../../shared/hocBang.jsx";
 import { TongQuanChuDe, laTongQuan, TheVanHoa, laVanHoa } from "./TongQuanChuDe.jsx";
 import { TheTinhHuong } from "./TheTinhHuong.jsx";
 import { TheQuanSat } from "./TheQuanSat.jsx";
+import { TheDongVaiAI } from "./TheDongVaiAI.jsx";
 
 /* Khối đọc của Giáo trình (08/12/2026, docs/thiet-ke-giao-trinh-A1.md mục 4.3). Chín loại khối của
  * « Học ngữ pháp » đi thẳng qua Khoi (shared/KhoiNoiDung.jsx); file này thêm năm loại riêng:
@@ -193,6 +194,7 @@ export function KhoiGT({ k, ma, tuVung = false, daLam = false, tuDanhGia, onLuuT
   if (k.loai === "hinh") return <Hinh k={k} />;
   if (k.loai === "tinhHuong") return <TheTinhHuong k={k} />;
   if (k.loai === "quanSat") return <TheQuanSat k={k} />;
+  if (k.loai === "dongVaiAI") return <TheDongVaiAI k={k} />;
   if (k.loai === "mauCau") return <KhoiBang k={{ tieuDe: k.tieuDe, cot: [tr("Chức năng", "Fonction", "Function"), tr("Lịch sự (vous)", "Formel (vous)", "Formal (vous)"), tr("Thân mật (tu)", "Familier (tu)", "Informal (tu)")], hang: k.hang }} tuongTac />;
   if (k.loai === "bang") return <KhoiBang k={k} tuongTac tuVung={tuVung} />;
   if (k.loai === "tomTat") return <TomTat k={k} />;

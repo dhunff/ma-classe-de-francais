@@ -1469,10 +1469,11 @@ export const KHOI_CD2 = {
     ]
    ]
   },
-  {
-   "loai": "doan",
-   "html": "<h3>Đóng vai</h3><ol><li><strong>Tình huống 1 (dùng chung).</strong> Em và bạn trao đổi ảnh gia đình (ảnh thật hoặc ảnh nhà Martin ở 1.1). Mỗi người giới thiệu ít nhất 4 người: tên, quan hệ, tuổi, ngoại hình, tính cách. Người nghe đặt 3 câu hỏi.</li><li><strong>Tình huống 2 [TP].</strong> Em gặp người hàng xóm mới ở thang máy. Chào hỏi, giới thiệu bản thân và gia đình, hỏi về gia đình và vật nuôi của người đó, chào tạm biệt.</li><li><strong>Tình huống 2 [JR].</strong> Em giới thiệu học sinh mới trong lớp cho bạn thân: tên, quốc tịch, tuổi, ngoại hình, tính cách, sở thích.</li><li><strong>Tình huống 3 (trò chơi « Qui est-ce ? »).</strong> Chuẩn bị 12 khuôn mặt khác nhau về tóc, mắt, kính, râu, mũ (vẽ nhanh hoặc dùng ảnh). Một người chọn một khuôn mặt bí mật. Người kia hỏi câu Có/Không (Il porte des lunettes ? Elle a les cheveux longs ?) để đoán trong tối đa 6 câu.</li></ol>"
-  }
+  {"loai":"doan","html":"<h3>Đóng vai với AI</h3><p>Sách in là hoạt động hai người. Ở đây bạn giữ <strong>thẻ vai A</strong>, AI giữ <strong>thẻ vai B</strong> và nói tiếng Pháp với bạn. Đọc kỹ vai của mình, bấm « Bắt đầu », rồi ghi âm từng lượt (không tiện nói thì gõ). Xong phiên, AI nhận xét theo tiêu chí phần Nói DELF A1.</p>"},
+  {"loai":"dongVaiAI","id":"gtdv-cd2-1","ten":"1. Trao đổi ảnh gia đình","vai":"Giới thiệu ít nhất 4 người trong ảnh gia đình (ảnh thật hoặc ảnh nhà Martin ở 1.1): tên, quan hệ, tuổi, ngoại hình, tính cách. Trả lời câu hỏi của bạn mình.","ai":"Một người bạn. Bạn ấy nghe rồi hỏi bạn 3 câu; bạn hỏi lại thì bạn ấy kể về gia đình mình."},
+  {"loai":"dongVaiAI","id":"gtdv-cd2-2","ten":"2. Người hàng xóm mới ở thang máy","vai":"Chào hỏi, giới thiệu bản thân và gia đình, hỏi về gia đình và vật nuôi của người đó, chào tạm biệt.","ai":"Người hàng xóm mới chuyển đến.","dt":"TP"},
+  {"loai":"dongVaiAI","id":"gtdv-cd2-3","ten":"2. Giới thiệu học sinh mới cho bạn thân","vai":"Bạn giới thiệu học sinh mới trong lớp: tên, quốc tịch, tuổi, ngoại hình, tính cách, sở thích. Tự nghĩ ra nhân vật.","ai":"Bạn thân của bạn, rất tò mò về học sinh mới.","dt":"JR"},
+  {"loai":"dongVaiAI","id":"gtdv-cd2-4","ten":"3. Trò chơi « Qui est-ce ? »","vai":"Đoán người bí mật bằng câu hỏi Có/Không (<em>Il porte des lunettes ? Elle a les cheveux longs ?</em>), tối đa 6 câu, rồi nói tên.","ai":"Người giữ bí mật. AI chỉ trả lời Có hoặc Không kèm một câu ngắn.","them":"<p><strong>Tám khuôn mặt</strong> (AI đã chọn bí mật một người):</p><ul><li><strong>Lucas</strong>: tóc ngắn nâu, đeo kính, có râu, không đội mũ</li><li><strong>Hugo</strong>: tóc ngắn vàng, không kính, không râu, đội mũ lưỡi trai</li><li><strong>Karim</strong>: hói, đeo kính, có ria mép, không đội mũ</li><li><strong>Paul</strong>: tóc nâu xoăn, không kính, có râu, đội mũ</li><li><strong>Emma</strong>: tóc dài vàng, đeo kính, không đội mũ</li><li><strong>Léa</strong>: tóc ngắn đỏ hoe, không kính, đội mũ</li><li><strong>Sarah</strong>: tóc dài nâu, mắt xanh lục, không kính, không đội mũ</li><li><strong>Anne</strong>: tóc dài bạc, đeo kính, đội mũ</li></ul>"}
  ],
  "a1-cd2-ngu-am": [
   {

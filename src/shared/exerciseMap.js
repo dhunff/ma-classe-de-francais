@@ -73,6 +73,9 @@ export const EX_META = [
   /* Bài Nói (10/12): kiểu đối đáp với giám khảo AI (tro_chuyen | nhap_vai | tranh_luan), khi kỹ năng nhỏ
      không tự suy ra được (_shared/giamKhao.js › kieuCuaBai). */
   "giamKhao",
+  // Đóng vai Giáo trình A1 (20/12): hạn mức riêng ở giam-khao, số lượt riêng của bài.
+  "dongVaiGT",
+  "soLuot",
   /* Giáo trình DELF A1 (08/12, docs/thiet-ke-giao-trinh-A1.md): { cap, maBai, doiTuong } của bài học
      chứa bài tập. Thiếu ở đây thì giáo viên bấm Lưu là mất dấu bài thuộc bài học nào. */
   "giaoTrinh",
