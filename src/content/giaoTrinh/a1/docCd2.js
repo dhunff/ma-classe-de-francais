@@ -1066,6 +1066,7 @@ export const KHOI_CD2 = {
   }
  ],
  "a1-cd2-giao-tiep": [
+  { "loai": "hinh", "src": "/images/gt-a1/gt-cd2-giao-tiep.webp", "alt": "Bốn bóng thoại quanh khung ảnh cưới: C’est qui, la mariée ? C’est Nadia. Elle est architecte. Et l’homme avec une barbe ? C’est son frère, Julien. Il est grand." },
   {
    "loai": "hoiThoai",
    "tieuDe": "Xem ảnh cưới",
