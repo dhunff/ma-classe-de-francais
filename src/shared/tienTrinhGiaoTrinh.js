@@ -13,6 +13,9 @@
 import { tiLe, biF } from "./tienTrinhLuyenTap.js";
 
 export const NGUONG_KIEM_TRA = 0.5;
+/* Học nhanh (file prompt Phần 7, 20/12): bài « Khởi động, kiểm tra đầu vào » của chủ đề đạt từ 80 % thì mọi bài
+   của chủ đề đó mở (không chặn), chỉ còn bài kiểm tra cuối chủ đề nằm trên đường đi: qua nó là sang chủ đề sau. */
+export const NGUONG_HOC_NHANH = 0.8;
 const daLam = (h) => !!h && (h.tries ?? 0) > 0;
 
 /* Bài học theo đối tượng: bỏ bài dành riêng cho phiên bản kia; baiTap có thể là mảng id dùng chung
@@ -95,7 +98,11 @@ export function tienTrinhGiaoTrinh(gt, ctx) {
   const chang = gt.chang.map((ch) => {
     const chuDe = ch.chuDe.map((cd) => {
       const boQua = maChuDe.indexOf(cd.ma) < viTriBatDau;
-      return { cd, boQua, bai: loc(cd.bai).map((b) => them(b, { phan: "chuDe", chuDe: cd.ma, chang: ch.ma, boQua })) };
+      const bai = loc(cd.bai).map((b) => them(b, { phan: "chuDe", chuDe: cd.ma, chang: ch.ma, boQua }));
+      const kd = bai.find((o) => o.bai.nhom === "khoiDong" && o.baiTap.length);
+      const hocNhanh = !boQua && !!kd?.xong && kd.tl !== null && kd.tl + 1e-9 >= NGUONG_HOC_NHANH;
+      if (hocNhanh) for (const o of bai) if (o.bai.loai !== "kiemTra") o.noi.hocNhanh = true;
+      return { cd, boQua, hocNhanh, bai };
     });
     const boQuaChang = chuDe.every((x) => x.boQua);
     const kiemTra = ch.kiemTra ? them(ch.kiemTra, { phan: "kiemTraChang", chang: ch.ma, boQua: boQuaChang }) : null;
@@ -108,7 +115,7 @@ export function tienTrinhGiaoTrinh(gt, ctx) {
   for (const o of chuoi) {
     if (o.sapCo) { o.tt = "sapCo"; continue; }
     if (o.xong) { o.tt = "xong"; continue; }
-    if (o.noi.boQua) { o.tt = "mo"; continue; }
+    if (o.noi.boQua || o.noi.hocNhanh) { o.tt = "mo"; continue; }
     if (!hienTai) {
       o.tt = "hienTai"; hienTai = o;
       vipConLuot = !!c.laVip && !laCong(o.bai);

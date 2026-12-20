@@ -3,6 +3,7 @@
  * + vài bất biến của màn hình. Lỗi đáng sợ nhất vẫn là NGÕ CỤT, và thứ hai là VIP vượt cổng. */
 import fs from "node:fs";
 import { chuoiDoc } from "../src/shared/chuoiDoc.js";
+import { locKhoiTheoBan } from "../src/shared/locBan.js";
 import { GIAO_TRINH_A1, moiBai, MO_GIAO_TRINH_A1 } from "../src/content/giaoTrinh/a1/index.js";
 import { tienTrinhGiaoTrinh, batDauTuDiem, moDuoc, duBaiOnKyNang, idBaiTap } from "../src/shared/tienTrinhGiaoTrinh.js";
 
@@ -182,6 +183,26 @@ ca("số điện thoại: chỉ đọc cách viết bằng chữ", chuoiDoc("06 
 ca("giữ chữ số không phải bản lặp (20 euros, 3 juin)", chuoiDoc("20 euros") === "20 euros" && chuoiDoc("lundi 3 juin") === "lundi 3 juin");
 ca("bỏ phiên âm và chú thích tiếng Việt", chuoiDoc("six livres [si]") === "six livres" && chuoiDoc("le vent (gió)") === "le vent");
 ca("mọi chỗ đọc bằng giọng trình duyệt đi qua chuoiDoc", (() => { const d = boCT(fs.readFileSync("src/shared/docCau.jsx", "utf8")); return (d.match(/new window\.SpeechSynthesisUtterance\((\w+)\)/g) || []).every((x) => /\((cau|doc)\)/.test(x)) && /docBangTrinhDuyet\(chuoiDoc\(cau\)\)/.test(d) && /const doc = chuoiDoc\(cau\)/.test(d); })());
+
+/* ── Phần 7 (20/12): lọc bản TP/JR bên trong khối + học nhanh khi đầu vào từ 80 % ── */
+{
+  const k = [{ loai: "bang", cot: ["a"], hang: [["le vin [TP]"], ["la cantine [JR]"], ["le pain"]] },
+    { loai: "doan", html: "<h3>X</h3><p><strong>[TP]</strong> <em>Camille</em></p><p>suite TP</p><p><strong>[JR]</strong> <em>Théo</em></p><h3>Y</h3><p>chung</p>" }];
+  const tp = locKhoiTheoBan(k, "TP"), jr = locKhoiTheoBan(k, "JR");
+  ca("lọc bản: dòng bảng của bản kia bị bỏ, nhãn bản mình gỡ", JSON.stringify(tp.khoi[0].hang) === '[["le vin"],["le pain"]]' && JSON.stringify(jr.khoi[0].hang) === '[["la cantine"],["le pain"]]');
+  ca("lọc bản: nhánh HTML theo nhãn tới tiêu đề kế", /Camille/.test(tp.khoi[1].html) && /suite TP/.test(tp.khoi[1].html) && !/Théo/.test(tp.khoi[1].html) && !/Camille|suite TP/.test(jr.khoi[1].html) && /chung/.test(jr.khoi[1].html) && tp.daLoc);
+  ca("lọc bản: « a / [JR] b »", locKhoiTheoBan([{ html: "<h3>Ở sân bay / [JR] Trong ga</h3>" }], "JR").khoi[0].html === "<h3>Trong ga</h3>");
+  ca("lọc bản: không còn nhãn [TP]/[JR] nào sau khi lọc nội dung thật", Object.values(GIAO_TRINH_A1).length > 0 && moiBai(GIAO_TRINH_A1).filter((b) => !b.ma.startsWith("a1-p0")).every((b) => ["TP", "JR"].every((dt) => !/\[(TP|JR)\]/.test(JSON.stringify(locKhoiTheoBan(b.khoi || [], dt).khoi)))));
+  const G = GIAO_TRINH_A1, kd = G.chang[0].chuDe[0].bai.find((b) => b.nhom === "khoiDong");
+  const idKd = idBaiTap(kd, "TP"), xl = idBaiTap(G.phan0.bai.find((b) => b.loai === "xepLop"), "TP");
+  const exG = [...idKd, ...xl].map((id) => ({ id, questions: [{}] }));
+  const r = (d) => tienTrinhGiaoTrinh(G, { exercises: exG, doiTuong: "TP", batDauTu: "a1-cd1", daDoc: new Set(G.phan0.bai.map((b) => b.ma)),
+    hist: Object.fromEntries([...idKd.map((id) => [id, { tries: 1, best: d, max: 10, lastScore: d, lastMax: 10 }]), ...xl.map((id) => [id, { tries: 1, best: 5, max: 10 }])]) });
+  const r8 = r(8), r7 = r(7), c8 = r8.chang[0].chuDe[0], c7 = r7.chang[0].chuDe[0];
+  ca("học nhanh: 8/10 đầu vào mở mọi bài, chỉ kiểm tra cuối chủ đề còn trên đường", idKd.length > 0 && c8.hocNhanh && c8.bai.every((o) => o.tt !== "khoa") && r8.hienTai?.bai.ma === "a1-cd1-kiem-tra");
+  ca("học nhanh: chủ đề sau vẫn khoá tới khi qua kiểm tra cuối", r8.chang[0].chuDe[1].bai.some((o) => o.tt === "khoa"));
+  ca("học nhanh: 7/10 giữ đường tuần tự", !c7.hocNhanh && c7.bai.some((o) => o.tt === "khoa"));
+}
 
 console.log(`check:giaotrinh: ${dau} đạt, ${rot} rớt`);
 process.exit(rot ? 1 : 0);

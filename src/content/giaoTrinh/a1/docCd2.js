@@ -1707,7 +1707,7 @@ export const KHOI_CD2 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>Bài nghe 1. Tin nhắn thoại: ai đến đón? (5 điểm)</h3><p>Bài nghe có hai bản: <strong>[TP]</strong> anh Marc nhắn Claire về người đón ở sân bay, <strong>[JR]</strong> mẹ nhắn Léo về người đón ở trường. Bốn câu hỏi: ai đến đón (quan hệ gia đình), chọn hình người đó, tuổi, giờ đến.</p><p>Phần nghe có audio sẽ mở ngay tại đây khi thu âm xong (CD2-CO-01).</p>"
+   "html": "<h3>Bài nghe 1. Tin nhắn thoại: ai đến đón? (5 điểm)</h3><p>Bài nghe có hai bản: bản Tout public, anh Marc nhắn Claire về người đón ở sân bay; bản Junior, mẹ nhắn Léo về người đón ở trường. Bốn câu hỏi: ai đến đón (quan hệ gia đình), chọn hình người đó, tuổi, giờ đến.</p><p>Phần nghe có audio sẽ mở ngay tại đây khi thu âm xong (CD2-CO-01).</p>"
   },
   {
    "loai": "luuY",

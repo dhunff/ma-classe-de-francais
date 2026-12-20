@@ -16,6 +16,7 @@ import PhieuTongKet from "./PhieuTongKet.jsx";
 import { MungXongA1 } from "./ChungNhanA1.jsx";
 import { gomLuyenDe, MetaLuyenDe } from "./LuyenDeGT.jsx";
 import ManDoc from "../practice/ManDoc.jsx";
+import { locKhoiTheoBan } from "../../shared/locBan.js";
 
 /* Giáo trình DELF A1 trong Luyện thi (08/12/2026, docs/thiet-ke-giao-trinh-A1.md).
  * Bản đồ chặng → trang chủ đề → trang bài học. Luật mở bài ở shared/tienTrinhGiaoTrinh.js.
@@ -625,6 +626,14 @@ function TrangChuDe({ x, onBack, onMoBai }) {
           <Leon cam="chao" size={96} className="-ml-4 hidden shrink-0 drop-shadow-lg xl:block" />
         </motion.div>
       </motion.header>
+      {x.hocNhanh && x.tt !== "xong" && (
+        <div className="flex items-center gap-3 rounded-2xl bg-ok-soft p-4">
+          <Leon cam="yeah" size={56} className="shrink-0" />
+          <p className="m-0 text-sm text-ink">{tr("Bạn đã có nền tảng tốt ở chủ đề này! Léon đã mở khoá sẵn phần Luyện đề DELF và Tổng kết để bạn học nhanh, hoặc bạn vẫn có thể ôn bất kỳ bài nào bên dưới.",
+            "Tu as déjà de bonnes bases sur ce thème ! Léon a débloqué l'entraînement DELF et le bilan pour que tu avances vite, ou révise n'importe quelle leçon ci-dessous.",
+            "You already have a good base in this topic! Léon has unlocked DELF practice and the review so you can go fast, or you can still study any lesson below.")}</p>
+        </div>
+      )}
       {x.tt === "sapCo" && <p className="m-0 rounded-2xl bg-surface2 p-4 text-sm text-soft">{tr("Chủ đề này đang được soạn. Bạn học các chủ đề khác trước nhé.", "Ce thème est en préparation.", "This topic is being prepared.")}</p>}
       {NHOM().map(([nhom, ten], k) => {
         const ds = x.bai.filter((o) => o.bai.nhom === nhom);
@@ -673,7 +682,14 @@ function TrangBai({ o, hist, du, doiTuong, chuDe, soCd, luu, onBack, onMoBai, on
   const laPhieu = !!chuDe && o.bai.ma.endsWith("-tong-ket");
   const [loi, setLoi] = useState(false);
   // Khối gắn [TP] hoặc [JR] chỉ hiện cho bản học sinh đã chọn.
-  const khoi = (o.bai.khoi || []).filter((k) => !k.doiTuong || k.doiTuong === doiTuong);
+  /* Phần 7 (20/12): lọc sâu thêm bên trong khối (dòng bảng, đoạn « [TP] … / [JR] … ») bằng locKhoiTheoBan.
+     « Xem thêm bản kia » tắt lọc cho riêng trang này, không đổi bản đã chọn. */
+  const [caHaiBan, setCaHaiBan] = useState(false);
+  const banKia = doiTuong === "JR" ? "TP" : "JR";
+  const khoiTho = (o.bai.khoi || []).filter((k) => !k.doiTuong || k.doiTuong === doiTuong || (caHaiBan && k.doiTuong === banKia));
+  const locBan = useMemo(() => (caHaiBan ? { khoi: khoiTho, daLoc: true } : locKhoiTheoBan(khoiTho, doiTuong)), [o.bai, doiTuong, caHaiBan]);
+  const khoi = locBan.khoi;
+  const coBanKia = (o.bai.khoi || []).some((k) => k.doiTuong === banKia) || locBan.daLoc;
   const chiDoc = !o.baiTap.length && !o.bai.exam && khoi.length > 0;
   const daLamHet = o.baiTap.length > 0 && o.baiTap.every((e) => (hist[e.id]?.tries ?? 0) > 0);
   const xongDoc = async () => {
@@ -759,6 +775,13 @@ function TrangBai({ o, hist, du, doiTuong, chuDe, soCd, luu, onBack, onMoBai, on
   const trai = (
     <div className="grid min-w-0 content-start gap-4">
       {o.tt === "sapCo" && <p className="m-0 rounded-2xl bg-surface2 p-4 text-sm text-soft">{tr("Bài này đang được soạn và không chặn đường đi của bạn.", "Leçon en préparation, elle ne bloque pas la suite.", "This lesson is being prepared and doesn't block your path.")}</p>}
+      {coBanKia && (
+        <button type="button" onClick={() => setCaHaiBan((v) => !v)}
+          className="justify-self-start cursor-pointer rounded-full border border-solid border-line bg-surface px-3 py-1 font-sans text-xs font-bold text-soft hover:text-ink">
+          {caHaiBan ? tr(`Chỉ xem bản ${doiTuong === "JR" ? "Junior" : "Tout public"}`, "Ma version seulement", "My version only")
+            : tr(`Xem thêm bản ${banKia === "JR" ? "Junior" : "Tout public"}`, `Voir aussi la version ${banKia === "JR" ? "Junior" : "Tout public"}`, `Also show the ${banKia === "JR" ? "Junior" : "Tout public"} version`)}
+        </button>
+      )}
       {khoiTrai.length > 0 && (laLuyenDe
         /* Bài luyện đề (18/12): khối nhận dạng được thành thẻ, mỗi mục cách nhau rõ (LuyenDeGT.jsx). */
         ? <article className="grid gap-7 rounded-3xl border border-solid border-line bg-surface p-5 sm:p-6">{gomLuyenDe(khoiTrai).map((m, i) => m.dung ? <React.Fragment key={i}>{m.dung}</React.Fragment> : <div key={i} className="-my-4">{dungKhoi(m.k, i)}</div>)}</article>
