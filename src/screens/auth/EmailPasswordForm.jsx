@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Eye, EyeOff, AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { supabase } from "../../storageShim.js";
-import { signInWithGoogle } from "../../shared/googleAuth.js";
+import { signInWithGoogle, signInWithFacebook } from "../../shared/googleAuth.js";
 import { useT } from "../../shared/i18n.jsx";
 import { resolveRole } from "../../shared/authRole.js";
 
@@ -36,6 +36,17 @@ function GoogleMark() {
       <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
       <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
       <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+    </svg>
+  );
+}
+
+/* Logo Facebook: chữ « f » trắng trên tròn xanh chính thức #0866FF. Màu viết
+   cứng có chủ ý — luật token không áp cho logo thương hiệu, giống GoogleMark. */
+function FacebookMark() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden focusable="false">
+      <circle cx="12" cy="12" r="12" fill="#0866FF" />
+      <path fill="#FFFFFF" d="M15.12 15.47 15.65 12h-3.33V9.75c0-.95.47-1.88 1.95-1.88h1.51V4.92s-1.37-.23-2.68-.23c-2.74 0-4.53 1.66-4.53 4.66V12H5.53v3.47h3.04V24a12.1 12.1 0 0 0 3.75 0v-8.53h2.8z" />
     </svg>
   );
 }
@@ -202,6 +213,16 @@ export default function EmailPasswordForm({ accounts = [], onLogin, mode = "logi
     if (reason === "failed") { setError(t("auth.google_failed")); setBusy(false); }
   };
 
+  const facebookLogin = async () => {
+    setError("");
+    setNotice("");
+    setBusy(true);
+    const { reason } = await signInWithFacebook();
+    if (reason === "disabled") { setError(t("login.err_facebook_disabled")); setBusy(false); return; }
+    if (reason === "network") { setError(t("login.err_network")); setBusy(false); return; }
+    if (reason === "failed") { setError(t("auth.facebook_failed")); setBusy(false); }
+  };
+
   const submitLabel = isLogin ? t("login.submit") : isRegister ? t("login.submit_register") : t("login.submit_reset");
 
   return (
@@ -290,7 +311,7 @@ export default function EmailPasswordForm({ accounts = [], onLogin, mode = "logi
         {busy ? t("login.pending") : submitLabel}
       </button>
 
-      {/* Google chỉ hiện ở đăng nhập và đăng ký. Ở màn "quên mật khẩu" nó vô
+      {/* Google và Facebook chỉ hiện ở đăng nhập và đăng ký. Ở màn "quên mật khẩu" nó vô
           nghĩa: tài khoản Google không có mật khẩu ở hệ thống này để mà đặt
           lại. */}
       {!isReset && (
@@ -309,6 +330,16 @@ export default function EmailPasswordForm({ accounts = [], onLogin, mode = "logi
           >
             <GoogleMark />
             {t("auth.continue_with_google")}
+          </button>
+
+          <button
+            type="button"
+            onClick={facebookLogin}
+            disabled={busy}
+            className="-mt-2 flex w-full cursor-pointer items-center justify-center gap-3 rounded-xl border border-solid border-line bg-surface px-5 py-3 font-[inherit] text-sm font-semibold text-ink shadow-sm transition-colors hover:bg-surface2 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <FacebookMark />
+            {t("auth.continue_with_facebook")}
           </button>
         </>
       )}

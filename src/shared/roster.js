@@ -48,7 +48,7 @@ export async function loadRoster() {
 
   /* Ai đã đăng ký thì bỏ khỏi danh sách mời — khớp theo email, vì tên giáo
      viên gõ tay thường khác tên học sinh tự nhập. */
-  const takenEmails = new Set(registered.map((r) => r.email.toLowerCase()));
+  const takenEmails = new Set(registered.filter((r) => r.email).map((r) => r.email.toLowerCase()));
   const stillInvited = invitedList
     .filter((a) => a.email && !takenEmails.has(String(a.email).toLowerCase()))
     .map((a) => ({ ...a, status: STATUS_INVITED }));

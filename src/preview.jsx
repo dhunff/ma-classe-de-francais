@@ -576,7 +576,8 @@ const VI = {
   },
   /* Chân thanh bên đổi sang lối "Đăng nhập" khi session là null — trạng thái
      chỉ xuất hiện từ khi có chế độ khách, nên khoá này trước đây chưa cần. */
-  login: { signin: "Đăng nhập" },
+  login: { signin: "Đăng nhập", err_google_disabled: "Đăng nhập bằng Google chưa được bật cho hệ thống này. Hãy dùng email và mật khẩu.", err_facebook_disabled: "Đăng nhập bằng Facebook chưa được bật cho hệ thống này. Hãy dùng Google hoặc email và mật khẩu." },
+  auth: { or: "Hoặc", continue_with_google: "Tiếp tục với Google", continue_with_facebook: "Tiếp tục với Facebook", google_failed: "Không mở được cửa đăng nhập Google. Thử lại sau nhé.", facebook_failed: "Không mở được cửa đăng nhập Facebook. Thử lại sau nhé." },
   lang_label: "Ngôn ngữ",
   dash: {
     hello: "Xin chào", goal: "Mục tiêu", no_goal: "Bạn chưa đặt mục tiêu. Vào Cài đặt để chọn.",

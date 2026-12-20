@@ -27,7 +27,7 @@ export function resolveRole(user, accounts = []) {
      Tên hiển thị thì vẫn lấy từ user_metadata được — người dùng tự sửa tên
      mình là chuyện bình thường, không phải nâng quyền. */
   if (ROLES.includes(appMeta.role)) {
-    return { role: appMeta.role, name: meta.name || meta.full_name || email };
+    return { role: appMeta.role, name: meta.name || meta.full_name || email || "FRACILE" };
   }
 
   /* Kế tiếp: đối chiếu email với bảng tài khoản của lớp, để giữ đúng tên hiển
@@ -38,5 +38,7 @@ export function resolveRole(user, accounts = []) {
   /* Cuối cùng mới đoán, và luôn đoán về phía học sinh. Nhầm thành học sinh chỉ
      làm người ta thấy thiếu menu; nhầm thành giáo viên là trao quyền xem bài
      và điểm của cả lớp cho một người lạ vừa tự đăng ký. */
-  return { role: "eleve", name: meta.name || meta.full_name || email.split("@")[0] };
+  /* Facebook đăng ký bằng số điện thoại thì không có email: tên luôn có mặt
+     trong meta, nhưng vẫn để chốt cuối để phiên không bao giờ mang tên rỗng. */
+  return { role: "eleve", name: meta.name || meta.full_name || email.split("@")[0] || "FRACILE" };
 }

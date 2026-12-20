@@ -1,11 +1,12 @@
 import { supabase } from "../storageShim.js";
 
-/* Đăng nhập Google, dùng chung cho trang /login và cửa bật lên cho khách.
+/* Đăng nhập OAuth (Google, Facebook), dùng chung cho trang /login và cửa bật
+   lên cho khách.
 
    Logic này vốn nằm trong LoginSplit.jsx. Đưa ra đây khi LoginGate cũng cần
    nó: chép sang file thứ hai là bảo đảm một hôm nào đó sửa chỗ này quên chỗ
    kia, và phần đắt giá nhất bên dưới — bước hỏi settings — chính là thứ dễ bị
-   bỏ sót khi chép.
+   bỏ sót khi chép. Facebook (21/12) đi chung đúng đường này vì cùng lý do.
 
    PHẢI hỏi /auth/v1/settings TRƯỚC khi chuyển hướng. `signInWithOAuth` không
    kiểm tra gì cả: provider đang tắt thì nó vẫn đẩy người dùng sang Supabase,
@@ -15,7 +16,7 @@ import { supabase } from "../storageShim.js";
 
    Không có nhánh "thành công": đi trót lọt nghĩa là trình duyệt đã rời trang.
    Phiên quay về được App.jsx bắt lại qua getSession/onAuthStateChange. */
-export async function signInWithGoogle({ redirectTo } = {}) {
+export async function signInWithProvider(provider, { redirectTo } = {}) {
   const base = import.meta.env.VITE_SUPABASE_URL;
   const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
@@ -27,16 +28,22 @@ export async function signInWithGoogle({ redirectTo } = {}) {
     return { reason: "network" };
   }
 
-  if (!settings?.external?.google) return { reason: "disabled" };
+  if (!settings?.external?.[provider]) return { reason: "disabled" };
 
   const { error } = await supabase.auth.signInWithOAuth({
-    provider: "google",
+    provider,
     /* Quay lại ĐÚNG trang đang đứng, không phải /login. Khách bấm vào một bài
        trong thư viện rồi bị hỏi đăng nhập; thả họ về trang chủ là bắt đi tìm
-       lại bài đó từ đầu. */
+       lại bài đó từ đầu.
+
+       Facebook: Supabase tự xin scope "email". Người đăng ký Facebook bằng số
+       điện thoại thì vẫn không có email — xem migration 302 và authRole.js. */
     options: { redirectTo: redirectTo || window.location.href },
   });
 
   if (error) return { reason: "failed" };
   return { reason: null };   // đang chuyển hướng
 }
+
+export const signInWithGoogle = (opts) => signInWithProvider("google", opts);
+export const signInWithFacebook = (opts) => signInWithProvider("facebook", opts);
