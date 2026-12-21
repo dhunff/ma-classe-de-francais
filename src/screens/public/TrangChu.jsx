@@ -3,13 +3,14 @@ import { Link, useNavigate } from "react-router-dom";
 import {
   Search, ArrowRight, Headphones, BookOpen, PenLine, Mic, BookA, Languages,
   CalendarCheck, Layers, Gamepad2, Timer, ClipboardList, CalendarDays, HelpCircle, LogIn, Lock, X,
-  Map,
+  Map, CheckCircle2, Swords, ArrowUpRight, Code2,
 } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { useSeo } from "../../shared/seo.js";
 import { Leon } from "../../shared/leon.jsx";
 import { TAT_CA, CAP, BAI_CONG_KHAI } from "../../content/nguPhap/index.js";
-import TeamSection from "./TeamSection.jsx";
+import { TheNguoi } from "./TeamSection.jsx";
+import { DOI_NGU } from "./doiNgu.js";
 
 /* Trang chủ công khai (21/12/2026, theo chủ dự án): khách vào là DÙNG ĐƯỢC
  * ngay, không phải trang giới thiệu. Bố cục mượn cách tổ chức của một trang
@@ -61,20 +62,21 @@ function KhungTrinhDuyet({ src, alt, className = "" }) {
   );
 }
 
+/* Sáu cột kỹ năng. Màu viết bằng lớp Tailwind có sẵn (không token): màu nhận dạng
+   của từng kỹ năng, chữ màu chỉ dùng cho nhãn đậm « Luyện ngay ». */
 const KY_NANG = () => [
-  { ma: "CO", Icon: Headphones, ten: tr("Nghe hiểu", "Compréhension de l'oral", "Listening"), mo: tr("Thông báo, hội thoại, radio theo đúng dạng đề, xem lại lời nghe sau khi làm.", "Annonces, dialogues, radio au format de l'examen, transcription après coup.", "Announcements, dialogues, radio in exam format, transcripts afterwards."), mau: "from-sky-500 to-blue-600", to: "/decouvrir/entrainement" },
-  { ma: "CE", Icon: BookOpen, ten: tr("Đọc hiểu", "Compréhension des écrits", "Reading"), mo: tr("Thư, quảng cáo, bài báo: trắc nghiệm, bảng tick, ghép tài liệu như trong đề.", "Lettres, annonces, articles : QCM, tableaux, appariements.", "Letters, ads, articles: multiple choice, tick tables, matching."), mau: "from-emerald-500 to-teal-600", to: "/decouvrir/entrainement" },
-  { ma: "PE", Icon: PenLine, ten: tr("Viết", "Production écrite", "Writing"), mo: tr("AI chấm theo thang DELF từng trình độ, nhận xét từng tiêu chí.", "L'IA évalue selon la grille du DELF, critère par critère.", "AI marks on the DELF grid, criterion by criterion."), mau: "from-amber-500 to-orange-600", to: "/decouvrir/entrainement" },
-  { ma: "PO", Icon: Mic, ten: tr("Nói", "Production orale", "Speaking"), mo: tr("Ghi âm ngay trên trang, nghe lại và nhận xét của AI.", "Enregistrez-vous et recevez l'avis de l'IA.", "Record yourself and get AI feedback."), mau: "from-fuchsia-500 to-purple-600", to: "/decouvrir/entrainement" },
-  { ma: "Gr", Icon: BookA, ten: tr("Ngữ pháp", "Grammaire", "Grammar"), mo: tr("Bài A0 đến C1 giải thích bằng tiếng Việt, ví dụ có âm thanh, bài luyện chấm ngay.", "Leçons A0 à C1 en vietnamien, exemples audio, exercices corrigés.", "A0 to C1 lessons in Vietnamese, audio examples, graded practice."), mau: "from-indigo-500 to-violet-600", to: "/ngu-phap" },
-  { ma: "Voc", Icon: Languages, ten: tr("Từ vựng", "Vocabulaire", "Vocabulary"), mo: tr("Học từ theo chủ đề có hình, nghe và nói theo.", "Vocabulaire par thèmes, en images et à l'oral.", "Topic vocabulary with pictures and audio."), mau: "from-rose-500 to-pink-600", to: "/etudiant/tu-vung", canTk: true },
+  { ma: "CO", Icon: Headphones, ten: tr("Nghe hiểu", "Écouter", "Listening"), nhan: tr("Đúng khung đề", "Format examen", "Exam format"), mo: tr("Thông báo, hội thoại, radio theo dạng đề.", "Annonces, dialogues, radio.", "Announcements, dialogues, radio."), mau: "from-blue-500 to-blue-700", chu: "text-blue-600 dark:text-blue-400", vach: "bg-blue-600", to: "/decouvrir/entrainement" },
+  { ma: "CE", Icon: BookOpen, ten: tr("Đọc hiểu", "Lire", "Reading"), nhan: tr("Đúng khung đề", "Format examen", "Exam format"), mo: tr("Thư, quảng cáo, bài báo, chấm ngay.", "Lettres, annonces, articles.", "Letters, ads, articles."), mau: "from-emerald-500 to-emerald-700", chu: "text-emerald-600 dark:text-emerald-400", vach: "bg-emerald-500", to: "/decouvrir/entrainement" },
+  { ma: "PE", Icon: PenLine, ten: tr("Viết", "Écrire", "Writing"), nhan: tr("AI chấm", "Corrigé IA", "AI marked"), mo: tr("Nhận xét theo thang DELF từng tiêu chí.", "Évalué selon la grille DELF.", "Marked on the DELF grid."), mau: "from-amber-500 to-orange-600", chu: "text-orange-600 dark:text-orange-400", vach: "bg-orange-500", to: "/decouvrir/entrainement" },
+  { ma: "PO", Icon: Mic, ten: tr("Nói", "Parler", "Speaking"), nhan: tr("AI nhận xét", "Avis IA", "AI feedback"), mo: tr("Ghi âm trên trang, nghe lại, nhận xét.", "Enregistrez-vous, réécoutez.", "Record, listen back, get feedback."), mau: "from-violet-500 to-purple-700", chu: "text-violet-600 dark:text-violet-400", vach: "bg-violet-500", to: "/decouvrir/entrainement" },
+  { ma: "Gr", Icon: BookA, ten: tr("Ngữ pháp", "Grammaire", "Grammar"), nhan: "A0–C1", mo: tr("Giải thích bằng tiếng Việt, có bài luyện.", "Expliquée en vietnamien.", "Explained in Vietnamese."), mau: "from-indigo-500 to-indigo-700", chu: "text-indigo-600 dark:text-indigo-400", vach: "bg-indigo-600", to: "/ngu-phap" },
+  { ma: "Voc", Icon: Languages, ten: tr("Từ vựng", "Vocabulaire", "Vocabulary"), nhan: tr("Chủ đề", "Thèmes", "Topics"), mo: tr("Theo chủ đề, có hình, nghe, nói theo.", "Par thèmes, en images.", "By topic, with pictures."), mau: "from-rose-500 to-rose-700", chu: "text-rose-600 dark:text-rose-400", vach: "bg-rose-600", to: "/etudiant/tu-vung", canTk: true },
 ];
 
-const CONG_CU = () => [
-  { Icon: CalendarCheck, ten: tr("Ôn hôm nay", "Révision du jour", "Today's review"), mo: tr("Ôn lại đúng phần sắp quên, mỗi ngày vài phút.", "Revoir ce qui va s'oublier, quelques minutes par jour.", "Review what you're about to forget, a few minutes a day."), mau: "from-sky-500 to-blue-600", to: "/etudiant/on-hom-nay" },
-  { Icon: Layers, ten: "Flashcard", mo: tr("Bộ thẻ theo chủ đề, lặp lại ngắt quãng đúng lúc.", "Cartes par thèmes, révision espacée.", "Topic decks with spaced repetition."), mau: "from-fuchsia-500 to-purple-600", to: "/etudiant/bo-the" },
-  { Icon: Gamepad2, ten: tr("Trò chơi nhanh", "Jeux rapides", "Quick games"), mo: tr("Ôn từ, giống, chính tả mà không thấy chán.", "Réviser vocabulaire, genre, orthographe en jouant.", "Review vocabulary, gender, spelling by playing."), mau: "from-indigo-500 to-violet-600", to: "/etudiant/tro-choi" },
-  { Icon: Timer, ten: tr("Thi thử DELF, TCF", "Examens blancs DELF, TCF", "DELF, TCF mock exams"), mo: tr("Đồng hồ, giới hạn lượt nghe, thang điểm như kỳ thi thật.", "Chronomètre, écoutes limitées, barème du jour J.", "Timer, limited listening, real exam scoring."), mau: "from-rose-500 to-red-600", to: "/etudiant/examen" },
+const CONG_CU_NGAY = () => [
+  { Icon: Map, ten: tr("Lộ trình từ vựng", "Parcours de vocabulaire", "Vocabulary path"), mo: tr("Từng màn ngắn theo chủ đề, thử thách cuối chương.", "Niveaux courts par thèmes, défi final.", "Short topic levels, chapter challenge."), mau: "from-sky-500 to-blue-600", to: "/etudiant/lo-trinh" },
+  { Icon: Layers, ten: "Flashcard", mo: tr("Bộ thẻ lặp lại ngắt quãng đúng lúc.", "Cartes en révision espacée.", "Spaced-repetition decks."), mau: "from-fuchsia-500 to-purple-600", to: "/etudiant/bo-the" },
+  { Icon: CalendarCheck, ten: tr("Ôn hôm nay", "Révision du jour", "Today's review"), mo: tr("Vài phút ôn đúng phần sắp quên.", "Quelques minutes sur ce qui s'oublie.", "A few minutes on what you're forgetting."), mau: "from-emerald-500 to-teal-600", to: "/etudiant/on-hom-nay" },
 ];
 
 const TAI_NGUYEN = () => [
@@ -82,22 +84,6 @@ const TAI_NGUYEN = () => [
   { Icon: CalendarDays, ten: tr("Lịch thi DELF, DALF", "Calendrier DELF, DALF", "DELF, DALF dates"), mo: tr("Các đợt thi và hạn đăng ký.", "Sessions et inscriptions.", "Sessions and registration."), mau: "from-sky-500 to-blue-600", to: "/lich-thi-delf" },
   { Icon: BookA, ten: tr("Ngữ pháp tiếng Pháp", "Grammaire française", "French grammar"), mo: tr("Đọc miễn phí, không cần tài khoản.", "En accès libre, sans compte.", "Free to read, no account."), mau: "from-indigo-500 to-violet-600", to: "/ngu-phap" },
   { Icon: HelpCircle, ten: tr("Câu hỏi thường gặp", "Questions fréquentes", "FAQ"), mo: tr("Mọi điều về FRACILE và kỳ thi.", "Tout sur FRACILE et l'examen.", "All about FRACILE and the exam."), mau: "from-emerald-500 to-teal-600", to: "/faq" },
-];
-
-/* Ảnh chụp thật từ bản đang chạy (public/images/landing-*.webp), chữ chỉ nói thứ có thật. */
-const TRUNG_BAY = () => [
-  { anh: "/images/landing-thi-thu.webp", Icon: Timer, mau: "from-rose-500 to-red-600",
-    ten: tr("Thi thử như ngồi trong phòng thi", "Un examen blanc comme le jour J", "Mock exams that feel real"),
-    mo: tr("Tờ đề như đề DELF thật, đồng hồ đếm ngược cho cả phần thi.", "Un sujet comme au DELF, chronomètre pour toute l'épreuve.", "A paper like the real DELF, with a countdown."),
-    alt: tr("Màn thi thử DELF A2, phần Nghe hiểu", "Examen blanc DELF A2, compréhension de l'oral", "DELF A2 mock exam, listening") },
-  { anh: "/images/landing-ngu-phap.webp", Icon: BookA, mau: "from-amber-500 to-orange-600",
-    ten: tr("Ngữ pháp giải thích bằng tiếng Việt", "La grammaire expliquée en vietnamien", "Grammar explained in Vietnamese"),
-    mo: tr("Mỗi bài chia phần nhỏ, có bảng, ví dụ có âm thanh và bài luyện.", "Petites parties, tableaux, exemples audio et exercices.", "Small parts, tables, audio examples and practice."),
-    alt: tr("Bài ngữ pháp Être và avoir", "Leçon Être et avoir", "The Être and avoir lesson") },
-  { anh: "/images/landing-lo-trinh.webp", Icon: Map, mau: "from-sky-500 to-blue-600",
-    ten: tr("Lộ trình từ vựng theo chủ đề", "Un parcours de vocabulaire", "A vocabulary path by topic"),
-    mo: tr("Từng màn ngắn: nghe từ, chọn nghĩa, mở thử thách cuối chương.", "Niveaux courts : écouter, choisir le sens, relever le défi.", "Short levels: listen, pick the meaning, take the challenge."),
-    alt: tr("Một câu hỏi trong Lộ trình từ vựng", "Une question du parcours", "A question from the vocabulary path") },
 ];
 
 /* Cụm từ xoay vòng trong khung chọn ở tiêu đề. */
@@ -121,13 +107,25 @@ const HAT = [
 
 const GOI_Y = ["passé composé", "subjonctif", "articles", "imparfait", "pronoms"];
 
-function TieuDeKhoi({ nhan, ten, phu }) {
+/* Nhãn số của khối Bento: « 01 · … ». */
+function SoBento({ so, ten, toi = false }) {
   return (
-    <HienDan>
-      <p className="m-0 text-sm font-extrabold text-primary">{nhan}</p>
-      <h2 className="m-0 mt-2 max-w-2xl text-3xl font-extrabold tracking-tight text-ink sm:text-4xl" style={{ textWrap: "balance" }}>{ten}</h2>
-      {phu && <p className="m-0 mt-2 max-w-xl text-base text-soft">{phu}</p>}
-    </HienDan>
+    <span className={`inline-flex w-fit items-center gap-2 self-start rounded-full px-3 py-1 text-xs font-extrabold uppercase tracking-wider ${toi ? "border border-solid border-white/25 bg-white/10 text-white" : "bg-primary-soft text-primary"}`}>
+      <span className={toi ? "text-sky-300" : ""}>{so}</span><span aria-hidden>·</span>{ten}
+    </span>
+  );
+}
+
+/* Huy hiệu tròn xoay chậm ở góc ảnh khối 01 (chữ chạy vòng bằng textPath). */
+function HuyHieuXoay() {
+  return (
+    <div aria-hidden className="absolute -bottom-8 -left-5 grid h-28 w-28 place-items-center rounded-full bg-white text-primary shadow-xl">
+      <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full [animation:spin_22s_linear_infinite] motion-reduce:[animation:none]">
+        <defs><path id="mcf-vong-huy-hieu" d="M50 50 m-38 0 a38 38 0 1 1 76 0 a38 38 0 1 1 -76 0" /></defs>
+        <text className="fill-current text-[8.6px] font-extrabold uppercase tracking-[0.18em]"><textPath href="#mcf-vong-huy-hieu">ĐÚNG KHUNG ĐỀ · DELF · DALF · TCF ·</textPath></text>
+      </svg>
+      <img src="/logo-fracile.webp" alt="" width={40} height={40} className="h-10 w-10 object-contain" />
+    </div>
   );
 }
 
@@ -322,110 +320,179 @@ export default function TrangChu({ lang, langs, onLang }) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-5">
-        {/* ── KỸ NĂNG ── */}
-        <section className="mt-10">
-          <TieuDeKhoi nhan="DELF · DALF · TCF" ten={tr("Chọn kỹ năng, luyện ngay", "Choisissez une compétence", "Pick a skill, practise now")} />
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {KY_NANG().map(({ ma, Icon, ten, mo, mau, to, canTk }, i) => (
-              <HienDan key={ma} tre={i * 70}>
-                <Link to={to} className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-solid border-line bg-surface p-6 text-ink no-underline transition-all duration-300 hover:-translate-y-1 hover:shadow-xl motion-reduce:transition-none">
-                  <span aria-hidden className={`pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-gradient-to-br ${mau} opacity-[0.12] transition-transform duration-500 group-hover:scale-125`} />
-                  <span className="relative flex items-center gap-3">
-                    <span className={`grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br ${mau} text-white shadow-md transition-transform duration-300 group-hover:rotate-[-6deg] group-hover:scale-110`}><Icon size={22} /></span>
-                    <span className="text-2xl font-extrabold text-ink">{ma}</span>
-                  </span>
-                  <span className="relative mt-4 flex items-center gap-2 text-base font-extrabold">{ten}{canTk && khoa}</span>
-                  <span className="relative mt-1.5 block flex-1 text-sm leading-relaxed text-soft">{mo}</span>
-                  <span className="relative mt-4 inline-flex items-center gap-1 text-sm font-extrabold text-primary">{tr("Luyện ngay", "S'entraîner", "Practise")} <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" /></span>
-                </Link>
-              </HienDan>
-            ))}
-          </div>
-        </section>
-
-        {/* ── HỌC MỖI NGÀY ── */}
-        <section className="mt-24">
-          <div className="grid items-end gap-6 lg:grid-cols-[1fr_auto]">
-            <TieuDeKhoi nhan={tr("Ngoài giờ luyện đề", "En dehors des sujets", "Beyond exam practice")} ten={tr("Học đều mỗi ngày mà không thấy chán", "Apprendre chaque jour sans s'ennuyer", "Study every day without getting bored")}
-              phu={tr("Tạo tài khoản miễn phí để lưu tiến độ.", "Un compte gratuit garde vos progrès.", "A free account keeps your progress.")} />
-            <HienDan tre={150} className="hidden lg:block"><Leon cam="hoc" size={120} className="mcf-leon-bay" /></HienDan>
-          </div>
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {CONG_CU().map(({ Icon, ten, mo, mau, to }, i) => (
-              <HienDan key={to} tre={i * 70}>
-                <Link to={to} className="group flex h-full flex-col gap-4 rounded-3xl border border-solid border-line bg-surface p-5 text-ink no-underline transition-all duration-300 hover:-translate-y-1 hover:shadow-lg motion-reduce:transition-none">
-                  <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br ${mau} text-white shadow-md transition-transform duration-300 group-hover:rotate-[-6deg] group-hover:scale-110`}><Icon size={22} /></span>
-                  <span>
-                    <span className="flex items-center gap-2 text-base font-extrabold">{ten}{khoa}</span>
-                    <span className="mt-1 block text-sm leading-relaxed text-soft">{mo}</span>
-                  </span>
-                </Link>
-              </HienDan>
-            ))}
-          </div>
-        </section>
-
-        {/* ── BÊN TRONG FRACILE: ảnh chụp thật ── */}
-        <section className="mt-24">
-          <TieuDeKhoi nhan={tr("Bên trong FRACILE", "Dans FRACILE", "Inside FRACILE")} ten={tr("Màn hình thật, không phải ảnh minh hoạ", "De vrais écrans, pas des maquettes", "Real screens, not mock-ups")} />
-          <div className="mt-8 grid gap-6 lg:grid-cols-3">
-            {TRUNG_BAY().map((m, i) => (
-              <HienDan key={m.anh} tre={i * 90} className="flex flex-col">
-                <KhungTrinhDuyet src={m.anh} alt={m.alt} />
-                <div className="mt-5 flex items-start gap-3">
-                  <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br ${m.mau} text-white shadow-md`}><m.Icon size={18} /></span>
-                  <div className="min-w-0">
-                    <h3 className="m-0 text-base font-extrabold text-ink">{m.ten}</h3>
-                    <p className="m-0 mt-1 text-sm leading-relaxed text-soft">{m.mo}</p>
+      {/* ── DẢI 6 CỘT KỸ NĂNG ── */}
+      <section aria-label={tr("Kỹ năng", "Compétences", "Skills")} className="relative mx-auto max-w-7xl px-5 pt-8 sm:px-8">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+          {KY_NANG().map(({ ma, Icon, ten, mo, nhan, mau, chu, vach, to, canTk }, i) => (
+            <HienDan key={ma} tre={i * 60}>
+              <Link to={to} className="group relative flex h-full min-h-[250px] flex-col justify-between overflow-hidden rounded-3xl border border-solid border-line bg-surface p-5 text-ink no-underline transition-all duration-300 hover:-translate-y-1 hover:shadow-xl motion-reduce:transition-none">
+                <Icon aria-hidden strokeWidth={1.5} className={`pointer-events-none absolute -bottom-4 -right-4 h-28 w-28 rotate-[-12deg] opacity-[0.07] transition-transform duration-500 group-hover:-rotate-3 group-hover:scale-[1.15] ${chu}`} />
+                <div className="relative">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className={`grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br ${mau} text-white shadow-md`}><Icon size={20} /></span>
+                    <span className="rounded-full bg-surface2 px-2 py-0.5 text-[10px] font-extrabold text-soft">{nhan}</span>
                   </div>
+                  <span className="mt-5 flex items-center gap-1.5 text-lg font-extrabold">{ten}{canTk && khoa}</span>
+                  <span className="mt-1 block text-xs leading-relaxed text-soft sm:text-sm">{mo}</span>
                 </div>
-              </HienDan>
-            ))}
-          </div>
-        </section>
+                <div className="relative mt-4">
+                  <span className={`block h-1 w-10 rounded-full transition-all duration-300 group-hover:w-16 ${vach}`} />
+                  <span className={`mt-3 inline-flex items-center gap-1 text-sm font-extrabold ${chu}`}>{tr("Luyện ngay", "S'entraîner", "Practise")} <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" /></span>
+                </div>
+              </Link>
+            </HienDan>
+          ))}
+        </div>
+      </section>
 
-        {/* ── TÀI NGUYÊN MIỄN PHÍ ── */}
-        <section className="mt-24">
-          <TieuDeKhoi nhan={tr("Miễn phí", "Gratuit", "Free")} ten={tr("Tài nguyên cho kỳ thi", "Ressources pour l'examen", "Exam resources")} />
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {TAI_NGUYEN().map(({ Icon, ten, mo, mau, to }, i) => (
-              <HienDan key={to} tre={i * 70}>
-                <Link to={to} className="group flex h-full items-start gap-3 rounded-2xl border border-solid border-line bg-surface p-4 text-ink no-underline transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md">
-                  <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br ${mau} text-white shadow-sm`}><Icon size={18} /></span>
-                  <span className="min-w-0">
-                    <span className="block text-sm font-extrabold">{ten}</span>
-                    <span className="mt-0.5 block text-xs leading-relaxed text-soft">{mo}</span>
-                  </span>
-                </Link>
-              </HienDan>
-            ))}
-          </div>
-        </section>
-
-        {/* ── ĐỘI NGŨ XÂY DỰNG (giữ từ trang giới thiệu cũ, theo chủ dự án 21/12) ── */}
-        <TeamSection />
-
-        {/* ── LỜI MỜI ── */}
-        <HienDan as="section" className="relative mt-24 overflow-hidden rounded-[2rem] bg-gradient-to-br from-indigo-600 via-primary to-sky-500 p-8 text-white shadow-[0_24px_60px_rgba(37,99,235,0.3)] sm:p-12">
-          <span aria-hidden className="absolute -left-20 -top-20 h-64 w-64 rounded-full bg-white/10" />
-          <span aria-hidden className="absolute -bottom-24 right-1/3 h-56 w-56 rounded-full bg-sky-300/20 blur-2xl" />
-          <div className="relative flex flex-wrap items-center gap-8">
-            <div className="min-w-0 flex-1">
-              <h2 className="m-0 text-3xl font-extrabold tracking-tight sm:text-4xl" style={{ textWrap: "balance" }}>{tr("Sẵn sàng cho kỳ thi của bạn?", "Prêt pour votre examen ?", "Ready for your exam?")}</h2>
-              <p className="m-0 mt-3 max-w-xl text-base text-white/85">{tr("Tạo tài khoản miễn phí để lưu tiến độ, mở thi thử và nhận AI chấm bài.", "Créez un compte gratuit pour garder vos progrès, passer des examens blancs et être corrigé par l'IA.", "Create a free account to save progress, sit mock exams and get AI marking.")}</p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <Link to="/login?dang-ky=1" className="inline-flex items-center gap-2 rounded-2xl bg-white px-6 py-3 text-sm font-extrabold text-primary no-underline shadow-lg transition-transform hover:-translate-y-0.5">{tr("Tạo tài khoản", "Créer un compte", "Create an account")} <ArrowRight size={16} /></Link>
-                <Link to="/login" className="inline-flex items-center gap-2 rounded-2xl border border-solid border-white/40 px-6 py-3 text-sm font-bold text-white no-underline transition-colors hover:bg-white/10">{tr("Đăng nhập", "Connexion", "Sign in")}</Link>
+      {/* ── BENTO ĐÁNH SỐ 01 ĐẾN 05 ── */}
+      <main className="mx-auto mt-20 max-w-7xl space-y-6 px-5 sm:px-8">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          {/* 01 · Giáo trình & AI chấm bài. Nền tối viết cứng: ngoại lệ có chủ ý,
+              chữ trên nó luôn trắng. */}
+          <HienDan as="section" className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#0F172A] via-[#1E3A8A] to-[#2563EB] p-8 text-white sm:p-12 lg:col-span-12">
+            <span aria-hidden className="pointer-events-none absolute inset-0 [background-image:radial-gradient(rgba(255,255,255,0.12)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_right,transparent,black)]" />
+            <div className="relative grid items-center gap-10 lg:grid-cols-[1fr_1.05fr]">
+              <div className="min-w-0">
+                <SoBento so="01" ten={tr("Giáo trình & AI chấm bài", "Parcours & correction IA", "Course & AI marking")} toi />
+                <h2 className="m-0 mt-5 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl" style={{ textWrap: "balance" }}>
+                  {tr("Đi từng bước từ A0 đến ngày thi, ", "Pas à pas de A0 au jour J, ", "Step by step from A0 to exam day, ")}
+                  <span className="rounded-xl bg-white/15 px-3">{tr("AI chấm theo thang DELF", "corrigé par l'IA selon la grille DELF", "AI-marked on the DELF grid")}</span>
+                </h2>
+                <ul className="m-0 mt-6 grid list-none gap-2.5 p-0 text-sm font-semibold text-blue-50">
+                  {[tr("Kỹ năng chia nhỏ theo trình độ, xong bước này mở bước sau", "Compétences découpées par niveau, étape après étape", "Skills split by level, one step after another"),
+                    tr("Chấm ngay khi nộp, lời giải bằng tiếng Việt", "Corrigé à l'envoi, expliqué en vietnamien", "Graded on submission, explained in Vietnamese"),
+                    tr("Bài viết, bài nói có AI nhận xét từng tiêu chí", "Écrit et oral évalués par l'IA, critère par critère", "AI feedback on writing and speaking, criterion by criterion")].map((x) => (
+                    <li key={x} className="flex items-start gap-2"><CheckCircle2 size={17} className="mt-0.5 shrink-0 text-emerald-300" />{x}</li>
+                  ))}
+                </ul>
+                <div className="mt-7 flex flex-wrap gap-3">
+                  <Link to="/decouvrir/entrainement" className="inline-flex items-center gap-2 rounded-2xl bg-white px-6 py-3 text-sm font-extrabold text-primary no-underline shadow-lg transition-transform hover:-translate-y-0.5">{tr("Vào Luyện thi", "S'entraîner", "Start practising")} <ArrowRight size={16} /></Link>
+                  <Link to="/ngu-phap" className="inline-flex items-center gap-2 rounded-2xl border border-solid border-white/30 px-6 py-3 text-sm font-bold text-white no-underline transition-colors hover:bg-white/10">{tr("Xem Ngữ pháp", "Voir la grammaire", "Browse grammar")}</Link>
+                </div>
+              </div>
+              <div className="relative">
+                <KhungTrinhDuyet src="/images/landing-luyen-tap.webp" alt={tr("Màn Luyện tập theo trình độ của FRACILE", "L'écran d'entraînement par niveau de FRACILE", "FRACILE's level-based practice screen")} />
+                <HuyHieuXoay />
               </div>
             </div>
-            <Leon cam="phap" size={170} className="mcf-leon-bay shrink-0 drop-shadow-[0_16px_24px_rgba(0,0,0,0.3)] max-sm:hidden" />
+          </HienDan>
+
+          {/* 02 · Lộ trình & từ vựng mỗi ngày */}
+          <HienDan as="section" className="flex flex-col rounded-[2rem] border border-solid border-line bg-surface p-7 sm:p-8 lg:col-span-7">
+            <SoBento so="02" ten={tr("Lộ trình & từ vựng mỗi ngày", "Parcours & vocabulaire au quotidien", "Daily path & vocabulary")} />
+            <h3 className="m-0 mt-4 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl" style={{ textWrap: "balance" }}>{tr("Học đều mỗi ngày, ôn đúng lúc sắp quên", "Un peu chaque jour, révisé juste avant l'oubli", "A little every day, reviewed right before you forget")}</h3>
+            <div className="mt-6 grid flex-1 items-start gap-6 sm:grid-cols-[1fr_1.1fr]">
+              <div className="grid gap-3">
+                {CONG_CU_NGAY().map(({ Icon, ten, mo, mau, to }) => (
+                  <Link key={to} to={to} className="group flex items-start gap-3 rounded-2xl bg-surface2 p-3.5 text-ink no-underline transition-colors hover:bg-primary-soft">
+                    <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br ${mau} text-white shadow-sm`}><Icon size={18} /></span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center gap-1.5 text-sm font-extrabold">{ten}{khoa}</span>
+                      <span className="mt-0.5 block text-xs leading-relaxed text-soft">{mo}</span>
+                    </span>
+                    <ArrowRight size={16} className="mt-1 shrink-0 text-soft transition-transform group-hover:translate-x-1 group-hover:text-primary" />
+                  </Link>
+                ))}
+              </div>
+              <KhungTrinhDuyet src="/images/landing-lo-trinh.webp" alt={tr("Một câu hỏi trong Lộ trình từ vựng", "Une question du parcours de vocabulaire", "A question from the vocabulary path")} />
+            </div>
+          </HienDan>
+
+          {/* 03 · Phòng thi thử */}
+          <HienDan as="section" tre={100} className="flex flex-col rounded-[2rem] border border-solid border-primary/20 bg-primary-soft p-7 sm:p-8 lg:col-span-5">
+            <SoBento so="03" ten={tr("Phòng thi thử như thi thật", "Examens blancs comme le jour J", "Mock exams like the real thing")} />
+            <h3 className="m-0 mt-4 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl" style={{ textWrap: "balance" }}>{tr("Thi thử DELF, DALF, TCF đủ bốn kỹ năng", "DELF, DALF, TCF : les quatre épreuves", "DELF, DALF, TCF: all four papers")}</h3>
+            <ul className="m-0 mt-4 grid list-none gap-2 p-0 text-sm font-semibold text-ink">
+              {[tr("Đồng hồ đếm ngược cho cả phần thi", "Chronomètre pour toute l'épreuve", "Countdown for the whole paper"), tr("Giới hạn lượt nghe như kỳ thi thật", "Écoutes limitées comme à l'examen", "Limited listening, as in the exam"), tr("Điểm quy về thang và ngưỡng đạt", "Note et seuils de réussite", "Scored with pass marks")].map((x) => (
+                <li key={x} className="flex items-start gap-2"><CheckCircle2 size={17} className="mt-0.5 shrink-0 text-primary" />{x}</li>
+              ))}
+            </ul>
+            <div className="mt-6 flex-1"><KhungTrinhDuyet src="/images/landing-thi-thu.webp" alt={tr("Màn thi thử DELF A2, phần Nghe hiểu", "Examen blanc DELF A2, compréhension de l'oral", "DELF A2 mock exam, listening")} /></div>
+            <Link to="/etudiant/examen" className="mt-6 inline-flex items-center gap-2 self-start rounded-2xl bg-primary px-6 py-3 text-sm font-extrabold text-white no-underline shadow-md shadow-primary/30 transition-transform hover:-translate-y-0.5">{tr("Vào phòng thi thử", "Passer un examen blanc", "Take a mock exam")} <ArrowRight size={16} /></Link>
+          </HienDan>
+
+          {/* 04 · Trò chơi & Thám tử Léon */}
+          <HienDan as="section" className="relative overflow-hidden rounded-[2rem] border border-solid border-line bg-gradient-to-br from-amber-50 via-surface to-violet-50 p-7 dark:from-surface dark:via-surface dark:to-surface2 sm:p-10 lg:col-span-12">
+            <div className="relative grid items-center gap-8 lg:grid-cols-[1fr_1.1fr]">
+              <div className="min-w-0">
+                <div className="flex items-center gap-3">
+                  <SoBento so="04" ten={tr("Học mà không thấy chán", "Apprendre sans s'ennuyer", "Learning that isn't boring")} />
+                  <img src="/leon/hoc.webp" alt="" width={56} height={56} className="mcf-leon-bay h-14 w-auto" />
+                </div>
+                <h3 className="m-0 mt-4 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl" style={{ textWrap: "balance" }}>{tr("Trò chơi, thách đấu và phá án bằng tiếng Pháp", "Jeux, défis et enquêtes en français", "Games, duels and detective cases in French")}</h3>
+                <div className="mt-5 flex flex-wrap gap-2">
+                  {[[Gamepad2, tr("Trò chơi nhanh", "Jeux rapides", "Quick games")], [Swords, tr("Thách đấu bạn bè", "Défier ses amis", "Challenge friends")], [Search, tr("Thám tử Léon", "Détective Léon", "Detective Léon")]].map(([I, t]) => (
+                    <span key={t} className="inline-flex items-center gap-1.5 rounded-full border border-solid border-line bg-surface px-3 py-1.5 text-xs font-extrabold text-ink shadow-sm"><I size={14} className="text-primary" />{t}</span>
+                  ))}
+                </div>
+                <p className="m-0 mt-4 max-w-lg text-sm leading-relaxed text-soft">{tr("Cùng Léon đọc lời khai, soi manh mối và tìm ra thủ phạm, hoặc thách bạn bè cùng một đề xem ai giỏi hơn.", "Avec Léon, lisez les témoignages et trouvez le coupable, ou défiez vos amis sur le même sujet.", "With Léon, read statements and find the culprit, or challenge friends on the same set.")}</p>
+                <Link to="/etudiant/tro-choi" className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 px-6 py-3 text-sm font-extrabold text-white no-underline shadow-md transition-transform hover:-translate-y-0.5">{tr("Khám phá khu trò chơi", "Découvrir les jeux", "Explore the games")} <ArrowRight size={16} /></Link>
+              </div>
+              <KhungTrinhDuyet src="/images/landing-tham-tu.webp" alt={tr("Bảng vụ án của trò chơi Thám tử Léon", "Le tableau des enquêtes de Détective Léon", "The case board of Detective Léon")} />
+            </div>
+          </HienDan>
+        </div>
+
+        {/* 05 · Tài nguyên miễn phí */}
+        <section className="pt-14">
+          <SoBento so="05" ten={tr("Tài nguyên miễn phí cho kỳ thi", "Ressources gratuites pour l'examen", "Free exam resources")} />
+          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {TAI_NGUYEN().map(({ Icon, ten, mo, mau, to }, i) => (
+              <HienDan key={to} tre={i * 70}>
+                <Link to={to} className="group relative flex h-full flex-col rounded-3xl border border-solid border-line bg-surface p-5 text-ink no-underline transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-lg hover:shadow-primary/10">
+                  <span className="flex items-start justify-between">
+                    <span className={`grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br ${mau} text-white shadow-sm`}><Icon size={18} /></span>
+                    <span className="text-xs font-extrabold text-soft">05.{i + 1}</span>
+                  </span>
+                  <span className="mt-4 flex items-center gap-1 text-base font-extrabold">{ten}<ArrowUpRight size={16} className="text-soft transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary" /></span>
+                  <span className="mt-1 block text-sm leading-relaxed text-soft">{mo}</span>
+                </Link>
+              </HienDan>
+            ))}
           </div>
-        </HienDan>
+        </section>
       </main>
 
+      {/* ── KHỐI KẾT: ĐỘI NGŨ + LỜI MỜI, cao bằng nhau ── */}
+      <section className="mx-auto mt-20 grid max-w-7xl grid-cols-1 items-stretch gap-6 px-5 sm:px-8 lg:grid-cols-12">
+        {DOI_NGU.length > 0 && (
+          <HienDan className="flex flex-col justify-between rounded-[2rem] border border-solid border-line bg-surface p-8 lg:col-span-7">
+            <div>
+              <span className="inline-flex items-center gap-2 rounded-full bg-primary-soft px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-primary"><Code2 size={14} />{tr("Đội ngũ xây dựng", "L'équipe", "The team")}</span>
+              <h2 className="m-0 mt-4 text-3xl font-extrabold tracking-tight text-ink">{tr("Những người đứng sau FRACILE", "Les personnes derrière FRACILE", "The people behind FRACILE")}</h2>
+            </div>
+            <div className={`mt-8 grid gap-4 ${DOI_NGU.length > 1 ? "sm:grid-cols-2" : ""}`}>
+              {DOI_NGU.map((n) => <TheNguoi key={n.ten} n={n} />)}
+            </div>
+          </HienDan>
+        )}
+        <HienDan tre={100} className={`relative flex flex-col justify-between overflow-hidden rounded-[2rem] bg-gradient-to-br from-indigo-600 via-primary to-sky-500 p-8 text-white shadow-[0_24px_60px_rgba(37,99,235,0.3)] sm:p-10 ${DOI_NGU.length > 0 ? "lg:col-span-5" : "lg:col-span-12"}`}>
+          <span aria-hidden className="absolute -left-20 -top-20 h-64 w-64 rounded-full bg-white/10" />
+          <span aria-hidden className="absolute -bottom-24 right-1/3 h-56 w-56 rounded-full bg-sky-300/20 blur-2xl" />
+          <div className="relative">
+            <h2 className="m-0 text-3xl font-extrabold tracking-tight sm:text-4xl" style={{ textWrap: "balance" }}>{tr("Sẵn sàng cho kỳ thi của bạn?", "Prêt pour votre examen ?", "Ready for your exam?")}</h2>
+            <ul className="m-0 mt-5 grid list-none gap-2.5 p-0 text-sm font-semibold text-white/90">
+              {[tr("Lưu tiến độ trên mọi thiết bị", "Vos progrès sur tous vos appareils", "Progress saved on every device"), tr("Mở thi thử DELF, DALF, TCF", "Accès aux examens blancs", "Access to mock exams"), tr("AI chấm bài viết, bài nói", "Écrit et oral corrigés par l'IA", "AI marking for writing and speaking")].map((x) => (
+                <li key={x} className="flex items-start gap-2"><CheckCircle2 size={17} className="mt-0.5 shrink-0 text-emerald-200" />{x}</li>
+              ))}
+            </ul>
+          </div>
+          <div className="relative mt-8 flex items-end justify-between gap-4">
+            <div className="flex flex-wrap gap-3">
+              <Link to="/login?dang-ky=1" className="inline-flex items-center gap-2 rounded-2xl bg-white px-6 py-3 text-sm font-extrabold text-primary no-underline shadow-lg transition-transform hover:-translate-y-0.5">{tr("Tạo tài khoản miễn phí", "Créer un compte gratuit", "Create a free account")} <ArrowRight size={16} /></Link>
+              <Link to="/login" className="inline-flex items-center gap-2 rounded-2xl border border-solid border-white/40 px-6 py-3 text-sm font-bold text-white no-underline transition-colors hover:bg-white/10">{tr("Đăng nhập", "Connexion", "Sign in")}</Link>
+            </div>
+            <Leon cam="phap" size={120} className="mcf-leon-bay shrink-0 drop-shadow-[0_16px_24px_rgba(0,0,0,0.3)] max-sm:hidden" />
+          </div>
+        </HienDan>
+      </section>
+
+      {/* Dải phân cách mềm phía trên chân trang */}
+      <div aria-hidden className="mx-auto mt-24 h-px max-w-5xl bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
+
       {/* ── CHÂN TRANG ── */}
-      <footer className="mt-24 bg-primary px-6 pb-8 pt-12 text-white dark:bg-[#0e1526]">
+      <footer className="mt-10 bg-primary px-6 pb-8 pt-12 text-white dark:bg-[#0e1526]">
         <div className="mx-auto grid max-w-6xl gap-8 md:grid-cols-[1.4fr_1fr_1fr]">
           <div>
             <span className="flex items-center gap-2 text-xl font-extrabold"><img src="/logo-fracile.webp" alt="" width={36} height={36} className="h-9 w-9 object-contain" />FRACILE</span>

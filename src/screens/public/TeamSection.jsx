@@ -62,7 +62,7 @@ const chuCaiDau = (ten) =>
     .join("")
     .toUpperCase() || "?";
 
-function TheNguoi({ n, mot = false }) {
+export function TheNguoi({ n, mot = false }) {
   // Ảnh hỏng (chưa đặt file vào public/, sai đường dẫn) thì về chữ cái đầu,
   // không để lại biểu tượng ảnh vỡ trên trang bán hàng.
   const [anhHong, setAnhHong] = React.useState(false);
