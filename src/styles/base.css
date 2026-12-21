@@ -767,3 +767,21 @@ html.mcf-dark-root .leon-chat[data-chu-de="keo-ngot"], .mcf-dark .leon-chat[data
 .mcf-nhom-vao { animation: mcfNhomVao .32s cubic-bezier(.22,1,.36,1) both; }
 @keyframes mcfNhomVao { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .mcf-nhom-vao { animation: none; } }
+
+/* ── Trang chủ công khai: sân khấu Hero (21/12, theo chủ dự án) ──
+   Hạt chữ bay chậm, sóng đáy trôi ngang, con trỏ chữ xoay vòng, bóng thoại Léon
+   nhún. Tất cả tắt khi giảm chuyển động. */
+@keyframes mcfHatTroi { 0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); } 50% { transform: translate3d(var(--dx, 12px), -22px, 0) rotate(var(--xoay, 8deg)); } }
+.mcf-hat-troi { animation: mcfHatTroi var(--t, 14s) ease-in-out infinite; animation-delay: var(--tre, 0s); }
+@keyframes mcfSongTroi { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.mcf-song-troi { animation: mcfSongTroi 26s linear infinite; }
+.mcf-song-troi-cham { animation: mcfSongTroi 40s linear infinite reverse; }
+@keyframes mcfConTro { 0%, 45% { opacity: 1; } 55%, 100% { opacity: 0; } }
+.mcf-con-tro { animation: mcfConTro 1.05s steps(1, end) infinite; }
+@keyframes mcfBongNhun { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.mcf-bong-nhun { animation: mcfBongNhun 2.6s ease-in-out infinite; }
+@keyframes mcfTuVao { from { opacity: 0; transform: translateY(0.35em); } to { opacity: 1; transform: none; } }
+.mcf-tu-vao { animation: mcfTuVao .45s cubic-bezier(.22,1,.36,1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .mcf-hat-troi, .mcf-song-troi, .mcf-song-troi-cham, .mcf-con-tro, .mcf-bong-nhun, .mcf-tu-vao { animation: none; }
+}

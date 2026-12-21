@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Search, ArrowRight, Headphones, BookOpen, PenLine, Mic, BookA, Languages,
   CalendarCheck, Layers, Gamepad2, Timer, ClipboardList, CalendarDays, HelpCircle, LogIn, Lock, X,
-  CheckCircle2, Map,
+  Map,
 } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { useSeo } from "../../shared/seo.js";
@@ -100,6 +100,25 @@ const TRUNG_BAY = () => [
     alt: tr("Một câu hỏi trong Lộ trình từ vựng", "Une question du parcours", "A question from the vocabulary path") },
 ];
 
+/* Cụm từ xoay vòng trong khung chọn ở tiêu đề. */
+const TU_XOAY = () => ["DELF · DALF", tr("TCF Canada", "TCF Canada", "TCF Canada"), tr("TCF Pháp", "TCF France", "TCF France"), tr("Ngữ pháp A0–C1", "Grammaire A0–C1", "Grammar A0–C1")];
+
+/* Hạt trang trí trên sân khấu (vị trí cố định để bản dựng sẵn và bản chạy giống nhau). */
+const HAT = [
+  { x: "6%", y: "22%", chu: "é", co: "2.6rem", t: 15, tre: 2, dx: 14, xoay: 10 },
+  { x: "14%", y: "78%", co: "6px", t: 11, tre: 4, dx: -10, xoay: 0 },
+  { x: "24%", y: "12%", co: "4px", t: 13, tre: 1, dx: 8, xoay: 0 },
+  { x: "38%", y: "86%", chu: "ç", co: "2.2rem", t: 17, tre: 6, dx: -12, xoay: -8 },
+  { x: "47%", y: "18%", co: "5px", t: 12, tre: 3, dx: 10, xoay: 0 },
+  { x: "55%", y: "64%", chu: "« »", co: "1.8rem", t: 19, tre: 5, dx: 16, xoay: 6 },
+  { x: "63%", y: "9%", chu: "ê", co: "2.4rem", t: 16, tre: 8, dx: -14, xoay: -10 },
+  { x: "72%", y: "40%", co: "6px", t: 10, tre: 2, dx: 12, xoay: 0 },
+  { x: "82%", y: "16%", co: "4px", t: 14, tre: 7, dx: -8, xoay: 0 },
+  { x: "90%", y: "70%", chu: "à", co: "2.3rem", t: 18, tre: 3, dx: 10, xoay: 12 },
+  { x: "94%", y: "34%", co: "5px", t: 12, tre: 9, dx: -10, xoay: 0 },
+  { x: "31%", y: "46%", co: "3px", t: 13, tre: 5, dx: 8, xoay: 0 },
+];
+
 const GOI_Y = ["passé composé", "subjonctif", "articles", "imparfait", "pronoms"];
 
 function TieuDeKhoi({ nhan, ten, phu }) {
@@ -115,6 +134,22 @@ function TieuDeKhoi({ nhan, ten, phu }) {
 export default function TrangChu({ lang, langs, onLang }) {
   const [q, setQ] = useState("");
   const [cap, setCap] = useState(null);
+  const [daCuon, setDaCuon] = useState(false);
+  const [tuXoay, setTuXoay] = useState(0);
+  const dieuHuong = useNavigate();
+  /* Thanh trên đổi kiểu khi rời đỉnh sân khấu (24px). */
+  useEffect(() => {
+    const xem = () => setDaCuon(window.scrollY >= 24);
+    xem();
+    window.addEventListener("scroll", xem, { passive: true });
+    return () => window.removeEventListener("scroll", xem);
+  }, []);
+  /* Cụm từ xoay vòng; giảm chuyển động thì đứng yên ở cụm đầu. */
+  useEffect(() => {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return undefined;
+    const id = setInterval(() => setTuXoay((i) => (i + 1) % TU_XOAY().length), 2600);
+    return () => clearInterval(id);
+  }, []);
   useSeo({
     tieuDe: "FRACILE: học tiếng Pháp và luyện thi DELF, DALF, TCF bằng tiếng Việt",
     moTa: "Tra ngữ pháp tiếng Pháp A0 đến C1, luyện Nghe, Đọc, Viết, Nói theo đúng khung đề DELF, DALF, TCF, chấm ngay và giải thích bằng tiếng Việt. Học thử không cần tài khoản.",
@@ -134,119 +169,156 @@ export default function TrangChu({ lang, langs, onLang }) {
       && (!k || boDau(`${b.ten} ${(b.tuKhoa || []).join(" ")}`).includes(k))).slice(0, 12);
   }, [q, cap]);
   const dangTra = q.trim() || cap;
+  /* Nút « Tìm » / Enter: mở bài khớp đầu tiên, không có thì sang trang ngữ pháp. */
+  const timNgay = (e) => { e.preventDefault(); dieuHuong(ketQua[0] ? `/ngu-phap/${ketQua[0].ma}` : "/ngu-phap"); };
   const khoa = <Lock size={13} className="shrink-0 text-soft" aria-label={tr("Cần tài khoản", "Compte requis", "Account needed")} />;
 
   return (
     <div className="min-h-screen bg-bg">
-      {/* ── THANH TRÊN ── */}
-      <nav className="sticky top-0 z-40 border-0 border-b border-solid border-line/70 bg-bg/80 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:gap-6 sm:px-5">
-          <Link to="/" className="flex items-center gap-2 text-lg font-extrabold tracking-tight text-ink no-underline">
-            <img src="/logo-fracile.webp" alt="" width={34} height={34} className="h-[34px] w-[34px] object-contain" />FRACILE<span className="text-primary">.</span>
+      {/* ── THANH TRÊN: trong suốt khi ở đỉnh sân khấu, thu về nền mờ khi cuộn ── */}
+      <nav className={`fixed inset-x-0 top-0 z-50 border-0 border-b border-solid transition-all duration-300 ${daCuon ? "border-line/80 bg-surface/85 shadow-sm backdrop-blur-xl" : "border-transparent bg-transparent py-2"}`}>
+        <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:gap-6 sm:px-8">
+          <Link to="/" className={`flex items-center gap-2 text-lg font-extrabold tracking-tight no-underline transition-colors ${daCuon ? "text-ink" : "text-white"}`}>
+            <img src="/logo-fracile.webp" alt="" width={34} height={34} className="h-[34px] w-[34px] object-contain" />FRACILE<span className={daCuon ? "text-primary" : "text-sky-300"}>.</span>
           </Link>
           <div className="hidden flex-1 items-center gap-6 text-sm font-semibold lg:flex">
             {[["/ngu-phap", tr("Ngữ pháp", "Grammaire", "Grammar")], ["/decouvrir/entrainement", tr("Luyện thi", "S'entraîner", "Practice")], ["/grille-delf", "Grille DELF"], ["/lich-thi-delf", tr("Lịch thi", "Calendrier", "Exam dates")], ["/faq", "FAQ"]].map(([to, ten]) => (
-              <Link key={to} to={to} className="text-soft no-underline transition-colors hover:text-ink">{ten}</Link>
+              <Link key={to} to={to} className={`no-underline transition-colors ${daCuon ? "text-soft hover:text-ink" : "text-white/90 hover:text-white"}`}>{ten}</Link>
             ))}
           </div>
           <div className="ml-auto flex items-center gap-2">
             {onLang && langs && (
-              <div className="hidden items-center rounded-full bg-surface2 p-0.5 sm:flex" role="group" aria-label={tr("Ngôn ngữ", "Langue", "Language")}>
+              <div className={`hidden items-center rounded-full border border-solid p-0.5 sm:flex ${daCuon ? "border-transparent bg-surface2" : "border-white/20 bg-white/15 backdrop-blur"}`} role="group" aria-label={tr("Ngôn ngữ", "Langue", "Language")}>
                 {langs.map(([ma, , ten, nhan]) => (
                   <button key={ma} type="button" onClick={() => onLang(ma)} title={ten} aria-pressed={lang === ma}
-                    className={`cursor-pointer rounded-full border-0 px-2.5 py-1 font-sans text-xs font-extrabold ${lang === ma ? "bg-surface text-ink shadow-sm" : "bg-transparent text-soft hover:text-ink"}`}>{nhan}</button>
+                    className={`cursor-pointer rounded-full border-0 px-2.5 py-1 font-sans text-xs font-extrabold transition-colors ${lang === ma
+                      ? (daCuon ? "bg-surface text-ink shadow-sm" : "bg-white text-primary shadow-sm")
+                      : (daCuon ? "bg-transparent text-soft hover:text-ink" : "bg-transparent text-white/85 hover:text-white")}`}>{nhan}</button>
                 ))}
               </div>
             )}
-            <Link to="/login" className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-bold text-ink no-underline hover:bg-surface2 sm:px-4"><LogIn size={15} />{tr("Đăng nhập", "Connexion", "Sign in")}</Link>
-            <Link to="/login?dang-ky=1" className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-4 py-2 text-sm font-bold text-white no-underline shadow-md shadow-primary/30 transition-transform hover:-translate-y-0.5">{tr("Đăng ký", "S'inscrire", "Sign up")}</Link>
+            <Link to="/login" className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-bold no-underline transition-colors sm:px-4 ${daCuon ? "text-ink hover:bg-surface2" : "text-white/90 hover:bg-white/10 hover:text-white"}`}><LogIn size={15} />{tr("Đăng nhập", "Connexion", "Sign in")}</Link>
+            <Link to="/login?dang-ky=1" className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-sm font-extrabold no-underline transition-all hover:-translate-y-0.5 ${daCuon ? "bg-primary text-white shadow-md shadow-primary/30" : "bg-white text-primary shadow-lg"}`}>{tr("Đăng ký", "S'inscrire", "Sign up")}</Link>
           </div>
         </div>
       </nav>
 
-      {/* ── ĐẦU TRANG: ô tra ngữ pháp + ảnh màn hình thật có Léon mời ── */}
-      <header className="relative overflow-hidden">
-        <span aria-hidden className="pointer-events-none absolute -left-40 -top-40 h-[28rem] w-[28rem] rounded-full bg-primary/15 blur-3xl" />
-        <span aria-hidden className="pointer-events-none absolute -right-32 top-20 h-[24rem] w-[24rem] rounded-full bg-indigo-400/15 blur-3xl" />
-        <span aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.35] [background-image:radial-gradient(rgb(var(--mcf-line-rgb))_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_bottom,black,transparent)]" />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-5 pb-12 pt-10 lg:grid-cols-[1.05fr_1fr] lg:pt-16">
-          <div className="mcf-cau-vao min-w-0">
-            <span className="inline-flex items-center gap-2 rounded-full border border-solid border-primary/25 bg-primary-soft px-3 py-1 text-xs font-extrabold text-primary">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />{tr("Học thử ngay, không cần tài khoản", "Essai immédiat, sans compte", "Try now, no account needed")}
-            </span>
-            <h1 className="m-0 mt-5 text-4xl font-extrabold leading-[1.08] tracking-tight text-ink sm:text-[3.2rem]" style={{ textWrap: "balance" }}>
-              {tr("Học tiếng Pháp mỗi ngày,", "Le français chaque jour,", "French every day,")}{" "}
-              <span className="bg-gradient-to-r from-primary to-indigo-500 bg-clip-text text-transparent">{tr("luyện thi DELF, DALF, TCF", "préparez DELF, DALF, TCF", "prepare DELF, DALF, TCF")}</span>
-            </h1>
+      {/* ── SÂN KHẤU HERO ──
+          Nền gradient xanh là NGOẠI LỆ có chủ ý với quy tắc 2 (màu viết cứng), cùng
+          loại với dải mời cuối trang: chữ trên nó luôn trắng, nên tương phản không
+          phụ thuộc sáng/tối; bản tối chỉ đổi sang tông đêm cho đỡ chói. */}
+      <header className="relative flex min-h-[88vh] flex-col justify-between overflow-hidden bg-gradient-to-br from-[#17359E] via-[#2563EB] to-[#4338CA] dark:from-[#0B132B] dark:via-[#1E3A8A] dark:to-[#312E81] lg:min-h-[92vh]">
+        {/* Lưới mảnh 32px, mờ dần ở rìa */}
+        <span aria-hidden className="pointer-events-none absolute inset-0 [background-image:linear-gradient(rgba(255,255,255,0.09)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.09)_1px,transparent_1px)] [background-size:32px_32px] [mask-image:radial-gradient(ellipse_at_center,black_35%,transparent_80%)]" />
+        <span aria-hidden className="pointer-events-none absolute -left-32 -top-32 h-[26rem] w-[26rem] rounded-full bg-indigo-400/25 blur-3xl" />
+        <span aria-hidden className="pointer-events-none absolute bottom-10 right-[8%] h-[30rem] w-[30rem] rounded-full bg-sky-300/20 blur-3xl" />
+        {/* Hạt trang trí: đốm sáng + dấu tiếng Pháp, rất mờ */}
+        {HAT.map((h, i) => (
+          <span key={i} aria-hidden style={{ left: h.x, top: h.y, "--t": `${h.t}s`, "--tre": `${-h.tre}s`, "--dx": `${h.dx}px`, "--xoay": `${h.xoay}deg` }}
+            className={`mcf-hat-troi pointer-events-none absolute select-none font-extrabold text-white ${h.chu ? "opacity-[0.12]" : "opacity-40"}`}>
+            {h.chu ? <span style={{ fontSize: h.co }}>{h.chu}</span> : <span className="block rounded-full bg-white" style={{ width: h.co, height: h.co }} />}
+          </span>
+        ))}
 
-            {/* Ô tra */}
-            <div className="mt-7 rounded-[1.35rem] bg-gradient-to-r from-primary via-indigo-500 to-sky-400 p-[2px] shadow-[0_18px_40px_rgba(37,99,235,0.25)]">
-              <label className="flex items-center gap-3 rounded-[1.25rem] bg-surface px-4 py-3.5">
-                <Search size={22} className="shrink-0 text-primary" />
+        <div className="relative mx-auto grid w-full max-w-7xl flex-1 items-center gap-8 px-5 pb-28 pt-28 sm:px-8 lg:grid-cols-[1.15fr_0.85fr] lg:pb-32 lg:pt-32">
+          <div className="mcf-cau-vao min-w-0">
+            <span className="inline-flex items-center gap-2 rounded-full border border-solid border-white/25 bg-white/15 px-3 py-1 text-xs font-extrabold text-white backdrop-blur">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-300" />{tr("Học thử ngay, không cần tài khoản", "Essai immédiat, sans compte", "Try now, no account needed")}
+            </span>
+            <h1 className="m-0 mt-5">
+              <span className="block text-2xl font-extrabold tracking-tight text-white/90 sm:text-4xl">{tr("Học tiếng Pháp mỗi ngày,", "Le français chaque jour,", "French every day,")}</span>
+              <span className="mt-1 block text-4xl font-extrabold leading-[1.06] tracking-tight text-white sm:text-6xl lg:text-[4rem]">
+                {tr("Luyện thi ", "Préparez ", "Prepare ")}
+                <span className="relative mt-2 inline-flex items-center rounded-xl bg-white/20 px-3 py-0.5 backdrop-blur-sm sm:mt-0">
+                  <span key={tuXoay} className="mcf-tu-vao whitespace-nowrap">{TU_XOAY()[tuXoay]}</span>
+                  <span aria-hidden className="mcf-con-tro ml-1 inline-block h-[0.85em] w-[3px] rounded-full bg-white" />
+                  <span className="absolute -right-2 -top-3 rounded-md bg-white px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-primary shadow-sm">FRACILE</span>
+                </span>
+              </span>
+            </h1>
+            <p className="m-0 mt-5 max-w-xl text-base text-blue-50/90 sm:text-lg">{tr("Tra ngữ pháp, chọn trình độ hoặc kỹ năng rồi luyện ngay. Bài theo đúng khung đề, giải thích bằng tiếng Việt.", "Cherchez une leçon, choisissez un niveau ou une compétence et entraînez-vous. Au format de l'examen, expliqué en vietnamien.", "Look up grammar, pick a level or a skill and practise. Exam format, explained in Vietnamese.")}</p>
+
+            {/* Khối lệnh: ô tra + gợi ý + trình độ */}
+            <form role="search" onSubmit={timNgay} className="mt-7 max-w-2xl">
+              <div className="flex items-center gap-2 rounded-2xl bg-white p-1.5 text-slate-900 shadow-[0_20px_50px_rgba(15,23,42,0.28)] focus-within:ring-4 focus-within:ring-sky-300/40">
+                <Search size={21} className="ml-2.5 shrink-0 text-primary" />
                 <input value={q} onChange={(e) => setQ(e.target.value)} type="text" enterKeyHint="search"
                   placeholder={tr("Tra ngữ pháp: passé composé, subjonctif…", "Chercher : passé composé, subjonctif…", "Search grammar: passé composé, subjonctif…")}
                   aria-label={tr("Tra ngữ pháp", "Chercher une leçon de grammaire", "Search grammar")}
-                  className="min-w-0 flex-1 border-0 bg-transparent font-sans text-base text-ink outline-none sm:text-lg" />
-                {q && <button type="button" onClick={() => setQ("")} aria-label={tr("Xoá", "Effacer", "Clear")} className="cursor-pointer border-0 bg-transparent p-1 text-soft"><X size={18} /></button>}
-              </label>
-            </div>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="text-xs font-bold text-soft">{tr("Thử:", "Essayez :", "Try:")}</span>
-              {GOI_Y.map((g) => (
-                <button key={g} type="button" onClick={() => setQ(g)} className="cursor-pointer rounded-full border border-solid border-line bg-surface px-3 py-1 font-sans text-xs font-bold text-soft transition-colors hover:border-primary/40 hover:text-primary"><em>{g}</em></button>
-              ))}
-            </div>
-
-            {/* Trình độ */}
-            <div className="mt-5 flex flex-wrap items-center gap-2">
-              <span className="mr-1 text-sm font-extrabold text-ink">{tr("Trình độ", "Niveau", "Level")}</span>
-              {CAP.map((c) => (
-                <button key={c} type="button" onClick={() => setCap(cap === c ? null : c)} aria-pressed={cap === c}
-                  className={`cursor-pointer rounded-xl border-0 px-3.5 py-1.5 font-sans text-sm font-extrabold transition-all ${cap === c ? "bg-gradient-to-br from-primary to-indigo-600 text-white shadow-md shadow-primary/30" : "bg-surface text-ink shadow-sm hover:-translate-y-0.5 hover:text-primary"}`}>{c}</button>
-              ))}
-            </div>
-
-            {dangTra ? (
-              <div className="mt-4 rounded-2xl border border-solid border-line bg-surface p-3 shadow-lg">
-                {ketQua.length ? (
-                  <ul className="m-0 grid max-h-72 list-none gap-1 overflow-y-auto p-0 sm:grid-cols-2">
-                    {ketQua.map((b) => (
-                      <li key={b.ma}>
-                        <Link to={`/ngu-phap/${b.ma}`} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-ink no-underline hover:bg-primary-soft">
-                          <span className="shrink-0 rounded-lg bg-primary-soft px-2 py-0.5 text-xs font-extrabold text-primary">{b.cap}</span>
-                          <span className="min-w-0 flex-1 truncate text-sm font-bold">{b.ten}</span>
-                          {!BAI_CONG_KHAI.has(b.ma) && khoa}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="m-0 p-2 text-sm text-soft">{tr("Chưa thấy bài khớp. Thử từ khác, hoặc ", "Aucune leçon trouvée. Essayez un autre mot, ou ", "No lesson found. Try another word, or ")}<Link to="/ngu-phap" className="font-bold text-primary no-underline">{tr("xem mọi bài ngữ pháp", "voir toute la grammaire", "browse all grammar")}</Link>.</p>
-                )}
+                  className="min-w-0 flex-1 border-0 bg-transparent py-2 font-sans text-base text-slate-900 outline-none placeholder:text-slate-500 sm:text-lg" />
+                {q && <button type="button" onClick={() => setQ("")} aria-label={tr("Xoá", "Effacer", "Clear")} className="cursor-pointer border-0 bg-transparent p-1 text-slate-500"><X size={18} /></button>}
+                <button type="submit" className="cursor-pointer rounded-xl border-0 bg-primary px-4 py-2.5 font-sans text-sm font-bold text-white transition-colors hover:bg-blue-700">{tr("Tìm", "Chercher", "Search")}</button>
               </div>
-            ) : (
-              <ul className="m-0 mt-6 grid list-none gap-2 p-0 text-sm font-semibold text-ink sm:grid-cols-2">
-                {[tr("Bài tập đúng khung đề DELF, TCF", "Au format du DELF et du TCF", "DELF and TCF exam format"), tr("Giải thích bằng tiếng Việt", "Expliqué en vietnamien", "Explained in Vietnamese"), tr("AI chấm bài viết, bài nói", "Écrit et oral évalués par l'IA", "AI-marked writing and speaking"), tr("Trình độ A0 đến C1", "Du niveau A0 au C1", "Levels A0 to C1")].map((x) => (
-                  <li key={x} className="flex items-center gap-2"><CheckCircle2 size={17} className="shrink-0 text-ok" />{x}</li>
+
+              {dangTra && (
+                <div className="mt-3 rounded-2xl border border-solid border-line bg-surface p-2.5 shadow-xl">
+                  {ketQua.length ? (
+                    <ul className="m-0 grid max-h-72 list-none gap-1 overflow-y-auto p-0 sm:grid-cols-2">
+                      {ketQua.map((b) => (
+                        <li key={b.ma}>
+                          <Link to={`/ngu-phap/${b.ma}`} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-ink no-underline hover:bg-primary-soft">
+                            <span className="shrink-0 rounded-lg bg-primary-soft px-2 py-0.5 text-xs font-extrabold text-primary">{b.cap}</span>
+                            <span className="min-w-0 flex-1 truncate text-sm font-bold">{b.ten}</span>
+                            {!BAI_CONG_KHAI.has(b.ma) && khoa}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="m-0 p-2 text-sm text-soft">{tr("Chưa thấy bài khớp. Thử từ khác, hoặc ", "Aucune leçon trouvée. Essayez un autre mot, ou ", "No lesson found. Try another word, or ")}<Link to="/ngu-phap" className="font-bold text-primary no-underline">{tr("xem mọi bài ngữ pháp", "voir toute la grammaire", "browse all grammar")}</Link>.</p>
+                  )}
+                </div>
+              )}
+
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <span className="text-xs font-bold text-white/80">{tr("Thử:", "Essayez :", "Try:")}</span>
+                {GOI_Y.map((g) => (
+                  <button key={g} type="button" onClick={() => setQ(g)} className="cursor-pointer rounded-full border border-solid border-white/20 bg-white/[0.12] px-3 py-1 font-sans text-xs font-bold text-white transition-colors hover:bg-white/25"><em>{g}</em></button>
                 ))}
-              </ul>
-            )}
+              </div>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <span className="mr-1 text-xs font-bold text-white/80">{tr("Trình độ:", "Niveau :", "Level:")}</span>
+                {CAP.map((c) => (
+                  <button key={c} type="button" onClick={() => setCap(cap === c ? null : c)} aria-pressed={cap === c}
+                    className={`cursor-pointer rounded-xl border-0 px-3 py-1.5 font-sans text-sm font-extrabold transition-all hover:-translate-y-0.5 ${cap === c ? "bg-white text-primary shadow-md" : "bg-white/15 text-white hover:bg-white hover:text-primary"}`}>{c}</button>
+                ))}
+              </div>
+            </form>
           </div>
 
-          {/* Ảnh màn hình thật + Léon mời (chỉ màn rộng) */}
-          <div className="relative hidden pb-20 lg:block">
-            <KhungTrinhDuyet src="/images/landing-luyen-tap.webp" alt={tr("Màn Luyện tập theo trình độ của FRACILE", "L'écran d'entraînement par niveau de FRACILE", "FRACILE's level-based practice screen")} />
-            <div className="pointer-events-none absolute -bottom-6 right-0 flex items-end 2xl:-right-12">
-              <Link to="/decouvrir/entrainement"
-                className="mcf-leon-vao-bong group pointer-events-auto relative z-10 mb-52 -mr-6 max-w-[13rem] rounded-3xl rounded-br-md bg-surface px-4 py-3 text-ink no-underline shadow-[0_18px_40px_rgb(0,0,0,0.15)]">
-                <span className="block text-base font-extrabold"><em>Bonjour !</em> 🐾</span>
-                <span className="mt-0.5 block text-[13px] leading-snug text-soft">{tr("Mình là Léon. Làm thử một bài cùng mình nhé!", "Moi, c'est Léon. Viens faire un exercice avec moi !", "I'm Léon. Try an exercise with me!")}</span>
-                <span className="mt-1.5 inline-flex items-center gap-1 text-sm font-bold text-primary">{tr("Vào luyện", "C'est parti", "Let's go")} <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" /></span>
-              </Link>
-              <img src="/leon/leon-lon.webp" alt={tr("Léon, linh vật của FRACILE, đang chào bạn", "Léon, la mascotte de FRACILE, vous accueille", "Léon, FRACILE's mascot, welcomes you")}
-                width={260} height={300} className="mcf-leon-bay h-[290px] w-auto object-contain drop-shadow-[0_16px_24px_rgb(0,0,0,0.18)]" />
+          {/* Cột phải: ảnh màn hình thật nghiêng nhẹ phía sau, Léon lớn ở tiền cảnh */}
+          <div className="relative mx-auto h-[360px] w-full max-w-[520px] sm:h-[450px] lg:h-[520px]">
+            <div className="absolute right-4 top-4 hidden w-[88%] [transform:perspective(1200px)_rotateY(-14deg)_rotateX(4deg)] sm:block">
+              <div className="overflow-hidden rounded-2xl border border-solid border-white/25 bg-white/10 shadow-[0_30px_70px_rgba(15,23,42,0.35)] backdrop-blur">
+                <div className="flex items-center gap-1.5 border-0 border-b border-solid border-white/20 px-4 py-2.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-white/50" /><span className="h-2.5 w-2.5 rounded-full bg-white/50" /><span className="h-2.5 w-2.5 rounded-full bg-white/50" />
+                  <span className="ml-3 truncate rounded-full bg-white/20 px-3 py-0.5 text-[11px] font-semibold text-white">fracile.vn</span>
+                </div>
+                <img src="/images/landing-luyen-tap.webp" alt={tr("Màn Luyện tập theo trình độ của FRACILE", "L'écran d'entraînement par niveau de FRACILE", "FRACILE's level-based practice screen")} className="block w-full opacity-95" />
+              </div>
             </div>
+            <img src="/leon/leon-lon.webp" alt={tr("Léon, linh vật của FRACILE, đang chào bạn", "Léon, la mascotte de FRACILE, vous accueille", "Léon, FRACILE's mascot, welcomes you")}
+              width={300} height={346} className="mcf-leon-bay absolute bottom-0 right-0 h-[340px] w-auto object-contain drop-shadow-[0_24px_30px_rgba(0,0,0,0.35)] sm:h-[430px] lg:h-[490px]" />
+            <Link to="/decouvrir/entrainement"
+              className="mcf-bong-nhun group absolute bottom-[58%] left-0 z-10 max-w-[14rem] rounded-3xl rounded-br-md bg-white px-4 py-3 text-slate-900 no-underline shadow-[0_18px_40px_rgba(0,0,0,0.25)] sm:left-[4%]">
+              <span className="block text-base font-extrabold"><em>Bonjour !</em> 🐾</span>
+              <span className="mt-0.5 block text-[13px] leading-snug text-slate-600">{tr("Mình là Léon. Làm thử 1 câu cùng mình nhé!", "Moi, c'est Léon. Fais un exercice avec moi !", "I'm Léon. Try a question with me!")}</span>
+              <span className="mt-1.5 inline-flex items-center gap-1 text-sm font-bold text-primary">{tr("Vào luyện", "C'est parti", "Let's go")} <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" /></span>
+            </Link>
           </div>
+        </div>
+
+        {/* Sóng đáy: lớp mờ trôi chậm phía sau, lớp dưới cùng trùng màu nền trang */}
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-24 overflow-hidden sm:h-32">
+          <svg className="mcf-song-troi-cham absolute bottom-3 left-0 h-full w-[200%] fill-white/15" viewBox="0 0 2880 120" preserveAspectRatio="none">
+            <path d="M0 70 C240 20 480 20 720 60 C960 100 1200 100 1440 60 C1680 20 1920 20 2160 60 C2400 100 2640 100 2880 60 V120 H0 Z" />
+          </svg>
+          <svg className="mcf-song-troi absolute bottom-0 left-0 h-[85%] w-[200%] fill-white/15" viewBox="0 0 2880 120" preserveAspectRatio="none">
+            <path d="M0 60 C200 100 520 10 720 50 C920 90 1240 20 1440 60 C1640 100 1960 10 2160 50 C2360 90 2680 20 2880 60 V120 H0 Z" />
+          </svg>
+          <svg className="absolute bottom-0 left-0 h-[60%] w-full" viewBox="0 0 1440 80" preserveAspectRatio="none" style={{ fill: "rgb(var(--mcf-bg-rgb))" }}>
+            <path d="M0 40 C180 70 360 10 540 30 C720 50 900 75 1080 45 C1260 15 1350 30 1440 40 V80 H0 Z" />
+          </svg>
         </div>
       </header>
 
