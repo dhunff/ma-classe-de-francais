@@ -28,23 +28,46 @@ import { DOI_NGU } from "./doiNgu.js";
 
 const boDau = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
 
-/* Hiện dần khi cuộn tới (tắt khi giảm chuyển động). Lấy từ trang giới thiệu cũ. */
-function HienDan({ children, className = "", tre = 0, as: Tag = "div", ...con }) {
+/* Hiện dần khi cuộn tới, so le theo `tre` (ms). `xucGiac`: sau khi hiện xong thì
+   thẻ nhấc lên khi rê chuột, lún nhẹ khi bấm. Giảm chuyển động thì hiện ngay. */
+function HienDan({ children, className = "", tre = 0, xucGiac = false, refNgoai, as: Tag = "div", ...con }) {
   const ref = useRef(null);
+  const ganRef = (el) => { ref.current = el; if (refNgoai) refNgoai.current = el; };
   const [thay, setThay] = useState(false);
+  const [xong, setXong] = useState(false);
   useEffect(() => {
     const giam = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (giam || !("IntersectionObserver" in window)) { setThay(true); return undefined; }
+    if (giam || !("IntersectionObserver" in window)) { setThay(true); setXong(true); return undefined; }
     const ob = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setThay(true); ob.disconnect(); } }, { threshold: 0.12 });
     if (ref.current) ob.observe(ref.current);
     return () => ob.disconnect();
   }, []);
+  /* Hết lượt hiện (độ trễ + 550 ms) thì bỏ lớp hiện dần, trả transform cho hover. */
+  useEffect(() => {
+    if (!thay || xong) return undefined;
+    const id = setTimeout(() => setXong(true), tre + 600);
+    return () => clearTimeout(id);
+  }, [thay, xong, tre]);
   return (
-    <Tag ref={ref} {...con} className={`transition-all duration-700 ease-out ${thay ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"} ${className}`}
-      style={{ transitionDelay: `${tre}ms` }}>
+    <Tag ref={ganRef} {...con} data-thay={thay ? "1" : "0"}
+      className={`${xong ? (xucGiac ? "mcf-xuc-giac" : "") : "mcf-hien"} ${className}`}
+      style={xong ? undefined : { transitionDelay: `${tre}ms` }}>
       {children}
     </Tag>
   );
+}
+
+/* Gắn data-offscreen="true" khi vùng khuất hẳn (lề 150 px), CSS dừng mọi hiệu ứng lặp bên trong. */
+function useTamDungKhiKhuat() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !("IntersectionObserver" in window)) return undefined;
+    const ob = new IntersectionObserver(([e]) => { el.dataset.offscreen = e.isIntersecting ? "false" : "true"; }, { rootMargin: "150px" });
+    ob.observe(el);
+    return () => ob.disconnect();
+  }, []);
+  return ref;
 }
 
 /* Ảnh màn hình sản phẩm trong khung trình duyệt. Hỏng ảnh thì không hiện gì. */
@@ -120,7 +143,7 @@ function SoBento({ so, ten, toi = false }) {
 function HuyHieuXoay() {
   return (
     <div aria-hidden className="absolute -bottom-8 -left-5 grid h-28 w-28 place-items-center rounded-full bg-white text-primary shadow-xl">
-      <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full [animation:spin_22s_linear_infinite] motion-reduce:[animation:none]">
+      <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full [animation:spin_24s_linear_infinite] motion-reduce:[animation:none]">
         <defs><path id="mcf-vong-huy-hieu" d="M50 50 m-38 0 a38 38 0 1 1 76 0 a38 38 0 1 1 -76 0" /></defs>
         <text className="fill-current text-[8.6px] font-extrabold uppercase tracking-[0.18em]"><textPath href="#mcf-vong-huy-hieu">ĐÚNG KHUNG ĐỀ · DELF · DALF · TCF ·</textPath></text>
       </svg>
@@ -134,6 +157,13 @@ export default function TrangChu({ lang, langs, onLang }) {
   const [cap, setCap] = useState(null);
   const [daCuon, setDaCuon] = useState(false);
   const [tuXoay, setTuXoay] = useState(0);
+  /* Léon « lắng nghe »: rê chuột vào Léon / bóng thoại, hoặc ô tra đang được chọn. */
+  const [reLeon, setReLeon] = useState(false);
+  const [oTraChon, setOTraChon] = useState(false);
+  const langNghe = reLeon || oTraChon ? "1" : "0";
+  const refHero = useTamDungKhiKhuat();
+  const refB01 = useTamDungKhiKhuat();
+  const refKet = useTamDungKhiKhuat();
   const dieuHuong = useNavigate();
   /* Thanh trên đổi kiểu khi rời đỉnh sân khấu (24px). */
   useEffect(() => {
@@ -145,7 +175,7 @@ export default function TrangChu({ lang, langs, onLang }) {
   /* Cụm từ xoay vòng; giảm chuyển động thì đứng yên ở cụm đầu. */
   useEffect(() => {
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return undefined;
-    const id = setInterval(() => setTuXoay((i) => (i + 1) % TU_XOAY().length), 2600);
+    const id = setInterval(() => setTuXoay((i) => (i + 1) % TU_XOAY().length), 3200);
     return () => clearInterval(id);
   }, []);
   useSeo({
@@ -205,7 +235,7 @@ export default function TrangChu({ lang, langs, onLang }) {
           Nền gradient xanh là NGOẠI LỆ có chủ ý với quy tắc 2 (màu viết cứng), cùng
           loại với dải mời cuối trang: chữ trên nó luôn trắng, nên tương phản không
           phụ thuộc sáng/tối; bản tối chỉ đổi sang tông đêm cho đỡ chói. */}
-      <header className="relative flex min-h-[88vh] flex-col justify-between overflow-hidden bg-gradient-to-br from-[#17359E] via-[#2563EB] to-[#4338CA] dark:from-[#0B132B] dark:via-[#1E3A8A] dark:to-[#312E81] lg:min-h-[92vh]">
+      <header ref={refHero} className="relative flex min-h-[88vh] flex-col justify-between overflow-hidden bg-gradient-to-br from-[#17359E] via-[#2563EB] to-[#4338CA] dark:from-[#0B132B] dark:via-[#1E3A8A] dark:to-[#312E81] lg:min-h-[92vh]">
         {/* Lưới mảnh 32px, mờ dần ở rìa */}
         <span aria-hidden className="pointer-events-none absolute inset-0 [background-image:linear-gradient(rgba(255,255,255,0.09)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.09)_1px,transparent_1px)] [background-size:32px_32px] [mask-image:radial-gradient(ellipse_at_center,black_35%,transparent_80%)]" />
         <span aria-hidden className="pointer-events-none absolute -left-32 -top-32 h-[26rem] w-[26rem] rounded-full bg-indigo-400/25 blur-3xl" />
@@ -229,7 +259,7 @@ export default function TrangChu({ lang, langs, onLang }) {
                 {tr("Luyện thi ", "Préparez ", "Prepare ")}
                 <span className="relative mt-2 inline-flex items-center rounded-xl bg-white/20 px-3 py-0.5 backdrop-blur-sm sm:mt-0">
                   <span key={tuXoay} className="mcf-tu-vao whitespace-nowrap">{TU_XOAY()[tuXoay]}</span>
-                  <span aria-hidden className="mcf-con-tro ml-1 inline-block h-[0.85em] w-[3px] rounded-full bg-white" />
+                  <span aria-hidden className="mcf-con-tro ml-1 inline-block h-[0.85em] w-[3px] rounded-full bg-white [animation-duration:1s]" />
                   <span className="absolute -right-2 -top-3 rounded-md bg-white px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-primary shadow-sm">FRACILE</span>
                 </span>
               </span>
@@ -240,7 +270,7 @@ export default function TrangChu({ lang, langs, onLang }) {
             <form role="search" onSubmit={timNgay} className="mt-7 max-w-2xl">
               <div className="flex items-center gap-2 rounded-2xl bg-white p-1.5 text-slate-900 shadow-[0_20px_50px_rgba(15,23,42,0.28)] focus-within:ring-4 focus-within:ring-sky-300/40">
                 <Search size={21} className="ml-2.5 shrink-0 text-primary" />
-                <input value={q} onChange={(e) => setQ(e.target.value)} type="text" enterKeyHint="search"
+                <input value={q} onChange={(e) => setQ(e.target.value)} onFocus={() => setOTraChon(true)} onBlur={() => setOTraChon(false)} type="text" enterKeyHint="search"
                   placeholder={tr("Tra ngữ pháp: passé composé, subjonctif…", "Chercher : passé composé, subjonctif…", "Search grammar: passé composé, subjonctif…")}
                   aria-label={tr("Tra ngữ pháp", "Chercher une leçon de grammaire", "Search grammar")}
                   className="min-w-0 flex-1 border-0 bg-transparent py-2 font-sans text-base text-slate-900 outline-none placeholder:text-slate-500 sm:text-lg" />
@@ -295,10 +325,14 @@ export default function TrangChu({ lang, langs, onLang }) {
                 <img src="/images/landing-luyen-tap.webp" alt={tr("Màn Luyện tập theo trình độ của FRACILE", "L'écran d'entraînement par niveau de FRACILE", "FRACILE's level-based practice screen")} className="block w-full opacity-95" />
               </div>
             </div>
-            <img src="/leon/leon-lon.webp" alt={tr("Léon, linh vật của FRACILE, đang chào bạn", "Léon, la mascotte de FRACILE, vous accueille", "Léon, FRACILE's mascot, welcomes you")}
-              width={300} height={346} className="mcf-leon-bay absolute bottom-0 right-0 h-[340px] w-auto object-contain drop-shadow-[0_24px_30px_rgba(0,0,0,0.35)] sm:h-[430px] lg:h-[490px]" />
-            <Link to="/decouvrir/entrainement"
-              className="mcf-bong-nhun group absolute bottom-[58%] left-0 z-10 max-w-[14rem] rounded-3xl rounded-br-md bg-white px-4 py-3 text-slate-900 no-underline shadow-[0_18px_40px_rgba(0,0,0,0.25)] sm:left-[4%]">
+            <div data-lang={langNghe} onMouseEnter={() => setReLeon(true)} onMouseLeave={() => setReLeon(false)}
+              className="mcf-leon-nghe absolute bottom-0 right-0">
+              <img src="/leon/leon-lon.webp" alt={tr("Léon, linh vật của FRACILE, đang chào bạn", "Léon, la mascotte de FRACILE, vous accueille", "Léon, FRACILE's mascot, welcomes you")}
+                width={300} height={346} className="mcf-leon-tho block h-[340px] w-auto object-contain drop-shadow-[0_24px_30px_rgba(0,0,0,0.35)] sm:h-[430px] lg:h-[490px]" />
+            </div>
+            <Link to="/decouvrir/entrainement" data-lang={langNghe} onMouseEnter={() => setReLeon(true)} onMouseLeave={() => setReLeon(false)}
+              onFocus={() => setReLeon(true)} onBlur={() => setReLeon(false)}
+              className="mcf-bong-vao-nhun group absolute bottom-[58%] left-0 z-10 max-w-[14rem] rounded-3xl rounded-br-md bg-white px-4 py-3 text-slate-900 no-underline shadow-[0_18px_40px_rgba(0,0,0,0.25)] sm:left-[4%]">
               <span className="block text-base font-extrabold"><em>Bonjour !</em> 🐾</span>
               <span className="mt-0.5 block text-[13px] leading-snug text-slate-600">{tr("Mình là Léon. Làm thử 1 câu cùng mình nhé!", "Moi, c'est Léon. Fais un exercice avec moi !", "I'm Léon. Try a question with me!")}</span>
               <span className="mt-1.5 inline-flex items-center gap-1 text-sm font-bold text-primary">{tr("Vào luyện", "C'est parti", "Let's go")} <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" /></span>
@@ -324,8 +358,8 @@ export default function TrangChu({ lang, langs, onLang }) {
       <section aria-label={tr("Kỹ năng", "Compétences", "Skills")} className="relative mx-auto max-w-7xl px-5 pt-8 sm:px-8">
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
           {KY_NANG().map(({ ma, Icon, ten, mo, nhan, mau, chu, vach, to, canTk }, i) => (
-            <HienDan key={ma} tre={i * 60}>
-              <Link to={to} className="group relative flex h-full min-h-[250px] flex-col justify-between overflow-hidden rounded-3xl border border-solid border-line bg-surface p-5 text-ink no-underline transition-all duration-300 hover:-translate-y-1 hover:shadow-xl motion-reduce:transition-none">
+            <HienDan key={ma} tre={i * 65} xucGiac className="h-full rounded-3xl hover:shadow-xl">
+              <Link to={to} className="group relative flex h-full min-h-[250px] flex-col justify-between overflow-hidden rounded-3xl border border-solid border-line bg-surface p-5 text-ink no-underline">
                 <Icon aria-hidden strokeWidth={1.5} className={`pointer-events-none absolute -bottom-4 -right-4 h-28 w-28 rotate-[-12deg] opacity-[0.07] transition-transform duration-500 group-hover:-rotate-3 group-hover:scale-[1.15] ${chu}`} />
                 <div className="relative">
                   <div className="flex items-start justify-between gap-2">
@@ -347,10 +381,10 @@ export default function TrangChu({ lang, langs, onLang }) {
 
       {/* ── BENTO ĐÁNH SỐ 01 ĐẾN 05 ── */}
       <main className="mx-auto mt-20 max-w-7xl space-y-6 px-5 sm:px-8">
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="-mx-4 grid grid-cols-1 gap-6 px-4 py-4 -my-4 [content-visibility:auto] [contain-intrinsic-size:auto_1px_auto_600px] lg:grid-cols-12">
           {/* 01 · Giáo trình & AI chấm bài. Nền tối viết cứng: ngoại lệ có chủ ý,
               chữ trên nó luôn trắng. */}
-          <HienDan as="section" className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#0F172A] via-[#1E3A8A] to-[#2563EB] p-8 text-white sm:p-12 lg:col-span-12">
+          <HienDan as="section" refNgoai={refB01} xucGiac className="relative overflow-hidden rounded-[2rem] hover:shadow-2xl hover:shadow-blue-900/30 bg-gradient-to-br from-[#0F172A] via-[#1E3A8A] to-[#2563EB] p-8 text-white sm:p-12 lg:col-span-12">
             <span aria-hidden className="pointer-events-none absolute inset-0 [background-image:radial-gradient(rgba(255,255,255,0.12)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_right,transparent,black)]" />
             <div className="relative grid items-center gap-10 lg:grid-cols-[1fr_1.05fr]">
               <div className="min-w-0">
@@ -379,7 +413,7 @@ export default function TrangChu({ lang, langs, onLang }) {
           </HienDan>
 
           {/* 02 · Lộ trình & từ vựng mỗi ngày */}
-          <HienDan as="section" className="flex flex-col rounded-[2rem] border border-solid border-line bg-surface p-7 sm:p-8 lg:col-span-7">
+          <HienDan as="section" xucGiac className="flex flex-col rounded-[2rem] border border-solid border-line bg-surface hover:shadow-xl p-7 sm:p-8 lg:col-span-7">
             <SoBento so="02" ten={tr("Lộ trình & từ vựng mỗi ngày", "Parcours & vocabulaire au quotidien", "Daily path & vocabulary")} />
             <h3 className="m-0 mt-4 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl" style={{ textWrap: "balance" }}>{tr("Học đều mỗi ngày, ôn đúng lúc sắp quên", "Un peu chaque jour, révisé juste avant l'oubli", "A little every day, reviewed right before you forget")}</h3>
             <div className="mt-6 grid flex-1 items-start gap-6 sm:grid-cols-[1fr_1.1fr]">
@@ -400,7 +434,7 @@ export default function TrangChu({ lang, langs, onLang }) {
           </HienDan>
 
           {/* 03 · Phòng thi thử */}
-          <HienDan as="section" tre={100} className="flex flex-col rounded-[2rem] border border-solid border-primary/20 bg-primary-soft p-7 sm:p-8 lg:col-span-5">
+          <HienDan as="section" tre={65} xucGiac className="flex flex-col rounded-[2rem] hover:shadow-xl border border-solid border-primary/20 bg-primary-soft p-7 sm:p-8 lg:col-span-5">
             <SoBento so="03" ten={tr("Phòng thi thử như thi thật", "Examens blancs comme le jour J", "Mock exams like the real thing")} />
             <h3 className="m-0 mt-4 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl" style={{ textWrap: "balance" }}>{tr("Thi thử DELF, DALF, TCF đủ bốn kỹ năng", "DELF, DALF, TCF : les quatre épreuves", "DELF, DALF, TCF: all four papers")}</h3>
             <ul className="m-0 mt-4 grid list-none gap-2 p-0 text-sm font-semibold text-ink">
@@ -413,7 +447,7 @@ export default function TrangChu({ lang, langs, onLang }) {
           </HienDan>
 
           {/* 04 · Trò chơi & Thám tử Léon */}
-          <HienDan as="section" className="relative overflow-hidden rounded-[2rem] border border-solid border-line bg-gradient-to-br from-amber-50 via-surface to-violet-50 p-7 dark:from-surface dark:via-surface dark:to-surface2 sm:p-10 lg:col-span-12">
+          <HienDan as="section" xucGiac className="relative overflow-hidden rounded-[2rem] hover:shadow-xl border border-solid border-line bg-gradient-to-br from-amber-50 via-surface to-violet-50 p-7 dark:from-surface dark:via-surface dark:to-surface2 sm:p-10 lg:col-span-12">
             <div className="relative grid items-center gap-8 lg:grid-cols-[1fr_1.1fr]">
               <div className="min-w-0">
                 <div className="flex items-center gap-3">
@@ -439,8 +473,8 @@ export default function TrangChu({ lang, langs, onLang }) {
           <SoBento so="05" ten={tr("Tài nguyên miễn phí cho kỳ thi", "Ressources gratuites pour l'examen", "Free exam resources")} />
           <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {TAI_NGUYEN().map(({ Icon, ten, mo, mau, to }, i) => (
-              <HienDan key={to} tre={i * 70}>
-                <Link to={to} className="group relative flex h-full flex-col rounded-3xl border border-solid border-line bg-surface p-5 text-ink no-underline transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-lg hover:shadow-primary/10">
+              <HienDan key={to} tre={i * 65} xucGiac className="h-full rounded-3xl hover:shadow-lg hover:shadow-primary/10">
+                <Link to={to} className="group relative flex h-full flex-col rounded-3xl border border-solid border-line bg-surface p-5 text-ink no-underline transition-colors duration-200 hover:border-primary/50">
                   <span className="flex items-start justify-between">
                     <span className={`grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br ${mau} text-white shadow-sm`}><Icon size={18} /></span>
                     <span className="text-xs font-extrabold text-soft">05.{i + 1}</span>
@@ -455,7 +489,7 @@ export default function TrangChu({ lang, langs, onLang }) {
       </main>
 
       {/* ── KHỐI KẾT: ĐỘI NGŨ + LỜI MỜI, cao bằng nhau ── */}
-      <section className="mx-auto mt-20 grid max-w-7xl grid-cols-1 items-stretch gap-6 px-5 sm:px-8 lg:grid-cols-12">
+      <section ref={refKet} className="mx-auto mt-20 grid max-w-7xl grid-cols-1 items-stretch gap-6 px-5 sm:px-8 lg:grid-cols-12">
         {DOI_NGU.length > 0 && (
           <HienDan className="flex flex-col justify-between rounded-[2rem] border border-solid border-line bg-surface p-8 lg:col-span-7">
             <div>
@@ -467,7 +501,7 @@ export default function TrangChu({ lang, langs, onLang }) {
             </div>
           </HienDan>
         )}
-        <HienDan tre={100} className={`relative flex flex-col justify-between overflow-hidden rounded-[2rem] bg-gradient-to-br from-indigo-600 via-primary to-sky-500 p-8 text-white shadow-[0_24px_60px_rgba(37,99,235,0.3)] sm:p-10 ${DOI_NGU.length > 0 ? "lg:col-span-5" : "lg:col-span-12"}`}>
+        <HienDan tre={65} className={`relative flex flex-col justify-between overflow-hidden rounded-[2rem] bg-gradient-to-br from-indigo-600 via-primary to-sky-500 p-8 text-white shadow-[0_24px_60px_rgba(37,99,235,0.3)] sm:p-10 ${DOI_NGU.length > 0 ? "lg:col-span-5" : "lg:col-span-12"}`}>
           <span aria-hidden className="absolute -left-20 -top-20 h-64 w-64 rounded-full bg-white/10" />
           <span aria-hidden className="absolute -bottom-24 right-1/3 h-56 w-56 rounded-full bg-sky-300/20 blur-2xl" />
           <div className="relative">

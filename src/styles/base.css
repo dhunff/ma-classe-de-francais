@@ -785,3 +785,31 @@ html.mcf-dark-root .leon-chat[data-chu-de="keo-ngot"], .mcf-dark .leon-chat[data
 @media (prefers-reduced-motion: reduce) {
   .mcf-hat-troi, .mcf-song-troi, .mcf-song-troi-cham, .mcf-con-tro, .mcf-bong-nhun, .mcf-tu-vao { animation: none; }
 }
+
+/* Trang chủ, phần 3 (21/12): Léon thở ở Hero, bóng thoại nảy vào rồi nhún, Léon
+   « lắng nghe » (nghiêng, phóng nhẹ) khi rê chuột hoặc khi ô tra ngữ pháp được chọn.
+   Lớp lắng nghe đặt ở VỎ bọc, không ở ảnh: ảnh đang chạy keyframes transform,
+   đặt chung thì một trong hai bị đè. */
+@keyframes mcfLeonTho { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.mcf-leon-tho { animation: mcfLeonTho 4.2s ease-in-out infinite; will-change: transform; }
+.mcf-leon-nghe { transition: transform 320ms cubic-bezier(.34,1.56,.64,1); transform-origin: 60% 100%; }
+.mcf-leon-nghe[data-lang="1"] { transform: rotate(-3deg) scale(1.04); }
+.mcf-bong-vao-nhun { animation: mcfBongVao .55s .25s cubic-bezier(.34,1.56,.64,1) both, mcfBongNhun 2.6s .9s ease-in-out infinite; transition: box-shadow 240ms ease; }
+.mcf-bong-vao-nhun[data-lang="1"] { box-shadow: 0 0 0 3px rgba(255,255,255,.55), 0 0 28px rgba(147,197,253,.75), 0 18px 40px rgba(0,0,0,.25); }
+
+/* Hiện dần so le khi cuộn tới (HienDan). Xong lượt hiện thì đổi sang chuyển động
+   xúc giác của thẻ, để độ trễ so le không làm hover chậm theo. */
+.mcf-hien { opacity: 0; transform: translateY(18px); transition: opacity 550ms cubic-bezier(.22,1,.36,1), transform 550ms cubic-bezier(.22,1,.36,1); }
+.mcf-hien[data-thay="1"] { opacity: 1; transform: none; }
+.mcf-xuc-giac { transition: transform 240ms cubic-bezier(.22,1,.36,1), box-shadow 240ms ease, border-color 240ms ease; }
+.mcf-xuc-giac:hover { transform: translateY(-6px); }
+.mcf-xuc-giac:active { transform: translateY(0) scale(.99); transition-duration: 75ms; }
+
+/* Vùng có hiệu ứng lặp vô hạn khuất khỏi màn hình thì dừng hết (useTamDungKhiKhuat). */
+[data-offscreen="true"], [data-offscreen="true"] * { animation-play-state: paused !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mcf-leon-tho, .mcf-bong-vao-nhun { animation: none !important; }
+  .mcf-leon-nghe, .mcf-leon-nghe[data-lang="1"], .mcf-xuc-giac:hover, .mcf-xuc-giac:active { transform: none; }
+  .mcf-hien { opacity: 1; transform: none; }
+}
