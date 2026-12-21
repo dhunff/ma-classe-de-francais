@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { LogIn } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
+import { Leon } from "../../shared/leon.jsx";
 
 /* Khung trang công khai dùng chung (21/12): thanh trên cố định + chân trang, để
  * trang chủ, Ngữ pháp và các trang khác cùng một bộ mặt.
@@ -141,6 +142,41 @@ export function KhungXuongNguPhap() {
         <div className={`mt-6 h-28 ${khoi}`} />
         <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{Array.from({ length: 6 }, (_, i) => <div key={i} className={`h-36 ${khoi}`} />)}</div>
       </div>
+    </div>
+  );
+}
+
+/* Sân khấu đầu trang công khai (21/12): nền xanh như trang chủ (ngoại lệ màu có chủ ý,
+   chữ luôn trắng), nhãn viên thuốc, tiêu đề, mô tả, Léon bên phải và một khe `children`
+   ở chân (thanh chọn cấp, thanh chọn đối tượng…). Dùng trong KhungCongKhai heroToi. */
+export function HeroCongKhai({ nhan, Icon, tieuDe, moTa, cam = "hoc", children }) {
+  return (
+    <header className="relative overflow-hidden bg-gradient-to-br from-[#17359E] via-[#2563EB] to-[#4338CA] pb-10 pt-28 text-white dark:from-[#0B132B] dark:via-[#1E3A8A] dark:to-[#312E81] sm:pb-12 sm:pt-32">
+      <span aria-hidden className="pointer-events-none absolute inset-0 [background-image:linear-gradient(rgba(255,255,255,0.07)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.07)_1px,transparent_1px)] [background-size:32px_32px] [mask-image:radial-gradient(ellipse_at_center,black_35%,transparent_80%)]" />
+      <span aria-hidden className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-sky-300/25 blur-3xl" />
+      <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-5 lg:grid-cols-[1fr_auto]">
+        <div className="min-w-0">
+          <span className="inline-flex items-center gap-2 rounded-full border border-solid border-white/25 bg-white/15 px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider backdrop-blur">
+            {Icon && <Icon size={14} />} {nhan}
+          </span>
+          <h1 className="m-0 mt-4 max-w-3xl text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl" style={{ textWrap: "balance" }}>{tieuDe}</h1>
+          {moTa && <p className="m-0 mt-3 max-w-2xl text-base text-blue-50/90">{moTa}</p>}
+          {children && <div className="mt-7">{children}</div>}
+        </div>
+        <Leon cam={cam} size={170} className="mcf-leon-bay hidden shrink-0 drop-shadow-[0_20px_30px_rgba(0,0,0,0.3)] lg:block" />
+      </div>
+    </header>
+  );
+}
+
+/* Dải nút viên thuốc trên nền sân khấu tối (chọn cấp, chọn đối tượng). */
+export function DaiChonTrenHero({ ds, chon, onChon, nhanNhom }) {
+  return (
+    <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pb-1" role="tablist" aria-label={nhanNhom}>
+      {ds.map(([ma, ten]) => (
+        <button key={ma} type="button" role="tab" aria-selected={chon === ma} onClick={() => onChon(ma)}
+          className={`shrink-0 cursor-pointer whitespace-nowrap rounded-full border-0 px-4 py-2 font-sans text-sm font-extrabold transition-all ${chon === ma ? "bg-white text-primary shadow-lg" : "bg-white/15 text-white hover:-translate-y-0.5 hover:bg-white/25"}`}>{ten}</button>
+      ))}
     </div>
   );
 }

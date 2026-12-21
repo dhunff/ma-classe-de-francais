@@ -452,8 +452,8 @@ function AppInner() {
             <Route path="/chung-nhan/:ma" element={<React.Suspense fallback={null}><TraCuuChungNhan /></React.Suspense>} />
             {/* Ngữ pháp công khai (16/10): 2–3 bài đầu mỗi trình độ đọc không cần đăng
                 nhập, bài khác hiện khoá. Kênh thu hút từ tìm kiếm như Vivoire. */}
-            <Route path="/grille-delf" element={<GrilleDelf />} />
-            <Route path="/lich-thi-delf" element={<LichThiDelf />} />
+            <Route path="/grille-delf" element={<GrilleDelf lang={lang} langs={LANGS} onLang={setLang} />} />
+            <Route path="/lich-thi-delf" element={<LichThiDelf lang={lang} langs={LANGS} onLang={setLang} />} />
             <Route path="/ngu-phap" element={<NguPhap congKhai lang={lang} langs={LANGS} onLang={setLang} />} />
             <Route path="/ngu-phap/:ma" element={<NguPhap congKhai lang={lang} langs={LANGS} onLang={setLang} />} />
 
