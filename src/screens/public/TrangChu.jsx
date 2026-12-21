@@ -38,7 +38,7 @@ function HienDan({ children, className = "", tre = 0, xucGiac = false, refNgoai,
   useEffect(() => {
     const giam = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     if (giam || !("IntersectionObserver" in window)) { setThay(true); setXong(true); return undefined; }
-    const ob = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setThay(true); ob.disconnect(); } }, { threshold: 0.12 });
+    const ob = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setThay(true); ob.disconnect(); } }, { rootMargin: "280px 0px", threshold: 0.05 });
     if (ref.current) ob.observe(ref.current);
     return () => ob.disconnect();
   }, []);
@@ -170,7 +170,8 @@ export default function TrangChu({ lang, langs, onLang }) {
     const xem = () => setDaCuon(window.scrollY >= 24);
     xem();
     window.addEventListener("scroll", xem, { passive: true });
-    return () => window.removeEventListener("scroll", xem);
+    window.addEventListener("resize", xem, { passive: true });
+    return () => { window.removeEventListener("scroll", xem); window.removeEventListener("resize", xem); };
   }, []);
   /* Cụm từ xoay vòng; giảm chuyển động thì đứng yên ở cụm đầu. */
   useEffect(() => {
@@ -358,7 +359,7 @@ export default function TrangChu({ lang, langs, onLang }) {
       <section aria-label={tr("Kỹ năng", "Compétences", "Skills")} className="relative mx-auto max-w-7xl px-5 pt-8 sm:px-8">
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
           {KY_NANG().map(({ ma, Icon, ten, mo, nhan, mau, chu, vach, to, canTk }, i) => (
-            <HienDan key={ma} tre={i * 65} xucGiac className="h-full rounded-3xl hover:shadow-xl">
+            <HienDan key={ma} tre={i * 55} xucGiac className="h-full rounded-3xl hover:shadow-xl">
               <Link to={to} className="group relative flex h-full min-h-[250px] flex-col justify-between overflow-hidden rounded-3xl border border-solid border-line bg-surface p-5 text-ink no-underline">
                 <Icon aria-hidden strokeWidth={1.5} className={`pointer-events-none absolute -bottom-4 -right-4 h-28 w-28 rotate-[-12deg] opacity-[0.07] transition-transform duration-500 group-hover:-rotate-3 group-hover:scale-[1.15] ${chu}`} />
                 <div className="relative">
@@ -381,7 +382,7 @@ export default function TrangChu({ lang, langs, onLang }) {
 
       {/* ── BENTO ĐÁNH SỐ 01 ĐẾN 05 ── */}
       <main className="mx-auto mt-20 max-w-7xl space-y-6 px-5 sm:px-8">
-        <div className="-mx-4 grid grid-cols-1 gap-6 px-4 py-4 -my-4 [content-visibility:auto] [contain-intrinsic-size:auto_1px_auto_600px] lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* 01 · Giáo trình & AI chấm bài. Nền tối viết cứng: ngoại lệ có chủ ý,
               chữ trên nó luôn trắng. */}
           <HienDan as="section" refNgoai={refB01} xucGiac className="relative overflow-hidden rounded-[2rem] hover:shadow-2xl hover:shadow-blue-900/30 bg-gradient-to-br from-[#0F172A] via-[#1E3A8A] to-[#2563EB] p-8 text-white sm:p-12 lg:col-span-12">
@@ -389,9 +390,9 @@ export default function TrangChu({ lang, langs, onLang }) {
             <div className="relative grid items-center gap-10 lg:grid-cols-[1fr_1.05fr]">
               <div className="min-w-0">
                 <SoBento so="01" ten={tr("Giáo trình & AI chấm bài", "Parcours & correction IA", "Course & AI marking")} toi />
-                <h2 className="m-0 mt-5 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl" style={{ textWrap: "balance" }}>
+                <h2 className="m-0 mt-5 text-3xl font-extrabold leading-[1.35] tracking-tight sm:text-4xl" style={{ textWrap: "balance" }}>
                   {tr("Đi từng bước từ A0 đến ngày thi, ", "Pas à pas de A0 au jour J, ", "Step by step from A0 to exam day, ")}
-                  <span className="rounded-xl bg-white/15 px-3">{tr("AI chấm theo thang DELF", "corrigé par l'IA selon la grille DELF", "AI-marked on the DELF grid")}</span>
+                  <span className="rounded-xl bg-white/15 px-2.5 py-0.5 [-webkit-box-decoration-break:clone] [box-decoration-break:clone]">{tr("AI chấm theo thang DELF", "corrigé par l'IA selon la grille DELF", "AI-marked on the DELF grid")}</span>
                 </h2>
                 <ul className="m-0 mt-6 grid list-none gap-2.5 p-0 text-sm font-semibold text-blue-50">
                   {[tr("Kỹ năng chia nhỏ theo trình độ, xong bước này mở bước sau", "Compétences découpées par niveau, étape après étape", "Skills split by level, one step after another"),
@@ -473,7 +474,7 @@ export default function TrangChu({ lang, langs, onLang }) {
           <SoBento so="05" ten={tr("Tài nguyên miễn phí cho kỳ thi", "Ressources gratuites pour l'examen", "Free exam resources")} />
           <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {TAI_NGUYEN().map(({ Icon, ten, mo, mau, to }, i) => (
-              <HienDan key={to} tre={i * 65} xucGiac className="h-full rounded-3xl hover:shadow-lg hover:shadow-primary/10">
+              <HienDan key={to} tre={i * 55} xucGiac className="h-full rounded-3xl hover:shadow-lg hover:shadow-primary/10">
                 <Link to={to} className="group relative flex h-full flex-col rounded-3xl border border-solid border-line bg-surface p-5 text-ink no-underline transition-colors duration-200 hover:border-primary/50">
                   <span className="flex items-start justify-between">
                     <span className={`grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br ${mau} text-white shadow-sm`}><Icon size={18} /></span>
