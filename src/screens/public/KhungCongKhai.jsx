@@ -85,7 +85,7 @@ export function ChanTrangCongKhai() {
 
 export default function KhungCongKhai({ children, heroToi = false, lang, langs, onLang }) {
   return (
-    <div className="min-h-screen bg-bg">
+    <div data-no-global-accent="true" className="min-h-screen bg-bg">
       <ThanhTrenCongKhai heroToi={heroToi} lang={lang} langs={langs} onLang={onLang} />
       {children}
       <ChanTrangCongKhai />
@@ -125,7 +125,7 @@ export function HienDan({ children, className = "", tre = 0, xucGiac = false, re
 
 /* Khung xương cho trang Ngữ pháp lúc ứng dụng còn kiểm phiên đăng nhập: thanh trên,
    sân khấu, dải trình độ và lưới thẻ xám nhấp nháy, cùng kích thước bố cục thật. */
-export function KhungXuongNguPhap() {
+export function KhungXuongCongKhai() {
   const khoi = "animate-pulse rounded-2xl bg-surface2";
   return (
     <div aria-busy="true" aria-label={tr("Đang tải", "Chargement", "Loading")} className="min-h-screen bg-bg">
@@ -149,9 +149,9 @@ export function KhungXuongNguPhap() {
 /* Sân khấu đầu trang công khai (21/12): nền xanh như trang chủ (ngoại lệ màu có chủ ý,
    chữ luôn trắng), nhãn viên thuốc, tiêu đề, mô tả, Léon bên phải và một khe `children`
    ở chân (thanh chọn cấp, thanh chọn đối tượng…). Dùng trong KhungCongKhai heroToi. */
-export function HeroCongKhai({ nhan, Icon, tieuDe, moTa, cam = "hoc", children }) {
+export function HeroCongKhai({ nhan, Icon, tieuDe, moTa, cam = "hoc", gon = false, children }) {
   return (
-    <header className="relative overflow-hidden bg-gradient-to-br from-[#17359E] via-[#2563EB] to-[#4338CA] pb-10 pt-28 text-white dark:from-[#0B132B] dark:via-[#1E3A8A] dark:to-[#312E81] sm:pb-12 sm:pt-32">
+    <header className={`relative overflow-hidden bg-gradient-to-br from-[#17359E] via-[#2563EB] to-[#4338CA] pb-10 pt-28 text-white dark:from-[#0B132B] dark:via-[#1E3A8A] dark:to-[#312E81] ${gon ? "sm:pb-10 sm:pt-28" : "sm:pb-12 sm:pt-32"}`}>
       <span aria-hidden className="pointer-events-none absolute inset-0 [background-image:linear-gradient(rgba(255,255,255,0.07)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.07)_1px,transparent_1px)] [background-size:32px_32px] [mask-image:radial-gradient(ellipse_at_center,black_35%,transparent_80%)]" />
       <span aria-hidden className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-sky-300/25 blur-3xl" />
       <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-5 lg:grid-cols-[1fr_auto]">
@@ -159,11 +159,11 @@ export function HeroCongKhai({ nhan, Icon, tieuDe, moTa, cam = "hoc", children }
           <span className="inline-flex items-center gap-2 rounded-full border border-solid border-white/25 bg-white/15 px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider backdrop-blur">
             {Icon && <Icon size={14} />} {nhan}
           </span>
-          <h1 className="m-0 mt-4 max-w-3xl text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl" style={{ textWrap: "balance" }}>{tieuDe}</h1>
+          <h1 className={`m-0 mt-4 max-w-3xl font-extrabold leading-tight tracking-tight ${gon ? "text-3xl sm:text-4xl" : "text-3xl sm:text-5xl"}`} style={{ textWrap: "balance" }}>{tieuDe}</h1>
           {moTa && <p className="m-0 mt-3 max-w-2xl text-base text-blue-50/90">{moTa}</p>}
           {children && <div className="mt-7">{children}</div>}
         </div>
-        <Leon cam={cam} size={170} className="mcf-leon-bay hidden shrink-0 drop-shadow-[0_20px_30px_rgba(0,0,0,0.3)] lg:block" />
+        {cam && <Leon cam={cam} size={gon ? 120 : 170} className="mcf-leon-bay hidden shrink-0 drop-shadow-[0_20px_30px_rgba(0,0,0,0.3)] lg:block" />}
       </div>
     </header>
   );

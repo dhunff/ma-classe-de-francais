@@ -14,7 +14,11 @@ export const DAU = ["é", "è", "ê", "à", "â", "ç", "î", "ï", "ô", "û", 
 const hopLe = (el) => el instanceof HTMLElement
   && (el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && /^(text|search|)$/.test(el.type || "")))
   && !el.disabled && !el.readOnly && !el.closest("[data-khong-bang-dau]")
-  && el.closest('[lang="fr"]') !== null;
+  && el.getAttribute("data-no-global-accent") !== "true"
+  && el.closest('[lang="fr"]') !== null
+  /* 21/12: <html lang="fr"> làm MỌI ô khớp. Trong vùng `data-no-global-accent` (trang công
+     khai, ô gõ tiếng Việt) chỉ bật khi chính ô hoặc một tổ tiên GẦN HƠN <html> ghi lang="fr". */
+  && !(el.closest("[lang]") === document.documentElement && el.closest('[data-no-global-accent="true"]'));
 
 /* Chèn ký tự vào ô controlled React (dùng chung cho bảng nổi và giấy nháp). */
 export function chenKyTu(o, c) {

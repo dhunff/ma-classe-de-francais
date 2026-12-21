@@ -34,7 +34,7 @@ import DanhSachDen from './screens/teacher/DanhSachDen.jsx'
 import TangTruong from './screens/teacher/TangTruong.jsx'
 import SoanBoThe from './screens/teacher/SoanBoThe.jsx'
 import TrangChu from './screens/public/TrangChu.jsx'
-import { KhungXuongNguPhap } from './screens/public/KhungCongKhai.jsx'
+import { KhungXuongCongKhai } from './screens/public/KhungCongKhai.jsx'
 import { TrangFAQ, TrangDieuKhoan, TrangBaoMat } from './screens/public/TrangPhapLy.jsx'
 import HuyNhanMail from './screens/public/HuyNhanMail.jsx'
 const TraCuuChungNhan = React.lazy(() => import('./screens/public/TraCuuChungNhan.jsx'))
@@ -209,12 +209,13 @@ function AppInner() {
   }, []);
 
   if (loading || !authChecked) {
-    /* Trang Ngữ pháp công khai: khung xương cùng bố cục thay cho dòng « Đang tải… »
+    /* Trang công khai (trang chủ, Ngữ pháp, Grille, Lịch thi, FAQ, pháp lý): khung xương thay cho dòng « Đang tải… »
        (21/12), để lúc chờ kiểm phiên trang không chớp trắng. */
-    const laNguPhap = typeof window !== "undefined" && window.location.pathname.startsWith("/ngu-phap");
+    const duong = typeof window !== "undefined" ? window.location.pathname : "";
+    const laNguPhap = duong === "/" || ["/ngu-phap", "/grille-delf", "/lich-thi-delf", "/faq", "/dieu-khoan", "/bao-mat"].some((d) => duong.startsWith(d));
     return (
       <div className={"mcf-root" + (dark ? " mcf-dark" : "")}>
-        {laNguPhap ? <KhungXuongNguPhap /> : <p className="p-8 text-center text-soft">{t("loading")}</p>}
+        {laNguPhap ? <KhungXuongCongKhai /> : <p className="p-8 text-center text-soft">{t("loading")}</p>}
       </div>
     );
   }
@@ -444,9 +445,9 @@ function AppInner() {
             {/* Hai trang pháp lý — công khai, ngoài vỏ app, không cần đăng nhập:
                 người đọc chúng thường là người CHƯA có tài khoản và đang quyết
                 định có tạo hay không. */}
-            <Route path="/faq" element={<TrangFAQ />} />
-            <Route path="/dieu-khoan" element={<TrangDieuKhoan />} />
-            <Route path="/bao-mat" element={<TrangBaoMat />} />
+            <Route path="/faq" element={<TrangFAQ lang={lang} langs={LANGS} onLang={setLang} />} />
+            <Route path="/dieu-khoan" element={<TrangDieuKhoan lang={lang} langs={LANGS} onLang={setLang} />} />
+            <Route path="/bao-mat" element={<TrangBaoMat lang={lang} langs={LANGS} onLang={setLang} />} />
             <Route path="/huy-nhan-mail" element={<HuyNhanMail />} />
             {/* Tra cứu chứng nhận Giáo trình (17/12), mã QR trên tờ chứng nhận trỏ tới đây. */}
             <Route path="/chung-nhan/:ma" element={<React.Suspense fallback={null}><TraCuuChungNhan /></React.Suspense>} />

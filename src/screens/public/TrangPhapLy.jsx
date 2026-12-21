@@ -1,8 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { supabase } from "../../storageShim.js";
-import { Link, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { useSeo } from "../../shared/seo.js";
-import { AlertTriangle, ChevronRight, Search, Send, Loader2 } from "lucide-react";
+import { AlertTriangle, ChevronRight, Search, Send, Loader2, X, LifeBuoy, Scale, ShieldCheck, Mail } from "lucide-react";
+import KhungCongKhai, { HeroCongKhai, HienDan } from "./KhungCongKhai.jsx";
+import { Leon } from "../../shared/leon.jsx";
 import { tr } from "../../shared/i18n.jsx";
 
 /* Ba trang công khai: Câu hỏi thường gặp · Điều khoản sử dụng · Chính sách bảo mật.
@@ -61,54 +63,44 @@ function LienHe() {
   );
 }
 
-/* trongApp (28/10): bản mở từ thanh bên học sinh, nằm trong vỏ app nên không có
-   nền toàn màn hình và lối « ← FRACILE » về trang giới thiệu. */
-function Khung({ tieuDe, children, trongApp = false, capNhat = CAP_NHAT }) {
+/* Hai trang pháp lý (21/12): khung công khai chung (thanh trên + chân trang), sân khấu gọn
+   có ngày cập nhật, mục lục neo dính bên trái trên màn rộng. Dải ba liên kết cuối trang cũ
+   đã bỏ vì chân trang có đủ. Các khối vẫn hiện lần lượt (mcf-rise, trần 400 ms). */
+function KhungPhapLy({ tieuDe, children, capNhat = CAP_NHAT, Icon = Scale, lang, langs, onLang }) {
   const { pathname } = useLocation();
-  const [dangNhap, setDangNhap] = useState(false);
-  useEffect(() => {
-    let con = true;
-    supabase.auth.getSession().then(({ data }) => { if (con) setDangNhap(!!data?.session); }, () => {});
-    return () => { con = false; };
-  }, []);
   useSeo({ tieuDe: `${tieuDe} · FRACILE`, moTa: `${tieuDe} của FRACILE, nền tảng học tiếng Pháp và luyện thi DELF bằng tiếng Việt.`, duongDan: pathname });
+  const muc = React.Children.toArray(children).filter(Boolean);
   return (
-    <div className={trongApp ? "" : "min-h-screen bg-bg"}>
-      <div className={`mx-auto max-w-3xl px-5 ${trongApp ? "py-6" : "py-12 sm:py-16"}`}>
-        {/* 28/10: đã đăng nhập thì « ← » về trang chủ của vai (route « * » trong App.jsx lo
-            việc chọn), chưa đăng nhập mới về trang giới thiệu. */}
-        {!trongApp && <Link to={"/"} className="text-sm font-bold text-primary no-underline">← {dangNhap ? tr("Trang chủ", "Accueil", "Home") : "FRACILE"}</Link>}
-        <h1 className="m-0 mt-4 text-[34px] font-bold leading-tight tracking-tight text-ink">{tieuDe}</h1>
-        <p className="m-0 mt-2 text-xs text-soft">{tr("Cập nhật lần cuối", "Dernière mise à jour", "Last updated")}: {capNhat}</p>
-
-        {!EMAIL_LIEN_HE && (
-          <p className="m-0 mt-5 flex items-start gap-2 rounded-xl bg-warn-soft px-4 py-3 text-xs leading-relaxed text-warn">
-            <AlertTriangle size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
-            <span>{tr("Trang này chưa có địa chỉ liên hệ chính thức.", "Cette page n'a pas encore d'adresse de contact officielle.", "This page has no official contact address yet.")}</span>
-          </p>
-        )}
-
-        {/* 28/10: các khối hiện lần lượt từ dưới lên (mcfRise trong base.css, mỗi khối trễ thêm
-            50 ms, trần 400 ms để trang dài không bắt chờ). Giảm chuyển động thì base.css tắt hết. */}
-        <div className="mt-8 space-y-7 text-[15px] leading-relaxed text-ink">
-          {React.Children.toArray(children).filter(Boolean).map((con, k) => (
-            <div key={k} className="mcf-rise" style={{ "--mcf-delay": `${Math.min(k * 50, 400)}ms` }}>{con}</div>
-          ))}
-        </div>
-
-        <FormLienHe trang={pathname} />
-
-        {/* Ba trang pháp lý: danh sách nhóm kiểu inset, trang đang xem tô màu chính (28/10). */}
-        <nav className="mt-12 overflow-hidden rounded-2xl bg-surface ring-1 ring-line" aria-label={tr("Trang thông tin", "Pages d'information", "Information pages")}>
-          {[["/faq", tr("Câu hỏi thường gặp", "Questions fréquentes", "FAQ")], ["/dieu-khoan", tr("Điều khoản sử dụng", "Conditions d'utilisation", "Terms of use")], ["/bao-mat", tr("Chính sách bảo mật", "Politique de confidentialité", "Privacy policy")]].map(([to, ten]) => (
-            <Link key={to} to={to} aria-current={pathname === to ? "page" : undefined}
-              className={`flex min-h-[48px] items-center justify-between border-0 border-t border-solid border-line px-4 text-[15px] no-underline first:border-t-0 hover:bg-surface2 ${pathname === to ? "font-semibold text-primary" : "text-ink"}`}>
-              {ten}<ChevronRight size={18} aria-hidden className="text-soft" />
-            </Link>
-          ))}
+    <KhungCongKhai heroToi lang={lang} langs={langs} onLang={onLang}>
+      <HeroCongKhai gon cam={null} Icon={Icon} nhan={tr("Văn bản pháp lý", "Informations légales", "Legal")} tieuDe={tieuDe}
+        moTa={`${tr("Cập nhật lần cuối", "Dernière mise à jour", "Last updated")}: ${capNhat}`} />
+      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-12 lg:grid-cols-[230px_minmax(0,1fr)]">
+        <nav aria-label={tr("Mục lục", "Sommaire", "Contents")} className="hidden lg:block">
+          <div className="sticky top-24">
+            <p className="m-0 mb-2 text-xs font-extrabold uppercase tracking-wider text-soft">{tr("Mục lục", "Sommaire", "Contents")}</p>
+            <ol className="m-0 list-none space-y-0.5 border-0 border-l border-solid border-line p-0">
+              {muc.map((con, k) => (
+                <li key={k}><a href={`#muc-${k + 1}`} className="-ml-px block border-0 border-l-2 border-solid border-transparent py-1.5 pl-3 text-sm text-soft no-underline transition-colors hover:border-primary hover:text-primary">{con.props.ten}</a></li>
+              ))}
+            </ol>
+          </div>
         </nav>
+        <div className="min-w-0 max-w-3xl">
+          {!EMAIL_LIEN_HE && (
+            <p className="m-0 mb-6 flex items-start gap-2 rounded-xl bg-warn-soft px-4 py-3 text-xs leading-relaxed text-warn">
+              <AlertTriangle size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
+              <span>{tr("Trang này chưa có địa chỉ liên hệ chính thức.", "Cette page n'a pas encore d'adresse de contact officielle.", "This page has no official contact address yet.")}</span>
+            </p>
+          )}
+          <div className="space-y-7 text-[15px] leading-relaxed text-ink">
+            {muc.map((con, k) => (
+              <div key={k} id={`muc-${k + 1}`} className="mcf-rise scroll-mt-24" style={{ "--mcf-delay": `${Math.min(k * 50, 400)}ms` }}>{con}</div>
+            ))}
+          </div>
+          <FormLienHe trang={pathname} />
+        </div>
       </div>
-    </div>
+    </KhungCongKhai>
   );
 }
 
@@ -116,7 +108,7 @@ function Khung({ tieuDe, children, trongApp = false, capNhat = CAP_NHAT }) {
    gui-y-kien: ghi bằng RPC gui_lien_he (có chặn lũ) rồi chuyển mail tới EMAIL_LIEN_HE. */
 const O_NHAP = "w-full rounded-xl border border-solid border-line bg-bg px-3.5 py-3 font-sans text-[15px] text-ink outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-soft focus:border-primary focus:ring-2 focus:ring-primary/30";
 const CHU_DE_LH = () => [["gop_y", tr("Góp ý", "Suggestion", "Feedback")], ["bao_loi", tr("Báo lỗi", "Signaler un bug", "Report a bug")], ["thanh_toan", tr("Thanh toán, VIP", "Paiement, VIP", "Payment, VIP")], ["ban_quyen", tr("Bản quyền", "Droits d'auteur", "Copyright")], ["khac", tr("Khác", "Autre", "Other")]];
-function FormLienHe({ trang }) {
+function FormLienHe({ trang, trongKhoi = false }) {
   const [f, setF] = useState({ hoTen: "", email: "", chuDe: "gop_y", noiDung: "" });
   const [tt, setTt] = useState(null);      // null | "gui" | { ok, mail } | { loi, kemMail }
   const doi = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
@@ -133,12 +125,13 @@ function FormLienHe({ trang }) {
       : tr("Chưa gửi được (lỗi kết nối). Thử lại, hoặc viết thẳng tới", "Envoi impossible (connexion). Réessayez ou écrivez à", "Couldn't send (connection). Try again or email"), kemMail: ma !== "SAI_DU_LIEU" });
   };
   return (
-    <section id="lien-he" className="mcf-rise mt-12 scroll-mt-6" style={{ "--mcf-delay": "150ms" }}>
-      <h2 className="m-0 mb-2 px-4 text-[17px] font-semibold tracking-tight text-ink">{tr("Liên hệ", "Contact", "Contact")}</h2>
-      <form onSubmit={gui} className="space-y-3 rounded-2xl bg-surface p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_rgba(0,0,0,0.04)] ring-1 ring-line">
+    <section id={trongKhoi ? undefined : "lien-he"} className={trongKhoi ? "" : "mcf-rise mt-12 scroll-mt-24"} style={trongKhoi ? undefined : { "--mcf-delay": "150ms" }}>
+      {!trongKhoi && <h2 className="m-0 mb-2 px-4 text-[17px] font-semibold tracking-tight text-ink">{tr("Liên hệ", "Contact", "Contact")}</h2>}
+      {/* Ô gõ tiếng Việt: không bật thanh ký tự tiếng Pháp (data-no-global-accent, BangDauPhap). */}
+      <form onSubmit={gui} className={trongKhoi ? "space-y-3" : "space-y-3 rounded-2xl bg-surface p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_rgba(0,0,0,0.04)] ring-1 ring-line"}>
         <div className="grid gap-3 sm:grid-cols-2">
-          <input value={f.hoTen} onChange={doi("hoTen")} maxLength={120} autoComplete="name" placeholder={tr("Họ tên", "Nom", "Name")} aria-label={tr("Họ tên", "Nom", "Name")} className={O_NHAP} />
-          <input type="email" value={f.email} onChange={doi("email")} maxLength={200} autoComplete="email" placeholder="Email" aria-label="Email" className={O_NHAP} />
+          <input data-no-global-accent="true" value={f.hoTen} onChange={doi("hoTen")} maxLength={120} autoComplete="name" placeholder={tr("Họ tên", "Nom", "Name")} aria-label={tr("Họ tên", "Nom", "Name")} className={O_NHAP} />
+          <input data-no-global-accent="true" type="email" value={f.email} onChange={doi("email")} maxLength={200} autoComplete="email" placeholder="Email" aria-label="Email" className={O_NHAP} />
         </div>
         <div className="flex flex-wrap justify-center gap-2" role="radiogroup" aria-label={tr("Chủ đề", "Sujet", "Topic")}>
           {CHU_DE_LH().map(([ma, ten]) => (
@@ -146,7 +139,7 @@ function FormLienHe({ trang }) {
               className={`cursor-pointer rounded-full border border-solid px-3.5 py-1.5 font-sans text-sm font-semibold transition-[background-color,border-color,color,transform] duration-150 active:scale-95 ${f.chuDe === ma ? "border-primary bg-primary text-on-primary" : "border-line bg-surface2 text-ink hover:border-primary/40"}`}>{ten}</button>
           ))}
         </div>
-        <textarea value={f.noiDung} onChange={doi("noiDung")} maxLength={1900} rows={5} placeholder={tr("Nội dung", "Votre message", "Your message")} aria-label={tr("Nội dung", "Message", "Message")} className={`${O_NHAP} resize-y`} />
+        <textarea data-no-global-accent="true" value={f.noiDung} onChange={doi("noiDung")} maxLength={1900} rows={5} placeholder={tr("Nội dung", "Votre message", "Your message")} aria-label={tr("Nội dung", "Message", "Message")} className={`${O_NHAP} resize-y`} />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="m-0 min-h-[20px] flex-1 text-sm" aria-live="polite">
             {tt?.ok && <span className="mcf-rise inline-block font-semibold text-ok">{tt.mail ? tr("Đã gửi, cảm ơn bạn! Chúng tôi sẽ trả lời qua email.", "Envoyé, merci ! Réponse par e-mail.", "Sent, thank you! We'll reply by email.") : tr("Đã nhận và lưu lại, nhưng chưa chuyển được tới hộp thư. Chúng tôi vẫn đọc được.", "Reçu et enregistré, mais pas encore transmis par e-mail.", "Received and saved, but not forwarded by email yet.")}</span>}
@@ -282,20 +275,23 @@ const HOI_DAP_BAN_QUYEN = () => [
    theo CHỈ SỐ trong HOI_DAP, nên thêm câu mới ở đó thì nhớ xếp vào nhóm ở đây. */
 const NHOM_FAQ = () => [
   [tr("Bắt đầu", "Pour commencer", "Getting started"), [0, 1, 13]],
-  [tr("Thi thử và chấm bài", "Examens et correction", "Exams and grading"), [2, 3, 4, 5, 6]],
-  [tr("Thanh toán, XP và VIP", "Paiement, XP et VIP", "Payment, XP and VIP"), [7, 8, 9]],
+  [tr("Thi thử và chấm bài", "Examens et correction", "Exams and grading"), [2, 3, 4, 5, 6], tr("Thi thử & Chấm bài", "Examens & correction", "Exams & grading")],
+  [tr("Thanh toán, XP và VIP", "Paiement, XP et VIP", "Payment, XP and VIP"), [7, 8, 9], tr("Thanh toán, XP & VIP", "Paiement, XP & VIP", "Payment, XP & VIP")],
   [tr("Học mỗi ngày", "Apprendre au quotidien", "Daily learning"), [10, 11, 12]],
-  [tr("Dữ liệu và liên hệ", "Données et contact", "Data and contact"), [14, 15]],
+  [tr("Dữ liệu và liên hệ", "Données et contact", "Data and contact"), [14, 15], tr("Dữ liệu & Liên hệ", "Données & contact", "Data & contact")],
 ];
 const boDau = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase();
 
+/* Mỗi câu một thẻ; câu đang mở có viền và vòng sáng màu chính (21/12). */
 function DongHoi({ hoi, dap, mo, onDoi }) {
   return (
-    <li className="border-0 border-t border-solid border-line first:border-t-0">
+    <li className={`overflow-hidden rounded-2xl border border-solid bg-surface transition-[border-color,box-shadow] duration-200 ${mo ? "border-primary/40 shadow-md ring-2 ring-primary/15" : "border-line shadow-sm hover:border-primary/30"}`}>
       <button type="button" onClick={onDoi} aria-expanded={mo}
-        className="flex min-h-[48px] w-full cursor-pointer items-center gap-3 border-0 bg-transparent px-4 py-3 text-left font-sans text-[15px] font-semibold text-ink transition-[background-color,transform] duration-150 hover:bg-surface2 active:scale-[0.99] focus-visible:bg-surface2 focus-visible:outline-none">
+        className="flex min-h-[52px] w-full cursor-pointer items-center gap-3 border-0 bg-transparent px-4 py-3 text-left font-sans text-[15px] font-bold text-ink transition-[background-color,transform] duration-150 hover:bg-surface2/60 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40">
         <span className="flex-1">{hoi}</span>
-        <ChevronRight size={18} aria-hidden className={`shrink-0 text-soft transition-transform duration-200 motion-reduce:transition-none ${mo ? "rotate-90" : ""}`} />
+        <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full transition-colors ${mo ? "bg-primary text-white" : "bg-surface2 text-soft"}`}>
+          <ChevronRight size={16} aria-hidden className={`transition-transform duration-200 motion-reduce:transition-none ${mo ? "rotate-90" : ""}`} />
+        </span>
       </button>
       {/* Mở/đóng trượt mượt bằng grid-rows 0fr ↔ 1fr (đo được chiều cao tự nhiên, không cần JS). */}
       <div className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(.23,1,.32,1)] motion-reduce:transition-none ${mo ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`} aria-hidden={!mo}>
@@ -305,45 +301,108 @@ function DongHoi({ hoi, dap, mo, onDoi }) {
   );
 }
 
-export function TrangFAQ({ trongApp = false }) {
+/* FAQ (21/12): bản công khai có sân khấu + ô tìm, dải lọc chủ đề, và khối liên hệ hai
+   cột. Bản trongApp (mở từ thanh bên học sinh) giữ khung gọn, không thanh trên/chân trang. */
+export function TrangFAQ({ trongApp = false, lang, langs, onLang }) {
+  const { pathname } = useLocation();
   const [q, setQ] = useState("");
+  const [chon, setChon] = useState(null);
   const [mo, setMo] = useState(() => new Set());
+  const tieuDe = tr("Câu hỏi thường gặp", "Questions fréquentes", "Frequently asked questions");
+  useSeo({ tieuDe: `${tieuDe} · FRACILE`, moTa: `${tieuDe} của FRACILE, nền tảng học tiếng Pháp và luyện thi DELF bằng tiếng Việt.`, duongDan: pathname });
   const hd = HOI_DAP();
-  const nhom = [...NHOM_FAQ().map(([ten, ids]) => [ten, ids.map((i) => hd[i]).filter(Boolean)]),
-    [tr("Bản quyền và sở hữu trí tuệ", "Droits d'auteur et propriété intellectuelle", "Copyright and intellectual property"), HOI_DAP_BAN_QUYEN()]];
+  const nhom = [...NHOM_FAQ().map(([ten, ids, ngan]) => [ten, ids.map((i) => hd[i]).filter(Boolean), ngan]),
+    [tr("Bản quyền và sở hữu trí tuệ", "Droits d'auteur et propriété intellectuelle", "Copyright and intellectual property"), HOI_DAP_BAN_QUYEN(), tr("Bản quyền", "Droits d'auteur", "Copyright")]];
   const k = boDau(q.trim());
-  const loc = nhom.map(([ten, ds]) => [ten, k ? ds.filter(([h, d]) => boDau(h).includes(k) || boDau(d).includes(k)) : ds]).filter(([, ds]) => ds.length);
+  const loc = nhom.filter(([ten]) => !chon || chon === ten)
+    /* Khớp tên nhóm (« thanh toán ») thì giữ cả nhóm. */
+    .map(([ten, ds, ngan]) => [ten, !k || boDau(`${ten} ${ngan ?? ""}`).includes(k) ? ds : ds.filter(([h, d]) => boDau(h).includes(k) || boDau(d).includes(k))]).filter(([, ds]) => ds.length);
   const doi = (h) => setMo((s) => { const n = new Set(s); n.has(h) ? n.delete(h) : n.add(h); return n; });
-  return (
-    <Khung trongApp={trongApp} tieuDe={tr("Câu hỏi thường gặp", "Questions fréquentes", "Frequently asked questions")}>
-      <label className="flex h-11 items-center gap-2 rounded-xl bg-surface2 px-3 text-soft focus-within:ring-2 focus-within:ring-primary/40">
-        <Search size={17} aria-hidden className="shrink-0" />
-        <input type="search" value={q} onChange={(e) => setQ(e.target.value)}
-          placeholder={tr("Tìm câu hỏi", "Rechercher une question", "Search questions")}
-          aria-label={tr("Tìm câu hỏi", "Rechercher une question", "Search questions")}
-          className="h-full w-full border-0 bg-transparent font-sans text-[15px] text-ink outline-none placeholder:text-soft" />
-      </label>
 
-      {loc.length === 0 && <p className="m-0 py-6 text-center text-[15px] text-soft">{tr(`Không có câu nào khớp « ${q} ».`, `Aucune question ne correspond à « ${q} ».`, `No question matches “${q}”.`)}</p>}
+  const oTim = (sang) => (
+    <label className={`flex items-center gap-2 rounded-2xl px-3 ${sang ? "h-14 bg-white text-slate-500 shadow-[0_20px_50px_rgba(15,23,42,0.28)] focus-within:ring-4 focus-within:ring-sky-300/40" : "h-11 bg-surface2 text-soft focus-within:ring-2 focus-within:ring-primary/40"}`}>
+      <Search size={sang ? 20 : 17} aria-hidden className={`shrink-0 ${sang ? "text-primary" : ""}`} />
+      <input data-no-global-accent="true" type="text" enterKeyHint="search" value={q} onChange={(e) => setQ(e.target.value)}
+        placeholder={tr("Tìm câu hỏi...", "Rechercher une question...", "Search questions...")}
+        aria-label={tr("Tìm câu hỏi", "Rechercher une question", "Search questions")}
+        className={`h-full w-full border-0 bg-transparent font-sans outline-none ${sang ? "text-base text-slate-900 placeholder:text-slate-500 sm:text-lg" : "text-[15px] text-ink placeholder:text-soft"}`} />
+      {q && <button type="button" onClick={() => setQ("")} aria-label={tr("Xoá", "Effacer", "Clear")} className="cursor-pointer border-0 bg-transparent p-1 text-inherit"><X size={17} /></button>}
+    </label>
+  );
 
+  const loc_chu_de = (
+    <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 md:flex-wrap md:overflow-visible" role="group" aria-label={tr("Lọc theo chủ đề", "Filtrer par thème", "Filter by topic")}>
+      {[[null, tr("Tất cả", "Tout", "All")], ...nhom.map(([ten, , ngan]) => [ten, ngan || ten])].map(([ma, ten]) => (
+        <button key={ma ?? "tat-ca"} type="button" aria-pressed={chon === ma} onClick={() => setChon(ma)}
+          className={`shrink-0 cursor-pointer whitespace-nowrap rounded-full border border-solid px-4 py-1.5 font-sans text-sm font-extrabold transition-all ${chon === ma ? "border-primary bg-primary text-white shadow-md shadow-primary/25" : "border-line bg-surface text-ink hover:-translate-y-0.5 hover:border-primary/50"}`}>{ten}</button>
+      ))}
+    </div>
+  );
+
+  const danhSach = (
+    <>
+      {loc.length === 0 && <p className="m-0 py-6 text-center text-[15px] text-soft">{q ? tr(`Không có câu nào khớp « ${q} ».`, `Aucune question ne correspond à « ${q} ».`, `No question matches “${q}”.`) : tr("Chưa có câu hỏi nào trong mục này.", "Aucune question dans ce thème.", "No question in this topic.")}</p>}
       {loc.map(([ten, ds]) => (
-        <section key={ten}>
-          <h2 className="m-0 mb-2 px-4 text-xs font-semibold uppercase tracking-wider text-soft">{ten}</h2>
-          <ul className="m-0 list-none overflow-hidden rounded-2xl bg-surface p-0 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_rgba(0,0,0,0.04)] ring-1 ring-line">
+        <section key={ten} className="mt-8 first:mt-6">
+          <h2 className="m-0 mb-3 text-xs font-extrabold uppercase tracking-wider text-soft">{ten}</h2>
+          <ul className="m-0 grid list-none gap-2.5 p-0">
             {ds.map(([hoi, dap]) => <DongHoi key={hoi} hoi={hoi} dap={dap} mo={!!k || mo.has(hoi)} onDoi={() => doi(hoi)} />)}
           </ul>
         </section>
       ))}
+    </>
+  );
 
-    </Khung>
+  if (trongApp) {
+    return (
+      <div data-no-global-accent="true" className="mx-auto max-w-3xl px-5 py-6">
+        <h1 className="m-0 text-[34px] font-bold leading-tight tracking-tight text-ink">{tieuDe}</h1>
+        <div className="mt-6">{oTim(false)}</div>
+        <div className="mt-4">{loc_chu_de}</div>
+        {danhSach}
+        <FormLienHe trang={pathname} />
+      </div>
+    );
+  }
+
+  return (
+    <KhungCongKhai heroToi lang={lang} langs={langs} onLang={onLang}>
+      <HeroCongKhai Icon={LifeBuoy} cam="mim-cuoi" nhan={tr("Trung tâm trợ giúp", "Centre d'aide", "Help centre")}
+        tieuDe={tr("Câu hỏi thường gặp về FRACILE", "Questions fréquentes sur FRACILE", "FRACILE frequently asked questions")}
+        moTa={tr("Cách thi thử, chấm bài, thanh toán, dữ liệu của bạn: mọi câu trả lời đối chiếu với cách FRACILE đang chạy.", "Examens blancs, correction, paiement, données : des réponses conformes au fonctionnement réel de FRACILE.", "Mock exams, grading, payment, your data: answers that match how FRACILE actually works.")}>
+        <div className="max-w-2xl">{oTim(true)}</div>
+      </HeroCongKhai>
+
+      <main className="mx-auto max-w-4xl px-5 py-10">
+        <div className="sticky top-16 z-30 -mx-5 bg-bg/90 px-5 py-3 backdrop-blur-xl">{loc_chu_de}</div>
+        {danhSach}
+      </main>
+
+      {/* Khối liên hệ hai cột, cùng kiểu khối cuối trang chủ */}
+      <section id="lien-he" className="mx-auto mt-10 grid max-w-6xl scroll-mt-24 items-stretch gap-6 px-5 lg:grid-cols-12">
+        <HienDan className="relative flex flex-col overflow-hidden rounded-[2rem] bg-gradient-to-br from-indigo-600 via-primary to-sky-500 p-7 text-white shadow-[0_20px_50px_rgba(37,99,235,0.28)] lg:col-span-5">
+          <span aria-hidden className="absolute -left-16 -top-16 h-48 w-48 rounded-full bg-white/10" />
+          <div className="relative">
+            <p className="m-0 text-2xl font-extrabold leading-snug" style={{ textWrap: "balance" }}>{tr("Chưa tìm thấy câu trả lời? Nhắn cho đội ngũ FRACILE nhé!", "Pas de réponse ? Écrivez à l'équipe FRACILE !", "Didn't find your answer? Message the FRACILE team!")}</p>
+            <p className="m-0 mt-3 text-sm text-white/85">{tr("Góp ý, báo lỗi, thanh toán hay bản quyền: chúng tôi đọc mọi tin nhắn và trả lời qua email.", "Suggestion, bug, paiement ou droits : nous lisons chaque message et répondons par e-mail.", "Feedback, bugs, payment or copyright: we read every message and reply by email.")}</p>
+            {EMAIL_LIEN_HE && <a href={`mailto:${EMAIL_LIEN_HE}`} className="mt-5 inline-flex items-center gap-2 rounded-2xl bg-white/15 px-4 py-2 text-sm font-bold text-white no-underline hover:bg-white/25"><Mail size={15} /> {EMAIL_LIEN_HE}</a>}
+          </div>
+          <Leon cam="phap" size={130} className="mcf-leon-bay relative mt-auto self-end pt-6 drop-shadow-[0_14px_20px_rgba(0,0,0,0.3)]" />
+        </HienDan>
+        <HienDan tre={65} className="rounded-[2rem] border border-solid border-line bg-surface p-6 shadow-sm sm:p-7 lg:col-span-7">
+          <h2 className="m-0 mb-4 text-xl font-extrabold tracking-tight text-ink">{tr("Gửi tin nhắn", "Envoyer un message", "Send a message")}</h2>
+          <FormLienHe trang={pathname} trongKhoi />
+        </HienDan>
+      </section>
+    </KhungCongKhai>
   );
 }
 
 /* ═══════════════════════════ ĐIỀU KHOẢN ═══════════════════════════ */
 
-export function TrangDieuKhoan() {
+export function TrangDieuKhoan({ lang, langs, onLang }) {
   return (
-    <Khung tieuDe={tr("Điều khoản sử dụng", "Conditions d'utilisation", "Terms of use")}>
+    <KhungPhapLy lang={lang} langs={langs} onLang={onLang} tieuDe={tr("Điều khoản sử dụng", "Conditions d'utilisation", "Terms of use")}>
       <Muc ten={tr("1. Về dịch vụ", "1. Le service", "1. The service")}>
         <P>{tr("FRACILE là nền tảng luyện thi tiếng Pháp DELF, do Đỗ Quốc Hùng xây dựng và vận hành. Khi tạo tài khoản hoặc sử dụng dịch vụ, bạn đồng ý với các điều khoản dưới đây.",
           "FRACILE est une plateforme de préparation au DELF, créée et exploitée par Đỗ Quốc Hùng. En créant un compte ou en utilisant le service, vous acceptez les conditions ci-dessous.",
@@ -392,15 +451,15 @@ export function TrangDieuKhoan() {
       </Muc>
 
       <Muc ten={tr("8. Liên hệ", "8. Contact", "8. Contact")}><P><LienHe /></P></Muc>
-    </Khung>
+    </KhungPhapLy>
   );
 }
 
 /* ═══════════════════════════ BẢO MẬT ═══════════════════════════ */
 
-export function TrangBaoMat() {
+export function TrangBaoMat({ lang, langs, onLang }) {
   return (
-    <Khung tieuDe={tr("Chính sách bảo mật", "Politique de confidentialité", "Privacy policy")} capNhat="06/12/2026">
+    <KhungPhapLy lang={lang} langs={langs} onLang={onLang} Icon={ShieldCheck} tieuDe={tr("Chính sách bảo mật", "Politique de confidentialité", "Privacy policy")} capNhat="06/12/2026">
       <Muc ten={tr("Tóm tắt", "En bref", "Summary")}>
         <UL>
           <li>{tr("Chúng tôi chỉ thu những gì cần để bạn học.", "Nous ne collectons que ce qui est nécessaire à votre apprentissage.", "We only collect what's needed for you to learn.")}</li>
@@ -438,6 +497,6 @@ export function TrangBaoMat() {
       <Muc ten={tr("3. Quyền của bạn", "3. Vos droits", "3. Your rights")}>
         <P>{tr("Bạn có quyền xem, sửa, yêu cầu xoá dữ liệu cá nhân và rút lại sự đồng ý. Nhiều thông tin bạn tự sửa được ở trang Tài khoản, và học sinh tự xoá được tài khoản cùng toàn bộ dữ liệu ở Tài khoản › Bảo mật; với yêu cầu khác, liên hệ", "Vous pouvez consulter, corriger, faire supprimer vos données et retirer votre consentement. Beaucoup se modifient dans « Mon compte », et un élève peut supprimer son compte et toutes ses données dans Mon compte › Sécurité ; sinon, contactez", "You can view, correct and delete your personal data and withdraw consent. Much of it can be edited in your Account page, and students can delete their account and all its data under Account › Security; otherwise contact")}: <LienHe />.</P>
       </Muc>
-    </Khung>
+    </KhungPhapLy>
   );
 }

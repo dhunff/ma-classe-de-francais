@@ -136,8 +136,10 @@ export function Carousel({ title, action, children, t, count }) {
       </div>
 
       {/* -mx/px cân nhau để bóng đổ của thẻ không bị khung cuộn cắt cụt. */}
+      {/* 21/12: còn thẻ phía phải thì mép phải mờ dần, và chừa đệm phải để thẻ cuối
+          không dính sát mép (trước đó thẻ thứ ba bị cắt ngang ngay dưới cụm nút < >). */}
       <div ref={ref}
-        className="no-scrollbar -mx-1 flex snap-x snap-mandatory flex-nowrap gap-4 overflow-x-auto scroll-smooth px-1 pb-2">
+        className={`no-scrollbar -mx-1 flex snap-x snap-mandatory flex-nowrap gap-4 overflow-x-auto scroll-smooth pb-2 pl-1 pr-6 [scroll-padding-inline:4px] ${edge.right ? "[mask-image:linear-gradient(to_right,black_calc(100%-56px),transparent)]" : ""}`}>
         {children}
       </div>
     </section>

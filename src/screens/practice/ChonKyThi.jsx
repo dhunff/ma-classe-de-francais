@@ -17,7 +17,9 @@ const LO_XO = { type: "spring", stiffness: 260, damping: 24 };
 const CAP = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
 /* Sáu tấm bằng xoè quạt, rê chuột thì xoè rộng hơn. */
-export function HinhQuat({ dam, nhan = CAP }) {
+/* 21/12: hai tấm cuối (C1, C2 là DALF) vẽ kiểu kính mờ chữ trắng, viền sáng, để tách khỏi
+   bốn tấm DELF trắng mà vẫn đọc rõ trên nền xanh. */
+export function HinhQuat({ dam, nhan = CAP, noi = ["C1", "C2"] }) {
   return (
     <span aria-hidden className="flex h-28 items-end justify-center pb-1">
       {nhan.map((c, i) => {
@@ -29,7 +31,7 @@ export function HinhQuat({ dam, nhan = CAP }) {
               hien: { opacity: 1, y: 0, rotate: lech * 7, transition: { ...LO_XO, delay: i * 0.05 } },
               re: { opacity: 1, y: -8, rotate: lech * 11, transition: { ...LO_XO, delay: i * 0.02 } },
             }}
-            className="-mx-1.5 grid h-16 w-12 place-items-center rounded-xl bg-white text-[15px] font-extrabold shadow-[0_10px_24px_rgba(0,0,0,0.22)]">
+            className={`-mx-1.5 grid h-16 w-12 place-items-center rounded-xl text-[15px] font-extrabold shadow-[0_10px_24px_rgba(0,0,0,0.22)] ${noi.includes(c) ? "border border-solid border-white/35 bg-white/20 !text-white backdrop-blur-sm" : "bg-white"}`}>
             {c}
           </motion.span>
         );
@@ -98,7 +100,7 @@ export default function ChonKyThi({ onChon, lanTruoc = null, muc = null, tieuDe 
         <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={LO_XO} className="mb-5 flex items-center gap-3">
           <Leon cam={leon} size={56} className="shrink-0" />
           <div className="min-w-0">
-            <h2 className="m-0 text-xl font-extrabold leading-tight text-ink sm:text-2xl">{tieuDe || tr("Bạn luyện cho kỳ thi nào?", "Quel examen préparez-vous ?", "Which exam are you preparing?")}</h2>
+            <h1 className="m-0 text-xl font-extrabold leading-tight text-ink sm:text-2xl">{tieuDe || tr("Bạn luyện cho kỳ thi nào?", "Quel examen préparez-vous ?", "Which exam are you preparing?")}</h1>
             <p className="m-0 mt-0.5 text-sm text-soft">{moTa || tr("Mỗi kỳ thi có lộ trình luyện riêng. Bạn đổi lại được bất cứ lúc nào.", "Chaque examen a son propre parcours. Vous pouvez changer à tout moment.", "Each exam has its own path. You can switch at any time.")}</p>
           </div>
         </motion.div>
@@ -120,14 +122,15 @@ export default function ChonKyThi({ onChon, lanTruoc = null, muc = null, tieuDe 
               <motion.span aria-hidden variants={{ an: { scale: 0.6 }, hien: { scale: 1, transition: LO_XO }, re: { scale: 1.4, transition: LO_XO } }}
                 className="absolute -bottom-24 -left-14 h-56 w-56 rounded-full bg-white/10" />
 
-              <span className="relative flex flex-wrap items-start justify-between gap-2">
+              {/* Điện thoại: nhãn « Lần trước » lên trên hàng biểu tượng (21/12), khỏi rớt dòng lộn xộn. */}
+              <span className="relative flex flex-col-reverse items-start gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-2">
                 <span className="flex gap-1.5">
                   {KY_NANG.map((Icon, n) => (
                     <span key={n} aria-hidden className="grid h-9 w-9 place-items-center rounded-xl bg-white/20"><Icon size={17} /></span>
                   ))}
                 </span>
                 {lanTruoc === k && (
-                  <span className="whitespace-nowrap rounded-full bg-white/20 px-3 py-1.5 text-xs font-bold">{tr("Lần trước bạn ở đây", "Votre dernier choix", "Your last choice")}</span>
+                  <span className="whitespace-nowrap rounded-full border border-solid border-white/35 bg-white/20 px-3 py-1.5 text-xs font-bold">{tr("Lần trước bạn ở đây", "Votre dernier choix", "Your last choice")}</span>
                 )}
               </span>
 
