@@ -53,7 +53,8 @@ export default function LoginSplit({ accounts = [], onLogin }) {
   const rong = useManRong();
   /* "login" | "register" | "reset". Khoang trái mang login HOẶC reset (quên
      mật khẩu là một nhánh của đăng nhập); khoang phải luôn là register. */
-  const [mode, setMode] = useState("login");  const dangKy = mode === "register";
+  /* ?dang-ky=1 (nút « Đăng ký » ở trang chủ, 21/12) mở thẳng khung đăng ký. */
+  const [mode, setMode] = useState(() => (typeof window !== "undefined" && new URLSearchParams(window.location.search).has("dang-ky") ? "register" : "login"));  const dangKy = mode === "register";
   const cheDoTrai = mode === "reset" ? "reset" : "login";
 
   const vo = "flex min-h-screen items-center justify-center bg-[#f4f7fa] p-4 font-sans text-ink transition-colors duration-300 dark:bg-[#131417]";

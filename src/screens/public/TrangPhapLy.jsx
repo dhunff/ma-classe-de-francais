@@ -77,7 +77,7 @@ function Khung({ tieuDe, children, trongApp = false, capNhat = CAP_NHAT }) {
       <div className={`mx-auto max-w-3xl px-5 ${trongApp ? "py-6" : "py-12 sm:py-16"}`}>
         {/* 28/10: đã đăng nhập thì « ← » về trang chủ của vai (route « * » trong App.jsx lo
             việc chọn), chưa đăng nhập mới về trang giới thiệu. */}
-        {!trongApp && <Link to={dangNhap ? "/" : "/gioi-thieu"} className="text-sm font-bold text-primary no-underline">← {dangNhap ? tr("Trang chủ", "Accueil", "Home") : "FRACILE"}</Link>}
+        {!trongApp && <Link to={"/"} className="text-sm font-bold text-primary no-underline">← {dangNhap ? tr("Trang chủ", "Accueil", "Home") : "FRACILE"}</Link>}
         <h1 className="m-0 mt-4 text-[34px] font-bold leading-tight tracking-tight text-ink">{tieuDe}</h1>
         <p className="m-0 mt-2 text-xs text-soft">{tr("Cập nhật lần cuối", "Dernière mise à jour", "Last updated")}: {capNhat}</p>
 

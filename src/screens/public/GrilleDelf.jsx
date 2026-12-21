@@ -66,7 +66,7 @@ export default function GrilleDelf() {
   return (
     <div className="min-h-screen bg-bg">
       <div className="mx-auto max-w-4xl px-4 py-10 sm:px-5 sm:py-14">
-        <Link to="/gioi-thieu" className="text-sm font-bold text-primary no-underline">← FRACILE</Link>
+        <Link to="/" className="text-sm font-bold text-primary no-underline">← FRACILE</Link>
         <h1 className="m-0 mt-4 text-3xl font-extrabold tracking-tight text-ink [text-wrap:balance]">
           {tr("Grille DELF: giám khảo chấm bài Viết và bài Nói thế nào?", "Grilles DELF : comment sont notées l'écrit et l'oral ?", "DELF grids: how writing and speaking are graded")}
         </h1>

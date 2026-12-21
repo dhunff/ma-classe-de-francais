@@ -1,4 +1,7 @@
 {
+  "redirects": [
+    { "source": "/gioi-thieu", "destination": "/", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/(.*)", "destination": "/app.html" }
   ],

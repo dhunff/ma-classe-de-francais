@@ -33,7 +33,7 @@ import DuyetNhanCau from './screens/teacher/DuyetNhanCau.jsx'
 import DanhSachDen from './screens/teacher/DanhSachDen.jsx'
 import TangTruong from './screens/teacher/TangTruong.jsx'
 import SoanBoThe from './screens/teacher/SoanBoThe.jsx'
-import LandingPage from './screens/public/LandingPage.jsx'
+import TrangChu from './screens/public/TrangChu.jsx'
 import { TrangFAQ, TrangDieuKhoan, TrangBaoMat } from './screens/public/TrangPhapLy.jsx'
 import HuyNhanMail from './screens/public/HuyNhanMail.jsx'
 const TraCuuChungNhan = React.lazy(() => import('./screens/public/TraCuuChungNhan.jsx'))
@@ -430,7 +430,13 @@ function AppInner() {
             {/* Trang giới thiệu công khai. Là CỬA TRƯỚC cho khách chưa
                 đăng nhập từ 24/09 (theo chủ dự án); /decouvrir vẫn mở được
                 bằng đường dẫn trực tiếp. */}
-            <Route path="/gioi-thieu" element={<LandingPage />} />
+            {/* 21/12 (chủ dự án): trang chủ vào thẳng giao diện dùng được; trang giới
+                thiệu cũ bỏ hẳn, /gioi-thieu chuyển về /. Người đã đăng nhập vào /
+                vẫn về trang chủ của vai mình. */}
+            <Route path="/" element={session
+              ? <Navigate to={ROLE_HOME[session.role] || "/login"} replace />
+              : <TrangChu lang={lang} langs={LANGS} onLang={setLang} />} />
+            <Route path="/gioi-thieu" element={<Navigate to="/" replace />} />
             {/* Hai trang pháp lý — công khai, ngoài vỏ app, không cần đăng nhập:
                 người đọc chúng thường là người CHƯA có tài khoản và đang quyết
                 định có tạo hay không. */}
@@ -448,7 +454,7 @@ function AppInner() {
             <Route path="/ngu-phap/:ma" element={<NguPhap congKhai />} />
 
             <Route path="*" element={
-              <Navigate to={session ? (ROLE_HOME[session.role] || "/login") : "/gioi-thieu"} replace />
+              <Navigate to={session ? (ROLE_HOME[session.role] || "/login") : "/"} replace />
             } />
           </Routes>
           {session?.role === "eleve" && <HoiLeon />}
