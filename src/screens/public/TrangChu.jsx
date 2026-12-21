@@ -10,6 +10,7 @@ import { useSeo } from "../../shared/seo.js";
 import { Leon } from "../../shared/leon.jsx";
 import { TAT_CA, CAP, BAI_CONG_KHAI } from "../../content/nguPhap/index.js";
 import { TheNguoi } from "./TeamSection.jsx";
+import { ThanhTrenCongKhai, ChanTrangCongKhai, HienDan } from "./KhungCongKhai.jsx";
 import { DOI_NGU } from "./doiNgu.js";
 
 /* Trang chủ công khai (21/12/2026, theo chủ dự án): khách vào là DÙNG ĐƯỢC
@@ -27,35 +28,6 @@ import { DOI_NGU } from "./doiNgu.js";
  * Ô tra ngữ pháp lọc ngay trên máy từ TAT_CA, không gọi mạng. */
 
 const boDau = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
-
-/* Hiện dần khi cuộn tới, so le theo `tre` (ms). `xucGiac`: sau khi hiện xong thì
-   thẻ nhấc lên khi rê chuột, lún nhẹ khi bấm. Giảm chuyển động thì hiện ngay. */
-function HienDan({ children, className = "", tre = 0, xucGiac = false, refNgoai, as: Tag = "div", ...con }) {
-  const ref = useRef(null);
-  const ganRef = (el) => { ref.current = el; if (refNgoai) refNgoai.current = el; };
-  const [thay, setThay] = useState(false);
-  const [xong, setXong] = useState(false);
-  useEffect(() => {
-    const giam = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (giam || !("IntersectionObserver" in window)) { setThay(true); setXong(true); return undefined; }
-    const ob = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setThay(true); ob.disconnect(); } }, { rootMargin: "280px 0px", threshold: 0.05 });
-    if (ref.current) ob.observe(ref.current);
-    return () => ob.disconnect();
-  }, []);
-  /* Hết lượt hiện (độ trễ + 550 ms) thì bỏ lớp hiện dần, trả transform cho hover. */
-  useEffect(() => {
-    if (!thay || xong) return undefined;
-    const id = setTimeout(() => setXong(true), tre + 600);
-    return () => clearTimeout(id);
-  }, [thay, xong, tre]);
-  return (
-    <Tag ref={ganRef} {...con} data-thay={thay ? "1" : "0"}
-      className={`${xong ? (xucGiac ? "mcf-xuc-giac" : "") : "mcf-hien"} ${className}`}
-      style={xong ? undefined : { transitionDelay: `${tre}ms` }}>
-      {children}
-    </Tag>
-  );
-}
 
 /* Gắn data-offscreen="true" khi vùng khuất hẳn (lề 150 px), CSS dừng mọi hiệu ứng lặp bên trong. */
 function useTamDungKhiKhuat() {
@@ -155,7 +127,6 @@ function HuyHieuXoay() {
 export default function TrangChu({ lang, langs, onLang }) {
   const [q, setQ] = useState("");
   const [cap, setCap] = useState(null);
-  const [daCuon, setDaCuon] = useState(false);
   const [tuXoay, setTuXoay] = useState(0);
   /* Léon « lắng nghe »: rê chuột vào Léon / bóng thoại, hoặc ô tra đang được chọn. */
   const [reLeon, setReLeon] = useState(false);
@@ -165,14 +136,6 @@ export default function TrangChu({ lang, langs, onLang }) {
   const refB01 = useTamDungKhiKhuat();
   const refKet = useTamDungKhiKhuat();
   const dieuHuong = useNavigate();
-  /* Thanh trên đổi kiểu khi rời đỉnh sân khấu (24px). */
-  useEffect(() => {
-    const xem = () => setDaCuon(window.scrollY >= 24);
-    xem();
-    window.addEventListener("scroll", xem, { passive: true });
-    window.addEventListener("resize", xem, { passive: true });
-    return () => { window.removeEventListener("scroll", xem); window.removeEventListener("resize", xem); };
-  }, []);
   /* Cụm từ xoay vòng; giảm chuyển động thì đứng yên ở cụm đầu. */
   useEffect(() => {
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return undefined;
@@ -199,38 +162,21 @@ export default function TrangChu({ lang, langs, onLang }) {
   }, [q, cap]);
   const dangTra = q.trim() || cap;
   /* Nút « Tìm » / Enter: mở bài khớp đầu tiên, không có thì sang trang ngữ pháp. */
-  const timNgay = (e) => { e.preventDefault(); dieuHuong(ketQua[0] ? `/ngu-phap/${ketQua[0].ma}` : "/ngu-phap"); };
+  const timNgay = (e) => { e.preventDefault(); dieuHuong(q.trim() && ketQua[0] ? `/ngu-phap/${ketQua[0].ma}` : duongNguPhap); };
+  /* Sang trang Ngữ pháp mang theo từ khoá + trình độ đang chọn (trang đó đọc ?q= và ?cap=). */
+  const duongNguPhap = (() => {
+    const ts = new URLSearchParams();
+    if (q.trim()) ts.set("q", q.trim());
+    if (cap) ts.set("cap", cap);
+    const chuoi = ts.toString();
+    return chuoi ? `/ngu-phap?${chuoi}` : "/ngu-phap";
+  })();
   const khoa = <Lock size={13} className="shrink-0 text-soft" aria-label={tr("Cần tài khoản", "Compte requis", "Account needed")} />;
 
   return (
     <div className="min-h-screen bg-bg">
       {/* ── THANH TRÊN: trong suốt khi ở đỉnh sân khấu, thu về nền mờ khi cuộn ── */}
-      <nav className={`fixed inset-x-0 top-0 z-50 border-0 border-b border-solid transition-all duration-300 ${daCuon ? "border-line/80 bg-surface/85 shadow-sm backdrop-blur-xl" : "border-transparent bg-transparent py-2"}`}>
-        <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:gap-6 sm:px-8">
-          <Link to="/" className={`flex items-center gap-2 text-lg font-extrabold tracking-tight no-underline transition-colors ${daCuon ? "text-ink" : "text-white"}`}>
-            <img src="/logo-fracile.webp" alt="" width={34} height={34} className="h-[34px] w-[34px] object-contain" />FRACILE<span className={daCuon ? "text-primary" : "text-sky-300"}>.</span>
-          </Link>
-          <div className="hidden flex-1 items-center gap-6 text-sm font-semibold lg:flex">
-            {[["/ngu-phap", tr("Ngữ pháp", "Grammaire", "Grammar")], ["/decouvrir/entrainement", tr("Luyện thi", "S'entraîner", "Practice")], ["/grille-delf", "Grille DELF"], ["/lich-thi-delf", tr("Lịch thi", "Calendrier", "Exam dates")], ["/faq", "FAQ"]].map(([to, ten]) => (
-              <Link key={to} to={to} className={`no-underline transition-colors ${daCuon ? "text-soft hover:text-ink" : "text-white/90 hover:text-white"}`}>{ten}</Link>
-            ))}
-          </div>
-          <div className="ml-auto flex items-center gap-2">
-            {onLang && langs && (
-              <div className={`hidden items-center rounded-full border border-solid p-0.5 sm:flex ${daCuon ? "border-transparent bg-surface2" : "border-white/20 bg-white/15 backdrop-blur"}`} role="group" aria-label={tr("Ngôn ngữ", "Langue", "Language")}>
-                {langs.map(([ma, , ten, nhan]) => (
-                  <button key={ma} type="button" onClick={() => onLang(ma)} title={ten} aria-pressed={lang === ma}
-                    className={`cursor-pointer rounded-full border-0 px-2.5 py-1 font-sans text-xs font-extrabold transition-colors ${lang === ma
-                      ? (daCuon ? "bg-surface text-ink shadow-sm" : "bg-white text-primary shadow-sm")
-                      : (daCuon ? "bg-transparent text-soft hover:text-ink" : "bg-transparent text-white/85 hover:text-white")}`}>{nhan}</button>
-                ))}
-              </div>
-            )}
-            <Link to="/login" className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-bold no-underline transition-colors sm:px-4 ${daCuon ? "text-ink hover:bg-surface2" : "text-white/90 hover:bg-white/10 hover:text-white"}`}><LogIn size={15} />{tr("Đăng nhập", "Connexion", "Sign in")}</Link>
-            <Link to="/login?dang-ky=1" className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-sm font-extrabold no-underline transition-all hover:-translate-y-0.5 ${daCuon ? "bg-primary text-white shadow-md shadow-primary/30" : "bg-white text-primary shadow-lg"}`}>{tr("Đăng ký", "S'inscrire", "Sign up")}</Link>
-          </div>
-        </div>
-      </nav>
+      <ThanhTrenCongKhai heroToi lang={lang} langs={langs} onLang={onLang} />
 
       {/* ── SÂN KHẤU HERO ──
           Nền gradient xanh là NGOẠI LỆ có chủ ý với quy tắc 2 (màu viết cứng), cùng
@@ -282,6 +228,7 @@ export default function TrangChu({ lang, langs, onLang }) {
               {dangTra && (
                 <div className="mt-3 rounded-2xl border border-solid border-line bg-surface p-2.5 shadow-xl">
                   {ketQua.length ? (
+                    <>
                     <ul className="m-0 grid max-h-72 list-none gap-1 overflow-y-auto p-0 sm:grid-cols-2">
                       {ketQua.map((b) => (
                         <li key={b.ma}>
@@ -293,8 +240,10 @@ export default function TrangChu({ lang, langs, onLang }) {
                         </li>
                       ))}
                     </ul>
+                    <Link to={duongNguPhap} className="mt-1 flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-bold text-primary no-underline hover:bg-primary-soft">{tr("Xem tất cả ở trang Ngữ pháp", "Tout voir dans la grammaire", "See all in Grammar")} <ArrowRight size={15} /></Link>
+                    </>
                   ) : (
-                    <p className="m-0 p-2 text-sm text-soft">{tr("Chưa thấy bài khớp. Thử từ khác, hoặc ", "Aucune leçon trouvée. Essayez un autre mot, ou ", "No lesson found. Try another word, or ")}<Link to="/ngu-phap" className="font-bold text-primary no-underline">{tr("xem mọi bài ngữ pháp", "voir toute la grammaire", "browse all grammar")}</Link>.</p>
+                    <p className="m-0 p-2 text-sm text-soft">{tr("Chưa thấy bài khớp. Thử từ khác, hoặc ", "Aucune leçon trouvée. Essayez un autre mot, ou ", "No lesson found. Try another word, or ")}<Link to={duongNguPhap} className="font-bold text-primary no-underline">{tr("xem mọi bài ngữ pháp", "voir toute la grammaire", "browse all grammar")}</Link>.</p>
                   )}
                 </div>
               )}
@@ -523,33 +472,7 @@ export default function TrangChu({ lang, langs, onLang }) {
         </HienDan>
       </section>
 
-      {/* Dải phân cách mềm phía trên chân trang */}
-      <div aria-hidden className="mx-auto mt-24 h-px max-w-5xl bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
-
-      {/* ── CHÂN TRANG ── */}
-      <footer className="mt-10 bg-primary px-6 pb-8 pt-12 text-white dark:bg-[#0e1526]">
-        <div className="mx-auto grid max-w-6xl gap-8 md:grid-cols-[1.4fr_1fr_1fr]">
-          <div>
-            <span className="flex items-center gap-2 text-xl font-extrabold"><img src="/logo-fracile.webp" alt="" width={36} height={36} className="h-9 w-9 object-contain" />FRACILE</span>
-            <p className="m-0 mt-3 max-w-sm text-sm leading-relaxed text-blue-100">{tr("Học tiếng Pháp và luyện thi DELF, DALF, TCF bằng tiếng Việt.", "Apprendre le français et préparer le DELF, le DALF, le TCF, en vietnamien.", "Learn French and prepare for the DELF, DALF and TCF, in Vietnamese.")}</p>
-            {/* Miễn trừ liên kết: giữ nguyên văn từ /dieu-khoan (xem ghi chú cũ ở lịch sử LandingPage). */}
-            <p className="m-0 mt-3 max-w-sm text-xs leading-relaxed text-blue-200">{tr("FRACILE là nền tảng luyện thi độc lập, không liên kết với France Éducation international hay đơn vị tổ chức DELF, DALF. Điểm trên FRACILE không phải kết quả thi chính thức.", "FRACILE est un service de préparation indépendant, sans lien avec France Éducation international ni avec les organisateurs du DELF et du DALF. Les notes FRACILE ne sont pas des résultats officiels.", "FRACILE is an independent exam prep service, not affiliated with France Éducation international or the DELF and DALF organisers. FRACILE scores are not official exam results.")}</p>
-          </div>
-          <div className="grid content-start gap-2 text-sm">
-            <p className="m-0 text-xs font-extrabold uppercase tracking-wider text-blue-200">{tr("Học", "Apprendre", "Learn")}</p>
-            {[["/decouvrir", tr("Thư viện bài tập", "Bibliothèque d'exercices", "Exercise library")], ["/ngu-phap", tr("Ngữ pháp tiếng Pháp", "Grammaire française", "French grammar")], ["/lich-thi-delf", tr("Lịch thi DELF, DALF", "Calendrier DELF, DALF", "DELF, DALF dates")], ["/grille-delf", tr("Grille DELF giải thích", "Grilles DELF expliquées", "DELF grids explained")]].map(([to, ten]) => (
-              <Link key={to} to={to} className="text-white no-underline hover:text-blue-100">{ten}</Link>
-            ))}
-          </div>
-          <div className="grid content-start gap-2 text-sm">
-            <p className="m-0 text-xs font-extrabold uppercase tracking-wider text-blue-200">{tr("Hỗ trợ", "Aide", "Support")}</p>
-            {[["/faq", tr("Câu hỏi thường gặp", "Questions fréquentes", "FAQ")], ["/login", tr("Đăng nhập", "Connexion", "Sign in")], ["/dieu-khoan", tr("Điều khoản sử dụng", "Conditions d'utilisation", "Terms of use")], ["/bao-mat", tr("Chính sách bảo mật", "Politique de confidentialité", "Privacy policy")]].map(([to, ten]) => (
-              <Link key={to} to={to} className="text-white no-underline hover:text-blue-100">{ten}</Link>
-            ))}
-          </div>
-        </div>
-        <p className="m-0 mx-auto mt-10 max-w-6xl border-0 border-t border-solid border-white/15 pt-6 text-sm text-blue-100">© 2026 FRACILE</p>
-      </footer>
+      <ChanTrangCongKhai />
     </div>
   );
 }

@@ -34,6 +34,7 @@ import DanhSachDen from './screens/teacher/DanhSachDen.jsx'
 import TangTruong from './screens/teacher/TangTruong.jsx'
 import SoanBoThe from './screens/teacher/SoanBoThe.jsx'
 import TrangChu from './screens/public/TrangChu.jsx'
+import { KhungXuongNguPhap } from './screens/public/KhungCongKhai.jsx'
 import { TrangFAQ, TrangDieuKhoan, TrangBaoMat } from './screens/public/TrangPhapLy.jsx'
 import HuyNhanMail from './screens/public/HuyNhanMail.jsx'
 const TraCuuChungNhan = React.lazy(() => import('./screens/public/TraCuuChungNhan.jsx'))
@@ -208,9 +209,12 @@ function AppInner() {
   }, []);
 
   if (loading || !authChecked) {
+    /* Trang Ngữ pháp công khai: khung xương cùng bố cục thay cho dòng « Đang tải… »
+       (21/12), để lúc chờ kiểm phiên trang không chớp trắng. */
+    const laNguPhap = typeof window !== "undefined" && window.location.pathname.startsWith("/ngu-phap");
     return (
       <div className={"mcf-root" + (dark ? " mcf-dark" : "")}>
-        <p className="p-8 text-center text-soft">{t("loading")}</p>
+        {laNguPhap ? <KhungXuongNguPhap /> : <p className="p-8 text-center text-soft">{t("loading")}</p>}
       </div>
     );
   }
@@ -450,8 +454,8 @@ function AppInner() {
                 nhập, bài khác hiện khoá. Kênh thu hút từ tìm kiếm như Vivoire. */}
             <Route path="/grille-delf" element={<GrilleDelf />} />
             <Route path="/lich-thi-delf" element={<LichThiDelf />} />
-            <Route path="/ngu-phap" element={<NguPhap congKhai />} />
-            <Route path="/ngu-phap/:ma" element={<NguPhap congKhai />} />
+            <Route path="/ngu-phap" element={<NguPhap congKhai lang={lang} langs={LANGS} onLang={setLang} />} />
+            <Route path="/ngu-phap/:ma" element={<NguPhap congKhai lang={lang} langs={LANGS} onLang={setLang} />} />
 
             <Route path="*" element={
               <Navigate to={session ? (ROLE_HOME[session.role] || "/login") : "/"} replace />

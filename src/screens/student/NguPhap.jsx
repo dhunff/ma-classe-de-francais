@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, BookA, Check, XCircle, AlertTriangle, Lightbulb, RotateCcw, Dumbbell, CircleCheck, Lock, LogIn } from "lucide-react";
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { ArrowLeft, ArrowRight, BookA, Check, XCircle, AlertTriangle, Lightbulb, RotateCcw, Dumbbell, CircleCheck, Lock, LogIn, Search, X, Compass, Sparkles, ChevronRight } from "lucide-react";
 import { Khoi } from "../../shared/KhoiNoiDung.jsx";
 import { supabase } from "../../storageShim.js";
 import { tr } from "../../shared/i18n.jsx";
@@ -13,6 +13,7 @@ import { ghiCauNguPhap } from "../../shared/onHomNay.js";
 import { useSeo } from "../../shared/seo.js";
 import HocTapTab from "./HocTapTab.jsx";
 import { choTrong } from "../../shared/choTrong.jsx";
+import KhungCongKhai, { HienDan } from "../public/KhungCongKhai.jsx";
 import GiaiThichNguPhap from "./GiaiThichNguPhap.jsx";
 import { boDau, chuanCham, khoangCach, tronPa, ghepSap, dungCauNguPhap } from "../../content/nguPhap/cham.js";
 
@@ -300,7 +301,8 @@ function TrangBai({ bai, ketQua, onGhi, goc, congKhai }) {
   const i = TAT_CA.findIndex((b) => b.ma === bai.ma);
   const sau = TAT_CA[i + 1];
   const dau = useRef(null);
-  useEffect(() => { dau.current?.scrollIntoView({ block: "start" }); }, [bai.ma]);
+  /* Trang công khai: về đỉnh cửa sổ để thấy cả đường dẫn dưới thanh trên cố định. */
+  useEffect(() => { if (congKhai) window.scrollTo(0, 0); else dau.current?.scrollIntoView({ block: "start" }); }, [bai.ma, congKhai]);
   const cacPhan = useMemo(() => chiaPhan(bai), [bai]);
   const [daLam, setDaLam] = useState({});
   const [dangXem, setDangXem] = useState("a");
@@ -335,7 +337,7 @@ function TrangBai({ bai, ketQua, onGhi, goc, congKhai }) {
       </header>
 
       {/* Màn hẹp: dải chữ cái dính trên đầu khi cuộn */}
-      <nav className="no-scrollbar sticky top-0 z-10 -mx-4 mt-4 flex gap-2 overflow-x-auto bg-bg px-4 py-2 lg:hidden">
+      <nav className={`no-scrollbar sticky ${congKhai ? "top-16" : "top-0"} z-10 -mx-4 mt-4 flex gap-2 overflow-x-auto bg-bg px-4 py-2 lg:hidden`}>
         {mucLuc.map((m) => (
           <button key={m.khoa} type="button" onClick={() => toi(m.id)} title={m.ten}
             className={`flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border-0 px-3 py-1.5 font-sans text-sm font-extrabold ${dangXem === m.khoa ? "bg-primary text-on-primary" : m.xong ? "bg-ok-soft text-ok" : "bg-surface text-ink"}`}>
@@ -347,7 +349,7 @@ function TrangBai({ bai, ketQua, onGhi, goc, congKhai }) {
 
       <div className="lg:mt-6 lg:grid lg:grid-cols-[250px_minmax(0,1fr)] lg:items-start lg:gap-6">
         {/* Màn rộng: mục lục cột trái, dính theo khi cuộn */}
-        <aside className="hidden lg:sticky lg:top-4 lg:block">
+        <aside className={`hidden lg:sticky lg:block ${congKhai ? "lg:top-20" : "lg:top-4"}`}>
           <nav className="rounded-3xl border border-solid border-line bg-surface p-4">
             <p className="m-0 px-2 text-xs font-extrabold uppercase tracking-wider text-soft">{tr("Các phần của bài", "Plan de la leçon", "Lesson outline")}</p>
             <ol className="m-0 mt-2 grid list-none gap-1 p-0">
@@ -374,7 +376,7 @@ function TrangBai({ bai, ketQua, onGhi, goc, congKhai }) {
 
         <div className="min-w-0">
           {cacPhan.map((ph) => (
-            <div key={`${bai.ma}-${ph.chu}`} id={`phan-${ph.chu}`} data-phan={ph.chu} className="scroll-mt-16 lg:scroll-mt-4">
+            <div key={`${bai.ma}-${ph.chu}`} id={`phan-${ph.chu}`} data-phan={ph.chu} className={congKhai ? "scroll-mt-32 lg:scroll-mt-20" : "scroll-mt-16 lg:scroll-mt-4"}>
               <article className="mt-6 rounded-3xl bg-surface p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] first:mt-0 sm:p-7">
                 <h2 className="m-0 flex items-center gap-3 text-lg font-extrabold text-ink">
                   <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-primary text-sm text-on-primary">{ph.chu}</span>{ph.ten}
@@ -388,7 +390,7 @@ function TrangBai({ bai, ketQua, onGhi, goc, congKhai }) {
               )}
             </div>
           ))}
-          <div id="phan-on-tap" data-phan="on" className="mt-10 scroll-mt-16 lg:scroll-mt-4">
+          <div id="phan-on-tap" data-phan="on" className={`mt-10 ${congKhai ? "scroll-mt-32 lg:scroll-mt-20" : "scroll-mt-16 lg:scroll-mt-4"}`}>
             <ThucHanh key={bai.ma} bai={bai} tieuDe={tr("Ôn tập cả bài", "Révision de la leçon", "Lesson review")} onXong={onGhi} />
           </div>
           {!congKhai && <LuyenThem bai={bai} />}
@@ -398,26 +400,49 @@ function TrangBai({ bai, ketQua, onGhi, goc, congKhai }) {
               <ArrowRight size={18} />
             </Link>
           )}
+          {congKhai && <MoiDangKy />}
         </div>
       </div>
     </div>
   );
 }
 
-/* Khung trang công khai (16/10): khách chưa đăng nhập đọc được 2–3 bài đầu mỗi trình độ
- * (BAI_CONG_KHAI) ở /ngu-phap, ngoài vỏ app. Bài khác hiện khoá + nút đăng nhập. */
-function KhungCongKhai({ children }) {
+/* Khối mời tạo tài khoản ở cuối bài công khai (21/12). Nền gradient viết cứng là
+   ngoại lệ có chủ ý như dải mời trang chủ: chữ trên nó luôn trắng. */
+function MoiDangKy() {
   return (
-    <div className="min-h-screen bg-bg">
-      <div className="sticky top-0 z-20 border-0 border-b border-solid border-line bg-surface/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
-          <Link to="/" className="flex items-center gap-2 text-lg font-extrabold text-primary no-underline"><img src="/logo-fracile.webp" alt="" width={32} height={32} className="h-8 w-8 object-contain" /> FRACILE</Link>
-          <Link to="/ngu-phap" className="text-sm font-bold text-ink no-underline">{tr("Ngữ pháp tiếng Pháp", "Grammaire française", "French grammar")}</Link>
-          <Link to="/login" className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-bold text-on-primary no-underline hover:opacity-90"><LogIn size={15} /> {tr("Đăng nhập", "Connexion", "Sign in")}</Link>
+    <HienDan className="relative mt-8 overflow-hidden rounded-[2rem] bg-gradient-to-br from-indigo-600 via-primary to-sky-500 p-6 text-white shadow-[0_20px_50px_rgba(37,99,235,0.28)] sm:p-8">
+      <span aria-hidden className="absolute -left-16 -top-16 h-48 w-48 rounded-full bg-white/10" />
+      <div className="relative flex items-center gap-5">
+        <div className="min-w-0 flex-1">
+          <p className="m-0 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-extrabold uppercase tracking-wider"><Sparkles size={13} /> {tr("Bạn vừa học xong bài này!", "Leçon terminée !", "Lesson done!")}</p>
+          <p className="m-0 mt-3 text-xl font-extrabold leading-snug sm:text-2xl" style={{ textWrap: "balance" }}>{tr("Tạo tài khoản miễn phí để lưu kết quả làm bài, mở lộ trình DELF và hỏi đáp ngữ pháp trực tiếp cùng AI Léon", "Créez un compte gratuit pour garder vos résultats, ouvrir le parcours DELF et poser vos questions de grammaire à Léon, l'IA", "Create a free account to save your results, unlock the DELF path and ask Léon, the AI, your grammar questions")}</p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Link to="/login?dang-ky=1" className="inline-flex items-center gap-2 rounded-2xl bg-white px-5 py-2.5 text-sm font-extrabold text-primary no-underline shadow-lg transition-transform hover:-translate-y-0.5">{tr("Tạo tài khoản miễn phí", "Créer un compte gratuit", "Create a free account")} <ArrowRight size={16} /></Link>
+            <Link to="/login" className="inline-flex items-center gap-2 rounded-2xl border border-solid border-white/40 px-5 py-2.5 text-sm font-bold text-white no-underline transition-colors hover:bg-white/10"><LogIn size={15} /> {tr("Đăng nhập", "Connexion", "Sign in")}</Link>
+          </div>
         </div>
+        <Leon cam="phap" size={120} className="mcf-leon-bay shrink-0 drop-shadow-[0_14px_20px_rgba(0,0,0,0.3)] max-sm:hidden" />
       </div>
-      {children}
-    </div>
+    </HienDan>
+  );
+}
+
+/* Khung trang công khai: thanh trên kính mờ + chân trang dùng chung với trang chủ
+ * (21/12). Trang đọc bài, bài khoá, bài xếp trình độ có đường dẫn « Trang chủ /
+ * Ngữ pháp / … » ngay dưới thanh trên. */
+function DuongDan({ muc }) {
+  return (
+    <nav aria-label={tr("Đường dẫn", "Fil d'Ariane", "Breadcrumb")} className="mx-auto max-w-6xl px-4 pt-20">
+      <ol className="m-0 flex list-none flex-wrap items-center gap-1 p-0 text-xs font-semibold text-soft">
+        {muc.map(([ten, to], i) => (
+          <li key={i} className="flex items-center gap-1">
+            {i > 0 && <ChevronRight size={13} aria-hidden className="opacity-60" />}
+            {to ? <Link to={to} className="text-soft no-underline hover:text-primary">{ten}</Link> : <span className="text-ink">{ten}</span>}
+          </li>
+        ))}
+      </ol>
+    </nav>
   );
 }
 function BaiKhoa({ bai }) {
@@ -490,7 +515,7 @@ function XepTrinhDo({ goc }) {
   );
 }
 
-export default function NguPhap({ congKhai = false }) {
+export default function NguPhap({ congKhai = false, lang, langs, onLang }) {
   const goc = congKhai ? "/ngu-phap" : "/etudiant/ngu-phap";
   const { ma } = useParams();
   const [ketQua, setKetQua] = useState({});
@@ -538,64 +563,180 @@ export default function NguPhap({ congKhai = false }) {
       hasPart: TAT_CA.filter((b) => BAI_CONG_KHAI.has(b.ma)).map((b) => ({ "@type": "LearningResource", name: b.ten, url: `https://www.fracile.vn/ngu-phap/${b.ma}` })),
     },
   });
+  const khung = (noiDung, heroToi = false) => (congKhai
+    ? <KhungCongKhai heroToi={heroToi} lang={lang} langs={langs} onLang={onLang}>{noiDung}</KhungCongKhai>
+    : noiDung);
+  const nhanNP = tr("Ngữ pháp", "Grammaire", "Grammar");
+  const nhanTC = tr("Trang chủ", "Accueil", "Home");
   /* Bài xếp trình độ (17/10): sau mọi hook để giữ thứ tự hook. */
-  if (ma === "xep-trinh-do") return congKhai ? <KhungCongKhai><XepTrinhDo key={pbSua} goc={goc} /></KhungCongKhai> : <XepTrinhDo key={pbSua} goc={goc} />;
+  if (ma === "xep-trinh-do") return khung(<>
+    {congKhai && <DuongDan muc={[[nhanTC, "/"], [nhanNP, "/ngu-phap"], [tr("Xếp trình độ", "Test de niveau", "Placement test")]]} />}
+    <XepTrinhDo key={pbSua} goc={goc} />
+  </>);
   if (ma && bai) {
     const trang = moDuoc(bai) ? <TrangBai key={pbSua} bai={bai} ketQua={ketQua[bai.ma]} onGhi={(d, t) => ghi(bai.ma, d, t)} goc={goc} congKhai={congKhai} /> : <BaiKhoa bai={bai} />;
-    return congKhai ? <KhungCongKhai>{trang}</KhungCongKhai> : trang;
+    return khung(<>
+      {congKhai && <DuongDan muc={[[nhanTC, "/"], [nhanNP, "/ngu-phap"], [tenCap(bai.cap), `/ngu-phap?cap=${bai.cap}`], [bai.ten]]} />}
+      {trang}
+    </>);
   }
+  return khung(<DanhMuc congKhai={congKhai} goc={goc} ketQua={ketQua} moDuoc={moDuoc} />, congKhai);
+}
 
+/* ─────────── Danh mục bài (21/12) ───────────
+ * Ô tìm lọc tức thì theo tên Việt, tên Pháp và từ khoá (không dấu); dải trình độ
+ * dính dưới thanh trên. Trang công khai đọc ?q= và ?cap= (trang chủ chuyển sang
+ * kèm hai tham số này) và ghi lại khi đổi, để chép đường dẫn là giữ được bộ lọc. */
+const boDauTim = (x) => String(x ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
+
+function DanhMuc({ congKhai, goc, ketQua, moDuoc }) {
+  const [thamSo, datThamSo] = useSearchParams();
+  const [q, setQ] = useState(() => thamSo.get("q") ?? "");
+  const capUrl = thamSo.get("cap");
+  const [cap, setCap] = useState(() => (CAP.includes(capUrl) ? capUrl : null));
+  /* Ghi bộ lọc lên URL (replace, không chồng lịch sử). */
+  useEffect(() => {
+    const ts = new URLSearchParams();
+    if (q.trim()) ts.set("q", q.trim());
+    if (cap) ts.set("cap", cap);
+    if (ts.toString() !== thamSo.toString()) datThamSo(ts, { replace: true });
+  }, [q, cap]); // eslint-disable-line react-hooks/exhaustive-deps
+  /* Đổi bộ lọc khi đang ở dưới sâu thì cuộn về đầu danh sách. */
+  const dauDs = useRef(null);
+  const veDau = () => {
+    const el = dauDs.current;
+    if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: "start", behavior: "smooth" });
+  };
+
+  const k = boDauTim(q.trim());
+  const khop = (b) => !k || boDauTim(`${b.ten} ${b.tenFr} ${(b.tuKhoa ?? []).join(" ")}`).includes(k);
+  const loc = TAT_CA.filter(khop);
+  const soTheoCap = Object.fromEntries(CAP.map((c) => [c, loc.filter((b) => b.cap === c).length]));
+  const capHien = CAP.filter((c) => (!cap || c === cap) && soTheoCap[c] > 0);
   const daHoc = TAT_CA.filter((b) => ketQua[b.ma]).length;
-  const danhSach = (
-    <div className="mx-auto max-w-5xl px-4 pb-24 pt-6">
-      {!congKhai && <HocTapTab />}
-      <header className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-rose-500 via-rose-600 to-pink-600 p-6 text-white shadow-[0_20px_50px_rgba(225,29,72,0.28)]">
-        <div className="relative flex items-center gap-4">
-          <Leon cam="hoc" size={110} className="mcf-leon-bay shrink-0 max-sm:h-20 max-sm:w-20" />
-          <div className="min-w-0 flex-1">
-            <p className="m-0 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-[0.2em] text-white/80"><BookA size={14} /> {tr("Học trước, luyện sau", "Apprendre puis pratiquer", "Learn, then practise")}</p>
-            <h1 className="m-0 mt-1 text-3xl font-extrabold tracking-tight">{tr("Học ngữ pháp", "Grammaire", "Grammar")}</h1>
-            <p className="m-0 mt-1 text-sm text-white/85">{tr("Mỗi bài: lý thuyết dễ hiểu, ví dụ, lỗi hay mắc và vài câu thực hành ngay bên dưới.", "Chaque leçon : explications claires, exemples, erreurs fréquentes et exercices.", "Each lesson: clear explanations, examples, common mistakes and quick practice.")}</p>
-            {congKhai
-              ? <p className="m-0 mt-3 inline-flex rounded-full bg-white/20 px-3 py-1 text-xs font-extrabold">{tr(`${BAI_CONG_KHAI.size} bài học miễn phí, không cần đăng nhập`, `${BAI_CONG_KHAI.size} leçons gratuites, sans compte`, `${BAI_CONG_KHAI.size} free lessons, no account needed`)}</p>
-              : <p className="m-0 mt-3 inline-flex rounded-full bg-white/20 px-3 py-1 text-xs font-extrabold tabular-nums">{tr("Đã học", "Leçons faites", "Done")}: {daHoc}/{TAT_CA.length}</p>}
+
+  const oTim = (
+    <div className={`flex items-center gap-2 rounded-2xl p-1.5 ${congKhai ? "bg-white text-slate-900 shadow-[0_20px_50px_rgba(15,23,42,0.28)] focus-within:ring-4 focus-within:ring-sky-300/40" : "border border-solid border-line bg-surface focus-within:border-primary"}`}>
+      <Search size={20} className="ml-2.5 shrink-0 text-primary" />
+      <input value={q} onChange={(e) => { setQ(e.target.value); }} type="text" enterKeyHint="search"
+        placeholder={tr("Tìm bài: passé composé, subjonctif, mạo từ…", "Chercher : passé composé, subjonctif, articles…", "Search: passé composé, subjonctif, articles…")}
+        aria-label={tr("Tìm bài ngữ pháp", "Chercher une leçon", "Search lessons")}
+        className={`min-w-0 flex-1 border-0 bg-transparent py-2 font-sans text-base outline-none sm:text-lg ${congKhai ? "text-slate-900 placeholder:text-slate-500" : "text-ink placeholder:text-soft"}`} />
+      {q && <button type="button" onClick={() => setQ("")} aria-label={tr("Xoá", "Effacer", "Clear")} className={`cursor-pointer border-0 bg-transparent p-1.5 ${congKhai ? "text-slate-500" : "text-soft"}`}><X size={18} /></button>}
+    </div>
+  );
+
+  return (
+    <>
+      {congKhai ? (
+        /* Sân khấu nền xanh như trang chủ (ngoại lệ màu có chủ ý: chữ luôn trắng). */
+        <header className="relative overflow-hidden bg-gradient-to-br from-[#17359E] via-[#2563EB] to-[#4338CA] pb-14 pt-28 text-white dark:from-[#0B132B] dark:via-[#1E3A8A] dark:to-[#312E81] sm:pb-16 sm:pt-32">
+          <span aria-hidden className="pointer-events-none absolute inset-0 [background-image:linear-gradient(rgba(255,255,255,0.07)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.07)_1px,transparent_1px)] [background-size:32px_32px] [mask-image:radial-gradient(ellipse_at_center,black_35%,transparent_80%)]" />
+          <span aria-hidden className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-sky-300/25 blur-3xl" />
+          <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-[1fr_auto]">
+            <div className="min-w-0">
+              <span className="inline-flex items-center gap-2 rounded-full border border-solid border-white/25 bg-white/15 px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider backdrop-blur">
+                <BookA size={14} /> {tr(`${TAT_CA.length} chủ điểm · A0 đến C1`, `${TAT_CA.length} leçons · A0 à C1`, `${TAT_CA.length} topics · A0 to C1`)}
+              </span>
+              <h1 className="m-0 mt-4 text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl" style={{ textWrap: "balance" }}>{tr("Ngữ pháp tiếng Pháp giải thích bằng tiếng Việt", "La grammaire française expliquée en vietnamien", "French grammar explained in Vietnamese")}</h1>
+              <p className="m-0 mt-3 max-w-2xl text-base text-blue-50/90">{tr(`Mỗi bài: lý thuyết dễ hiểu, ví dụ có phát âm, lỗi hay mắc và bài luyện chấm ngay. ${BAI_CONG_KHAI.size} bài đọc miễn phí, không cần tài khoản.`, `Chaque leçon : explications, exemples audio, erreurs fréquentes et exercices corrigés. ${BAI_CONG_KHAI.size} leçons gratuites, sans compte.`, `Each lesson: clear explanations, audio examples, common mistakes and instant practice. ${BAI_CONG_KHAI.size} free lessons, no account needed.`)}</p>
+              <div className="mt-6 max-w-2xl">{oTim}</div>
+            </div>
+            <Leon cam="hoc" size={170} className="mcf-leon-bay hidden shrink-0 drop-shadow-[0_20px_30px_rgba(0,0,0,0.3)] lg:block" />
           </div>
-        </div>
-      </header>
-      <Link to={`${goc}/xep-trinh-do`} className="mt-5 flex items-center justify-between gap-3 rounded-2xl border border-solid border-primary/30 bg-primary-soft p-4 text-primary no-underline hover:opacity-90">
-        <span><span className="block font-extrabold">{tr("Chưa biết bắt đầu từ đâu?", "Vous ne savez pas par où commencer ?", "Not sure where to start?")}</span><span className="block text-sm">{tr("Làm bài kiểm tra xếp trình độ 20 câu.", "Faites le test de niveau (20 questions).", "Take the 20-question placement test.")}</span></span>
-        <ArrowRight size={18} />
-      </Link>
-      {CAP.map((cap) => (
-        <section key={cap} className="mt-8">
-          <h2 className="m-0 mb-3 flex items-center gap-2 text-lg font-extrabold text-ink">
-            <span className={`rounded-xl bg-gradient-to-br ${MAU_CAP[cap]} px-3 py-1 text-sm text-white`}>{tenCap(cap)}</span>
-            {cap === "A0" && <span className="text-sm font-semibold text-soft">{tr("Bảng chữ cái, phát âm, quy tắc đọc", "Alphabet, sons, règles de lecture", "Alphabet, sounds, reading rules")}</span>}
-          </h2>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {TAT_CA.filter((b) => b.cap === cap).map((b, stt) => {
-              const kq = ketQua[b.ma];
-              const khoa = !moDuoc(b);
+        </header>
+      ) : null}
+
+      <div className={`mx-auto max-w-6xl px-4 pb-24 ${congKhai ? "" : "pt-6"}`}>
+        {!congKhai && <HocTapTab />}
+        {!congKhai && (
+          <header className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-rose-500 via-rose-600 to-pink-600 p-6 text-white shadow-[0_20px_50px_rgba(225,29,72,0.28)]">
+            <div className="relative flex items-center gap-4">
+              <Leon cam="hoc" size={110} className="mcf-leon-bay shrink-0 max-sm:h-20 max-sm:w-20" />
+              <div className="min-w-0 flex-1">
+                <p className="m-0 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-[0.2em] text-white/80"><BookA size={14} /> {tr("Học trước, luyện sau", "Apprendre puis pratiquer", "Learn, then practise")}</p>
+                <h1 className="m-0 mt-1 text-3xl font-extrabold tracking-tight">{tr("Học ngữ pháp", "Grammaire", "Grammar")}</h1>
+                <p className="m-0 mt-1 text-sm text-white/85">{tr("Mỗi bài: lý thuyết dễ hiểu, ví dụ, lỗi hay mắc và vài câu thực hành ngay bên dưới.", "Chaque leçon : explications claires, exemples, erreurs fréquentes et exercices.", "Each lesson: clear explanations, examples, common mistakes and quick practice.")}</p>
+                <p className="m-0 mt-3 inline-flex rounded-full bg-white/20 px-3 py-1 text-xs font-extrabold tabular-nums">{tr("Đã học", "Leçons faites", "Done")}: {daHoc}/{TAT_CA.length}</p>
+              </div>
+            </div>
+          </header>
+        )}
+        {!congKhai && <div className="mt-5">{oTim}</div>}
+
+        {/* Dải trình độ, dính dưới thanh trên khi cuộn */}
+        <div ref={dauDs} className={`sticky z-30 -mx-4 mt-4 scroll-mt-20 bg-bg/90 px-4 py-3 backdrop-blur-xl ${congKhai ? "top-16" : "top-0"}`}>
+          <div className="no-scrollbar flex gap-2 overflow-x-auto" role="group" aria-label={tr("Lọc theo trình độ", "Filtrer par niveau", "Filter by level")}>
+            {[null, ...CAP].map((c) => {
+              const chon = cap === c;
+              const so = c ? soTheoCap[c] : loc.length;
               return (
-                <Link key={b.ma} to={`${goc}/${b.ma}`}
-                  className="group flex flex-col gap-2 rounded-2xl border border-solid border-line bg-surface p-4 no-underline transition-all hover:-translate-y-0.5 hover:border-primary hover:shadow-md">
-                  <span className="flex items-start gap-2.5"><span className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-gradient-to-br ${MAU_CAP[b.cap]} text-sm font-extrabold tabular-nums text-white`}>{stt + 1}</span><span className="text-base font-extrabold text-ink">{b.ten}</span></span>
-                  <span lang="fr" className="text-xs italic text-soft">{b.tenFr}</span>
-                  <span className="line-clamp-2 text-sm text-soft">{b.tomTat}</span>
-                  <span className="mt-auto flex items-center justify-between pt-1">
-                    {khoa ? <span className="inline-flex items-center gap-1 rounded-full bg-surface2 px-2.5 py-0.5 text-[11px] font-bold text-soft"><Lock size={11} /> {tr("Cần đăng nhập", "Compte requis", "Sign-in required")}</span>
-                      : congKhai ? <span className="rounded-full bg-ok-soft px-2.5 py-0.5 text-[11px] font-extrabold text-ok">{tr("Miễn phí", "Gratuit", "Free")}</span>
-                      : kq ? <span className="inline-flex items-center gap-1 rounded-full bg-ok-soft px-2.5 py-0.5 text-[11px] font-extrabold text-ok"><Check size={12} /> {kq.diem}/{kq.tong}</span>
-                      : <span className="rounded-full bg-surface2 px-2.5 py-0.5 text-[11px] font-bold text-soft">{tr("Chưa học", "À découvrir", "Not started")}</span>}
-                    <ArrowRight size={15} className="text-primary transition-transform group-hover:translate-x-0.5" />
-                  </span>
-                </Link>
+                <button key={c ?? "tat-ca"} type="button" aria-pressed={chon} onClick={() => { setCap(c); veDau(); }}
+                  className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-solid px-3.5 py-1.5 font-sans text-sm font-extrabold transition-all ${chon ? "border-primary bg-primary text-white shadow-md shadow-primary/25" : "border-line bg-surface text-ink hover:-translate-y-0.5 hover:border-primary/50"}`}>
+                  {c ? tenCap(c) : tr("Tất cả", "Tous", "All")}
+                  <span className={`rounded-full px-1.5 text-[11px] tabular-nums ${chon ? "bg-white/20 text-white" : "bg-surface2 text-soft"}`}>{so}</span>
+                </button>
               );
             })}
           </div>
-        </section>
-      ))}
-    </div>
+        </div>
+
+        {/* Bài xếp trình độ: thẻ Bento nổi bật */}
+        {!k && !cap && (
+          <HienDan className="mt-4">
+            <Link to={`${goc}/xep-trinh-do`} className="group relative flex flex-col gap-4 overflow-hidden rounded-[2rem] border border-solid border-indigo-300/60 bg-gradient-to-br from-indigo-50 via-surface to-sky-50 p-6 text-ink no-underline transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-indigo-500/15 dark:border-indigo-400/30 dark:from-surface dark:via-surface dark:to-surface2 sm:flex-row sm:items-center sm:p-7">
+              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-indigo-500 to-primary text-white shadow-lg shadow-indigo-500/30"><Compass size={26} /></span>
+              <span className="min-w-0 flex-1">
+                <span className="inline-flex rounded-full bg-indigo-600 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">{tr("10 phút · Miễn phí", "10 min · Gratuit", "10 min · Free")}</span>
+                <span className="mt-2 block text-xl font-extrabold">{tr("Chưa biết bắt đầu từ đâu? Kiểm tra xếp trình độ ngữ pháp", "Par où commencer ? Faites le test de niveau", "Not sure where to start? Take the placement test")}</span>
+                <span className="mt-1 block text-sm text-soft">{tr("20 câu, 4 câu mỗi trình độ từ A1 đến C1. Làm xong biết ngay nên học từ bài nào, khỏi đọc lại phần đã vững.", "20 questions, 4 par niveau de A1 à C1. Vous saurez par quelle leçon commencer.", "20 questions, 4 per level from A1 to C1. You will know which lesson to start with.")}</span>
+              </span>
+              <span className="inline-flex shrink-0 items-center gap-2 self-start rounded-2xl bg-primary px-5 py-3 text-sm font-extrabold text-white shadow-md shadow-primary/30 sm:self-center">{tr("Làm bài xếp trình độ", "Faire le test", "Take the test")} <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" /></span>
+            </Link>
+          </HienDan>
+        )}
+
+        {capHien.length === 0 && (
+          <div className="mt-10 rounded-3xl border border-dashed border-line bg-surface p-8 text-center">
+            <p className="m-0 text-lg font-extrabold text-ink">{tr("Chưa thấy bài nào khớp", "Aucune leçon trouvée", "No matching lesson")}</p>
+            <p className="m-0 mt-1 text-sm text-soft">{tr("Thử từ khác, viết không dấu cũng được, hoặc bỏ bộ lọc trình độ.", "Essayez un autre mot, ou retirez le filtre de niveau.", "Try another word, or clear the level filter.")}</p>
+            <button type="button" onClick={() => { setQ(""); setCap(null); }} className="mt-4 cursor-pointer rounded-full border-0 bg-primary px-5 py-2 font-sans text-sm font-bold text-white">{tr("Xem tất cả bài", "Toutes les leçons", "All lessons")}</button>
+          </div>
+        )}
+
+        {capHien.map((c) => (
+          <section key={c} className="mt-8">
+            <h2 className="m-0 mb-3 flex flex-wrap items-center gap-2 text-lg font-extrabold text-ink">
+              <span className={`rounded-xl bg-gradient-to-br ${MAU_CAP[c]} px-3 py-1 text-sm text-white`}>{tenCap(c)}</span>
+              {c === "A0" && <span className="text-sm font-semibold text-soft">{tr("Bảng chữ cái, phát âm, quy tắc đọc", "Alphabet, sons, règles de lecture", "Alphabet, sounds, reading rules")}</span>}
+            </h2>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {TAT_CA.filter((b) => b.cap === c && khop(b)).map((b, stt) => {
+                const kq = ketQua[b.ma];
+                const khoa = !moDuoc(b);
+                const so = TAT_CA.filter((x) => x.cap === c).indexOf(b) + 1;
+                return (
+                  <HienDan key={b.ma} tre={Math.min(stt, 8) * 45} className="h-full">
+                    <Link to={`${goc}/${b.ma}`}
+                      className={`group flex h-full flex-col gap-2 rounded-3xl border border-solid bg-surface p-4 no-underline transition-all duration-300 hover:-translate-y-1 hover:shadow-lg active:translate-y-0 active:scale-[0.99] ${khoa ? "border-line hover:border-line" : "border-line hover:border-emerald-400/60 hover:shadow-emerald-500/10"}`}>
+                      <span className="flex items-start gap-2.5"><span className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-gradient-to-br ${MAU_CAP[b.cap]} text-sm font-extrabold tabular-nums text-white`}>{so}</span><span className="text-base font-extrabold text-ink">{b.ten}</span></span>
+                      <span lang="fr" className="text-xs italic text-soft">{b.tenFr}</span>
+                      <span className="line-clamp-2 text-sm text-soft">{b.tomTat}</span>
+                      <span className="mt-auto flex items-center justify-between pt-1">
+                        {khoa ? <span className="inline-flex items-center gap-1 rounded-full bg-surface2 px-2.5 py-0.5 text-[11px] font-bold text-soft"><Lock size={11} /> {tr("Cần tài khoản miễn phí", "Compte gratuit requis", "Free account needed")}</span>
+                          : congKhai ? <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300"><BookA size={11} /> {tr("Đọc ngay", "Lire", "Read now")}</span>
+                          : kq ? <span className="inline-flex items-center gap-1 rounded-full bg-ok-soft px-2.5 py-0.5 text-[11px] font-extrabold text-ok"><Check size={12} /> {kq.diem}/{kq.tong}</span>
+                          : <span className="rounded-full bg-surface2 px-2.5 py-0.5 text-[11px] font-bold text-soft">{tr("Chưa học", "À découvrir", "Not started")}</span>}
+                        <ArrowRight size={15} className={`transition-transform group-hover:translate-x-1 ${khoa ? "text-soft" : "text-primary"}`} />
+                      </span>
+                    </Link>
+                  </HienDan>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+      </div>
+    </>
   );
-  return congKhai ? <KhungCongKhai>{danhSach}</KhungCongKhai> : danhSach;
 }
