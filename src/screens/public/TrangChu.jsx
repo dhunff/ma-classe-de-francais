@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { useSeo } from "../../shared/seo.js";
+import TeamSection from "./TeamSection.jsx";
 import { TAT_CA, CAP, BAI_CONG_KHAI } from "../../content/nguPhap/index.js";
 
 /* Trang chủ công khai (21/12/2026, theo chủ dự án): khách vào là DÙNG ĐƯỢC
@@ -203,6 +204,9 @@ export default function TrangChu({ lang, langs, onLang }) {
             ))}
           </div>
         </section>
+
+        {/* ── ĐỘI NGŨ XÂY DỰNG (giữ từ trang giới thiệu cũ, theo chủ dự án 21/12) ── */}
+        <TeamSection />
 
         {/* ── LỜI MỜI ── */}
         <section className="relative mt-14 overflow-hidden rounded-[2rem] bg-gradient-to-br from-indigo-600 via-primary to-sky-500 p-7 text-white sm:p-10">
