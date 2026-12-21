@@ -48,6 +48,8 @@ import { loadHoSo, SU_KIEN_HO_SO } from './shared/profileStore.js'
 import { loadAssignments } from './shared/exerciseStore.js'
 import { supabase } from './storageShim.js'
 import { resolveRole } from './shared/authRole.js'
+import { dongBoAnhFacebook } from './shared/googleAuth.js'
+import { loadDanhTinh, baoDanhTinhDoi } from './shared/identity.js'
 import { loadRoster } from './shared/roster.js'
 import { LANG_KEY, LANGS, I18N, getLang, LangCtx, digKey , datLangHienTai, tr } from "./shared/i18n.jsx";
 
@@ -165,7 +167,11 @@ function AppInner() {
          khẩu chứ không thả vào app như một lần đăng nhập bình thường. */
       if (event === "PASSWORD_RECOVERY") { setRecovery(true); return; }
       if (event === "SIGNED_OUT") { setSession(null); return; }
-      if (sess?.user) setSession(resolveRole(sess.user, accounts));
+      if (sess?.user) {
+        setSession(resolveRole(sess.user, accounts));
+        /* Ảnh Facebook: chép về kho rồi báo AvatarMenu đổi ngay, không đợi tải lại. */
+        dongBoAnhFacebook(sess.user, () => loadDanhTinh().then((dt) => dt && baoDanhTinhDoi(dt)).catch(() => {}));
+      }
     });
 
     return () => { cancelled = true; sub?.subscription?.unsubscribe(); };

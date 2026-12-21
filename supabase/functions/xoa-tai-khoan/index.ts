@@ -6,7 +6,7 @@
  * Thứ tự xoá (service role):
  *   1. Từ chối tài khoản có app_metadata.role khác học sinh (prof, admin…): xoá nhầm tài khoản giáo viên
  *      là mất đề, lớp, quyền chấm. Muốn xoá thì làm tay trong Supabase.
- *   2. Tệp ghi âm bài nói ở bucket `bai-noi`, thư mục `<user_id>/…`.
+ *   2. Tệp ghi âm bài nói ở bucket `bai-noi`, thư mục `<user_id>/…`; ảnh đại diện `anh-dai-dien/<user_id>.jpg`.
  *   3. Các bảng KHÔNG tự xoá theo khi xoá người dùng (đọc pg_constraint 20/11):
  *        submissions.user_id  ON DELETE SET NULL → nếu để thì bài làm còn lại không chủ: xoá trước.
  *        the_bo.tac_gia       ON DELETE RESTRICT → bộ thẻ học sinh tự tạo chặn việc xoá: xoá trước.
@@ -57,6 +57,11 @@ Deno.serve(async (req) => {
     for (let i = 0; i < tep.length; i += 100) {
       const { error } = await admin.storage.from("bai-noi").remove(tep.slice(i, i + 100));
       if (error) throw new Error(`bai-noi: ${error.message}`);
+    }
+    // Ảnh đại diện chép từ Facebook (migration 303). Không có tệp thì remove vẫn không lỗi.
+    {
+      const { error } = await admin.storage.from("anh-dai-dien").remove([`${id}.jpg`]);
+      if (error) throw new Error(`anh-dai-dien: ${error.message}`);
     }
     for (const [bang, cot] of [["submissions", "user_id"], ["the_bo", "tac_gia"]]) {
       const { error } = await admin.from(bang).delete().eq(cot, id);

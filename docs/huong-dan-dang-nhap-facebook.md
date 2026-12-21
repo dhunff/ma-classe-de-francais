@@ -9,6 +9,11 @@ Facebook cho phép đăng ký bằng số điện thoại, nên có người kh�
     npx supabase db push --remote
     npm run check:db
 
+Ảnh đại diện lấy từ Facebook cần thêm migration 303 (kho ảnh, cùng lệnh push trên) và deploy hai hàm:
+
+    npx supabase functions deploy anh-facebook
+    npx supabase functions deploy xoa-tai-khoan
+
 ## 1. Tạo app ở Meta for Developers
 1. Vào https://developers.facebook.com → My Apps → Create App.
 2. Use case: « Authenticate and request data from users with Facebook Login ». Loại app: Consumer (nếu được hỏi).

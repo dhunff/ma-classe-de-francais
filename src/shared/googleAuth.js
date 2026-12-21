@@ -47,3 +47,19 @@ export async function signInWithProvider(provider, { redirectTo } = {}) {
 
 export const signInWithGoogle = (opts) => signInWithProvider("google", opts);
 export const signInWithFacebook = (opts) => signInWithProvider("facebook", opts);
+
+/* Ảnh Facebook → ảnh đại diện (21/12). Edge Function `anh-facebook` chép ảnh
+   về kho FRACILE (link Facebook có hạn, vài tuần là vỡ) và chỉ ghi khi avatar
+   còn trống hoặc vẫn là link Facebook. Gọi mỗi phiên trình duyệt MỘT lần, chỉ
+   cho tài khoản có gắn Facebook; hỏng thì bỏ qua im lặng, ảnh không phải thứ
+   đáng chặn việc học. */
+const DA_DONG_BO_ANH = "mcf-anh-fb";
+export async function dongBoAnhFacebook(user, baoDoi) {
+  try {
+    if (!user?.identities?.some((x) => x.provider === "facebook")) return;
+    if (sessionStorage.getItem(DA_DONG_BO_ANH) === user.id) return;
+    sessionStorage.setItem(DA_DONG_BO_ANH, user.id);
+    const { data } = await supabase.functions.invoke("anh-facebook", { body: {} });
+    if (data?.ma === "DA_CAP_NHAT" && data.avatar) baoDoi?.(data.avatar);
+  } catch { /* bỏ qua */ }
+}

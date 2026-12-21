@@ -77,3 +77,8 @@ verify_jwt = false
 #                  để kiểm, và cổng vào bật cũng không cản được gì
 #
 # Không tắt hàng loạt: mỗi hàm tắt là một quyết định riêng, cần lý do riêng.
+
+# anh-facebook (21/12/2026): chép ảnh Facebook về kho anh-dai-dien. Hàm tự đọc JWT bằng auth.getUser(token)
+# như xoa-tai-khoan, URL ảnh đọc từ identity ở máy chủ, chỉ ghi hồ sơ của chính người gọi.
+[functions.anh-facebook]
+verify_jwt = false
