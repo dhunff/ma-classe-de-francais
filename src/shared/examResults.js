@@ -1,6 +1,8 @@
 import { supabase } from "../storageShim.js";
 import { sectionScore, verdict, chiaLuotThi, gopDiemKyNang } from "../screens/exam/examPaper.js";
 import { giayLamBai } from "./chanDoanThi.js";
+import { docBaiThi } from "./xemLaiThi.js";
+import { diemTcfTuXemLai, laTcf } from "./ketQuaThi.js";
 
 /* Kết quả thi thử của CHÍNH học sinh đang đăng nhập.
  *
@@ -249,6 +251,20 @@ export async function loadMyExamResults() {
       ...verdict(sections),
     });
   }
+
+  /* TCF (22/12): Nghe, Cấu trúc, Đọc /699 tính MỘT lần từ đúng/sai từng câu theo thứ tự đề (câu sau nặng hơn),
+     cùng hàm và cùng dữ liệu với khối chẩn đoán. Trước đó ở đây chia tỉ lệ thẳng (gopDiemKyNang), ra « 582.5 »
+     trong khi khối chẩn đoán ra 559 cho cùng bài. Không đọc được bài thì làm tròn số tỉ lệ cũ, không để số lẻ. */
+  await Promise.all(sittings.filter((st) => laTcf(st.level)).map(async (st) => {
+    const r = await docBaiThi(st.attemptIds).catch(() => ({ ok: false }));
+    st.baiXemLai = r.ok ? r.bai : null;
+    for (const sec of st.sections) {
+      if (!["CO", "CE", "MS"].includes(sec.code)) continue;
+      const d = r.ok ? diemTcfTuXemLai(r.bai, sec.code) : null;
+      sec.points = 699;
+      sec.score = d != null ? d : sec.score == null ? null : Math.round(sec.score);
+    }
+  }));
 
   sittings.sort((a, b) => (a.at < b.at ? 1 : -1));
   return { sittings, error: null };

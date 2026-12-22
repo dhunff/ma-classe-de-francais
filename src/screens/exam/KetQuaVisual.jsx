@@ -38,12 +38,14 @@ export function useDemLen(dich, ms = 900) {
 }
 
 /* Vòng điểm tự vẽ. */
-export function VongDiem({ diem, toiDa, passed, size = 168 }) {
+export function VongDiem({ diem, toiDa, passed, tone, size = 168 }) {
   const so = useDemLen(diem);
   const r = (size - 18) / 2;
   const cv = 2 * Math.PI * r;
   const tl = toiDa ? Math.max(0, Math.min(1, diem / toiDa)) : 0;
-  const mau = passed === true ? "#22c55e" : passed === false ? "#ef4444" : "#f59e0b";
+  const t = tone ?? (passed === true ? "dat" : passed === false ? "chua" : "cho");
+  /* Màu vòng là màu minh hoạ cố định trên nền gradient (không đảo theo bản tối). */
+  const mau = t === "dat" ? "#22c55e" : t === "chua" ? "#fda4af" : t === "cung_co" ? "#fde68a" : "#f59e0b";
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90" aria-hidden="true">
@@ -60,27 +62,83 @@ export function VongDiem({ diem, toiDa, passed, size = 168 }) {
   );
 }
 
-/* Băng kết luận lớn: vòng điểm + Léon + chữ Đạt/Chưa đạt/Chưa kết luận. */
-export function BangKetLuan({ tieuDe, phu, diem, toiDa, passed, children }) {
-  const nen = passed === true ? "from-emerald-500 via-green-500 to-teal-600"
-    : passed === false ? "from-rose-500 via-red-500 to-orange-500"
-      : "from-amber-400 via-orange-400 to-amber-500";
-  const cam = passed === true ? "yeah" : passed === false ? "co-len" : "suy-nghi";
-  const chu = passed === true ? tr("Đạt", "Réussi", "Pass") : passed === false ? tr("Chưa đạt", "Non réussi", "Not passed") : tr("Chưa kết luận", "Non conclu", "Pending");
-  const Icon = passed === true ? Trophy : passed === false ? Target : Hourglass;
+/* Băng kết luận lớn: vòng điểm + Léon + chữ Đạt/Chưa đạt/Chưa kết luận.
+ * 22/12: `tone` (dat | chua | cung_co | cho) ghi đè màu theo `passed`, `chu` ghi đè chữ kết luận, `cam` ghi đè
+ * hình Léon, `pill` là nhãn nhỏ trên tiêu đề (« Luyện lẻ 1 kỹ năng »). Chưa đạt dùng nền slate ngả hồng, không đỏ gắt. */
+const NEN_KET_LUAN = {
+  dat: "from-emerald-500 via-green-500 to-teal-600",
+  chua: "from-slate-600 via-slate-700 to-rose-800",
+  cung_co: "from-amber-500 via-amber-600 to-rose-600",
+  cho: "from-amber-400 via-orange-400 to-amber-500",
+};
+export function BangKetLuan({ tieuDe, phu, diem, toiDa, passed, tone, chu: chuRieng, cam: camRieng, pill, children }) {
+  const t = tone ?? (passed === true ? "dat" : passed === false ? "chua" : "cho");
+  const nen = NEN_KET_LUAN[t] ?? NEN_KET_LUAN.cho;
+  const cam = camRieng ?? (t === "dat" ? "yeah" : t === "cho" ? "suy-nghi" : "co-len");
+  const chu = chuRieng ?? (t === "dat" ? tr("Đạt", "Réussi", "Pass") : t === "cho" ? tr("Chưa kết luận", "Non conclu", "Pending") : tr("Chưa đạt", "Non réussi", "Not passed"));
+  const Icon = t === "dat" ? Trophy : t === "cho" ? Hourglass : Target;
   return (
     <section className={`mcf-cau-vao relative overflow-hidden rounded-3xl bg-gradient-to-br ${nen} p-6 text-white shadow-[0_20px_50px_rgba(0,0,0,0.15)]`}>
       <span aria-hidden className="absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/10" />
       <span aria-hidden className="absolute -bottom-16 left-1/3 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
       <div className="relative flex flex-wrap items-center gap-5">
-        <VongDiem diem={diem} toiDa={toiDa} passed={passed} />
+        <VongDiem diem={diem} toiDa={toiDa} tone={t} />
         <div className="min-w-0 flex-1">
+          {pill && <p className="m-0 mb-1.5 inline-flex rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wide">{pill}</p>}
           {tieuDe && <p className="m-0 text-xs font-extrabold uppercase tracking-[0.18em] text-white/80">{tieuDe}</p>}
           <p className="m-0 mt-1 inline-flex items-center gap-2 text-3xl font-extrabold tracking-tight"><Icon size={28} />{chu}</p>
           {phu && <p className="m-0 mt-1 text-sm text-white/85">{phu}</p>}
           {children}
         </div>
         <Leon cam={cam} size={120} className="mcf-nay shrink-0 drop-shadow-[0_12px_18px_rgba(0,0,0,0.25)] max-sm:hidden" />
+      </div>
+    </section>
+  );
+}
+
+/* Băng kết quả TCF (22/12): KHÔNG có Đạt / Chưa đạt, không điểm liệt. Nền xanh hoàng gia / chàm, đậm dần theo
+ * mức; xám nhạt chỉ khi lượt bỏ dở (không câu nào có điểm). `tt` là tomTatTcf() ở shared/ketQuaThi.js. */
+export function BangKetQuaTcf({ tieuDe, phu, tt, pill, children }) {
+  const boDo = !tt.coDiem;
+  const nen = boDo ? "from-slate-400 via-slate-500 to-slate-600"
+    : tt.tot ? "from-indigo-600 via-blue-700 to-indigo-800" : "from-blue-500 via-indigo-500 to-indigo-600";
+  const ten = { CO: tr("Nghe", "CO", "Listening"), CE: tr("Đọc", "CE", "Reading"), MS: tr("Cấu trúc", "Structures", "Structures"), PE: tr("Viết", "EE", "Writing"), PO: tr("Nói", "EO", "Speaking") };
+  const so = (k) => (k.diem == null ? "–" : String(k.diem).replace(".", ","));
+  return (
+    <section className={`mcf-cau-vao relative overflow-hidden rounded-3xl bg-gradient-to-br ${nen} p-6 text-white shadow-[0_20px_50px_rgba(30,58,138,0.25)]`}>
+      <span aria-hidden className="absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/10" />
+      <div className="relative flex flex-wrap items-center gap-5">
+        <div className="min-w-0 flex-1">
+          {pill && <p className="m-0 mb-1.5 inline-flex rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wide">{pill}</p>}
+          {tieuDe && <p className="m-0 text-xs font-extrabold uppercase tracking-[0.18em] text-white/80">{tieuDe}</p>}
+          {tt.loai === "tp" ? (
+            <p className="m-0 mt-1 text-3xl font-extrabold tracking-tight tabular-nums">
+              {tt.diemChung == null ? tr("Chưa có điểm trắc nghiệm", "Pas encore de score QCM", "No multiple-choice score yet")
+                : <>{tt.diemChung}<span className="text-lg text-white/75"> / 699</span>{" · "}{tt.cap ? `${tr("Trình độ", "Niveau", "Level")} ${tt.cap}` : tr("Chưa đạt A1", "A1 non atteint", "A1 not reached")}</>}
+            </p>
+          ) : (
+            <p className="m-0 mt-1 text-3xl font-extrabold tracking-tight">
+              {tt.nclcChung == null ? tr("Chưa có mức NCLC", "Pas encore de niveau NCLC", "No CLB level yet")
+                : tt.nclcChung >= 4 ? `${tr("Mức NCLC đồng đều:", "NCLC homogène :", "Overall CLB:")} NCLC ${tt.nclcChung}` : tr("Dưới NCLC 4", "Sous NCLC 4", "Below CLB 4")}
+            </p>
+          )}
+          {tt.loai === "tp" && tt.diemChung != null && (
+            <p className="m-0 mt-0.5 text-xs text-white/75">{tr("Trung bình các bài trắc nghiệm đã thi", "Moyenne des épreuves QCM passées", "Average of the multiple-choice tests taken")}</p>
+          )}
+          {phu && <p className="m-0 mt-1 text-sm text-white/85">{phu}</p>}
+          <div className="mt-3 flex flex-wrap gap-2">
+            {tt.ky.map((k) => (
+              <span key={k.code} className="whitespace-nowrap rounded-full bg-white/20 px-3 py-1 text-xs font-extrabold tabular-nums">
+                {ten[k.code] ?? k.code}: {so(k)}/{k.thang}
+                {k.diem != null && k.muc != null && (
+                  <span className="ml-1 text-white/85">({tt.loai === "tp" ? (k.muc || tr("dưới A1", "< A1", "below A1")) : k.muc >= 4 ? `NCLC ${k.muc}` : tr("dưới NCLC 4", "< NCLC 4", "below CLB 4")})</span>
+                )}
+              </span>
+            ))}
+          </div>
+          {children}
+        </div>
+        <Leon cam={tt.tot ? "phap" : "hoc"} size={120} className="mcf-nay shrink-0 drop-shadow-[0_12px_18px_rgba(0,0,0,0.25)] max-sm:hidden" />
       </div>
     </section>
   );

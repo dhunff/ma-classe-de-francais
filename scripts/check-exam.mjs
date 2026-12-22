@@ -10,6 +10,7 @@ import { EXAM_STRUCTURE, sectionScore, verdict, ghiPhan, gomTheoKyNang, NGUONG_P
   chiaLuotThi, gopDiemKyNang }
   from "../src/screens/exam/examPaper.js";
 import { readFileSync } from "node:fs";
+import { tieuDeLuot, tomTatTcf, ketLuanDelf, diemTcfTuXemLai, nhanKyThi, leonKetQua } from "../src/shared/ketQuaThi.js";
 
 /* Bỏ chú thích trước khi soi bằng regex. BẮT BUỘC ở đây: chính các ca bên dưới
    TRÍCH DẪN đoạn mã sai để giải thích vì sao không được viết nó. Không phân
@@ -490,6 +491,57 @@ t("đầu vào null không làm nổ", gomTheoKyNang(null).length, 0);
      nếu ai đưa nó trở lại thì nó phải nằm sau `!coPhanNoi`. */
   const coCanhBaoPO = /không có phần thi nói/.test(ma);
   t("cảnh báo thiếu PO (nếu có) chỉ hiện khi đề thật sự thiếu", !coCanhBaoPO || /\{!coPhanNoi && \(/.test(ma), true);
+}
+/* ── Luật đầu thẻ Kết quả thi (22/12, « Scoring & Exam Rules Engine ») ──
+ * Lỗi thật trên /etudiant/resultats: TCF cộng /699 với /20 thành « /2117 », điểm « 582.5/699 », vạch « 5/699 »,
+ * thẻ đầu và khối chẩn đoán ra hai số khác nhau, và « CHƯA ĐẠT dù tổng điểm đủ » trên lượt 0 điểm. */
+{
+  const tp = tomTatTcf([{ code: "CO", score: 492 }, { code: "MS", score: 559 }, { code: "CE", score: 492 }, { code: "PE", score: 12 }], "TCF_TP");
+  t("TCF Pháp: điểm chung là trung bình 3 bài QCM, số nguyên", tp.diemChung, 514);
+  t("TCF Pháp: điểm chung không cộng điểm /20", tp.diemChung <= 699, true);
+  t("TCF Pháp: bậc CECRL của điểm chung", tp.cap, "C1");
+  t("TCF Pháp: Viết là huy hiệu /20 riêng", tp.ky.find((k) => k.code === "PE")?.thang, 20);
+  t("TCF Pháp: Viết 12/20 là B2", tp.ky.find((k) => k.code === "PE")?.muc, "B2");
+  t("TCF: điểm QCM lẻ làm tròn, không .5", tomTatTcf([{ code: "MS", score: 582.5 }], "TCF_TP").ky[0].diem, 583);
+  const ca = tomTatTcf([{ code: "CO", score: 470 }, { code: "CE", score: 505 }, { code: "PE", score: 11 }, { code: "PO", score: 12 }], "TCF");
+  t("TCF Canada: không có điểm tổng", "diemChung" in ca, false);
+  t("TCF Canada: NCLC chung = mức thấp nhất", ca.nclcChung, 7);
+  t("TCF Canada: NCLC 7 là mức tốt (≥ NCLC 5)", ca.tot, true);
+  t("TCF: lượt bỏ dở 0 điểm thì xám", tomTatTcf([{ code: "CO", score: 0 }], "TCF").coDiem, false);
+  t("TCF Pháp dưới B1 không phải mức tốt", tomTatTcf([{ code: "CO", score: 250 }], "TCF_TP").tot, false);
+  /* Thẻ đầu và khối chẩn đoán gọi CÙNG hàm trên cùng dữ liệu xem lại. */
+  const bai = [{ code: "CO", questions: [{ correct: true, raw: 1 }, { correct: false, raw: 2 }, { correct: null, raw: null }] }];
+  t("điểm TCF từ bài xem lại: câu bỏ trống tính sai", diemTcfTuXemLai(bai, "CO"), diemTcfTuXemLai([{ code: "CO", questions: [{ correct: true, raw: 1 }, { correct: false }, { correct: false }] }], "CO"));
+  const nguonKq = boChuThichJs(readFileSync(new URL("../src/shared/examResults.js", import.meta.url), "utf8"));
+  const nguonBc = boChuThichJs(readFileSync(new URL("../src/screens/exam/BaoCaoThi.jsx", import.meta.url), "utf8"));
+  t("examResults tính điểm TCF bằng diemTcfTuXemLai", /diemTcfTuXemLai\(/.test(nguonKq), true);
+  t("chẩn đoán dùng điểm của thẻ đầu, cùng hàm", /diemTcfTuXemLai\(/.test(nguonBc) && !/diemUocLuongTCF\(/.test(nguonBc), true);
+  t("nhãn kỳ thi không lộ mã TCF_TP", nhanKyThi("TCF_TP"), "TCF Pháp (Tout public)");
+  t("nhãn TCF Canada", nhanKyThi("TCF"), "TCF Canada");
+  t("nhãn DALF C1", nhanKyThi("C1"), "DALF C1");
+  t("tiêu đề TCF Pháp đổi tên đẹp, không lặp", tieuDeLuot("TCF Pháp · Đề 1", "TCF_TP"), "TCF Pháp (Tout public) · Đề 1");
+  t("tiêu đề DELF không lặp tên kỳ thi", tieuDeLuot("DELF B2 · Đề 2", "B2"), "DELF B2 · Đề 2");
+  t("tiêu đề không bao giờ in mã TCF_TP", /TCF_TP/.test(tieuDeLuot("Đề thử", "TCF_TP")), false);
+
+  const sec = (code, score) => ({ code, score, points: 25 });
+  const liet = ketLuanDelf({ sections: [sec("CO", 18), sec("CE", 4.5), sec("PE", 16), sec("PO", 15)], total: 53.5, nguong: 50, passed: false });
+  t("DELF: tổng ≥ 50 + một phần < 5 → điểm liệt", liet.loiLiet?.kieu, "liet");
+  const thap = ketLuanDelf({ sections: [sec("CO", 14), sec("CE", 4.5), sec("PE", 15), sec("PO", 13)], total: 46.5, nguong: 50, passed: false });
+  t("DELF: tổng < 50 → chưa đạt ngưỡng 50 %, không nói « dù tổng điểm đủ »", thap.loiLiet?.kieu, "tong");
+  t("DELF: tổng < 50 vẫn nhắc phần dưới 5/25", thap.loiLiet?.ds?.length, 1);
+  const khong = ketLuanDelf({ sections: [sec("CO", 0), sec("CE", 0), sec("PE", 0), sec("PO", 0)], total: 0, nguong: 50, passed: false });
+  t("DELF: lượt 0 điểm không bao giờ là « dù tổng điểm đủ »", khong.loiLiet?.kieu, "tong");
+  t("DELF: thiếu nguong vẫn so với nửa thang", ketLuanDelf({ sections: [sec("CO", 4)], total: 46.5, maxScored: 100, passed: false }).loiLiet?.kieu, "tong");
+  t("thi lẻ ≥ 12,5/25 → tốt", ketLuanDelf({ sections: [sec("CE", 13)] }, { laLe: true }).nhan, "le_tot");
+  t("thi lẻ 5 đến 12/25 → cần củng cố", ketLuanDelf({ sections: [sec("CE", 9)] }, { laLe: true }).nhan, "le_cung_co");
+  t("thi lẻ < 5/25 → dưới điểm sàn", ketLuanDelf({ sections: [sec("CE", 4)] }, { laLe: true }).nhan, "le_duoi_san");
+  t("thi lẻ không có câu điểm liệt", ketLuanDelf({ sections: [sec("CE", 4)] }, { laLe: true }).loiLiet, null);
+  t("Léon vui khi đạt", leonKetQua("dat"), "phap");
+  t("Léon học khi chưa đạt", leonKetQua("chua"), "hoc");
+
+  const nguonKqUi = boChuThichJs(readFileSync(new URL("../src/screens/student/ExamResults.jsx", import.meta.url), "utf8"));
+  t("ThanhPhan TCF không có vạch ngưỡng 5", /nguong=\{s\.points && !s\.laTcf \? NGUONG_PHAN : null\}/.test(nguonKqUi), true);
+  t("đầu thẻ TCF không dùng BangKetLuan Đạt/Chưa đạt", /laTcf\(s\.level\) \? \(\s*<BangKetQuaTcf/.test(nguonKqUi), true);
 }
 console.log(fail ? `\n${pass} đạt, ${fail} hỏng` : `\n${pass} đạt, 0 hỏng`);
 process.exit(fail ? 1 : 0);

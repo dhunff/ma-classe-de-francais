@@ -7,7 +7,8 @@ import { docBaiThi } from "../../shared/xemLaiThi.js";
 import { chanDoan, keHoach7Ngay, DANG, NGUONG_YEU } from "../../shared/chanDoanThi.js";
 import { chonBaiNguPhap } from "../../shared/GoiYNguPhap.jsx";
 import { grilleToRubric, chuanHoaGrille } from "../../shared/grilleRubric.js";
-import { diemUocLuongTCF, nclcTCF, capTcfTP } from "../../shared/tcfCanada.js";
+import { nclcTCF, capTcfTP } from "../../shared/tcfCanada.js";
+import { diemTcfTuXemLai, laTcf, ketLuanDelf } from "../../shared/ketQuaThi.js";
 
 /* Báo cáo chẩn đoán của một lượt thi (22/12, Phần 4 « Diagnostic Result Report », theo chủ dự án):
  * lưới kết quả từng câu (bấm để mở Studio Chữa Đề đúng câu đó), tỉ lệ đúng theo dạng câu hỏi, điểm
@@ -53,17 +54,30 @@ export function TomTatLiemChinh({ luot, huyHieu }) {
   );
 }
 
-/* Dòng thời gian thực làm + cảnh báo điểm liệt, đặt trong khối kết luận đầu thẻ. */
-export function DongTongKet({ s, nguongPhan }) {
-  const lit = s.sections.filter((x) => x.score != null && x.points === 25 && !x.laTcf && x.score < nguongPhan);
+/* Dòng thời gian thực làm + lời kết luận DELF/DALF, đặt trong khối kết luận đầu thẻ. TCF không có điểm liệt.
+ * 22/12: « CHƯA ĐẠT dù tổng điểm từ 50 % » CHỈ khi tổng thật sự đủ ngưỡng mà có phần dưới 5/25; tổng chưa đủ thì
+ * nói thẳng chưa đạt ngưỡng 50 %, phần dưới 5/25 chỉ là lưu ý (luật ở shared/ketQuaThi.js › ketLuanDelf). */
+export function DongTongKet({ s, nguongPhan, kl = null }) {
+  const k = kl ?? (laTcf(s.level) ? null : ketLuanDelf(s, { nguongPhan }));
   const tl = thoiLuong(s.giayLam);
+  const ll = k?.loiLiet;
   return (
     <>
       {tl && <p className="m-0 mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-extrabold"><Clock size={12} /> {tr("Thời gian thực làm:", "Temps réel :", "Actual time:")} {tl}</p>}
-      {lit.length > 0 && (
-        <p className="m-0 mt-2 flex items-start gap-1.5 rounded-xl bg-white/95 px-3 py-2 text-xs font-bold text-danger">
-          <AlertTriangle size={14} className="mt-0.5 shrink-0" />
-          <span>{tr("Điểm liệt:", "Note éliminatoire :", "Eliminatory score:")} {lit.map((x) => `${x.code} ${String(x.score).replace(".", ",")}/25`).join(", ")} {tr(`dưới ${nguongPhan}/25, nên CHƯA ĐẠT dù tổng điểm đủ.`, `sous ${nguongPhan}/25 : échec même si le total suffit.`, `below ${nguongPhan}/25: not passed even if the total is enough.`)}</span>
+      {k?.nhan?.startsWith("le_") && (
+        <p className="m-0 mt-2 text-sm font-bold text-white/95">
+          {k.nhan === "le_tot" ? tr("Tốt, đạt yêu cầu của kỹ năng này (từ 12,5/25).", "Bien, niveau attendu atteint pour cette compétence (12,5/25 et plus).", "Good, this skill meets the expected level (12.5/25 or more).")
+            : k.nhan === "le_cung_co" ? tr("Cần củng cố: trên điểm sàn 5/25 nhưng chưa tới 12,5/25.", "À consolider : au-dessus de 5/25 mais sous 12,5/25.", "Needs work: above the 5/25 floor but under 12.5/25.")
+              : tr(`Dưới điểm sàn kỹ năng (${nguongPhan}/25): ưu tiên ôn kỹ năng này.`, `Sous le seuil de la compétence (${nguongPhan}/25) : à travailler en priorité.`, `Below the skill floor (${nguongPhan}/25): make it a priority.`)}
+        </p>
+      )}
+      {ll && (ll.kieu === "liet" || ll.ds.length > 0 || ll.kieu === "tong") && (
+        <p className="m-0 mt-2 flex items-start gap-1.5 rounded-xl bg-white/95 px-3 py-2 text-xs font-bold text-ink">
+          <AlertTriangle size={14} className="mt-0.5 shrink-0 text-warn" />
+          <span>{ll.kieu === "liet"
+            ? <>{tr("Điểm liệt:", "Note éliminatoire :", "Eliminatory score:")} {ll.ds.join(", ")} {tr(`dưới ${nguongPhan}/25, nên CHƯA ĐẠT dù tổng điểm đã từ 50 % trở lên.`, `sous ${nguongPhan}/25 : échec malgré un total d'au moins 50 %.`, `below ${nguongPhan}/25: not passed even though the total reached 50%.`)}</>
+            : <>{tr("Chưa đạt ngưỡng 50 % tổng điểm.", "Seuil de 50 % du total non atteint.", "The 50% total threshold is not reached.")}{ll.ds.length > 0 && <> {tr("Lưu ý: kỹ năng dưới 5/25 cần ưu tiên cải thiện:", "À noter, compétence sous 5/25 à améliorer en priorité :", "Note, skill below 5/25 to improve first:")} {ll.ds.join(", ")}.</>}</>}
+          </span>
         </p>
       )}
     </>
@@ -142,10 +156,10 @@ export function BaoCaoChanDoan({ s, tuDong = false, onMoStudio, duLieu = null })
     nhom.push({ bi, ten: `${TEN_KY()[b.code] ?? b.code} · ${tr("Bài", "Ex.", "Ex.")} ${dem[b.code]}`, o: cd.o.filter((x) => x.baiIdx === bi) });
   });
   const D = DANG();
-  const laTcf = String(s.level ?? "").toUpperCase().startsWith("TCF");
-  const tcf = laTcf ? ["CO", "MS", "CE"].map((code) => {
-    const ds = bai.filter((b) => b.code === code).flatMap((b) => b.questions ?? []).map((q) => (q.correct === true ? true : q.correct === false || q.raw == null ? false : null));
-    const diem = diemUocLuongTCF(ds);
+  /* TCF: cùng con số với thẻ đầu (examResults.js tính bằng đúng hàm này trên cùng dữ liệu xem lại). */
+  const tcf = laTcf(s.level) ? ["CO", "MS", "CE"].map((code) => {
+    const sec = s.sections?.find((x) => x.code === code && x.score != null);
+    const diem = sec ? Math.round(sec.score) : diemTcfTuXemLai(bai, code);
     if (diem == null) return null;
     return { code, diem, muc: s.level === "TCF_TP" ? capTcfTP(code, diem) : code === "MS" ? null : nclcTCF(code, diem) };
   }).filter(Boolean) : [];

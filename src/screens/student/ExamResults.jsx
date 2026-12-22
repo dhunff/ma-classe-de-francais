@@ -19,7 +19,9 @@ import { tr } from "../../shared/i18n.jsx";
 import { supabase } from "../../storageShim.js";
 import { Leon } from "../../shared/leon.jsx";
 import NutTieng from "../../shared/NutTieng.jsx";
-import { BangKetLuan, ThanhPhan } from "../exam/KetQuaVisual.jsx";
+import { BangKetLuan, BangKetQuaTcf, ThanhPhan } from "../exam/KetQuaVisual.jsx";
+import { laTcf, tieuDeLuot, tomTatTcf, ketLuanDelf, leonKetQua } from "../../shared/ketQuaThi.js";
+import { nclcTCF, capTcfTP } from "../../shared/tcfCanada.js";
 import GoiYNguPhap from "../../shared/GoiYNguPhap.jsx";
 
 /* Gợi ý ôn ngữ pháp theo câu SAI của buổi thi (17/10): answers.correct = false và
@@ -60,11 +62,23 @@ const ngay = (iso) => {
   });
 };
 
+/* Mức của một phần TCF: TCF Pháp theo CECRL (FEI), TCF Canada theo NCLC (IRCC; MS không có NCLC). */
+function mucTcf(s) {
+  if (s.level === "TCF_TP") {
+    const c = capTcfTP(s.code, s.score);
+    return c ? `${tr("Trình độ", "Niveau", "Level")} ${c}` : c === "" ? tr("Chưa đạt A1", "A1 non atteint", "A1 not reached") : null;
+  }
+  const n = s.code === "MS" ? null : nclcTCF(s.code, s.score);
+  return n == null ? null : n >= 4 ? `NCLC ${n}` : tr("Dưới NCLC 4", "Sous NCLC 4", "Below CLB 4");
+}
+
 function Phan({ s, onTuCham, onVietLai }) {
   const choCham = s.score == null && s.po ? tr("AI đang chấm… hoặc bạn tự chấm", "Correction IA en cours… ou auto-évaluez-vous", "AI grading… or self-assess") : s.score == null ? (s.choCham ? (s.aiLoi === "HET_LUOT" ? tr("Hết 3 lượt AI chấm hôm nay · mai mở lại trang (VIP tới 100 lượt AI/ngày)", "Plus de correction IA aujourd'hui (3 par jour) · revenez demain (VIP : 100 requêtes IA/jour)", "No AI grading left today (3 per day) · come back tomorrow (VIP: 100 AI requests/day)") : s.aiLoi ? tr("AI chưa chấm được, mở lại trang để thử lại", "L'IA n'a pas pu corriger, rouvrez la page pour réessayer", "The AI couldn't grade it, reopen the page to retry") : tr("AI đang chấm…", "Correction IA en cours…", "AI grading…")) : tr("chưa có điểm", "pas encore de note", "no score yet")) : null;
   return (
     <li className="list-none">
-    <ThanhPhan code={s.code} score={s.score} points={s.points} nguong={s.points ? NGUONG_PHAN : null} choCham={choCham}>
+    {/* TCF: không có vạch ngưỡng 5 (đó là luật DELF); dòng phụ là mức NCLC / CECRL của phần. */}
+    <ThanhPhan code={s.code} score={s.score} points={s.points} nguong={s.points && !s.laTcf ? NGUONG_PHAN : null} choCham={choCham}
+      phu={s.laTcf && s.score != null ? mucTcf(s) : null}>
       {/* Nhận xét và điểm từng tiêu chí. Đây là lý do màn hình này tồn tại —
           con số một mình không dạy được gì, "Cohérence 1/3" mới chỉ đúng chỗ
           cần sửa. */}
@@ -197,18 +211,31 @@ function luotCuaBuoi(s, ds) {
     && t <= (l.ket_thuc ? Date.parse(l.ket_thuc) : Date.now()) + 10 * 60 * 1000) ?? null;
 }
 
-function Luot({ s, onTuCham, i = 0, liemChinh = false, luot = null }) {
+export function Luot({ s, onTuCham, i = 0, liemChinh = false, luot = null }) {
   /* 14/11: « Xem lại bài thi ». 22/12 (Phần 4): thành Studio Chữa Đề, mở được thẳng tới một câu từ lưới
      kết quả; báo cáo chẩn đoán tự mở cho buổi thi mới nhất. */
   const [xemLai, setXemLai] = useState(null);
   const [vietLai, setVietLai] = useState(null);
+  /* Thi lẻ một kỹ năng (22/12): buổi thi chỉ có MỘT phần được chấm, thì đánh giá theo chính phần đó. */
+  const laLe = s.sections.filter((x) => x.code !== "—" && Number(x.points) > 0).length === 1;
+  const kl = laTcf(s.level) ? null : ketLuanDelf(s, { laLe, nguongPhan: NGUONG_PHAN });
   return (
     <li className="mcf-cau-vao rounded-3xl border border-solid border-line bg-surface p-4 shadow-[0_8px_30px_rgba(0,0,0,0.04)]" style={{ animationDelay: `${i * 80}ms` }}>
-      <BangKetLuan diem={s.total} toiDa={s.maxScored} passed={s.passed}
-        tieuDe={[s.title, s.level].filter(Boolean).join(" · ")} phu={ngay(s.at)}>
-        <DongTongKet s={s} nguongPhan={NGUONG_PHAN} />
-        <TomTatLiemChinh luot={luot} huyHieu={liemChinh} />
-      </BangKetLuan>
+      {laTcf(s.level) ? (
+        <BangKetQuaTcf tt={tomTatTcf(s.sections, s.level)} tieuDe={tieuDeLuot(s.title, s.level)} phu={ngay(s.at)}
+          pill={laLe ? tr("Luyện lẻ 1 kỹ năng", "Une seule compétence", "Single-skill practice") : null}>
+          <DongTongKet s={s} nguongPhan={NGUONG_PHAN} kl={{}} />
+          <TomTatLiemChinh luot={luot} huyHieu={liemChinh} />
+        </BangKetQuaTcf>
+      ) : (
+        <BangKetLuan diem={s.total} toiDa={s.maxScored} passed={s.passed} tone={kl.tone} cam={leonKetQua(kl.tone)}
+          chu={laLe ? (kl.tone === "dat" ? tr("Tốt", "Bien", "Good") : kl.tone === "cung_co" ? tr("Cần củng cố", "À consolider", "Needs work") : kl.tone === "chua" ? tr("Dưới điểm sàn", "Sous le seuil", "Below the floor") : null) : null}
+          pill={laLe ? tr("Luyện lẻ 1 kỹ năng", "Une seule compétence", "Single-skill practice") : null}
+          tieuDe={tieuDeLuot(s.title, s.level)} phu={ngay(s.at)}>
+          <DongTongKet s={s} nguongPhan={NGUONG_PHAN} kl={kl} />
+          <TomTatLiemChinh luot={luot} huyHieu={liemChinh} />
+        </BangKetLuan>
+      )}
       {liemChinh && (
         <p className="m-0 mt-3 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-indigo-700 to-primary px-3 py-1 text-xs font-extrabold text-white shadow">
           <span aria-hidden>🛡️</span> {tr("Hoàn thành Liêm chính · Chuẩn Hội đồng thi", "Intégrité validée · Conditions officielles", "Integrity completed · Official exam board")}
@@ -217,7 +244,7 @@ function Luot({ s, onTuCham, i = 0, liemChinh = false, luot = null }) {
 
       {/* Còn phần chưa chấm thì KHÔNG đoán kết luận. Nói "bạn đạt rồi" dựa trên
           hai phần ba bài thi là lời nói dối tử tế nhưng vẫn là nói dối. */}
-      {s.passed === null && s.pending.length > 0 && (
+      {!laTcf(s.level) && s.passed === null && s.pending.length > 0 && (
         <p className="m-0 mt-2 text-xs text-soft">
           {tr("Còn", "Encore", "Still")} {s.pending.map((p) => p.code).join(", ")} {tr("chưa có điểm, nên chưa kết luận được.", "n'a pas encore de note, résultat impossible à conclure.", "has no score yet, so no verdict.")}
         </p>
@@ -359,7 +386,7 @@ export default function ExamResults() {
             {Array.isArray(sittings) && sittings.length > 0 && (
               <div className="mt-3 flex flex-wrap gap-2 text-xs font-extrabold">
                 <span className="rounded-full bg-white/20 px-3 py-1">{sittings.length} {tr("lượt thi", "examen(s)", "sitting(s)")}</span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-3 py-1"><Trophy size={12} /> {sittings.filter((x) => x.passed === true).length} {tr("đạt", "réussi(s)", "passed")}</span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-3 py-1"><Trophy size={12} /> {sittings.filter((x) => x.passed === true && !laTcf(x.level) && x.sections.filter((y) => Number(y.points) > 0).length > 1).length} {tr("đạt", "réussi(s)", "passed")}</span>
               </div>
             )}
           </div>

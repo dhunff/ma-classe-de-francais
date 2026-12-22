@@ -121,6 +121,31 @@ const XEM_LAI_MAU = [
               { id: "t1", type: "qcm", prompt: "Écoutez les quatre propositions. Choisissez celle qui correspond à l'image.", payload: { audio: "x.mp3", anh: "https://ouch-prod-var-cdn.icons8.com/rh/illustrations/previews/faWP68YLZ2-CC9Ih.webp", options: ["", "", "", ""] }, answer_key: { answer: 1, model: "A. Une femme dort sous un arbre. B. Une jeune femme lit, allongée sur une couverture. C. Une femme court. D. Une femme écrit." }, raw: 3, correct: false, explanation: "La jeune femme est allongée sur une couverture et lit un livre." },
             ] },
           ];
+/* 22/12: luật đầu thẻ Kết quả thi (Scoring & Exam Rules), dữ liệu giả, không gọi máy chủ (attemptIds rỗng). */
+function KetQuaLuatThu() {
+  const p = (code, score, points, extra = {}) => ({ code, score, points, exerciseId: code, pe: [], cauNgan: [], ...extra });
+  const tcf = (lv) => ({ laTcf: true, level: lv });
+  const ds = [
+    { title: "TCF Pháp · Đề 1", level: "TCF_TP", at: "2026-12-21T09:00:00Z", giayLam: 5400, attemptIds: [],
+      sections: [p("CO", 492, 699, tcf("TCF_TP")), p("MS", 559, 699, tcf("TCF_TP")), p("CE", 492, 699, tcf("TCF_TP")), p("PE", 12, 20, tcf("TCF_TP"))] },
+    { title: "TCF Canada · Đề 1", level: "TCF", at: "2026-12-20T09:00:00Z", giayLam: 7200, attemptIds: [],
+      sections: [p("CO", 470, 699, tcf("TCF")), p("CE", 505, 699, tcf("TCF")), p("PE", 11, 20, tcf("TCF")), p("PO", 12, 20, tcf("TCF"))] },
+    { title: "TCF Canada · Đề 1", level: "TCF", at: "2026-12-19T09:00:00Z", giayLam: null, attemptIds: [],
+      sections: [p("CO", 0, 699, tcf("TCF")), p("CE", 0, 699, tcf("TCF"))] },
+    { title: "DELF B2 · Đề 2", level: "B2", at: "2026-12-18T09:00:00Z", giayLam: 9000, attemptIds: [],
+      sections: [p("CO", 18, 25), p("CE", 4.5, 25), p("PE", 16, 25), p("PO", 15, 25)], total: 53.5, maxScored: 100, toiDa: 100, nguong: 50, passed: false, pending: [] },
+    { title: "DALF C1 · Đề 1", level: "C1", at: "2026-12-17T09:00:00Z", giayLam: 600, attemptIds: [],
+      sections: [p("CO", 0, 25), p("CE", 0, 25), p("PE", 0, 25), p("PO", 0, 25)], total: 0, maxScored: 100, toiDa: 100, nguong: 50, passed: false, pending: [] },
+    { title: "DELF B1 · Đề 3", level: "B1", at: "2026-12-16T09:00:00Z", giayLam: 1500, attemptIds: [],
+      sections: [p("CE", 9, 25)], total: 9, maxScored: 25, toiDa: 25, nguong: 12.5, passed: false, pending: [] },
+  ];
+  return (
+    <ul className="mx-auto m-0 max-w-3xl list-none space-y-4 p-0 py-6">
+      {ds.map((s, i) => <Luot key={i} i={i} s={{ ...s, pending: s.pending ?? [] }} onTuCham={() => {}} />)}
+    </ul>
+  );
+}
+
 function BaoCaoThu() {
   const [mo, setMo] = React.useState(null);
   const s = { title: "DELF B1 · Đề 1", level: "B1", examId: "thu", at: "2026-12-20T09:00:00Z", attemptIds: ["a1", "a2"], giayLam: 5820,
@@ -516,6 +541,7 @@ import NhanXetCauNgan from "./screens/student/NhanXetCauNgan.jsx";
 import NhanXetTCF from "./screens/exam/NhanXetTCF.jsx";
 import XemLaiBaiThi from "./screens/exam/XemLaiBaiThi.jsx";
 import { BaoCaoChanDoan, DongTongKet, TomTatLiemChinh } from "./screens/exam/BaoCaoThi.jsx";
+import { Luot } from "./screens/student/ExamResults.jsx";
 import { BangKetLuan } from "./screens/exam/KetQuaVisual.jsx";
 import PaymentModal from "./screens/student/PaymentModal.jsx";
 import HoiLeon from "./shared/HoiLeon.jsx";
@@ -1479,6 +1505,7 @@ function Preview() {
     ["/etudiant/cham-tcf", "Phiếu AI chấm TCF"],
     ["/etudiant/xem-lai-thi", "Xem lại bài thi"],
     ["/etudiant/bao-cao-thi", "Kết quả thi: báo cáo chẩn đoán + kế hoạch 7 ngày"],
+    ["/etudiant/ket-qua-luat", "Kết quả thi: luật đầu thẻ DELF, DALF, TCF Pháp, TCF Canada"],
     ["/etudiant/mua-vip", "Mua VIP (chuyển khoản, MoMo)"],
     ["/etudiant/hoi-leon", "Hỏi Léon: khung trống có gợi ý"],
     ["/etudiant/hoi-leon-ls", "Hỏi Léon: có lịch sử"],
@@ -1655,6 +1682,7 @@ function Preview() {
           {/* 14/11: xem lại bài thi (dữ liệu giả). */}
           {/* 22/12 (Phần 4): báo cáo chẩn đoán + kế hoạch 7 ngày + Studio, cùng dữ liệu giả. */}
           <Route path="/etudiant/bao-cao-thi" element={<><Controls /><BaoCaoThu /></>} />
+          <Route path="/etudiant/ket-qua-luat" element={<><Controls /><KetQuaLuatThu /></>} />
           <Route path="/etudiant/xem-lai-thi" element={<><Controls /><XemLaiBaiThi tieuDe="DELF B1 · Đề 1" onDong={() => {}} duLieu={XEM_LAI_MAU} /></>} />
           {/* 14/11: phiếu AI chấm Viết TCF (dữ liệu giả, không gọi máy chủ). */}
           <Route path="/etudiant/cham-tcf" element={<><Controls /><div className="mx-auto max-w-2xl rounded-3xl bg-surface p-5"><NhanXetTCF ban={{ diem: 11, cap: "B2", nclc: 7, level: "TCF", ketQua: {
