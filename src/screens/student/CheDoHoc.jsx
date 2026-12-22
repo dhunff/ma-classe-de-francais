@@ -4,6 +4,7 @@ import { tr } from "../../shared/i18n.jsx";
 import { phat } from "../../shared/amThanh.js";
 import { Leon } from "../../shared/leon.jsx";
 import { SU_KIEN_HOI_LEON } from "../../shared/HoiLeon.jsx";
+import { MUC_BO } from "../../shared/mauBo.js";
 import { soGo, nhanGo, soanLuot, coDungTu, tron, goDuoc, boMao, chuanThe } from "../../shared/hocThe.js";
 
 /* Các chế độ học của một bộ Flashcard ngoài lật thẻ (22/12, theo mẫu chủ dự án gửi): trắc nghiệm, nghe rồi gõ, điền
@@ -15,11 +16,13 @@ import { soGo, nhanGo, soanLuot, coDungTu, tron, goDuoc, boMao, chuanThe } from 
 const NUT = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl border-0 px-5 py-3 font-sans text-sm font-extrabold transition-transform active:scale-[0.97] disabled:cursor-default disabled:opacity-50";
 const NUT_VIEN = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-solid border-line bg-surface px-4 py-3 font-sans text-sm font-bold text-ink transition-colors hover:border-primary hover:text-primary";
 const O_GO = "w-full rounded-2xl border-2 border-solid border-line bg-surface2 px-4 py-3.5 font-sans text-lg font-bold text-ink outline-none focus:border-primary";
-const Nhan = ({ children }) => <p className="m-0 text-xs font-extrabold uppercase tracking-[0.14em] text-soft">{children}</p>;
+const Nhan = ({ children }) => <p className="m-0 text-sm font-bold opacity-80">{children}</p>;
+/* Khối câu hỏi mang màu của bộ (biến --nen do LuyenBoThe đặt), cùng giọng với tấm thẻ lật; chữ luôn MUC_BO. */
+const KhoiHoi = ({ children }) => <div className="grid justify-items-center gap-2 rounded-2xl px-5 py-7 text-center max-sm:py-5" style={{ background: "var(--nen)", color: MUC_BO }}>{children}</div>;
 
 /* Tờ giấy trắng chứa bài, cùng chỗ và cùng dáng với tấm thẻ lật. */
 export const To = ({ children, className = "" }) => (
-  <div className={"relative flex h-full min-h-[21rem] w-full flex-col justify-center gap-5 rounded-3xl bg-surface p-7 text-ink shadow-[0_18px_40px_rgba(27,32,51,0.18)] max-sm:p-5 " + className}>{children}</div>
+  <div className={"relative flex h-full min-h-[21rem] w-full flex-col justify-center gap-4 rounded-[1.75rem] bg-surface p-5 text-ink shadow-[0_14px_30px_rgba(27,32,51,0.14)] max-sm:p-3.5 " + className}>{children}</div>
 );
 
 function KetQuaGo({ kq, the }) {
@@ -82,41 +85,41 @@ function MotCau({ cau, doc, dam, onXong }) {
   const themChu = (c) => { const el = o.current; const i = el?.selectionStart ?? go.length, j = el?.selectionEnd ?? i; setGo(go.slice(0, i) + c + go.slice(j)); requestAnimationFrame(() => { el?.focus(); el?.setSelectionRange(i + 1, i + 1); }); };
 
   return (
-    <To>
+    <To className="mcf-cau-vao">
       {kieu === "quiz" && (
-        <div>
+        <KhoiHoi>
           <Nhan>{cau.chieu === "fr" ? tr("Từ này nghĩa là gì?", "Que veut dire ce mot ?", "What does this mean?") : tr("Tiếng Pháp nói thế nào?", "Comment dit-on en français ?", "How do you say it in French?")}</Nhan>
-          <div className="mt-2 flex items-center gap-3">
-            <p lang={cau.chieu === "fr" ? "fr" : "vi"} className="m-0 min-w-0 break-words text-4xl font-extrabold leading-tight tracking-tight text-ink max-sm:text-3xl">{cau.chieu === "fr" ? the.matTruoc : the.matSau}</p>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <p lang={cau.chieu === "fr" ? "fr" : "vi"} className="m-0 min-w-0 break-words text-4xl font-extrabold leading-tight tracking-tight max-sm:text-3xl">{cau.chieu === "fr" ? the.matTruoc : the.matSau}</p>
             {(cau.chieu === "fr" || xongRoi) && <NutLoa onClick={() => doc(the.matTruoc)} />}
           </div>
-        </div>
+        </KhoiHoi>
       )}
       {kieu === "dien" && (
-        <div>
+        <KhoiHoi>
           <Nhan>{tr("Chọn từ hợp với câu", "Choisissez le mot qui convient", "Pick the word that fits")}</Nhan>
-          <p lang="fr" className="m-0 mt-2 text-2xl font-bold leading-relaxed text-ink max-sm:text-xl">
+          <p lang="fr" className="m-0 text-2xl font-bold leading-relaxed max-sm:text-xl">
             {cau.khoet.truoc}
-            {xongRoi ? <span className="rounded-lg bg-ok-soft px-1.5 text-ok">{cau.khoet.tu}</span> : <span aria-label={tr("chỗ trống", "trou", "blank")} className="mx-1 inline-block w-24 border-0 border-b-2 border-solid border-ink align-baseline">&nbsp;</span>}
+            {xongRoi ? <span className="rounded-lg bg-white/80 px-1.5">{cau.khoet.tu}</span> : <span aria-label={tr("chỗ trống", "trou", "blank")} className="mx-1 inline-block w-24 border-0 border-b-2 border-solid border-current align-baseline">&nbsp;</span>}
             {cau.khoet.sau}
           </p>
-          <p className="m-0 mt-1.5 text-sm text-soft">{tr("Nghĩa cần điền:", "Sens :", "Meaning:")} {the.matSau}</p>
-        </div>
+          <p className="m-0 text-sm font-semibold">{tr("Nghĩa cần điền:", "Sens :", "Meaning:")} {the.matSau}</p>
+        </KhoiHoi>
       )}
       {kieu === "nghe" && (
-        <div className="grid justify-items-center gap-3 text-center">
+        <KhoiHoi>
           <button type="button" onClick={() => doc(the.matTruoc)} aria-label={tr("Nghe lại", "Réécouter", "Listen again")}
             className="grid h-24 w-24 cursor-pointer place-items-center rounded-full border-0 text-white shadow-lg transition-transform hover:scale-105 active:scale-95" style={{ background: dam }}><Volume2 size={40} /></button>
           <Nhan>{tr("Nghe rồi gõ lại", "Écoutez et écrivez", "Listen and type")}</Nhan>
-          {goiY && !xongRoi && <p className="m-0 text-sm font-semibold text-ink">{the.matSau}</p>}
-        </div>
+          {goiY && !xongRoi && <p className="m-0 text-sm font-semibold">{the.matSau}</p>}
+        </KhoiHoi>
       )}
       {kieu === "go" && (
-        <div>
+        <KhoiHoi>
           <Nhan>{tr("Gõ bằng tiếng Pháp", "Écrivez en français", "Type it in French")}</Nhan>
-          <p className="m-0 mt-2 break-words text-4xl font-extrabold leading-tight tracking-tight text-ink max-sm:text-3xl">{the.matSau}</p>
-          {goiY && !xongRoi && <p lang="fr" className="m-0 mt-2 text-lg font-bold tracking-[0.25em] text-soft">{boMao(chuanThe(the.matTruoc)).split(" ").map((w) => w[0] + "_".repeat(Math.max(0, w.length - 1))).join("  ")}</p>}
-        </div>
+          <p className="m-0 break-words text-4xl font-extrabold leading-tight tracking-tight max-sm:text-3xl">{the.matSau}</p>
+          {goiY && !xongRoi && <p lang="fr" className="m-0 text-lg font-bold tracking-[0.25em]">{boMao(chuanThe(the.matTruoc)).split(" ").map((w) => w[0] + "_".repeat(Math.max(0, w.length - 1))).join("  ")}</p>}
+        </KhoiHoi>
       )}
 
       {chon ? (
@@ -314,11 +317,11 @@ export function DatCau({ ds, dam, doc, onTienDo, onTiep, onLuu }) {
   const luuCau = async () => { setLuu("dang"); setLuu((await onLuu(the, cau.trim())) ? "ok" : "loi"); };
   return (
     <To>
-      <div>
+      <KhoiHoi>
         <Nhan>{tr("Đặt một câu có từ này", "Faites une phrase avec ce mot", "Write a sentence with this word")}</Nhan>
-        <div className="mt-2 flex items-center gap-3"><p lang="fr" className="m-0 min-w-0 break-words text-4xl font-extrabold leading-tight tracking-tight text-ink max-sm:text-3xl">{the.matTruoc}</p><NutLoa onClick={() => doc(the.matTruoc)} /></div>
-        <p className="m-0 mt-1 text-base text-soft">{the.matSau}</p>
-      </div>
+        <div className="flex flex-wrap items-center justify-center gap-3"><p lang="fr" className="m-0 min-w-0 break-words text-4xl font-extrabold leading-tight tracking-tight max-sm:text-3xl">{the.matTruoc}</p><NutLoa onClick={() => doc(the.matTruoc)} /></div>
+        <p className="m-0 text-base font-semibold">{the.matSau}</p>
+      </KhoiHoi>
       <div className="relative">
         <textarea lang="fr" rows={3} maxLength={300} value={cau} onChange={(e) => { setCau(e.target.value); setBao(null); setLuu(null); }} spellCheck={false}
           aria-label={tr("Câu của bạn", "Votre phrase", "Your sentence")} placeholder={tr("Viết câu tiếng Pháp của bạn…", "Votre phrase en français…", "Your French sentence…")} className={O_GO + " block resize-none pr-14 text-base"} />

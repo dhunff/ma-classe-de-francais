@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
+import { AnimatePresence, LayoutGroup, MotionConfig, motion, useIsPresent, usePresenceData, useReducedMotion } from "framer-motion";
 import {
   ArrowLeft, ChevronLeft, ChevronRight, AlertTriangle, RotateCcw, Frown, ThumbsUp, Zap, Repeat, Layers, CalendarClock, Loader2,
   PartyPopper, SlidersHorizontal, BarChart3, StickyNote, X, Volume2, Shuffle, Palette, Maximize2, Languages, Quote, AudioLines,
-  ListChecks, Headphones, TextCursorInput, PenLine, CloudRain, Keyboard, Sparkles, Lightbulb, Check, RotateCw,
+  ListChecks, Headphones, TextCursorInput, PenLine, CloudRain, Keyboard, Sparkles, Check,
 } from "lucide-react";
 import NutTieng from "../../shared/NutTieng.jsx";
 import { hocBo } from "../../shared/boThe.js";
@@ -10,7 +11,7 @@ import { chamThe } from "../../shared/theGhiNho.js";
 import { themTu, suaTu } from "../../shared/soTu.js";
 import { MUC, xepLichOn, ngayCong, onLai } from "../../shared/sm2.js";
 import { docGiong, dungDoc, coGiong } from "../../shared/docCau.jsx";
-import { MAU_BO, TEN_MAU, MUC_BO, tenNgan } from "../../shared/mauBo.js";
+import { MAU_BO, TEN_MAU, MUC_BO, tenNgan, hinhBo } from "../../shared/mauBo.js";
 import { hopCheDo, TOI_THIEU, CO_LUOT, trangThaiThe, demTrangThai, tron } from "../../shared/hocThe.js";
 import { KY_NANG } from "../../shared/kyNang.js";
 import TheLat3D from "./TheLat3D.jsx";
@@ -19,8 +20,13 @@ import { tr } from "../../shared/i18n.jsx";
 import { phat } from "../../shared/amThanh.js";
 import { Leon } from "../../shared/leon.jsx";
 
-/* Màn học một bộ Flashcard. Làm lại 22/12 theo mẫu chủ dự án gửi: tấm nền màu của bộ, tờ thẻ bên trái, bảng điều
- * khiển bên phải, cột « Tuỳ chỉnh » và hàng « Chế độ học ».
+/* Màn học một bộ Flashcard. Làm lại lần hai 23/12 (chủ dự án: « tự nhận xét và làm lại animation, bố cục, thiết kế »):
+ * thanh tám chế độ trên cùng, sân khấu nền dịu, tấm thẻ mang màu ở giữa, bốn nút chấm ngay dưới thẻ; tuỳ chỉnh gom
+ * vào một bảng bật ra. Cả màn học vừa một màn hình máy tính.
+ *
+ * CHUYỂN ĐỘNG nói đúng việc vừa xảy ra: « Quên » thì thẻ luồn xuống DƯỚI chồng (nó sẽ quay lại cuối buổi), ba mức
+ * nhớ được thì thẻ rời chồng, nhớ càng chắc bay càng cao; mũi tên thì trượt ngang. Mức vừa chấm đóng dấu lên tấm
+ * đang bay. Giảm chuyển động thì chỉ mờ dần.
  *
  * GIỮ NGUYÊN từ bản có lịch ôn (21/09, migration 089):
  * · mở bộ là thấy thẻ ĐẾN HẠN hôm nay theo SM-2, không phải cả bộ; hết thì nói ngày ôn tới;
@@ -28,7 +34,7 @@ import { Leon } from "../../shared/leon.jsx";
  * · ghi hỏng thì DỪNG ở thẻ đó và báo đỏ, không lật sang thẻ sau;
  * · « luyện thêm » không ghi lịch.
  *
- * ĐỔI theo mẫu: bốn nút chấm hiện sẵn, chấm được cả khi chưa lật (nhớ chắc thì khỏi lật). Trước đó nút chỉ hiện
+ * Từ 22/12: bốn nút chấm hiện sẵn, chấm được cả khi chưa lật (nhớ chắc thì khỏi lật). Trước đó nút chỉ hiện
  * sau khi lật để người học cố nhớ trước đã; lời dặn « đoán trước rồi hãy lật » giữ lại ý đó.
  *
  * Chỉ « Lật thẻ » ghi lịch ôn; các chế độ khác (CheDoHoc.jsx) là luyện tập. */
@@ -44,25 +50,32 @@ const NHAN_NUT = () => ({
 });
 const ICON_NUT = { lai: RotateCcw, kho: Frown, tot: ThumbsUp, de: Zap };
 const KIEU_NUT = { lai: "bg-danger-soft text-danger", kho: "bg-warn-soft text-warn", tot: "bg-primary-soft text-primary", de: "bg-ok-soft text-ok" };
-const CHAM_MAU = { lai: "bg-danger", kho: "bg-warn", tot: "bg-primary", de: "bg-ok" };
+/* Cảm giác của từng mức: hiện thay ngày hẹn khi cả ba mức nhớ được ra CÙNG một ngày (hai lần ôn đầu của SM-2 là
+   hằng số 1 và 6 ngày), nếu không ba nút trông giống hệt nhau. */
+const CAM_GIAC = () => ({
+  lai: tr("không nhớ ra", "aucun souvenir", "no idea"),
+  kho: tr("nhớ lờ mờ", "souvenir flou", "a bit hazy"),
+  tot: tr("nghĩ là ra", "après réflexion", "after a think"),
+  de: tr("bật ra ngay", "immédiat", "instantly"),
+});
+const LOI_LEON = () => ({
+  lai: tr("Không sao, lát gặp lại!", "Pas grave, on y revient !", "No worries, we'll see it again!"),
+  kho: tr("Sắp nhớ rồi đấy!", "Presque !", "Almost there!"),
+  tot: tr("Tốt lắm!", "Très bien !", "Nice one!"),
+  de: tr("Đỉnh quá!", "Parfait !", "Nailed it!"),
+});
 const CAM_SAU = { lai: "buon", kho: "hum", tot: "duoc-do", de: "tuyet-voi" };
 
 /* Lần ôn tới nếu bấm nút đó, tính bằng chính onLai của SM-2 trên lịch của thẻ này. */
-const lanToiNeu = (the, k) => {
-  try {
-    const n = onLai(the, MUC[k].q)?.interval_days;
-    if (!(n >= 1)) return "";
-    return k === "lai" ? tr("gặp lại ngay", "tout de suite", "right away")
-      : n === 1 ? tr("ôn lại mai", "demain", "tomorrow") : tr(`sau ${n} ngày`, `dans ${n} jours`, `in ${n} days`);
-  } catch { return ""; }
-};
+const soNgayNeu = (the, k) => { try { return onLai(the, MUC[k].q)?.interval_days ?? 0; } catch { return 0; } };
+const chuNgay = (n) => (n === 1 ? tr("ngày mai", "demain", "tomorrow") : tr(`sau ${n} ngày`, `dans ${n} jours`, `in ${n} days`));
 /* "2026-09-24" → "24/09". Cắt chuỗi, KHÔNG qua `new Date()` (parse theo UTC, lệch ngày). */
 const ngayNgan = (s) => (s ? `${s.slice(8, 10)}/${s.slice(5, 7)}` : "");
 const maThe = (t) => t.card_id ?? t.id;
 
 /* ── Tuỳ chỉnh, nhớ trên máy ── */
 const KHOA = "mcf-hoc-the";
-const MAC_DINH = { giong: "fr-FR", truoc: "fr", viDu: true, phienAm: true, tuDoc: false, tron: false, mau: null, anMeo: false };
+const MAC_DINH = { giong: "fr-FR", truoc: "fr", viDu: true, phienAm: true, tuDoc: false, tron: false, mau: null };
 const docTuyChinh = () => { try { return { ...MAC_DINH, ...JSON.parse(localStorage.getItem(KHOA) || "{}") }; } catch { return { ...MAC_DINH }; } };
 
 const TRANG_THAI = () => [
@@ -110,17 +123,17 @@ function HaiLua({ gt, ds, onDoi, nhan }) {
   );
 }
 const Dong = ({ Icon, ten, children }) => (
-  <div className="flex min-h-9 items-center justify-between gap-2">
+  <div className="flex min-h-10 flex-wrap items-center justify-between gap-x-3 gap-y-1">
     <span className="inline-flex items-center gap-2 whitespace-nowrap text-sm font-bold text-ink"><Icon size={16} className="text-soft" /> {ten}</span>
     {children}
   </div>
 );
 
-function BangTuyChinh({ tc, doi, coPhienAm, coViDu, coCA, mauBo, onPhongTo }) {
+function BangTuyChinh({ tc, doi, coPhienAm, coViDu, coCA, mauBo }) {
   const mau = tc.mau ?? mauBo;
   return (
-    <div className="grid gap-2.5">
-      <p className="m-0 text-xs font-extrabold uppercase tracking-[0.12em] text-soft">{tr("Tuỳ chỉnh", "Réglages", "Settings")}</p>
+    <div className="grid gap-2">
+      <p className="m-0 text-base font-extrabold text-ink">{tr("Tuỳ chỉnh", "Réglages", "Settings")}</p>
       {coCA && <Dong Icon={Volume2} ten={tr("Giọng đọc", "Voix", "Voice")}><HaiLua nhan={tr("Giọng đọc", "Voix", "Voice")} gt={tc.giong} onDoi={(v) => doi({ giong: v })} ds={[["fr-FR", "France"], ["fr-CA", "Québec"]]} /></Dong>}
       <Dong Icon={Languages} ten={tr("Mặt trước", "Recto", "Front")}><HaiLua nhan={tr("Mặt trước", "Recto", "Front")} gt={tc.truoc} onDoi={(v) => doi({ truoc: v })} ds={[["fr", tr("Pháp", "FR", "FR")], ["vi", tr("Việt", "VN", "VN")]]} /></Dong>
       {coPhienAm && <Dong Icon={AudioLines} ten={tr("Phiên âm", "Phonétique", "Phonetics")}><Gat nhan={tr("Phiên âm", "Phonétique", "Phonetics")} bat={tc.phienAm} onDoi={(v) => doi({ phienAm: v })} /></Dong>}
@@ -136,13 +149,12 @@ function BangTuyChinh({ tc, doi, coPhienAm, coViDu, coCA, mauBo, onPhongTo }) {
           ))}
         </div>
       </div>
-      {onPhongTo && <button type="button" onClick={onPhongTo} className="mt-1 inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border-0 bg-surface2 px-3 py-2.5 font-sans text-sm font-bold text-ink hover:text-primary"><Maximize2 size={15} /> {tr("Toàn màn hình", "Plein écran", "Full screen")}</button>}
     </div>
   );
 }
 
 /* Thống kê của chính người học trong bộ này, đọc từ lịch ôn. */
-function ThongKe({ ds, onDong }) {
+function ThongKe({ ds, onDong, onLuyen }) {
   const dem = demTrangThai(ds);
   const kho = [...ds].filter((t) => (t.lapses ?? 0) > 0).sort((a, b) => b.lapses - a.lapses).slice(0, 5);
   const nay = ngayCong(0);
@@ -159,7 +171,9 @@ function ThongKe({ ds, onDong }) {
       </div>
       <div>
         <div className="flex h-3 overflow-hidden rounded-full bg-surface2">{TRANG_THAI().map(([k, , m]) => <span key={k} className={m} style={{ width: `${(dem[k] / Math.max(1, ds.length)) * 100}%` }} />)}</div>
-        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">{TRANG_THAI().map(([k, ten, m]) => <span key={k} className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink"><span className={"h-2.5 w-2.5 rounded-full " + m} />{ten} {dem[k]}</span>)}</div>
+        <div className="mt-3 flex flex-wrap gap-2">{TRANG_THAI().map(([k, ten, m]) => <button key={k} type="button" disabled={!dem[k]} onClick={() => onLuyen(ds.filter((t) => trangThaiThe(t) === k))} title={tr("Luyện riêng nhóm này", "S'entraîner sur ce groupe", "Practise this group")}
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-solid border-line bg-surface2 px-3 py-1.5 font-sans text-sm font-semibold text-ink hover:border-primary disabled:cursor-default disabled:opacity-60 disabled:hover:border-line"><span className={"h-2.5 w-2.5 rounded-full " + m} />{ten} {dem[k]}</button>)}</div>
+        <p className="m-0 mt-2 text-sm text-soft">{tr("Bấm một nhóm để luyện riêng nhóm đó.", "Touchez un groupe pour vous entraîner dessus.", "Tap a group to practise just those cards.")}</p>
       </div>
       <div>
         <p className="m-0 text-sm font-extrabold text-ink">{tr("Thẻ cần ôn trong 7 ngày tới", "Révisions des 7 prochains jours", "Reviews in the next 7 days")}</p>
@@ -205,8 +219,33 @@ function OGhiChu({ the, rieng, onLuu, onDong }) {
   );
 }
 
-/* Nút trên nền màu của bộ: nền trắng mờ, chữ mực cố định (nền không đảo theo sáng tối). */
-const NUT_NEN = "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border-0 bg-white/60 px-3.5 py-2 font-sans text-sm font-bold transition-colors hover:bg-white/90";
+const NUT_TRON = "grid h-10 w-10 max-sm:h-9 max-sm:w-9 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-surface/80 p-0 text-ink transition-colors hover:bg-surface hover:text-primary aria-pressed:bg-primary aria-pressed:text-on-primary aria-expanded:bg-primary aria-expanded:text-on-primary";
+
+/* Tấm thẻ vào và rời chồng. `c` = { muc } khi chấm, { chieu } khi bấm mũi tên. */
+const LO_XO = { type: "spring", stiffness: 300, damping: 27 };
+const DOI_THE = {
+  vao: (c) => (c?.chieu ? { x: 140 * c.chieu, rotate: 4 * c.chieu, opacity: 0 } : { y: 8, scale: 0.97, opacity: 1 }),   // chính là tờ thứ hai của chồng, nên đục sẵn
+  dung: { x: 0, y: 0, rotate: 0, scale: 1, opacity: 1, zIndex: 1, transition: LO_XO },
+  ra: (c) => {
+    if (c?.chieu) return { x: -140 * c.chieu, rotate: -4 * c.chieu, opacity: 0, zIndex: 2, pointerEvents: "none", transition: { duration: 0.24, ease: "easeIn" } };
+    if (c?.muc === "lai") return { x: [0, -190, -6], y: [0, 8, 16], rotate: [0, -9, 0], scale: [1, 0.97, 0.93], opacity: [1, 1, 0], zIndex: [2, 0, 0], pointerEvents: "none", transition: { duration: 0.62, times: [0, 0.48, 1], ease: "easeInOut" } };
+    const di = { kho: [260, 60, 10], tot: [340, -50, 14], de: [120, -380, 9] }[c?.muc] ?? [0, 0, 0];
+    return { x: di[0], y: di[1], rotate: di[2], opacity: [1, 1, 0], zIndex: 2, pointerEvents: "none", transition: { duration: 0.5, ease: [0.5, 0, 0.75, 0.4] } };
+  },
+};
+const MO_DAN = { vao: { opacity: 0 }, dung: { opacity: 1 }, ra: { opacity: 0, transition: { duration: 0.12 } } };
+
+/* Dấu mức vừa chấm, đóng lên tấm ĐANG BAY (tấm đó giữ props cũ nên phải đọc mức qua usePresenceData). */
+function DauCham() {
+  const con = useIsPresent(), c = usePresenceData();
+  if (con || !c?.muc) return null;
+  return (
+    <motion.span aria-hidden initial={{ scale: 1.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.13 }}
+      className="pointer-events-none absolute inset-0 z-20 grid place-items-center">
+      <span className={"-rotate-6 rounded-2xl px-6 py-3 text-2xl font-extrabold shadow-lg " + KIEU_NUT[c.muc]}>{NHAN_NUT()[c.muc]}</span>
+    </motion.span>
+  );
+}
 
 /* `theMau`: chỉ /preview.html dùng: thẻ mẫu, KHÔNG gọi máy chủ, không ghi.
    `nguon`: nguồn thẻ khác bộ giáo viên, vd Sổ từ: { doc(): Promise<thẻ[]|null>, cham(the, q): Promise<{ok, moi, loi}> }.
@@ -232,6 +271,8 @@ export default function LuyenBoThe({ bo, onThoat, theMau, nguon, dsBo, onDoiBo }
   const [moTuy, setMoTuy] = useState(false);
   const [moTk, setMoTk] = useState(false);
   const [moGhi, setMoGhi] = useState(false);
+  const [ra, setRa] = useState({ n: 0 });          // lần đổi thẻ gần nhất: n làm khoá hoạt cảnh, muc hoặc chieu
+  const giam = useReducedMotion();
   const daDung = useRef(new Set());
   const khung = useRef(null);
   const [coCA, setCoCA] = useState(() => coGiong("fr-CA"));
@@ -253,7 +294,7 @@ export default function LuyenBoThe({ bo, onThoat, theMau, nguon, dsBo, onDoiBo }
 
   useEffect(() => {
     let con = true;
-    setTatCa(undefined); setHang([]); setLat(false); setXong(0); setLoi(""); setKetQua(new Map()); setCheDo("on"); setKieu("lat");
+    setTatCa(undefined); setHang([]); setLat(false); setXong(0); setLoi(""); setKetQua(new Map()); setCheDo("on"); setKieu("lat"); setCamLeon("suy-nghi"); setRa({ n: 0 });
     (theMau ? Promise.resolve(theMau) : nguon ? nguon.doc() : hocBo(bo?.id)).then((v) => {
       if (!con) return;
       setTatCa(v);
@@ -272,6 +313,7 @@ export default function LuyenBoThe({ bo, onThoat, theMau, nguon, dsBo, onDoiBo }
   const quaThe = (khoa, moi) => {
     setHang((h) => { const con = h.filter((x) => maThe(x) !== maThe(the)); return khoa === "lai" ? [...con, { ...the, ...moi }] : con; });
     if (khoa !== "lai") setXong((v) => v + 1);
+    setRa((r) => ({ n: r.n + 1, muc: khoa }));
     setCamLeon(CAM_SAU[khoa]); setLat(false); setMoGhi(false);
   };
 
@@ -294,7 +336,7 @@ export default function LuyenBoThe({ bo, onThoat, theMau, nguon, dsBo, onDoiBo }
   };
   const xoay = (chieu) => {
     if (hang.length < 2 || khoaGhi.current) return;
-    phat("tiep"); setLat(false); setMoGhi(false); setLoi("");
+    phat("tiep"); setRa((r) => ({ n: r.n + 1, chieu })); setLat(false); setMoGhi(false); setLoi("");
     setHang((h) => (chieu > 0 ? [...h.slice(1), h[0]] : [h[h.length - 1], ...h.slice(0, -1)]));
   };
   const latThe = () => { phat("lat"); if (!lat && tc.truoc === "vi" && tc.tuDoc) doc(the.matTruoc); setLat(!lat); };
@@ -305,7 +347,8 @@ export default function LuyenBoThe({ bo, onThoat, theMau, nguon, dsBo, onDoiBo }
   const refPhim = useRef(null);
   refPhim.current = (e) => {
     const o = e.target?.tagName || "";
-    if (kieu !== "lat" || !the || moTk || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(o)) return;
+    if (e.key === "Escape" && moTuy) { setMoTuy(false); return; }
+    if (kieu !== "lat" || !the || moTk || moTuy || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(o)) return;
     if (e.key === " " || (e.key === "Enter" && !/BUTTON|A/.test(o))) { e.preventDefault(); latThe(); }
     else if (/^[1-4]$/.test(e.key) && !e.repeat) cham(THU_TU[Number(e.key) - 1]);
     else if (e.key === "ArrowRight") xoay(1);
@@ -317,7 +360,7 @@ export default function LuyenBoThe({ bo, onThoat, theMau, nguon, dsBo, onDoiBo }
     if (!ds?.length || khoaGhi.current) return;
     phat("batDau");
     setKieu("lat"); setCheDo("luyen"); setHang(tron(ds)); setTongPhien(ds.length); setXong(0); setMoTk(false);
-    setKetQua(new Map()); setLat(false); setLoi(""); setCamLeon("suy-nghi");
+    setKetQua(new Map()); setLat(false); setLoi(""); setCamLeon("suy-nghi"); setRa((r) => ({ n: r.n + 1 }));
   };
 
   /* Từ trong sổ chưa ghi nghĩa (`nghia` rỗng) không ra được câu hỏi nào có đáp án. */
@@ -353,7 +396,6 @@ export default function LuyenBoThe({ bo, onThoat, theMau, nguon, dsBo, onDoiBo }
   const { nen, dam } = MAU_BO[tc.mau] ?? MAU_BO[mauBo] ?? MAU_BO.xanh;
   const CD = CHE_DO(), hienTai = CD.find((x) => x.ma === kieu);
   const duThe = kieu === "lat" || hopCheDo(kieu, coNghia).length >= TOI_THIEU[kieu];
-  const dem = demTrangThai(tatCa);
   const dsKetQua = [...ketQua.values()];
   const dsSai = dsKetQua.filter((x) => x.muc === "lai" || x.muc === "kho");
   const lanToi = Array.isArray(tatCa) && tatCa.length ? tatCa.map((x) => x.due_at).filter(Boolean).sort()[0] : null;
@@ -364,16 +406,20 @@ export default function LuyenBoThe({ bo, onThoat, theMau, nguon, dsBo, onDoiBo }
     ? { nhan: tr("Tiếng Pháp", "Français", "French"), chu: t.matTruoc, lang: "fr", phu: tc.phienAm ? t.phienAm : null }
     : { nhan: tr("Nghĩa tiếng Việt", "Sens en vietnamien", "Vietnamese meaning"), chu: t.matSau, lang: "vi", phu: sau ? t.matTruoc : null, langPhu: "fr" });
 
-  const tieuDe = (
-    <>
-      <h2 className="m-0 text-3xl font-extrabold leading-tight tracking-tight max-sm:text-2xl" style={{ color: MUC_BO }}>{moTk ? tr("Thống kê", "Statistiques", "Stats") : hienTai.ten}.</h2>
-      <p className="m-0 mt-1.5 text-[15px] leading-relaxed" style={{ color: MUC_BO }}>{moTk ? tr("Tính từ lịch ôn của chính bạn trong bộ này.", "D'après vos propres révisions dans ce paquet.", "Based on your own reviews in this deck.") : hienTai.dan}</p>
-    </>
+  /* Ba mức nhớ được có ra cùng một ngày không: cùng thì nói ngày MỘT lần dưới hàng nút, nút ghi cảm giác. */
+  const ngayNeu = the && cheDo === "on" ? Object.fromEntries(THU_TU.map((k) => [k, soNgayNeu(the, k)])) : null;
+  const cungNgay = !!ngayNeu && ngayNeu.kho === ngayNeu.tot && ngayNeu.tot === ngayNeu.de;
+  const phuNut = (k) => (!ngayNeu || (cungNgay && k !== "lai") ? CAM_GIAC()[k] : k === "lai" ? tr("gặp lại ngay", "tout de suite", "right away") : chuNgay(ngayNeu[k]));
+  const nutPhongTo = phongTo && <button type="button" onClick={phongTo} aria-label={tr("Toàn màn hình", "Plein écran", "Full screen")} title={tr("Toàn màn hình", "Plein écran", "Full screen")} className={NUT_TRON + " max-sm:hidden"}><Maximize2 size={17} /></button>;
+  const muiTen = (chieu, lop) => (
+    <button type="button" onClick={() => xoay(chieu)} disabled={hang.length < 2} aria-label={chieu < 0 ? tr("Thẻ trước", "Carte précédente", "Previous card") : tr("Thẻ sau", "Carte suivante", "Next card")}
+      className={NUT_TRON + " disabled:cursor-default disabled:opacity-40 disabled:hover:text-ink " + lop}>{chieu < 0 ? <ChevronLeft size={21} /> : <ChevronRight size={21} />}</button>
   );
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-5">
-      <div className="mcf-cau-vao flex items-center gap-3">
+    <MotionConfig reducedMotion="user">
+    <div className="mx-auto max-w-6xl px-4 py-4">
+      <div className="mcf-cau-vao relative z-30 flex items-center gap-3">
         <button type="button" onClick={onThoat} aria-label={tr("Về Flashcard", "Retour aux flashcards", "Back to flashcards")}
           className="group grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full border border-solid border-line bg-surface text-ink shadow-sm transition-colors hover:border-primary hover:text-primary">
           <ArrowLeft size={17} className="transition-transform group-hover:-translate-x-0.5" />
@@ -386,9 +432,18 @@ export default function LuyenBoThe({ bo, onThoat, theMau, nguon, dsBo, onDoiBo }
             </select>
           ) : <h1 className="m-0 truncate text-lg font-extrabold leading-tight text-ink">{tenNgan(bo?.ten)}</h1>}
         </div>
-        <button type="button" onClick={() => setMoTuy(!moTuy)} aria-expanded={moTuy} aria-label={tr("Tuỳ chỉnh", "Réglages", "Settings")}
-          className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full border border-solid border-line bg-surface text-ink lg:hidden"><SlidersHorizontal size={17} /></button>
         <NutTieng />
+        <button type="button" onClick={() => setMoTuy(!moTuy)} aria-expanded={moTuy} disabled={!tatCa?.length}
+          className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full border border-solid border-line bg-surface px-3.5 font-sans text-sm font-bold text-ink shadow-sm transition-colors hover:border-primary hover:text-primary disabled:opacity-50"><SlidersHorizontal size={16} /> <span className="max-sm:hidden">{tr("Tuỳ chỉnh", "Réglages", "Settings")}</span></button>
+        {moTuy && tatCa?.length > 0 && (
+          <>
+            <button type="button" tabIndex={-1} aria-hidden onClick={() => setMoTuy(false)} className="fixed inset-0 z-0 cursor-default border-0 bg-transparent p-0" />
+            <motion.div initial={{ opacity: 0, scale: 0.94, y: -8 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ type: "spring", stiffness: 420, damping: 30 }}
+              className="absolute right-0 top-full z-10 mt-2 max-h-[70vh] w-[min(21rem,100%)] origin-top-right overflow-y-auto rounded-3xl border border-solid border-line bg-surface p-5 shadow-[0_24px_60px_rgba(0,0,0,0.28)]">
+              <BangTuyChinh tc={tc} doi={doi} mauBo={mauBo} coCA={coCA} coPhienAm={tatCa.some((t) => t.phienAm)} coViDu={tatCa.some((t) => t.viDu)} />
+            </motion.div>
+          </>
+        )}
       </div>
 
       {tatCa === undefined ? (
@@ -406,39 +461,115 @@ export default function LuyenBoThe({ bo, onThoat, theMau, nguon, dsBo, onDoiBo }
         </div>
       ) : (
         <>
-          <div className="mt-4 grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_15.5rem]">
-            <aside className={"rounded-3xl border border-solid border-line bg-surface p-4 shadow-sm lg:order-2 lg:block " + (moTuy ? "" : "hidden")}>
-              <BangTuyChinh tc={tc} doi={doi} mauBo={mauBo} coCA={coCA} onPhongTo={phongTo}
-                coPhienAm={tatCa.some((t) => t.phienAm)} coViDu={tatCa.some((t) => t.viDu)} />
-            </aside>
+          {/* ── Tám chế độ: luôn thấy đủ, không phải cuộn xuống mới biết là có ── */}
+          <LayoutGroup id="che-do-hoc">
+            <div role="group" aria-label={tr("Chế độ học", "Modes d'étude", "Study modes")} className="mt-3 grid grid-cols-4 gap-1 rounded-2xl border border-solid border-line bg-surface p-1 shadow-sm md:grid-cols-8">
+              {CD.map(({ ma, Icon, ten, mo }) => {
+                const chon = ma === kieu;
+                return (
+                  <button key={ma} type="button" aria-pressed={chon} title={mo} onClick={() => chonKieu(ma)}
+                    className={"group relative flex min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-0 bg-transparent px-1 py-2 text-center font-sans text-[13px] font-bold leading-tight outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary max-sm:text-xs " + (chon ? "" : "text-soft hover:bg-surface2 hover:text-ink")} style={chon ? { color: MUC_BO } : undefined}>
+                    {chon && <motion.span layoutId="o-chon" aria-hidden className="absolute inset-0 rounded-xl" style={{ background: nen }} transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+                    <Icon size={18} className="relative transition-transform group-hover:-translate-y-0.5 motion-reduce:transition-none" />
+                    <span className="relative">{ten}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </LayoutGroup>
 
-            {/* ── Tấm nền màu ── */}
-            <div ref={khung} className="grid grid-cols-[minmax(0,1fr)] gap-6 rounded-[2rem] p-6 transition-colors duration-300 max-sm:p-4 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] [&:fullscreen]:content-center [&:fullscreen]:overflow-y-auto [&:fullscreen]:rounded-none [&:fullscreen]:p-12"
-              style={{ background: nen, color: MUC_BO }}>
-              <div className="min-w-0">
-                {moTk && <div data-thong-ke className="h-full"><ThongKe ds={tatCa} onDong={() => setMoTk(false)} /></div>}
-                {/* Ẩn chứ không gỡ: mở thống kê giữa chừng không được làm mất lượt đang làm. */}
-                <div className={moTk ? "hidden" : "h-full"}>{!duThe ? (
-                    <To className="items-center text-center">
-                      <Leon cam="hum" size={96} />
-                      <p className="m-0 text-lg font-extrabold text-ink">{kieu === "dien" ? tr("Bộ này chưa có đủ câu ví dụ", "Pas assez d'exemples dans ce paquet", "Not enough example sentences here") : tr("Bộ này chưa đủ từ cho chế độ này", "Pas assez de mots pour ce mode", "Not enough words for this mode")}</p>
-                      <p className="m-0 text-sm text-soft">{tr("Bạn thử một chế độ khác nhé.", "Essayez un autre mode.", "Try another mode.")}</p>
-                      <button type="button" onClick={() => chonKieu("quiz")} className="cursor-pointer rounded-2xl border-0 px-5 py-3 font-sans text-sm font-extrabold text-white" style={{ background: dam }}>{tr("Làm trắc nghiệm", "Faire le quiz", "Take the quiz")}</button>
-                    </To>
-                  ) : kieu === "roi" ? <ChuRoi key={luot.n} tamDung={moTk} ds={luot.ds} dam={dam} doc={doc} onTienDo={(a, b) => setTienDo([a, b])} onLai={(s) => moLuot(kieu, s)} onTiep={() => moLuot(kieu)} />
-                  : kieu === "cau" ? <DatCau key={luot.n} ds={luot.ds} dam={dam} doc={doc} onTienDo={(a, b) => setTienDo([a, b])} onTiep={() => moLuot(kieu)} onLuu={luuGhiChu} />
-                  : kieu !== "lat" ? <LuotHoc key={luot.n} kieu={kieu} ds={luot.ds} tatCa={coNghia} chieu={tc.truoc} doc={doc} dam={dam} onTienDo={(a, b) => setTienDo([a, b])} onLai={(s) => moLuot(kieu, s)} onTiep={() => moLuot(kieu)} />
-                  : the ? (
-                    <div key={idThe} className="mcf-cau-vao h-full">
-                      <TheLat3D dam={dam} daLat={lat} onLat={latThe} conLai={hang.length - 1}
-                        truoc={viMat(the, tc.truoc)} sau={viMat(the, tc.truoc === "fr" ? "vi" : "fr", true)} viDu={tc.viDu ? the.viDu : null}
-                        onNghe={tc.truoc === "fr" || lat ? () => doc(the.matTruoc) : undefined} />
+          {/* ── Sân khấu: nền pha nhạt màu của bộ để tấm thẻ là thứ đậm nhất ── */}
+          <div ref={khung} style={{ "--nen": nen }}
+            className="mt-3 flex flex-col overflow-hidden rounded-[1.75rem] [--tru:36rem] max-sm:[--tru:32rem] bg-[color-mix(in_srgb,var(--nen)_26%,rgb(var(--mcf-surface-rgb)))] p-5 text-ink transition-colors duration-300 dark:bg-[color-mix(in_srgb,var(--nen)_13%,rgb(var(--mcf-surface-rgb)))] max-sm:p-3.5 [&:fullscreen]:[--tru:20rem] [&:fullscreen]:justify-center [&:fullscreen]:overflow-y-auto [&:fullscreen]:rounded-none [&:fullscreen]:p-10">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 max-sm:gap-x-2">
+              <p className="m-0 text-sm font-bold">
+                {moTk ? tr("Tính từ lịch ôn của chính bạn", "D'après vos propres révisions", "Based on your own reviews")
+                  : kieu !== "lat" ? tr("Luyện thêm", "Entraînement", "Practice") : cheDo === "on" ? tr("Ôn theo lịch", "Révision du jour", "Today's review") : tr("Luyện thêm", "Entraînement", "Practice")}
+                {tongTd > 0 && !moTk && <span className="ml-2 tabular-nums opacity-80">{Math.min(td, tongTd)}/{tongTd}</span>}
+              </p>
+              {tongTd > 0 && !moTk && (
+                <div className="h-2.5 min-w-0 flex-1 overflow-hidden rounded-full bg-ink/10 max-sm:order-last max-sm:basis-full">
+                  <motion.div className="h-full rounded-full" style={{ background: nen }} initial={false} animate={{ width: `${(Math.min(td, tongTd) / tongTd) * 100}%` }} transition={{ type: "spring", stiffness: 130, damping: 18 }} />
+                </div>
+              )}
+              <div className="ml-auto flex gap-1.5 max-sm:gap-1">
+                {kieu === "lat" && the && !moTk && <>{muiTen(-1, "sm:hidden")}{muiTen(1, "sm:hidden")}
+                  <button type="button" onClick={() => setMoGhi(!moGhi)} aria-expanded={moGhi} aria-label={tr("Ghi chú", "Note", "Note")} title={tr("Ghi chú", "Note", "Note")} className={NUT_TRON}><StickyNote size={17} /></button></>}
+                <button type="button" onClick={() => setMoTk(!moTk)} aria-pressed={moTk} aria-label={tr("Thống kê", "Statistiques", "Stats")} title={tr("Thống kê", "Statistiques", "Stats")} className={NUT_TRON}><BarChart3 size={17} /></button>
+                {nutPhongTo}
+              </div>
+            </div>
+
+            <div className="relative mx-auto mt-4 w-full max-w-[44rem]">
+              {moTk && <div data-thong-ke><ThongKe ds={tatCa} onDong={() => setMoTk(false)} onLuyen={batDauLuyen} /></div>}
+              {/* Ẩn chứ không gỡ: mở thống kê giữa chừng không được làm mất lượt đang làm. */}
+              <div className={moTk ? "hidden" : ""}>
+                {kieu !== "lat" ? (
+                  <motion.div key={kieu + luot.n} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={LO_XO}>
+                    {!duThe ? (
+                      <To className="items-center text-center">
+                        <Leon cam="hum" size={96} />
+                        <p className="m-0 text-lg font-extrabold text-ink">{kieu === "dien" ? tr("Bộ này chưa có đủ câu ví dụ", "Pas assez d'exemples dans ce paquet", "Not enough example sentences here") : tr("Bộ này chưa đủ từ cho chế độ này", "Pas assez de mots pour ce mode", "Not enough words for this mode")}</p>
+                        <p className="m-0 text-sm text-soft">{tr("Bạn thử một chế độ khác nhé.", "Essayez un autre mode.", "Try another mode.")}</p>
+                        <button type="button" onClick={() => chonKieu("quiz")} className="cursor-pointer rounded-2xl border-0 px-5 py-3 font-sans text-sm font-extrabold text-white" style={{ background: dam }}>{tr("Làm trắc nghiệm", "Faire le quiz", "Take the quiz")}</button>
+                      </To>
+                    ) : kieu === "roi" ? <ChuRoi tamDung={moTk} ds={luot.ds} dam={dam} doc={doc} onTienDo={(a, b) => setTienDo([a, b])} onLai={(s) => moLuot(kieu, s)} onTiep={() => moLuot(kieu)} />
+                    : kieu === "cau" ? <DatCau ds={luot.ds} dam={dam} doc={doc} onTienDo={(a, b) => setTienDo([a, b])} onTiep={() => moLuot(kieu)} onLuu={luuGhiChu} />
+                    : <LuotHoc kieu={kieu} ds={luot.ds} tatCa={coNghia} chieu={tc.truoc} doc={doc} dam={dam} onTienDo={(a, b) => setTienDo([a, b])} onLai={(s) => moLuot(kieu, s)} onTiep={() => moLuot(kieu)} />}
+                    <p className="m-0 mt-4 text-center text-sm">{hienTai.dan} {tr("Không làm đổi lịch ôn.", "Votre planning ne change pas.", "Your schedule stays the same.")}</p>
+                  </motion.div>
+                ) : the ? (
+                  <>
+                    <div className="relative" style={{ height: "clamp(17rem, calc(100dvh - var(--tru)), 30rem)" }}>
+                      {/* Chồng thẻ đứng yên, tấm trên cùng đến rồi đi. */}
+                      {hang.length > 2 && <span aria-hidden className="absolute inset-0 translate-y-4 scale-[0.94] rounded-[1.75rem] opacity-40" style={{ background: nen }} />}
+                      {hang.length > 1 && <span aria-hidden className="absolute inset-0 translate-y-2 scale-[0.97] rounded-[1.75rem] opacity-70" style={{ background: nen }} />}
+                      <AnimatePresence custom={ra} initial={false}>
+                        <motion.div key={ra.n + ":" + idThe} custom={ra} variants={giam ? MO_DAN : DOI_THE} initial="vao" animate="dung" exit="ra" className="absolute inset-0">
+                          <TheLat3D nen={nen} hinh={bo?.soTu ? null : hinhBo(bo ?? {})} daLat={lat} onLat={latThe}
+                            truoc={viMat(the, tc.truoc)} sau={viMat(the, tc.truoc === "fr" ? "vi" : "fr", true)} viDu={tc.viDu ? the.viDu : null}
+                            onNghe={tc.truoc === "fr" || lat ? () => doc(the.matTruoc) : undefined} />
+                          <DauCham />
+                        </motion.div>
+                      </AnimatePresence>
+                      {muiTen(-1, "absolute -left-16 top-1/3 -mt-5 max-lg:hidden")}
+                      {muiTen(1, "absolute -right-16 top-1/3 -mt-5 max-lg:hidden")}
+                      {/* Léon đứng cạnh thẻ, chỉ nói khi vừa có người chấm. */}
+                      <div className="pointer-events-none absolute -left-[8.75rem] bottom-0 hidden w-[7.5rem] flex-col items-center gap-2 xl:flex">
+                        {ra.muc && <motion.span key={ra.n} role="status" initial={{ opacity: 0, scale: 0.7, y: 10 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ type: "spring", stiffness: 420, damping: 22 }}
+                          className="origin-bottom rounded-2xl bg-surface px-3 py-2 text-center text-sm font-bold leading-snug text-ink shadow-md">{LOI_LEON()[ra.muc]}</motion.span>}
+                        <Leon key={"leon" + ra.n} cam={camLeon} size={104} className={ra.muc ? "mcf-nay" : ""} />
+                      </div>
                     </div>
-                  ) : (
-                    /* Hết thẻ đến hạn: nói NGÀY quay lại. */
+
+                    {/* ── Tự chấm ── */}
+                    <div className="mt-8 grid grid-cols-4 gap-2.5 max-sm:mt-7 max-sm:gap-1.5" role="group" aria-label={tr("Bạn nhớ tới đâu?", "Vous vous en souvenez ?", "How well did you know it?")}>
+                      {THU_TU.map((k, j) => (
+                        /* Lật xong thì bốn nút nhún lần lượt: đến lượt bạn chấm. */
+                        <motion.div key={k} animate={lat ? { y: [0, -7, 0] } : { y: 0 }} transition={{ duration: 0.34, delay: lat ? 0.28 + j * 0.05 : 0 }}>
+                          <button type="button" onClick={() => cham(k)} disabled={dangGhi}
+                            className={"group flex h-full w-full cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-0 px-2 py-2.5 text-center font-sans shadow-sm outline-none transition-transform hover:-translate-y-1 focus-visible:ring-4 focus-visible:ring-primary/50 active:translate-y-0 active:scale-[0.98] disabled:opacity-60 motion-reduce:transition-none max-sm:px-1 " + KIEU_NUT[k]}>
+                            <span className="inline-flex items-center gap-1.5 text-[15px] font-extrabold leading-tight max-sm:flex-col max-sm:text-[13px]">{React.createElement(ICON_NUT[k], { size: 17 })} {NHAN_NUT()[k]}</span>
+                            <span className="text-[13px] font-semibold leading-tight text-ink max-sm:text-[11px]">{phuNut(k)}</span>
+                          </button>
+                        </motion.div>
+                      ))}
+                    </div>
+                    {loi && <p role="alert" className="mcf-rung m-0 mt-3 rounded-2xl bg-danger-soft px-4 py-3 text-sm font-semibold text-danger">{loi}</p>}
+                    {moGhi && <OGhiChu key={idThe} the={the} rieng={!!bo?.soTu} onLuu={luuGhiChu} onDong={() => setMoGhi(false)} />}
+                    <p className="m-0 mt-3 text-center text-[13px] leading-snug">
+                      {!ngayNeu ? tr("Luyện thêm không làm đổi lịch ôn.", "L'entraînement ne modifie pas votre planning.", "Extra practice doesn't change your schedule.")
+                        : cungNgay ? tr(`Nhớ được thì hẹn lại ${chuNgay(ngayNeu.tot)}. Nhớ càng chắc, các lần sau càng cách xa.`, `Si vous le savez, prochaine révision ${chuNgay(ngayNeu.tot)}. Plus c'est solide, plus les suivantes s'espacent.`, `If you knew it, next review is ${chuNgay(ngayNeu.tot)}. The surer you are, the wider later gaps get.`)
+                          : tr("Ngày dưới mỗi nút là lần ôn tới của thẻ này.", "Sous chaque bouton : la prochaine révision de cette carte.", "Each button shows when this card comes back.")}
+                      <span className="max-sm:hidden"> {tr("Phím cách để lật, 1 đến 4 để chấm.", "Espace pour retourner, 1 à 4 pour noter.", "Space to flip, 1 to 4 to rate.")}</span>
+                    </p>
+                  </>
+                ) : (
+                  /* Hết thẻ đến hạn: nói NGÀY quay lại. */
+                  <motion.div key="het" initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={LO_XO}>
                     <To className="items-center text-center">
-                      <Leon cam={tongPhien > 0 ? (dsSai.length ? "hum" : "yeah") : "buon-ngu"} size={100} className="mcf-nay" />
-                      <p className="m-0 text-xl font-extrabold text-ink">
+                      <Leon cam={tongPhien > 0 ? (dsSai.length ? "hum" : "yeah") : "buon-ngu"} size={104} className="mcf-nay" />
+                      <p className="m-0 text-2xl font-extrabold text-ink">
                         {tongPhien === 0 ? tr("Hôm nay không có thẻ nào đến hạn", "Aucune carte à réviser aujourd'hui", "No cards due today")
                           : cheDo === "luyen" ? tr("Xong vòng luyện thêm", "Entraînement terminé", "Practice round done")
                             : tr("Xong phần hôm nay", "Terminé pour aujourd'hui", "Done for today")}
@@ -458,90 +589,16 @@ export default function LuyenBoThe({ bo, onThoat, theMau, nguon, dsBo, onDoiBo }
                         {dsSai.length > 0 && <button type="button" onClick={() => batDauLuyen(dsSai.map((x) => x.the))} className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border-0 px-5 py-3 font-sans text-sm font-extrabold text-white" style={{ background: dam }}><Repeat size={15} /> {tr("Làm lại thẻ chưa nhớ", "Refaire les cartes ratées", "Redo missed cards")}</button>}
                         <button type="button" onClick={() => batDauLuyen(tatCa)} className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border border-solid border-line bg-surface px-5 py-3 font-sans text-sm font-bold text-ink hover:border-primary hover:text-primary"><Layers size={15} /> {tr("Luyện lại cả bộ", "Revoir tout le paquet", "Practise the whole deck")}</button>
                       </div>
-                      <p className="m-0 text-xs text-soft">{tr("Luyện thêm không làm thay đổi lịch ôn tập.", "L'entraînement libre ne modifie pas le planning.", "Extra practice doesn't change your schedule.")}</p>
+                      <p className="m-0 text-sm text-soft">{tr("Luyện thêm không làm thay đổi lịch ôn tập.", "L'entraînement libre ne modifie pas le planning.", "Extra practice doesn't change your schedule.")}</p>
                     </To>
-                  )}</div>
-              </div>
-
-              {/* ── Bảng điều khiển ── */}
-              <div className="flex min-w-0 flex-col gap-4">
-                <div>
-                  {tongTd > 0 && !moTk && <p className="m-0 mb-1 text-xs font-extrabold uppercase tracking-[0.12em]">{kieu === "lat" ? (cheDo === "on" ? tr("Ôn theo lịch", "Révision programmée", "Scheduled review") : tr("Luyện thêm", "Entraînement libre", "Extra practice")) : tr("Luyện tập", "Entraînement", "Practice")} · {Math.min(td, tongTd)}/{tongTd}</p>}
-                  {tieuDe}
-                </div>
-                {tongTd > 0 && !moTk && <div className="h-2 overflow-hidden rounded-full bg-white/50"><div className="h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${(td / tongTd) * 100}%`, background: dam }} /></div>}
-
-                <div className="flex flex-wrap gap-1.5">
-                  {TRANG_THAI().map(([k, ten, m]) => dem[k] > 0 && (
-                    <button key={k} type="button" onClick={() => batDauLuyen(tatCa.filter((t) => trangThaiThe(t) === k))} title={tr("Luyện riêng nhóm này", "S'entraîner sur ce groupe", "Practise this group")} className={NUT_NEN + " !px-3 !py-1.5 !text-xs"} style={{ color: MUC_BO }}>
-                      <span className={"h-2 w-2 rounded-full " + m} /> {ten} {dem[k]}
-                    </button>
-                  ))}
-                  <button type="button" onClick={() => setMoTk(!moTk)} aria-pressed={moTk} className={NUT_NEN + " !px-3 !py-1.5 !text-xs"} style={{ color: MUC_BO }}><BarChart3 size={13} /> {tr("Thống kê", "Statistiques", "Stats")}</button>
-                </div>
-
-                {kieu === "lat" && the && !moTk && (
-                  <>
-                    {!tc.anMeo && (
-                      <p className="m-0 flex items-start gap-2 rounded-2xl bg-white/50 px-3.5 py-2.5 text-sm leading-snug">
-                        <Lightbulb size={16} className="mt-0.5 shrink-0" />
-                        <span className="flex-1">{tr("Tự chấm bốn mức (phím 1 đến 4) để máy hẹn đúng ngày ôn lại. Nhớ chắc thì chấm luôn, khỏi lật.", "Notez de 1 à 4 : la prochaine révision est programmée. Sûr de vous ? Notez sans retourner.", "Rate from 1 to 4 to schedule the next review. Sure of it? Rate without flipping.")}</span>
-                        <button type="button" onClick={() => doi({ anMeo: true })} aria-label={tr("Ẩn mẹo", "Masquer", "Hide tip")} className="cursor-pointer border-0 bg-transparent p-0.5" style={{ color: MUC_BO }}><X size={15} /></button>
-                      </p>
-                    )}
-                    <div className="relative grid grid-cols-2 gap-2 md:grid-cols-1 md:pl-6">
-                      <span aria-hidden className="absolute inset-y-5 left-1.5 w-1.5 rounded-full bg-gradient-to-b from-danger via-warn to-ok max-md:hidden" />
-                      {THU_TU.map((k, j) => {
-                        const hen = cheDo === "on" ? lanToiNeu(the, k) : "";
-                        return (
-                          <button key={k} type="button" onClick={() => cham(k)} disabled={dangGhi}
-                            className="group relative flex cursor-pointer items-center gap-2.5 rounded-2xl border-0 bg-surface px-3.5 py-2 text-left font-sans text-ink shadow-sm transition-transform hover:translate-x-1 active:scale-[0.98] disabled:opacity-60 motion-reduce:transition-none">
-                            <span aria-hidden className={"absolute -left-[1.45rem] h-4 w-4 rounded-full border-2 border-solid border-white max-md:hidden " + CHAM_MAU[k]} />
-                            <span className={"grid h-8 w-8 shrink-0 place-items-center rounded-xl " + KIEU_NUT[k]}>{React.createElement(ICON_NUT[k], { size: 16 })}</span>
-                            <span className="min-w-0 flex-1"><span className="block text-sm font-extrabold leading-tight">{NHAN_NUT()[k]}</span>{hen && <span className="block text-xs text-soft">{hen}</span>}</span>
-                            <kbd className="rounded-md bg-surface2 px-1.5 py-0.5 font-sans text-[11px] font-extrabold text-soft max-sm:hidden">{j + 1}</kbd>
-                          </button>
-                        );
-                      })}
-                    </div>
-                    {loi && <p role="alert" className="mcf-rung m-0 rounded-2xl bg-danger-soft px-4 py-3 text-sm font-semibold text-danger">{loi}</p>}
-                    <div className="flex items-center gap-2">
-                      <button type="button" onClick={() => xoay(-1)} aria-label={tr("Thẻ trước", "Carte précédente", "Previous card")} className={NUT_NEN + " h-11 w-11 !p-0"} style={{ color: MUC_BO }}><ChevronLeft size={20} /></button>
-                      <button type="button" onClick={latThe} className="inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border-0 font-sans text-sm font-extrabold text-white transition-transform active:scale-[0.98]" style={{ background: dam }}><RotateCw size={16} /> {lat ? tr("Lật lại", "Revenir", "Flip back") : tr("Lật thẻ", "Retourner", "Flip")}<kbd className="rounded-md bg-white/20 px-1.5 py-0.5 font-sans text-[11px] max-sm:hidden">{tr("Phím cách", "Espace", "Space")}</kbd></button>
-                      <button type="button" onClick={() => xoay(1)} aria-label={tr("Thẻ sau", "Carte suivante", "Next card")} className={NUT_NEN + " h-11 w-11 !p-0"} style={{ color: MUC_BO }}><ChevronRight size={20} /></button>
-                      <button type="button" onClick={() => setMoGhi(!moGhi)} aria-expanded={moGhi} aria-label={tr("Ghi chú", "Note", "Note")} title={tr("Ghi chú", "Note", "Note")} className={NUT_NEN + " h-11 w-11 !p-0"} style={{ color: MUC_BO }}><StickyNote size={18} /></button>
-                    </div>
-                    {moGhi && <OGhiChu key={idThe} the={the} rieng={!!bo?.soTu} onLuu={luuGhiChu} onDong={() => setMoGhi(false)} />}
-                  </>
+                  </motion.div>
                 )}
-                {kieu !== "lat" && !moTk && <p className="m-0 rounded-2xl bg-white/50 px-3.5 py-2.5 text-sm leading-snug">{tr("Chế độ này để luyện thêm, không làm đổi lịch ôn. Muốn được hẹn ngày ôn lại thì dùng Lật thẻ.", "Ce mode est un entraînement : il ne change pas votre planning de révision.", "This mode is extra practice and doesn't change your review schedule.")}</p>}
-
-                <div className="mt-auto flex items-end gap-2 max-md:hidden">
-                  <Leon key={camLeon + xong} cam={kieu === "lat" ? (the ? camLeon : "yeah") : "co-len"} size={76} className="mcf-nay shrink-0" />
-                  <span className="mb-4 rounded-2xl rounded-bl-md bg-surface px-3.5 py-2 text-sm font-bold text-ink shadow-sm">
-                    {kieu !== "lat" ? tr("Cố lên nào!", "Allez, courage !", "You've got this!") : !the ? tr("Nghỉ một chút nhé!", "Une petite pause !", "Take a break!") : hang.length === 1 ? tr("Thẻ cuối rồi!", "Dernière carte !", "Last card!") : tr(`Còn ${hang.length} thẻ nữa nè!`, `Encore ${hang.length} cartes !`, `${hang.length} cards to go!`)}
-                  </span>
-                </div>
               </div>
             </div>
-          </div>
-
-          {/* ── Chế độ học ── */}
-          <p className="m-0 mt-6 text-xs font-extrabold uppercase tracking-[0.12em] text-soft">{tr("Chế độ học", "Modes d'étude", "Study modes")}</p>
-          <div className="mt-2 grid grid-cols-2 gap-2.5 md:grid-cols-4">
-            {CD.map(({ ma, Icon, ten, mo }) => {
-              const chon = ma === kieu;
-              return (
-                <button key={ma} type="button" aria-pressed={chon} onClick={() => chonKieu(ma)}
-                  className={"flex cursor-pointer items-center gap-3 rounded-2xl border-2 border-solid bg-surface p-3 text-left font-sans transition-[transform,border-color] hover:-translate-y-0.5 motion-reduce:transition-none " + (chon ? "border-primary" : "border-line hover:border-line-strong")}>
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl" style={{ background: chon ? dam : nen, color: chon ? "#FFFFFF" : MUC_BO }}><Icon size={19} /></span>
-                  <span className="min-w-0"><span className="block text-sm font-extrabold leading-tight text-ink">{ten}</span><span className="mt-0.5 block text-xs leading-snug text-soft max-sm:hidden">{mo}</span></span>
-                </button>
-              );
-            })}
           </div>
         </>
       )}
     </div>
+    </MotionConfig>
   );
 }

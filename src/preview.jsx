@@ -1032,10 +1032,10 @@ function TheLatThu() {
       <h1 className="m-0 text-2xl font-extrabold text-ink">Thẻ ghi nhớ</h1>
       <p className="m-0 mt-1 text-sm text-soft">Bấm vào thẻ để lật.</p>
       <TheLat3D
-        mat="Que montre la seconde étude américaine, parue en mai ?"
-        sau="Đáp án đúng DIỄN ĐẠT LẠI ý của văn bản; đáp án kia lặp nguyên từ nhưng đổi chủ thể."
+        truoc={{ nhan: "Câu hỏi", lang: "fr", chu: "Que montre la seconde étude américaine, parue en mai ?" }}
+        sau={{ nhan: "Lời giải", lang: "vi", chu: "Đáp án đúng DIỄN ĐẠT LẠI ý của văn bản; đáp án kia lặp nguyên từ nhưng đổi chủ thể." }}
         viDu="L'étude montre que la baisse concerne surtout les moins de 25 ans."
-        daLat={lat} onLat={() => setLat((v) => !v)} conLai={4} />
+        daLat={lat} onLat={() => setLat((v) => !v)} />
     </div>
   );
 }
