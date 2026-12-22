@@ -18,6 +18,7 @@ import { ngayHomNay } from "../../shared/hoatDong.js";
 import { choTrong } from "../../shared/choTrong.jsx";
 import HoSoLoiViet from "./HoSoLoiViet.jsx";
 import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
+import { HinhChim, THE_NEN } from "../../shared/TheNoiDung.jsx";
 
 /* Tiến bộ VIP — 14/10 (migration 143), LÀM LẠI 06/11 theo chủ dự án (« sơ sài, không có gì nổi bật »).
  *
@@ -204,7 +205,7 @@ const mucCua = (n) => (n <= 0 ? 0 : n === 1 ? 1 : n <= 3 ? 2 : n <= 5 ? 3 : 4);
 /* Thẻ số liệu màu như thẻ « Chuỗi ngày học » / « Trò chơi » trang chủ: icon lớn mờ ở góc. */
 const TheSo = ({ Icon, nen, nhan, tre, children }) => (
   <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: tre, ease: EASE }}
-    className={`relative overflow-hidden rounded-3xl bg-gradient-to-br ${nen} p-4 text-white shadow-md`}>
+    className={`relative overflow-hidden rounded-2xl bg-gradient-to-br ${nen} p-4 text-white shadow-md`}>
     <Icon aria-hidden size={84} strokeWidth={1.5} className="pointer-events-none absolute -bottom-5 -right-4 fill-white/15 text-white/25" />
     <p className="relative m-0 text-[11px] font-bold uppercase tracking-[0.12em] text-white/90 sm:text-xs">{nhan}</p>
     <p className="relative m-0 mt-1 text-4xl font-extrabold leading-none tabular-nums sm:text-5xl">{children}</p>
@@ -237,7 +238,8 @@ function NhipHoc({ ngay, homNay }) {
   };
   return (
     <motion.section initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.15, ease: EASE }}
-      className="rounded-3xl bg-surface p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] sm:p-6">
+      className={`${THE_NEN} p-5 sm:p-6`}>
+      <HinhChim Icon={CalendarDays} size={150} />
       <div className="mb-4 flex items-center gap-3">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-[0_8px_16px_rgba(15,23,42,0.15)]"><CalendarDays size={19} /></span>
         <div className="min-w-0">
@@ -312,9 +314,10 @@ function BaoCao({ d }) {
               const chenh = k.tuan_nay != null && k.tuan_truoc != null ? k.tuan_nay - k.tuan_truoc : null;
               const IconChenh = !chenh ? Minus : chenh > 0 ? TrendingUp : TrendingDown;
               return (
-                <li key={k.sk} className="rounded-3xl border border-solid border-line bg-surface p-4">
+                <li key={k.sk} className={`${THE_NEN} p-5`}>
+                  <HinhChim Icon={Icon} />
                   <div className="flex items-center gap-3">
-                    <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br ${mau} text-white shadow-md`}><Icon size={20} /></span>
+                    <span className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br ${mau} text-white shadow-md`}><Icon size={24} /></span>
                     <div className="min-w-0 flex-1">
                       <p className="m-0 truncate text-sm font-extrabold text-ink">{ten}</p>
                       <p className="m-0 text-xs text-soft">{k.so_bai ?? 0} {tr("bài tuần này", "cette semaine", "this week")}</p>
@@ -339,7 +342,7 @@ function BaoCao({ d }) {
       </section>
 
       {(yeu || d.goi_y?.length > 0) && (
-        <section className="rounded-3xl border border-solid border-primary/25 bg-primary-soft p-5">
+        <section className="rounded-2xl border border-solid border-primary/25 bg-primary-soft p-5">
           <div className="flex items-start gap-3">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-primary text-on-primary"><Sparkles size={18} /></span>
             <div className="min-w-0 flex-1">
@@ -411,7 +414,7 @@ function CauSai({ d }) {
       ) : (
         <ul className="m-0 grid list-none gap-3 p-0">
           {ds.map((c) => (
-            <li key={c.question_id} className="rounded-3xl border border-solid border-line bg-surface p-4">
+            <li key={c.question_id} className={`${THE_NEN} p-5`}>
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 <span className="font-extrabold text-ink">{c.title}</span>
                 {c.level && <span className="rounded-full bg-surface2 px-2 py-0.5 font-bold text-soft">{c.level}</span>}

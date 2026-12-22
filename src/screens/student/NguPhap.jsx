@@ -7,6 +7,7 @@ import { tr } from "../../shared/i18n.jsx";
 import { phat } from "../../shared/amThanh.js";
 import { Leon } from "../../shared/leon.jsx";
 import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
+import { ChanThe, HinhChim, OMau, THE_BAM } from "../../shared/TheNoiDung.jsx";
 import { usePracticeStore } from "../dashboard/PracticeRail.jsx";
 import { TAT_CA, CAP, chiaPhan, BAI_CONG_KHAI, napSuaNguPhap } from "../../content/nguPhap/index.js";
 import SuaCauNguPhap from "../teacher/SuaCauNguPhap.jsx";
@@ -679,14 +680,15 @@ function DanhMuc({ congKhai, goc, ketQua, moDuoc }) {
         {/* Bài xếp trình độ: thẻ Bento nổi bật */}
         {!k && !cap && (
           <HienDan className="mt-4">
-            <Link to={`${goc}/xep-trinh-do`} className="group relative flex flex-col gap-4 overflow-hidden rounded-[2rem] border border-solid border-indigo-300/60 bg-gradient-to-br from-indigo-50 via-surface to-sky-50 p-6 text-ink no-underline transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-indigo-500/15 dark:border-indigo-400/30 dark:from-surface dark:via-surface dark:to-surface2 sm:flex-row sm:items-center sm:p-7">
+            <Link to={`${goc}/xep-trinh-do`} className="group relative isolate flex flex-col gap-4 rounded-2xl border border-solid border-primary/30 bg-surface p-5 text-ink no-underline shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-lg sm:flex-row sm:items-center sm:p-6">
+              <HinhChim Icon={Compass} size={150} />
               <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-indigo-500 to-primary text-white shadow-lg shadow-indigo-500/30"><Compass size={26} /></span>
               <span className="min-w-0 flex-1">
                 <span className="inline-flex rounded-full bg-indigo-600 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">{tr("10 phút · Miễn phí", "10 min · Gratuit", "10 min · Free")}</span>
                 <span className="mt-2 block text-xl font-extrabold">{tr("Chưa biết bắt đầu từ đâu? Kiểm tra xếp trình độ ngữ pháp", "Par où commencer ? Faites le test de niveau", "Not sure where to start? Take the placement test")}</span>
                 <span className="mt-1 block text-sm text-soft">{tr("20 câu, 4 câu mỗi trình độ từ A1 đến C1. Làm xong biết ngay nên học từ bài nào, khỏi đọc lại phần đã vững.", "20 questions, 4 par niveau de A1 à C1. Vous saurez par quelle leçon commencer.", "20 questions, 4 per level from A1 to C1. You will know which lesson to start with.")}</span>
               </span>
-              <span className="inline-flex shrink-0 items-center gap-2 self-start rounded-2xl bg-primary px-5 py-3 text-sm font-extrabold text-white shadow-md shadow-primary/30 sm:self-center">{tr("Làm bài xếp trình độ", "Faire le test", "Take the test")} <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" /></span>
+              <span className="inline-flex shrink-0 items-center gap-2 self-start rounded-2xl bg-primary px-5 py-3 text-sm font-extrabold text-on-primary shadow-md shadow-primary/30 sm:self-center">{tr("Làm bài xếp trình độ", "Faire le test", "Take the test")} <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" /></span>
             </Link>
           </HienDan>
         )}
@@ -712,18 +714,19 @@ function DanhMuc({ congKhai, goc, ketQua, moDuoc }) {
                 const so = TAT_CA.filter((x) => x.cap === c).indexOf(b) + 1;
                 return (
                   <HienDan key={b.ma} tre={Math.min(stt, 8) * 45} className="h-full">
-                    <Link to={`${goc}/${b.ma}`}
-                      className={`group flex h-full flex-col gap-2 rounded-3xl border border-solid bg-surface p-4 no-underline transition-all duration-300 hover:-translate-y-1 hover:shadow-lg active:translate-y-0 active:scale-[0.99] ${khoa ? "border-line hover:border-line" : "border-line hover:border-emerald-400/60 hover:shadow-emerald-500/10"}`}>
-                      <span className="flex items-start gap-2.5"><span className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-gradient-to-br ${MAU_CAP[b.cap]} text-sm font-extrabold tabular-nums text-white`}>{so}</span><span className="text-base font-extrabold text-ink">{b.ten}</span></span>
-                      <span lang="fr" className="text-xs italic text-soft">{b.tenFr}</span>
-                      <span className="line-clamp-2 text-sm text-soft">{b.tomTat}</span>
-                      <span className="mt-auto flex items-center justify-between pt-1">
-                        {khoa ? <span className="inline-flex items-center gap-1 rounded-full bg-surface2 px-2.5 py-0.5 text-[11px] font-bold text-soft"><Lock size={11} /> {tr("Cần tài khoản miễn phí", "Compte gratuit requis", "Free account needed")}</span>
-                          : congKhai ? <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300"><BookA size={11} /> {tr("Đọc ngay", "Lire", "Read now")}</span>
-                          : kq ? <span className="inline-flex items-center gap-1 rounded-full bg-ok-soft px-2.5 py-0.5 text-[11px] font-extrabold text-ok"><Check size={12} /> {kq.diem}/{kq.tong}</span>
-                          : <span className="rounded-full bg-surface2 px-2.5 py-0.5 text-[11px] font-bold text-soft">{tr("Chưa học", "À découvrir", "Not started")}</span>}
-                        <ArrowRight size={15} className={`transition-transform group-hover:translate-x-1 ${khoa ? "text-soft" : "text-primary"}`} />
+                    <Link to={`${goc}/${b.ma}`} className={`${THE_BAM} flex h-full flex-col p-5 no-underline`}>
+                      <HinhChim Icon={BookA} />
+                      <span className="flex items-start justify-between gap-2">
+                        <OMau mau={MAU_CAP[b.cap]} nhan={b.cap}>{so}</OMau>
+                        {khoa ? <span className="inline-flex items-center gap-1 rounded-full bg-surface2 px-2.5 py-1 text-[11px] font-bold text-soft"><Lock size={11} /> {tr("Cần tài khoản miễn phí", "Compte gratuit requis", "Free account needed")}</span>
+                          : congKhai ? null
+                          : kq ? <span className="inline-flex items-center gap-1 rounded-full bg-ok-soft px-2.5 py-1 text-[11px] font-extrabold text-ok"><Check size={12} /> {kq.diem}/{kq.tong}</span>
+                          : <span className="rounded-full bg-surface2 px-2.5 py-1 text-[11px] font-bold text-soft">{tr("Chưa học", "À découvrir", "Not started")}</span>}
                       </span>
+                      <span className="mt-4 block text-base font-extrabold leading-snug text-ink">{b.ten}</span>
+                      <span lang="fr" className="mt-0.5 block text-xs italic text-soft">{b.tenFr}</span>
+                      <span className="mt-2 line-clamp-2 text-sm text-soft">{b.tomTat}</span>
+                      <ChanThe mau={MAU_CAP[b.cap]}>{kq ? tr("Xem lại bài", "Revoir la leçon", "Review lesson") : tr("Vào bài học", "Ouvrir la leçon", "Open lesson")}</ChanThe>
                     </Link>
                   </HienDan>
                 );

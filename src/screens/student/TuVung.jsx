@@ -6,6 +6,7 @@ import { supabase } from "../../storageShim.js";
 import { tr } from "../../shared/i18n.jsx";
 import { Leon } from "../../shared/leon.jsx";
 import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
+import { ChanThe, HinhChim, THE_BAM } from "../../shared/TheNoiDung.jsx";
 import { phat } from "../../shared/amThanh.js";
 import HocTapTab from "./HocTapTab.jsx";
 import { HinhTu } from "./hinhTuVung.jsx";
@@ -147,26 +148,27 @@ const TheChuDe = React.forwardRef(function TheChuDe({ cd, kq, k }, ref) {
       transition={{ duration: 0.4, delay: 0.05 * k, ease: EASE }}>
       <motion.div initial="nghi" whileHover="mo" whileFocus="mo" animate="nghi" className="h-full">
         <Link to={`${GOC}/${cd.ma}`}
-          className={`group relative flex h-full min-h-[230px] flex-col overflow-hidden rounded-3xl bg-gradient-to-br ${mauCua(cd.ma)[0]} p-4 text-white no-underline shadow-md transition-shadow duration-300 hover:shadow-xl`}>
-          <span aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-white/15 transition-transform duration-500 group-hover:scale-125" />
-          <span aria-hidden className="pointer-events-none absolute -bottom-14 -left-8 h-32 w-32 rounded-full bg-black/10" />
-          <span className="relative mx-auto mt-2 grid h-[104px] w-full place-items-center">
+          className={`${THE_BAM} flex h-full flex-col p-2.5 no-underline`}>
+          <HinhChim Icon={Shapes} />
+          {/* Sân khấu màu của chủ đề: ba hình xếp quạt. */}
+          <span className={`relative grid h-[136px] w-full place-items-center overflow-hidden rounded-xl bg-gradient-to-br ${mauCua(cd.ma)[0]}`}>
+            <span aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-white/15 transition-transform duration-500 group-hover:scale-125" />
             {ba.map((t, j) => (
               <motion.span key={t.fr} variants={quat[j]} transition={LO_XO} className="absolute" style={{ zIndex: j === 1 ? 2 : 1 }}>
                 <OHinhTrang tu={t} size={j === 1 ? 52 : 40} className={j === 1 ? "h-[84px] w-[84px]" : "h-[66px] w-[66px]"} />
               </motion.span>
             ))}
           </span>
-          <span className="relative mt-auto">
-            <span className="block text-lg font-extrabold leading-tight">{cd.ten}</span>
-            <span lang="fr" className="block text-xs italic text-white/85">{cd.tenFr}</span>
-          </span>
-          <span className="relative mt-3 flex items-center justify-between">
-            {kq ? <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-extrabold tabular-nums text-ok"><Check size={12} /> {kq.diem}/{kq.tong}</span>
-              : <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-bold backdrop-blur">{tr("Chưa học", "À découvrir", "Not started")}</span>}
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-white/20 backdrop-blur transition-transform duration-300 group-hover:translate-x-1 group-hover:bg-white group-hover:text-ink">
-              <ArrowRight size={16} />
+          <span className="flex flex-1 flex-col px-2.5 pb-2.5 pt-4">
+            <span className="flex items-start justify-between gap-2">
+              <span className="min-w-0">
+                <span className="block text-base font-extrabold leading-snug text-ink">{cd.ten}</span>
+                <span lang="fr" className="mt-0.5 block text-xs italic text-soft">{cd.tenFr}</span>
+              </span>
+              {kq ? <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-ok-soft px-2.5 py-1 text-[11px] font-extrabold tabular-nums text-ok"><Check size={12} /> {kq.diem}/{kq.tong}</span>
+                : <span className="shrink-0 rounded-full bg-surface2 px-2.5 py-1 text-[11px] font-bold text-soft">{tr("Chưa học", "À découvrir", "Not started")}</span>}
             </span>
+            <ChanThe mau={mauCua(cd.ma)[0]}>{kq ? tr("Ôn lại chủ đề", "Revoir le thème", "Review topic") : tr("Học chủ đề", "Apprendre", "Learn")}</ChanThe>
           </span>
         </Link>
       </motion.div>

@@ -10,6 +10,7 @@ import { dsThachDau, layDe, nopThachDau, dsChuDe, taoThachDauChuDe } from "../..
 import { useT, tr } from "../../shared/i18n.jsx";
 import { Leon } from "../../shared/leon.jsx";
 import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
+import { HinhChim } from "../../shared/TheNoiDung.jsx";
 import { choTrong } from "../../shared/choTrong.jsx";
 
 /* Thách đấu bạn bè (30/09) — hai người làm CÙNG một đề 8 câu rút từ một bộ
@@ -130,7 +131,7 @@ export default function ThachDau({ nhung = false }) {
         </div>
       )}
       {/* ── Tạo thách đấu mới ── */}
-      <section className="mcf-cau-vao mb-6 rounded-3xl border border-solid border-line bg-surface p-5 shadow-[0_8px_30px_rgba(0,0,0,0.04)]" style={{ animationDelay: "120ms" }}>
+      <section className="mcf-cau-vao mb-6 rounded-2xl border border-solid border-line bg-surface p-5 shadow-sm" style={{ animationDelay: "120ms" }}>
         <h2 className="m-0 mb-4 flex items-center gap-2 text-base font-extrabold text-ink">
           <span className="grid h-8 w-8 place-items-center rounded-xl bg-primary-soft text-primary"><Swords size={17} /></span>{t("duel.new")}
         </h2>
@@ -253,8 +254,9 @@ function Dong({ d, i, onChoi, onXemLai, t }) {
   const diem = (dung, giay) => dung == null ? "—" : `${dung}/${d.tong} · ${phutGiay(giay)}`;
 
   return (
-    <li className={`mcf-cau-vao relative flex flex-wrap items-center gap-4 overflow-hidden rounded-3xl border-2 border-solid bg-surface p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(0,0,0,0.07)] ${den ? "border-warn/50 shadow-[0_0_0_4px_rgba(245,158,11,0.12)]" : "border-line"}`}
+    <li className={`mcf-cau-vao relative flex flex-wrap items-center gap-4 isolate rounded-2xl border border-solid bg-surface p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg ${den ? "border-warn/50 shadow-[0_0_0_4px_rgba(245,158,11,0.12)]" : "border-line"}`}
       style={{ animationDelay: `${180 + i * 60}ms` }}>
+      <HinhChim Icon={Swords} size={88} />
       <div className="flex items-center">
         <span className="rounded-full ring-4 ring-surface"><Avatar khoa={d.doi_phuong?.avatar || ""} ten={d.doi_phuong?.name} size={46} dungYen /></span>
         <span className="-ml-2 grid h-7 w-7 place-items-center rounded-full bg-gradient-to-br from-indigo-600 to-fuchsia-600 text-[10px] font-extrabold text-white ring-4 ring-surface">VS</span>

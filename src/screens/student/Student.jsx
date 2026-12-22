@@ -23,6 +23,7 @@ import Taking from "./Taking.jsx";
 import NeoCauHoi from "./NeoCauHoi.jsx";
 import { ChuCoSticker, Leon } from "../../shared/leon.jsx";
 import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
+import { HinhChim } from "../../shared/TheNoiDung.jsx";
 import NutTieng from "../../shared/NutTieng.jsx";
 import { lamSachHtml } from "../../shared/lamSachHtml.js";
 import { phat } from "../../shared/amThanh.js";
@@ -155,16 +156,16 @@ function Student({ name, exercises, submissions, setSubmissions, accounts, setAc
     const conNgay = ex.deadline ? Math.ceil((new Date(ex.deadline).getTime() - Date.now()) / 86400000) : null;
     const tl = t && t.max ? t.score / t.max : 0;
     return (
-      <div className={`mcf-cau-vao group relative overflow-hidden rounded-3xl border border-solid bg-surface p-5 shadow-sm transition-[transform,box-shadow,border-color] duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(0,0,0,0.1)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${!sub && late ? "border-danger/40" : !sub && conNgay != null && conNgay <= 2 ? "border-warn/50" : "border-line"}`}
+      <div className={`mcf-cau-vao group relative isolate rounded-2xl border border-solid bg-surface p-5 shadow-sm transition-[transform,box-shadow,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-lg motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${!sub && late ? "border-danger/40" : !sub && conNgay != null && conNgay <= 2 ? "border-warn/50" : "border-line"}`}
         style={{ animationDelay: `${Math.min(i, 8) * 60}ms` }}>
-        {/* 16/11: vạch màu kỹ năng chạy ra khi rê chuột, cùng kiểu với thẻ ở sảnh Trò chơi. */}
-        <span aria-hidden className={`absolute inset-x-0 top-0 h-1.5 origin-left scale-x-0 bg-gradient-to-r ${MAU_KN[kn] ?? "from-blue-500 to-indigo-600"} transition-transform duration-300 ease-out group-hover:scale-x-100 motion-reduce:transition-none`} />
+        <HinhChim Icon={IconKN} />
         <div className="flex flex-wrap items-center gap-4">
-          <span className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br ${MAU_KN[kn] ?? "from-blue-500 to-indigo-600"} text-white shadow-md transition-transform duration-300 ease-out group-hover:-rotate-6 group-hover:scale-110 motion-reduce:transition-none motion-reduce:group-hover:transform-none`}>
+          <span className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br ${MAU_KN[kn] ?? "from-blue-500 to-indigo-600"} text-white shadow-md`}>
             <IconKN size={24} />
           </span>
           <div className="min-w-0 flex-1">
             <p className="m-0 text-base font-extrabold leading-snug text-ink">{ex.title}</p>
+            <span aria-hidden className={`mt-1.5 block h-1 w-8 rounded-full bg-gradient-to-r transition-all duration-200 group-hover:w-14 motion-reduce:transition-none ${MAU_KN[kn] ?? "from-blue-500 to-indigo-600"}`} />
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
               <span style={S.badge(ex.level)}>{ex.level}</span>
               <span className="rounded-full bg-primary-soft px-2 py-0.5 text-primary">{exSkills(ex).join(" · ")}</span>
@@ -191,7 +192,7 @@ function Student({ name, exercises, submissions, setSubmissions, accounts, setAc
             </span>
           ) : (
             <button type="button" onClick={() => { phat("batDau"); setTaking(ex); }}
-              className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-2xl border-0 border-b-4 border-solid border-blue-800 bg-gradient-to-r from-primary to-indigo-600 px-5 py-2.5 font-sans text-sm font-extrabold text-white shadow-[0_10px_22px_rgba(37,99,235,0.3)] transition-transform hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-0">
+              className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 max-sm:w-full rounded-2xl border-0 border-b-4 border-solid border-blue-800 bg-gradient-to-r from-primary to-indigo-600 px-5 py-2.5 font-sans text-sm font-extrabold text-white shadow-[0_10px_22px_rgba(37,99,235,0.3)] transition-transform hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-0">
               {redo ? tr("Làm lại", "Refaire", "Redo") : tr("Bắt đầu", "Commencer", "Start")}
               <IcMuiTen size={16} className="transition-transform duration-300 group-hover:translate-x-1" />
             </button>

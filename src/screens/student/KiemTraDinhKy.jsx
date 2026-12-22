@@ -251,7 +251,7 @@ export default function KiemTraDinhKy({ api: apiThu }) {
 
       {thongBao && <p className="m-0 mt-4 rounded-2xl bg-warn-soft px-4 py-3 text-sm font-semibold text-ink" role="status">{thongBao}</p>}
 
-      <section className="mt-5 rounded-3xl bg-surface p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] sm:p-6">
+      <section className="mt-5 rounded-2xl border border-solid border-line bg-surface p-5 shadow-sm sm:p-6">
         {trang === "tai" && <p className="m-0 py-8 text-center text-soft">{tr("Đang chuẩn bị…", "Préparation…", "Getting ready…")}</p>}
 
         {trang === "loi" && (

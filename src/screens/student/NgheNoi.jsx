@@ -4,6 +4,7 @@ import { supabase } from "../../storageShim.js";
 import { tr } from "../../shared/i18n.jsx";
 import { Leon } from "../../shared/leon.jsx";
 import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
+import { HinhChim, THE_BAM } from "../../shared/TheNoiDung.jsx";
 import { phat } from "../../shared/amThanh.js";
 import NutTieng from "../../shared/NutTieng.jsx";
 import { loiTranVip } from "../../shared/loiTranVip.js";
@@ -401,7 +402,7 @@ export default function NgheNoi() {
       ) : ds === null ? (
         <p className="mt-8 text-center text-sm text-danger">{tr("Không tải được kho câu. Kiểm tra mạng rồi thử lại.", "Impossible de charger les phrases.", "Couldn't load sentences.")}</p>
       ) : cau ? (
-        <section className="mcf-cau-vao mt-5 rounded-3xl border border-solid border-line bg-surface p-5 shadow-[0_8px_30px_rgba(0,0,0,0.04)]" key={cau.id}>
+        <section className="mcf-cau-vao mt-5 rounded-2xl border border-solid border-line bg-surface p-5 shadow-sm" key={cau.id}>
           <div className="mb-4 flex items-center justify-between gap-3">
             <button type="button" onClick={() => setDang(null)} className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-0 bg-surface2 px-3 py-1.5 font-sans text-xs font-bold text-ink"><ArrowLeft size={13} /> {tr("Danh sách", "Liste", "List")}</button>
             <span className="text-xs font-bold uppercase tracking-[0.14em] text-soft">{cap} · {tr("Câu", "Phrase", "Sentence")} {dang + 1}/{loc.length}</span>
@@ -421,14 +422,15 @@ export default function NgheNoi() {
           </div>
         </section>
       ) : (
-        <ul className="m-0 mt-5 grid list-none gap-2.5 p-0 sm:grid-cols-2">
+        <ul className="m-0 mt-5 grid list-none gap-3 p-0 sm:grid-cols-2">
           {loc.map((c, i) => {
             const d = dCau(c.id);
             return (
               <li key={c.id} className="mcf-cau-vao" style={{ animationDelay: `${i * 40}ms` }}>
                 <button type="button" onClick={() => { phat("bam"); setDang(i); }}
-                  className="flex w-full cursor-pointer items-center gap-3 rounded-2xl border border-solid border-line bg-surface p-3.5 text-left font-sans transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md">
-                  <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl text-sm font-extrabold tabular-nums ${mauDiem(d, kieu)}`}>
+                  className={`${THE_BAM} flex w-full cursor-pointer items-center gap-3.5 p-4 text-left font-sans`}>
+                  <HinhChim Icon={loai === "phat_am" ? Mic : Headphones} size={72} />
+                  <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-lg font-extrabold tabular-nums shadow-md ${d == null ? "bg-gradient-to-br from-fuchsia-600 to-purple-600 text-white" : mauDiem(d, kieu)}`}>
                     {d != null ? `${Math.round(d * 100)}` : i + 1}
                   </span>
                   <span className="min-w-0 flex-1">
@@ -437,7 +439,7 @@ export default function NgheNoi() {
                     </span>
                     <span className="block truncate text-xs text-soft">{loai === "chinh_ta" && d == null ? tr("Nghe rồi gõ lại", "Écoutez puis écrivez", "Listen then type") : loai === "dien_tu" && d == null ? tr("Nghe rồi điền từ còn thiếu", "Écoutez et complétez", "Listen and fill in") : c.nghia}</span>
                   </span>
-                  {loai === "phat_am" ? <Mic size={16} className="shrink-0 text-soft" /> : <Headphones size={16} className="shrink-0 text-soft" />}
+                  <ArrowRight size={16} className="shrink-0 text-primary transition-transform group-hover:translate-x-1" />
                 </button>
               </li>
             );

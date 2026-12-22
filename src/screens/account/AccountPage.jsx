@@ -5,6 +5,7 @@ import XoaTaiKhoan from "./XoaTaiKhoan.jsx";
 import { useT, tr } from "../../shared/i18n.jsx";
 import { Leon } from "../../shared/leon.jsx";
 import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
+import { HinhChim } from "../../shared/TheNoiDung.jsx";
 import { loadHoSo, luuHoSo, loadMucTieuThi, luuMucTieuThi, KY_THI } from "../../shared/profileStore.js";
 import { emptyProfile, calculateProfileCompletion, validateProfile, LEVELS_PROFILE, GOALS_PROFILE } from "../../shared/profile.js";
 import { nhanHoSo } from "../../shared/nhanHoSo.js";
@@ -40,9 +41,10 @@ const LABEL = "mb-1.5 block text-xs font-bold uppercase tracking-wide text-soft"
 /* Khối biểu mẫu có tiêu đề + biểu tượng (13/10, làm lại cho chuyên nghiệp hơn). */
 function Khoi({ Icon, mau = "bg-primary-soft text-primary", tieuDe, moTa, children, id, className = "" }) {
   return (
-    <section id={id} className={`rounded-2xl border border-solid border-line bg-surface p-5 sm:p-6 ${className}`}>
+    <section id={id} className={`relative rounded-2xl border border-solid border-line bg-surface p-5 shadow-sm sm:p-6 ${className}`}>
+      <HinhChim Icon={Icon} tren />
       <div className="mb-5 flex items-start gap-3">
-        <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${mau}`}><Icon size={19} /></span>
+        <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl ${mau}`}><Icon size={22} /></span>
         <div className="min-w-0">
           <h2 className="m-0 text-base font-extrabold text-ink">{tieuDe}</h2>
           {moTa && <p className="m-0 mt-0.5 text-xs text-soft">{moTa}</p>}
@@ -300,7 +302,7 @@ export default function AccountPage({ name, role, email, emailVerified, onLogout
 
       {/* ─────────────── Cột trái: nhận dạng + điều hướng ─────────────── */}
       <aside className={`relative w-full shrink-0 lg:w-80 ${role !== "prof" ? "-mt-16 px-3 sm:px-6 lg:pl-6 lg:pr-0" : ""}`}>
-        <div className="overflow-hidden rounded-3xl bg-surface shadow-sm lg:sticky lg:top-4">
+        <div className="overflow-hidden rounded-2xl border border-solid border-line bg-surface shadow-sm lg:sticky lg:top-4">
           {/* Ảnh bìa trang trí (13/10). */}
           <div className="relative h-28 overflow-hidden bg-gradient-to-br from-blue-600 via-primary to-violet-600">
             <span aria-hidden className="absolute -right-8 -top-10 h-36 w-36 rounded-full bg-white/15" />

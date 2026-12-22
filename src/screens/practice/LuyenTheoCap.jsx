@@ -3,6 +3,7 @@ import { Headphones, BookOpen, PenLine, Mic, Check, Lock, LockOpen, Play, Clock,
 import { Link } from "react-router-dom";
 import { tr } from "../../shared/i18n.jsx";
 import { Leon } from "../../shared/leon.jsx";
+import { HinhChim } from "../../shared/TheNoiDung.jsx";
 import { phat } from "../../shared/amThanh.js";
 import { FloatingLayer } from "../../shared/ui.jsx";
 import { GHI_CHU } from "../../content/luyenTap/ghiChuKyNang.js";
@@ -66,15 +67,15 @@ function TheKyLon({ ky, m, duong, hist, onMo, onThanhTuu }) {
   const dat = coBai.filter((o) => o.muc === "dat").length;
   const pct = coBai.length ? Math.round((dat / coBai.length) * 100) : 0;
   return (
-    <section className="mcf-cau-vao flex flex-col overflow-hidden rounded-3xl border border-solid border-line bg-surface shadow-sm">
-      <header className="relative flex items-center gap-3 overflow-hidden px-5 py-4 text-white" style={{ background: m.nen }}>
-        <span aria-hidden className="absolute -right-8 -top-10 h-28 w-28 rounded-full bg-white/15" />
-        <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/25"><m.Icon size={22} /></span>
-        <span className="relative min-w-0 flex-1">
-          <h3 className="m-0 truncate text-lg font-extrabold">{m.ten}</h3>
-          <span className="block text-xs font-bold text-white/85">{duong.length} {tr("kỹ năng nhỏ", "sous-compétences", "sub-skills")}{coBai.length ? ` · ${tr(`đạt ${dat}/${coBai.length}`, `${dat}/${coBai.length} validées`, `${dat}/${coBai.length} passed`)}` : ""}</span>
+    <section className="mcf-cau-vao relative isolate flex flex-col rounded-2xl border border-solid border-line bg-surface shadow-sm">
+      <HinhChim Icon={m.Icon} size={150} />
+      <header className="flex items-center gap-3.5 px-5 pb-1 pt-5">
+        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-white shadow-md" style={{ background: m.nen }}><m.Icon size={24} /></span>
+        <span className="min-w-0 flex-1">
+          <h3 className="m-0 truncate text-lg font-extrabold text-ink">{m.ten}</h3>
+          <span className="block text-xs font-bold text-soft">{duong.length} {tr("kỹ năng nhỏ", "sous-compétences", "sub-skills")}{coBai.length ? ` · ${tr(`đạt ${dat}/${coBai.length}`, `${dat}/${coBai.length} validées`, `${dat}/${coBai.length} passed`)}` : ""}</span>
         </span>
-        <span className="relative"><Vong pct={pct}><span className="grid h-9 w-9 place-items-center rounded-full text-[11px] font-extrabold tabular-nums" style={{ background: m.dam }}>{pct}%</span></Vong></span>
+        <span><Vong pct={pct} nen="rgb(var(--mcf-surface2-rgb))" mau={m.dam}><span className="grid h-9 w-9 place-items-center rounded-full bg-surface text-[11px] font-extrabold tabular-nums text-ink">{pct}%</span></Vong></span>
       </header>
       <ol className="m-0 flex list-none flex-col p-3">
         {duong.map((o, i) => (
@@ -259,7 +260,7 @@ export function LuyenTheoCap({ cap, capHoSo, onDoiCap, onDoiKyThi, exercises, hi
 
       {tiep ? (
         <button id="tour-xp-start" type="button" onClick={() => onMoKyNho(tiep, kyTiep)}
-          className="mcf-cau-vao group mb-6 flex w-full cursor-pointer flex-wrap items-center gap-4 rounded-3xl border border-solid border-line bg-surface p-4 text-left font-sans shadow-sm transition-shadow hover:shadow-md">
+          className="mcf-cau-vao group mb-6 flex w-full cursor-pointer flex-wrap items-center gap-4 rounded-2xl border border-solid border-primary/30 bg-surface p-5 text-left font-sans shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-lg">
           <Leon cam="lam-viec" size={64} className="shrink-0" />
           <span className="min-w-[12rem] flex-1">
             <span className="block text-xs font-bold uppercase tracking-wide text-primary">{tr("Bước tiếp theo của bạn", "Votre prochaine étape", "Your next step")}</span>

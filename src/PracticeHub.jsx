@@ -49,6 +49,7 @@ import { useDemThoiGianCau } from "./shared/demThoiGianCau.js";
 import { phat } from "./shared/amThanh.js";
 import { Leon } from "./shared/leon.jsx";
 import DaiDauTrang from "./shared/DaiDauTrang.jsx";
+import { HinhChim, THE_BAM } from "./shared/TheNoiDung.jsx";
 import HuyHieuHang from "./screens/practice/HuyHieuHang.jsx";
 import { hangTuTiLe } from "./shared/hangLuyenTap.js";
 import GoiYNguPhap from "./shared/GoiYNguPhap.jsx";
@@ -1230,27 +1231,20 @@ ${r.error?.message ?? ""}`); return; }
             <button key={cat.skill} type="button"
               onClick={() => { phat("bam"); setView(cat.skill === "__autres__" ? { page: "autres" } : { page: "category", cat: cat.skill }); }}
               style={{ animationDelay: `${i * 60}ms` }}
-              className="mcf-cau-vao group relative flex cursor-pointer flex-col overflow-hidden rounded-3xl border border-solid border-line bg-surface p-0 text-left font-sans shadow-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(0,0,0,0.1)] motion-reduce:transition-none motion-reduce:hover:translate-y-0">
-              <span className="relative flex h-24 items-center justify-between overflow-hidden px-6" style={{ background: cat.tuoi || cat.color }}>
-                <span aria-hidden className="absolute -right-8 -top-10 h-32 w-32 rounded-full bg-white/15 transition-transform duration-500 group-hover:scale-125" />
-                <span className="relative grid h-12 w-12 place-items-center rounded-2xl bg-white/25 text-white shadow-md backdrop-blur transition-transform duration-300 group-hover:rotate-[-6deg] group-hover:scale-110">
-                  <cat.Icon size={24} />
-                </span>
-                {!teacher && list.length > 0 && (
-                  <span className="relative grid h-14 w-14 place-items-center rounded-full text-xs font-extrabold tabular-nums text-white"
-                    style={{ background: `conic-gradient(rgba(255,255,255,0.95) ${pct * 3.6}deg, rgba(255,255,255,0.25) 0)` }}>
-                    <span className="grid h-11 w-11 place-items-center rounded-full" style={{ background: cat.color }}>{pct}%</span>
-                  </span>
-                )}
+              className={`mcf-cau-vao ${THE_BAM} flex cursor-pointer flex-col p-5 text-left font-sans`}>
+              <HinhChim Icon={cat.Icon} size={130} />
+              <span className="mb-4 flex w-full items-start justify-between gap-2">
+                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-white shadow-md" style={{ background: cat.tuoi || cat.color }}><cat.Icon size={24} /></span>
+                {!teacher && list.length > 0 && <span className="rounded-full bg-surface2 px-2.5 py-1 text-[11px] font-bold tabular-nums text-soft">{pct}%</span>}
               </span>
-              <span className="flex flex-1 flex-col p-6 pt-5">
+              <span className="flex flex-1 flex-col">
               <span className="flex flex-wrap items-center gap-2">
                 <span className="text-lg font-bold text-ink">{t(`skill.${cat.key}`)}</span>
                 <span className="rounded-full bg-surface2 px-2.5 py-0.5 text-xs font-medium text-soft">
                   {t("practice.exercises_count", { n: list.length })}
                 </span>
               </span>
-              <span className="mb-6 mt-1 line-clamp-1 text-sm text-soft">{t(`skill.${cat.key}_sub`)}</span>
+              <span className="mb-5 mt-1 line-clamp-1 text-sm text-soft">{t(`skill.${cat.key}_sub`)}</span>
 
               {!teacher && list.length > 0 && (
                 <span className="mb-5 block">

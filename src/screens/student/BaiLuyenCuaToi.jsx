@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Target, RefreshCw, Sparkles } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
+import { HinhChim } from "../../shared/TheNoiDung.jsx";
 import { docBaiLuyen, chamBaiLuyen } from "../../shared/baiLuyen.js";
 import { PracticeWorkspace } from "../../PracticeHub.jsx";
 
@@ -39,7 +40,8 @@ export default function BaiLuyenCuaToi() {
         tieuDe={tr("Bài luyện của tôi", "Mon entraînement perso", "My practice set")}
         moTa={tr("Ghép từ chính những câu bạn từng làm sai. Làm đúng thì câu rời khỏi danh sách.", "Construit à partir de vos erreurs. Réussies, les questions quittent la liste.", "Built from your own mistakes. Get them right and they leave the list.")} />
 
-      <section className="relative -mt-12 mx-3 rounded-3xl border border-solid border-line bg-surface p-5 sm:mx-6">
+      <section className="relative isolate -mt-12 mx-3 rounded-2xl border border-solid border-line bg-surface p-5 shadow-sm sm:mx-6">
+        <HinhChim Icon={Target} size={130} />
         {bl === undefined ? <p className="m-0 text-sm text-soft">{tr("Đang ghép bài…", "Préparation…", "Building your set…")}</p>
           : bl === null ? <p className="m-0 text-sm font-semibold text-danger">{tr("Không tải được bài luyện. Thử lại sau ít phút nhé.", "Chargement impossible, réessayez.", "Couldn't load, try again later.")}</p>
           : !bl.cau.length ? (

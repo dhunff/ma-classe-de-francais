@@ -5,6 +5,7 @@ import { docKetQua, ghiKetQua, docLoTrinh } from "../../shared/loTrinhStore.js";
 import { useT, tr } from "../../shared/i18n.jsx";
 import { Leon } from "../../shared/leon.jsx";
 import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
+import { HinhChim, THE_NEN } from "../../shared/TheNoiDung.jsx";
 import { phat, amThanhBat, datAmThanh } from "../../shared/amThanh.js";
 import TroChoiMan from "./TroChoiMan.jsx";
 import HocTapTab from "./HocTapTab.jsx";
@@ -214,7 +215,7 @@ export default function LoTrinh() {
             if (window.matchMedia("(min-width: 1024px)").matches) return;
             if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) el.scrollLeft += e.deltaY;
           }}
-          className="mcf-cuon-mong -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-2 lg:sticky lg:top-2 lg:mx-0 lg:mb-0 lg:max-h-[calc(100vh-7rem)] lg:flex-col lg:overflow-y-auto lg:overflow-x-hidden lg:rounded-3xl lg:border lg:border-solid lg:border-line lg:bg-surface lg:p-3">
+          className="mcf-cuon-mong -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-2 lg:sticky lg:top-2 lg:mx-0 lg:mb-0 lg:max-h-[calc(100vh-7rem)] lg:flex-col lg:overflow-y-auto lg:overflow-x-hidden lg:rounded-2xl lg:shadow-sm lg:border lg:border-solid lg:border-line lg:bg-surface lg:p-3">
           <p className="m-0 hidden px-2 pb-1 pt-1 text-[11px] font-extrabold uppercase tracking-[0.14em] text-soft lg:block">{t("path.topics")} · {chuongs.length}</p>
           {chuongs.map((c) => {
             const xong = c.man.filter((m) => m.sao > 0).length;
@@ -300,7 +301,7 @@ function Chuong({ chuong, onMo, t }) {
           bản đồ nhuộm màu chủ đề, có hoạ tiết hai bên; cột phải là bảng tóm tắt
           chương (số liệu thật từ lo_trinh_ket_qua + kho từ). */}
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_17rem]">
-      <div className="relative overflow-hidden rounded-[2rem] border border-solid border-line py-6"
+      <div className="relative overflow-hidden rounded-2xl border border-solid border-line py-6 shadow-sm"
         style={{ background: `radial-gradient(circle at 1px 1px, color-mix(in srgb, ${mau} 22%, transparent) 1.2px, transparent 0) 0 0 / 22px 22px, linear-gradient(180deg, color-mix(in srgb, ${mau} 10%, rgb(var(--mcf-surface-rgb))), rgb(var(--mcf-surface-rgb)))` }}>
         {diem.map((p, i) => {
           const HOA = [Sparkles, Cloud, Leaf, Star];
@@ -350,7 +351,8 @@ function TomTatChuong({ chuong, onMo, t }) {
   );
   return (
     <aside className="grid gap-4 xl:sticky xl:top-24">
-      <div className="rounded-3xl border border-solid border-line bg-surface p-4">
+      <div className={`${THE_NEN} p-4`}>
+        <HinhChim Icon={Flag} size={88} />
         <p className="m-0 text-[11px] font-extrabold uppercase tracking-[0.14em] text-soft">{tr("Chương này", "Ce chapitre", "This chapter")}</p>
         <div className="mt-3 grid grid-cols-3 gap-2">
           {o(Star, `${sao}/${toiDa}`, tr("Sao", "Étoiles", "Stars"))}
@@ -360,7 +362,7 @@ function TomTatChuong({ chuong, onMo, t }) {
       </div>
 
       {tiep ? (
-        <div className="overflow-hidden rounded-3xl border border-solid border-line bg-surface">
+        <div className="overflow-hidden rounded-2xl border border-solid border-line bg-surface shadow-sm">
           <div className="px-4 py-3 text-white" style={{ backgroundImage: `linear-gradient(135deg, ${mau}, color-mix(in srgb, ${mau} 70%, black))` }}>
             <p className="m-0 text-[11px] font-extrabold uppercase tracking-[0.14em] opacity-85">{tr("Màn tiếp theo", "Prochaine étape", "Next level")}</p>
             <p className="m-0 mt-0.5 text-base font-extrabold">{tiep.tieuDe}</p>
@@ -381,7 +383,8 @@ function TomTatChuong({ chuong, onMo, t }) {
           </div>
         </div>
       ) : (
-        <div className="rounded-3xl border border-solid border-line bg-surface p-4 text-center">
+        <div className={`${THE_NEN} p-4 text-center`}>
+          <HinhChim Icon={Trophy} size={88} />
           <Trophy size={28} className="mx-auto text-warn" />
           <p className="m-0 mt-2 text-sm font-extrabold text-ink">{tr("Đã hoàn thành chương!", "Chapitre terminé !", "Chapter complete!")}</p>
           <p className="m-0 mt-1 text-xs text-soft">{tr("Chơi lại màn bất kỳ để lấy thêm sao.", "Rejoue une étape pour gagner des étoiles.", "Replay any level for more stars.")}</p>

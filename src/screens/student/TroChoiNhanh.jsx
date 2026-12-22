@@ -16,6 +16,7 @@ import { tr } from "../../shared/i18n.jsx";
 import { phat } from "../../shared/amThanh.js";
 import { Leon, LeonNoi, leonVai } from "../../shared/leon.jsx";
 import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
+import { ChanThe, HinhChim, OMau, THE_BAM } from "../../shared/TheNoiDung.jsx";
 import { TRO_CHOI, MO_NGAN, MO_THE_TROI } from "./danhMucTroChoi.js";
 import { motion, MotionConfig } from "framer-motion";
 import { MUC_CHOI, khopCap, docDanhTuGioi, docMuaChu, phuongAnNghia, docCauNghe, phuongAnCau, ghiTroChoi, docKyLuc, docXepCau, docSanLoi, docDungSai, tron } from "../../shared/troChoiNhanh.js";
@@ -88,7 +89,7 @@ function ApPhich({ x, kl, lon, i }) {
   const { ma, Icon, nen, ten, mo, leon, pvp } = x;
   return (
     <Link to={`/etudiant/tro-choi/${ma}`} style={{ animationDelay: `${i * 70}ms` }}
-      className={`mcf-cau-vao group relative flex flex-col overflow-hidden rounded-[2rem] bg-gradient-to-br ${nen} p-6 text-white no-underline shadow-[0_16px_36px_rgba(0,0,0,0.14)] transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_24px_48px_rgba(0,0,0,0.2)] active:scale-[0.99] motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${lon ? "min-h-[300px] md:col-span-2 md:row-span-2 md:p-8" : "min-h-[214px]"}`}>
+      className={`mcf-cau-vao group relative flex flex-col overflow-hidden rounded-3xl bg-gradient-to-br ${nen} p-6 text-white no-underline shadow-[0_16px_36px_rgba(0,0,0,0.14)] transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_24px_48px_rgba(0,0,0,0.2)] active:scale-[0.99] motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${lon ? "min-h-[300px] md:col-span-2 md:row-span-2 md:p-8" : "min-h-[214px]"}`}>
       {leon && <img src={leon.src} alt="" aria-hidden loading="lazy" draggable={false} style={leon.kieu} className={`mcf-leon-nen pointer-events-none absolute w-auto select-none object-contain object-right-bottom transition-transform duration-500 ease-out group-hover:scale-105 ${leon.lop}`} />}
       <span className="relative flex items-center gap-2">
         <span className={`grid place-items-center rounded-2xl bg-white/25 ${lon ? "h-14 w-14" : "h-11 w-11"}`}><Icon size={lon ? 28 : 22} /></span>
@@ -104,26 +105,22 @@ function ApPhich({ x, kl, lon, i }) {
   );
 }
 
-/* Thẻ gọn của trò 1–2 phút: nền trắng, màu chỉ nằm ở ô biểu tượng và vạch trên khi rê chuột. */
+/* Thẻ gọn của trò 1–2 phút: khuôn thẻ chung (shared/TheNoiDung.jsx), màu ở ô biểu tượng và vạch chân. */
 function TheTro({ x, kl, tenNhom, i }) {
   const { ma, den, Icon, nen, ten, pvp } = x;
   return (
     <Link to={den ?? `/etudiant/tro-choi/${ma}`} style={{ animationDelay: `${i * 45}ms` }}
-      className="mcf-cau-vao group relative flex flex-col overflow-hidden rounded-3xl border border-solid border-line bg-surface p-4 no-underline shadow-sm transition-[transform,box-shadow,border-color] duration-300 ease-out hover:-translate-y-1 hover:border-transparent hover:shadow-[0_18px_40px_rgba(0,0,0,0.1)] active:scale-[0.99] motion-reduce:transition-none motion-reduce:hover:translate-y-0">
-      <span aria-hidden className={`absolute inset-x-0 top-0 h-1.5 origin-left scale-x-0 bg-gradient-to-r ${nen} transition-transform duration-300 ease-out group-hover:scale-x-100 motion-reduce:transition-none`} />
-      <span className="flex items-start gap-3">
-        <span className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br ${nen} text-white shadow-md transition-transform duration-300 ease-out group-hover:-rotate-6 group-hover:scale-110 motion-reduce:transition-none motion-reduce:group-hover:transform-none`}><Icon size={26} /></span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-[11px] font-extrabold uppercase tracking-wide text-soft">{tenNhom}</span>
-          <span className="mt-0.5 block text-base font-extrabold leading-snug text-ink">{ten}</span>
-        </span>
-      </span>
-      <span className="mt-3 block text-sm leading-snug text-soft">{tr(...MO_THE_TROI[ma])}</span>
-      <span className="mt-auto flex items-center gap-2 pt-4">
+      className={`mcf-cau-vao ${THE_BAM} flex flex-col p-5 no-underline`}>
+      <HinhChim Icon={Icon} />
+      <span className="flex items-start justify-between gap-2">
+        <OMau mau={nen} Icon={Icon} />
         {pvp !== false && <NhanPvp />}
-        {!den && <KyLuc ma={ma} kl={kl} />}
-        <span className="ml-auto grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface2 text-ink transition-colors duration-300 group-hover:bg-primary group-hover:text-on-primary" aria-label={tr("Chơi", "Jouer", "Play")}><Play size={15} className="ml-0.5 fill-current" /></span>
       </span>
+      <span className="mt-4 block text-[11px] font-extrabold uppercase tracking-wide text-soft">{tenNhom}</span>
+      <span className="mt-0.5 block text-base font-extrabold leading-snug text-ink">{ten}</span>
+      <span className="mt-1.5 block text-sm leading-snug text-soft">{tr(...MO_THE_TROI[ma])}</span>
+      {!den && <span className="mt-2.5 block empty:hidden"><KyLuc ma={ma} kl={kl} /></span>}
+      <ChanThe mau={nen}>{tr("Chơi", "Jouer", "Play")}</ChanThe>
     </Link>
   );
 }

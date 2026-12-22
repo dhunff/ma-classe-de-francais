@@ -418,7 +418,7 @@ export default function OnHomNay({ duLieu, api: apiThu, kiemTra: kiemTraThu }) {
         </div>
       )}
 
-      <section className="mt-5 rounded-3xl bg-surface p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] sm:p-6">
+      <section className="mt-5 rounded-2xl border border-solid border-line bg-surface p-5 shadow-sm sm:p-6">
         {trang === "tai" && <p className="m-0 py-8 text-center text-soft">{tr("Đang lấy các mục cần ôn…", "Chargement des révisions…", "Loading your review…")}</p>}
 
         {trang === "loi" && (
@@ -489,7 +489,7 @@ export function TheOnHomNay({ coMuc: coMucThu }) {
   if (coMuc === LOI) return null;
   return (
     <Link to="/etudiant/on-hom-nay"
-      className="group flex items-center gap-4 rounded-3xl bg-surface p-4 no-underline shadow-[0_8px_30px_rgb(0,0,0,0.04)] transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.985]">
+      className="group flex items-center gap-4 rounded-2xl border border-solid border-line bg-surface p-4 no-underline shadow-sm transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.985]">
       <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-white ${coMuc === false ? "bg-gradient-to-br from-emerald-500 to-teal-600" : "bg-gradient-to-br from-sky-500 to-indigo-600"}`}>
         {coMuc === false ? <CircleCheck size={22} /> : <CalendarCheck size={22} />}
       </span>

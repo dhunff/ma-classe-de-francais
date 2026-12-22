@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { supabase } from "../../storageShim.js";
 import { useLocation } from "react-router-dom";
 import { useSeo } from "../../shared/seo.js";
-import { AlertTriangle, ChevronRight, Search, Send, Loader2, X, LifeBuoy, Scale, ShieldCheck, Mail } from "lucide-react";
+import { AlertTriangle, ChevronRight, CircleHelp, Search, Send, Loader2, X, LifeBuoy, Scale, ShieldCheck, Mail } from "lucide-react";
 import KhungCongKhai, { HeroCongKhai, HienDan } from "./KhungCongKhai.jsx";
 import { Leon } from "../../shared/leon.jsx";
 import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
@@ -284,11 +284,12 @@ const NHOM_FAQ = () => [
 const boDau = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase();
 
 /* Mỗi câu một thẻ; câu đang mở có viền và vòng sáng màu chính (21/12). */
-function DongHoi({ hoi, dap, mo, onDoi }) {
+function DongHoi({ hoi, dap, mo, onDoi, o = false }) {
   return (
     <li className={`overflow-hidden rounded-2xl border border-solid bg-surface transition-[border-color,box-shadow] duration-200 ${mo ? "border-primary/40 shadow-md ring-2 ring-primary/15" : "border-line shadow-sm hover:border-primary/30"}`}>
       <button type="button" onClick={onDoi} aria-expanded={mo}
         className="flex min-h-[52px] w-full cursor-pointer items-center gap-3 border-0 bg-transparent px-4 py-3 text-left font-sans text-[15px] font-bold text-ink transition-[background-color,transform] duration-150 hover:bg-surface2/60 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40">
+        {o && <span aria-hidden className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl text-white shadow-md transition-transform duration-200 bg-gradient-to-br from-teal-700 to-blue-700 ${mo ? "scale-105" : ""}`}><CircleHelp size={19} /></span>}
         <span className="flex-1">{hoi}</span>
         <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full transition-colors ${mo ? "bg-primary text-white" : "bg-surface2 text-soft"}`}>
           <ChevronRight size={16} aria-hidden className={`transition-transform duration-200 motion-reduce:transition-none ${mo ? "rotate-90" : ""}`} />
@@ -296,7 +297,7 @@ function DongHoi({ hoi, dap, mo, onDoi }) {
       </button>
       {/* Mở/đóng trượt mượt bằng grid-rows 0fr ↔ 1fr (đo được chiều cao tự nhiên, không cần JS). */}
       <div className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(.23,1,.32,1)] motion-reduce:transition-none ${mo ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`} aria-hidden={!mo}>
-        <p className="m-0 min-h-0 overflow-hidden px-4 text-[15px] leading-relaxed text-soft"><span className="block pb-4">{dap}</span></p>
+        <p className="m-0 min-h-0 overflow-hidden px-4 text-[15px] leading-relaxed text-soft"><span className={`block pb-4 ${o ? "pl-[52px]" : ""}`}>{dap}</span></p>
       </div>
     </li>
   );
@@ -347,7 +348,7 @@ export function TrangFAQ({ trongApp = false, lang, langs, onLang }) {
         <section key={ten} className="mt-8 first:mt-6">
           <h2 className="m-0 mb-3 text-xs font-extrabold uppercase tracking-wider text-soft">{ten}</h2>
           <ul className="m-0 grid list-none gap-2.5 p-0">
-            {ds.map(([hoi, dap]) => <DongHoi key={hoi} hoi={hoi} dap={dap} mo={!!k || mo.has(hoi)} onDoi={() => doi(hoi)} />)}
+            {ds.map(([hoi, dap]) => <DongHoi key={hoi} hoi={hoi} dap={dap} mo={!!k || mo.has(hoi)} onDoi={() => doi(hoi)} o={trongApp} />)}
           </ul>
         </section>
       ))}

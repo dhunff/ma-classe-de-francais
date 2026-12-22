@@ -1,12 +1,13 @@
 import TheCuaToi from "./TheCuaToi.jsx";
 import React, { useMemo, useState } from "react";
-import { ChevronsRight, AlertTriangle, Layers, Lock, Unlock, Plus, Trash2, Swords } from "lucide-react";
+import { AlertTriangle, Layers, Lock, Unlock, Plus, Trash2, Swords } from "lucide-react";
 import ThachDau from "./ThachDau.jsx";
 import TourGioiThieu from "../../shared/TourGioiThieu.jsx";
 import { useT, tr } from "../../shared/i18n.jsx";
 import { KY_NANG } from "../../shared/kyNang.js";
 import { Leon } from "../../shared/leon.jsx";
 import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
+import { ChanThe, HinhChim, OMau, THE_BAM } from "../../shared/TheNoiDung.jsx";
 import { phat } from "../../shared/amThanh.js";
 import NutTieng from "../../shared/NutTieng.jsx";
 
@@ -31,14 +32,6 @@ const SAC = {
   PE: "from-rose-500 to-pink-600",
   PO: "from-amber-500 to-orange-600",
 };
-/* 13/10: bóng khi rê chuột để TRUNG TÍNH. Bóng màu theo kỹ năng (cam ở phần
-   Nói) loang ra quanh thẻ trắng, trông như thẻ đó bị lệch màu so với thẻ bên cạnh. */
-const VIEN = {
-  CO: "hover:shadow-black/10",
-  CE: "hover:shadow-black/10",
-  PE: "hover:shadow-black/10",
-  PO: "hover:shadow-black/10",
-};
 
 function ChuCaiDau({ ten, avatar }) {
   if (avatar) {
@@ -55,8 +48,7 @@ function ChuCaiDau({ ten, avatar }) {
 }
 
 /* `dau`: thẻ ĐẦU TIÊN trong lưới mang id cho tour giới thiệu.
-   26/10 (theo chủ dự án: « gọn, dễ nhìn hơn »): thẻ bộ dạng hàng ngang gọn: ô màu kỹ năng
-   có số thẻ bên trái, tên + mô tả một dòng + tác giả bên phải. */
+   22/12: cùng khuôn thẻ với Thi thử (shared/TheNoiDung.jsx), ô màu kỹ năng mang số thẻ. */
 function TheBo({ b, onMo, dau = false, thuTu = 0 }) {
   return (
     <button
@@ -64,32 +56,28 @@ function TheBo({ b, onMo, dau = false, thuTu = 0 }) {
       type="button"
       onClick={() => { phat("lat"); onMo(b); }}
       style={{ animationDelay: `${60 + thuTu * 40}ms` }}
-      className={`mcf-cau-vao group flex w-full items-center gap-4 rounded-2xl border-0 bg-surface p-3 text-left font-sans ring-1 ring-line
-        transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.985] ${VIEN[b.kyNang] ?? ""}`}
+      className={`mcf-cau-vao ${THE_BAM} flex h-full w-full cursor-pointer flex-col p-5 text-left font-sans`}
     >
-      <span className={`relative grid h-16 w-14 shrink-0 place-items-center rounded-xl bg-gradient-to-br ${SAC[b.kyNang] ?? SAC.CO} text-white shadow-md`}>
-        <span aria-hidden className="absolute inset-1.5 rotate-[-8deg] rounded-lg bg-white/20" />
-        <span className="relative text-lg font-extrabold tabular-nums leading-none">{b.soThe}</span>
-        <span className="absolute bottom-1.5 text-[9px] font-bold uppercase tracking-wide text-white/85">{tr("thẻ", "cartes", "cards")}</span>
-        {b.traPhi && (
-          <span className={`absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full shadow ${b.khoa ? "bg-amber-400 text-amber-950" : "bg-white text-ok"}`}>
-            {b.khoa ? <Lock size={10} /> : <Unlock size={10} />}
-          </span>
-        )}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-[15px] font-extrabold text-ink">{b.ten}</span>
-        {b.moTa && <span className="mt-0.5 block truncate text-xs text-soft">{b.moTa}</span>}
-        <span className="mt-1.5 flex items-center gap-1.5">
-          <ChuCaiDau ten={b.tacGia.ten} avatar={b.tacGia.avatar} />
-          <span className="truncate text-[11px] font-semibold text-soft">{b.tacGia.ten}</span>
-          {b.traPhi && b.khoa && b.gia ? <span className="ml-1 rounded-full bg-warn-soft px-2 py-0.5 text-[10px] font-bold text-warn">{b.gia.toLocaleString("vi-VN")}đ</span> : null}
-          {!b.congKhai && <span className="ml-1 rounded-full bg-warn-soft px-2 py-0.5 text-[10px] font-bold text-warn">{tr("nháp", "brouillon", "draft")}</span>}
+      <HinhChim Icon={Layers} />
+      <span className="flex w-full items-start justify-between gap-2">
+        <span id={dau ? "tour-fc-count" : undefined}><OMau mau={SAC[b.kyNang] ?? SAC.CO} nhan={tr("thẻ", "cartes", "cards")}>{b.soThe}</OMau></span>
+        <span className="flex flex-wrap items-center justify-end gap-1.5">
+          {!b.congKhai && <span className="rounded-full bg-warn-soft px-2 py-1 text-[10px] font-bold text-warn">{tr("nháp", "brouillon", "draft")}</span>}
+          {b.traPhi && b.khoa && b.gia ? <span className="rounded-full bg-warn-soft px-2 py-1 text-[10px] font-bold text-warn">{b.gia.toLocaleString("vi-VN")}đ</span> : null}
+          {b.traPhi && (
+            <span className={`grid h-6 w-6 place-items-center rounded-full ${b.khoa ? "bg-amber-400 text-amber-950" : "bg-ok-soft text-ok"}`}>
+              {b.khoa ? <Lock size={12} /> : <Unlock size={12} />}
+            </span>
+          )}
         </span>
       </span>
-      <span id={dau ? "tour-fc-count" : undefined} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface2 text-soft transition-colors group-hover:bg-primary group-hover:text-on-primary">
-        <ChevronsRight size={16} />
+      <span className="mt-4 block text-base font-extrabold leading-snug text-ink">{b.ten}</span>
+      {b.moTa && <span className="mt-1 line-clamp-2 text-sm text-soft">{b.moTa}</span>}
+      <span className="mt-2.5 flex w-full min-w-0 items-center gap-1.5">
+        <ChuCaiDau ten={b.tacGia.ten} avatar={b.tacGia.avatar} />
+        <span className="truncate text-[11px] font-semibold text-soft">{b.tacGia.ten}</span>
       </span>
+      <ChanThe mau={SAC[b.kyNang] ?? SAC.CO}>{tr("Luyện bộ thẻ", "Réviser ce paquet", "Study this deck")}</ChanThe>
     </button>
   );
 }
@@ -176,7 +164,7 @@ export default function ThuVienBoThe({ ds, onMo, soTu, onOnSoTu, onThemThe, onSu
                 <p className="m-0 mt-2 font-bold text-ink">{tr("Chưa có bộ thẻ nào cho kỹ năng này", "Aucun paquet pour cette compétence", "No decks for this skill yet")}</p>
               </div>
             ) : (
-              <div className="grid grid-cols-[minmax(0,1fr)] gap-2.5 md:grid-cols-2">
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {hien.map((b, i) => <TheBo key={b.id} b={b} onMo={onMo} dau={i === 0} thuTu={i} />)}
               </div>
             )}
