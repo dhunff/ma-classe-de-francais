@@ -15,7 +15,9 @@ const LOP = [
   "text-warn", "text-on-primary", "bg-ink/50", "shadow-primary/30",
   "backdrop-blur-sm", "accent-[color:var(--mcf-primary)]", "disabled:opacity-60",
   "disabled:cursor-not-allowed", "hover:bg-primary-soft", "focus:ring-2",
-  "min-h-[110px]", "z-[9999]", "rounded-3xl", "shadow-2xl", "hover:ring-primary/40",
+  "min-h-[110px]", "z-[9999]", "rounded-3xl", "shadow-2xl",
+  /* Thay `hover:ring-primary/40` (không còn trang nào dùng từ 22/12) bằng viền rê chuột của THE_BAM. */
+  "hover:border-primary/50",
 
   /* Từng canh `[writing-mode:vertical-lr]` và `-rotate-180` của dải tab DỌC ở
      thư viện bộ thẻ. Tab đã thành tab ngang (515b360), hai lớp không còn dùng

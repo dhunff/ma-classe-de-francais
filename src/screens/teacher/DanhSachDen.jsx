@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { Ban, Loader2, Unlock } from "lucide-react";
+import { Ban, Loader2, Unlock, ShieldCheck } from "lucide-react";
 import { supabase } from "../../storageShim.js";
 import { tr } from "../../shared/i18n.jsx";
 import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
-import { THE_NEN, HinhChim } from "../../shared/TheNoiDung.jsx";
+import { THE_NEN, HinhChim, OMau, MAU_O, DauThe, TheTrong } from "../../shared/TheNoiDung.jsx";
 
 /* « Danh sách đen » (09/11, migration 197, theo chủ dự án).
  *
@@ -72,17 +72,18 @@ export default function DanhSachDen({ thu }) {
       <DaiDauTrang kieu="gv_chan" cam="hum" gon tieuDe={tr("Danh sách đen", "Liste noire", "Blocklist")}
         moTa={tr("Email trong danh sách không đăng nhập được, kể cả bằng Google, và không đăng ký tài khoản mới được. Dữ liệu học tập của người đó vẫn giữ nguyên.", "Les adresses listées ne peuvent ni se connecter (Google compris) ni créer de compte. Leurs données sont conservées.", "Listed emails can't sign in (Google included) or create an account. Their data is kept.")} />
 
-      <form onSubmit={chan} className={`${THE_NEN} grid gap-3 p-5`}>
-        <HinhChim Icon={Ban} tren />
+      <form onSubmit={chan} className={`${THE_NEN} grid gap-4 p-5 sm:grid-cols-2`}>
+        <HinhChim Icon={Ban} />
+        <DauThe mau={MAU_O.do} Icon={Ban} className="sm:col-span-2" tieuDe={tr("Chặn một email", "Bloquer une adresse", "Block an email")} />
         <label className="grid gap-1.5">
           <span className="text-xs font-extrabold text-ink">Email</span>
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="ten@vidu.com" autoComplete="off"
-            className="rounded-xl border border-solid border-line bg-surface2 px-3 py-2 font-sans text-sm text-ink" />
+            className="rounded-xl border border-solid border-line bg-surface2 px-3 py-2.5 font-sans text-sm text-ink outline-none focus:border-primary" />
         </label>
         <label className="grid gap-1.5">
           <span className="text-xs font-extrabold text-ink">{tr("Lý do (không bắt buộc, chỉ giáo viên thấy)", "Motif (facultatif, visible des enseignants)", "Reason (optional, teachers only)")}</span>
           <input type="text" value={lyDo} onChange={(e) => setLyDo(e.target.value.slice(0, 500))}
-            className="rounded-xl border border-solid border-line bg-surface2 px-3 py-2 font-sans text-sm text-ink" />
+            className="rounded-xl border border-solid border-line bg-surface2 px-3 py-2.5 font-sans text-sm text-ink outline-none focus:border-primary" />
         </label>
         <button type="submit" disabled={dang === "chan"}
           className="inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-full border-0 bg-danger px-4 py-2 font-sans text-sm font-extrabold text-white disabled:opacity-60">
@@ -94,13 +95,14 @@ export default function DanhSachDen({ thu }) {
       {baoXong && <p className="m-0 mt-4 rounded-xl bg-ok-soft p-3 text-sm text-ok">{baoXong}</p>}
 
       {ds === null ? <p className="m-0 mt-6 text-sm text-soft">{tr("Đang tải…", "Chargement…", "Loading…")}</p>
-        : ds.length === 0 ? <p className="m-0 mt-6 rounded-2xl bg-surface p-6 text-center text-sm text-soft">{tr("Chưa chặn email nào.", "Aucune adresse bloquée.", "No blocked emails.")}</p>
+        : ds.length === 0 ? <TheTrong Icon={ShieldCheck} tieuDe={tr("Chưa chặn email nào.", "Aucune adresse bloquée.", "No blocked emails.")} />
         : (
-          <ul className="m-0 mt-5 grid list-none gap-2 p-0">
+          <ul className="m-0 mt-5 grid list-none gap-3 p-0">
             {ds.map((r) => (
-              <li key={r.id} className={`${THE_NEN} flex flex-wrap items-center gap-3 px-4 py-3`}>
+              <li key={r.id} className={`${THE_NEN} flex flex-wrap items-center gap-3.5 p-4`}>
+                <OMau mau={MAU_O.xam} className="h-11 w-11"><span className="text-lg uppercase">{(r.email || "?").charAt(0)}</span></OMau>
                 <div className="min-w-0 flex-1">
-                  <p className="m-0 truncate text-sm font-bold text-ink">{r.email}</p>
+                  <p className="m-0 truncate text-base font-extrabold text-ink">{r.email}</p>
                   <p className="m-0 text-xs text-soft">
                     {new Date(r.chan_luc).toLocaleString()} · {r.user_id ? tr("có tài khoản", "compte existant", "has an account") : tr("chưa có tài khoản", "aucun compte", "no account")}
                     {r.ly_do ? ` · ${r.ly_do}` : ""}

@@ -10,7 +10,7 @@ import {
 } from "../../shared/boTheGiaoVien.js";
 import { tr } from "../../shared/i18n.jsx";
 import DaiDauTrang, { NUT_DAI, NUT_DAI_CHINH } from "../../shared/DaiDauTrang.jsx";
-import { THE_BAM, HinhChim } from "../../shared/TheNoiDung.jsx";
+import { THE_NEN, THE_BAM, HinhChim, OMau, MAU_O, ChanThe, DauThe, TheTrong } from "../../shared/TheNoiDung.jsx";
 
 /* Soạn Flashcard — màn của giáo viên. Làm lại giao diện 07/10.
  *
@@ -27,6 +27,7 @@ import { THE_BAM, HinhChim } from "../../shared/TheNoiDung.jsx";
 const o = "w-full rounded-xl border border-solid border-line bg-surface2 px-3 py-2 font-sans text-sm text-ink outline-none focus:border-primary";
 const nutChinh = "inline-flex cursor-pointer items-center gap-2 rounded-full border-0 bg-primary px-4 py-2 font-sans text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-60";
 const nutPhu = "inline-flex cursor-pointer items-center gap-2 rounded-full border border-solid border-line bg-surface px-4 py-2 font-sans text-sm font-semibold text-ink hover:border-primary";
+const MAU_KN = { CO: MAU_O.troi, CE: MAU_O.luc, PE: MAU_O.cam, PO: MAU_O.tim };
 const tenKN = (ma) => KY_NANG.find((k) => k.ma === ma)?.ten ?? ma;
 
 /* Chủ đề cho Thách đấu (127). Nạp một lần, dùng chung cho hai ô chọn. */
@@ -223,9 +224,9 @@ function OThe({ t, so, onDoi, onLoi }) {
     );
   }
   return (
-    <li className="group relative flex min-h-[112px] flex-col rounded-2xl border border-solid border-line bg-surface p-4 transition-shadow hover:shadow-md">
-      <span className="text-[11px] font-bold tabular-nums text-soft">#{so}</span>
-      <p className="m-0 mt-1 text-[15px] font-extrabold leading-snug text-ink">{t.matTruoc}</p>
+    <li className={`${THE_NEN} group flex min-h-[112px] flex-col p-4 transition-shadow hover:shadow-md`}>
+      <span className="grid h-6 w-fit min-w-6 place-items-center rounded-lg bg-primary-soft px-1.5 text-[11px] font-extrabold tabular-nums text-primary">{so}</span>
+      <p className="m-0 mt-2 text-base font-extrabold leading-snug text-ink">{t.matTruoc}</p>
       {t.phienAm && <p className="m-0 text-xs italic text-soft">{t.phienAm}</p>}
       <div className="my-2 h-px bg-line" />
       <p className="m-0 text-sm leading-relaxed text-ink">{t.matSau}</p>
@@ -352,7 +353,8 @@ function SoanMotBo({ bo: boGoc, onQuay, onDoi }) {
 
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[340px_1fr]">
         {/* ── Thêm thẻ ── */}
-        <section className="rounded-2xl border border-solid border-line bg-surface p-5 shadow-sm lg:sticky lg:top-4">
+        <section className={`${THE_NEN} min-w-0 p-5 lg:!sticky lg:top-4`}>
+          <DauThe mau={MAU_KN[bo.kyNang] ?? MAU_O.xanh} Icon={Plus} tieuDe={tr("Thêm thẻ", "Ajouter une carte", "Add a card")} />
           <div role="tablist" className="inline-flex gap-1 rounded-full bg-surface2 p-1">
             {[["mot", tr("Từng thẻ", "Carte par carte", "One card")], ["lo", tr("Dán nhiều dòng", "Coller plusieurs lignes", "Paste many lines")]].map(([k, n]) => (
               <button key={k} type="button" role="tab" aria-selected={che === k} onClick={() => setChe(k)}
@@ -416,11 +418,9 @@ function SoanMotBo({ bo: boGoc, onQuay, onDoi }) {
               <p className="m-0 mt-2 text-sm font-bold text-ink">{tr("Không đọc được thẻ của bộ này", "Impossible de lire les cartes", "Couldn't load this deck's cards")}</p>
             </div>
           ) : ds.length === 0 ? (
-            <div className="rounded-3xl border border-dashed border-line p-10 text-center">
-              <Layers size={22} className="mx-auto text-soft" />
-              <p className="m-0 mt-2 font-bold text-ink">{tr("Bộ này chưa có thẻ nào", "Ce paquet est vide", "This deck is empty")}</p>
-              <p className="m-0 mt-1 text-sm text-soft">{tr("Thêm thẻ ở khung bên trái.", "Ajoutez des cartes à gauche.", "Add cards on the left.")}</p>
-            </div>
+            <TheTrong Icon={Layers} tieuDe={tr("Bộ này chưa có thẻ nào", "Ce paquet est vide", "This deck is empty")}>
+              {tr("Thêm thẻ ở khung « Thêm thẻ ».", "Ajoutez des cartes dans le bloc « Ajouter une carte ».", "Use the « Add a card » panel.")}
+            </TheTrong>
           ) : (
             <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2">
               {loc.map(({ t, so }) => <OThe key={t.id} t={t} so={so} onDoi={tai} onLoi={setLoi} />)}
@@ -514,20 +514,22 @@ export default function SoanBoThe() {
             })}
           </div>
           {hien.length === 0 ? (
-            <div className="mt-5 rounded-3xl border border-dashed border-line p-10 text-center">
-              <Layers size={22} className="mx-auto text-soft" />
-              <p className="m-0 mt-2 font-bold text-ink">{tr("Chưa có bộ thẻ nào ở đây", "Aucun paquet ici", "No decks here yet")}</p>
-              <p className="m-0 mt-1 text-sm text-soft">{tr("Bấm « Bộ mới » để tạo.", "Cliquez sur « Nouveau paquet ».", "Click « New deck » to create one.")}</p>
-            </div>
+            <TheTrong Icon={Layers} tieuDe={tr("Chưa có bộ thẻ nào ở đây", "Aucun paquet ici", "No decks here yet")}>
+              {tr("Bấm « Bộ mới » để tạo.", "Cliquez sur « Nouveau paquet ».", "Click « New deck » to create one.")}
+            </TheTrong>
           ) : (
             <ul className="m-0 mt-5 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
               {hien.map((b) => (
                 <li key={b.id} className={`${THE_BAM} flex flex-col p-5`}>
                   <HinhChim Icon={Layers} size={88} />
-                  <div className="flex items-center gap-2">
-                    <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-bold text-primary">{tenKN(b.kyNang)}</span>
+                  <div className="flex items-center gap-3">
+                    <OMau mau={MAU_KN[b.kyNang] ?? MAU_O.xam} Icon={Layers} className="h-11 w-11" />
+                    <span className="min-w-0">
+                      <span className="block text-sm font-extrabold text-ink">{tenKN(b.kyNang)}</span>
+                      <span className="block whitespace-nowrap text-xs tabular-nums text-soft">{b.soThe} {tr("thẻ", "cartes", "cards")}</span>
+                    </span>
                     <button type="button" onClick={() => doiCongKhai(b)} title={b.congKhai ? tr("Bấm để chuyển về nháp", "Cliquer pour repasser en brouillon", "Click to make it a draft") : tr("Bấm để công khai", "Cliquer pour publier", "Click to publish")}
-                      className={`ml-auto inline-flex cursor-pointer items-center gap-1 rounded-full border-0 px-2.5 py-1 font-sans text-xs font-bold ${b.congKhai ? "bg-ok-soft text-ok" : "bg-warn-soft text-warn"}`}>
+                      className={`ml-auto inline-flex shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-full border-0 px-2.5 py-1 font-sans text-xs font-bold ${b.congKhai ? "bg-ok-soft text-ok" : "bg-warn-soft text-warn"}`}>
                       {b.congKhai ? <><Eye size={12} /> {tr("Công khai", "Publié", "Published")}</> : <><EyeOff size={12} /> {tr("Nháp", "Brouillon", "Draft")}</>}
                     </button>
                   </div>
@@ -535,11 +537,12 @@ export default function SoanBoThe() {
                     <span className="block text-lg font-extrabold leading-snug text-ink">{b.ten}</span>
                     {b.moTa && <span className="mt-1 block text-sm leading-relaxed text-soft">{b.moTa}</span>}
                   </button>
-                  <div className="mt-4 flex items-center gap-2">
-                    <span className="text-sm font-bold tabular-nums text-ink">{b.soThe} {tr("thẻ", "cartes", "cards")}</span>
+                  <div className="mt-4 flex items-end gap-3">
+                    <button type="button" onClick={() => setDangMo(b)} className="min-w-0 flex-1 cursor-pointer border-0 bg-transparent p-0 text-left font-sans">
+                      <ChanThe mau={MAU_KN[b.kyNang] ?? MAU_O.xam}>{tr("Mở bộ thẻ", "Ouvrir le paquet", "Open deck")}</ChanThe>
+                    </button>
                     <button type="button" onClick={() => bo1Bo(b)} aria-label={tr(`Xoá bộ ${b.ten}`, `Supprimer le paquet ${b.ten}`, `Delete deck ${b.ten}`)}
-                      className="ml-auto grid h-8 w-8 cursor-pointer place-items-center rounded-full border-0 bg-surface2 text-danger"><Trash2 size={14} /></button>
-                    <button type="button" onClick={() => setDangMo(b)} className={nutChinh}>{tr("Mở", "Ouvrir", "Open")}</button>
+                      className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-surface2 text-danger"><Trash2 size={14} /></button>
                   </div>
                 </li>
               ))}

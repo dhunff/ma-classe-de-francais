@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import HoatDongChuoi from "./HoatDongChuoi.jsx";
-import { MessageCircle, ClipboardList, ChevronRight, ChevronLeft, Flame, Clock, BookOpen, Trophy, AlertTriangle, Loader2, X, Send, Check, Star, Crown, Search } from "lucide-react";
+import { MessageCircle, ClipboardList, ChevronRight, ChevronLeft, Flame, Clock, BookOpen, Trophy, AlertTriangle, Loader2, X, Send, Check, Star, Crown, Search, Users, Target, CircleX, History, Timer } from "lucide-react";
 import { supabase } from "../../storageShim.js";
 import { tr } from "../../shared/i18n.jsx";
+import { THE_NEN, OMau, MAU_O, DauThe } from "../../shared/TheNoiDung.jsx";
 import { khongDau, mauDiem, taiCsv, TabDem, NutXuatCsv, TieuDeCot, usePhanTrang } from "./bangDungChung.jsx";
 import { guiThongBao } from "../../shared/notifications.js";
 import { patchExerciseMeta } from "../../shared/exerciseStore.js";
@@ -192,9 +193,9 @@ export function DanhSachHocSinh({ accounts, exercises, onMo, onDoi }) {
   const nutPhu = "grid h-8 w-8 cursor-pointer place-items-center rounded-lg border border-solid border-line bg-surface text-ink hover:border-primary hover:text-primary";
 
   return (
-    <div className="rounded-2xl border border-solid border-line bg-surface shadow-sm p-4">
+    <div className={`${THE_NEN} min-w-0 p-4 sm:p-5`}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h3 className="m-0 text-[13px] font-extrabold text-ink">{tr("Theo dõi học sinh", "Suivi des élèves", "Student tracking")}</h3>
+        <DauThe mau={MAU_O.xanh} Icon={Users} className="min-w-[200px] flex-1" tieuDe={tr("Theo dõi học sinh", "Suivi des élèves", "Student tracking")} />
         <div className="flex flex-wrap items-center gap-2">
           <label className="flex min-w-[200px] items-center gap-2 rounded-xl border border-solid border-line bg-surface px-3 py-1.5">
             <Search size={15} className="text-soft" />
@@ -297,9 +298,9 @@ export function ChiTietHocSinh({ acc, exercises, onDoi, back }) {
   const r = acc.id ? tq?.[acc.id] : null;
   const kl = ketLuanThi(r?.thi);
   const o = (Icon, mau, so, nhan) => (
-    <div className="rounded-2xl border border-solid border-line bg-surface p-4">
-      <Icon size={18} className={mau} />
-      <div className="mt-1 text-2xl font-extrabold tabular-nums text-ink">{so}</div>
+    <div className={`${THE_NEN} min-w-0 p-4`}>
+      <OMau mau={mau} Icon={Icon} className="h-10 w-10 [&>svg]:h-5 [&>svg]:w-5" />
+      <div className="mt-3 text-2xl font-extrabold tabular-nums text-ink">{so}</div>
       <div className="text-xs font-bold text-soft">{nhan}</div>
     </div>
   );
@@ -308,7 +309,7 @@ export function ChiTietHocSinh({ acc, exercises, onDoi, back }) {
       <button type="button" onClick={back} className="inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-xl border border-solid border-line bg-surface px-3 py-2 font-sans text-sm font-bold text-ink">
         <ChevronLeft size={16} /> {tr("Danh sách học sinh", "Liste des élèves", "Student list")}
       </button>
-      <div className="flex flex-wrap items-center gap-4 rounded-3xl bg-gradient-to-br from-blue-700 via-blue-600 to-violet-700 p-5 text-white">
+      <div className="relative isolate flex flex-wrap items-center gap-4 overflow-hidden rounded-3xl bg-gradient-to-br from-blue-700 via-blue-600 to-violet-700 p-5 text-white">
         <span className="grid h-16 w-16 place-items-center rounded-full bg-white/20 text-2xl font-extrabold">{acc.name.charAt(0).toUpperCase()}</span>
         <div className="min-w-0 flex-1">
           <h2 className="m-0 text-2xl font-extrabold">{acc.name}</h2>
@@ -321,17 +322,17 @@ export function ChiTietHocSinh({ acc, exercises, onDoi, back }) {
       {!acc.id ? <p className="m-0 text-sm text-soft">{tr("Học sinh này chưa đăng ký tài khoản nên chưa có số liệu.", "Cet élève n'est pas encore inscrit.", "This student hasn't registered yet.")}</p> : (
         <>
           {r && (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-              {o(Flame, "text-orange-500", r.chuoi, tr("ngày liên tiếp", "jours d'affilée", "day streak"))}
-              {o(BookOpen, "text-primary", r.tong_bai, tr("lượt đã nộp", "envois", "submissions"))}
-              {o(Clock, "text-sky-600", gio(r.giay_7_ngay), tr("giờ học 7 ngày", "temps / 7 j", "time / 7 d"))}
-              {o(Trophy, "text-amber-500", r.diem_tb != null ? `${r.diem_tb}%` : "–", tr("điểm trung bình", "moyenne", "average"))}
-              {o(Star, "text-amber-500", r.xp, "XP")}
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+              {o(Flame, MAU_O.cam, r.chuoi, tr("ngày liên tiếp", "jours d'affilée", "day streak"))}
+              {o(BookOpen, MAU_O.xanh, r.tong_bai, tr("lượt đã nộp", "envois", "submissions"))}
+              {o(Clock, MAU_O.troi, gio(r.giay_7_ngay), tr("giờ học 7 ngày", "temps / 7 j", "time / 7 d"))}
+              {o(Trophy, MAU_O.luc, r.diem_tb != null ? `${r.diem_tb}%` : "–", tr("điểm trung bình", "moyenne", "average"))}
+              {o(Star, MAU_O.tim, r.xp, "XP")}
             </div>
           )}
           {r?.thi && (
-            <div className="rounded-2xl border border-solid border-line bg-surface shadow-sm p-5">
-              <h3 className="m-0 mb-3 text-base font-extrabold text-ink">{tr("Thi thử gần nhất", "Dernier examen blanc", "Latest mock exam")}: {r.thi.title}</h3>
+            <div className={`${THE_NEN} min-w-0 p-5`}>
+              <DauThe mau={MAU_O.do} Icon={Timer} tieuDe={tr("Thi thử gần nhất", "Dernier examen blanc", "Latest mock exam")} moTa={r.thi.title} />
               <div className="flex flex-wrap gap-2">
                 {Object.entries(r.thi.phan).map(([k, v]) => (
                   <span key={k} className={`rounded-xl px-3 py-2 text-sm font-extrabold tabular-nums ${v == null ? "bg-surface2 text-soft" : v < 5 ? "bg-danger-soft text-danger" : "bg-ok-soft text-ok"}`}>{k} {v == null ? tr("chờ điểm", "en attente", "pending") : `${v}/25`}</span>
@@ -346,8 +347,8 @@ export function ChiTietHocSinh({ acc, exercises, onDoi, back }) {
           {ct === null && <p className="m-0 text-sm font-bold text-danger">{tr("Không đọc được chi tiết.", "Détails indisponibles.", "Couldn't load details.")}</p>}
           {ct && (
             <div className="grid gap-4 lg:grid-cols-2">
-              <div className="rounded-2xl border border-solid border-line bg-surface shadow-sm p-5">
-                <h3 className="m-0 mb-3 text-base font-extrabold text-ink">{tr("Điểm theo kỹ năng", "Par compétence", "By skill")}</h3>
+              <div className={`${THE_NEN} min-w-0 p-5`}>
+                <DauThe mau={MAU_O.xanh} Icon={Target} tieuDe={tr("Điểm theo kỹ năng", "Par compétence", "By skill")} />
                 {!Object.keys(ct.theo_ky_nang).length && <p className="m-0 text-sm text-soft">{tr("Chưa có bài chấm điểm.", "Aucun exercice noté.", "No graded work yet.")}</p>}
                 <div className="grid gap-2.5">
                   {Object.entries(ct.theo_ky_nang).sort((a, b) => a[1] - b[1]).map(([k, v]) => (
@@ -357,7 +358,7 @@ export function ChiTietHocSinh({ acc, exercises, onDoi, back }) {
                     </div>
                   ))}
                 </div>
-                <h3 className="m-0 mb-3 mt-6 text-base font-extrabold text-ink">{tr("Câu sai nhiều nhất", "Questions les plus ratées", "Most-missed questions")}</h3>
+                <DauThe mau={MAU_O.do} Icon={CircleX} className="mb-4 mt-6" tieuDe={tr("Câu sai nhiều nhất", "Questions les plus ratées", "Most-missed questions")} />
                 {!ct.cau_sai.length && <p className="m-0 text-sm text-soft">{tr("Chưa có câu sai nào được ghi lại.", "Aucune erreur enregistrée.", "No mistakes recorded.")}</p>}
                 <ol className="m-0 grid list-none gap-2 p-0">
                   {ct.cau_sai.map((c, i) => (
@@ -368,8 +369,8 @@ export function ChiTietHocSinh({ acc, exercises, onDoi, back }) {
                   ))}
                 </ol>
               </div>
-              <div className="rounded-2xl border border-solid border-line bg-surface shadow-sm p-5">
-                <h3 className="m-0 mb-3 text-base font-extrabold text-ink">{tr("Lượt làm gần đây", "Activité récente", "Recent attempts")}</h3>
+              <div className={`${THE_NEN} min-w-0 p-5`}>
+                <DauThe mau={MAU_O.luc} Icon={History} tieuDe={tr("Lượt làm gần đây", "Activité récente", "Recent attempts")} />
                 {!ct.luot.length && <p className="m-0 text-sm text-soft">{tr("Chưa nộp bài nào.", "Aucun envoi.", "No submissions yet.")}</p>}
                 <div className="grid gap-2">
                   {ct.luot.map((l) => {

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { ClipboardCheck, Loader2, CircleAlert } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
+import { THE_NEN, MAU_O, DauThe } from "../../shared/TheNoiDung.jsx";
 import { kiemTraCuaHocSinh } from "../../shared/kiemTra.js";
 import { tenMuc } from "../student/KiemTraDinhKy.jsx";
 
@@ -31,15 +32,11 @@ export default function KetQuaKiemTraGV({ userId, duLieu = null }) {
 
   if (!userId && !duLieu) return null;
   return (
-    <section className="rounded-2xl border border-solid border-line bg-surface2 p-5">
-      <h3 className="m-0 flex items-center gap-2 text-[17px] font-extrabold text-ink">
-        <ClipboardCheck size={18} className="text-primary" /> {tr("Kiểm tra định kỳ", "Bilans périodiques", "Progress checks")}
-      </h3>
-      <p className="m-0 mt-1 text-xs text-soft">
-        {tr("Mỗi 4 tuần, 1 bài Nghe + 1 bài Đọc ở trình độ hồ sơ, chỉ mời. Học sinh chỉ thấy mức; số đúng/tổng chỉ giáo viên thấy. Bài chỉ được rút lại sau 56 ngày; lượt có bài lặp được đánh dấu.",
+    <section className={`${THE_NEN} min-w-0 p-5`}>
+      <DauThe mau={MAU_O.luc} Icon={ClipboardCheck} className="" tieuDe={tr("Kiểm tra định kỳ", "Bilans périodiques", "Progress checks")}
+        moTa={tr("Mỗi 4 tuần, 1 bài Nghe + 1 bài Đọc ở trình độ hồ sơ, chỉ mời. Học sinh chỉ thấy mức; số đúng/tổng chỉ giáo viên thấy. Bài chỉ được rút lại sau 56 ngày; lượt có bài lặp được đánh dấu.",
           "Toutes les 4 semaines, une écoute et une lecture au niveau du profil, sur invitation. L'élève ne voit que le niveau ; les chiffres sont réservés à l'enseignant. Un exercice ne revient qu'après 56 jours ; les bilans qui en reprennent un sont signalés.",
-          "Every 4 weeks, one listening and one reading task at the profile level, by invitation. Students only see the level; counts are for teachers. An exercise only comes back after 56 days; checks that reuse one are flagged.")}
-      </p>
+          "Every 4 weeks, one listening and one reading task at the profile level, by invitation. Students only see the level; counts are for teachers. An exercise only comes back after 56 days; checks that reuse one are flagged.")} />
       {dangTai ? (
         <p className="m-0 mt-4 flex items-center gap-2 text-sm text-soft"><Loader2 size={14} className="animate-spin" /> {tr("Đang tải…", "Chargement…", "Loading…")}</p>
       ) : loi ? (
@@ -78,7 +75,7 @@ export default function KetQuaKiemTraGV({ userId, duLieu = null }) {
                         {o ? (
                           <span className="inline-flex flex-wrap items-center gap-1.5">
                             <span className="tabular-nums font-bold text-ink">{o.dung}/{o.tong}</span>
-                            <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${MAU_MUC[l.muc?.[k]] ?? "bg-surface text-soft"}`}>{tenMuc(l.muc?.[k])}</span>
+                            <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${MAU_MUC[l.muc?.[k]] ?? "bg-surface2 text-soft"}`}>{tenMuc(l.muc?.[k])}</span>
                           </span>
                         ) : <span className="text-soft">{tr("không nộp", "non rendu", "not submitted")}</span>}
                       </td>

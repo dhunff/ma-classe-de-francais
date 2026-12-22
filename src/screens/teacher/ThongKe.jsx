@@ -27,12 +27,13 @@ import {
 } from "recharts";
 import {
   Activity, Clock, Award, CheckCircle2, TrendingUp, TrendingDown, Minus, Download, Loader2, RefreshCw,
-  ExternalLink, Search, ArrowUpDown, X, Medal, AlertTriangle,
+  ExternalLink, Search, ArrowUpDown, X, Medal, AlertTriangle, Radar as RadarIcon, ChartPie, ChartColumn, Users,
 } from "lucide-react";
 import { C } from "../../shared/tokens.js";
 import { supabase } from "../../storageShim.js";
 import { tr } from "../../shared/i18n.jsx";
 import DaiDauTrang, { NUT_DAI } from "../../shared/DaiDauTrang.jsx";
+import { THE_NEN, OMau, MAU_O, DauThe } from "../../shared/TheNoiDung.jsx";
 
 const NGUONG_DAT = 50;
 const NGAY = 86400000;
@@ -52,8 +53,7 @@ const hopThoai = {
   contentStyle: { background: C.surface, border: `1px solid ${C.line}`, borderRadius: 12, color: C.ink, fontSize: 12.5, boxShadow: "0 8px 24px -12px rgba(0,0,0,.25)" },
   itemStyle: { color: C.ink }, labelStyle: { color: C.soft, fontWeight: 700 },
 };
-const THE = "min-w-0 rounded-2xl border border-solid border-line bg-surface p-4 shadow-sm sm:p-5";
-const NHAN = "m-0 mb-3 text-[13px] font-extrabold text-ink";
+const THE = `${THE_NEN} min-w-0 p-4 sm:p-5`;
 const NUT = "inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-solid border-line bg-surface px-3 py-2 font-sans text-[13px] font-bold text-ink transition-colors duration-150 hover:bg-surface2";
 
 async function taiDuLieu() {
@@ -91,17 +91,17 @@ export default function ThongKe({ accounts = [], thu = null, onTaiLai }) {
       {!tk ? <Khung /> : (
         <>
           <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(220px,1fr))]">
-            <Kpi i={0} icon={Activity} mau={C.primary} nhan={tr("Học sinh hoạt động", "Élèves actifs", "Active students")}
+            <Kpi i={0} icon={Activity} mau={MAU_O.xanh} nhan={tr("Học sinh hoạt động", "Élèves actifs", "Active students")}
               so={tk.nay.hoatDong} xu={phanTram(tk.nay.hoatDong, tk.truoc?.hoatDong)}
               phu={tr(`trên ${accounts.length} học sinh của lớp`, `sur ${accounts.length} élèves`, `out of ${accounts.length} students`)} />
-            <Kpi i={1} icon={Clock} mau="#8B5CF6" nhan={tr("Thời gian học TB", "Temps moyen", "Avg. study time")}
+            <Kpi i={1} icon={Clock} mau={MAU_O.tim} nhan={tr("Thời gian học TB", "Temps moyen", "Avg. study time")}
               so={tk.nay.phut == null ? "—" : tr(`${Math.round(tk.nay.phut)} phút`, `${Math.round(tk.nay.phut)} min`, `${Math.round(tk.nay.phut)} min`)}
               xu={tk.nay.phut == null ? null : phanTram(tk.nay.phut, tk.truoc?.phut)}
               phu={tk.nay.soGio ? tr(`mỗi lượt, tính trên ${tk.nay.soGio} lượt có đo giờ`, `par tentative, sur ${tk.nay.soGio} tentatives mesurées`, `per attempt, over ${tk.nay.soGio} timed attempts`) : tr("Chưa có lượt nào được đo giờ", "Aucune tentative chronométrée", "No timed attempts yet")} />
-            <Kpi i={2} icon={Award} mau={C.warn} nhan={tr("Điểm trung bình", "Moyenne", "Average score")}
+            <Kpi i={2} icon={Award} mau={MAU_O.cam} nhan={tr("Điểm trung bình", "Moyenne", "Average score")}
               so={pct(tk.nay.diem)} xu={tk.nay.diem == null || tk.truoc?.diem == null ? null : { diem: tk.nay.diem - tk.truoc.diem }}
               phu={tr(`${tk.cham.length} lượt có điểm máy chấm`, `${tk.cham.length} tentatives notées`, `${tk.cham.length} graded attempts`)} />
-            <Kpi i={3} icon={CheckCircle2} mau={C.ok} nhan={tr("Tỷ lệ hoàn thành", "Taux d'achèvement", "Completion rate")}
+            <Kpi i={3} icon={CheckCircle2} mau={MAU_O.luc} nhan={tr("Tỷ lệ hoàn thành", "Taux d'achèvement", "Completion rate")}
               so={pct(tk.nay.hoanThanh)} xu={tk.nay.hoanThanh == null || tk.truoc?.hoanThanh == null ? null : { diem: tk.nay.hoanThanh - tk.truoc.hoanThanh }}
               phu={tr(`${tk.nay.moRa - tk.nay.boDo} lượt nộp, ${tk.nay.boDo} bỏ dở`, `${tk.nay.moRa - tk.nay.boDo} rendues, ${tk.nay.boDo} abandonnées`, `${tk.nay.moRa - tk.nay.boDo} submitted, ${tk.nay.boDo} abandoned`)} />
           </div>
@@ -333,7 +333,7 @@ function Kpi({ i, icon: Icon, mau, nhan, so, phu, xu }) {
     <div className={THE + " mcf-rise transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transform-none"} style={{ "--mcf-delay": `${i * 60}ms` }}>
       <div className="flex items-start justify-between gap-3">
         <div className="text-[13px] font-bold text-soft">{nhan}</div>
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl" style={{ color: mau, background: `color-mix(in srgb, ${mau} 13%, transparent)` }}><Icon size={19} /></span>
+        <OMau mau={mau} Icon={Icon} className="h-11 w-11 [&>svg]:h-5 [&>svg]:w-5" />
       </div>
       <div className="mt-1 flex flex-wrap items-baseline gap-2">
         <span className="text-[30px] font-extrabold leading-none text-ink [font-variant-numeric:tabular-nums]">{so}</span>
@@ -357,7 +357,7 @@ function TrongBD({ chu }) {
 function BieuDoHoatDong({ tk, ky }) {
   return (
     <div className={THE}>
-      <h3 className={NHAN}>{ky === 7 ? tr("Hoạt động 7 ngày qua", "Activité des 7 derniers jours", "Activity, last 7 days") : tr("Hoạt động 30 ngày qua", "Activité des 30 derniers jours", "Activity, last 30 days")}</h3>
+      <DauThe mau={MAU_O.xanh} Icon={Activity} tieuDe={ky === 7 ? tr("Hoạt động 7 ngày qua", "Activité des 7 derniers jours", "Activity, last 7 days") : tr("Hoạt động 30 ngày qua", "Activité des 30 derniers jours", "Activity, last 30 days")} />
       <div className="h-[250px] w-full">
         <ResponsiveContainer>
           <AreaChart data={tk.ngay} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
@@ -392,7 +392,7 @@ function BieuDoRadar({ tk }) {
   const d = tk.kyNang;
   return (
     <div className={THE}>
-      <h3 className={NHAN}>{tr("Năng lực theo kỹ năng", "Compétences", "Skills")}</h3>
+      <DauThe mau={MAU_O.tim} Icon={RadarIcon} tieuDe={tr("Năng lực theo kỹ năng", "Compétences", "Skills")} />
       {d.length < 3 ? (
         <p className="m-0 text-sm text-soft">
           {d.length ? tr("Cần ít nhất 3 kỹ năng có điểm để vẽ radar: ", "Il faut au moins 3 compétences notées : ", "Need at least 3 graded skills: ") + d.map((r) => `${r.k} ${r.tb} %`).join(", ")
@@ -431,7 +431,7 @@ function BieuDoPhanBo({ tk }) {
   const tong = tk.cham.length, coSo = tk.phanBo.filter((b) => b.so);
   return (
     <div className={THE}>
-      <h3 className={NHAN}>{tr("Phân bổ điểm các lượt", "Répartition des notes", "Score distribution")}</h3>
+      <DauThe mau={MAU_O.luc} Icon={ChartPie} tieuDe={tr("Phân bổ điểm các lượt", "Répartition des notes", "Score distribution")} />
       {!tong ? <TrongBD /> : (
         <div className="flex flex-wrap items-center gap-4">
           <div className="relative h-[160px] w-[160px] shrink-0">
@@ -465,7 +465,7 @@ function BieuDoPhanBo({ tk }) {
 function BieuDoKyNang({ tk }) {
   return (
     <div className={THE}>
-      <h3 className={NHAN}>{tr("Điểm trung bình theo kỹ năng", "Moyenne par compétence", "Average by skill")}</h3>
+      <DauThe mau={MAU_O.troi} Icon={ChartColumn} tieuDe={tr("Điểm trung bình theo kỹ năng", "Moyenne par compétence", "Average by skill")} />
       {!tk.kyNang.length ? <TrongBD /> : (
         <div className="h-[230px] w-full">
           <ResponsiveContainer>
@@ -500,7 +500,7 @@ function BangXepHang({ tk, onChon }) {
   const top = tk.hs.filter((h) => h.n).sort((a, b) => b.tb - a.tb || b.n - a.n).slice(0, 5);
   return (
     <div className={THE}>
-      <h3 className={NHAN}>{tr("Học sinh điểm cao nhất", "Meilleurs élèves", "Top students")}</h3>
+      <DauThe mau={MAU_O.cam} Icon={Medal} tieuDe={tr("Học sinh điểm cao nhất", "Meilleurs élèves", "Top students")} />
       {!top.length ? <TrongBD /> : (
         <ol className="m-0 grid list-none gap-1 p-0">
           {top.map((h, i) => (
@@ -605,7 +605,7 @@ function BangHocSinh({ tk, onChon }) {
   return (
     <div className={THE}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h3 className="m-0 text-[13px] font-extrabold text-ink">{tr("Kết quả từng học sinh", "Résultats par élève", "Results by student")}</h3>
+        <DauThe mau={MAU_O.xanh} Icon={Users} className="min-w-[200px] flex-1" tieuDe={tr("Kết quả từng học sinh", "Résultats par élève", "Results by student")} />
         <div className="flex flex-wrap items-center gap-2">
           <label className="flex min-w-[200px] items-center gap-2 rounded-xl border border-solid border-line bg-surface px-3 py-1.5">
             <Search size={15} className="text-soft" />

@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Send, Loader2, Search, Bell, RotateCcw, Users, CheckCircle2, Trash2 } from "lucide-react";
+import { Send, Loader2, Search, Bell, RotateCcw, Users, CheckCircle2, Trash2, History, PenLine } from "lucide-react";
 import { supabase } from "../../storageShim.js";
 import { guiThongBao } from "../../shared/notifications.js";
 import { trangThaiOnline } from "../../shared/hienDien.js";
 import { thoiGianTuongDoi } from "../../shared/display.js";
 import { tr } from "../../shared/i18n.jsx";
 import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
+import { THE_NEN, MAU_O, DauThe, HinhChim } from "../../shared/TheNoiDung.jsx";
 
 /* Trang « Thông báo » của giáo viên (08/10). Thay hộp nổi cũ ở trang Bài tập.
  *
@@ -96,9 +97,11 @@ export default function GuiThongBao() {
 
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_380px]">
         {/* ── Soạn ── */}
-        <section className="grid gap-5 rounded-2xl border border-solid border-line bg-surface p-5 shadow-sm">
+        <section className={`${THE_NEN} grid min-w-0 gap-5 p-5`}>
+          <HinhChim Icon={Send} tren />
+          <DauThe mau={MAU_O.xanh} Icon={PenLine} className="" tieuDe={tr("Soạn thông báo", "Rédiger une annonce", "Write an announcement")} />
           <div>
-            <p className="m-0 text-xs font-bold uppercase tracking-wide text-soft">{tr("Nội dung", "Message", "Message")}</p>
+            <p className="m-0 text-sm font-extrabold text-ink">{tr("Nội dung", "Message", "Message")}</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {MAU().map(([ten, van]) => (
                 <button key={ten} type="button" onClick={() => setNoiDung(van)}
@@ -111,7 +114,7 @@ export default function GuiThongBao() {
           </div>
 
           <div>
-            <p className="m-0 text-xs font-bold uppercase tracking-wide text-soft">{tr("Người nhận", "Destinataires", "Recipients")}</p>
+            <p className="m-0 text-sm font-extrabold text-ink">{tr("Người nhận", "Destinataires", "Recipients")}</p>
             <div role="radiogroup" className="mt-2 inline-flex gap-1 rounded-full bg-surface2 p-1">
               {[[true, tr(`Tất cả học sinh${hs ? ` (${hs.length})` : ""}`, `Tous les élèves${hs ? ` (${hs.length})` : ""}`, `All students${hs ? ` (${hs.length})` : ""}`)], [false, tr("Chọn học sinh", "Choisir des élèves", "Choose students")]].map(([v, n]) => (
                 <button key={String(v)} type="button" role="radio" aria-checked={tatCa === v} onClick={() => setTatCa(v)}
@@ -152,7 +155,7 @@ export default function GuiThongBao() {
           </div>
 
           <div>
-            <p className="m-0 text-xs font-bold uppercase tracking-wide text-soft">{tr("Học sinh sẽ thấy", "Ce que verront les élèves", "What students will see")}</p>
+            <p className="m-0 text-sm font-extrabold text-ink">{tr("Học sinh sẽ thấy", "Ce que verront les élèves", "What students will see")}</p>
             <div className="mt-2 flex gap-3 rounded-2xl bg-surface2 p-4">
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary-soft text-primary"><Bell size={16} /></span>
               <div className="min-w-0">
@@ -173,8 +176,8 @@ export default function GuiThongBao() {
         </section>
 
         {/* ── Lịch sử ── */}
-        <aside className="rounded-2xl border border-solid border-line bg-surface p-5 shadow-sm lg:sticky lg:top-4">
-          <p className="m-0 text-xs font-bold uppercase tracking-wide text-soft">{tr("Đã gửi gần đây", "Envoyées récemment", "Recently sent")}</p>
+        <aside className={`${THE_NEN} min-w-0 p-5 lg:!sticky lg:top-4`}>
+          <DauThe mau={MAU_O.luc} Icon={History} className="" tieuDe={tr("Đã gửi gần đây", "Envoyées récemment", "Recently sent")} />
           {lichSu === undefined ? <p className="m-0 mt-3 text-sm text-soft">{tr("Đang tải…", "Chargement…", "Loading…")}</p>
             : lichSu === null ? <p className="m-0 mt-3 text-sm text-danger">{tr("Không đọc được lịch sử.", "Impossible de charger l'historique.", "Couldn't load history.")}</p>
             : !lichSu.length ? <p className="m-0 mt-3 text-sm text-soft">{tr("Chưa gửi thông báo nào.", "Aucune annonce envoyée.", "No announcements sent yet.")}</p>

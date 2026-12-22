@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Activity, Loader2, CircleAlert, RefreshCw } from "lucide-react";
 import { supabase } from "../../storageShim.js";
 import { tr } from "../../shared/i18n.jsx";
+import { THE_NEN, MAU_O, DauThe } from "../../shared/TheNoiDung.jsx";
 import {
   giaTri, choPhanE, phanTram, mucH1, mucH3, mucT6, datPhanDelf, tenTieuChi, sapKyNang,
 } from "../../shared/chiSo.js";
@@ -35,7 +36,7 @@ const Pill = ({ mau, children }) => (
 function O({ ten, mo, o, ve }) {
   const g = giaTri(o);
   return (
-    <div className="rounded-2xl border border-solid border-line bg-surface p-4">
+    <div className="min-w-0 rounded-2xl bg-surface2 p-4">
       <p className="m-0 text-xs font-bold text-soft">{ten}</p>
       {choPhanE(o) ? (
         <p className="m-0 mt-2 text-sm italic text-soft">{tr("Chờ Phần E (gắn nhãn điểm kiến thức).", "En attente de la partie E (étiquetage des points de connaissance).", "Waiting for part E (knowledge tagging).")}</p>
@@ -105,25 +106,18 @@ export default function HoSoHocTap({ userId, duLieu = null }) {
   }, [userId, duLieu, lan]);
 
   return (
-    <section className="rounded-2xl border border-solid border-line bg-surface2 p-5">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <h3 className="m-0 flex items-center gap-2 text-[17px] font-extrabold text-ink">
-            <Activity size={18} className="text-primary" /> {tr("Hồ sơ học tập", "Profil d'apprentissage", "Learning profile")}
-          </h3>
-          <p className="m-0 mt-1 text-xs text-soft">
-            {tr("Chỉ giáo viên thấy. Chỉ số dưới ngưỡng mẫu không hiện số. Ngưỡng diễn giải là giả định, chưa kiểm bằng dữ liệu.",
+    <section className={`${THE_NEN} min-w-0 p-5`}>
+      <DauThe mau={MAU_O.xanh} Icon={Activity} className="" tieuDe={tr("Hồ sơ học tập", "Profil d'apprentissage", "Learning profile")}
+        moTa={tr("Chỉ giáo viên thấy. Chỉ số dưới ngưỡng mẫu không hiện số. Ngưỡng diễn giải là giả định, chưa kiểm bằng dữ liệu.",
               "Visible par l'enseignant uniquement. Sous le seuil d'échantillons, aucun chiffre n'est affiché. Les seuils d'interprétation sont des hypothèses.",
-              "Teachers only. Below the sample threshold no number is shown. Interpretation thresholds are assumptions.")}
-          </p>
-        </div>
+              "Teachers only. Below the sample threshold no number is shown. Interpretation thresholds are assumptions.")}>
         {!duLieu && userId && (
           <button type="button" onClick={() => setLan((x) => x + 1)} disabled={dangTai}
-            className="inline-flex items-center gap-1.5 rounded-full border-0 bg-surface px-3 py-1.5 text-xs font-bold text-ink">
+            className="inline-flex items-center gap-1.5 cursor-pointer rounded-full border-0 bg-surface2 px-3 py-1.5 text-xs font-bold text-ink">
             <RefreshCw size={13} className={dangTai ? "animate-spin" : ""} /> {tr("Tải lại", "Actualiser", "Refresh")}
           </button>
         )}
-      </div>
+      </DauThe>
 
       {!userId && !duLieu ? (
         <p className="m-0 mt-4 text-sm text-soft">{tr("Học sinh này chưa đăng ký tài khoản, nên chưa có dữ liệu.", "Cet élève n'a pas encore de compte : aucune donnée.", "This student has no account yet: no data.")}</p>

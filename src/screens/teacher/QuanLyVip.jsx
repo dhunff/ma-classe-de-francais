@@ -4,6 +4,7 @@ import { supabase } from "../../storageShim.js";
 import { VIP, vipConHan } from "../../shared/vip.js";
 import { fmtPrice } from "../../shared/access.js";
 import { tr } from "../../shared/i18n.jsx";
+import { THE_NEN, OMau, MAU_O } from "../../shared/TheNoiDung.jsx";
 import { khongDau, taiCsv, TabDem, NutXuatCsv, TieuDeCot, usePhanTrang } from "./bangDungChung.jsx";
 
 /* Quản lý gói VIP (07/10). Học sinh mua qua SePay thì tự gia hạn (118);
@@ -78,9 +79,9 @@ export default function QuanLyVip({ thu }) {
   const Cot = (p) => <TieuDeCot sx={sx} setSx={setSx} {...p} />;
 
   return (
-    <section className="mb-6 rounded-2xl border border-solid border-line bg-surface shadow-sm p-4">
+    <section className={`${THE_NEN} mb-6 min-w-0 p-4 sm:p-5`}>
       <div className="mb-3 flex flex-wrap items-center gap-3">
-        <span className="grid h-10 w-10 place-items-center rounded-2xl bg-warn-soft text-warn"><Crown size={20} /></span>
+        <OMau mau={MAU_O.cam} Icon={Crown} className="h-11 w-11 [&>svg]:h-5 [&>svg]:w-5" />
         <div className="min-w-0 flex-1">
           <h2 className="m-0 text-base font-extrabold text-ink">{tr("Gói VIP", "Offre VIP", "VIP plan")}</h2>
           <p className="m-0 text-xs text-soft">{fmtPrice(VIP.gia)} / {VIP.ngay} {tr("ngày", "jours", "days")}{ds ? "" : ` · ${tr("Đang tải…", "Chargement…", "Loading…")}`}</p>

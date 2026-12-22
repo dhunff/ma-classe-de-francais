@@ -2,10 +2,9 @@ import React, { useEffect, useMemo, useState } from "react";
 import { ChevronDown, ChevronUp, Check, Loader2, Rocket, BookOpen } from "lucide-react";
 import { supabase } from "../../storageShim.js";
 import { loadAssignments } from "../../shared/exerciseStore.js";
-import { LEVEL_COLORS } from "../../shared/tokens.js";
 import { useT } from "../../shared/i18n.jsx";
 import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
-import { THE_NEN } from "../../shared/TheNoiDung.jsx";
+import { THE_NEN, OCap, TheTrong } from "../../shared/TheNoiDung.jsx";
 
 /* Duyệt bài nháp (02/10) — /professeur/duyet-nhap.
  *
@@ -85,33 +84,30 @@ export default function DuyetNhap() {
       ) : ds === false ? (
         <p className="text-sm text-danger">{t("drafts.load_error")}</p>
       ) : !ds.length ? (
-        <div className="py-16 text-center">
-          <Check size={36} className="mx-auto text-ok" />
-          <p className="m-0 mt-3 font-bold text-ink">{t("drafts.empty")}</p>
-        </div>
+        <TheTrong Icon={Check} tieuDe={t("drafts.empty")} />
       ) : theoCap.map(([cap, bai]) => (
         <section key={cap} className="mb-6">
-          <h2 className="m-0 mb-2 flex items-center gap-2 text-sm font-extrabold uppercase tracking-wider text-soft">
-            <span className="rounded-full px-2.5 py-0.5 text-xs text-white" style={{ backgroundColor: LEVEL_COLORS[cap] || "#64748b" }}>{cap}</span>
-            {t("drafts.count", { n: bai.length })}
+          <h2 className="m-0 mb-3 flex items-baseline gap-2 text-base font-extrabold text-ink">
+            {cap} <span className="text-xs font-semibold text-soft">{t("drafts.count", { n: bai.length })}</span>
           </h2>
-          <ul className="m-0 flex list-none flex-col gap-2 p-0">
+          <ul className="m-0 flex list-none flex-col gap-3 p-0">
             {bai.map((b) => (
               <li key={b.id} className={`${THE_NEN} overflow-hidden`}>
                 <div className="flex flex-wrap items-center gap-3 p-4">
                   <button type="button" onClick={() => setMo(mo === b.id ? null : b.id)}
-                    className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 border-0 bg-transparent p-0 text-left font-sans">
-                    {mo === b.id ? <ChevronUp size={18} className="shrink-0 text-soft" /> : <ChevronDown size={18} className="shrink-0 text-soft" />}
+                    aria-expanded={mo === b.id} className="flex min-w-[200px] flex-1 cursor-pointer items-center gap-3.5 border-0 bg-transparent p-0 text-left font-sans">
+                    <OCap cap={b.level} />
                     <span className="min-w-0">
-                      <span className="block truncate font-bold text-ink">{b.title.replace(/^\[NHÁP\]\s*/, "")}</span>
+                      <span className="block text-base font-extrabold leading-snug text-ink">{b.title.replace(/^\[NHÁP\]\s*/, "")}</span>
                       <span className="block text-xs text-soft">
                         {(b.skills || []).join(" · ")} · {t("drafts.q_count", { n: b.questions?.length || 0 })}
                         {b.readingText ? ` · ${t("drafts.has_text")}` : ""}
                       </span>
                     </span>
+                    {mo === b.id ? <ChevronUp size={18} className="ml-auto shrink-0 text-soft" /> : <ChevronDown size={18} className="ml-auto shrink-0 text-soft" />}
                   </button>
                   <button type="button" onClick={() => xuatBan(b)} disabled={!!dang[b.id]}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-0 bg-primary px-4 py-2 font-sans text-sm font-bold text-on-primary hover:opacity-90 disabled:cursor-wait disabled:opacity-70">
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-0 bg-primary px-4 py-2 font-sans text-sm font-bold text-on-primary hover:opacity-90 disabled:cursor-wait disabled:opacity-70">
                     {dang[b.id] ? <Loader2 size={15} className="animate-spin" /> : <Rocket size={15} />}{t("drafts.publish")}
                   </button>
                 </div>
@@ -142,14 +138,16 @@ function XemBai({ b, t }) {
           <div lang="fr" dangerouslySetInnerHTML={{ __html: b.readingText }} />
         </div>
       )}
-      <ol className="m-0 flex flex-col gap-3 pl-5">
-        {(b.questions || []).map((q) => (
-          <li key={q.id} className="text-sm text-ink">
+      <ol className="m-0 flex list-none flex-col gap-2.5 p-0">
+        {(b.questions || []).map((q, so) => (
+          <li key={q.id} className="flex items-start gap-3 rounded-xl border border-solid border-line bg-surface p-3.5 text-sm text-ink">
+            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-primary-soft text-xs font-extrabold text-primary">{so + 1}</span>
+            <div className="min-w-0 flex-1">
             <p className="m-0 font-semibold" lang="fr">{q.prompt}</p>
             {q.type === "qcm" ? (
               <ul className="m-0 mt-1 flex list-none flex-wrap gap-1.5 p-0">
                 {(q.options || []).map((o, i) => (
-                  <li key={i} className={`rounded-lg px-2.5 py-1 text-xs ${i === q.answer ? "bg-ok-soft font-bold text-ok" : "bg-surface text-soft"}`}>
+                  <li key={i} className={`rounded-lg px-2.5 py-1 text-xs ${i === q.answer ? "bg-ok-soft font-bold text-ok" : "bg-surface2 text-soft"}`}>
                     {i === q.answer && <Check size={11} className="mr-1 inline" />}{o}
                   </li>
                 ))}
@@ -158,6 +156,7 @@ function XemBai({ b, t }) {
               <p className="m-0 mt-1 text-xs"><span className="rounded-lg bg-ok-soft px-2.5 py-1 font-bold text-ok">{String(q.accepted ?? q.answer ?? "—").split("|").join(" / ")}</span></p>
             )}
             {q.explanation && <p className="m-0 mt-1 text-xs text-soft">{q.explanation}</p>}
+            </div>
           </li>
         ))}
       </ol>

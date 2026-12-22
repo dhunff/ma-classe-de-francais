@@ -10,7 +10,7 @@ import { EXAM_STRUCTURE, khongCham, LA_TCF, tenKyThi } from "../exam/examPaper.j
 import GrilleEditor, { grilleLuuDuoc } from "./GrilleEditor.jsx";
 import { tr } from "../../shared/i18n.jsx";
 import DaiDauTrang, { NUT_DAI_CHINH } from "../../shared/DaiDauTrang.jsx";
-import { THE_NEN } from "../../shared/TheNoiDung.jsx";
+import { THE_NEN, OCap, MAU_O, DauThe, TheTrong } from "../../shared/TheNoiDung.jsx";
 
 /* Soạn đề thi thử — màn hình của giáo viên.
  *
@@ -66,6 +66,8 @@ const nhanBai = (ex) => {
  * Nay mảng bắt đầu RỖNG và chỉ dài ra khi giáo viên chọn. Khung ba kỹ năng vẫn
  * hiện đủ, nhưng nó dựng từ EXAM_STRUCTURE chứ không từ dữ liệu — cấu trúc kỳ
  * thi là hằng số, không phải thứ nằm trong bản nháp. */
+/* Màu ô của từng phần thi, để nhìn lướt là biết đang soạn phần nào. */
+const MAU_PHAN = { CO: MAU_O.troi, CE: MAU_O.luc, PE: MAU_O.cam, PO: MAU_O.tim, MS: MAU_O.hong };
 function DeMoi(level) {
   return { exam: { title: "", level, is_published: false, chi_vip: false }, sections: [] };
 }
@@ -163,33 +165,30 @@ export default function ExamComposer({ t }) {
 
         {loiThuTu && <p className="m-0 mt-4 text-sm font-semibold text-danger">{loiThuTu}</p>}
         {dsDe.length === 0 ? (
-          <div className="mt-8 rounded-2xl border border-solid border-line bg-surface p-8 text-center">
-            <p className="m-0 font-bold text-ink">{tr("Chưa có đề nào", "Aucun sujet", "No exams yet")}</p>
-            <p className="m-0 mt-1 text-sm text-soft">
+          <TheTrong Icon={FileText} tieuDe={tr("Chưa có đề nào", "Aucun sujet", "No exams yet")}>
               {tr("Học sinh chỉ thấy đề đã phát hành. Chưa có đề thì mục « Thi thử » của các em sẽ trống.", "Les élèves ne voient que les sujets publiés.", "Students only see published exams.")}
-            </p>
-          </div>
+          </TheTrong>
         ) : (
           nhomTheoTrinhDo(dsDe).map((g) => (
           <section key={g.level} className="mt-6">
-            <h3 className="m-0 mb-2 flex items-baseline gap-2 text-sm font-extrabold text-ink">
+            <h3 className="m-0 mb-3 flex items-baseline gap-2 text-base font-extrabold text-ink">
               {tenKyThi(g.level)}
               <span className="text-xs font-semibold text-soft">{g.de.length} {tr("đề ·", "sujet(s) ·", "exam(s) ·")} {g.de.filter((e) => e.is_published).length} {tr("đã phát hành", "publié(s)", "published")}</span>
             </h3>
             {g.de.length === 0 && <p className="m-0 rounded-2xl bg-surface2 px-4 py-3 text-xs text-soft">{tr("Chưa có đề", "Aucun sujet", "No exam at")} {g.level}.</p>}
           <ul className="m-0 list-none space-y-3 p-0">
             {g.de.map((e, i) => (
-              <li key={e.id} className={`${THE_NEN} flex flex-wrap items-center justify-between gap-3 p-4`}>
+              <li key={e.id} className={`${THE_NEN} flex flex-wrap items-center justify-between gap-3.5 p-4`}>
                 <div className="flex shrink-0 flex-col gap-1">
                   <button type="button" onClick={() => doiCho(g.de, i, -1)} disabled={i === 0} title={tr("Lên trên", "Monter", "Move up")}
                     className="grid h-7 w-7 cursor-pointer place-items-center rounded-lg border-0 bg-surface2 text-soft hover:text-primary disabled:cursor-default disabled:opacity-30"><ChevronUp size={15} /></button>
                   <button type="button" onClick={() => doiCho(g.de, i, 1)} disabled={i === g.de.length - 1} title={tr("Xuống dưới", "Descendre", "Move down")}
                     className="grid h-7 w-7 cursor-pointer place-items-center rounded-lg border-0 bg-surface2 text-soft hover:text-primary disabled:cursor-default disabled:opacity-30"><ChevronDown size={15} /></button>
                 </div>
+                <OCap cap={e.level} />
                 <div className="min-w-[200px] flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-bold text-ink">{e.title}</span>
-                    <span className="rounded-full bg-surface2 px-2 py-0.5 text-xs font-bold text-soft">{e.level}</span>
+                    <span className="text-base font-extrabold leading-snug text-ink">{e.title}</span>
                     {e.chi_vip
                       ? <span className="inline-flex items-center gap-1 rounded-full bg-warn-soft px-2 py-0.5 text-xs font-bold text-warn"><Crown size={12} /> VIP</span>
                       : <span className="rounded-full bg-surface2 px-2 py-0.5 text-xs font-bold text-soft">{tr("Thường", "Gratuit", "Free")}</span>}
@@ -241,7 +240,7 @@ export default function ExamComposer({ t }) {
                     {tr("Sửa", "Modifier", "Edit")}
                   </button>
                   <button type="button" onClick={() => xoa(e.id)}
-                    className="rounded-full border-0 bg-surface2 px-3 py-2 text-danger">
+                    className="rounded-full border-0 bg-surface2 px-3 py-2 text-danger" aria-label={tr("Xoá", "Supprimer", "Delete")}>
                     <Trash2 size={15} />
                   </button>
                 </div>
@@ -415,15 +414,13 @@ export default function ExamComposer({ t }) {
           };
 
           return (
-            <div key={phan.code} className="rounded-2xl border border-line bg-surface p-5">
-              <div className="flex items-center gap-2">
-                <Icon size={16} className="text-primary" />
-                <span className="text-sm font-bold text-ink">{phan.code} · {phan.label}</span>
-                <span className="ml-auto text-xs text-soft">
+            <div key={phan.code} className={`${THE_NEN} p-5`}>
+              <DauThe mau={MAU_PHAN[phan.code] ?? MAU_O.xam} Icon={Icon} className="" tieuDe={`${phan.code} · ${phan.label}`}>
+                <span className="text-xs font-semibold text-soft">
                   {phan.minutes}′ · {khongCham(phan) ? tr("không chấm điểm", "non noté", "not scored") : `/${phan.points}`}
                   {daChon.length > 0 && tr(` · ${daChon.length} bài`, ` · ${daChon.length} exercices`, ` · ${daChon.length} exercises`)}
                 </span>
-              </div>
+              </DauThe>
 
               {/* Đồng hồ và điểm thuộc về CẢ PHẦN, không phải từng bài. Nói ra
                   ở đây vì giáo viên thêm bài thứ ba rất dễ tưởng đề dài thêm

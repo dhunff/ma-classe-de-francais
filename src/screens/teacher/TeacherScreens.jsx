@@ -12,7 +12,7 @@ import { loadPractice, saveExercise, deleteExercise } from "../../shared/exercis
 import { loadSubmissions, patchSubmission } from "../../shared/submissions.js";
 import { useT, tr } from "../../shared/i18n.jsx";
 import DaiDauTrang, { NUT_DAI, NUT_DAI_CHINH } from "../../shared/DaiDauTrang.jsx";
-import { THE_NEN, OMau } from "../../shared/TheNoiDung.jsx";
+import { THE_NEN, OCap, TheTrong } from "../../shared/TheNoiDung.jsx";
 import { SKILLS, fmtDate, isLate, exSkills, assignedTo, totalScore } from "../../shared/exercises.js";
 import { guiThongBao } from "../../shared/notifications.js";
 import { uid, norm, stripHtml, wordCount, vfOk, fillAccepted, fillOk, autoQ, ordreOk, tableauCells, tableauOk, isQuestionAnswered, getUnansweredQuestionsCount, laBanGhi } from "../../shared/questions.js";
@@ -40,8 +40,6 @@ import { BangSticker, maSticker } from "../../shared/leon.jsx";
 
 
 /* ================= Teacher ================= */
-/* Ô trình độ ở danh sách bài giao: bậc 600 trở lên để chữ trắng đọc rõ, giống nhau ở bản sáng và tối. */
-const MAU_CAP = { A1: "from-emerald-700 to-teal-700", A2: "from-sky-700 to-blue-600", B1: "from-indigo-600 to-violet-600", B2: "from-rose-600 to-pink-700", C1: "from-slate-600 to-slate-800" };
 
 function Teacher({ exercises, setExercises, submissions, setSubmissions, accounts, setAccounts, classes, setClasses, refresh, routeView }) {
   /* `routeView` đến từ URL. State nội bộ vẫn giữ, vì hai màn hình không có
@@ -354,9 +352,7 @@ ${r.error?.message ?? ""}`); return; }
       {view === "stats" && <ThongKe accounts={accounts} onTaiLai={refresh} />}
       {view === "list" && (
         exercises.length === 0 ? (
-          <div className={`${THE_NEN} p-10 text-center text-sm text-soft`}>
-            {t("empty.no_exercise")}
-          </div>
+          <TheTrong Icon={BookOpen} tieuDe={t("empty.no_exercise")} />
         ) : (
           <div style={{ display: "grid", gap: 14 }}>
             {exercises.map((ex) => {
@@ -367,7 +363,7 @@ ${r.error?.message ?? ""}`); return; }
               const late = isLate(ex);
               return (
                 <div key={ex.id} className={`${THE_NEN} flex flex-wrap items-center gap-4 p-4`}>
-                  <OMau mau={MAU_CAP[ex.level] ?? MAU_CAP.B1} className="h-12 w-12"><span className="text-lg">{ex.level}</span></OMau>
+                  <OCap cap={ex.level} />
                   <div className="min-w-[200px] flex-1">
                     <strong className="block text-base font-extrabold leading-snug text-ink">{ex.title}</strong>
                     <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-soft">

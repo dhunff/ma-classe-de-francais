@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Check, RotateCcw, ChevronDown, Save, Loader2, Mic } from "lucide-react";
+import { Check, RotateCcw, ChevronDown, Save, Loader2, Mic, PenLine, Scale } from "lucide-react";
 import { supabase } from "../../storageShim.js";
 import { tr } from "../../shared/i18n.jsx";
 import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
+import { THE_NEN, OMau, MAU_O, VachCho, TheTrong, DaiLoc } from "../../shared/TheNoiDung.jsx";
 import { grilleToRubric } from "../../shared/grilleRubric.js";
 import { BaiVietCoLoi, thangLuyen } from "../practice/LoiVietAI.jsx";
 import { chuThuan } from "../../../supabase/functions/_shared/loiViet.js";
@@ -65,9 +66,11 @@ function TheKhieuNai({ r, onXong }) {
   };
 
   return (
-    <li className={`rounded-2xl border border-solid bg-surface shadow-sm ${r.trang_thai === "cho" ? "border-warn/40" : "border-line"}`}>
+    <li className={THE_NEN}>
+      {r.trang_thai === "cho" && <VachCho />}
       <button type="button" onClick={() => setMo(!mo)} aria-expanded={mo}
-        className="grid w-full cursor-pointer grid-cols-[1fr_auto] items-start gap-3 border-0 bg-transparent p-4 text-left font-sans">
+        className="grid w-full cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-start gap-3.5 sm:grid-cols-[auto_minmax(0,1fr)_auto] border-0 bg-transparent p-4 text-left font-sans">
+        <OMau mau={MAU_O.cam} Icon={PenLine} className="h-11 w-11" />
         <span className="grid min-w-0 gap-1">
           <span className="flex flex-wrap items-center gap-2 text-xs text-soft">
             <span className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold ${mau}`}>{nhan}</span>
@@ -75,10 +78,10 @@ function TheKhieuNai({ r, onXong }) {
             <span>· {r.level} · {r.che_do === "exam" ? tr("Thi thử", "Examen blanc", "Mock exam") : tr("Luyện tập", "Entraînement", "Practice")}</span>
             <span>· {new Date(r.tao_luc).toLocaleString()}</span>
           </span>
-          <span className="truncate text-sm font-bold text-ink">{r.tieu_de || tr("Bài viết", "Production écrite", "Writing")}</span>
-          <span className="text-[13px] leading-relaxed text-ink">« {r.ly_do} »</span>
+          <span className="text-base font-extrabold leading-snug text-ink">{r.tieu_de || tr("Bài viết", "Production écrite", "Writing")}</span>
+          <span className="mt-1 border-0 border-l-[3px] border-solid border-primary/40 pl-3 text-sm leading-relaxed text-ink">« {r.ly_do} »</span>
         </span>
-        <span className="flex items-center gap-1.5 text-sm font-extrabold tabular-nums text-ink">
+        <span className="col-start-2 flex w-fit items-center gap-1.5 rounded-xl bg-surface2 px-3 py-1.5 text-base sm:col-start-3 font-extrabold tabular-nums text-ink">
           {r.trang_thai === "da_cham_lai" ? <>{r.ket_qua?.tong} → {Number(r.tong_gv)}</> : r.ket_qua?.tong}
           <span className="text-xs font-semibold text-soft">/{r.ket_qua?.tong_toi_da}</span>
           <ChevronDown size={16} className={`text-soft transition-transform ${mo ? "rotate-180" : ""}`} />
@@ -195,9 +198,11 @@ function TheKhieuNaiPO({ r, onXong }) {
   };
 
   return (
-    <li className={`rounded-2xl border border-solid bg-surface shadow-sm ${r.trang_thai === "cho" ? "border-warn/40" : "border-line"}`}>
+    <li className={THE_NEN}>
+      {r.trang_thai === "cho" && <VachCho />}
       <button type="button" onClick={() => setMo(!mo)} aria-expanded={mo}
-        className="grid w-full cursor-pointer grid-cols-[1fr_auto] items-start gap-3 border-0 bg-transparent p-4 text-left font-sans">
+        className="grid w-full cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-start gap-3.5 sm:grid-cols-[auto_minmax(0,1fr)_auto] border-0 bg-transparent p-4 text-left font-sans">
+        <OMau mau={MAU_O.tim} Icon={Mic} className="h-11 w-11" />
         <span className="grid min-w-0 gap-1">
           <span className="flex flex-wrap items-center gap-2 text-xs text-soft">
             <span className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold ${mau}`}>{nhan}</span>
@@ -205,10 +210,10 @@ function TheKhieuNaiPO({ r, onXong }) {
             <span className="inline-flex items-center gap-1">· <Mic size={12} /> {r.cap} · {tr("Phần nói thi thử", "Oral d'examen blanc", "Mock exam speaking")}</span>
             <span>· {new Date(r.tao_luc).toLocaleString()}</span>
           </span>
-          <span className="truncate text-sm font-bold text-ink">{r.tieu_de || tr("Production orale", "Production orale", "Speaking")}</span>
-          <span className="text-[13px] leading-relaxed text-ink">« {r.ly_do} »</span>
+          <span className="text-base font-extrabold leading-snug text-ink">{r.tieu_de || tr("Production orale", "Production orale", "Speaking")}</span>
+          <span className="mt-1 border-0 border-l-[3px] border-solid border-primary/40 pl-3 text-sm leading-relaxed text-ink">« {r.ly_do} »</span>
         </span>
-        <span className="flex items-center gap-1.5 text-sm font-extrabold tabular-nums text-ink">
+        <span className="col-start-2 flex w-fit items-center gap-1.5 rounded-xl bg-surface2 px-3 py-1.5 text-base sm:col-start-3 font-extrabold tabular-nums text-ink">
           {r.trang_thai === "da_cham_lai" ? <>{tongAi} → {Number(r.tong_gv)}</> : tongAi}
           <span className="text-xs font-semibold text-soft">/25</span>
           <ChevronDown size={16} className={`text-soft transition-transform ${mo ? "rotate-180" : ""}`} />
@@ -329,16 +334,13 @@ export default function XemKhieuNai({ thu }) {
       <DaiDauTrang kieu="gv_duyet" cam="suy-nghi" gon tieuDe={tr("Khiếu nại điểm AI", "Contestations de notes IA", "AI score appeals")}
         moTa={tr("Học sinh thấy điểm AI chấm bài viết chưa đúng. Đọc bài, chấm lại từng tiêu chí hoặc giữ nguyên điểm AI. Mỗi bài bạn xem lại giúp đo độ chính xác của AI.", "Élèves contestant une note de l'IA. Relisez, notez critère par critère ou confirmez. Chaque relecture sert à mesurer la fiabilité de l'IA.", "Students disputing an AI writing score. Review, re-mark per criterion or confirm. Each review helps measure AI accuracy.")} />
 
-      <div className="mt-5 flex flex-wrap gap-2">
-        {[["cho", tr(`Chờ xem (${soCho})`, `À traiter (${soCho})`, `Open (${soCho})`)], ["xong", tr("Đã xử lý", "Traitées", "Handled")], ["tat", tr("Tất cả", "Toutes", "All")]].map(([k, t]) => (
-          <button key={k} type="button" onClick={() => setLoc(k)}
-            className={`cursor-pointer rounded-full border-0 px-4 py-1.5 font-sans text-sm font-bold ${loc === k ? "bg-primary text-on-primary" : "bg-surface2 text-ink"}`}>{t}</button>
-        ))}
+      <div className="mt-4 flex">
+        <DaiLoc chon={loc} onChon={setLoc} muc={[["cho", tr(`Chờ xem (${soCho})`, `À traiter (${soCho})`, `Open (${soCho})`)], ["xong", tr("Đã xử lý", "Traitées", "Handled")], ["tat", tr("Tất cả", "Toutes", "All")]]} />
       </div>
 
       {loi && <p className="m-0 mt-4 rounded-xl bg-danger-soft p-3 text-sm text-danger">{loi}</p>}
       {ds === null ? <p className="m-0 mt-6 text-sm text-soft">{tr("Đang tải…", "Chargement…", "Loading…")}</p>
-        : hien.length === 0 ? <p className="m-0 mt-6 rounded-2xl bg-surface p-6 text-center text-sm text-soft">{tr("Không có khiếu nại nào ở mục này.", "Aucune contestation ici.", "No appeals here.")}</p>
+        : hien.length === 0 ? <TheTrong Icon={Scale} tieuDe={tr("Không có khiếu nại nào ở mục này.", "Aucune contestation ici.", "No appeals here.")} />
         : (
           <ul className="m-0 mt-5 grid list-none gap-3 p-0">
             {hien.map((r) => r.__po

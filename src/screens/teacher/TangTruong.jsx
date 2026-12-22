@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { RefreshCw, Loader2, Info, Target, CircleAlert } from "lucide-react";
+import { RefreshCw, Loader2, Info, Target, CircleAlert, Users, UserPlus, Activity, BookOpen, GraduationCap, CalendarCheck, Repeat, Crown, Wallet } from "lucide-react";
 import { BarChart, Bar, AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { supabase } from "../../storageShim.js";
 import { tr } from "../../shared/i18n.jsx";
 import DaiDauTrang, { NUT_DAI } from "../../shared/DaiDauTrang.jsx";
+import { THE_NEN, OMau, MAU_O, DauThe } from "../../shared/TheNoiDung.jsx";
 import { nhanHoSo } from "../../shared/nhanHoSo.js";
 
 /* « Tăng trưởng » (23/11, theo chủ dự án, migration 239).
@@ -36,21 +37,21 @@ const vnd = (n) => `${Number(n || 0).toLocaleString("vi-VN")} đ`;
 const tiLe = (a, b) => (b ? `${Math.round((a / b) * 100)} %` : "–");
 const ngayNgan = (s) => { const [, m, d] = String(s).split("-"); return `${Number(d)}/${Number(m)}`; };
 
-function O({ nhan, so, phu, mau = "text-ink" }) {
+function O({ nhan, so, phu, mau = "text-ink", Icon, o }) {
   return (
-    <div className="rounded-2xl border border-solid border-line bg-surface p-4 shadow-sm">
-      <p className="m-0 text-xs font-bold text-soft">{nhan}</p>
+    <div className={`${THE_NEN} min-w-0 p-4`}>
+      <OMau mau={o} Icon={Icon} className="h-10 w-10 [&>svg]:h-5 [&>svg]:w-5" />
+      <p className="m-0 mt-3 text-xs font-bold text-soft">{nhan}</p>
       <p className={`m-0 mt-1 whitespace-nowrap text-2xl font-extrabold tabular-nums ${mau}`}>{so}</p>
       {phu && <p className="m-0 mt-1 text-xs text-soft">{phu}</p>}
     </div>
   );
 }
 
-function Khoi({ tieuDe, moTa, children }) {
+function Khoi({ tieuDe, moTa, Icon, mau, children }) {
   return (
-    <section className="mt-6 rounded-2xl border border-solid border-line bg-surface p-5 shadow-sm">
-      <h2 className="m-0 text-base font-extrabold text-ink">{tieuDe}</h2>
-      {moTa && <p className="m-0 mt-1 text-xs text-soft">{moTa}</p>}
+    <section className={`${THE_NEN} mt-6 min-w-0 p-5`}>
+      <DauThe mau={mau} Icon={Icon} className="" tieuDe={tieuDe} moTa={moTa} />
       <div className="mt-4">{children}</div>
     </section>
   );
@@ -123,15 +124,15 @@ export default function TangTruong({ thu }) {
       {d && t && (
         <>
           <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">
-            <O nhan={tr("Học sinh", "Élèves", "Students")} so={t.hoc_sinh} phu={tr(`+${t.moi_30} trong 30 ngày`, `+${t.moi_30} en 30 jours`, `+${t.moi_30} in 30 days`)} />
-            <O nhan={tr("Học trong 7 ngày", "Actifs 7 jours", "Active 7 days")} so={t.hd7} phu={tiLe(t.hd7, t.hoc_sinh)} />
-            <O nhan={tr("Học trong 30 ngày", "Actifs 30 jours", "Active 30 days")} so={t.hd30} phu={tiLe(t.hd30, t.hoc_sinh)} />
-            <O nhan={tr("Quay lại tuần 2", "Reviennent sem. 2", "Back in week 2")} so={tiLe(t.giu7, t.du7)} phu={tr(`${t.giu7} trên ${t.du7} người`, `${t.giu7} sur ${t.du7}`, `${t.giu7} of ${t.du7}`)} mau={t.du7 && t.giu7 / t.du7 < 0.2 ? "text-danger" : "text-ink"} />
-            <O nhan={tr("Đã trả tiền VIP", "Ont payé le VIP", "Paid for VIP")} so={t.da_tra} phu={tr(`${t.vip} VIP còn hạn`, `${t.vip} VIP actifs`, `${t.vip} active VIP`)} />
-            <O nhan={tr("Doanh thu", "Chiffre d'affaires", "Revenue")} so={vnd((d.doanh_thu?.vip ?? 0) + (d.doanh_thu?.bai ?? 0))} phu={tr(`30 ngày: ${vnd(d.doanh_thu?.vip_30)} VIP`, `30 jours : ${vnd(d.doanh_thu?.vip_30)} VIP`, `30 days: ${vnd(d.doanh_thu?.vip_30)} VIP`)} />
+            <O Icon={Users} o={MAU_O.xanh} nhan={tr("Học sinh", "Élèves", "Students")} so={t.hoc_sinh} phu={tr(`+${t.moi_30} trong 30 ngày`, `+${t.moi_30} en 30 jours`, `+${t.moi_30} in 30 days`)} />
+            <O Icon={CalendarCheck} o={MAU_O.luc} nhan={tr("Học trong 7 ngày", "Actifs 7 jours", "Active 7 days")} so={t.hd7} phu={tiLe(t.hd7, t.hoc_sinh)} />
+            <O Icon={Activity} o={MAU_O.troi} nhan={tr("Học trong 30 ngày", "Actifs 30 jours", "Active 30 days")} so={t.hd30} phu={tiLe(t.hd30, t.hoc_sinh)} />
+            <O Icon={Repeat} o={MAU_O.tim} nhan={tr("Quay lại tuần 2", "Reviennent sem. 2", "Back in week 2")} so={tiLe(t.giu7, t.du7)} phu={tr(`${t.giu7} trên ${t.du7} người`, `${t.giu7} sur ${t.du7}`, `${t.giu7} of ${t.du7}`)} mau={t.du7 && t.giu7 / t.du7 < 0.2 ? "text-danger" : "text-ink"} />
+            <O Icon={Crown} o={MAU_O.cam} nhan={tr("Đã trả tiền VIP", "Ont payé le VIP", "Paid for VIP")} so={t.da_tra} phu={tr(`${t.vip} VIP còn hạn`, `${t.vip} VIP actifs`, `${t.vip} active VIP`)} />
+            <O Icon={Wallet} o={MAU_O.hong} nhan={tr("Doanh thu", "Chiffre d'affaires", "Revenue")} so={vnd((d.doanh_thu?.vip ?? 0) + (d.doanh_thu?.bai ?? 0))} phu={tr(`30 ngày: ${vnd(d.doanh_thu?.vip_30)} VIP`, `30 jours : ${vnd(d.doanh_thu?.vip_30)} VIP`, `30 days: ${vnd(d.doanh_thu?.vip_30)} VIP`)} />
           </div>
 
-          <Khoi tieuDe={tr("Nhóm người học", "Profils d'apprenants", "Learner segments")}
+          <Khoi Icon={Users} mau={MAU_O.xanh} tieuDe={tr("Nhóm người học", "Profils d'apprenants", "Learner segments")}
             moTa={tr("Nhóm là suy đoán từ mục tiêu trong hồ sơ và bài đã làm, không phải học sinh tự chọn. Định nghĩa ở dòng nhỏ dưới tên nhóm.", "Profil déduit de l'objectif du profil et des exercices faits, pas choisi par l'élève.", "Segment inferred from profile goal and work done, not self-selected.")}>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[640px] border-collapse text-sm">
@@ -168,7 +169,7 @@ export default function TangTruong({ thu }) {
           </Khoi>
 
           <div className="grid gap-x-6 lg:grid-cols-2">
-            <Khoi tieuDe={tr("Đăng ký mới mỗi tuần", "Inscriptions par semaine", "Sign-ups per week")} moTa={tr("12 tuần gần nhất, tuần tính từ thứ Hai.", "12 dernières semaines, à partir du lundi.", "Last 12 weeks, starting Monday.")}>
+            <Khoi Icon={UserPlus} mau={MAU_O.luc} tieuDe={tr("Đăng ký mới mỗi tuần", "Inscriptions par semaine", "Sign-ups per week")} moTa={tr("12 tuần gần nhất, tuần tính từ thứ Hai.", "12 dernières semaines, à partir du lundi.", "Last 12 weeks, starting Monday.")}>
               <div className="h-52">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={(d.dang_ky_tuan ?? []).map((x) => ({ ...x, nhan: ngayNgan(x.tuan) }))} margin={{ top: 4, right: 4, left: -24, bottom: 0 }}>
@@ -181,7 +182,7 @@ export default function TangTruong({ thu }) {
                 </ResponsiveContainer>
               </div>
             </Khoi>
-            <Khoi tieuDe={tr("Người học mỗi ngày", "Apprenants actifs par jour", "Daily active learners")} moTa={tr("30 ngày gần nhất: số học sinh có nộp bài hoặc có hoạt động học trong ngày.", "30 derniers jours : élèves ayant rendu un exercice ou étudié ce jour-là.", "Last 30 days: students who submitted work or studied that day.")}>
+            <Khoi Icon={Activity} mau={MAU_O.tim} tieuDe={tr("Người học mỗi ngày", "Apprenants actifs par jour", "Daily active learners")} moTa={tr("30 ngày gần nhất: số học sinh có nộp bài hoặc có hoạt động học trong ngày.", "30 derniers jours : élèves ayant rendu un exercice ou étudié ce jour-là.", "Last 30 days: students who submitted work or studied that day.")}>
               <div className="h-52">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={(d.hoat_dong_ngay ?? []).map((x) => ({ ...x, nhan: ngayNgan(x.ngay) }))} margin={{ top: 4, right: 4, left: -24, bottom: 0 }}>
@@ -196,10 +197,10 @@ export default function TangTruong({ thu }) {
             </Khoi>
           </div>
 
-          <Khoi tieuDe={tr("Học sinh đang dùng gì (30 ngày)", "Ce qu'ils utilisent (30 jours)", "What they use (30 days)")} moTa={tr("Lượt nộp bài theo kỳ thi; trong ngoặc là số người khác nhau.", "Rendus par examen ; entre parenthèses, nombre d'élèves distincts.", "Submissions by exam; distinct students in brackets.")}>
+          <Khoi Icon={BookOpen} mau={MAU_O.cam} tieuDe={tr("Học sinh đang dùng gì (30 ngày)", "Ce qu'ils utilisent (30 jours)", "What they use (30 days)")} moTa={tr("Lượt nộp bài theo kỳ thi; trong ngoặc là số người khác nhau.", "Rendus par examen ; entre parenthèses, nombre d'élèves distincts.", "Submissions by exam; distinct students in brackets.")}>
             <div className="grid gap-3 sm:grid-cols-3">
               {noiDung.map((x) => (
-                <div key={x.k} className="rounded-xl bg-bg p-3">
+                <div key={x.k} className="rounded-xl bg-surface2 p-4">
                   <p className="m-0 text-sm font-extrabold text-ink">{ho[x.k]}</p>
                   <p className="m-0 mt-2 flex justify-between text-sm text-soft">{tr("Thi thử", "Examens blancs", "Mock exams")}<span className="font-bold tabular-nums text-ink">{x.thi.luot} ({x.thi.nguoi})</span></p>
                   <p className="m-0 mt-1 flex justify-between text-sm text-soft">{tr("Luyện tập", "Entraînement", "Practice")}<span className="font-bold tabular-nums text-ink">{x.luyen.luot} ({x.luyen.nguoi})</span></p>
@@ -213,15 +214,15 @@ export default function TangTruong({ thu }) {
           </Khoi>
 
           <div className="grid gap-x-6 lg:grid-cols-2">
-            <Khoi tieuDe={tr("Mục tiêu trong hồ sơ", "Objectifs déclarés", "Stated goals")}>
+            <Khoi Icon={Target} mau={MAU_O.hong} tieuDe={tr("Mục tiêu trong hồ sơ", "Objectifs déclarés", "Stated goals")}>
               <DanhSachThanh ds={d.muc_tieu ?? []} nhan={nhanHoSo} />
             </Khoi>
-            <Khoi tieuDe={tr("Trình độ tự khai", "Niveau déclaré", "Stated level")}>
+            <Khoi Icon={GraduationCap} mau={MAU_O.troi} tieuDe={tr("Trình độ tự khai", "Niveau déclaré", "Stated level")}>
               <DanhSachThanh ds={d.trinh_do ?? []} nhan={nhanHoSo} />
             </Khoi>
           </div>
 
-          <Khoi tieuDe={<span className="flex items-center gap-2"><Info size={16} className="text-primary" /> {tr("Chưa đo được", "Pas encore mesuré", "Not measured yet")}</span>}>
+          <Khoi Icon={Info} mau={MAU_O.xam} tieuDe={tr("Chưa đo được", "Pas encore mesuré", "Not measured yet")}>
             <ul className="m-0 grid gap-2 pl-5 text-sm text-ink">
               <li>{tr("Học sinh biết FRACILE từ đâu (Facebook, TikTok, bạn bè, Google): website chưa ghi nguồn truy cập lúc đăng ký.", "D'où viennent les élèves (Facebook, TikTok, bouche-à-oreille, Google) : la source n'est pas enregistrée à l'inscription.", "Where students come from (Facebook, TikTok, friends, Google): sign-up source isn't recorded.")}</li>
               <li>{tr(`${chuaKhai} trên ${t.hoc_sinh} học sinh chưa khai mục tiêu, nên nhóm « Chưa rõ » còn lớn. Hỏi mục tiêu ngay lúc đăng ký sẽ chia nhóm chính xác hơn.`, `${chuaKhai} élèves sur ${t.hoc_sinh} n'ont pas d'objectif : le profil « Inconnu » reste important.`, `${chuaKhai} of ${t.hoc_sinh} students have no goal, so “Unknown” stays large.`)}</li>

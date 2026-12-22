@@ -6,6 +6,7 @@ import {
   getTeacherToken, setTeacherToken, loadPremiumExercises,
 } from "../../shared/access.js";
 import { tr } from "../../shared/i18n.jsx";
+import { THE_NEN, OMau, MAU_O } from "../../shared/TheNoiDung.jsx";
 
 /* Cấp quyền bài trả phí — làm lại giao diện 08/10.
  *
@@ -136,9 +137,9 @@ export default function QuyenBaiTap({ accounts, exercises }) {
   };
 
   return (
-    <section className="mt-6 rounded-2xl border border-solid border-line bg-surface shadow-sm p-5">
+    <section className={`${THE_NEN} mt-6 min-w-0 p-4 sm:p-5`}>
       <div className="flex flex-wrap items-center gap-3">
-        <span className="grid h-10 w-10 place-items-center rounded-2xl bg-primary-soft text-primary"><KeyRound size={20} /></span>
+        <OMau mau={MAU_O.tim} Icon={KeyRound} className="h-11 w-11 [&>svg]:h-5 [&>svg]:w-5" />
         <div className="min-w-0 flex-1">
           <h2 className="m-0 text-base font-extrabold text-ink">{tr("Cấp quyền bài trả phí", "Accès aux exercices payants", "Paid exercise access")}</h2>
           <p className="m-0 text-xs text-soft">{premium ? tr(`${premium.length} bài trả phí`, `${premium.length} exercice(s) payant(s)`, `${premium.length} paid exercise(s)`) : tr("Đang tải…", "Chargement…", "Loading…")} {tr("· Học sinh VIP tự mở mọi bài, không cần cấp.", "· Les élèves VIP ont accès à tout.", "· VIP students already have everything.")}</p>

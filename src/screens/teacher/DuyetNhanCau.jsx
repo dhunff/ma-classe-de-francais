@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Check, Save, Loader2, X, ArrowLeft, Search, CheckCheck, AlertTriangle } from "lucide-react";
+import { Check, Save, Loader2, X, ArrowLeft, Search, CheckCheck, AlertTriangle, Tags } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
-import { THE_NEN, THE_BAM } from "../../shared/TheNoiDung.jsx";
+import { THE_NEN, THE_BAM, OCap, HinhChim, VachCho, TheTrong, DaiLoc, PhuongAnGV } from "../../shared/TheNoiDung.jsx";
 import { choTrong } from "../../shared/choTrong.jsx";
 import { dapAnCuaCau } from "../../shared/goiY.js";
 import { DIEM_KIEN_THUC, NHOM_DIEM, SO_DIEM_TOI_DA } from "../../shared/diemKienThuc.js";
@@ -62,7 +62,8 @@ function TheCau({ c, onLuu }) {
   };
 
   return (
-    <article className={`${THE_NEN} p-5`}>
+    <article className={`${THE_NEN} min-w-0 p-5`}>
+      {!daDuyet && <VachCho />}
       <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-soft">
         <span className={`rounded-full px-2 py-0.5 ${daDuyet ? "bg-ok-soft text-ink" : "bg-warn-soft text-ink"}`}>
           {daDuyet ? tr("Đã duyệt", "Validé", "Approved") : tr("Nháp", "Brouillon", "Draft")}
@@ -76,16 +77,12 @@ function TheCau({ c, onLuu }) {
       </div>
       <p lang="fr" className="m-0 mt-3 text-base font-bold leading-snug text-ink">{choTrong(c.prompt) || <span className="text-soft">{tr("(không có đề riêng)", "(sans énoncé)", "(no prompt)")}</span>}</p>
       {c.type === "qcm" && Array.isArray(c.options) && (
-        <ul className="m-0 mt-2 grid list-none gap-1 p-0 text-sm text-ink" lang="fr">
-          {c.options.map((o, j) => (
-            <li key={j} className={Number(c.answer_key?.answer) === j ? "font-bold text-ok" : ""}>{String.fromCharCode(65 + j)}. {o}</li>
-          ))}
-        </ul>
+        <PhuongAnGV ds={c.options} dung={Number(c.answer_key?.answer)} />
       )}
       {c.type !== "qcm" && dapAn.length > 0 && (
-        <p className="m-0 mt-2 text-sm text-ink"><strong>{tr("Đáp án:", "Réponse :", "Answer:")}</strong> <span lang="fr">{dapAn.join(" / ")}</span></p>
+        <p className="m-0 mt-3 text-sm text-soft">{tr("Đáp án:", "Réponse :", "Answer:")} <strong lang="fr" className="rounded-md bg-ok-soft px-2 py-0.5 text-ok">{dapAn.join(" / ")}</strong></p>
       )}
-      {c.explanation && <p className="m-0 mt-1 text-sm text-soft">{c.explanation}</p>}
+      {c.explanation && <p className="m-0 mt-2 text-sm leading-relaxed text-soft">{c.explanation}</p>}
       {c.ghi_chu && <p className="m-0 mt-2 rounded-2xl bg-surface2 px-3 py-2 text-sm text-ink">{c.ghi_chu}</p>}
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -185,12 +182,19 @@ function ChiTietBai({ exId, thu, onVe, onDoi }) {
       {!d && !loi && <p className="m-0 mt-4 text-sm text-soft">{tr("Đang tải…", "Chargement…", "Loading…")}</p>}
       {d && (
         <>
-          <h2 className="m-0 mt-2 text-xl font-extrabold text-ink">{d.bai?.title}</h2>
+          <div className={`${THE_NEN} mt-3 p-5`}>
+          <HinhChim Icon={Tags} />
+          <div className="flex items-center gap-3.5">
+          <OCap cap={d.bai?.level} />
+          <div className="min-w-0 flex-1">
+          <h2 className="m-0 text-xl font-extrabold leading-snug text-ink">{d.bai?.title}</h2>
           <p className="m-0 mt-1 text-sm text-soft">
             {[d.bai?.level, d.bai?.store, d.bai?.co_audio && tr("có audio", "audio", "audio"), d.bai?.co_van_ban && tr("có văn bản", "texte", "text")].filter(Boolean).join(" · ")}
           </p>
-          {d.bai?.consigne && <p lang="fr" className="m-0 mt-2 text-sm text-ink">{d.bai.consigne}</p>}
-          <div className="mt-3 flex flex-wrap items-center gap-3">
+          </div>
+          </div>
+          {d.bai?.consigne && <p lang="fr" className="m-0 mt-3 text-sm text-ink">{d.bai.consigne}</p>}
+          <div className="mt-4 flex flex-wrap items-center gap-3">
             <button type="button" onClick={duyetCa} disabled={dang}
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-0 bg-primary px-4 py-2 font-sans text-sm font-bold text-white disabled:opacity-60">
               {dang ? <Loader2 size={15} className="animate-spin" /> : <CheckCheck size={15} />} {tr("Duyệt cả bài", "Tout valider", "Approve all")}
@@ -198,6 +202,7 @@ function ChiTietBai({ exId, thu, onVe, onDoi }) {
             <span className="text-xs text-soft">{tr("Chỉ duyệt câu nháp đã đủ nhãn.", "Seules les questions complètes sont validées.", "Only complete drafts are approved.")}</span>
           </div>
           {bao && <p role="status" className="m-0 mt-2 text-sm font-semibold text-ink">{bao}</p>}
+          </div>
           <div className="mt-4 grid gap-4">
             {d.cau.map((c) => <TheCau key={c.question_id + c.trang_thai} c={c} onLuu={capNhat} />)}
           </div>
@@ -237,12 +242,9 @@ export default function DuyetNhanCau({ thu = null }) {
         <div className="mt-4"><ChiTietBai exId={mo} thu={thu?.bai} onVe={() => setMo(null)} onDoi={doi} /></div>
       ) : (
         <>
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            {LOC.map(([ma, nhan]) => (
-              <button key={ma} type="button" onClick={() => setLoc(ma)}
-                className={`cursor-pointer rounded-full border-0 px-3 py-1.5 font-sans text-sm font-bold ${loc === ma ? "bg-primary text-white" : "bg-surface2 text-ink hover:bg-primary-soft"}`}>{nhan}</button>
-            ))}
-            <label className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-solid border-line bg-surface px-3 py-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <DaiLoc muc={LOC} chon={loc} onChon={setLoc} />
+            <label className="flex min-w-[200px] flex-1 items-center gap-2 rounded-full border border-solid border-line bg-surface px-4 py-2.5 shadow-sm">
               <Search size={15} className="shrink-0 text-soft" />
               <input value={tim} onChange={(e) => setTim(e.target.value)} placeholder={tr("Tìm theo tên bài", "Rechercher un exercice", "Search exercises")}
                 className="min-w-0 flex-1 border-0 bg-transparent font-sans text-sm text-ink outline-none" />
@@ -251,20 +253,24 @@ export default function DuyetNhanCau({ thu = null }) {
           {loi && <p role="alert" className="m-0 mt-4 text-sm font-semibold text-danger">{tr("Không đọc được danh sách: ", "Lecture impossible : ", "Could not load: ")}{loi}</p>}
           {ds == null && !loi && <p className="m-0 mt-6 text-sm text-soft">{tr("Đang tải…", "Chargement…", "Loading…")}</p>}
           {ds != null && hien.length === 0 && (
-            <p className="m-0 mt-6 rounded-2xl bg-surface2 p-4 text-sm text-soft">{tr("Không có bài nào ở mục này.", "Aucun exercice ici.", "No exercises here.")}</p>
+            <TheTrong Icon={Tags} tieuDe={tr("Không có bài nào ở mục này.", "Aucun exercice ici.", "No exercises here.")} />
           )}
-          <ul className="m-0 mt-4 grid list-none gap-2 p-0">
+          <ul className="m-0 mt-4 grid list-none gap-3 p-0 md:grid-cols-2">
             {hien.slice(0, 200).map((b) => (
-              <li key={b.exercise_id}>
+              <li key={b.exercise_id} className="min-w-0">
                 <button type="button" onClick={() => setMo(b.exercise_id)}
-                  className={`${THE_BAM} flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left font-sans`}>
+                  className={`${THE_BAM} flex h-full w-full cursor-pointer items-center gap-3.5 p-4 text-left font-sans`}>
+                  <OCap cap={b.level} />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-bold text-ink">{b.title}</span>
-                    <span className="block text-xs text-soft">{[b.level, b.ky_nang, b.store].filter(Boolean).join(" · ")}</span>
-                  </span>
-                  <span className="shrink-0 text-xs font-bold text-soft">
-                    {tr(`${b.duyet}/${b.tong} đã duyệt`, `${b.duyet}/${b.tong} validées`, `${b.duyet}/${b.tong} approved`)}
-                    {b.co_diem < b.tong && <span className="block text-right">{tr(`${b.tong - b.co_diem} chưa có điểm`, `${b.tong - b.co_diem} sans point`, `${b.tong - b.co_diem} untagged`)}</span>}
+                    <span className="line-clamp-2 text-sm font-extrabold leading-snug text-ink">{b.title}</span>
+                    <span className="mt-0.5 block text-xs text-soft">{[b.ky_nang, b.store].filter(Boolean).join(" · ")}</span>
+                    <span aria-hidden className="mt-2.5 block h-1.5 overflow-hidden rounded-full bg-surface2">
+                      <span className={`block h-full rounded-full ${b.duyet >= b.tong ? "bg-ok" : "bg-primary"}`} style={{ width: `${b.tong ? (b.duyet / b.tong) * 100 : 0}%` }} />
+                    </span>
+                    <span className="mt-1.5 flex flex-wrap justify-between gap-x-3 text-xs font-bold text-soft">
+                      <span>{tr(`${b.duyet}/${b.tong} đã duyệt`, `${b.duyet}/${b.tong} validées`, `${b.duyet}/${b.tong} approved`)}</span>
+                      {b.co_diem < b.tong && <span className="text-warn">{tr(`${b.tong - b.co_diem} chưa có điểm`, `${b.tong - b.co_diem} sans point`, `${b.tong - b.co_diem} untagged`)}</span>}
+                    </span>
                   </span>
                 </button>
               </li>

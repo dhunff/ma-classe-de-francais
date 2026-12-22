@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Flame, Dumbbell, Timer, AudioLines, Swords, Map as BanDo, BookA, Target, Layers } from "lucide-react";
 import { supabase } from "../../storageShim.js";
 import { tr } from "../../shared/i18n.jsx";
+import { THE_NEN, MAU_O, DauThe } from "../../shared/TheNoiDung.jsx";
 
 /* Mọi hoạt động tính vào chuỗi ngày học của một học sinh (25/10, RPC hoat_dong_hoc_sinh,
  * migration 163). Dải 14 ngày (ô cam = có học) + dòng thời gian 30 ngày, gộp theo ngày.
@@ -32,9 +33,9 @@ export default function HoatDongChuoi({ uid }) {
   const L = LOAI();
 
   return (
-    <div className="rounded-2xl border border-solid border-line bg-surface shadow-sm p-5">
-      <h3 className="m-0 flex items-center gap-2 text-base font-extrabold text-ink"><Flame size={18} className="text-orange-500" /> {tr("Hoạt động giữ chuỗi", "Activité de la série", "Streak activity")}</h3>
-      <p className="m-0 mt-1 text-xs text-soft">{tr("Mọi việc tính vào chuỗi ngày học: bài tập, thi thử, Flashcard, Thách đấu, Lộ trình, Nghe & Nói, Ngữ pháp, Bài luyện của tôi.", "Tout ce qui compte pour la série.", "Everything that counts toward the streak.")}</p>
+    <div className={`${THE_NEN} min-w-0 p-5`}>
+      <DauThe mau={MAU_O.cam} Icon={Flame} className="" tieuDe={tr("Hoạt động giữ chuỗi", "Activité de la série", "Streak activity")}
+        moTa={tr("Mọi việc tính vào chuỗi ngày học: bài tập, thi thử, Flashcard, Thách đấu, Lộ trình, Nghe & Nói, Ngữ pháp, Bài luyện của tôi.", "Tout ce qui compte pour la série.", "Everything that counts toward the streak.")} />
       {hd === undefined ? <p className="m-0 mt-3 text-sm text-soft">{tr("Đang tải…", "Chargement…", "Loading…")}</p>
         : hd === null ? <p className="m-0 mt-3 text-sm text-danger">{tr("Không đọc được hoạt động.", "Lecture impossible.", "Couldn't load.")}</p>
         : (

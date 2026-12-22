@@ -7,7 +7,7 @@ import NeoNguLieu from "../student/NeoNguLieu.jsx";
 import ChonDoanVan from "./ChonDoanVan.jsx";
 import { tr } from "../../shared/i18n.jsx";
 import DaiDauTrang, { NUT_DAI } from "../../shared/DaiDauTrang.jsx";
-import { THE_BAM, HinhChim } from "../../shared/TheNoiDung.jsx";
+import { THE_NEN, DauThe, THE_BAM, HinhChim, OCap, ChanThe, MAU_CAP, MAU_O, TheTrong, DaiLoc } from "../../shared/TheNoiDung.jsx";
 
 /* Đặt neo — màn của giáo viên. Làm lại giao diện 07/10.
  *
@@ -66,9 +66,9 @@ function SoanNeo({ bai, cau, so, neoCu, onXong }) {
     <div className="grid min-w-0 items-start gap-5 xl:grid-cols-[1fr_380px]">
       {/* ── Giữa: câu hỏi + đoạn văn ── */}
       <div className="min-w-0">
-        <div className="rounded-2xl bg-surface2 p-4">
+        <div className={`${THE_NEN} p-5`}>
           <p className={nhan}>{tr("Câu", "Question", "Question")} {so}</p>
-          <p className="m-0 mt-1 text-base font-bold leading-snug text-ink">{cau.prompt}</p>
+          <p className="m-0 mt-1 text-lg font-bold leading-snug text-ink">{cau.prompt}</p>
           {(cau.options ?? []).length > 0 && (
             <ol className="m-0 mt-2 grid list-none gap-1 p-0 text-sm text-ink">
               {cau.options.map((o, j) => <li key={j}><strong className="mr-1.5 text-soft">{String.fromCharCode(65 + j)}.</strong>{o}</li>)}
@@ -97,8 +97,8 @@ function SoanNeo({ bai, cau, so, neoCu, onXong }) {
 
       {/* ── Phải: neo hiện tại ── */}
       <aside className="grid gap-4 xl:sticky xl:top-4">
-        <section className="rounded-2xl border border-solid border-line bg-surface p-5 shadow-sm">
-          <p className={nhan}>{tr("Đoạn chứa đáp án", "Passage de la réponse", "Answer passage")}</p>
+        <section className={`${THE_NEN} min-w-0 p-5`}>
+          <DauThe mau={MAU_O.luc} Icon={Target} className="" tieuDe={tr("Đoạn chứa đáp án", "Passage de la réponse", "Answer passage")} />
           <p className="m-0 mt-1.5 text-sm leading-relaxed text-ink">
             {neo.trich ? <span className="rounded bg-ok-soft px-1">« {neo.trich} »</span> : <span className="text-soft">{tr("Chưa đặt.", "Non défini.", "Not set.")}</span>}
           </p>
@@ -139,9 +139,9 @@ function SoanNeo({ bai, cau, so, neoCu, onXong }) {
         </section>
 
         {neo.trich && tinh.ok && (
-          <section className="rounded-2xl border border-solid border-line bg-surface p-5 shadow-sm">
-            <p className={`${nhan} flex items-center gap-1.5`}><Eye size={13} /> {tr("Học sinh sẽ thấy", "Ce que verra l'élève", "What students will see")}</p>
-            <p className="m-0 mt-1 text-xs text-soft">{tr("Khi học sinh chọn bẫy đầu tiên.", "Quand l'élève choisit le premier piège.", "When a student picks the first trap.")}</p>
+          <section className={`${THE_NEN} min-w-0 p-5`}>
+            <DauThe mau={MAU_O.xanh} Icon={Eye} className="" tieuDe={tr("Học sinh sẽ thấy", "Ce que verra l'élève", "What students will see")}
+              moTa={tr("Khi học sinh chọn bẫy đầu tiên.", "Quand l'élève choisit le premier piège.", "When a student picks the first trap.")} />
             <div className="mcf-scroll mt-3 max-h-80 overflow-y-auto">
               <NeoNguLieu vanBan={bai.readingText} evidence={neo} chonSai={neo.pieges?.[0]?.option ?? null} />
             </div>
@@ -257,21 +257,15 @@ export default function DatNeo() {
         <div className="relative min-w-[220px] flex-1">
           <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-soft" />
           <input value={tim} onChange={(e) => setTim(e.target.value)} placeholder={tr("Tìm bài…", "Rechercher un exercice…", "Search exercises…")}
-            className="w-full rounded-full border border-solid border-line bg-surface py-2 pl-9 pr-4 font-sans text-sm text-ink outline-none focus:border-primary" />
+            className="w-full rounded-full border border-solid border-line bg-surface py-2.5 pl-9 pr-4 shadow-sm font-sans text-sm text-ink outline-none focus:border-primary" />
         </div>
-        {["tat", ...capDo].map((c) => (
-          <button key={c} type="button" onClick={() => setCap(c)} aria-pressed={cap === c}
-            className={`cursor-pointer rounded-full border border-solid px-4 py-1.5 font-sans text-sm font-bold ${cap === c ? "border-primary bg-primary text-white" : "border-line bg-surface text-ink hover:border-primary"}`}>
-            {c === "tat" ? tr("Tất cả", "Tous", "All") : c}
-          </button>
-        ))}
+        <DaiLoc chon={cap} onChon={setCap} muc={["tat", ...capDo].map((c) => [c, c === "tat" ? tr("Tất cả", "Tous", "All") : c])} />
       </div>
 
       {loc.length === 0 ? (
-        <div className="mt-6 rounded-3xl border border-dashed border-line p-10 text-center">
-          <p className="m-0 font-bold text-ink">{ds.length ? tr("Không có bài nào khớp", "Aucun exercice ne correspond", "No matching exercises") : tr("Chưa có bài nào có ngữ liệu", "Aucun exercice avec texte", "No exercises with a text yet")}</p>
-          <p className="m-0 mt-1 text-sm text-soft">{tr("Neo chỉ đặt được cho bài có đoạn văn.", "Les repères ne s'appliquent qu'aux exercices avec un texte.", "Anchors only apply to exercises with a text.")}</p>
-        </div>
+        <TheTrong Icon={Anchor} tieuDe={ds.length ? tr("Không có bài nào khớp", "Aucun exercice ne correspond", "No matching exercises") : tr("Chưa có bài nào có ngữ liệu", "Aucun exercice avec texte", "No exercises with a text yet")}>
+          {tr("Neo chỉ đặt được cho bài có đoạn văn.", "Les repères ne s'appliquent qu'aux exercices avec un texte.", "Anchors only apply to exercises with a text.")}
+        </TheTrong>
       ) : (
         <ul className="m-0 mt-5 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
           {loc.map((x) => (
@@ -279,12 +273,15 @@ export default function DatNeo() {
               <button type="button" onClick={() => { setBaiId(x.id); setCauId(null); }}
                 className={`${THE_BAM} flex h-full w-full cursor-pointer flex-col p-5 text-left font-sans`}>
                 <HinhChim Icon={Anchor} size={88} />
-                <span className="flex items-center gap-2">
-                  <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-bold text-primary">{x.level}</span>
-                  <span className="text-xs text-soft">{(x.questions ?? []).length} {tr("câu", "questions", "questions")}</span>
+                <span className="flex items-start gap-3.5">
+                  <OCap cap={x.level} />
+                  <span className="min-w-0">
+                    <span className="block text-base font-extrabold leading-snug text-ink">{x.title}</span>
+                    <span className="mt-0.5 block text-xs text-soft">{(x.questions ?? []).length} {tr("câu", "questions", "questions")}</span>
+                  </span>
                 </span>
-                <span className="mt-3 block text-base font-extrabold leading-snug text-ink">{x.title}</span>
-                <span className="mt-2 line-clamp-2 block text-xs leading-relaxed text-soft">{chuThuan(x.readingText).slice(0, 160)}</span>
+                <span className="mt-3 line-clamp-2 text-xs leading-relaxed text-soft">{chuThuan(x.readingText).slice(0, 160)}</span>
+                <ChanThe mau={MAU_CAP[x.level] ?? MAU_O.xam}>{tr("Đặt neo", "Placer les repères", "Set anchors")}</ChanThe>
               </button>
             </li>
           ))}

@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Check, RotateCcw, ExternalLink } from "lucide-react";
+import { Check, RotateCcw, ExternalLink, Flag, Lightbulb, Inbox } from "lucide-react";
 import { supabase } from "../../storageShim.js";
 import { tr } from "../../shared/i18n.jsx";
+import { THE_NEN, OMau, MAU_O, VachCho, TheTrong, DaiLoc, LoiKem } from "../../shared/TheNoiDung.jsx";
 import { GIAO_TRINH_A1 } from "../../content/giaoTrinh/a1/index.js";
 
 /* « Báo lỗi / Góp ý » bài luyện (09/12, migration 274): học sinh gửi từ màn làm bài Đọc
@@ -94,16 +95,13 @@ export default function BaoLoiBaiLuyen({ thu = null }) {
     <div>
       <p className="m-0 text-sm text-soft">{tr("Học sinh báo lỗi hoặc góp ý từ màn làm bài Đọc. Mở bài để sửa, rồi đánh dấu đã xử lý.", "Signalements et suggestions envoyés depuis l'écran de lecture. Ouvrez l'exercice pour corriger, puis marquez comme traité.", "Reports and suggestions sent from the reading screen. Open the exercise to fix it, then mark as handled.")}</p>
 
-      <div className="mt-4 flex flex-wrap gap-2">
-        {[["mo", tr("Chưa xử lý", "À traiter", "Open")], ["xong", tr("Đã xử lý", "Traités", "Handled")], ["tat", tr("Tất cả", "Tous", "All")]].map(([k, t]) => (
-          <button key={k} type="button" onClick={() => setLoc(k)} aria-pressed={loc === k}
-            className={`cursor-pointer rounded-full border-0 px-4 py-1.5 font-sans text-sm font-bold ${loc === k ? "bg-primary text-on-primary" : "bg-surface2 text-ink"}`}>{t}</button>
-        ))}
+      <div className="mt-4 flex">
+        <DaiLoc chon={loc} onChon={setLoc} muc={[["mo", tr("Chưa xử lý", "À traiter", "Open")], ["xong", tr("Đã xử lý", "Traités", "Handled")], ["tat", tr("Tất cả", "Tous", "All")]]} />
       </div>
 
       {loi && <p className="m-0 mt-4 rounded-xl bg-danger-soft p-3 text-sm text-danger">{loi}</p>}
       {ds === null ? <p className="m-0 mt-6 text-sm text-soft">{tr("Đang tải…", "Chargement…", "Loading…")}</p>
-        : hien.length === 0 ? <p className="m-0 mt-6 rounded-2xl bg-surface p-6 text-center text-sm text-soft">{tr("Không có báo cáo nào ở mục này.", "Aucun signalement ici.", "No reports here.")}</p>
+        : hien.length === 0 ? <TheTrong Icon={Inbox} tieuDe={tr("Không có báo cáo nào ở mục này.", "Aucun signalement ici.", "No reports here.")} />
         : (
           <ul className="m-0 mt-5 grid list-none gap-3 p-0">
             {hien.map((r) => {
@@ -112,12 +110,16 @@ export default function BaoLoiBaiLuyen({ thu = null }) {
               const c = r.question_id ? cau[r.question_id] : null;
               const de = c ? chuThuan(c.prompt) : "";
               return (
-                <li key={r.id} className={`rounded-2xl border border-solid p-4 shadow-sm ${r.da_xu_ly ? "border-line bg-surface opacity-70" : "border-warn/40 bg-surface"}`}>
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-soft">
+                <li key={r.id} className={`${THE_NEN} p-5`}>
+                  {!r.da_xu_ly && <VachCho />}
+                  <div className="flex items-start gap-3.5">
+                    <OMau mau={r.da_xu_ly ? MAU_O.xam : r.loai === "gop_y" ? MAU_O.xanh : MAU_O.cam} Icon={r.da_xu_ly ? Check : r.loai === "gop_y" ? Lightbulb : Flag} className="h-11 w-11" />
+                    <div className="min-w-0 flex-1">
+                  <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-soft">
                     <span className="rounded-full bg-primary-soft px-2 py-0.5 font-bold text-primary">{tenLoai(r.loai)}</span>
-                    <span lang="fr" className="font-bold text-ink">{b ? `${b.level ? `${b.level} · ` : ""}${b.title}` : r.exercise_id}</span>
-                    <span>· {new Date(r.tao_luc).toLocaleString()}</span>
-                  </div>
+                    <span>{b?.level ? `${b.level} · ` : ""}{new Date(r.tao_luc).toLocaleString()}</span>
+                  </p>
+                  <h3 lang="fr" className="m-0 mt-1.5 break-words text-base font-extrabold leading-snug text-ink">{b ? b.title : r.exercise_id}</h3>
                   {!r.question_id ? (
                     <p className="m-0 mt-2 text-xs font-bold text-soft">{tr("Về cả bài", "Concerne tout l'exercice", "About the whole exercise")}</p>
                   ) : c ? (
@@ -128,8 +130,8 @@ export default function BaoLoiBaiLuyen({ thu = null }) {
                   ) : (
                     <p className="m-0 mt-2 text-xs font-bold text-soft">{tr("Câu này không còn trong bài (đã sửa hoặc xoá).", "Cette question n'existe plus (corrigée ou supprimée).", "This question no longer exists (fixed or removed).")}</p>
                   )}
-                  <p className="m-0 mt-2 whitespace-pre-wrap rounded-xl bg-surface2 p-2.5 text-sm text-ink">{r.ghi_chu}</p>
-                  <div className="mt-3 flex flex-wrap gap-2">
+                  {r.ghi_chu && <LoiKem className="mt-3">{r.ghi_chu}</LoiKem>}
+                  <div className="mt-4 flex flex-wrap gap-2 border-0 border-t border-solid border-line pt-3">
                     {!gt && <button type="button" onClick={() => nav("/professeur/exercices", { state: { moBai: r.exercise_id } })}
                       className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-0 bg-primary px-3 py-1.5 font-sans text-xs font-bold text-on-primary"><ExternalLink size={13} /> {tr("Mở bài", "Ouvrir", "Open")}</button>}
                     {r.da_xu_ly ? (
@@ -137,6 +139,8 @@ export default function BaoLoiBaiLuyen({ thu = null }) {
                     ) : (
                       <button type="button" onClick={() => danhDau(r.id, true)} className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-0 bg-ok px-3 py-1.5 font-sans text-xs font-bold text-white"><Check size={13} /> {tr("Đã xử lý", "Traité", "Handled")}</button>
                     )}
+                  </div>
+                    </div>
                   </div>
                 </li>
               );

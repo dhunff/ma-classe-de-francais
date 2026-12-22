@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Check, RotateCcw, ExternalLink, Pencil } from "lucide-react";
+import { Check, RotateCcw, ExternalLink, Pencil, Flag, Inbox } from "lucide-react";
 import { supabase } from "../../storageShim.js";
 import { tr } from "../../shared/i18n.jsx";
 import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
+import { THE_NEN, OMau, MAU_O, VachCho, TheTrong, DaiLoc, LoiKem } from "../../shared/TheNoiDung.jsx";
 import { TAT_CA, timCau, laySua, napSuaNguPhap } from "../../content/nguPhap/index.js";
 import SuaCauNguPhap from "./SuaCauNguPhap.jsx";
 import BaoLoiBaiLuyen from "./BaoLoiBaiLuyen.jsx";
@@ -62,44 +63,47 @@ function BaoLoiNguPhapDs() {
     <div>
       <p className="m-0 text-sm text-soft">{tr("Câu luyện trong « Học ngữ pháp » bị học sinh báo sai. Bấm « Sửa câu » để sửa ngay, rồi đánh dấu đã xử lý.", "Exercices signalés dans « Grammaire ». Cliquez sur « Modifier », puis marquez comme traité.", "Exercises reported in Grammar. Click Edit to fix, then mark as handled.")}</p>
 
-      <div className="mt-5 flex flex-wrap gap-2">
-        {[["mo", tr(`Chưa xử lý (${soMo})`, `À traiter (${soMo})`, `Open (${soMo})`)], ["xong", tr("Đã xử lý", "Traités", "Handled")], ["tat", tr("Tất cả", "Tous", "All")]].map(([k, t]) => (
-          <button key={k} type="button" onClick={() => setLoc(k)}
-            className={`cursor-pointer rounded-full border-0 px-4 py-1.5 font-sans text-sm font-bold ${loc === k ? "bg-primary text-on-primary" : "bg-surface2 text-ink"}`}>{t}</button>
-        ))}
+      <div className="mt-4 flex">
+        <DaiLoc chon={loc} onChon={setLoc} muc={[["mo", tr(`Chưa xử lý (${soMo})`, `À traiter (${soMo})`, `Open (${soMo})`)], ["xong", tr("Đã xử lý", "Traités", "Handled")], ["tat", tr("Tất cả", "Tous", "All")]]} />
       </div>
 
       {loi && <p className="m-0 mt-4 rounded-xl bg-danger-soft p-3 text-sm text-danger">{loi}</p>}
       {ds === null ? <p className="m-0 mt-6 text-sm text-soft">{tr("Đang tải…", "Chargement…", "Loading…")}</p>
-        : hien.length === 0 ? <p className="m-0 mt-6 rounded-2xl bg-surface p-6 text-center text-sm text-soft">{tr("Không có báo lỗi nào ở mục này.", "Aucun signalement ici.", "No reports here.")}</p>
+        : hien.length === 0 ? <TheTrong Icon={Inbox} tieuDe={tr("Không có báo lỗi nào ở mục này.", "Aucun signalement ici.", "No reports here.")} />
         : (
           <ul className="m-0 mt-5 grid list-none gap-3 p-0">
             {hien.map((r) => {
               const cau = timCau(r.ma_bai, r.cau);
               return (
-                <li key={r.id} className={`rounded-2xl border border-solid p-4 shadow-sm ${r.da_xu_ly ? "border-line bg-surface opacity-70" : "border-warn/40 bg-surface"}`}>
+                <li key={r.id} className={`${THE_NEN} p-5`}>
+                  {!r.da_xu_ly && <VachCho />}
+                  <div className="flex items-start gap-3.5">
+                    <OMau mau={r.da_xu_ly ? MAU_O.xam : MAU_O.cam} Icon={r.da_xu_ly ? Check : Flag} className="h-11 w-11" />
+                    <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2 text-xs text-soft">
                     <span className="font-bold text-ink">{tenBai[r.ma_bai] ?? r.ma_bai}</span>
                     <span>· {new Date(r.tao_luc).toLocaleString()}</span>
                     <Link to={`/professeur/ngu-phap/${r.ma_bai}`} className="inline-flex items-center gap-1 font-bold text-primary no-underline"><ExternalLink size={12} /> {tr("Mở bài", "Ouvrir", "Open")}</Link>
                   </div>
-                  <p lang="fr" className="m-0 mt-2 font-bold text-ink">{r.cau}</p>
+                  <p lang="fr" className="m-0 mt-1.5 break-words text-base font-extrabold leading-snug text-ink">{r.cau}</p>
                   {cau ? (
-                    <p className="m-0 mt-1 text-xs text-soft">{tr("Đáp án hiện tại", "Réponse actuelle", "Current answer")}: <strong lang="fr" className="text-ink">{cau.loai === "qcm" ? cau.pa[cau.dap] : cau.loai === "vf" ? (cau.dung ? "Vrai" : "Faux") : cau.dap[0]}</strong></p>
+                    <p className="m-0 mt-2 text-xs text-soft">{tr("Đáp án hiện tại", "Réponse actuelle", "Current answer")}: <strong lang="fr" className="rounded-md bg-ok-soft px-2 py-0.5 text-sm text-ok">{cau.loai === "qcm" ? cau.pa[cau.dap] : cau.loai === "vf" ? (cau.dung ? "Vrai" : "Faux") : cau.dap[0]}</strong></p>
                   ) : laySua(r.ma_bai, r.cau)?.an ? (
                     <p className="m-0 mt-1 text-xs font-bold text-soft">{tr("Câu này đang bị ẩn.", "Question masquée.", "Question hidden.")} <button type="button" onClick={() => veVe(r)} className="cursor-pointer border-0 bg-transparent p-0 font-sans text-xs font-bold text-primary underline">{tr("Hiện lại", "Réafficher", "Show again")}</button></p>
                   ) : (
                     <p className="m-0 mt-1 text-xs font-bold text-ok">{tr("Câu này không còn trong nội dung (đã sửa hoặc xoá).", "Cette question n'existe plus (corrigée ou supprimée).", "This question no longer exists (fixed or removed).")}</p>
                   )}
-                  {r.ghi_chu && <p className="m-0 mt-2 rounded-xl bg-surface2 p-2.5 text-sm text-ink">{r.ghi_chu}</p>}
+                  {r.ghi_chu && <LoiKem className="mt-3">{r.ghi_chu}</LoiKem>}
                   {dangSua === r.id && <SuaCauNguPhap ma={r.ma_bai} goc={r.cau} onDong={() => setDangSua(null)} onXong={() => { setDangSua(null); setPbSua((x) => x + 1); }} />}
-                  <div className="mt-3 flex flex-wrap gap-2">
+                  <div className="mt-4 flex flex-wrap gap-2 border-0 border-t border-solid border-line pt-3">
                     {cau && <button type="button" onClick={() => setDangSua(r.id)} className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-0 bg-primary px-3 py-1.5 font-sans text-xs font-bold text-on-primary"><Pencil size={13} /> {tr("Sửa câu", "Modifier", "Edit")}</button>}
                     {r.da_xu_ly ? (
                       <button type="button" onClick={() => danhDau(r.id, false)} className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-solid border-line bg-surface px-3 py-1.5 font-sans text-xs font-bold text-ink"><RotateCcw size={13} /> {tr("Mở lại", "Rouvrir", "Reopen")}</button>
                     ) : (
                       <button type="button" onClick={() => danhDau(r.id, true)} className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-0 bg-ok px-3 py-1.5 font-sans text-xs font-bold text-white"><Check size={13} /> {tr("Đã xử lý", "Traité", "Handled")}</button>
                     )}
+                  </div>
+                    </div>
                   </div>
                 </li>
               );

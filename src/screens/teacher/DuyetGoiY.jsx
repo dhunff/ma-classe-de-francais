@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { Check, Ban, Save, Loader2, Plus, X } from "lucide-react";
+import { Check, Ban, Save, Loader2, Plus, X, Lightbulb } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
-import { THE_NEN } from "../../shared/TheNoiDung.jsx";
+import { THE_NEN, OCap, VachCho, TheTrong, DaiLoc, PhuongAnGV } from "../../shared/TheNoiDung.jsx";
 import { choTrong } from "../../shared/choTrong.jsx";
 import { dsGoiYGiaoVien, luuGoiY } from "../../shared/goiYDuLieu.js";
 import { SO_BUOC_TOI_DA, DO_DAI_BUOC_TOI_DA, buocLoDapAn, kiemBuoc, dapAnCuaCau } from "../../shared/goiY.js";
@@ -51,27 +51,31 @@ function TheGoiY({ r, onLuu }) {
   };
 
   return (
-    <article className={`${THE_NEN} p-5`}>
-      <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-soft">
+    <article className={`${THE_NEN} min-w-0 p-5`}>
+      {r.trang_thai === "nhap" && <VachCho />}
+      <div className="flex items-center gap-3.5">
+        <OCap cap={r.level} />
+        <div className="min-w-0 flex-1">
+          <p className="m-0 truncate text-sm font-extrabold text-ink">{r.title}</p>
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs font-bold text-soft">
         <span className={`rounded-full px-2 py-0.5 ${mau}`}>{nhan}</span>
-        <span className="min-w-0 truncate">{r.title}</span>
-        {r.level && <span className="rounded-full bg-surface2 px-2 py-0.5">{r.level}</span>}
         {r.nguon === "ai_nhap" && <span className="rounded-full bg-surface2 px-2 py-0.5">{tr("Máy soạn", "Rédigé par la machine", "Machine draft")}</span>}
+          </div>
+        </div>
       </div>
-      <p lang="fr" className="m-0 mt-3 text-base font-bold leading-snug text-ink">{choTrong(r.prompt)}</p>
+      <p lang="fr" className="m-0 mt-4 text-lg font-bold leading-snug text-ink">{choTrong(r.prompt)}</p>
       {r.type === "qcm" && Array.isArray(r.options) && (
-        <ul className="m-0 mt-2 grid list-none gap-1 p-0 text-sm text-ink" lang="fr">
-          {r.options.map((o, j) => (
-            <li key={j} className={Number(r.answer_key?.answer) === j ? "font-bold text-ok" : ""}>{String.fromCharCode(65 + j)}. {o}</li>
-          ))}
-        </ul>
+        <PhuongAnGV ds={r.options} dung={Number(r.answer_key?.answer)} />
       )}
-      <p className="m-0 mt-2 text-sm text-ink">
-        <strong>{tr("Đáp án:", "Réponse :", "Answer:")}</strong> <span lang="fr">{dapAn.join(" / ") || "?"}</span>
-      </p>
-      {r.explanation && <p className="m-0 mt-1 text-sm text-soft">{r.explanation}</p>}
+      {r.type !== "qcm" && (
+        <p className="m-0 mt-3 text-sm text-soft">
+          {tr("Đáp án:", "Réponse :", "Answer:")} <strong lang="fr" className="rounded-md bg-ok-soft px-2 py-0.5 text-ok">{dapAn.join(" / ") || "?"}</strong>
+        </p>
+      )}
+      {r.explanation && <p className="m-0 mt-2 text-sm leading-relaxed text-soft">{r.explanation}</p>}
 
-      <div className="mt-4 grid gap-2">
+      <div className="mt-4 grid gap-2 rounded-2xl bg-surface2/70 p-3 sm:p-4">
+        <p className="m-0 flex items-center gap-1.5 text-xs font-extrabold text-ink"><Lightbulb size={14} className="text-warn" /> {tr("Các bước gợi ý", "Étapes de l'indice", "Hint steps")}</p>
         {buoc.map((b, i) => (
           <div key={i} className="flex items-start gap-2">
             <span className="mt-2 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-warn-soft text-xs font-extrabold text-ink">{i + 1}</span>
@@ -92,7 +96,7 @@ function TheGoiY({ r, onLuu }) {
       {lo >= 0 && <p className="m-0 mt-2 text-sm font-semibold text-danger">{tr(`Bước ${lo + 1} chứa nguyên đáp án: sửa trước khi duyệt.`, `L'étape ${lo + 1} contient la réponse : corrigez avant de valider.`, `Step ${lo + 1} contains the answer: fix it before approving.`)}</p>}
       {loi && <p role="alert" className="m-0 mt-2 text-sm font-semibold text-danger">{loi}</p>}
 
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-4 flex flex-wrap gap-2 border-0 border-t border-solid border-line pt-4">
         <button type="button" onClick={() => luu("duyet")} disabled={!!dang}
           className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-0 bg-primary px-4 py-2 font-sans text-sm font-bold text-white disabled:opacity-60">
           {dang === "duyet" ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />} {tr("Duyệt", "Valider", "Approve")}
@@ -127,18 +131,12 @@ export default function DuyetGoiY({ thu = null }) {
         moTa={tr("Gợi ý mở từng bước khi học sinh bấm « Gợi ý », không bao giờ cho đáp án. Học sinh chỉ thấy gợi ý đã duyệt; trả lời đúng sau khi mở gợi ý được tính là « đúng nhờ gợi ý » và câu đó sẽ quay lại sớm hơn.",
           "Les indices s'ouvrent étape par étape, sans jamais donner la réponse. Les élèves ne voient que les indices validés ; une bonne réponse après un indice compte comme « réussie avec aide » et revient plus tôt en révision.",
           "Hints open one step at a time and never give the answer. Students only see approved hints; a correct answer after a hint counts as \"correct with help\" and comes back sooner for review.")} />
-      <div className="mt-4 flex flex-wrap gap-2">
-        {LOC.map(([ma, nhan]) => (
-          <button key={ma} type="button" onClick={() => setLoc(ma)}
-            className={`cursor-pointer rounded-full border-0 px-3 py-1.5 font-sans text-sm font-bold ${loc === ma ? "bg-primary text-white" : "bg-surface2 text-ink hover:bg-primary-soft"}`}>{nhan}</button>
-        ))}
-      </div>
+      <div className="flex"><DaiLoc muc={LOC} chon={loc} onChon={setLoc} /></div>
       {loi && <p role="alert" className="m-0 mt-4 text-sm font-semibold text-danger">{tr("Không đọc được danh sách: ", "Lecture impossible : ", "Could not load: ")}{loi}</p>}
       {ds == null && !loi && <p className="m-0 mt-6 text-sm text-soft">{tr("Đang tải…", "Chargement…", "Loading…")}</p>}
       {ds != null && hien.length === 0 && (
-        <p className="m-0 mt-6 rounded-2xl bg-surface2 p-4 text-sm text-soft">
-          {loc === "nhap" ? tr("Không còn bản nháp nào chờ duyệt.", "Aucun brouillon à valider.", "No drafts waiting.") : tr("Chưa có gợi ý nào ở mục này.", "Aucun indice ici.", "No hints here yet.")}
-        </p>
+        <TheTrong Icon={loc === "nhap" ? Check : Lightbulb}
+          tieuDe={loc === "nhap" ? tr("Không còn bản nháp nào chờ duyệt.", "Aucun brouillon à valider.", "No drafts waiting.") : tr("Chưa có gợi ý nào ở mục này.", "Aucun indice ici.", "No hints here yet.")} />
       )}
       <div className="mt-4 grid gap-4">
         {hien.map((r) => (
