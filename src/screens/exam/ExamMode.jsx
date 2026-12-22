@@ -1,8 +1,8 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import TaiLieuCau from "../../shared/TaiLieuCau.jsx";
 import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
-import { Timer, ShieldCheck, CheckCircle2, AlertTriangle, Clock, Volume2, Trophy, LogOut, ChevronLeft, ChevronRight, Check, Crown, Headphones, BookOpen, PenLine, Mic, Puzzle, SearchCheck, Gift, Maximize } from "lucide-react";
+import { Timer, ShieldCheck, CheckCircle2, AlertTriangle, Clock, Volume2, Trophy, LogOut, ChevronLeft, ChevronRight, Check, Crown, Headphones, BookOpen, PenLine, Mic, Puzzle, SearchCheck, Gift, Maximize, X } from "lucide-react";
 import NutTieng from "../../shared/NutTieng.jsx";
 import { BangKetLuan, ThanhPhan, PhaoGiayLon } from "./KetQuaVisual.jsx";
 import { supabase } from "../../storageShim.js";
@@ -77,76 +77,123 @@ const TEN_KN = () => ({
   MS: tr("Cấu trúc MS", "Structures MS", "Structures MS"),
 });
 
-/* Thẻ đề ở thư viện (21/12, chủ dự án): trạng thái (điểm cao nhất + huy hiệu Liêm chính, hoặc
-   « Chưa làm »), thời lượng, nhãn kỹ năng, số thí sinh đã thử (khi có), Format & Thang chấm, và
-   HAI lối vào: thi cả đề (tính 1 lượt) hoặc thi lẻ một kỹ năng (không tính lượt). */
-function TheDe({ e, k, so, MAU_KY, coVip, trangThai, soThiSinh, liemChinh, maFormat, onVao }) {
+/* Thẻ đề ở thư viện. 21/12 (Phần 1) thẻ chứa luôn hai nút « Thi cả đề » / « Thi lẻ »; 22/12 (chủ dự án)
+   trả thẻ về dạng gọn như cũ (ô số đề, tên, kỹ năng, thời lượng): bấm vào thẻ mới mở HỘP CHỌN cách thi.
+   Trạng thái (điểm cao nhất / Chưa làm), huy hiệu Liêm chính, số thí sinh, Format & Thang chấm nằm trong hộp. */
+function TheDe({ e, k, so, MAU_KY, coVip, trangThai, onMo }) {
+  const phu = e.title.replace(/\s*·?\s*Đề\s*\d+\s*:?\s*/, " ").replace(/\s+/g, " ").trim();
+  const ma = [...new Set(e.sections.map((x) => x.code))];
+  return (
+    <button type="button" onClick={onMo} aria-haspopup="dialog"
+      className="mcf-cau-vao group relative flex cursor-pointer items-center gap-4 overflow-hidden rounded-3xl border-2 border-solid border-line bg-surface p-3.5 pr-4 text-left font-sans transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-[0_10px_24px_rgba(15,23,42,0.08)]"
+      style={{ animationDelay: `${120 + k * 60}ms` }}>
+      <span aria-hidden className={`pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-gradient-to-br ${MAU_KY} opacity-[0.08] transition-opacity group-hover:opacity-15`} />
+      <span className={`relative grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-gradient-to-br ${MAU_KY} text-white shadow-[0_8px_18px_rgba(15,23,42,0.2)]`}>
+        <span className="text-center leading-none">
+          <span className="block text-[10px] font-extrabold uppercase tracking-[0.15em] text-white/80">{tr("Đề", "Sujet", "Exam")}</span>
+          <span className="mt-0.5 block text-[28px] font-extrabold tabular-nums">{so}</span>
+        </span>
+      </span>
+      <span className="relative min-w-0 flex-1">
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="max-w-full shrink-0 truncate whitespace-nowrap text-[15px] font-extrabold text-ink">{phu || tenKyThi(e.level)}</span>
+          {e.chi_vip && (
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-extrabold text-amber-950">
+              <Crown size={10} /> {coVip ? "VIP" : tr("Cần VIP", "VIP requis", "VIP only")}
+            </span>
+          )}
+        </span>
+        <span className="mt-2 flex items-center gap-1">
+          {ma.map((c) => { const I = ICON_KN[c] ?? BookOpen; return <span key={c} title={c} className={`grid h-6 w-6 place-items-center rounded-lg bg-gradient-to-br ${MAU_KN[c] ?? "from-slate-500 to-slate-600"} text-white`}><I size={12} /></span>; })}
+        </span>
+      </span>
+      <span className="relative flex shrink-0 flex-col items-end gap-1">
+        {trangThai
+          ? <span className="grid h-7 w-7 place-items-center rounded-full bg-ok-soft text-ok" title={trangThai}><Trophy size={14} /></span>
+          : <span className="grid h-7 w-7 place-items-center rounded-full text-soft transition-colors group-hover:text-primary"><ChevronRight size={18} /></span>}
+        <span className="inline-flex items-center gap-1 text-xs font-bold tabular-nums text-soft"><Clock size={12} />{e.duration_min ?? 0}′</span>
+      </span>
+    </button>
+  );
+}
+
+/* Hộp chọn cách thi (22/12): thi CẢ ĐỀ (tính 1 lượt) hoặc thi LẺ một kỹ năng (không tính lượt).
+   Portal ra body: tổ tiên có transform/backdrop-blur làm kẹt `fixed`. */
+function HopChonThi({ e, so, MAU_KY, coVip, trangThai, soThiSinh, liemChinh, maFormat, onVao, onDong }) {
   const [moLe, setMoLe] = useState(false);
   const phu = e.title.replace(/\s*·?\s*Đề\s*\d+\s*:?\s*/, " ").replace(/\s+/g, " ").trim();
   const ma = [...new Set(e.sections.map((x) => x.code))];
   const ten = TEN_KN();
-  return (
-    <div className="mcf-cau-vao group relative flex flex-col overflow-clip rounded-3xl border border-solid border-line bg-surface p-4 shadow-sm transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-[0_10px_24px_rgba(15,23,42,0.08)]"
-      style={{ animationDelay: `${120 + k * 60}ms` }}>
-      <span aria-hidden className={`pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-gradient-to-br ${MAU_KY} opacity-[0.08] transition-opacity group-hover:opacity-15`} />
-      <div className="relative flex items-start gap-3.5">
-        <span className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br ${MAU_KY} text-white shadow-[0_8px_18px_rgba(15,23,42,0.2)]`}>
-          <span className="text-center leading-none">
-            <span className="block text-[9px] font-extrabold uppercase tracking-[0.15em] text-white/80">{tr("Đề", "Sujet", "Exam")}</span>
-            <span className="mt-0.5 block text-[24px] font-extrabold tabular-nums">{so}</span>
+  const hopRef = useRef(null);
+  useEffect(() => {
+    const phim = (ev) => { if (ev.key === "Escape") onDong(); };
+    window.addEventListener("keydown", phim);
+    hopRef.current?.focus();
+    return () => window.removeEventListener("keydown", phim);
+  }, [onDong]);
+  return createPortal(
+    <div className="fixed inset-0 z-[60] grid place-items-center bg-slate-900/50 p-4" onClick={onDong}>
+      <div ref={hopRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={phu || tenKyThi(e.level)}
+        className="mcf-rise relative w-full max-w-md overflow-hidden rounded-3xl bg-surface p-5 shadow-[0_24px_60px_rgba(15,23,42,0.35)] outline-none"
+        onClick={(ev) => ev.stopPropagation()}>
+        <span aria-hidden className={`pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-gradient-to-br ${MAU_KY} opacity-10`} />
+        <button type="button" onClick={onDong} aria-label={tr("Đóng", "Fermer", "Close")}
+          className="absolute right-3 top-3 grid h-8 w-8 cursor-pointer place-items-center rounded-full border-0 bg-surface2 text-soft hover:text-ink"><X size={16} /></button>
+        <div className="relative flex items-start gap-3.5 pr-8">
+          <span className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br ${MAU_KY} text-white shadow-[0_8px_18px_rgba(15,23,42,0.2)]`}>
+            <span className="text-center leading-none">
+              <span className="block text-[9px] font-extrabold uppercase tracking-[0.15em] text-white/80">{tr("Đề", "Sujet", "Exam")}</span>
+              <span className="mt-0.5 block text-[24px] font-extrabold tabular-nums">{so}</span>
+            </span>
           </span>
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="max-w-full truncate text-[15px] font-extrabold text-ink">{phu || tenKyThi(e.level)}</span>
-            {e.chi_vip && (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-extrabold text-amber-950">
-                <Crown size={10} /> {coVip ? "VIP" : tr("Cần VIP", "VIP requis", "VIP only")}
-              </span>
-            )}
-          </div>
-          <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs font-bold">
-            {trangThai
-              ? <span className="inline-flex items-center gap-1 rounded-full bg-ok-soft px-2.5 py-1 text-ok"><Trophy size={12} /> {trangThai}</span>
-              : <span className="rounded-full bg-surface2 px-2.5 py-1 text-soft">{tr("Chưa làm", "Pas encore fait", "Not taken yet")}</span>}
-            {liemChinh && <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-1 text-primary" title={tr("Đã làm cả đề ở chế độ Thi cực căng, không rời tab", "Sujet complet en mode intensif, sans sortie", "Full exam in intense mode, no tab switch")}><ShieldCheck size={12} /> {tr("Thi Liêm Chính", "Examen intègre", "Integrity exam")}</span>}
-            <span className="inline-flex items-center gap-1 text-soft"><Clock size={12} />{gioPhut(e.duration_min ?? 0)}</span>
-            {soThiSinh > 0 && <span className="text-soft">· {tr(`${soThiSinh} thí sinh đã thử sức`, `${soThiSinh} candidat(s)`, `${soThiSinh} candidate(s)`)}</span>}
-          </div>
-          <div className="mt-2 flex flex-wrap gap-1">
-            {ma.map((c) => { const I = ICON_KN[c] ?? BookOpen; return <span key={c} className={`inline-flex items-center gap-1 rounded-lg bg-gradient-to-br ${MAU_KN[c] ?? "from-slate-500 to-slate-600"} px-1.5 py-0.5 text-[10px] font-extrabold text-white`}><I size={11} />{c}</span>; })}
+          <div className="min-w-0 flex-1">
+            <h2 className="m-0 text-lg font-extrabold text-ink">{phu || tenKyThi(e.level)}</h2>
+            <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs font-bold">
+              {trangThai
+                ? <span className="inline-flex items-center gap-1 rounded-full bg-ok-soft px-2.5 py-1 text-ok"><Trophy size={12} /> {trangThai}</span>
+                : <span className="rounded-full bg-surface2 px-2.5 py-1 text-soft">{tr("Chưa làm", "Pas encore fait", "Not taken yet")}</span>}
+              {liemChinh && <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-1 text-primary"><ShieldCheck size={12} /> {tr("Thi Liêm Chính", "Examen intègre", "Integrity exam")}</span>}
+              {e.chi_vip && <span className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-extrabold text-amber-950"><Crown size={10} /> {coVip ? "VIP" : tr("Cần VIP", "VIP requis", "VIP only")}</span>}
+              <span className="inline-flex items-center gap-1 text-soft"><Clock size={12} />{gioPhut(e.duration_min ?? 0)}</span>
+            </div>
+            {soThiSinh > 0 && <p className="m-0 mt-1 text-xs font-semibold text-soft">{tr(`${soThiSinh} thí sinh đã thử sức`, `${soThiSinh} candidat(s)`, `${soThiSinh} candidate(s)`)}</p>}
           </div>
         </div>
-      </div>
-      <div className="relative mt-3 flex flex-wrap items-center gap-2">
-        <button type="button" onClick={() => onVao(null)}
-          className="flex min-w-[8.5rem] flex-1 cursor-pointer flex-col items-center justify-center rounded-2xl border-0 bg-primary px-3 py-2 font-sans text-on-primary transition-transform hover:-translate-y-0.5 active:scale-[0.98]">
-          <span className="text-sm font-extrabold">{tr("Thi cả đề", "Sujet complet", "Full exam")}</span>
-          <span className="text-[11px] font-semibold opacity-80">{tr("Đủ kỹ năng · tính 1 lượt", "Toutes épreuves · 1 essai", "All skills · 1 attempt")}</span>
-        </button>
-        <button type="button" onClick={() => setMoLe((v) => !v)} aria-expanded={moLe}
-          className={`flex min-w-[8.5rem] flex-1 cursor-pointer flex-col items-center justify-center rounded-2xl border border-solid px-3 py-2 font-sans transition-colors ${moLe ? "border-teal-500 bg-teal-500/10 text-teal-700 dark:text-teal-300" : "border-line bg-surface text-ink hover:border-teal-500"}`}>
-          <span className="text-sm font-extrabold">{tr("Thi lẻ từng kỹ năng", "Une seule épreuve", "One skill only")}</span>
-          <span className="text-[11px] font-semibold opacity-80">{tr("20 đến 30 phút · miễn phí lượt", "20 à 30 min · sans essai", "20 to 30 min · free")}</span>
-        </button>
-      </div>
-      {moLe && (
-        <div className="mcf-rise relative mt-2.5 rounded-2xl bg-surface2 p-3">
-          <p className="m-0 mb-2 flex flex-wrap items-center gap-2 text-xs text-soft">
-            <span className="inline-flex items-center gap-1 rounded-full bg-teal-500/15 px-2 py-0.5 font-extrabold text-teal-700 dark:text-teal-300"><Gift size={11} /> {tr("Miễn phí lượt ngày", "Sans essai du jour", "No daily attempt used")}</span>
-            {tr("Bấm giờ chuẩn phòng thi cho một kỹ năng.", "Chrono officiel, une seule épreuve.", "Official timing, one skill.")}
-          </p>
-          <div className="flex flex-wrap gap-1.5">
-            {ma.map((c) => { const I = ICON_KN[c] ?? BookOpen; return (
-              <button key={c} type="button" onClick={() => onVao(c)}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-solid border-line bg-surface px-3 py-1.5 font-sans text-xs font-extrabold text-ink transition-all hover:-translate-y-0.5 hover:border-teal-500 hover:text-teal-700 dark:hover:text-teal-300">
-                <I size={13} /> {tr("Chỉ", "Seulement", "Only")} {ten[c] ?? c}
-              </button>); })}
-          </div>
+        <p className="relative m-0 mt-5 text-sm font-extrabold text-ink">{tr("Bạn muốn thi thế nào?", "Comment voulez-vous passer ce sujet ?", "How do you want to take it?")}</p>
+        <div className="relative mt-2.5 grid gap-2.5">
+          <button type="button" onClick={() => onVao(null)}
+            className="flex cursor-pointer items-center gap-3 rounded-2xl border-0 bg-primary px-4 py-3 text-left font-sans text-on-primary transition-transform hover:-translate-y-0.5 active:scale-[0.98]">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/20"><Timer size={20} /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] font-extrabold">{tr("Thi cả đề", "Sujet complet", "Full exam")}</span>
+              <span className="block text-xs font-semibold opacity-85">{tr("Đủ kỹ năng như phòng thi thật · tính 1 lượt", "Toutes les épreuves comme le jour J · 1 essai", "All skills like the real exam · 1 attempt")}</span>
+            </span>
+            <ChevronRight size={18} className="shrink-0 opacity-80" />
+          </button>
+          <button type="button" onClick={() => setMoLe((v) => !v)} aria-expanded={moLe}
+            className={`flex cursor-pointer items-center gap-3 rounded-2xl border-2 border-solid px-4 py-3 text-left font-sans transition-colors ${moLe ? "border-teal-500 bg-teal-500/10" : "border-line bg-surface hover:border-teal-500"}`}>
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-teal-500/15 text-teal-700 dark:text-teal-300"><Gift size={20} /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] font-extrabold text-ink">{tr("Thi lẻ một kỹ năng", "Une seule épreuve", "One skill only")}</span>
+              <span className="block text-xs font-semibold text-soft">{tr("20 đến 30 phút · miễn phí lượt", "20 à 30 min · sans essai", "20 to 30 min · free")}</span>
+            </span>
+            <ChevronRight size={18} className={`shrink-0 text-soft transition-transform ${moLe ? "rotate-90" : ""}`} />
+          </button>
+          {moLe && (
+            <div className="mcf-rise grid grid-cols-2 gap-2">
+              {ma.map((c) => { const I = ICON_KN[c] ?? BookOpen; return (
+                <button key={c} type="button" onClick={() => onVao(c)}
+                  className="flex cursor-pointer items-center gap-2 rounded-2xl border border-solid border-line bg-surface px-3 py-2.5 font-sans text-sm font-extrabold text-ink transition-all hover:-translate-y-0.5 hover:border-teal-500">
+                  <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-gradient-to-br ${MAU_KN[c] ?? "from-slate-500 to-slate-600"} text-white`}><I size={14} /></span>
+                  {ten[c] ?? c}
+                </button>); })}
+            </div>
+          )}
         </div>
-      )}
-      <div className="relative mt-2 flex justify-end"><FormatDe ma={maFormat} gon /></div>
-    </div>
+        <div className="relative mt-3 flex justify-end"><FormatDe ma={maFormat} gon /></div>
+      </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -204,6 +251,11 @@ function ManCho({ dsDe, chon, paper, onStart, dangTai, lamPhanNoi, setLamPhanNoi
   useEffect(() => { load(PAYMENT_KEY, null).then(setPayCfg).catch(() => {}); }, []);
   const nhom = useMemo(() => (tcf ? [{ level: levelTcf, de: dsDe }] : nhomTheoTrinhDo(dsDe)), [dsDe, tcf, levelTcf]);
   const [tabChon, setTab] = useState(null);
+  /* Hộp chọn cách thi đang mở cho đề nào (22/12). */
+  const [hopDe, setHopDe] = useState(null);
+  const deHop = hopDe ? dsDe.find((e) => e.id === hopDe.id) ?? null : null;
+  const dongHop = useCallback(() => setHopDe(null), []);
+  const soDe = (e, k) => (e.title.match(/Đề\s*(\d+)/) || [])[1] ?? String(k + 1);
   const tab = tabChon ?? paper?.level ?? nhom.find((g) => g.de.length)?.level ?? "A1";
   const deTab = nhom.find((g) => g.level === tab)?.de ?? [];
 
@@ -394,11 +446,15 @@ function ManCho({ dsDe, chon, paper, onStart, dangTai, lamPhanNoi, setLamPhanNoi
           </div>
         )}
         {deTab.map((e, k) => (
-          <TheDe key={e.id} e={e} k={k} so={(e.title.match(/Đề\s*(\d+)/) || [])[1] ?? String(k + 1)} MAU_KY={MAU_KY} coVip={coVip}
-            trangThai={trangThaiDe(e.id)} soThiSinh={theDe[e.id]?.so_thi_sinh ?? 0} liemChinh={!!theDe[e.id]?.liem_chinh}
-            maFormat={tcf ? levelTcf : e.level} onVao={(kn) => vaoSanh(e, kn)} />
+          <TheDe key={e.id} e={e} k={k} so={soDe(e, k)} MAU_KY={MAU_KY} coVip={coVip}
+            trangThai={trangThaiDe(e.id)} onMo={() => { phat("bam"); setHopDe({ id: e.id, k }); }} />
         ))}
       </div>
+      {deHop && (
+        <HopChonThi e={deHop} so={soDe(deHop, hopDe.k)} MAU_KY={MAU_KY} coVip={coVip}
+          trangThai={trangThaiDe(deHop.id)} soThiSinh={theDe[deHop.id]?.so_thi_sinh ?? 0} liemChinh={!!theDe[deHop.id]?.liem_chinh}
+          maFormat={tcf ? levelTcf : deHop.level} onDong={dongHop} onVao={(kn) => { setHopDe(null); vaoSanh(deHop, kn); }} />
+      )}
     </div>
   );
 }
