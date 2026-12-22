@@ -88,7 +88,7 @@ const LUOI = "grid grid-cols-2 gap-x-5 gap-y-6 max-sm:gap-x-3 max-sm:gap-y-4 lg:
 
 /* 15/11 (chủ dự án): `trang` = "choi" (trò Flashcard ở sảnh: tab « Luyện thẻ » + « Thách đấu », gộp
    trò Đấu Flashcard cũ vào) hoặc "cua-toi" (mục riêng « Flashcard của tôi » ở thanh bên: tạo và ôn thẻ). */
-export default function ThuVienBoThe({ ds, onMo, soTu, onOnSoTu, onThemThe, onSuaThe, onOnLoc, onXoaThe, ten, trang = "choi", tuMau, daThuoc }) {
+export default function ThuVienBoThe({ ds, onMo, soTu, onOnSoTu, onThemThe, onSuaThe, onOnLoc, onXoaThe, ten, trang = "choi", tuMau, daThuoc, apiDau }) {
   const [kyNang, setKyNang] = useState("TAT");
   /* Tab đang xem: ?tab=dau (liên kết cũ /etudiant/thach-dau) thắng; không thì nhớ trong trình duyệt. */
   const [tab, setTab] = useState(() => {
@@ -147,7 +147,7 @@ export default function ThuVienBoThe({ ds, onMo, soTu, onOnSoTu, onThemThe, onSu
         {cuaToi ? (
           <TheCuaToi soTu={soTu} ten={ten} onOn={onOnSoTu} onOnLoc={onOnLoc} onThem={onThemThe} onSua={onSuaThe} onXoa={onXoaThe} />
         ) : tab === "dau" ? (
-          <ThachDau nhung />
+          <ThachDau nhung api={apiDau} />
         ) : (
           <>
             <LayoutGroup id="loc-flashcard">

@@ -501,7 +501,7 @@ const THE_THU2 = [["le quai", "sân ga", "Le train part du quai numéro trois."]
 function BoTheThu() {
   const [bo, setBo] = React.useState(() => (new URLSearchParams(window.location.search).has("hoc") ? BO_THE_THU2[2] : null));
   return bo ? <LuyenBoThe key={bo.id} bo={bo} theMau={THE_THU2} dsBo={BO_THE_THU2} onDoiBo={setBo} onThoat={() => setBo(null)} />
-    : <ThuVienBoThe ds={BO_THE_THU2} tuMau={TU_MAU_THU} daThuoc={new Map([["b2", 6], ["b3", 21]])} soTu={[{ id: 1, matTruoc: "le parapluie" }, { id: 2, matTruoc: "tout de suite" }, { id: 3, matTruoc: "se débrouiller" }]} onOnSoTu={() => setBo({ id: "so", ten: "Sổ từ của tôi", soTu: true })} onMo={(b) => (b.khoa ? alert("khoá") : setBo(b))} />;
+    : <ThuVienBoThe apiDau={API_DAU_THU} ds={BO_THE_THU2} tuMau={TU_MAU_THU} daThuoc={new Map([["b2", 6], ["b3", 21]])} soTu={[{ id: 1, matTruoc: "le parapluie" }, { id: 2, matTruoc: "tout de suite" }, { id: 3, matTruoc: "se débrouiller" }]} onOnSoTu={() => setBo({ id: "so", ten: "Sổ từ của tôi", soTu: true })} onMo={(b) => (b.khoa ? alert("khoá") : setBo(b))} />;
 }
 import NeoNguLieu from "./screens/student/NeoNguLieu.jsx";
 import ChonDoanVan from "./screens/teacher/ChonDoanVan.jsx";
@@ -569,6 +569,21 @@ import { LuyenTheoCap, ChiTietKyNho, MeoKyNho, capDelfDaXem } from "./screens/pr
 import { TrangFAQ as TrangFAQThu } from "./screens/public/TrangPhapLy.jsx";
 import NgheNoiThu from "./screens/student/NgheNoi.jsx";
 import ThachDauThu from "./screens/student/ThachDau.jsx";
+/* Máy chủ Thách đấu giả: gửi thì thêm một trận chờ mình chơi, chơi xong thì trận đổi trạng thái. Chỉ trên bộ nhớ. */
+const API_DAU_THU = (() => {
+  const CD = [["moi-truong", "tu_vung", "Môi trường"], ["di-lai-so", "tu_vung", "Đi lại, con số và thời gian"], ["truyen-thong", "tu_vung", "Truyền thông và phỏng vấn"], ["lt-cong-nghe-so", "tu_vung", "Công nghệ số và trí tuệ nhân tạo"], ["lt-giao-duc", "tu_vung", "Giáo dục"], ["lt-du-lich", "tu_vung", "Du lịch và văn hoá"], ["lt-suc-khoe", "tu_vung", "Sức khoẻ, thể thao và ăn uống"], ["lt-viec-lam", "tu_vung", "Việc làm và làm việc từ xa"], ["tu-noi", "ngu_phap", "Từ nối và lập luận"], ["y-kien", "ngu_phap", "Bày tỏ ý kiến"], ["thu-tu", "ngu_phap", "Thư trang trọng"], ["ke-chuyen", "ngu_phap", "Kể chuyện ở quá khứ"]]
+    .map(([ma, nhom, ten], i) => ({ ma, nhom, ten_vi: ten, ten_fr: ten, ten_en: ten, so_the: 48 + i * 4, so_bo: 2 }));
+  const BAN = ["Minh Anh", "Quốc Bảo", "Thu Trang", "Nguyễn Hoàng Bảo Châu", "Gia Hân", "Đức Long"].map((name, i) => ({ id: "u" + i, name, username: "ban" + i, avatar: "" }));
+  const tran = (id, cd, ban, x) => ({ id, bo: CD[cd].ten_vi, chu_de: CD[cd].ma, chu_de_ten: { vi: CD[cd].ten_vi, fr: CD[cd].ten_fr, en: CD[cd].ten_en }, tong: 10, toi_thach: false, doi_phuong: BAN[ban], toi_xong: false, ho_xong: false, ...x });
+  let ds = [tran("t1", 0, 0, { ho_xong: true }), tran("t2", 5, 3, { toi_thach: true }), tran("t3", 8, 2, { toi_thach: true, toi_xong: true, toi_dung: 7, toi_giay: 64 }),
+    tran("t4", 1, 1, { toi_xong: true, toi_dung: 9, toi_giay: 58, ho_xong: true, ho_dung: 7, ho_giay: 71 }), tran("t5", 6, 4, { toi_thach: true, toi_xong: true, toi_dung: 6, toi_giay: 80, ho_xong: true, ho_dung: 8, ho_giay: 66 }), tran("t6", 3, 5, { toi_xong: true, toi_dung: 8, toi_giay: 60, ho_xong: true, ho_dung: 8, ho_giay: 60 })];
+  const xong = (x) => Promise.resolve(x);
+  return { ds: () => xong([...ds]), ban: () => xong(BAN), chuDe: () => xong(CD),
+    tao: (b, c) => { const id = "m" + ds.length; ds = [tran(id, CD.findIndex((x) => x.ma === c), +b.slice(1), { toi_thach: true }), ...ds]; return xong({ id }); },
+    layDe: () => xong({ cau: DAU_MAU.cau.map(({ chieu, de, luaChon }) => ({ chieu, de, luaChon })) }),
+    nop: (id, tl) => { const dung = DAU_MAU.cau.filter((c, i) => c.dapAn === tl[i]).length, tong = DAU_MAU.cau.length; ds = ds.map((d) => (d.id === id ? { ...d, toi_xong: true, toi_dung: dung, toi_giay: 21, tong } : d)); return xong({ dung, tong, giay: 21 }); },
+    xemLai: () => xong(DAU_MAU) };
+})();
 import GiaoTrinhA1 from "./screens/giaoTrinh/GiaoTrinhA1.jsx";
 import { MungXongA1 } from "./screens/giaoTrinh/ChungNhanA1.jsx";
 import { GIAO_TRINH_A1 } from "./content/giaoTrinh/a1/index.js";
@@ -1808,7 +1823,7 @@ function Preview() {
           <Route path="/etudiant/phan-nghe" element={<><Controls /><PhanThi section={{ code: "CO", label: "Compréhension de l'oral", minutes: 25, points: 25, exercises: [1, 2].map((k) => ({ id: "co-" + k, level: "A2", title: "Écoute " + k, consigne: "<p>Exercice " + k + "</p>", audioUrl: "/am-thanh-mau-" + k + ".mp3", imageUrl: ANH_MAU, questions: k === 2 ? [{ id: "cq2", ord: 0, type: "qcm", prompt: "Question 1", options: ["a", "b", "c"], nhom: "Document 1", heSo: 4 }, { id: "cq2b", ord: 1, type: "qcm", prompt: "Question 2", options: ["a", "b", "c"], nhom: "Document 2", heSo: 3 }] : [{ id: "cq" + k, ord: 0, type: "qcm", prompt: "Question " + k, options: ["a", "b", "c"] }] })) }} attemptId="xem-thu" attemptTheoBai={{ "co-1": "a1", "co-2": "a2" }} answers={{}} setAnswers={() => {}} onDone={() => {}} onBlur={() => {}} examId="xem-thu" /></>} />
           <Route path="/etudiant/faq-thu" element={<><Controls /><TrangFAQThu trongApp /></>} />
           <Route path="/etudiant/nghe-noi" element={<><Controls /><NgheNoiThu name="Linh" /></>} />
-          <Route path="/etudiant/thach-dau" element={<><Controls /><ThachDauThu /></>} />
+          <Route path="/etudiant/thach-dau" element={<><Controls /><ThachDauThu api={API_DAU_THU} /></>} />
           <Route path="/etudiant/tai-khoan-moi" element={<><Controls /><AccountPage name="Linh" role="eleve" email="linh@example.com" emailVerified onLogout={() => {}} changePw={() => {}} /></>} />
           <Route path="/etudiant/bao-cao-liem-chinh" element={<><Controls />
             {/* Hai báo cáo: sạch (có huy hiệu) và có sự cố. Dữ liệu giả chỉ để xem bố cục. */}
