@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import {
-  CheckCircle, Target, Clock, PartyPopper, AlertTriangle, Inbox,
-  UserCircle, ChevronRight, ArrowRight, } from "lucide-react";
+import { Target, UserCircle, ArrowRight, GraduationCap } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
-import { Card, StatTile, EmptyState, HeroBanner, Rise, Ring } from "./parts.jsx";
+import { Rise, loiChaoBuoi } from "./parts.jsx";
+import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
+import { THE_BAM, HinhChim } from "../../shared/TheNoiDung.jsx";
+import { nhanHoSo } from "../../shared/nhanHoSo.js";
 import { usePracticeStore, usePracticeHistory } from "./PracticeRail.jsx";
 import {
   studentWorkload, averageScore, skillBreakdown, nextUp, isLate, exSkills, fmtDate,
@@ -93,7 +94,24 @@ export default function StudentDashboard({
         { target: "#tour-tc-theo-doi", title: t("tour.tc3_title"), content: t("tour.tc3_body"), placement: "left" },
         { target: "#tour-tc-ky-nang", title: t("tour.tc5_title"), content: t("tour.tc5_body"), placement: "top" },
       ]} />
-      <div className="mx-auto grid max-w-6xl gap-4 xl:grid-cols-[1fr_340px]">
+      {/* 22/12 (chủ dự án: « thiết kế lại trang chủ học sinh cho đồng bộ »): cùng dải đầu với mọi trang học
+          sinh, trải hết bề ngang; năm lối vào nhanh gối lên mép sóng. Banner cũ (HeroBanner) còn ở trang chủ chung. */}
+      <div className="mx-auto max-w-6xl">
+        <DaiDauTrang kieu="trang_chu" nhan={loiChaoBuoi()} tieuDe={t("home.welcome_back", { name })} moTa={t("home.hero_sub_user")}>
+          {goal ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-3 py-1 text-xs font-extrabold text-amber-950 shadow-sm">
+              <Target size={13} /> {tr("Mục tiêu", "Objectif", "Goal")}: {nhanHoSo(goal)}
+            </span>
+          ) : <span className="inline-flex items-center rounded-full bg-black/20 px-3 py-1 text-xs font-bold">{t("dash.no_goal")}</span>}
+          {profile?.level && (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-black/20 px-3 py-1 text-xs font-bold">
+              <GraduationCap size={13} /> {tr("Trình độ", "Niveau", "Level")}: {nhanHoSo(profile.level)}
+            </span>
+          )}
+        </DaiDauTrang>
+        <Rise delay={60} className="relative z-10 -mt-12 px-3 sm:px-5"><TroChoi /></Rise>
+      </div>
+      <div className="mx-auto mt-6 grid max-w-6xl gap-4 xl:grid-cols-[1fr_340px]">
 
         {/* ─────────────── Cột chính ───────────────
             `min-w-0` là bắt buộc từ khi có băng chuyền: flex/grid item mặc
@@ -101,21 +119,6 @@ export default function StudentDashboard({
             thay vì để khung con tự cuộn — kéo tràn ngang cả trang. */}
         <div className="flex min-w-0 flex-col gap-4">
 
-          {/* Cùng banner với trang chủ chung — đăng nhập rồi đi qua hai màn
-              hình phải thấy một sản phẩm, không phải hai.
-
-              Khối chào cũ đã bỏ: hai con số của nó (đã nộp / điểm trung bình)
-              lặp y nguyên ở hàng ô số liệu ngay bên dưới, chỉ riêng "Mục tiêu"
-              là không lặp nên được mang vào banner. */}
-          <Rise delay={0}>
-            <HeroBanner t={t} signedIn name={name} as="h2" goal={goal} level={profile?.level}
-              hocTiep="/etudiant/entrainement" nut={false} note={goal ? null : t("dash.no_goal")} />
-          </Rise>
-
-          {/* 26/10 (chủ dự án): Trò chơi & thử thách lên đầu, ngay dưới banner. */}
-          <Rise delay={60}>
-            <TroChoi />
-          </Rise>
           <Rise delay={90}>
             <DeXuatTroChoi />
           </Rise>
@@ -141,8 +144,9 @@ export default function StudentDashboard({
               <Rise delay={150}>
               {/* 27/10: thẻ trắng thay dải gradient hồng (bớt một khối màu đậm tranh chỗ). */}
               <Link to="/etudiant/bai-luyen"
-                className="group flex items-center gap-4 rounded-3xl bg-surface p-4 no-underline shadow-[0_8px_30px_rgb(0,0,0,0.04)] transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.985]">
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-rose-500 to-violet-600 text-white"><Target size={22} /></span>
+                className={`${THE_BAM} flex items-center gap-4 p-4 no-underline`}>
+                <HinhChim Icon={Target} size={88} />
+                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-rose-500 to-violet-600 text-white shadow-md"><Target size={24} /></span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-base font-extrabold text-ink">{tr("Bài luyện của tôi", "Mon entraînement perso", "My practice set")}</span>
                   <span className="block text-sm text-soft">{tr("10 câu ghép từ chính những câu bạn từng làm sai", "10 questions tirées de vos propres erreurs", "10 questions built from your own mistakes")}</span>
@@ -170,9 +174,10 @@ export default function StudentDashboard({
           {profilePct < 100 && (
             <Rise delay={80}>
               <Link to="/etudiant/compte"
-                className="group flex items-center gap-4 rounded-3xl bg-surface/80 p-5 no-underline shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-md transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.985]">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary-soft text-primary">
-                  <UserCircle size={22} />
+                className={`${THE_BAM} flex items-center gap-4 p-4 no-underline`}>
+                <HinhChim Icon={UserCircle} size={88} />
+                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-md">
+                  <UserCircle size={24} />
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="m-0 text-sm font-bold text-ink">{t("dash.profile_completion", { pct: profilePct })}</p>
@@ -182,7 +187,7 @@ export default function StudentDashboard({
                       style={{ transform: `translateX(${profilePct - 100}%)` }} />
                   </div>
                 </div>
-                <ChevronRight size={18} className="shrink-0 text-soft transition-transform duration-300 group-hover:translate-x-1 group-hover:text-primary" />
+                <ArrowRight size={20} className="shrink-0 text-soft transition-transform group-hover:translate-x-1 group-hover:text-primary" />
               </Link>
             </Rise>
           )}

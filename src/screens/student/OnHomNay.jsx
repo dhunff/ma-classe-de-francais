@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
+import { THE_BAM, HinhChim } from "../../shared/TheNoiDung.jsx";
 import { Link } from "react-router-dom";
 import { ArrowRight, CalendarCheck, CircleCheck, XCircle, Lightbulb, RotateCcw, BookOpen, Layers, PartyPopper, HelpCircle, PenLine } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
@@ -489,9 +490,10 @@ export function TheOnHomNay({ coMuc: coMucThu }) {
   if (coMuc === LOI) return null;
   return (
     <Link to="/etudiant/on-hom-nay"
-      className="group flex items-center gap-4 rounded-2xl border border-solid border-line bg-surface p-4 no-underline shadow-sm transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.985]">
-      <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-white ${coMuc === false ? "bg-gradient-to-br from-emerald-500 to-teal-600" : "bg-gradient-to-br from-sky-500 to-indigo-600"}`}>
-        {coMuc === false ? <CircleCheck size={22} /> : <CalendarCheck size={22} />}
+      className={`${THE_BAM} flex items-center gap-4 p-4 no-underline`}>
+      <HinhChim Icon={CalendarCheck} size={88} />
+      <span className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-white shadow-md ${coMuc === false ? "bg-gradient-to-br from-emerald-500 to-teal-600" : "bg-gradient-to-br from-sky-500 to-indigo-600"}`}>
+        {coMuc === false ? <CircleCheck size={24} /> : <CalendarCheck size={24} />}
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-base font-extrabold text-ink">{tr("Ôn hôm nay", "Révisions du jour", "Today's review")}</span>

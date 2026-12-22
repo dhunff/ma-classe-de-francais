@@ -39,9 +39,9 @@ export default function LichSapToi() {
   if (ds === false) return null;
 
   return (
-    <div className="rounded-3xl bg-surface p-4 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
+    <div className="rounded-2xl border border-solid border-line bg-surface p-4 shadow-sm">
       <div className="flex items-center gap-3">
-        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary"><CalendarClock size={22} /></span>
+        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-md"><CalendarClock size={24} /></span>
         <span className="min-w-0 flex-1">
           <span className="block text-base font-extrabold text-ink">{tr("Lịch học", "Planning", "Study plan")}</span>
           <span className="block text-sm text-soft">{tr("Hẹn giờ học, Léon nhắc qua mail trước 30 phút", "Planifiez, Léon vous rappelle 30 min avant", "Book a time, Léon emails you 30 min before")}</span>

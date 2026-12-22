@@ -72,7 +72,7 @@ export default function FollowingStreakWidget({ t, fixture, bxhFixture }) {
   };
 
   return (
-    <section className="w-full rounded-3xl bg-surface/80 p-5 font-sans shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-md transition-colors duration-300">
+    <section className="isolate w-full rounded-2xl border border-solid border-line bg-surface p-5 font-sans shadow-sm transition-colors duration-300">
       <div className="flex items-center justify-between gap-3">
         <p className="m-0 text-xs font-bold uppercase tracking-[0.14em] text-soft">{t("follow.title")}</p>
         <span className="flex-1" />

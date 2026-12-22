@@ -54,7 +54,7 @@ export default function StreakWidget({ t, fixture, ten = "" }) {
   return (
     <>
     {mung > 0 && <MungChuoi moc={mung} ten={ten} onDong={() => { ghiDaMung(mung); setMung(0); }} />}
-    <section className="w-full overflow-hidden rounded-3xl bg-surface/80 font-sans shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-md transition-colors duration-300">
+    <section className="isolate w-full overflow-hidden rounded-2xl border border-solid border-line bg-surface font-sans shadow-sm transition-colors duration-300">
       {/* Mảng đầu: màu cam-đỏ khi chuỗi đang cháy, xám khi chưa có chuỗi. Không có token cam (xem trên). */}
       <div className={`relative overflow-hidden p-5 ${chuoi ? "bg-gradient-to-br from-orange-600 to-rose-600 text-white" : "bg-surface2 text-ink"}`}>
         <Flame size={132} strokeWidth={1.5} aria-hidden

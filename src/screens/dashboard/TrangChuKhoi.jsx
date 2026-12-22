@@ -7,6 +7,7 @@ import { nhanHoSo } from "../../shared/nhanHoSo.js";
 import { exSkills } from "../../shared/exercises.js";
 import { Leon } from "../../shared/leon.jsx";
 import { keHoach, CAP } from "../../shared/deXuat.js";
+import { THE_BAM, HinhChim, OMau, ChanThe } from "../../shared/TheNoiDung.jsx";
 import { troChoiDeXuat } from "../student/danhMucTroChoi.js";
 
 /* Ba khối mới của trang chủ học sinh (08/10): trang chủ giờ chủ yếu là ĐỀ XUẤT
@@ -74,7 +75,7 @@ export function DongKeHoach({ level, goal }) {
 
 export function DeXuatBai({ dsDeXuat, onMo, coHoSo, level, goal, gon = false }) {
   return (
-    <section className={gon ? "" : "rounded-3xl bg-surface p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)]"}>
+    <section>
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div className="flex items-center gap-3">
           <Leon cam="hoc" size={60} className="shrink-0" />
@@ -105,26 +106,23 @@ export function DeXuatBai({ dsDeXuat, onMo, coHoSo, level, goal, gon = false }) 
             return (
               <li key={ex.id}>
                 <button type="button" onClick={() => onMo(ex)}
-                  className="group relative flex h-full w-full cursor-pointer flex-col gap-3 overflow-hidden rounded-3xl border border-solid border-line bg-surface p-4 text-left font-sans shadow-[0_4px_16px_rgba(15,23,42,0.04)] transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(15,23,42,0.1)] active:scale-[0.985]">
-                  {/* Vệt màu kỹ năng ở góc, mờ, chỉ để thẻ có sắc riêng. */}
-                  <span aria-hidden className={`pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-gradient-to-br ${mauKN(kn)} opacity-15 transition-transform duration-300 group-hover:scale-125`} />
-                  <span className="relative flex items-start gap-3">
-                    <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br ${mauKN(kn)} text-white shadow-[0_8px_16px_rgba(15,23,42,0.15)]`}><Icon size={22} /></span>
+                  className={`${THE_BAM} flex h-full w-full cursor-pointer flex-col p-4 text-left font-sans`}>
+                  <HinhChim Icon={Icon} />
+                  <span className="flex items-start gap-3">
+                    <OMau mau={mauKN(kn)} Icon={Icon} />
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-soft">
                         {tenKN(kn)} <span className="rounded-md bg-surface2 px-1.5 py-px text-ink">{ex.level}</span>
                       </span>
-                      <span className="mt-1 line-clamp-2 block text-[15px] font-extrabold leading-snug text-ink">{ex.title}</span>
+                      <span className="mt-1 line-clamp-2 text-[15px] font-extrabold leading-snug text-ink">{ex.title}</span>
                     </span>
                   </span>
-                  <span className="relative mt-auto flex flex-wrap items-center gap-1.5">
+                  <span className="mt-3 flex flex-wrap items-center gap-1.5">
                     {ly.slice(0, 2).map((k) => (
                       <span key={k} className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${k === "yeu" ? "bg-warn-soft text-warn" : k === "moi" ? "bg-surface2 text-soft" : "bg-ok-soft text-ok"}`}>{NHAN_LY_DO[k]()}</span>
                     ))}
-                    <span className={`ml-auto grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br ${mauKN(kn)} text-white shadow-md transition-transform group-hover:translate-x-0.5 group-hover:scale-110`} aria-label={tr("Làm ngay", "Commencer", "Start")}>
-                      <ArrowRight size={16} />
-                    </span>
                   </span>
+                  <ChanThe mau={mauKN(kn)}>{tr("Làm ngay", "Commencer", "Start")}</ChanThe>
                 </button>
               </li>
             );
@@ -210,33 +208,19 @@ export function TroChoi() {
     { to: "/etudiant/examen", Icon: Timer, nen: "from-sky-500 to-blue-600",
       ten: tr("Thi thử DELF", "Examen blanc", "Mock exam"), mo: tr("Mô phỏng phòng thi thật", "Comme le jour J", "Real exam conditions") },
   ];
+  /* 22/12: thẻ trắng cùng kiểu với các trang (TheNoiDung), xếp một hàng gối lên mép sóng của dải đầu
+     trang chủ. Tiêu đề chỉ dành cho trình đọc màn hình: hiện ra thì nó nằm đè lên dải màu. */
   return (
     <section>
-      <h2 className="m-0 mb-3 text-lg font-extrabold text-ink">{tr("Trò chơi & thử thách", "Jeux et défis", "Games & challenges")}</h2>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
+      <h2 className="sr-only">{tr("Trò chơi & thử thách", "Jeux et défis", "Games & challenges")}</h2>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         {o.map((x) => (
-          <Link key={x.to} to={x.to}
-            className={`group relative flex min-h-[132px] w-full flex-col justify-between self-stretch rounded-3xl 2xl:aspect-[3/4] 2xl:min-h-[auto] bg-gradient-to-br ${x.nen} p-4 text-white no-underline shadow-md transition-transform duration-200 ease-out hover:-translate-y-1 active:scale-[0.985]`}>
-            {/* 28/10: thẻ đứng 3:4. Chữ dồn lên trên ngay dưới biểu tượng, mũi tên « Vào » ở đáy;
-                hình nền mờ to hơn, lùi xuống góc dưới để không đè lên chữ.
-                31/10: 3:4 chỉ là chiều cao TỐI THIỂU. Khoá cứng (min-h-0) thì tên dài hai dòng tràn
-                xuống và « Vào » lệch so với thẻ bên cạnh; self-stretch giữ cả hàng cao bằng nhau.
-                overflow-hidden phải nằm ở lớp hình nền: đặt trên thẻ thì trình duyệt bỏ chiều cao
-                tối thiểu theo nội dung và lỗi trên quay lại. w-full chặn tỉ lệ 3:4 nới rộng thẻ ra
-                khỏi ô lưới khi thẻ cao thêm. */}
-            <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl">
-              <x.Icon size={96} strokeWidth={1.2} className="absolute -bottom-5 -right-5 opacity-15 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110" />
-            </span>
-            <span className="relative flex flex-col gap-3">
-              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-white/20"><x.Icon size={22} /></span>
-              <span>
-                <span className="block text-lg font-extrabold leading-tight">{x.ten}</span>
-                <span className="mt-1.5 line-clamp-2 text-[13px] leading-snug text-white/85">{x.mo}</span>
-              </span>
-            </span>
-            <span className="relative mt-3 inline-flex shrink-0 items-center gap-1 self-start rounded-full bg-white/20 px-3 py-1 text-xs font-bold transition-colors group-hover:bg-white/30">
-              {tr("Vào", "Ouvrir", "Open")} <ArrowRight size={13} className="transition-transform group-hover:translate-x-0.5" />
-            </span>
+          <Link key={x.to} to={x.to} className={`${THE_BAM} flex min-w-0 flex-col p-4 no-underline max-lg:last:col-span-2`}>
+            <HinhChim Icon={x.Icon} size={92} />
+            <OMau mau={x.nen} Icon={x.Icon} className="h-12 w-12" />
+            <span className="mt-3 block text-base font-extrabold leading-tight text-ink">{x.ten}</span>
+            <span className="mt-1 text-[13px] leading-snug text-soft">{x.mo}</span>
+            <ChanThe mau={x.nen}>{tr("Vào", "Ouvrir", "Open")}</ChanThe>
           </Link>
         ))}
       </div>
@@ -359,7 +343,7 @@ export function DongDeuKyNang({ skills, ghiChu, gon = false }) {
   const chenh = ds.length > 1 ? ds[0].value - ds[ds.length - 1].value : 0;
   const yeu = ds[ds.length - 1];
   return (
-    <section className="relative overflow-clip rounded-3xl border border-solid border-line bg-surface p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
+    <section className="relative overflow-clip rounded-2xl border border-solid border-line bg-surface p-5 shadow-sm">
       <span aria-hidden className="pointer-events-none absolute -right-14 -top-14 h-40 w-40 rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 opacity-[0.08]" />
       <div className="relative flex items-center gap-3">
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-[0_8px_18px_rgba(37,99,235,0.3)]"><TrendingUp size={20} /></span>

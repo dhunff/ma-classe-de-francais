@@ -31,6 +31,7 @@ const MAU = {
   lich: "from-sky-800 via-sky-700 to-blue-700",
   tai_khoan: "from-indigo-800 via-blue-700 to-sky-700",
   tro_giup: "from-cyan-800 via-cyan-700 to-blue-700",
+  trang_chu: "from-blue-700 via-blue-600 to-violet-700",
   on_tap: "from-rose-700 via-pink-700 to-violet-700",
 };
 const CHIM = {
@@ -51,6 +52,7 @@ const CHIM = {
   lich: ["lundi", "mardi"],
   tai_khoan: ["moi", "salut"],
   tro_giup: ["?", "FAQ"],
+  trang_chu: ["bonjour", "ça va"],
   on_tap: ["encore", "oui"],
 };
 const VI_TRI_CHIM = ["right-[24%] top-1 text-7xl", "right-[3%] bottom-14 text-8xl", "left-[46%] bottom-10 text-6xl", "left-[30%] -top-3 text-6xl", "right-[42%] top-16 text-5xl"];

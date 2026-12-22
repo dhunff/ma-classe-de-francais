@@ -131,7 +131,7 @@ export function Ring({ pct = 0, size = 116, stroke = 10, label, className = "" }
 /* 15/10 (chủ dự án): làm lại cho bớt đơn điệu. Lời chào theo buổi trong
    ngày, Léon cổ vũ bên phải, chip mục tiêu / trình độ, hai nút (học tiếp +
    thi thử), nền có lưới chấm và quầng sáng. Mọi chữ đi qua t()/tr(). */
-const loiChaoBuoi = () => {
+export const loiChaoBuoi = () => {
   const h = new Date().getHours();
   return h < 11 ? tr("Chào buổi sáng", "Bonjour", "Good morning")
     : h < 14 ? tr("Chào buổi trưa", "Bon midi", "Good afternoon")

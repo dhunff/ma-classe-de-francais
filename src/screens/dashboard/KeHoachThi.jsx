@@ -87,10 +87,10 @@ export default function KeHoachThi({ capGoiY }) {
   };
 
   return (
-    <section className="rounded-3xl bg-surface p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
+    <section className="rounded-2xl border border-solid border-line bg-surface p-5 shadow-sm">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-md"><CalendarClock size={22} /></span>
+          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-md"><CalendarClock size={24} /></span>
           <div>
             <p className="m-0 text-xs font-bold uppercase tracking-[0.14em] text-soft">{tr("Kế hoạch tới ngày thi", "Plan jusqu'à l'examen", "Plan to exam day")}</p>
             {kh?.co && !sua ? (
