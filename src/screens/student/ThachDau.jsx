@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 import { createPortal } from "react-dom";
 import XemLaiDau from "./XemLaiDau.jsx";
 import { HinhIcons8 } from "./hinhTuVung.jsx";
-import { KhungDau, MatDe, OChon, NUT_CHINH, NUT_PHU, TheChoChoi, BangTran, HangTran, NUT_HANG } from "./matDau.jsx";
+import { KhungDau, MatDe, OChon, NUT_CHINH, NUT_PHU, TheChoChoi, BangTran, HangTran, NUT_HANG, PhaoGiay } from "./matDau.jsx";
 import { phat } from "../../shared/amThanh.js";
 import { Avatar } from "../../shared/avatars.jsx";
 import { docDangTheoDoi } from "../../shared/xp.js";
@@ -297,21 +297,6 @@ function Dong({ d, mat, onXemLai, t }) {
       toi={{ chinh: `${d.toi_dung}/${d.tong}`, phu: phutGiay(d.toi_giay) }} ho={{ chinh: d.ho_xong && d.ho_dung != null ? `${d.ho_dung}/${d.tong}` : null, phu: phutGiay(d.ho_giay) }}>
       <button type="button" onClick={onXemLai} className={NUT_HANG}><ListChecks size={14} />{tr("Xem lại", "Revoir", "Review")}</button>
     </HangTran>
-  );
-}
-
-/* Pháo giấy (giống màn Lộ trình). */
-function PhaoGiay({ n = 22 }) {
-  const mau = ["#22c55e", "#f59e0b", "#3b82f6", "#ef4444", "#a855f7", "#06b6d4"];
-  const manh = useMemo(() => Array.from({ length: n }, (_, k) => {
-    const goc = (k / n) * Math.PI * 2 + Math.random() * 0.4;
-    const xa = 80 + Math.random() * 90;
-    return { k, c: mau[k % mau.length], dx: `${Math.cos(goc) * xa}px`, dy: `${Math.sin(goc) * xa - 30}px`, r: `${Math.random() * 540 - 270}deg` };
-  }), [n]);
-  return (
-    <span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2">
-      {manh.map((m) => <span key={m.k} className="mcf-phao absolute h-2.5 w-2.5 rounded-[2px]" style={{ background: m.c, "--dx": m.dx, "--dy": m.dy, "--r": m.r }} />)}
-    </span>
   );
 }
 

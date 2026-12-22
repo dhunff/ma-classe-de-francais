@@ -18,7 +18,7 @@ const HIEN = " transition-opacity duration-300 motion-reduce:transition-none ";
 const GIAY = "rounded-lg bg-white px-2.5 py-1 shadow-[0_3px_8px_rgba(27,32,51,0.16)] ";
 const SONG = [10, 22, 34, 18, 28, 14], SONG2 = [16, 30, 20, 36, 24, 12];
 
-const CANH = {
+export const CANH = {
   flashcard: () => (
     <span className="relative block h-16 w-32">
       <span className={GIAY + NAY + "absolute left-[3.7rem] top-5 rotate-6 py-2.5 group-hover:translate-x-3 group-hover:rotate-12 group-focus-visible:translate-x-3"} lang="vi">vậy nên</span>

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { X, Play, Trophy, Hourglass } from "lucide-react";
 import { Link } from "react-router-dom";
 import { tr } from "../../shared/i18n.jsx";
@@ -125,3 +125,18 @@ export function HangTran({ mat, hinh, avatar, ten, tieuDe, phu, kc, toi, ho, chi
   );
 }
 export const NUT_HANG = "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-solid border-line bg-surface px-3 py-2 font-sans text-[13px] font-bold text-ink no-underline transition-colors hover:border-primary hover:text-primary max-sm:order-2";
+
+/* Pháo giấy (giống màn Lộ trình). */
+export function PhaoGiay({ n = 22 }) {
+  const mau = ["#22c55e", "#f59e0b", "#3b82f6", "#ef4444", "#a855f7", "#06b6d4"];
+  const manh = useMemo(() => Array.from({ length: n }, (_, k) => {
+    const goc = (k / n) * Math.PI * 2 + Math.random() * 0.4;
+    const xa = 80 + Math.random() * 90;
+    return { k, c: mau[k % mau.length], dx: `${Math.cos(goc) * xa}px`, dy: `${Math.sin(goc) * xa - 30}px`, r: `${Math.random() * 540 - 270}deg` };
+  }), [n]);
+  return (
+    <span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2">
+      {manh.map((m) => <span key={m.k} className="mcf-phao absolute h-2.5 w-2.5 rounded-[2px]" style={{ background: m.c, "--dx": m.dx, "--dy": m.dy, "--r": m.r }} />)}
+    </span>
+  );
+}

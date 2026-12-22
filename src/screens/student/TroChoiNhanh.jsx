@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Heart, Play, RotateCcw, Volume2, Loader2, Scale, Swords } from "lucide-react";
+import { ArrowLeft, Heart, Play, RotateCcw, Volume2, Loader2, Scale, Swords, Trophy } from "lucide-react";
+import { MotionConfig, motion } from "framer-motion";
 import { PhatAm } from "./NgheNoi.jsx";
 import { soCau } from "../../../supabase/functions/_shared/soCau.js";
 import ThamTu from "./thamTu/ThamTu.jsx";
@@ -14,25 +15,28 @@ import PhienToa from "./phienToa/PhienToa.jsx";
 import MotNam from "./paris/MotNam.jsx";
 import { tr } from "../../shared/i18n.jsx";
 import { phat } from "../../shared/amThanh.js";
-import { Leon, LeonNoi, leonVai } from "../../shared/leon.jsx";
+import { Leon } from "../../shared/leon.jsx";
 import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
 import { TRO_CHOI } from "./danhMucTroChoi.js";
-import { MUC_CHOI, khopCap, docDanhTuGioi, docMuaChu, phuongAnNghia, docCauNghe, phuongAnCau, ghiTroChoi, docKyLuc, docXepCau, docSanLoi, docDungSai, tron } from "../../shared/troChoiNhanh.js";
+import { MUC_CHOI, docDanhTuGioi, docMuaChu, phuongAnNghia, docCauNghe, ghiTroChoi, docKyLuc, docXepCau, docSanLoi, docDungSai, tron } from "../../shared/troChoiNhanh.js";
 
 import { ngauNhien, datHat, boHat, hatMoi } from "../../shared/ngauNhien.js";
 import { dsDauTroChoi, taoDauTroChoi, nopDauTroChoi, loiDau } from "../../shared/troChoiDau.js";
-import { ChonCheDo, ChonKieu, ChonMuc, TheLoiThach, KetQuaDau, DauTruong, LoiThachCho } from "./DauTroChoi.jsx";
-import SanhTro from "./SanhTroChoi.jsx";
+import { DE_MUC, tenMuc, ChonCheDo, ChonKieu, ChonMuc, TheLoiThach, KetQuaDau, DauTruong, LoiThachCho } from "./DauTroChoi.jsx";
+import SanhTro, { CANH } from "./SanhTroChoi.jsx";
+import { NUT_CHINH, NUT_PHU, PhaoGiay } from "./matDau.jsx";
+import { MAU_BO, MUC_BO } from "../../shared/mauBo.js";
 /* Ba trò chơi nhanh (27/10, migration 168). /etudiant/tro-choi là sảnh, /etudiant/tro-choi/:ma
  * là một trò. Câu hỏi dựng từ kho có sẵn (xem shared/troChoiNhanh.js); điểm, kỷ lục và XP
  * ghi qua RPC ghi_tro_choi, mỗi lượt cũng tính một ngày học cho chuỗi. */
 
 /* `dauMau`: danh sách trận giả, CHỈ /preview.html truyền vào. */
-export default function TroChoiNhanh({ dauMau, banMau }) {
+/* `thu`: trạng thái giả của một ván ({ nhan } hoặc { kq, ghi, dauKq, ban }), CHỈ /preview.html truyền vào. */
+export default function TroChoiNhanh({ dauMau, banMau, thu }) {
   const { ma } = useParams();
   const ds = TRO_CHOI();
   const tc = ds.find((x) => x.ma === ma && !x.den);
-  if (tc) return <ManChoi tc={tc} banMau={banMau} />;
+  if (tc) return <ManChoi tc={tc} banMau={banMau} thu={thu} />;
   return <Sanh ds={ds} dauMau={dauMau} />;
 }
 
@@ -83,31 +87,32 @@ function LeonBinhLuan() {
 
 /* PvP (15/11, migration 214): « Thách bạn bè » → chơi với hạt giống mới, nộp thì tạo trận và báo bạn.
    ?dau=<id> → nhận lời: khoá mức + cách chơi theo trận, chơi đúng hạt giống, nộp một lần, so điểm. */
-function ManChoi({ tc, banMau }) {
+function ManChoi({ tc, banMau, thu }) {
   const nav = useNavigate();
   const [tham] = useSearchParams();
   const maDau = tham.get("dau");
   const [muc, setMuc] = useState("vua");          // de | vua | kho (MUC_CHOI)
   const [kieu, setKieu] = useState(tc.kieu?.[0]?.ma ?? null);
-  const [buoc, setBuoc] = useState("chon");       // chon | choi | xong
-  const [kq, setKq] = useState(null);             // { diem, dung, tong }
-  const [ghi, setGhi] = useState(null);           // kết quả RPC
+  const [buoc, setBuoc] = useState(thu?.kq ? "xong" : "chon");       // chon | choi | xong
+  const [kq, setKq] = useState(thu?.kq ?? null);             // { diem, dung, tong }
+  const [ghi, setGhi] = useState(thu?.ghi ?? null);           // kết quả RPC
   const [van, setVan] = useState(0);
   const [cheDo, setCheDo] = useState("mot");      // mot | dau
-  const [ban, setBan] = useState(null);           // bạn được thách
-  const [nhan, setNhan] = useState(maDau ? undefined : null);   // trận đang nhận lời (undefined = đang tải)
-  const [dauKq, setDauKq] = useState(null);       // { dang: gui|nop, kq }
+  const [ban, setBan] = useState(thu?.ban ?? null);           // bạn được thách
+  const [nhan, setNhan] = useState(thu?.nhan ?? (maDau ? undefined : null));   // trận đang nhận lời (undefined = đang tải)
+  const [dauKq, setDauKq] = useState(thu?.dauKq ?? null);       // { dang: gui|nop, kq }
   const [baoLoi, setBaoLoi] = useState("");
   const hat = useRef(null);
 
   useEffect(() => {
+    if (thu) return;
     if (!maDau) { setNhan(null); return; }
     dsDauTroChoi().then((ds) => {
       const d = (ds || []).find((x) => x.id === maDau && !x.toi_moi && !x.xong && x.tro_choi === tc.ma);
       setNhan(d ?? false);
       if (d) { setMuc(d.muc); if (d.kieu) setKieu(d.kieu); }
     });
-  }, [maDau, tc.ma]);
+  }, [maDau, tc.ma, thu]);
   useEffect(() => () => boHat(), []);
 
   const laDau = !!nhan || cheDo === "dau";
@@ -141,47 +146,35 @@ function ManChoi({ tc, banMau }) {
 
   const Game = tc.ma === "dung_sai" && kieu === "phien" ? PhienToa : { gioi_tinh: GioiTinh, nghe_chon: NgheChon, mua_chu: MuaChu, xep_cau: XepCau, san_loi: SanLoi, dung_sai: DungSai,
     chep_nhanh: ChepNhanh, noi_mo_khoa: NoiMoKhoa, tham_tu: ThamTu, do_vui: DoVui, phieu_luu: MotNam }[tc.ma];
+  const mat = MAU_BO[tc.mau];
   return (
-    <div className={`mx-auto ${buoc === "choi" ? "max-w-5xl" : "max-w-3xl"} px-4 pb-16 pt-4`}>
-      <button type="button" onClick={() => { if (buoc === "choi") { boHat(); setBuoc("chon"); } else nav("/etudiant/tro-choi"); }}
-        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-0 bg-surface px-4 py-2 font-sans text-sm font-bold text-ink shadow-sm">
-        <ArrowLeft size={16} /> {buoc === "choi" ? tr("Dừng", "Arrêter", "Stop") : tr("Trò chơi", "Jeux", "Games")}
-      </button>
-
-      <div className={`mt-4 flex items-center gap-3 rounded-3xl bg-gradient-to-br ${tc.nen} p-5 text-white`}>
-        <span className="grid h-12 w-12 place-items-center rounded-2xl bg-white/25"><tc.Icon size={24} /></span>
-        <div className="min-w-0">
-          <h1 className="m-0 text-xl font-extrabold">{tc.ten}</h1>
-          <p className="m-0 text-sm text-white/90">{tc.mo}</p>
-        </div>
+    <MotionConfig reducedMotion="user">
+    <div className="mx-auto max-w-5xl px-4 pb-16 pt-4">
+      <div className="flex items-center gap-3">
+        <button type="button" onClick={() => { if (buoc === "choi") { boHat(); setBuoc("chon"); } else nav("/etudiant/tro-choi"); }}
+          className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-solid border-line bg-surface px-4 py-2 font-sans text-sm font-bold text-ink transition-colors hover:border-primary hover:text-primary">
+          <ArrowLeft size={16} /> {buoc === "choi" ? tr("Dừng", "Arrêter", "Stop") : tr("Trò chơi", "Jeux", "Games")}
+        </button>
+        {buoc !== "chon" && <h1 className="m-0 min-w-0 truncate rounded-full px-4 py-2 text-sm font-extrabold" style={{ background: mat.nen, color: MUC_BO }}>{tc.ten}</h1>}
       </div>
 
       {buoc === "chon" && (
-        <div className="relative mt-6 overflow-clip rounded-3xl bg-surface p-6 text-center shadow-[0_8px_30px_rgb(0,0,0,0.06)]">
-          {/* 15/11: overflow-clip chứ không overflow-hidden: quầng màu tràn 64px, và overflow-hidden vẫn để trình duyệt cuộn ngang thẻ khi bấm nút bên trong (nội dung lệch sang trái). */}
-          {/* 31/10: nền mang màu của chính trò đó, bong bóng Léon có đuôi, thẻ mức tô màu đầy đủ. */}
-          <div aria-hidden className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${tc.nen} opacity-[0.14]`} />
-          <div aria-hidden className={`pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-gradient-to-br ${tc.nen} opacity-30 blur-2xl`} />
-          <div className="relative">
-          <LeonNoi cam="nhay-mat" size={64} className="mb-6 text-left">{tr("Luật chơi đây: ", "Voici la règle : ", "Here are the rules: ")}{tc.mo}</LeonNoi>
-          {nhan === undefined && <p className="m-0 mb-6 flex items-center justify-center gap-2 text-sm text-soft"><Loader2 size={14} className="mcf-spin" /> {tr("Đang mở lời thách…", "Ouverture du défi…", "Opening the challenge…")}</p>}
-          {nhan === false && <p className="m-0 mb-6 rounded-2xl bg-warn-soft px-4 py-3 text-sm font-bold text-warn">{tr("Lời thách này không còn (đã chơi hoặc không dành cho bạn). Bạn vẫn chơi được như thường.", "Ce défi n'est plus disponible. Vous pouvez jouer normalement.", "This challenge is no longer available. You can still play normally.")}</p>}
-          {nhan && <TheLoiThach d={nhan} nen={tc.nen} tenKieu={tc.kieu?.find((k) => k.ma === nhan.kieu)?.ten} />}
-          {!nhan && nhan !== undefined && <ChonCheDo cheDo={cheDo} setCheDo={(m) => { setCheDo(m); setBaoLoi(""); }} ban={ban} setBan={(b) => { setBan(b); setBaoLoi(""); }} nen={tc.nen} banMau={banMau} />}
-          {!nhan && tc.kieu && <>
-            <p className="m-0 text-sm font-extrabold text-ink">{tr("Cách chơi", "Mode", "Mode")}</p>
-            <ChonKieu ds={tc.kieu} kieu={kieu} setKieu={setKieu} nen={tc.nen} />
-          </>}
-          {tc.ma !== "phieu_luu" && !nhan && <>
-          <p className="m-0 text-sm font-extrabold text-ink">{tr("Mức độ", "Difficulté", "Difficulty")}</p>
-          <ChonMuc muc={muc} setMuc={setMuc} nen={tc.nen} />
-          </>}
-          {tc.ma === "phieu_luu" && laDau && <p className="m-0 mx-auto max-w-md text-xs text-soft">{tr("Ván đấu Một năm ở Paris là MỘT tháng chơi từ đầu, không đụng tới năm bạn đang chơi dở.", "Le duel dure UN mois, sans toucher à votre année en cours.", "The duel is ONE month from scratch; your saved year is untouched.")}</p>}
-          {baoLoi && <p className="m-0 mt-4 text-sm font-bold text-danger">{baoLoi}</p>}
-          <button type="button" disabled={nhan === undefined} onClick={batDau}
-            className={`mt-7 inline-flex cursor-pointer items-center gap-2 rounded-full border-0 bg-gradient-to-br ${tc.nen} px-9 py-3.5 font-sans text-base font-extrabold text-white shadow-[0_12px_26px_rgba(0,0,0,0.22)] transition-transform hover:-translate-y-0.5 active:scale-[0.97]`}>
-            {laDau ? <Swords size={18} /> : <Play size={18} />} {nhan ? tr("Nhận lời thách", "Relever le défi", "Accept the challenge") : laDau ? tr("Chơi và gửi lời thách", "Jouer et défier", "Play and challenge") : tr("Bắt đầu", "Commencer", "Start")}
-          </button>
+        <div className="mt-5 grid items-start gap-6 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-8">
+          <TheGioiThieu tc={tc} mat={mat} />
+          <div className="flex flex-col gap-6 rounded-[1.75rem] border border-solid border-line bg-surface p-6 shadow-sm max-sm:p-4">
+            {nhan === undefined && <p className="m-0 flex items-center gap-2 text-sm text-soft"><Loader2 size={14} className="mcf-spin" /> {tr("Đang mở lời thách…", "Ouverture du défi…", "Opening the challenge…")}</p>}
+            {nhan === false && <p className="m-0 rounded-2xl bg-warn-soft px-4 py-3 text-sm font-bold text-warn">{tr("Lời thách này không còn (đã chơi hoặc không dành cho bạn). Bạn vẫn chơi được như thường.", "Ce défi n'est plus disponible. Vous pouvez jouer normalement.", "This challenge is no longer available. You can still play normally.")}</p>}
+            {nhan && <TheLoiThach d={nhan} mat={mat} tenKieu={tc.kieu?.find((k) => k.ma === nhan.kieu)?.ten} />}
+            {!nhan && nhan !== undefined && <ChonCheDo cheDo={cheDo} setCheDo={(m) => { setCheDo(m); setBaoLoi(""); }} ban={ban} setBan={(b) => { setBan(b); setBaoLoi(""); }} mat={mat} banMau={banMau} />}
+            {!nhan && tc.kieu && <div><h2 className={DE_MUC}>{tr("Cách chơi", "Mode", "Mode")}</h2><ChonKieu ds={tc.kieu} kieu={kieu} setKieu={setKieu} mat={mat} /></div>}
+            {tc.ma !== "phieu_luu" && !nhan && <div><h2 className={DE_MUC}>{tr("Mức độ", "Difficulté", "Difficulty")}</h2><ChonMuc muc={muc} setMuc={setMuc} mat={mat} /></div>}
+            {tc.ma === "phieu_luu" && laDau && <p className="m-0 text-sm text-soft">{tr("Ván đấu Một năm ở Paris là MỘT tháng chơi từ đầu, không đụng tới năm bạn đang chơi dở.", "Le duel dure UN mois, sans toucher à votre année en cours.", "The duel is ONE month from scratch; your saved year is untouched.")}</p>}
+            <div>
+              {baoLoi && <p role="alert" className="m-0 mb-3 text-sm font-bold text-danger">{baoLoi}</p>}
+              <button type="button" disabled={nhan === undefined} onClick={batDau} className={NUT_CHINH + " w-full !py-4 !text-base"}>
+                {laDau ? <Swords size={18} /> : <Play size={17} fill="currentColor" />}{nhan ? tr("Nhận lời thách", "Relever le défi", "Accept the challenge") : laDau ? tr("Chơi và gửi lời thách", "Jouer et défier", "Play and challenge") : tr("Bắt đầu", "Commencer", "Start")}
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -190,38 +183,71 @@ function ManChoi({ tc, banMau }) {
       {buoc === "choi" && <Game key={van} cap={MUC_CHOI[muc].cap} he={MUC_CHOI[muc]} muc={muc} kieu={kieu} onXong={xong} dau={nhan ? { vu: nhan.vu } : laDau ? {} : null} kho={tc.ma === "tham_tu" ? khoThamTu : tc.ma === "phieu_luu" ? khoMotNam : tc.ma === "do_vui" ? khoDoVui : tc.ma === "dung_sai" ? khoPhienToa : undefined} />}
 
       {buoc === "xong" && kq && (
-        <div className="mt-6 rounded-3xl bg-surface p-6 text-center shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
-          <Leon cam={kq.dung >= kq.tong * 0.6 ? "tuyet-voi" : "quyet-tam"} size={96} className="mx-auto block" />
-          <p className="m-0 mt-2 text-sm font-bold uppercase tracking-wider text-soft">{tr("Điểm", "Score", "Score")}</p>
-          <p className="m-0 text-5xl font-extrabold tabular-nums text-ink">{kq.diem}</p>
-          <p className="m-0 mt-1 text-sm text-soft">{tr(`Đúng ${kq.dung}/${kq.tong}`, `${kq.dung}/${kq.tong} correctes`, `${kq.dung}/${kq.tong} correct`)}</p>
-          <div className="mt-3 flex min-h-[28px] flex-wrap justify-center gap-2 text-sm font-bold">
+        <div className="mx-auto mt-4 flex w-full max-w-sm flex-col items-center gap-4 text-center">
+          <TheDiem kq={kq} mat={mat} />
+          <div className="flex min-h-[32px] flex-wrap items-center justify-center gap-2 text-sm font-bold">
             {!ghi ? <span className="inline-flex items-center gap-1.5 text-soft"><Loader2 size={14} className="mcf-spin" /> {tr("Đang lưu…", "Enregistrement…", "Saving…")}</span>
               : ghi.loi ? <span className="text-danger">{tr("Không lưu được điểm", "Score non enregistré", "Score not saved")} ({ghi.loi})</span>
               : <>
-                  {ghi.ky_luc_moi && <span className="rounded-full bg-warn-soft px-3 py-1 text-warn">🏆 {tr("Kỷ lục mới!", "Nouveau record !", "New record!")}</span>}
-                  {!ghi.ky_luc_moi && ghi.ky_luc_cu > 0 && <span className="rounded-full bg-surface2 px-3 py-1 text-soft">{tr("Kỷ lục", "Record", "Best")} ({{ de: tr("Dễ", "Facile", "Easy"), vua: tr("Vừa", "Moyen", "Medium"), kho: tr("Khó", "Difficile", "Hard") }[muc]}): {ghi.ky_luc_cu}</span>}
-                  <span className="rounded-full bg-primary-soft px-3 py-1 text-primary">+{ghi.xp} XP</span>
+                  {ghi.ky_luc_moi && <span className="mcf-nay inline-flex items-center gap-1.5 rounded-full bg-warn-soft px-3 py-1.5 text-warn"><Trophy size={14} />{tr("Kỷ lục mới!", "Nouveau record !", "New record!")}</span>}
+                  {!ghi.ky_luc_moi && ghi.ky_luc_cu > 0 && <span className="rounded-full bg-surface2 px-3 py-1.5 text-ink">{tr("Kỷ lục mức", "Record", "Best on")} {tenMuc(muc).toLowerCase()}: {ghi.ky_luc_cu}</span>}
+                  <span className="rounded-full bg-primary-soft px-3 py-1.5 text-primary">+{ghi.xp} XP</span>
                 </>}
           </div>
           {dauKq && <KetQuaDau dang={dauKq.dang} kq={dauKq.kq} ban={ban} diemToi={kq.diem} dungToi={kq.dung} d={nhan} />}
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <div className="flex w-full flex-col gap-2.5">
             {nhan ? (
-              <button type="button" onClick={() => { const b = { id: nhan.doi_phuong?.id, name: nhan.doi_phuong?.name, avatar: nhan.doi_phuong?.avatar }; nav(`/etudiant/tro-choi/${tc.ma}`, { replace: true }); setNhan(null); setCheDo("dau"); setBan(b.id ? b : null); setDauKq(null); setBuoc("chon"); }}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full border-0 bg-primary px-6 py-2.5 font-sans text-sm font-extrabold text-on-primary active:scale-[0.97]">
+              <button type="button" onClick={() => { const b = { id: nhan.doi_phuong?.id, name: nhan.doi_phuong?.name, avatar: nhan.doi_phuong?.avatar }; nav(`/etudiant/tro-choi/${tc.ma}`, { replace: true }); setNhan(null); setCheDo("dau"); setBan(b.id ? b : null); setDauKq(null); setBuoc("chon"); }} className={NUT_CHINH}>
                 <Swords size={16} /> {tr("Thách lại", "Revanche", "Rematch")}
               </button>
             ) : (
-            <button type="button" onClick={batDau}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-full border-0 bg-primary px-6 py-2.5 font-sans text-sm font-extrabold text-on-primary active:scale-[0.97]">
-              <RotateCcw size={16} /> {cheDo === "dau" ? tr("Thách thêm ván nữa", "Nouveau défi", "Another challenge") : tr("Chơi lại", "Rejouer", "Play again")}
-            </button>)}
-            <Link to="/etudiant/tro-choi" className="inline-flex items-center rounded-full border border-solid border-line bg-surface px-6 py-2.5 text-sm font-bold text-ink no-underline">
-              {tr("Trò khác", "Autre jeu", "Other game")}
-            </Link>
+              <button type="button" onClick={batDau} className={NUT_CHINH}>
+                <RotateCcw size={16} /> {cheDo === "dau" ? tr("Thách thêm ván nữa", "Nouveau défi", "Another challenge") : tr("Chơi lại", "Rejouer", "Play again")}
+              </button>
+            )}
+            <Link to="/etudiant/tro-choi" className={NUT_PHU + " no-underline"}>{tr("Trò khác", "Autre jeu", "Other game")}</Link>
           </div>
         </div>
       )}
+    </div>
+    </MotionConfig>
+  );
+}
+
+/* Tấm thẻ của trò, cùng dáng với thẻ ở sảnh: cảnh chơi (hoặc Léon của trò cốt truyện), tên, luật chơi. */
+function TheGioiThieu({ tc, mat }) {
+  return (
+    <div className="mcf-cau-vao group relative pb-2 lg:sticky lg:top-4" style={{ color: MUC_BO }}>
+      <span aria-hidden className="absolute inset-x-4 bottom-0 top-8 rounded-[1.75rem]" style={{ background: `color-mix(in srgb, ${mat.nen} 72%, ${mat.dam})` }} />
+      <div className="relative overflow-hidden rounded-[1.75rem] p-6 shadow-[0_10px_22px_rgba(27,32,51,0.16)] max-sm:p-5" style={{ background: mat.nen }}>
+        {tc.leon
+          ? <img src={tc.leon.src} alt="" draggable={false} className="mx-auto mb-3 block h-56 w-auto max-w-full select-none object-contain max-lg:h-40" />
+          : <span aria-hidden lang="fr" className="mb-4 grid h-44 place-items-center text-[13px] font-extrabold max-lg:h-24"><span className="block lg:scale-[1.6]">{CANH[tc.ma]?.(mat)}</span></span>}
+        <h1 className="m-0 text-2xl font-extrabold leading-tight tracking-tight">{tc.ten}</h1>
+        <p className="m-0 mt-2 text-sm leading-relaxed">{tc.mo}</p>
+      </div>
+    </div>
+  );
+}
+
+/* Tấm điểm: cùng dáng với màn kết quả Thách đấu, Léon ngồi trên mép thẻ, điểm đếm lên. */
+function TheDiem({ kq, mat }) {
+  const tot = kq.dung >= kq.tong * 0.6;
+  const [so, setSo] = useState(0);
+  useEffect(() => {
+    let n = 0;
+    const h = setInterval(() => { n++; setSo(n >= 20 ? kq.diem : Math.round((kq.diem * n) / 20)); if (n >= 20) clearInterval(h); }, 40);
+    return () => clearInterval(h);
+  }, [kq.diem]);
+  return (
+    <div className="relative w-full pt-24">
+      <Leon cam={tot ? "tuyet-voi" : "quyet-tam"} size={132} className="mcf-nay absolute left-1/2 top-0 z-10 -ml-[66px]" />
+      <motion.div initial={{ y: 30, rotate: -5, scale: 0.92 }} animate={{ y: 0, rotate: 0, scale: 1 }} transition={{ type: "spring", stiffness: 260, damping: 18 }}
+        className="relative rounded-[1.75rem] px-6 pb-7 pt-12 shadow-[0_14px_30px_rgba(27,32,51,0.20)]" style={{ background: mat.nen, color: MUC_BO }}>
+        <p className="m-0 text-7xl font-extrabold tabular-nums tracking-tight" aria-label={tr(`${kq.diem} điểm`, `${kq.diem} points`, `${kq.diem} points`)}>{so}</p>
+        <p className="m-0 mt-1 text-base font-bold">{tr(`Đúng ${kq.dung}/${kq.tong}`, `${kq.dung}/${kq.tong} correctes`, `${kq.dung}/${kq.tong} correct`)}</p>
+        {tot && <PhaoGiay />}
+      </motion.div>
     </div>
   );
 }

@@ -45,6 +45,12 @@ const DAU_TC_MAU = [
   { id: "d4", tro_choi: "gioi_tinh", muc: "vua", toi_moi: true, xong: true, diem_moi: 720, dung_moi: 30, tong_moi: 34, diem_doi: 655, dung_doi: 28, tong_doi: 33, doi_phuong: { name: "Phạm Gia Huy", avatar: "" } },
   { id: "d5", tro_choi: "do_vui", muc: "vua", toi_moi: false, xong: true, diem_moi: 1500, dung_moi: 20, tong_moi: 25, diem_doi: 1320, dung_doi: 19, tong_doi: 25, doi_phuong: { name: "Đỗ Khánh Linh", avatar: "" } },
 ];
+/* Ba trạng thái của một ván trò chơi mà trang xem thử không tự đi tới được. */
+const VAN_TC_THU = {
+  nhan: { nhan: DAU_TC_MAU[0] },
+  xong: { kq: { diem: 1240, dung: 18, tong: 22 }, ghi: { ky_luc_moi: true, ky_luc_cu: 980, xp: 12 }, dauKq: { dang: "gui", kq: {} }, ban: { id: "b", name: "Hoàng Thu Trang", avatar: "" } },
+  thua: { nhan: DAU_TC_MAU[0], kq: { diem: 640, dung: 9, tong: 20 }, ghi: { ky_luc_moi: false, ky_luc_cu: 980, xp: 3 }, dauKq: { dang: "nop", kq: { diem_moi: 1240, dung_moi: 18 } } },
+};
 /* Giả máy chủ cho Thám tử (chỉ trang xem thử): ghi trong bộ nhớ, bảng hạng cố định. */
 const SV_TT = { vu: {}, chon: {} };
 /* Giả lập máy chủ của Một năm ở Paris: window.__motNam để đọc, đặt .hong = true để thử nhánh lỗi. */
@@ -1566,6 +1572,9 @@ function Preview() {
     ["/etudiant/phien-toa", "Phiên toà ngữ pháp"],
     ["/etudiant/tro-choi/dung_sai", "Màn chọn mức trò chơi"],
     ["/etudiant/sanh-tro-choi", "Sảnh trò chơi"],
+    ["/etudiant/tro-choi-nhan/mua_chu", "Trò chơi: nhận lời thách"],
+    ["/etudiant/tro-choi-xong/mua_chu", "Trò chơi: kết quả, đã gửi lời thách"],
+    ["/etudiant/tro-choi-thua/mua_chu", "Trò chơi: kết quả trận đấu"],
     ["/etudiant/tham-tu-mau", "Thám tử Léon (mức vừa)"],
     ["/etudiant/tham-tu-de", "Thám tử Léon (mức dễ)"],
     ["/etudiant/hoan-ho-so", "Hoàn thiện hồ sơ (mới đăng ký)"],
@@ -1836,6 +1845,9 @@ function Preview() {
           <Route path="/etudiant/tham-tu-de" element={<><Controls /><ThamTu muc="de" onXong={() => {}} /></>} />
           <Route path="/etudiant/tham-tu-mau" element={<><Controls /><ThamTu muc="vua" onXong={() => {}} /></>} />
           <Route path="/etudiant/sanh-tro-choi" element={<><Controls /><TroChoiNhanh dauMau={DAU_TC_MAU} /></>} />
+          <Route path="/etudiant/tro-choi-nhan/:ma" element={<><Controls /><TroChoiNhanh thu={VAN_TC_THU.nhan} /></>} />
+          <Route path="/etudiant/tro-choi-xong/:ma" element={<><Controls /><TroChoiNhanh thu={VAN_TC_THU.xong} /></>} />
+          <Route path="/etudiant/tro-choi-thua/:ma" element={<><Controls /><TroChoiNhanh thu={VAN_TC_THU.thua} /></>} />
           <Route path="/etudiant/tro-choi/:ma" element={<><Controls /><TroChoiNhanh banMau={BAN_TC_MAU} /></>} />
           <Route path="/etudiant/phien-toa" element={<><Controls /><div className="mx-auto max-w-5xl"><PhienToa muc={new URLSearchParams(window.location.search).get("muc") ?? "vua"} he={{ gio: 1 }} onXong={(r) => { window.__phienToa = r; }} /></div></>} />
           <Route path="/etudiant/do-vui" element={<><Controls /><div className="mx-auto max-w-5xl"><DoVui muc={new URLSearchParams(window.location.search).get("muc") ?? "de"} he={{ gio: 1 }} onXong={(r) => { window.__doVui = r; }} /></div></>} />
