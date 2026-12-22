@@ -501,7 +501,7 @@ const THE_THU2 = [["le quai", "sân ga", "Le train part du quai numéro trois."]
 function BoTheThu() {
   const [bo, setBo] = React.useState(() => (new URLSearchParams(window.location.search).has("hoc") ? BO_THE_THU2[2] : null));
   return bo ? <LuyenBoThe key={bo.id} bo={bo} theMau={THE_THU2} dsBo={BO_THE_THU2} onDoiBo={setBo} onThoat={() => setBo(null)} />
-    : <ThuVienBoThe ds={BO_THE_THU2} tuMau={TU_MAU_THU} daThuoc={new Map([["b2", 6], ["b3", 21]])} soTu={[{ id: 1 }, { id: 2 }]} onOnSoTu={() => setBo({ id: "so", ten: "Sổ từ của tôi", soTu: true })} onMo={(b) => (b.khoa ? alert("khoá") : setBo(b))} />;
+    : <ThuVienBoThe ds={BO_THE_THU2} tuMau={TU_MAU_THU} daThuoc={new Map([["b2", 6], ["b3", 21]])} soTu={[{ id: 1, matTruoc: "le parapluie" }, { id: 2, matTruoc: "tout de suite" }, { id: 3, matTruoc: "se débrouiller" }]} onOnSoTu={() => setBo({ id: "so", ten: "Sổ từ của tôi", soTu: true })} onMo={(b) => (b.khoa ? alert("khoá") : setBo(b))} />;
 }
 import NeoNguLieu from "./screens/student/NeoNguLieu.jsx";
 import ChonDoanVan from "./screens/teacher/ChonDoanVan.jsx";
