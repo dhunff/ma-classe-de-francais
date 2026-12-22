@@ -180,7 +180,7 @@ function ManChoi({ tc, banMau, thu }) {
       )}
 
       {buoc === "choi" && !CO_LEON_RIENG.has(tc.ma) && <LeonBinhLuan key={"l" + van} />}
-      {buoc === "choi" && <Game key={van} cap={MUC_CHOI[muc].cap} he={MUC_CHOI[muc]} muc={muc} kieu={kieu} onXong={xong} dau={nhan ? { vu: nhan.vu } : laDau ? {} : null} kho={tc.ma === "tham_tu" ? khoThamTu : tc.ma === "phieu_luu" ? khoMotNam : tc.ma === "do_vui" ? khoDoVui : tc.ma === "dung_sai" ? khoPhienToa : undefined} />}
+      {buoc === "choi" && <ThuLai.Provider value={batDau}><Game key={van} cap={MUC_CHOI[muc].cap} he={MUC_CHOI[muc]} muc={muc} kieu={kieu} onXong={xong} dau={nhan ? { vu: nhan.vu } : laDau ? {} : null} kho={tc.ma === "tham_tu" ? khoThamTu : tc.ma === "phieu_luu" ? khoMotNam : tc.ma === "do_vui" ? khoDoVui : tc.ma === "dung_sai" ? khoPhienToa : undefined} /></ThuLai.Provider>}
 
       {buoc === "xong" && kq && (
         <div className="mx-auto mt-4 flex w-full max-w-sm flex-col items-center gap-4 text-center">
@@ -252,17 +252,41 @@ function TheDiem({ kq, mat }) {
   );
 }
 
-const Dang = ({ chu }) => (
-  <div className="mt-6 grid place-items-center rounded-3xl bg-surface p-10 text-soft"><Loader2 size={22} className="mcf-spin" /><p className="m-0 mt-2 text-sm">{chu}</p></div>
-);
+/* Nạp kho câu của một ván (23/12). Ba trạng thái tách bạch: null = đang tải, HONG = không tải được, còn lại = dữ liệu (có thể ít).
+   Hàm nạp trả null hoặc ném lỗi đều là HONG: trước đây null bị coi là « đang tải » nên ván quay chờ mãi. */
+const HONG = Object.freeze({ hong: true });   // KHÔNG dùng chuỗi hay mảng: đồng hồ các trò chạy theo `ds?.length`
+function useKho(nap, cap) {
+  const [kho, setKho] = useState(null);
+  const napRef = useRef(nap);
+  useEffect(() => {
+    let con = true;
+    napRef.current(cap).then((d) => { if (con) setKho(d ?? HONG); }, () => { if (con) setKho(HONG); });
+    return () => { con = false; };
+  }, [cap]);
+  return kho;
+}
+/* « Thử lại » mở lại cả ván (batDau): hạt giống đặt lại từ đầu nên ván đấu vẫn đúng đề của hai bên. */
+const ThuLai = React.createContext(null);
+function Dang({ chu, loi }) {
+  const thuLai = React.useContext(ThuLai);
+  if (loi) return (
+    <div role="alert" className="mt-6 flex flex-col items-center rounded-[1.75rem] border border-solid border-line bg-surface p-8 text-center shadow-sm">
+      <Leon cam="buon-ngu" size={96} />
+      <p className="m-0 mt-3 text-lg font-extrabold tracking-tight text-ink">{tr("Không tải được câu hỏi", "Impossible de charger les questions", "Couldn't load the questions")}</p>
+      <p className="m-0 mt-1 text-sm text-soft">{tr("Kiểm tra kết nối mạng rồi thử lại. Ván này chưa bắt đầu nên không mất gì.", "Vérifiez votre connexion puis réessayez. La partie n'a pas commencé.", "Check your connection and try again. The round hasn't started, so nothing is lost.")}</p>
+      <button type="button" onClick={thuLai} className={NUT_CHINH + " mt-5"}><RotateCcw size={16} />{tr("Thử lại", "Réessayer", "Try again")}</button>
+    </div>
+  );
+  return <div role="status" className="mt-6 grid place-items-center rounded-[1.75rem] border border-solid border-line bg-surface p-10 text-soft shadow-sm"><Loader2 size={22} className="mcf-spin" /><p className="m-0 mt-2 text-sm">{chu}</p></div>;
+}
 const TrongKho = () => (
-  <div className="mt-6 rounded-3xl bg-surface p-8 text-center text-sm text-soft">{tr("Chưa đủ dữ liệu cho trình độ này. Thử « Tất cả ».", "Pas assez de données pour ce niveau. Essayez « Tous ».", "Not enough data for this level. Try “All”.")}</div>
+  <div className="mt-6 rounded-[1.75rem] border border-solid border-line bg-surface p-8 text-center text-sm text-soft shadow-sm">{tr("Chưa đủ câu cho mức này. Bấm « Dừng » rồi chọn mức khác.", "Pas assez de questions pour ce niveau. Arrêtez et choisissez-en un autre.", "Not enough questions at this level. Stop and pick another one.")}</div>
 );
 
 /* ─────────── 1. Le hay La ─────────── */
 function GioiTinh({ cap, he, onXong }) {
   const GIAY = Math.round(60 * (he?.gio ?? 1));
-  const [ds, setDs] = useState(null);
+  const ds = useKho(docDanhTuGioi, cap);
   const [i, setI] = useState(0);
   const [chuoi, setChuoi] = useState(0);
   const [diem, setDiem] = useState(0);
@@ -272,7 +296,6 @@ function GioiTinh({ cap, he, onXong }) {
   const [loe, setLoe] = useState(null);          // { ok, mao } hiệu ứng sau khi chọn
   const ref = useRef({ diem: 0, dung: 0, tong: 0, xong: false });
 
-  useEffect(() => { docDanhTuGioi(cap).then(setDs, () => setDs([])); }, [cap]);
   useEffect(() => {
     if (!ds?.length) return;
     const het = Date.now() + GIAY * 1000;
@@ -302,7 +325,7 @@ function GioiTinh({ cap, he, onXong }) {
     window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
   }, [chon]);
 
-  if (!ds) return <Dang chu={tr("Đang chuẩn bị từ…", "Préparation…", "Preparing…")} />;
+  if (!ds || ds === HONG) return <Dang loi={ds === HONG} chu={tr("Đang chuẩn bị từ…", "Préparation…", "Preparing…")} />;
   if (ds.length < 10) return <TrongKho />;
   const w = ds[i % ds.length];
   const sau = ds[(i + 1) % ds.length];
@@ -382,7 +405,7 @@ const SO_DOAN = { de: 3, vua: 4, kho: 4 };
 const DOAN_LAC = { de: 0, vua: 0, kho: 1 };
 function NgheChon({ cap, muc = "vua", onXong }) {
   const VONG = 4, n = SO_DOAN[muc] ?? 4, lac = DOAN_LAC[muc] ?? 0;
-  const [kho, setKho] = useState(null);
+  const kho = useKho((c) => docCauNghe(c).then((d) => d && d.filter((x) => x.cau.length <= 75)), cap);
   const [v, setV] = useState(0);
   const [buoc, setBuoc] = useState("mo");          // mo | phat | xep | xong
   const [dangPhat, setDangPhat] = useState(-1);
@@ -392,7 +415,6 @@ function NgheChon({ cap, muc = "vua", onXong }) {
   const am = useRef(null);
   const huy = useRef(0);
 
-  useEffect(() => { docCauNghe(cap).then((d) => setKho(d ? d.filter((c) => c.cau.length <= 75) : []), () => setKho([])); }, [cap]);
   useEffect(() => () => { huy.current++; am.current?.pause(); }, []);
   const can = VONG * (n + lac);
   const vong = kho && kho.length >= can ? kho.slice(v * (n + lac), (v + 1) * (n + lac)) : [];
@@ -415,7 +437,7 @@ function NgheChon({ cap, muc = "vua", onXong }) {
     setTimeout(() => mot(0), 400);
   }, [doan]);
 
-  if (!kho) return <Dang chu={tr("Đang tải cuộn băng…", "Chargement de la bande…", "Loading the tape…")} />;
+  if (!kho || kho === HONG) return <Dang loi={kho === HONG} chu={tr("Đang tải cuộn băng…", "Chargement de la bande…", "Loading the tape…")} />;
   if (kho.length < can) return <TrongKho />;
 
   const cham = (id) => {
@@ -524,7 +546,7 @@ function NgheChon({ cap, muc = "vua", onXong }) {
 const boMao = (x) => String(x ?? "").toLowerCase().replace(/\(.*?\)/g, " ").replace(/\s+/g, " ").trim()
   .replace(/^(le|la|les|un|une|des|se|s')\s+/, "").replace(/^l['’]\s*/, "").replace(/^s['’]\s*/, "");
 function MuaChu({ cap, he, kieu = "nghia", onXong }) {
-  const [du, setDu] = useState(null);             // { kho, tatCa }
+  const du = useKho(docMuaChu, cap);             // { kho, tatCa }
   const [roi, setRoi] = useState([]);              // [{ id, tu, x, y }]
   const [mang, setMang] = useState(3);
   const [diem, setDiem] = useState(0);
@@ -536,7 +558,6 @@ function MuaChu({ cap, he, kieu = "nghia", onXong }) {
   const s = useRef({ roi: [], mang: 3, diem: 0, dung: 0, tong: 0, k: 0, sinh: 0, het: false, khoaPa: null, dich: null });
   const toc = he?.toc ?? 1;
 
-  useEffect(() => { docMuaChu(cap).then(setDu, () => setDu({ kho: [], tatCa: [] })); }, [cap]);
   useEffect(() => { if (kieu === "go") o.current?.focus(); }, [du, kieu]);
 
   const duoiCung = () => s.current.roi.reduce((a, b) => (!a || b.y > a.y ? b : a), null);
@@ -587,7 +608,7 @@ function MuaChu({ cap, he, kieu = "nghia", onXong }) {
     return () => { cancelAnimationFrame(raf); };
   }, [du]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!du) return <Dang chu={tr("Đang chuẩn bị từ…", "Préparation…", "Preparing…")} />;
+  if (!du || du === HONG) return <Dang loi={du === HONG} chu={tr("Đang chuẩn bị từ…", "Préparation…", "Preparing…")} />;
   if (du.kho.length < 10) return <TrongKho />;
 
   const trung = (w) => {
@@ -700,13 +721,12 @@ function useDemNguoc(giay, chay, onHet) {
 const GA = ["Paris", "Dijon", "Lyon", "Valence", "Avignon", "Marseille", "Toulon", "Cannes", "Nice"];
 function XepCau({ cap, he, muc = "vua", onXong }) {
   const GIAY = Math.round(90 * (he?.gio ?? 1));
-  const [ds, setDs] = useState(null);
+  const ds = useKho(docXepCau, cap);
   const [i, setI] = useState(0);
   const [chon, setChon] = useState([]);          // chỉ số mảnh đã chạm, theo thứ tự
   const [loe, setLoe] = useState(null);          // "dung" | "sai"
   const kq = useRef({ diem: 0, dung: 0, tong: 0 });
   const [, ve] = useState(0);
-  useEffect(() => { docXepCau(cap).then(setDs, () => setDs([])); }, [cap]);
   const [con, het] = useDemNguoc(GIAY, !!ds?.length, () => onXong({ ...kq.current, tong: Math.max(1, kq.current.tong) }));
   const cau = ds?.[i % (ds?.length || 1)];
   const manh = React.useMemo(() => {
@@ -719,7 +739,7 @@ function XepCau({ cap, he, muc = "vua", onXong }) {
     return tron(ra);
   }, [cau]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!ds) return <Dang chu={tr("Đang chuẩn bị câu…", "Préparation…", "Preparing…")} />;
+  if (!ds || ds === HONG) return <Dang loi={ds === HONG} chu={tr("Đang chuẩn bị câu…", "Préparation…", "Preparing…")} />;
   if (ds.length < 5) return <TrongKho />;
 
   const bam = (j) => {
@@ -803,14 +823,13 @@ function XepCau({ cap, he, muc = "vua", onXong }) {
    khoanh chữ sai (khoanh nhầm mất một lọ mực), rồi chọn chữ đúng để thay trong ba chữ viết
    tay. Sửa đúng thì bản thảo được đóng dấu « BON À TIRER ». */
 function SanLoi({ cap, onXong }) {
-  const [ds, setDs] = useState(null);
+  const ds = useKho(docSanLoi, cap);
   const [i, setI] = useState(0);
   const [mang, setMang] = useState(3);
   const [chon, setChon] = useState(null);         // chỉ số từ vừa khoanh
   const [sua, setSua] = useState(null);           // chữ đã chọn để thay
   const kq = useRef({ diem: 0, dung: 0, tong: 0, mang: 3, het: false });
   const batDau = useRef(Date.now());
-  useEffect(() => { docSanLoi(cap).then(setDs, () => setDs([])); }, [cap]);
   useEffect(() => { batDau.current = Date.now(); }, [i]);
   const cau = ds?.length ? ds[i % ds.length] : null;
   const pa = React.useMemo(() => {
@@ -819,7 +838,7 @@ function SanLoi({ cap, onXong }) {
       .sort((a, b) => Math.abs(a.length - cau.sua.length) - Math.abs(b.length - cau.sua.length) + (ngauNhien() - 0.5) * 4);
     return tron([cau.sua, ...khac.slice(0, 2)]);
   }, [cau]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!ds) return <Dang chu={tr("Đang chuẩn bị câu…", "Préparation…", "Preparing…")} />;
+  if (!ds || ds === HONG) return <Dang loi={ds === HONG} chu={tr("Đang chuẩn bị câu…", "Préparation…", "Preparing…")} />;
   if (ds.length < 5) return <TrongKho />;
   const sangCau = () => {
     const st = kq.current;
@@ -891,12 +910,11 @@ function SanLoi({ cap, onXong }) {
 /* ─────────── 6. Đúng hay sai, 60 giây ─────────── */
 function DungSai({ cap, he, onXong }) {
   const GIAY = Math.round(60 * (he?.gio ?? 1));
-  const [ds, setDs] = useState(null);
+  const ds = useKho(docDungSai, cap);
   const [i, setI] = useState(0);
   const [chuoi, setChuoi] = useState(0);
   const [loe, setLoe] = useState(null);
   const kq = useRef({ diem: 0, dung: 0, tong: 0 });
-  useEffect(() => { docDungSai(cap).then(setDs, () => setDs([])); }, [cap]);
   const [con, het] = useDemNguoc(GIAY, !!ds?.length, () => onXong({ ...kq.current, tong: Math.max(1, kq.current.tong) }));
   const tra = useCallback((v) => {
     if (!ds?.length || loe || het.current) return;
@@ -912,7 +930,7 @@ function DungSai({ cap, he, onXong }) {
     const k = (e) => { if (e.key === "ArrowLeft") tra(true); if (e.key === "ArrowRight") tra(false); };
     window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
   }, [tra]);
-  if (!ds) return <Dang chu={tr("Đang chuẩn bị câu…", "Préparation…", "Preparing…")} />;
+  if (!ds || ds === HONG) return <Dang loi={ds === HONG} chu={tr("Đang chuẩn bị câu…", "Préparation…", "Preparing…")} />;
   if (ds.length < 10) return <TrongKho />;
   const cau = ds[i % ds.length];
   const nhan = 1 + Math.floor(chuoi / 5);
@@ -965,7 +983,7 @@ function DungSai({ cap, he, onXong }) {
 const PIN = { de: 10, vua: 8, kho: 6 };
 function ChepNhanh({ cap, muc = "vua", onXong }) {
   const SO = 5;
-  const [kho, setKho] = useState(null);
+  const kho = useKho((c) => docCauNghe(c, ["chinh_ta"]).then((d) => d && d.filter((x) => x.cau.length <= 90)), cap);
   const [i, setI] = useState(0);
   const [go, setGo] = useState("");
   const [kq, setKq] = useState(null);
@@ -974,11 +992,10 @@ function ChepNhanh({ cap, muc = "vua", onXong }) {
   const tong = useRef({ diem: 0, dung: 0 });
   const am = useRef(null);
   const o = useRef(null);
-  useEffect(() => { docCauNghe(cap, ["chinh_ta"]).then((d) => setKho(d ? d.filter((c) => c.cau.length <= 90) : []), () => setKho([])); }, [cap]);
   useEffect(() => () => am.current?.pause(), []);
   const cau = kho?.[i];
   useEffect(() => { setGo(""); setKq(null); setDaNghe(false); }, [i]);
-  if (!kho) return <Dang chu={tr("Đang dò tần số…", "Recherche de la fréquence…", "Scanning frequencies…")} />;
+  if (!kho || kho === HONG) return <Dang loi={kho === HONG} chu={tr("Đang dò tần số…", "Recherche de la fréquence…", "Scanning frequencies…")} />;
   if (kho.length < SO) return <TrongKho />;
 
   const nghe = () => {
@@ -1068,19 +1085,18 @@ function ChepNhanh({ cap, muc = "vua", onXong }) {
 const GIAY_THOAI = { de: 9, vua: 6, kho: 4 };
 function NoiMoKhoa({ cap, muc = "vua", onXong }) {
   const SO = 3;
-  const [kho, setKho] = useState(null);
+  const kho = useKho((c) => docCauNghe(c, ["phat_am"]).then((d) => d && d.filter((x) => x.cau.length <= 70)), cap);
   const [i, setI] = useState(0);
   const [kq, setKq] = useState([]);               // điểm từng cảnh
   const [lo, setLo] = useState(true);             // kịch bản đang mở
   const [con, setCon] = useState(GIAY_THOAI[muc] ?? 6);
   const nhac = useRef(0);
-  useEffect(() => { docCauNghe(cap, ["phat_am"]).then((d) => setKho(d ? d.filter((c) => c.cau.length <= 70) : []), () => setKho([])); }, [cap]);
   useEffect(() => {
     if (!kho || !lo || kq.length > i) return undefined;
     const t = setInterval(() => setCon((c) => { if (c <= 1) { setLo(false); return 0; } return c - 1; }), 1000);
     return () => clearInterval(t);
   }, [kho, lo, i, kq.length]);
-  if (!kho) return <Dang chu={tr("Đang dựng sân khấu…", "Montage de la scène…", "Setting the stage…")} />;
+  if (!kho || kho === HONG) return <Dang loi={kho === HONG} chu={tr("Đang dựng sân khấu…", "Montage de la scène…", "Setting the stage…")} />;
   if (kho.length < SO) return <TrongKho />;
   const cau = kho[i];
   const daDoc = kq.length > i;
