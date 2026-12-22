@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import ThuVienBoThe from "./ThuVienBoThe.jsx";
 import LuyenBoThe from "./LuyenBoThe.jsx";
-import { docCacBo, docQuyenBoCuaToi } from "../../shared/boThe.js";
+import { docCacBo, docQuyenBoCuaToi, docTuMau, docDaThuoc } from "../../shared/boThe.js";
+import { mauCuaBo } from "../../shared/mauBo.js";
 import { Lock, X, CreditCard } from "lucide-react";
 import PaymentModal from "./PaymentModal.jsx";
 import { load } from "../../shared/storage.js";
@@ -11,7 +12,7 @@ import { Leon } from "../../shared/leon.jsx";
 import { phat } from "../../shared/amThanh.js";
 import { docTheSoTu, onTheSoTu, themTu, xoaTu, suaTu } from "../../shared/soTu.js";
 import { xepLichOn, ngayCong } from "../../shared/sm2.js";
-import { BookMarked, ChevronRight, Plus, ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
 import HocTapTab from "./HocTapTab.jsx";
 
@@ -69,7 +70,7 @@ export default function BoTheApp({ name, trang = "choi" }) {
     Promise.all([docCacBo(), docQuyenBoCuaToi().catch(() => ({ vip: false, bo: new Set() }))]).then(([v, q]) => {
       if (!con) return;
       /* Bộ trả phí mà chưa có quyền → khoá (RLS cũng chặn đọc thẻ, đây chỉ để hiện ổ khoá). */
-      setDs(Array.isArray(v) ? v.map((b) => ({ ...b, khoa: b.traPhi && !q.vip && !q.bo.has(b.id) })) : v);
+      setDs(Array.isArray(v) ? v.map((b, i) => ({ ...b, mau: mauCuaBo(i), khoa: b.traPhi && !q.vip && !q.bo.has(b.id) })) : v);
     });
     return () => { con = false; };
   }, []);
@@ -85,6 +86,27 @@ export default function BoTheApp({ name, trang = "choi" }) {
   }, [man]);
 
   const oGame = man === "GAME";
+
+  /* 22/12: từ mẫu vẽ trên thẻ bộ, và số thẻ đã thuộc (đọc lại mỗi lần quay về thư viện). */
+  const [tuMau, setTuMau] = useState(null);
+  const [daThuoc, setDaThuoc] = useState(null);
+  useEffect(() => { if (trang === "choi") docTuMau().then(setTuMau).catch(() => {}); }, [trang]);
+  useEffect(() => { if (trang === "choi" && man === "LIBRARY") docDaThuoc().then(setDaThuoc).catch(() => setDaThuoc(null)); }, [trang, man]);
+
+  /* Rời màn học thì GỠ hẳn màn đó sau khi trượt xong: để nó nằm lại thì phím 1 đến 4 bấm ở thư viện vẫn chấm thẻ. */
+  useEffect(() => {
+    if (man !== "LIBRARY" || !bo) return undefined;
+    const h = setTimeout(() => setBo(null), 520);
+    return () => clearTimeout(h);
+  }, [man, bo]);
+  /* Thư viện dài hơn một màn hình: vào học thì về đầu trang, quay ra thì trả lại đúng chỗ đang xem. */
+  const vo = useRef(null);
+  const choCu = useRef(0);
+  useEffect(() => {
+    const cuon = vo.current?.closest("main");
+    if (!cuon) return;
+    if (oGame) { choCu.current = cuon.scrollTop; cuon.scrollTop = 0; } else if (choCu.current) { cuon.scrollTop = choCu.current; choCu.current = 0; }
+  }, [oGame]);
 
   /* Sổ từ của tôi (23/10): từ học sinh tự ghi khi làm bài, ôn bằng SM-2. */
   const [soTu, setSoTu] = useState(undefined);
@@ -142,33 +164,33 @@ export default function BoTheApp({ name, trang = "choi" }) {
   };
 
   return (
-    <div className="relative min-h-full overflow-hidden">
+    <div ref={vo} className="relative min-h-full overflow-hidden">
       {/* ── THƯ VIỆN ── */}
       <div
         aria-hidden={oGame}
         className={`${NHIP} ${oGame
-          ? "pointer-events-none -translate-x-full opacity-0"
+          ? "pointer-events-none absolute inset-x-0 top-0 h-0 -translate-x-full opacity-0"
           : "translate-x-0 opacity-100"}`}
       >
         {trang === "choi" && <Link to="/etudiant/tro-choi" className="mx-4 mt-4 inline-flex items-center gap-1 text-sm font-bold text-soft no-underline hover:text-ink"><ArrowLeft size={16} /> {tr("Trò chơi", "Jeux", "Games")}</Link>}
         {/* 16/11: mục này là tab « Flashcard » của Học tập. */}
         {trang === "cua-toi" && <div className="px-4 pt-4"><HocTapTab /></div>}
         {/* 26/10: « Thẻ của tôi » và « Bộ thẻ có sẵn » là hai tab ngang trong ThuVienBoThe. */}
-        <ThuVienBoThe trang={trang} ds={ds} onMo={moBo} soTu={soTu} onOnSoTu={moSoTu} ten={name}
+        <ThuVienBoThe trang={trang} ds={ds} tuMau={tuMau} daThuoc={daThuoc} onMo={moBo} soTu={soTu} onOnSoTu={moSoTu} ten={name}
           onThemThe={themThe} onSuaThe={suaThe} onOnLoc={moSoTuLoc} onXoaThe={xoaThe} />
       </div>
 
       {/* ── MÀN LUYỆN ──
-          `absolute inset-0` để nó không đẩy thư viện xuống dưới. Chỉ dựng nội
+          Màn đang ẩn là `absolute` để không chiếm chỗ; màn đang xem nằm trong luồng nên trang cao đúng bằng nó. Chỉ dựng nội
           dung khi đã chọn bộ: dựng sẵn nghĩa là gọi mạng lấy thẻ cho một bộ
           chưa ai mở. */}
       <div
         aria-hidden={!oGame}
-        className={`absolute inset-0 overflow-y-auto ${NHIP} ${oGame
-          ? "translate-x-0 opacity-100"
-          : "pointer-events-none translate-x-full opacity-0"}`}
+        className={`${NHIP} ${oGame
+          ? "relative translate-x-0 opacity-100"
+          : "pointer-events-none absolute inset-0 translate-x-full overflow-hidden opacity-0"}`}
       >
-        {bo && <LuyenBoThe key={bo.id} bo={bo} nguon={bo.nguon ?? (bo.soTu ? NGUON_SO_TU : undefined)} onThoat={() => setMan("LIBRARY")} />}
+        {bo && <LuyenBoThe key={bo.id} bo={bo} dsBo={Array.isArray(ds) ? ds : undefined} onDoiBo={moBo} nguon={bo.nguon ?? (bo.soTu ? NGUON_SO_TU : undefined)} onThoat={() => setMan("LIBRARY")} />}
       </div>
 
       {taoThe && (

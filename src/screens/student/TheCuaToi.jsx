@@ -1,3 +1,4 @@
+import { trangThaiThe } from "../../shared/hocThe.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { motion, MotionConfig } from "framer-motion";
 import { Plus, Search, Volume2, Pencil, Trash2, Check, X, Eye, EyeOff, Layers, ChevronDown, Loader2, Sparkles, FolderOpen } from "lucide-react";
@@ -23,7 +24,7 @@ const homNay = () => { const d = new Date(); return `${d.getFullYear()}-${String
 const boDau = (x) => String(x ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase();
 
 /* Trạng thái nhớ của một thẻ, suy từ lịch ôn. Thứ tự xét: hay quên thắng đã thuộc. */
-export const trangThaiThe = (x) => (!x.reps ? "moi" : (x.lapses ?? 0) >= 2 ? "quen" : (x.interval_days ?? 0) >= 21 ? "thuoc" : "hoc");
+export { trangThaiThe };
 const TT = () => ({
   moi: [tr("Mới", "Nouvelle", "New"), "bg-primary-soft text-primary", "bg-primary"],
   hoc: [tr("Đang học", "En cours", "Learning"), "bg-warn-soft text-warn", "bg-warn"],

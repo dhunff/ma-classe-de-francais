@@ -1,4 +1,5 @@
 import { supabase } from "../storageShim.js";
+import { NGUONG_THUOC } from "./hocThe.js";
 
 /* Bộ thẻ do GIÁO VIÊN soạn — đường đọc của học sinh.
  *
@@ -27,7 +28,7 @@ export { KY_NANG } from "./kyNang.js";
 export async function docCacBo() {
   const { data, error } = await supabase
     .from("the_bo")
-    .select("id, ten, ky_nang, mo_ta, cong_khai, tra_phi, gia, ord, tac_gia, "
+    .select("id, ten, ky_nang, mo_ta, cong_khai, tra_phi, gia, ord, tac_gia, chu_de, "
           + "the_bo_the(count), profiles!the_bo_tac_gia_fkey(display_name, avatar)")
     .order("ky_nang")
     .order("ord");
@@ -42,6 +43,7 @@ export async function docCacBo() {
     congKhai: b.cong_khai,
     traPhi: !!b.tra_phi,
     gia: b.gia ?? 0,
+    chuDe: b.chu_de ?? null,
     ord: b.ord ?? 0,
     /* PostgREST trả phép đếm lồng dưới dạng [{count: n}]. Không có thẻ nào thì
        nó là mảng rỗng chứ không phải 0 — đọc thẳng `[0].count` sẽ ra undefined
@@ -110,4 +112,34 @@ export async function docQuyenBoCuaToi() {
     supabase.from("the_bo_quyen").select("bo_id"),
   ]);
   return { vip: !!vip?.vip, bo: new Set((q ?? []).map((r) => r.bo_id)) };
+}
+
+/* Vài từ đầu của mỗi bộ, để vẽ trên thẻ chọn bộ (22/12): Map bo_id → [chữ mặt trước]. Bộ trả phí chưa mở thì RLS
+   không trả thẻ nào, và thẻ bộ đó chỉ hiện hình. Không đọc được thì Map rỗng: đây là phần trang trí. */
+export async function docTuMau() {
+  const { data, error } = await supabase.from("the_bo_the").select("bo_id, mat_truoc, ord, id")
+    .lte("ord", 14).order("bo_id").order("ord").order("id").limit(1000);
+  const m = new Map();
+  if (error) return m;
+  for (const r of data ?? []) {
+    const chu = String(r.mat_truoc ?? "").trim();
+    if (!chu || chu.length > 24) continue;
+    const ds = m.get(r.bo_id) ?? [];
+    if (ds.length < 5) m.set(r.bo_id, [...ds, chu]);
+  }
+  return m;
+}
+
+/* Số thẻ đã thuộc của CHÍNH người đang đăng nhập trong từng bộ (22/12): Map bo_id → số thẻ có quãng ôn từ 21 ngày.
+   `null` = không đọc được (giao diện bỏ hẳn phần trăm), khác với Map rỗng = chưa thuộc thẻ nào. */
+export async function docDaThuoc() {
+  const m = new Map();
+  for (let tu = 0; ; tu += 1000) {
+    const { data, error } = await supabase.from("reviews")
+      .select("card_id, cards!inner(bo_the_id, the_bo_the!inner(bo_id))")
+      .gte("interval_days", NGUONG_THUOC).gt("reps", 0).lt("lapses", 2).order("card_id").range(tu, tu + 999);
+    if (error) return null;
+    for (const r of data ?? []) { const b = r.cards?.the_bo_the?.bo_id; if (b) m.set(b, (m.get(b) ?? 0) + 1); }
+    if ((data ?? []).length < 1000) return m;
+  }
 }

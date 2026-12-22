@@ -152,3 +152,11 @@ export function HinhTu({ tu, size = 56, className = "" }) {
   const I = ICON[tu.icon] ?? ImageOff;
   return <I size={size} strokeWidth={1.5} role="img" aria-label={tu.vi} className={className} />;
 }
+
+/* Hình trang trí theo id (thẻ bộ Flashcard, 22/12). Không tải được thì bỏ hẳn, không để ô vỡ. */
+export function HinhIcons8({ id, size = 56, className = "" }) {
+  const [hong, setHong] = useState(false);
+  if (hong) return null;
+  return <img src={`https://img.icons8.com/?id=${id}&format=png&size=${size * 2}`} width={size} height={size} alt="" loading="lazy" draggable={false}
+    onError={() => setHong(true)} className={`select-none object-contain ${className}`} />;
+}

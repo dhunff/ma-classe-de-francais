@@ -22,6 +22,17 @@ function docBangTrinhDuyet(cau) {
     s.speak(u);
   } catch { /* không hỗ trợ */ }
 }
+/* Giọng chọn được (Flashcard, 22/12): "fr-FR" hoặc "fr-CA". Danh sách giọng nạp trễ nên hỏi lại mỗi lần. */
+const timGiong = (ma) => { try { return window.speechSynthesis?.getVoices().find((v) => v.lang.replace("_", "-").toLowerCase() === ma.toLowerCase()) ?? null; } catch { return null; } };
+export const coGiong = (ma) => !!timGiong(ma);
+export function docGiong(cau, ma = "fr-FR") {
+  const giong = ma === "fr-FR" ? null : timGiong(ma);
+  if (!giong) { docCau(cau); return; }
+  try {
+    const s = window.speechSynthesis; amDangPhat?.pause(); s.cancel();
+    const u = new window.SpeechSynthesisUtterance(chuoiDoc(cau)); u.lang = ma; u.voice = giong; u.rate = 0.9; s.speak(u);
+  } catch { /* không hỗ trợ */ }
+}
 export function phatUrl(url) {
   if (!url) return;
   try { window.speechSynthesis?.cancel(); amDangPhat?.pause(); amDangPhat = new Audio(url); amDangPhat.play().catch(() => {}); } catch { /* bỏ qua */ }

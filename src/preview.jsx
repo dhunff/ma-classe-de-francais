@@ -489,6 +489,20 @@ const BO_THE_THU = [
     moTa: "Từ vựng nhà ở, giá cả, diện tích.",
     tacGia: { ten: "Đỗ Quốc Hùng", avatar: null } },
 ];
+/* Thư viện + màn học nối với nhau (22/12), thẻ giả: chấm thẻ chỉ đổi trên bộ nhớ. */
+const BO_THE_THU2 = [["Khẩu ngữ khi nghe hội thoại", "CO", "truyen-thong", "Những tiếng đệm người Pháp hay nói."], ["Số, giờ và ngày tháng khi nghe", "CO", "di-lai-so", "Nghe là ghi lại được ngay."], ["Thông báo ở nhà ga", "CO", "di-lai-so", ""],
+  ["Từ vựng Lộ trình: Môi trường và khí hậu", "CE", "moi-truong", "Khí hậu, ô nhiễm, tái chế."], ["Từ vựng Lộ trình: Giáo dục", "CE", "lt-giao-duc", "Trường lớp, thi cử, học phí."], ["Từ vựng Lộ trình: Du lịch và văn hoá", "CE", "lt-du-lich", ""], ["Từ vựng Lộ trình: Việc làm và làm việc từ xa", "CE", "lt-viec-lam", "Công sở, hợp đồng, phỏng vấn."],
+  ["Từ nối trong bài đọc", "CE", "tu-noi", ""], ["Mở và kết thư trang trọng", "PE", "thu-tu", "Công thức mở đầu, kết thư."], ["Nêu và bảo vệ ý kiến", "PO", "y-kien", "Nói sao cho thuyết phục."], ["Bộ trả phí thử", "PO", "ke-chuyen", ""]]
+  .map(([ten, kyNang, chuDe, moTa], i) => ({ id: "b" + i, ten, kyNang, chuDe, moTa, congKhai: true, soThe: 50, traPhi: i === 10, khoa: i === 10, gia: i === 10 ? 29000 : 0, tacGia: { ten: "", avatar: null } }));
+const TU_MAU_THU = new Map([["b0", ["du coup", "bah", "ben"]], ["b1", ["midi et quart", "minuit"]], ["b2", ["le quai", "la voie", "en retard"]], ["b3", ["la pollution", "le recyclage", "la canicule"]], ["b4", ["la rentrée", "les frais de scolarité", "réviser"]], ["b5", ["le séjour", "le patrimoine"]], ["b6", ["l'entretien", "le télétravail", "embaucher"]], ["b7", ["cependant", "en revanche", "ainsi"]], ["b8", ["Cordialement", "Madame, Monsieur"]], ["b9", ["à mon avis", "je trouve que"]]]);
+const THE_THU2 = [["le quai", "sân ga", "Le train part du quai numéro trois."], ["la voie", "đường ray", "Éloignez-vous de la voie."], ["le billet", "tấm vé", "J'ai perdu mon billet de train."], ["en retard", "trễ, muộn", "Le train est en retard de dix minutes."], ["la correspondance", "chuyến nối", "J'ai raté ma correspondance à Lyon."], ["le guichet", "quầy bán vé", "Demandez au guichet."],
+  ["composter", "dập vé", ""], ["voyager", "đi du lịch", "J'aime voyager en train."], ["la valise", "va li", "Ma valise est trop lourde."], ["l'horaire", "giờ tàu", "Vérifiez l'horaire sur l'écran."], ["Votre attention, s'il vous plaît.", "Xin quý khách chú ý.", "Votre attention, s'il vous plaît : le train arrive."], ["Il est interdit de…", "cấm (làm gì)", ""], ["annuler", "huỷ", "Ils ont dû annuler le départ."], ["le trajet", "chặng đường", "Le trajet dure deux heures."]]
+  .map(([matTruoc, matSau, viDu], i) => ({ card_id: "m" + i, matTruoc, matSau, viDu, phienAm: i === 0 ? "[kɛ]" : null, due_at: i > 11 ? "2099-01-01" : "2026-01-01", interval_days: i > 11 ? 30 : i > 8 ? 6 : 1, ease: 2.5, lapses: i === 9 ? 3 : 0, reps: i > 11 ? 5 : i > 8 ? 2 : 0 }));
+function BoTheThu() {
+  const [bo, setBo] = React.useState(() => (new URLSearchParams(window.location.search).has("hoc") ? BO_THE_THU2[2] : null));
+  return bo ? <LuyenBoThe key={bo.id} bo={bo} theMau={THE_THU2} dsBo={BO_THE_THU2} onDoiBo={setBo} onThoat={() => setBo(null)} />
+    : <ThuVienBoThe ds={BO_THE_THU2} tuMau={TU_MAU_THU} daThuoc={new Map([["b2", 6], ["b3", 21]])} soTu={[{ id: 1 }, { id: 2 }]} onOnSoTu={() => setBo({ id: "so", ten: "Sổ từ của tôi", soTu: true })} onMo={(b) => (b.khoa ? alert("khoá") : setBo(b))} />;
+}
 import NeoNguLieu from "./screens/student/NeoNguLieu.jsx";
 import ChonDoanVan from "./screens/teacher/ChonDoanVan.jsx";
 import TeamSection from "./screens/public/TeamSection.jsx";
@@ -1786,7 +1800,7 @@ function Preview() {
           <Route path="/etudiant/ngu-phap/:ma" element={<><Controls /><NguPhap /></>} />
           <Route path="/etudiant/xem-lai-dau" element={<><Controls /><XemLaiDau tranId="mau" doi="Minh Anh" duMau={DAU_MAU} onDong={() => {}} /></>} />
           <Route path="/etudiant/luyen-the" element={<><Controls /><LuyenBoThe bo={{ id: "mau", ten: "Bộ mẫu" }} theMau={THE_MAU} onThoat={() => {}} /></>} />
-          <Route path="/etudiant/bo-the" element={<><Controls /><ThuVienBoThe ds={BO_THE_THU} onMo={() => {}} /></>} />
+          <Route path="/etudiant/bo-the" element={<><Controls /><BoTheThu /></>} />
           <Route path="/etudiant/the-cua-toi" element={<><Controls /><TheCuaToiThu /></>} />
           <Route path="/gioi-thieu/doi-ngu" element={<><Controls /><DoiNguThu /></>} />
           <Route path="/etudiant/danh-tinh" element={<><Controls /><DanhTinhThu /></>} />
