@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Headphones, PenLine, ShieldCheck, Ban, Maximize, Volume2, CheckCircle2, RotateCcw, Mic, Timer, Clock, Infinity as VoCuc, Sparkles, Crown, Gift } from "lucide-react";
+import { ArrowLeft, ArrowRight, Headphones, PenLine, ShieldCheck, Ban, Maximize, Volume2, CheckCircle2, RotateCcw, Mic, Timer, Clock, Infinity as VoCuc, Crown, Gift } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { Leon } from "../../shared/leon.jsx";
 import { phat } from "../../shared/amThanh.js";
@@ -9,17 +9,16 @@ import { gioPhut } from "./LuotThi.jsx";
 /* Sảnh trước giờ thi (21/12, theo chủ dự án; thay công tắc « Tôi có X giờ liên tục » cũ).
  *
  * Một khung giữa trang: quay lại danh sách đề, tên kỳ thi, tên đề, bộ chọn HAI chế độ (radiogroup):
- *   · « Thi thường »   : đồng hồ chuẩn, giấy nháp, bút tô sáng, không khoá màn hình. Thi lẻ một kỹ
+ *   · « Thi tiêu chuẩn » (mã `thuong`, trước 22/12 tên « Thi thường »): đồng hồ chuẩn, giấy nháp, bút tô sáng, không khoá màn hình. Thi lẻ một kỹ
  *                         năng thì được bật « Không giới hạn giờ ».
- *   · « Thi cực căng » : toàn màn hình, khoá dán / dịch / menu chuột phải, thoát toàn màn hình quá
+ *   · « Phòng thi giám sát » (mã `cuc_cang`, trước 22/12 tên « Thi cực căng »): toàn màn hình, khoá dán / dịch / menu chuột phải, thoát toàn màn hình quá
  *                         10 giây thì tự nộp phần đang làm, mọi lần rời tab ghi vào báo cáo liêm chính
  *                         (ExamMode lo phần trong phòng thi, migration 304 lo phần ghi).
  * Rồi kiểm tra thiết bị (loa nếu có phần Nghe, micro nếu có phần Nói) và nút vào phòng thi có nghi
  * thức đếm ngược 3, 2, 1 (huỷ được). Toàn màn hình phải xin NGAY trong cú bấm (trình duyệt chỉ cho
  * trong cử chỉ người dùng), nên nó được xin trước khi đếm, và trả lại nếu huỷ hay mở bài hỏng.
  *
- * Cảnh minh hoạ vẽ bằng SVG với màu cố định (bầu trời Paris, đêm đỏ lửa): đây là tranh, không phải
- * nền giao diện, nên không đi qua token và giữ nguyên ở bản tối. */
+ * Cảnh minh hoạ: thẻ giao diện thu nhỏ + lưới blueprint + Léon 3D, màu cố định vì là tranh. */
 
 /* ── Thử loa: một chuỗi nốt êm ba giây bằng Web Audio, không cần tệp âm thanh. ── */
 function ThuLoa({ ok, onOk }) {
@@ -74,69 +73,86 @@ function ThuLoa({ ok, onOk }) {
   );
 }
 
-/* ── Cảnh minh hoạ ── */
+/* ── Cảnh minh hoạ (22/12, chủ dự án): thẻ giao diện thu nhỏ + lưới blueprint 24px + Léon 3D, cùng
+   phong cách Bento của Trang chủ. Màu cố định có chủ ý: đây là tranh, không phải nền giao diện. ── */
+const LUOI_XANH = { backgroundImage: "linear-gradient(rgba(37,99,235,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(37,99,235,0.08) 1px, transparent 1px)", backgroundSize: "24px 24px" };
+const LUOI_SANG = { backgroundImage: "linear-gradient(rgba(255,255,255,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.07) 1px, transparent 1px)", backgroundSize: "24px 24px" };
+
 function CanhThuong() {
   return (
-    <div aria-hidden className="relative h-36 overflow-hidden rounded-2xl bg-gradient-to-b from-[#7DD3FC] via-[#BAE6FD] to-[#FEF3C7]">
-      <svg viewBox="0 0 320 144" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMax slice">
-        <circle cx="262" cy="34" r="16" fill="#FDE68A" opacity=".9" />
-        <g className="mcf-may-troi" fill="#fff" opacity=".9">
-          <ellipse cx="40" cy="30" rx="22" ry="8" /><ellipse cx="54" cy="25" rx="14" ry="9" />
-        </g>
-        <g className="mcf-may-troi" style={{ animationDelay: "-14s", animationDuration: "36s" }} fill="#fff" opacity=".75">
-          <ellipse cx="20" cy="52" rx="18" ry="6" /><ellipse cx="31" cy="48" rx="11" ry="7" />
-        </g>
-        {/* Tháp Eiffel giản lược */}
-        <path d="M86 132 L97 70 L100 70 L103 132 Z M91 104 h15 M94 86 h9 M98.5 70 L98.5 52" stroke="#64748B" strokeWidth="2.2" fill="none" opacity=".55" strokeLinejoin="round" />
-        <path d="M0 132 Q80 122 160 128 T320 126 V144 H0 Z" fill="#A7F3D0" opacity=".7" />
-        {/* Bàn + tách cà phê */}
-        <rect x="190" y="118" width="96" height="6" rx="3" fill="#B45309" opacity=".8" />
-        <path d="M206 104 h18 v8 a9 9 0 0 1 -18 0 Z" fill="#fff" stroke="#92400E" strokeWidth="1.5" />
-        <path d="M224 107 a4 4 0 0 1 0 7" stroke="#92400E" strokeWidth="1.5" fill="none" />
-        <path className="mcf-khoi-cafe" d="M212 100 q-3 -5 0 -10" stroke="#94A3B8" strokeWidth="1.5" fill="none" strokeLinecap="round" />
-        <path className="mcf-khoi-cafe" style={{ animationDelay: "1.1s" }} d="M218 100 q3 -5 0 -10" stroke="#94A3B8" strokeWidth="1.5" fill="none" strokeLinecap="round" />
-      </svg>
-      <div className="mcf-tho absolute bottom-0 right-3"><Leon cam="mim-cuoi" size={104} className="drop-shadow-[0_8px_10px_rgba(15,23,42,0.25)]" /></div>
+    <div aria-hidden className="relative h-40 overflow-hidden rounded-2xl bg-gradient-to-br from-[#EFF6FF] via-[#DBEAFE] to-[#E0E7FF] dark:from-slate-800 dark:via-blue-950/70 dark:to-indigo-950/70">
+      <span className="absolute inset-0" style={LUOI_XANH} />
+      <span className="absolute -left-8 -top-10 h-32 w-32 rounded-full bg-white/70 blur-2xl dark:bg-white/10" />
+      {/* Tờ đề thu nhỏ */}
+      <div className="absolute left-4 top-4 w-36 -rotate-2 rounded-xl border border-solid border-blue-200/80 bg-white/95 p-2.5 shadow-[0_10px_25px_rgba(37,99,235,0.14)]">
+        <div className="flex items-center justify-between gap-1">
+          <span className="flex items-center gap-1 text-[9px] font-extrabold tracking-wider text-[#2563EB]"><span className="h-1.5 w-1.5 rounded-full bg-[#2563EB]" />DELF · TỰ LUYỆN</span>
+        </div>
+        <span className="mt-1 inline-block rounded bg-emerald-50 px-1.5 py-0.5 text-[9px] font-bold text-emerald-700">⏱ Đúng giờ</span>
+        <div className="mt-2 h-1.5 w-full rounded bg-slate-200" />
+        <div className="mt-1.5 h-1.5 w-3/4 rounded bg-slate-100" />
+        <div className="mt-2 flex gap-1.5">
+          {["A", "B", "C"].map((c) => (
+            <span key={c} className={`grid h-5 flex-1 place-items-center rounded-md text-[9px] font-extrabold ${c === "B" ? "bg-[#2563EB] text-white" : "border border-solid border-slate-200 bg-white text-slate-500"}`}>{c}</span>
+          ))}
+        </div>
+      </div>
+      <img src="/leon/hoc.webp" alt="" draggable={false}
+        className="absolute bottom-0 right-3 h-[118px] w-auto select-none object-contain drop-shadow-[0_10px_16px_rgba(37,99,235,0.22)] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-105" />
     </div>
   );
 }
 
-const TIA = [[18, 0], [34, 1.1], [52, 2.2], [68, 0.6], [82, 1.7], [12, 2.6], [46, 0.3], [74, 2.9], [90, 1.4], [26, 1.9]];
-function CanhCucCang() {
+const GOC = [["left-2.5 top-2.5", "lt"], ["right-2.5 top-2.5", "rt"], ["bottom-2.5 left-2.5", "lb"], ["bottom-2.5 right-2.5", "rb"]];
+function CanhGiamSat({ chon }) {
   return (
-    <div aria-hidden className="relative h-36 overflow-hidden rounded-2xl bg-gradient-to-b from-[#1E1B4B] via-[#7F1D1D] to-[#EA580C]">
-      <svg viewBox="0 0 320 144" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMax slice">
-        {[[30, 18], [120, 12], [200, 26], [290, 14], [250, 40], [70, 38]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="1.2" fill="#fff" opacity=".7" />)}
-        <path d="M0 144 L0 118 Q40 104 80 116 T160 112 T240 118 T320 110 V144 Z" fill="#450A0A" opacity=".6" />
-      </svg>
-      {TIA.map(([trai, tre], i) => (
-        <span key={i} className="mcf-tia-bay absolute bottom-2 h-1.5 w-1.5 rounded-full bg-[#FDBA74] shadow-[0_0_8px_2px_rgba(251,146,60,0.8)]"
-          style={{ left: `${trai}%`, animationDelay: `${tre}s` }} />
-      ))}
-      <div className="mcf-tho absolute bottom-0 right-3" style={{ animationDuration: "2.4s" }}><Leon cam="phap" size={104} className="drop-shadow-[0_8px_14px_rgba(249,115,22,0.45)]" /></div>
+    <div aria-hidden className="relative h-40 overflow-hidden rounded-2xl bg-gradient-to-br from-[#0B132B] via-[#1E3A8A] to-[#312E81]">
+      <span className="absolute inset-0" style={LUOI_SANG} />
+      <span className="absolute bottom-2 right-6 h-28 w-28 rounded-full bg-sky-400/15 blur-2xl" />
+      {/* Bốn góc khung ngắm: khoá toàn màn hình */}
+      {GOC.map(([vt, canh]) => <span key={canh} className={`absolute h-3 w-3 border-solid border-white/35 ${vt}`} style={gocVien(canh)} />)}
+      {/* Thẻ kính mờ giám sát */}
+      <div className="absolute left-4 top-4 w-40 rounded-xl border border-solid border-white/20 bg-white/10 p-2.5 text-white shadow-lg backdrop-blur-md">
+        <div className="flex items-center gap-1.5">
+          <span className="h-2 w-2 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
+          <span className="text-[10px] font-extrabold tracking-wide text-white">GIÁM SÁT BẬT</span>
+        </div>
+        <div className="mt-1.5 flex items-center gap-1.5">
+          <span className="whitespace-nowrap rounded bg-white/15 px-1.5 py-0.5 text-[9px] font-semibold text-blue-100">⛶ Fullscreen</span>
+          <span className="whitespace-nowrap rounded border border-solid border-amber-300/30 bg-amber-400/20 px-1.5 py-0.5 text-[9px] font-bold text-amber-200">🛡️ Liêm chính</span>
+        </div>
+        <div className="mt-1.5 text-[9px] font-medium text-blue-200/80">Rời màn hình: 0 lần</div>
+      </div>
+      <img src="/leon/phap.webp" alt="" draggable={false}
+        className={`absolute bottom-0 right-3 h-[118px] w-auto select-none object-contain drop-shadow-[0_12px_20px_rgba(15,23,42,0.55)] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-105 ${chon ? "scale-105" : ""}`} />
     </div>
   );
 }
+/* Viền góc chữ L viết bằng style: chỉ hai cạnh dày 2px, hai cạnh kia 0. */
+const gocVien = (canh) => ({
+  borderLeftWidth: canh.includes("l") ? 2 : 0, borderRightWidth: canh.includes("r") ? 2 : 0,
+  borderTopWidth: canh.includes("t") ? 2 : 0, borderBottomWidth: canh.includes("b") ? 2 : 0,
+});
 
 function TheCheDo({ chon, onChon, khoa, kieu }) {
   const cang = kieu === "cuc_cang";
   return (
     <button type="button" role="radio" aria-checked={chon} disabled={khoa} onClick={onChon} tabIndex={chon ? 0 : -1}
       className={`group relative flex cursor-pointer flex-col gap-3 rounded-3xl border-2 border-solid bg-surface p-3 text-left font-sans transition-[transform,box-shadow,border-color] duration-200 disabled:cursor-not-allowed ${chon
-        ? (cang ? "-translate-y-0.5 border-rose-500 shadow-lg shadow-rose-500/20 ring-2 ring-rose-500" : "-translate-y-0.5 border-sky-500 shadow-lg shadow-sky-500/20 ring-2 ring-sky-500")
+        ? (cang ? "-translate-y-0.5 border-[#1E3A8A] shadow-md ring-2 ring-indigo-500/25 dark:border-indigo-400" : "-translate-y-0.5 border-primary shadow-md ring-2 ring-primary/20")
         : "border-line hover:-translate-y-0.5 hover:border-line-strong"} ${khoa && !chon ? "opacity-50" : ""}`}>
-      {cang ? <CanhCucCang /> : <CanhThuong />}
+      {cang ? <CanhGiamSat chon={chon} /> : <CanhThuong />}
       <span className="flex items-start gap-2 px-1 pb-1">
         <span className="min-w-0 flex-1">
-          <span className={`inline-block rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider ${cang ? "bg-rose-500/15 text-rose-600 dark:text-rose-300" : "bg-sky-500/15 text-sky-700 dark:text-sky-300"}`}>
-            {cang ? tr("Toàn màn hình + Liêm chính", "Plein écran + intégrité", "Full screen + integrity") : tr("Thư thả", "Serein", "Relaxed")}
+          <span className={`inline-block rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider ${cang ? "bg-indigo-950 text-amber-300" : "bg-primary-soft text-primary"}`}>
+            {cang ? tr("Chuẩn Hội đồng thi", "Conditions officielles", "Official exam board") : tr("Tự luyện · Linh hoạt", "Entraînement · Flexible", "Self-practice · Flexible")}
           </span>
-          <span className="mt-1.5 block text-lg font-extrabold tracking-tight text-ink">{cang ? tr("Thi cực căng", "Mode intensif", "Intense mode") : tr("Thi thường", "Mode normal", "Normal mode")}</span>
+          <span className="mt-1.5 block text-lg font-extrabold tracking-tight text-ink">{cang ? tr("Phòng thi giám sát", "Salle surveillée", "Proctored exam room") : tr("Thi tiêu chuẩn", "Examen standard", "Standard exam")}</span>
           <span className="block text-[13px] text-soft">{cang
-            ? tr("Toàn màn hình + Giám sát liêm chính", "Plein écran + surveillance d'intégrité", "Full screen + integrity monitoring")
-            : tr("Đồng hồ chuẩn, giao diện tờ đề thi thật", "Chronomètre officiel, vraie copie d'examen", "Official timer, real exam paper layout")}</span>
+            ? tr("Khoá toàn màn hình, chống rời tab & cấp dấu Liêm chính", "Plein écran verrouillé, onglets surveillés, sceau d'intégrité", "Locked full screen, tab monitoring & Integrity seal")
+            : tr("Đúng giờ và tờ đề thật, không khoá cửa sổ", "Chrono et copie officiels, fenêtre libre", "Real timing and paper, window not locked")}</span>
         </span>
-        <span className={`mt-1 grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 border-solid ${chon ? (cang ? "border-rose-500 bg-rose-500" : "border-sky-500 bg-sky-500") : "border-line-strong"}`}>
+        <span className={`mt-1 grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 border-solid ${chon ? (cang ? "border-[#1E3A8A] bg-[#1E3A8A] dark:border-indigo-400 dark:bg-indigo-400" : "border-primary bg-primary") : "border-line-strong"}`}>
           {chon && <span className="h-2 w-2 rounded-full bg-white" />}
         </span>
       </span>
@@ -145,15 +161,15 @@ function TheCheDo({ chon, onChon, khoa, kieu }) {
 }
 
 const Pill = ({ icon: I, children, cang }) => (
-  <li className={`flex items-start gap-2.5 rounded-2xl px-3.5 py-2.5 text-[13px] leading-snug text-ink ${cang ? "bg-rose-500/[0.07]" : "bg-sky-500/[0.08]"}`}>
-    <I size={16} className={`mt-px shrink-0 ${cang ? "text-rose-600 dark:text-rose-300" : "text-sky-600 dark:text-sky-300"}`} /><span>{children}</span>
+  <li className={`flex items-start gap-2.5 rounded-2xl border border-solid px-3.5 py-2.5 text-[13px] leading-snug text-ink ${cang ? "border-indigo-200/70 bg-slate-50 dark:border-indigo-500/30 dark:bg-slate-900/60" : "border-primary/15 bg-primary-soft/60"}`}>
+    <I size={16} className={`mt-px shrink-0 ${cang ? "text-indigo-700 dark:text-indigo-300" : "text-primary"}`} /><span>{children}</span>
   </li>
 );
 
 /* Nút đếm ngược: bấm là xin toàn màn hình (nếu cực căng), đếm 3 → 1, rồi gọi onVao. */
 export default function SanhThi({
   nhanKyThi, tieuDe, kyNang, tenKyNang, phut, coNghe, coNoi, coPhanNoiTuyChon, lamPhanNoi, setLamPhanNoi,
-  micOk, setMicOk, conLuot, mienLuot, laVip, chan, chanLyDo, canhBao, onQuayLai, onVao,
+  micOk, setMicOk, conLuot, mienLuot, laVip, chan, chanLyDo, choMic, canhBao, onQuayLai, onVao,
 }) {
   const [cheDo, setCheDo] = useState(() => { try { return localStorage.getItem("mcf-che-do-thi") === "cuc_cang" ? "cuc_cang" : "thuong"; } catch { return "thuong"; } });
   const [khongGio, setKhongGio] = useState(false);
@@ -196,11 +212,10 @@ export default function SanhThi({
     }, 1000);
   };
 
-  const vaoChu = cang ? tr("Vào phòng thi · Thi cực căng", "Entrer en salle · mode intensif", "Enter the exam room · intense") : tr("Vào phòng thi", "Entrer en salle d'examen", "Enter the exam room");
+  const vaoChu = cang ? tr("Vào phòng thi giám sát", "Entrer en salle surveillée", "Enter the proctored room") : tr("Vào phòng thi", "Entrer en salle d'examen", "Enter the exam room");
 
   return (
     <section className="relative mx-auto mt-4 max-w-3xl overflow-clip rounded-[2rem] border border-solid border-line bg-surface p-6 shadow-xl sm:p-8">
-      <span aria-hidden className={`pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full blur-3xl transition-colors duration-500 ${cang ? "bg-rose-500/15" : "bg-sky-400/15"}`} />
       <div className="relative">
         <button type="button" onClick={onQuayLai} disabled={dangDem}
           className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-0 bg-surface2 px-3.5 py-2 font-sans text-sm font-bold text-ink transition-colors hover:bg-primary-soft hover:text-primary disabled:cursor-not-allowed disabled:opacity-50">
@@ -285,14 +300,16 @@ export default function SanhThi({
         {/* ── Nút vào phòng thi ── */}
         <div className="mt-4 flex items-stretch gap-2">
           <button type="button" onClick={bam} disabled={!!chan} aria-live="polite"
-            className={`relative flex min-h-[60px] flex-1 cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-2xl border-0 px-5 py-4 font-sans text-base font-extrabold uppercase tracking-wide shadow-lg transition-[transform,box-shadow,opacity] enabled:hover:-translate-y-0.5 enabled:active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-45 ${cang
-              ? "bg-gradient-to-r from-rose-600 via-red-600 to-orange-500 text-white shadow-rose-500/30"
-              : "bg-primary text-on-primary shadow-primary/30"}`}>
+            className={`relative flex min-h-[60px] flex-1 cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-2xl border-0 px-5 py-4 font-sans text-base font-extrabold uppercase tracking-wide shadow-lg transition-[transform,box-shadow,opacity] enabled:hover:-translate-y-0.5 enabled:active:scale-[0.99] ${chan
+              ? "cursor-not-allowed bg-slate-200 text-slate-500 shadow-none dark:bg-slate-800 dark:text-slate-400"
+              : cang
+                ? "bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#2563EB] text-white shadow-indigo-900/25"
+                : "bg-primary text-on-primary shadow-primary/30"}`}>
             {dangDem
               ? <span className="flex items-center gap-2">{tr("Chuẩn bị bắt đầu trong", "Début dans", "Starting in")} <span key={dem} className="mcf-dem-so inline-block w-6 text-2xl tabular-nums">{dem}</span>…</span>
               : chan
-                ? <span>{chanLyDo}</span>
-                : <>{cang ? <Sparkles size={18} /> : null}{vaoChu} <ArrowRight size={18} /></>}
+                ? <span>{choMic ? tr("Kiểm tra micro trước khi vào thi", "Testez le micro avant d'entrer", "Test the microphone before entering") : chanLyDo}</span>
+                : <>{cang ? <ShieldCheck size={18} /> : null}{vaoChu} <ArrowRight size={18} /></>}
           </button>
           {dangDem && (
             <button type="button" onClick={huy}
@@ -300,7 +317,7 @@ export default function SanhThi({
           )}
         </div>
         {fsBiChan && cang && (
-          <p className="m-0 mt-2 text-xs font-semibold text-warn">{tr("Trình duyệt không cho bật toàn màn hình: bài thi vẫn chạy ở chế độ cực căng và vẫn ghi nhận rời tab.", "Le navigateur refuse le plein écran : le mode intensif continue et les sorties d'onglet restent notées.", "The browser blocked full screen: intense mode still runs and tab switches are still logged.")}</p>
+          <p className="m-0 mt-2 text-xs font-semibold text-warn">{tr("Trình duyệt không cho bật toàn màn hình: bài thi vẫn chạy ở chế độ Phòng thi giám sát và vẫn ghi nhận rời tab.", "Le navigateur refuse le plein écran : la salle surveillée continue et les sorties d'onglet restent notées.", "The browser blocked full screen: the proctored room still runs and tab switches are still logged.")}</p>
         )}
         {loi && <p role="alert" className="m-0 mt-3 text-sm font-semibold text-danger">{loi}</p>}
       </div>

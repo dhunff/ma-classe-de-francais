@@ -39,14 +39,14 @@ export function TomTatLiemChinh({ luot, huyHieu }) {
   const suCo = (luot.roi_tab ?? 0) + (luot.thoat_toan_man ?? 0);
   return (
     <div className="mt-3 rounded-2xl bg-white/15 p-3 text-xs text-white">
-      <p className="m-0 flex items-center gap-1.5 font-extrabold"><ShieldCheck size={14} /> {tr("Báo cáo Liêm chính · Thi cực căng", "Rapport d'intégrité · Mode intense", "Integrity report · Strict mode")}</p>
+      <p className="m-0 flex items-center gap-1.5 font-extrabold"><ShieldCheck size={14} /> {tr("Báo cáo Liêm chính · Phòng thi giám sát", "Rapport d'intégrité · Salle surveillée", "Integrity report · Proctored room")}</p>
       <p className="m-0 mt-1 text-white/90">
         {suCo === 0 && !luot.tu_nop
           ? tr("Không rời tab, không thoát toàn màn hình suốt bài thi.", "Aucune sortie d'onglet ni du plein écran pendant l'épreuve.", "No tab switch or full-screen exit during the exam.")
           : tr(`Rời tab ${luot.roi_tab ?? 0} lần · thoát toàn màn hình ${luot.thoat_toan_man ?? 0} lần · tổng ${luot.giay_roi ?? 0} giây ngoài phòng thi${luot.tu_nop ? " · bị tự nộp" : ""}.`,
             `Onglet quitté ${luot.roi_tab ?? 0} fois · plein écran quitté ${luot.thoat_toan_man ?? 0} fois · ${luot.giay_roi ?? 0} s hors de la salle${luot.tu_nop ? " · envoi automatique" : ""}.`,
             `Left the tab ${luot.roi_tab ?? 0} times · exited full screen ${luot.thoat_toan_man ?? 0} times · ${luot.giay_roi ?? 0} s away${luot.tu_nop ? " · auto-submitted" : ""}.`)}
-        {" "}{huyHieu ? tr("Đạt huy hiệu Thi Liêm Chính.", "Badge d'intégrité obtenu.", "Integrity badge earned.") : tr("Chưa đủ điều kiện huy hiệu.", "Badge non obtenu.", "Badge not earned.")}
+        {" "}{huyHieu ? tr("Đạt dấu Hoàn thành Liêm chính.", "Sceau d'intégrité obtenu.", "Integrity seal earned.") : tr("Chưa đủ điều kiện huy hiệu.", "Badge non obtenu.", "Badge not earned.")}
       </p>
       <p className="m-0 mt-1 text-[11px] text-white/70">{tr("Số liệu do trình duyệt ghi lại trong lúc thi, không phải giám sát bằng camera.", "Données relevées par le navigateur pendant l'épreuve, sans caméra.", "Recorded by the browser during the exam, no camera.")}</p>
     </div>

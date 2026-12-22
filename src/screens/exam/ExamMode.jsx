@@ -152,7 +152,7 @@ function HopChonThi({ e, so, MAU_KY, coVip, trangThai, soThiSinh, liemChinh, maF
               {trangThai
                 ? <span className="inline-flex items-center gap-1 rounded-full bg-ok-soft px-2.5 py-1 text-ok"><Trophy size={12} /> {trangThai}</span>
                 : <span className="rounded-full bg-surface2 px-2.5 py-1 text-soft">{tr("Chưa làm", "Pas encore fait", "Not taken yet")}</span>}
-              {liemChinh && <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-1 text-primary"><ShieldCheck size={12} /> {tr("Thi Liêm Chính", "Examen intègre", "Integrity exam")}</span>}
+              {liemChinh && <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-1 text-primary"><ShieldCheck size={12} /> {tr("Hoàn thành Liêm chính", "Intégrité validée", "Integrity completed")}</span>}
               {e.chi_vip && <span className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-extrabold text-amber-950"><Crown size={10} /> {coVip ? "VIP" : tr("Cần VIP", "VIP requis", "VIP only")}</span>}
               <span className="inline-flex items-center gap-1 text-soft"><Clock size={12} />{gioPhut(e.duration_min ?? 0)}</span>
             </div>
@@ -313,13 +313,14 @@ function ManCho({ dsDe, chon, paper, onStart, dangTai, lamPhanNoi, setLamPhanNoi
     } else phut = deDangChon ? tongPhut : null;
     const khoaVip = !!deSanh?.chi_vip && !coVip;
     const hetLuot = !ky && conLuot === 0;
+    const lyDoMic = tr("Thử micro trước", "Testez d'abord le micro", "Test the microphone first");
     const [chan, lyDo] = dangTai || !deDangChon ? [true, tr("Đang tải đề…", "Chargement du sujet…", "Loading exam…")]
       /* Không có phiên máy chủ thì không cho vào (phienMayChu.js): chưa hỏi xong và không có là hai câu khác nhau. */
       : phienThuc !== true ? [true, phienThuc === null ? tr("Đang kiểm phiên đăng nhập…", "Vérification de la session…", "Checking your session…") : tr("Cần đăng nhập lại", "Reconnexion nécessaire", "Sign-in required")]
       : khoaVip ? [true, tr("Cần VIP", "VIP requis", "VIP only")]
       : !deDangChon.sections?.length ? [true, tr("Đề chưa có phần nào", "Sujet vide", "Empty exam")]
       : hetLuot ? [true, tr("Hết lượt thi cả đề hôm nay", "Plus d'essai complet aujourd'hui", "No full-exam attempts left today")]
-      : lamNoi && !micOk ? [true, tr("Thử micro trước", "Testez d'abord le micro", "Test the microphone first")]
+      : lamNoi && !micOk ? [true, lyDoMic]
       : [false, ""];
     const canhBao = <>
       {hetLuot && (
@@ -363,7 +364,7 @@ function ManCho({ dsDe, chon, paper, onStart, dangTai, lamPhanNoi, setLamPhanNoi
           micOk={micOk} setMicOk={setMicOk}
           conLuot={conLuot != null ? `${conLuot}/${luot.gioi_han}` : null}
           mienLuot={!!ky} laVip={!!luot?.vip}
-          chan={chan} chanLyDo={lyDo} canhBao={canhBao}
+          chan={chan} chanLyDo={lyDo} choMic={chan && lamNoi && !micOk && lyDo === lyDoMic} canhBao={canhBao}
           onQuayLai={() => { phat("bam"); setSanh(null); }}
           onVao={async (opts) => {
             const loi = await onStart({ ...opts, kyNang: ky });
@@ -1439,7 +1440,7 @@ function BaoCaoLiemChinh({ bc }) {
           <span aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-white/10" />
           <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-white/15 ring-4 ring-white/30"><ShieldCheck size={32} /></span>
           <p className="m-0 mt-3 text-[11px] font-extrabold uppercase tracking-[0.2em] text-white/80">{tr("Huy hiệu", "Badge", "Badge")}</p>
-          <p className="m-0 mt-1 text-xl font-extrabold">{tr("Thi Liêm Chính · Chuẩn Phòng Thi Thật", "Examen intègre · Conditions réelles", "Integrity exam · Real exam conditions")}</p>
+          <p className="m-0 mt-1 text-xl font-extrabold">{tr("Hoàn thành Liêm chính · Chuẩn Hội đồng thi", "Intégrité validée · Conditions officielles", "Integrity completed · Official exam board")}</p>
           <p className="m-0 mt-1 text-xs text-white/85">{tr("Bạn làm trọn đề trong toàn màn hình, không rời phòng thi. Huy hiệu hiện trên thẻ đề và trong Kết quả thi.", "Sujet complet en plein écran, sans quitter la salle. Le badge apparaît sur la fiche du sujet et dans vos résultats.", "Full exam in full screen without leaving the room. The badge shows on the exam card and in your results.")}</p>
         </div>
       )}
@@ -2133,8 +2134,8 @@ export default function ExamMode({ name, loai = "delf", gioiThieu = null }) {
         <div className="hidden items-center gap-1.5 rounded-full border border-solid border-line bg-surface px-2.5 py-1 font-sans text-[11px] font-extrabold text-ink sm:flex" role="status"
           title={hoTroToanMan ? (toanMan ? tr("Toàn màn hình", "Plein écran", "Full screen") : tr("Ngoài toàn màn hình", "Hors plein écran", "Not full screen")) : tr("Giám sát rời tab", "Surveillance des onglets", "Tab monitoring")}>
           <span aria-hidden className={`h-2 w-2 rounded-full ${hopLe ? "bg-ok motion-safe:animate-pulse" : "bg-warn"}`} />
-          <ShieldCheck size={13} className="text-primary" aria-hidden />
-          <span className="hidden lg:inline">{tr("Liêm chính", "Intégrité", "Integrity")}</span>
+          <span aria-hidden>🛡️</span>
+          <span className="hidden lg:inline">{tr("Phòng thi giám sát", "Salle surveillée", "Proctored room")}</span>
           {hoTroToanMan && !toanMan && demThoat == null && (
             <button type="button" onClick={vaoToanMan}
               className="cursor-pointer rounded-full border-0 bg-primary px-2 py-0.5 font-sans text-[10px] font-extrabold text-on-primary">

@@ -211,7 +211,7 @@ function Luot({ s, onTuCham, i = 0, liemChinh = false, luot = null }) {
       </BangKetLuan>
       {liemChinh && (
         <p className="m-0 mt-3 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-indigo-700 to-primary px-3 py-1 text-xs font-extrabold text-white shadow">
-          <ShieldCheck size={13} /> {tr("Thi Liêm Chính · Chuẩn Phòng Thi Thật", "Examen intègre · Conditions réelles", "Integrity exam · Real exam conditions")}
+          <span aria-hidden>🛡️</span> {tr("Hoàn thành Liêm chính · Chuẩn Hội đồng thi", "Intégrité validée · Conditions officielles", "Integrity completed · Official exam board")}
         </p>
       )}
 

@@ -1470,7 +1470,7 @@ function Preview() {
     ["/etudiant/tham-tu-mau", "Thám tử Léon (mức vừa)"],
     ["/etudiant/tham-tu-de", "Thám tử Léon (mức dễ)"],
     ["/etudiant/hoan-ho-so", "Hoàn thiện hồ sơ (mới đăng ký)"],
-    ["/etudiant/bao-cao-liem-chinh", "Kết quả thi cực căng (báo cáo liêm chính)"],
+    ["/etudiant/bao-cao-liem-chinh", "Kết quả Phòng thi giám sát (báo cáo liêm chính)"],
     ["/etudiant/tai-khoan-moi", "Trang Tài khoản"],
     ["/etudiant/phan-nghe", "Phần nghe 2 bài (thi thử)"],
     ["/etudiant/phan-thi", "Một phần thi thử"],
