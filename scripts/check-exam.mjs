@@ -629,5 +629,30 @@ t("đầu vào null không làm nổ", gomTheoKyNang(null).length, 0);
   t("khung có mẫu thư trang trọng với Veuillez agréer", /trang_trong:/.test(vk) && /Veuillez agréer/.test(vk), true);
   t("thanh hành động khung dính đáy", /sticky bottom-0[^"]*bg-surface\/95[^"]*backdrop-blur/.test(vk) || /sticky bottom-0[^"]*backdrop-blur/.test(vk), true);
 }
+/* ── Studio Chữa Đề + điện thoại 390px (22/12, Phần 4) ──
+ * Lỗi thật: Studio bung 1028px trên điện thoại; TCF Nghe để nửa màn hình báo « chưa có lời nghe » dù mỗi câu
+ * có lời chép; nút « Nghe đoạn chứa đáp án » và dòng « tô xanh » hiện khi không có audio / không có chỗ tô;
+ * nhãn « Câu N » dính chữ (« toujoursCâu 8 ») và gãy dòng; avatar topbar bị cắt ở 390px. */
+{
+  const xl = boChuThichJs(readFileSync(new URL("../src/screens/exam/XemLaiBaiThi.jsx", import.meta.url), "utf8"));
+  t("Studio: khung cố định h-[100dvh] w-full max-w-[100vw]", /fixed inset-0[^"]*h-\[100dvh\][^"]*w-full[^"]*max-w-\[100vw\]/.test(xl), true);
+  t("Studio: không còn min-w-[…] cứng", /min-w-\[\d/.test(xl), false);
+  t("Studio: màn hẹp dùng chế độ tab", /che=\{!manRong \? "tab"/.test(xl), true);
+  t("Studio: chỉ chỗ đáp án ở chế độ tab tự sang tab văn bản", /cheDo === "tab" && tab !== "van"\) \{ setTab\("van"\)/.test(xl), true);
+  t("Studio: TCF Nghe gom lời chép từng câu sang cột trái", /<LoiNgheTungCau /.test(xl) && /q\.payload\?\.audio && String\(q\.answer_key\?\.model/.test(xl), true);
+  t("Studio: không có ngữ liệu thì một cột (không cột trắng)", /const cheDo = coNguLieu \? che : "mot"/.test(xl), true);
+  t("Studio: nút Nghe đoạn chứa đáp án chỉ khi có audio", /laCO && onNghe && \(p\.audio \|\| onNghe\.coAudioChung\)/.test(xl), true);
+  t("Studio: dòng « tô xanh » chỉ khi câu có chỗ tô", /laCO && coCho && \(/.test(xl), true);
+  t("Studio: tài liệu riêng của câu không bật « Chỉ chỗ »", /<VanBanDapAn html=\{p\.doc\}[^>]*onCo=/.test(xl), false);
+  t("Studio: nhãn Câu N là span de-dap-nhan, không phải sup", /"de-dap-nhan"/.test(xl) && !/createElement\("sup"\)/.test(xl), true);
+  const css = readFileSync(new URL("../src/styles/base.css", import.meta.url), "utf8");
+  t("nhãn Câu N: nowrap + inline-flex + lề", /\.de-dap-nhan \{[^}]*inline-flex[^}]*white-space: nowrap[^}]*margin: 0 \.25rem/.test(css), true);
+  const tb = readFileSync(new URL("../src/layout/Topbar.jsx", import.meta.url), "utf8");
+  const xp = readFileSync(new URL("../src/layout/XPBadge.jsx", import.meta.url), "utf8");
+  t("topbar < 430px: gap-1, vạch ngăn ẩn", /gap-1 min-\[430px\]:gap-1\.5/.test(tb) && /hidden h-6 w-px[^"]*min-\[430px\]:block/.test(tb), true);
+  t("pill XP < 430px: px-2, ẩn vạch hạn mức", /px-2 py-1\.5 min-\[430px\]:gap-1\.5 min-\[430px\]:px-3/.test(xp) && /hidden h-1\.5 w-8[^"]*min-\[430px\]:block/.test(xp), true);
+  const bc = boChuThichJs(readFileSync(new URL("../src/screens/exam/BaoCaoThi.jsx", import.meta.url), "utf8"));
+  t("bản đồ câu: nhãn bài là dòng riêng trên điện thoại", /w-full shrink-0 text-\[11px\][^"]*sm:w-24/.test(bc), true);
+}
 console.log(fail ? `\n${pass} đạt, ${fail} hỏng` : `\n${pass} đạt, 0 hỏng`);
 process.exit(fail ? 1 : 0);

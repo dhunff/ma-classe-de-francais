@@ -58,7 +58,8 @@ export default function Topbar({
           </div>
         )}
 
-        <div className="ml-auto flex items-center gap-1.5 md:gap-2">
+        {/* 22/12, Phần 4: màn < 430px (390 × 844) thì khoảng cách gap-1 và bỏ vạch ngăn, để ảnh đại diện góc phải luôn hiện trọn. */}
+        <div className="ml-auto flex min-w-0 items-center gap-1 min-[430px]:gap-1.5 md:gap-2">
           <SearchBox session={session} query={query} onQuery={onQuery} t={t} />
 
           <div className="flex items-center rounded-full bg-surface2 p-0.5">
@@ -82,7 +83,7 @@ export default function Topbar({
               ]} />
               {/* XP ngay trước ảnh đại diện — chỉ học sinh có số dư XP. */}
               {session?.role === "eleve" && <XPBadge t={t} />}
-              <span aria-hidden className="mx-1 h-6 w-px shrink-0 bg-line" />
+              <span aria-hidden className="mx-1 hidden h-6 w-px shrink-0 bg-line min-[430px]:block" />
               <AvatarMenu
                 session={session}
                 t={t}

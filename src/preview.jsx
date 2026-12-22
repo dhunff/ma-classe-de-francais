@@ -119,6 +119,17 @@ const XEM_LAI_MAU = [
             ] },
             { attempt_id: "a2", code: "CO", title: "TCF Canada : Compréhension orale", questions: [
               { id: "t1", type: "qcm", prompt: "Écoutez les quatre propositions. Choisissez celle qui correspond à l'image.", payload: { audio: "x.mp3", anh: "https://ouch-prod-var-cdn.icons8.com/rh/illustrations/previews/faWP68YLZ2-CC9Ih.webp", options: ["", "", "", ""] }, answer_key: { answer: 1, model: "A. Une femme dort sous un arbre. B. Une jeune femme lit, allongée sur une couverture. C. Une femme court. D. Une femme écrit." }, raw: 3, correct: false, explanation: "La jeune femme est allongée sur une couverture et lit un livre." },
+              /* Phần 4: câu TCF có audio riêng + lời chép, chỗ chứa đáp án trích trong lời giải → lời nghe từng câu ở cột trái. */
+              { id: "t2", type: "qcm", prompt: "Où se retrouvent les deux amis ?", payload: { audio: "x2.mp3", options: ["À la gare", "Au café", "Au cinéma", "Au musée"] }, answer_key: { answer: 1, model: "– On se retrouve où samedi ?\n– Au café en face de la gare, vers dix heures." }, raw: 0, correct: false, explanation: "« Au café en face de la gare » : la gare est seulement un repère." },
+              { id: "t3", type: "qcm", prompt: "Que doit faire le client ?", payload: { audio: "x3.mp3", options: ["Rappeler demain", "Passer au magasin", "Envoyer un mail", "Attendre"] }, answer_key: { answer: 0, model: "Bonjour, votre commande n'est pas encore arrivée. Merci de nous rappeler demain matin." }, raw: 0, correct: true, explanation: "« Merci de nous rappeler demain matin »." },
+            ] },
+            /* Phần 4: bài Nghe DELF có audio chung nhưng KHÔNG có lời nghe (khách gọi xem_loi_nghe không được): một cột, không nút « Chỉ chỗ » chết. */
+            { attempt_id: "a3", code: "CO", exercise_id: "khong-loi", title: "Écoute B1 : une annonce", audio_url: "khong-co.mp3", questions: [
+              { id: "c1", type: "qcm", prompt: "L'annonce concerne…", payload: { options: ["un retard", "une grève", "un changement de quai"] }, answer_key: { answer: 2 }, raw: 0, correct: false, explanation: "« Le train partira de la voie 7 »." },
+            ] },
+            /* Phần 4: Đọc TCF, mỗi câu một tài liệu ngắn ngay trên câu → không có nút « Chỉ chỗ đáp án trong bài ». */
+            { attempt_id: "a4", code: "CE", title: "TCF Canada : Compréhension écrite", questions: [
+              { id: "e1", type: "qcm", prompt: "Ce message annonce…", payload: { doc: "<p>Fermeture exceptionnelle de la piscine le lundi 3 mars pour travaux.</p>", options: ["une ouverture", "une fermeture", "des cours", "un tarif"] }, answer_key: { answer: 1 }, raw: 1, correct: true, explanation: "« Fermeture exceptionnelle de la piscine »." },
             ] },
           ];
 /* 22/12: luật đầu thẻ Kết quả thi (Scoring & Exam Rules), dữ liệu giả, không gọi máy chủ (attemptIds rỗng). */

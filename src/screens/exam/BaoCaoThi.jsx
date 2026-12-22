@@ -177,8 +177,9 @@ export function BanDoPhanTich({ s, dl, onMoStudio }) {
           <p className="m-0 mt-1 text-xs text-soft">{tr("Bấm vào một ô để mở đúng câu đó trong Studio Chữa Đề.", "Cliquez sur une case pour ouvrir la question dans le studio de correction.", "Click a box to open that question in the review studio.")}</p>
           <div className="mt-3 grid gap-2.5">
             {nhom.map((g) => (
+              /* 22/12, Phần 4: điện thoại thì nhãn « ĐỌC · BÀI 1 » thành dòng tiêu đề nhỏ trên lưới ô (w-full), từ sm mới nằm cạnh. */
               <div key={g.bi} className="flex flex-wrap items-center gap-1.5">
-                <span className="w-24 shrink-0 text-[11px] font-extrabold uppercase tracking-wide text-soft">{g.ten}</span>
+                <span className="w-full shrink-0 text-[11px] font-extrabold uppercase tracking-wide text-soft sm:w-24">{g.ten}</span>
                 {g.o.map((x) => (
                   <button key={x.id} type="button" onClick={() => onMoStudio({ baiIdx: x.baiIdx, so: x.so })}
                     aria-label={`${g.ten}, ${tr("câu", "question", "question")} ${x.so}: ${x.tt ? NHAN_O()[x.tt] : tr("chưa chấm", "non noté", "not graded")}`}
