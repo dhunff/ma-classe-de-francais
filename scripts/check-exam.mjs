@@ -654,5 +654,20 @@ t("đầu vào null không làm nổ", gomTheoKyNang(null).length, 0);
   const bc = boChuThichJs(readFileSync(new URL("../src/screens/exam/BaoCaoThi.jsx", import.meta.url), "utf8"));
   t("bản đồ câu: nhãn bài là dòng riêng trên điện thoại", /w-full shrink-0 text-\[11px\][^"]*sm:w-24/.test(bc), true);
 }
+/* ── Nền khu học sinh + dải đầu Thi thử (22/12) ── */
+{
+  const doc = (f) => boChuThichJs(readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8"));
+  const dd = doc("screens/exam/DaiDauThi.jsx"), em = doc("screens/exam/ExamMode.jsx"), al = doc("layout/AppLayout.jsx");
+  const css = doc("styles/base.css"), tk = doc("styles/tokens.css");
+  t("nền học sinh: ba biến khai ở cả bản sáng lẫn bản tối", ["nen-luoi", "quang-1", "quang-2"].every((v) => tk.split(`--mcf-${v}:`).length === 3), true);
+  t("nền học sinh: không bắt chuột, tự khoá tràn", /mcf-nen-hoc[^"]*pointer-events-none[^"]*overflow-hidden/.test(al), true);
+  t("nền học sinh: chỉ dựng ở vỏ app, không ở màn thi", /mcf-nen-hoc/.test(em) || /mcf-nen-hoc/.test(dd), false);
+  t("phòng thi: lớp phủ có nền đặc", /id="mcf-phong-thi"[\s\S]{0,600}?overflow-y-auto bg-bg(?![\w/])/.test(em), true);
+  t("dải đầu: chữ trôi đứng yên khi giảm chuyển động", /prefers-reduced-motion: reduce\) \{ \.mcf-chu-troi \{ animation: none/.test(css), true);
+  t("dải đầu: tối đa 6 phần tử chuyển động (chữ + Léon)", (dd.match(/const CHU = \[(.*)\];/)?.[1].match(/\["/g)?.length ?? 99) + 1 <= 6, true);
+  t("dải đầu: không dùng primary (bản tối thành xanh nhạt)", /(from|via|to)-primary/.test(dd), false);
+  t("dải đầu: không có màu hex", /#[0-9a-fA-F]{3,8}(?![\w])/.test(dd), false);
+  t("sảnh thi và Kết quả thi dùng chung dải đầu", /<DaiDauThi kieu=\{loai\}/.test(em) && /<DaiDauThi kieu="ket_qua"/.test(doc("screens/student/ExamResults.jsx")), true);
+}
 console.log(fail ? `\n${pass} đạt, ${fail} hỏng` : `\n${pass} đạt, 0 hỏng`);
 process.exit(fail ? 1 : 0);

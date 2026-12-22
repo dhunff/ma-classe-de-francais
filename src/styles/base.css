@@ -853,3 +853,15 @@ html.mcf-dark-root .leon-chat[data-chu-de="keo-ngot"], .mcf-dark .leon-chat[data
 @keyframes mcfDemSo { from { opacity: 0; transform: scale(1.6); } to { opacity: 1; transform: none; } }
 .mcf-dem-so { animation: mcfDemSo .45s cubic-bezier(.23,1,.32,1) both; }
 @media (prefers-reduced-motion: reduce) { .mcf-may-troi, .mcf-tho, .mcf-khoi-cafe, .mcf-tia-bay, .mcf-dem-so { animation: none; } }
+
+/* Nền khu học sinh (22/12). Quầng là radial-gradient chứ không phải blur-3xl: cùng hình, không tốn lớp lọc. */
+.mcf-nen-hoc { background: radial-gradient(circle 420px at 100% 0%, var(--mcf-quang-1), transparent), radial-gradient(circle 460px at 0% 100%, var(--mcf-quang-2), transparent); }
+.mcf-nen-hoc::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(var(--mcf-nen-luoi) 1.2px, transparent 1.2px); background-size: 24px 24px; -webkit-mask-image: linear-gradient(to bottom, #000 30%, rgb(0 0 0 / .35)); mask-image: linear-gradient(to bottom, #000 30%, rgb(0 0 0 / .35)); }
+/* Dải đầu nhóm Thi thử (DaiDauThi.jsx): lưới trắng, chữ có dấu trôi, hai mép sóng cắt bằng mask. */
+.mcf-luoi-trang { background-image: linear-gradient(rgb(255 255 255 / .09) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .09) 1px, transparent 1px); background-size: 32px 32px; }
+@keyframes mcfChuTroi { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-12px) rotate(5deg); } }
+.mcf-chu-troi { animation: mcfChuTroi 10s ease-in-out infinite; }
+.mcf-song-truoc, .mcf-song-sau { -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-size: 100% calc(100% - 47px), 100% 48px; mask-size: 100% calc(100% - 47px), 100% 48px; -webkit-mask-position: top, bottom; mask-position: top, bottom; }
+.mcf-song-truoc { -webkit-mask-image: linear-gradient(#000, #000), var(--song); mask-image: linear-gradient(#000, #000), var(--song); --song: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 80' preserveAspectRatio='none'%3E%3Cpath d='M0 34 C180 64 360 4 540 24 C720 44 900 70 1080 40 C1260 10 1350 24 1440 34 V0 H0 Z'/%3E%3C/svg%3E"); }
+.mcf-song-sau { -webkit-mask-image: linear-gradient(#000, #000), var(--song); mask-image: linear-gradient(#000, #000), var(--song); --song: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 80' preserveAspectRatio='none'%3E%3Cpath d='M0 56 C200 20 420 78 700 62 C960 46 1180 30 1440 72 V0 H0 Z'/%3E%3C/svg%3E"); }
+@media (prefers-reduced-motion: reduce) { .mcf-chu-troi { animation: none; } }

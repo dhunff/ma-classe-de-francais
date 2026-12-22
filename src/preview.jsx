@@ -168,7 +168,8 @@ function KetQuaLuatThu() {
     { exam_id: "de3", bat_dau: "2026-12-20T07:00:00Z", ket_thuc: "2026-12-20T10:00:00Z", che_do: "thuong", roi_tab: 0, thoat_toan_man: 0, tu_nop: 0, giay_roi: 0 },
   ];
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6">
+    <div className="mx-auto max-w-5xl py-6 sm:px-4">
+      <DaiDauKetQua />
       <DanhSachKetQua sittings={tat} dsLuot={dsLuot} onTuCham={() => {}} duLieuThu={XEM_LAI_MAU} />
     </div>
   );
@@ -569,7 +570,7 @@ import NhanXetCauNgan from "./screens/student/NhanXetCauNgan.jsx";
 import NhanXetTCF from "./screens/exam/NhanXetTCF.jsx";
 import XemLaiBaiThi from "./screens/exam/XemLaiBaiThi.jsx";
 import { BaoCaoChanDoan, DongTongKet, TomTatLiemChinh } from "./screens/exam/BaoCaoThi.jsx";
-import { DanhSachKetQua } from "./screens/student/ExamResults.jsx";
+import { DanhSachKetQua, DaiDauKetQua } from "./screens/student/ExamResults.jsx";
 import { BangKetLuan } from "./screens/exam/KetQuaVisual.jsx";
 import PaymentModal from "./screens/student/PaymentModal.jsx";
 import HoiLeon from "./shared/HoiLeon.jsx";

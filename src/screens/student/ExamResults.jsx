@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { ShieldCheck, Trophy, Clock, MessageSquare, ClipboardCheck, PenLine, ArrowLeft, SearchCheck, RotateCcw, ChevronDown, ChevronUp, LayoutGrid, Grid3x3, CalendarCheck, Medal, Target, EyeOff } from "lucide-react";
 import PESelfEvaluation from "./PESelfEvaluation.jsx";
 import POSelfEvaluation from "./POSelfEvaluation.jsx";
+import DaiDauThi from "../exam/DaiDauThi.jsx";
 import { Mic, TrendingUp, TrendingDown, ArrowRight } from "lucide-react";
 import { loadMyExamResults } from "../../shared/examResults.js";
 import { NGUONG_PHAN, NGUONG_TONG } from "../exam/examPaper.js";
@@ -40,6 +41,13 @@ function GoiYThi({ attemptIds, level }) {
   if (!nhan.length) return null;
   return <div className="flex justify-center"><GoiYNguPhap nhan={nhan} level={level} /></div>;
 }
+
+/* Dải đầu trang; tách riêng để /preview.html dựng được (trang thật cần đăng nhập). */
+export const DaiDauKetQua = () => (
+  <DaiDauThi kieu="ket_qua" cam="hoc" phai={<NutTieng />}
+    tieuDe={tr("Kết quả thi thử", "Résultats des examens blancs", "Mock exam results")}
+    moTa={tr("Điểm từng phần và phiếu nhận xét AI cho bài viết.", "Notes par partie et évaluation IA de la production écrite.", "Scores per part and AI feedback on your writing.")} />
+);
 
 /* Kết quả thi thử — màn hình của học sinh.
  *
@@ -366,7 +374,7 @@ export function Luot({ s, onTuCham, i = 0, liemChinh = false, luot = null, mo = 
   const coPhieu = s.sections.filter(coNoiDung);
   const onVietLai = VIET_LAI_SAN_SANG ? (p, sec) => setVietLai({ p, sec }) : null;
   return (
-    <li className="mcf-cau-vao list-none rounded-3xl border border-solid border-line bg-surface p-4 shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
+    <li className="mcf-cau-vao min-w-0 list-none rounded-3xl border border-solid border-line bg-surface p-4 shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
       {onMo && (
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <span className="text-[11px] font-extrabold uppercase tracking-wide text-soft">{tr("Báo cáo đang mở", "Rapport ouvert", "Open report")}</span>
@@ -476,9 +484,9 @@ export function DanhSachKetQua({ sittings, dsLiemChinh = [], dsLuot = [], onTuCh
   const Bento = ({ icon: Icon, nhan, chu, phu, nen, mau, children }) => (
     <div className="group relative overflow-hidden rounded-2xl border border-solid border-line bg-surface p-4 transition hover:-translate-y-0.5 hover:shadow-lg">
       <span aria-hidden className={`absolute -right-6 -top-6 h-20 w-20 rounded-full opacity-70 blur-xl ${nen}`} />
-      <div className="relative flex items-start gap-3">
+      <div className="relative flex items-start gap-3 max-sm:flex-col max-sm:gap-2">
         <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${nen} ${mau}`}><Icon size={19} /></span>
-        <div className="min-w-0 flex-1">
+        <div className="w-full min-w-0 flex-1">
           <p className="m-0 text-[11px] font-extrabold uppercase leading-tight tracking-wide text-soft">{nhan}</p>
           {children ?? <p className="m-0 mt-1 text-xl font-extrabold tabular-nums leading-tight text-ink [overflow-wrap:anywhere] sm:text-2xl">{chu}</p>}
           {phu && <p className="m-0 mt-0.5 truncate text-xs text-soft">{phu}</p>}
@@ -488,7 +496,8 @@ export function DanhSachKetQua({ sittings, dsLiemChinh = [], dsLuot = [], onTuCh
   );
   return (
     <>
-      <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {/* Trồi lên đè mép sóng của dải đầu. */}
+      <div className="relative -mt-12 grid grid-cols-2 gap-3 px-3 sm:px-6 lg:grid-cols-4">
         <Bento icon={ClipboardCheck} nen="bg-primary-soft" mau="text-primary" nhan={tr("Số đề đã hoàn thành", "Sujets terminés", "Papers completed")} chu={tk.soDe} />
         <Bento icon={Medal} nen="bg-warn-soft" mau="text-warn" nhan={tr("Kết quả tốt nhất", "Meilleur résultat", "Best result")} chu={tk.totNhat?.chu ?? "–"} phu={tk.totNhat?.ky} />
         <Bento icon={ShieldCheck} nen="bg-primary-soft" mau="text-primary" nhan={tr("Phòng thi giám sát", "Salle surveillée", "Proctored room")} chu={tk.liemChinh} phu={tr("lượt đạt 🛡️ Liêm chính", "sceau 🛡️ d'intégrité", "🛡️ integrity seals")} />
@@ -538,7 +547,7 @@ export function DanhSachKetQua({ sittings, dsLiemChinh = [], dsLuot = [], onTuCh
             : tr("Chưa có lượt thi nào ở mục này.", "Aucune épreuve dans cette catégorie.", "No sittings in this category yet.")}
         </p>
       ) : (
-        <ul className="m-0 mt-4 grid list-none gap-2.5 p-0">
+        <ul className="m-0 mt-4 grid list-none grid-cols-[minmax(0,1fr)] gap-2.5 p-0">
           {hien.map(({ st, k, lc }, i) => (
             <Luot key={k} i={i} s={st} onTuCham={onTuCham} liemChinh={lc} luot={luotCuaBuoi(st, dsLuot)} duLieuThu={duLieuThu}
               mo={mo === k} onMo={() => setMoKhoa(mo === k ? null : k)} />
@@ -696,18 +705,8 @@ export default function ExamResults() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6">
-      <header className="mcf-cau-vao relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-700 via-primary to-indigo-600 p-6 text-white shadow-[0_20px_50px_rgba(37,99,235,0.3)]">
-        <span aria-hidden className="absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/10" />
-        <div className="relative flex items-center gap-4">
-          <Leon cam="hoc" size={104} className="mcf-leon-bay shrink-0 drop-shadow-[0_12px_18px_rgba(0,0,0,0.3)] max-sm:h-20 max-sm:w-20" />
-          <div className="min-w-0 flex-1">
-            <h1 className="m-0 text-3xl font-extrabold tracking-tight">{tr("Kết quả thi thử", "Résultats des examens blancs", "Mock exam results")}</h1>
-            <p className="m-0 mt-1 text-sm text-white/85">{tr("Điểm từng phần và phiếu nhận xét AI cho bài viết.", "Notes par partie et évaluation IA de la production écrite.", "Scores per part and AI feedback on your writing.")}</p>
-          </div>
-          <NutTieng />
-        </div>
-      </header>
+    <div className="mx-auto max-w-5xl py-6 sm:px-4">
+      <DaiDauKetQua />
 
       {loi && <p className="m-0 mt-5 rounded-xl bg-danger-soft p-4 text-sm font-semibold text-ink">{loi}</p>}
 

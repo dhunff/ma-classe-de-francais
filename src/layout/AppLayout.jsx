@@ -82,6 +82,10 @@ export default function AppLayout({
           cắt nó theo đúng khung bo góc, và nó trượt đè lên phần trắng mà
           không bao giờ liếm sang thanh bên xanh. */}
       <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-bg shadow-2xl md:rounded-l-[2.5rem]">
+        {/* 22/12: nền khu học sinh (lưới chấm + hai quầng màu, xem .mcf-nen-hoc). Đứng yên sau nội dung cuộn.
+            Lớp tự khoá tràn của nó; <main> phải `relative` thì mới vẽ lên trên lớp này. Giáo viên giữ nền phẳng.
+            KHÔNG dùng z âm + isolate: `fixed` trong màn (ManDoc…) sẽ bị nhốt dưới thanh bên. */}
+        {session?.role !== "prof" && <div aria-hidden className="mcf-nen-hoc pointer-events-none absolute inset-0 overflow-hidden" />}
         <Topbar
           session={session}
           title={titleKey ? t(titleKey) : null}
@@ -99,7 +103,7 @@ export default function AppLayout({
           onOpenMenu={() => setMenuOpen(true)}
         />
 
-        <main ref={mainRef} className="min-w-0 flex-1 overflow-y-auto px-4 pb-8 pt-4 md:px-8">
+        <main ref={mainRef} className="relative min-w-0 flex-1 overflow-y-auto px-4 pb-8 pt-4 md:px-8">
           <LeonTheoTrang path={location.pathname} className="mt-1 mb-4" />
           <Outlet context={{ query }} />
         </main>

@@ -28,6 +28,7 @@ import XemLaiBaiThi from "./XemLaiBaiThi.jsx";
 import { nhomTheoTrinhDo } from "../../shared/trinhDoDe.js";
 import { HopThoat, useGiuPhongThi, gioPhut } from "./LuotThi.jsx";
 import SanhThi from "./SanhThi.jsx";
+import DaiDauThi from "./DaiDauThi.jsx";
 import { loadMyExamResults } from "../../shared/examResults.js";
 import { isQuestionAnswered } from "../../shared/questions.js";
 
@@ -77,41 +78,41 @@ const TEN_KN = () => ({
   MS: tr("Cấu trúc MS", "Structures MS", "Structures MS"),
 });
 
-/* Thẻ đề ở thư viện. 21/12 (Phần 1) thẻ chứa luôn hai nút « Thi cả đề » / « Thi lẻ »; 22/12 (chủ dự án)
-   trả thẻ về dạng gọn như cũ (ô số đề, tên, kỹ năng, thời lượng): bấm vào thẻ mới mở HỘP CHỌN cách thi.
-   Trạng thái (điểm cao nhất / Chưa làm), huy hiệu Liêm chính, số thí sinh, Format & Thang chấm nằm trong hộp. */
+/* Thẻ đề ở thư viện. Bấm vào thẻ mới mở HỘP CHỌN cách thi (chủ dự án 22/12); trạng thái đầy đủ, huy hiệu Liêm
+   chính, Format & Thang chấm nằm trong hộp. Cùng ngày (nền Thi thử): dáng thẻ theo sáu ô kỹ năng ở trang chủ:
+   ô số đề góc trái, nhãn góc phải, biểu tượng lớn mờ ở góc dưới, vạch màu ngắn trên dòng hành động. */
 function TheDe({ e, k, so, MAU_KY, coVip, trangThai, onMo }) {
   const phu = e.title.replace(/\s*·?\s*Đề\s*\d+\s*:?\s*/, " ").replace(/\s+/g, " ").trim();
   const ma = [...new Set(e.sections.map((x) => x.code))];
   return (
     <button type="button" onClick={onMo} aria-haspopup="dialog"
-      className="mcf-cau-vao group relative flex cursor-pointer items-center gap-4 overflow-hidden rounded-3xl border-2 border-solid border-line bg-surface p-3.5 pr-4 text-left font-sans transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-[0_10px_24px_rgba(15,23,42,0.08)]"
+      className="mcf-cau-vao group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-solid border-line bg-surface p-5 text-left font-sans shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-lg"
       style={{ animationDelay: `${120 + k * 60}ms` }}>
-      <span aria-hidden className={`pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-gradient-to-br ${MAU_KY} opacity-[0.08] transition-opacity group-hover:opacity-15`} />
-      <span className={`relative grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-gradient-to-br ${MAU_KY} text-white shadow-[0_8px_18px_rgba(15,23,42,0.2)]`}>
-        <span className="text-center leading-none">
-          <span className="block text-[10px] font-extrabold uppercase tracking-[0.15em] text-white/80">{tr("Đề", "Sujet", "Exam")}</span>
-          <span className="mt-0.5 block text-[28px] font-extrabold tabular-nums">{so}</span>
+      <BookOpen aria-hidden size={120} strokeWidth={1.5} className="pointer-events-none absolute -bottom-7 -right-6 -rotate-12 text-primary opacity-[0.08]" />
+      <span className="relative flex w-full items-start justify-between gap-2">
+        <span className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br ${MAU_KY} text-white shadow-md`}>
+          <span className="text-center leading-none">
+            <span className="block text-[10px] font-extrabold uppercase tracking-[0.12em]">{tr("Đề", "Sujet", "Exam")}</span>
+            <span className="mt-0.5 block text-2xl font-extrabold tabular-nums">{so}</span>
+          </span>
         </span>
-      </span>
-      <span className="relative min-w-0 flex-1">
-        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="max-w-full shrink-0 truncate whitespace-nowrap text-[15px] font-extrabold text-ink">{phu || tenKyThi(e.level)}</span>
+        <span className="flex items-center gap-1.5">
+          {trangThai && <span className="grid h-6 w-6 place-items-center rounded-full bg-ok-soft text-ok" title={trangThai}><Trophy size={13} /></span>}
           {e.chi_vip && (
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-extrabold text-amber-950">
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-2 py-1 text-[10px] font-extrabold text-amber-950">
               <Crown size={10} /> {coVip ? "VIP" : tr("Cần VIP", "VIP requis", "VIP only")}
             </span>
           )}
-        </span>
-        <span className="mt-2 flex items-center gap-1">
-          {ma.map((c) => { const I = ICON_KN[c] ?? BookOpen; return <span key={c} title={c} className={`grid h-6 w-6 place-items-center rounded-lg bg-gradient-to-br ${MAU_KN[c] ?? "from-slate-500 to-slate-600"} text-white`}><I size={12} /></span>; })}
+          <span className="inline-flex items-center gap-1 rounded-full bg-surface2 px-2 py-1 text-[11px] font-bold tabular-nums text-soft"><Clock size={11} />{e.duration_min ?? 0}′</span>
         </span>
       </span>
-      <span className="relative flex shrink-0 flex-col items-end gap-1">
-        {trangThai
-          ? <span className="grid h-7 w-7 place-items-center rounded-full bg-ok-soft text-ok" title={trangThai}><Trophy size={14} /></span>
-          : <span className="grid h-7 w-7 place-items-center rounded-full text-soft transition-colors group-hover:text-primary"><ChevronRight size={18} /></span>}
-        <span className="inline-flex items-center gap-1 text-xs font-bold tabular-nums text-soft"><Clock size={12} />{e.duration_min ?? 0}′</span>
+      <span className="relative mt-4 block text-base font-extrabold leading-snug text-ink">{phu || tenKyThi(e.level)}</span>
+      <span className="relative mt-2 flex items-center gap-1">
+        {ma.map((c) => { const I = ICON_KN[c] ?? BookOpen; return <span key={c} title={c} className={`grid h-6 w-6 place-items-center rounded-lg bg-gradient-to-br ${MAU_KN[c] ?? "from-slate-500 to-slate-600"} text-white`}><I size={12} /></span>; })}
+      </span>
+      <span className="relative mt-auto block pt-5">
+        <span aria-hidden className={`block h-1 w-8 rounded-full bg-gradient-to-r transition-all duration-200 group-hover:w-14 ${MAU_KY}`} />
+        <span className="mt-2.5 inline-flex items-center gap-1 text-sm font-extrabold text-primary">{tr("Chọn cách thi", "Choisir le mode", "Choose a mode")} <ChevronRight size={15} className="transition-transform group-hover:translate-x-1" /></span>
       </span>
     </button>
   );
@@ -290,7 +291,7 @@ function ManCho({ dsDe, chon, paper, onStart, dangTai, lamPhanNoi, setLamPhanNoi
   }
 
   const doiTab = (lv) => { if (lv !== tab) phat("tiep"); setTab(lv); };
-  const MAU_KY = loai === "tcf" ? "from-rose-600 to-orange-500" : loai === "tcf_tp" ? "from-violet-700 to-fuchsia-500" : "from-blue-600 to-indigo-600";
+  const MAU_KY = loai === "tcf" ? "from-rose-700 to-rose-500" : loai === "tcf_tp" ? "from-violet-700 to-purple-500" : "from-blue-600 to-indigo-600";
   const conLuot = luot && !luot.khong_gioi_han ? Math.max(0, luot.gioi_han - luot.da_dung) : null;
   const vaoSanh = (e, kyNang) => {
     phat("bam");
@@ -392,54 +393,42 @@ function ManCho({ dsDe, chon, paper, onStart, dangTai, lamPhanNoi, setLamPhanNoi
 
   /* ════ THƯ VIỆN ĐỀ ════ */
   return (
-    <div id="mcf-dau-thi-thu" className="mx-auto max-w-3xl px-4 pb-8 pt-0">
-      <div className="flex flex-wrap items-center justify-end gap-3">
-        <div className="flex items-center gap-2">
-          <NutTieng />
-          <Link to="/etudiant/resultats"
-            className="inline-flex items-center gap-2 rounded-full border border-solid border-line bg-surface px-4 py-2 text-sm font-bold text-ink no-underline transition-all hover:-translate-y-0.5 hover:border-primary hover:text-primary">
-            <Trophy size={15} /> {tr("Kết quả thi của tôi", "Mes résultats", "My results")}
-          </Link>
-        </div>
-      </div>
-
+    <div id="mcf-dau-thi-thu" className="mx-auto max-w-5xl pb-8 pt-0">
       {/* Màu khối đầu phân biệt các kỳ thi (chủ dự án): DELF xanh, TCF Canada đỏ, TCF tout public tím. */}
-      <header className={`mcf-cau-vao relative mt-3 overflow-hidden rounded-3xl bg-gradient-to-br p-6 text-white ${loai === "tcf" ? "from-rose-700 via-red-600 to-orange-500 shadow-[0_20px_50px_rgba(220,38,38,0.3)]" : loai === "tcf_tp" ? "from-violet-800 via-purple-600 to-fuchsia-500 shadow-[0_20px_50px_rgba(147,51,234,0.3)]" : "from-blue-700 via-primary to-indigo-600 shadow-[0_20px_50px_rgba(37,99,235,0.3)]"}`}>
-        <span aria-hidden className="absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/10" />
-        <span aria-hidden className="absolute -bottom-20 left-1/4 h-44 w-44 rounded-full bg-sky-300/20 blur-2xl" />
-        <div className="relative flex items-center gap-4">
-          <Leon cam="co-len" size={116} className="mcf-leon-bay shrink-0 drop-shadow-[0_12px_18px_rgba(0,0,0,0.3)] max-sm:h-20 max-sm:w-20" />
-          <div className="min-w-0 flex-1">
-            <p className="m-0 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-[0.2em] text-white/80"><ShieldCheck size={14} /> {tr("Thư viện đề thi", "Bibliothèque de sujets", "Exam library")}</p>
-            <h1 className="m-0 mt-1 text-3xl font-extrabold tracking-tight">{tcf ? `${tr("Thi thử", "Examen blanc", "Mock exam")} ${tenKyThi(levelTcf)}` : tr("Thi thử DELF", "Examen blanc DELF", "DELF mock exam")}</h1>
-            <p className="m-0 mt-1 text-sm text-white/85">
-              {tr("Thi cả đề như phòng thi thật, hoặc luyện lẻ từng kỹ năng mỗi tối.", "Sujet complet comme le jour J, ou une épreuve par soir.", "Full exam like the real day, or one skill each evening.")}
-            </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {luot?.vip ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/90 px-3 py-1 text-xs font-extrabold text-amber-950"><Crown size={12} /> {tr("VIP: không giới hạn lượt", "VIP : essais illimités", "VIP: unlimited attempts")}</span>
-              ) : conLuot != null ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-3 py-1 text-xs font-extrabold">
-                  <Timer size={12} /> {tr("Hôm nay còn", "Reste aujourd'hui", "Left today")} {conLuot}/{luot.gioi_han} {tr("lượt thi cả đề", "essai(s) complet(s)", "full-exam attempt(s)")}
-                </span>
-              ) : null}
-              <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-3 py-1 text-xs font-extrabold"><Gift size={12} /> {tr("Thi lẻ: miễn phí lượt", "Épreuve isolée : sans essai", "Single skill: free")}</span>
-            </div>
-          </div>
-        </div>
-      </header>
+      <DaiDauThi kieu={loai} cam="co-len"
+        nhan={<><ShieldCheck size={14} /> {tr("Thư viện đề thi", "Bibliothèque de sujets", "Exam library")}</>}
+        tieuDe={tcf ? `${tr("Thi thử", "Examen blanc", "Mock exam")} ${tenKyThi(levelTcf)}` : tr("Thi thử DELF · DALF", "Examen blanc DELF · DALF", "DELF · DALF mock exam")}
+        moTa={tr("Thi cả đề như phòng thi thật, hoặc luyện lẻ từng kỹ năng mỗi tối.", "Sujet complet comme le jour J, ou une épreuve par soir.", "Full exam like the real day, or one skill each evening.")}
+        phai={<>
+          <Link to="/etudiant/resultats" aria-label={tr("Kết quả thi của tôi", "Mes résultats", "My results")}
+            className="inline-flex h-9 items-center gap-2 rounded-full bg-surface px-3 text-sm font-bold text-ink no-underline transition-all hover:-translate-y-0.5 hover:text-primary sm:px-4">
+            <Trophy size={15} /> <span className="max-sm:hidden">{tr("Kết quả thi của tôi", "Mes résultats", "My results")}</span>
+          </Link>
+          <NutTieng />
+        </>}>
+          {luot?.vip ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/90 px-3 py-1 text-xs font-extrabold text-amber-950"><Crown size={12} /> {tr("VIP: không giới hạn lượt", "VIP : essais illimités", "VIP: unlimited attempts")}</span>
+          ) : conLuot != null ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-black/20 px-3 py-1 text-xs font-extrabold">
+              <Timer size={12} /> {tr("Hôm nay còn", "Reste aujourd'hui", "Left today")} {conLuot}/{luot.gioi_han} {tr("lượt thi cả đề", "essai(s) complet(s)", "full-exam attempt(s)")}
+            </span>
+          ) : null}
+          <span className="inline-flex items-center gap-1 rounded-full bg-black/20 px-3 py-1 text-xs font-extrabold"><Gift size={12} /> {tr("Thi lẻ: miễn phí lượt", "Épreuve isolée : sans essai", "Single skill: free")}</span>
+      </DaiDauThi>
 
-      <div className="mt-6 flex flex-wrap items-center gap-2">
-        {!tcf && <div role="tablist" aria-label={tr("Trình độ", "Niveau", "Level")} className="no-scrollbar flex min-w-0 gap-2 overflow-x-auto pb-1">
+      {/* Trồi lên đè mép sóng của dải đầu. */}
+      <div className="relative -mt-12 px-4 sm:px-8">
+      <div className="flex flex-wrap items-center gap-2">
+        {!tcf && <div role="tablist" aria-label={tr("Trình độ", "Niveau", "Level")} className="no-scrollbar flex min-w-0 gap-2 overflow-x-auto py-1">
           {nhom.map((g, k) => {
             const dang = g.level === tab;
             return (
               <button key={g.level} type="button" role="tab" aria-selected={dang} onClick={() => doiTab(g.level)}
                 className={`mcf-cau-vao flex shrink-0 cursor-pointer flex-col items-center rounded-2xl border-2 border-solid px-5 py-2.5 font-sans transition-[transform,box-shadow,border-color] duration-200 ${
-                  dang ? "-translate-y-0.5 border-primary bg-primary text-white shadow-[0_10px_24px_rgba(37,99,235,0.3)]" : "border-line bg-surface text-ink hover:-translate-y-0.5 hover:border-primary/50"}`}
+                  dang ? "-translate-y-0.5 border-surface bg-primary text-on-primary shadow-sm" : "border-line bg-surface text-ink hover:-translate-y-0.5 hover:border-primary/50"}`}
                 style={{ animationDelay: `${80 + k * 50}ms` }}>
                 <span className="text-lg font-extrabold leading-none">{g.level}</span>
-                <span className={`mt-1 text-[11px] font-bold ${dang ? "text-white/80" : "text-soft"}`}>{g.de.length} {tr("đề", "sujet(s)", "exam(s)")}</span>
+                <span className={`mt-1 text-[11px] font-bold ${dang ? "text-on-primary" : "text-soft"}`}>{g.de.length} {tr("đề", "sujet(s)", "exam(s)")}</span>
               </button>
             );
           })}
@@ -450,9 +439,9 @@ function ManCho({ dsDe, chon, paper, onStart, dangTai, lamPhanNoi, setLamPhanNoi
         </div>
       </div>
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+      <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {deTab.length === 0 && (
-          <div className="flex items-center gap-3 rounded-2xl bg-surface2 px-5 py-4 sm:col-span-2">
+          <div className="flex items-center gap-3 rounded-2xl bg-surface2 px-5 py-4 sm:col-span-2 lg:col-span-3">
             <Leon cam="buon-ngu" size={56} />
             <p className="m-0 text-sm text-soft">{tcf
               ? tr(`Đề thi thử ${tenKyThi(levelTcf)} đang được soạn. Khi giáo viên phát hành đề, nó sẽ hiện ở đây.`, `Les sujets ${tenKyThi(levelTcf)} sont en préparation. Ils apparaîtront ici dès leur publication.`, `${tenKyThi(levelTcf)} mock exams are being prepared. They will appear here once published.`)
@@ -463,6 +452,7 @@ function ManCho({ dsDe, chon, paper, onStart, dangTai, lamPhanNoi, setLamPhanNoi
           <TheDe key={e.id} e={e} k={k} so={soDe(e, k)} MAU_KY={MAU_KY} coVip={coVip}
             trangThai={trangThaiDe(e.id)} onMo={() => { phat("bam"); setHopDe({ id: e.id, k }); }} />
         ))}
+      </div>
       </div>
       {deHop && (
         <HopChonThi e={deHop} so={soDe(deHop, hopDe.k)} MAU_KY={MAU_KY} coVip={coVip}

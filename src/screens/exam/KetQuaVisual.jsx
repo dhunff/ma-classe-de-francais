@@ -83,7 +83,7 @@ export function BangKetLuan({ tieuDe, phu, diem, toiDa, passed, tone, chu: chuRi
       <span aria-hidden className="absolute -bottom-16 left-1/3 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
       <div className="relative flex flex-wrap items-center gap-5">
         <VongDiem diem={diem} toiDa={toiDa} tone={t} />
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 max-sm:basis-full">
           {pill && <p className="m-0 mb-1.5 inline-flex rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wide">{pill}</p>}
           {tieuDe && <p className="m-0 text-xs font-extrabold uppercase tracking-[0.18em] text-white/80">{tieuDe}</p>}
           <p className="m-0 mt-1 inline-flex items-center gap-2 text-3xl font-extrabold tracking-tight"><Icon size={28} />{chu}</p>
