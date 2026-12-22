@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
-import { Swords, X, Timer, Trophy, Hourglass, Play, Send, Check, ListChecks, Search, ArrowLeft } from "lucide-react";
+import { Swords, X, Timer, Send, Check, ListChecks, Search, ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
 import { createPortal } from "react-dom";
 import XemLaiDau from "./XemLaiDau.jsx";
 import { HinhIcons8 } from "./hinhTuVung.jsx";
-import { KhungDau, MatDe, OChon, NUT_CHINH, NUT_PHU } from "./matDau.jsx";
+import { KhungDau, MatDe, OChon, NUT_CHINH, NUT_PHU, TheChoChoi, BangTran, HangTran, NUT_HANG } from "./matDau.jsx";
 import { phat } from "../../shared/amThanh.js";
 import { Avatar } from "../../shared/avatars.jsx";
 import { docDangTheoDoi } from "../../shared/xp.js";
@@ -282,60 +282,21 @@ const THE_BAN = {
     : { scale: 0.96, opacity: 0, pointerEvents: "none", transition: { duration: 0.14 } }),
 };
 
-/* Trận đến lượt mình: chồng thẻ như ở thư viện, tấm trắng phía sau nói AI đang chờ. Cả tấm là nút chơi. */
+const loiThach = (d, t) => (d.toi_thach ? t("duel.you_vs", { ten: d.doi_phuong?.name }) : t("duel.vs_you", { ten: d.doi_phuong?.name }));
+
+/* Trận đến lượt mình (thẻ chung ở matDau.jsx). */
 function TheTran({ d, i, mat, onChoi, t }) {
   const ten = d.doi_phuong?.name;
-  return (
-    <button type="button" onClick={onChoi} className="mcf-cau-vao group relative block w-full cursor-pointer border-0 bg-transparent p-0 pb-2 pt-12 text-left font-sans outline-none" style={{ animationDelay: `${Math.min(i, 8) * 45}ms`, color: MUC_BO }}>
-      <span aria-hidden className={"absolute inset-x-4 bottom-0 top-20 rounded-3xl transition-transform duration-300 group-hover:translate-y-1.5 " + NAY} style={{ background: `color-mix(in srgb, ${mat.nen} 72%, ${mat.dam})` }} />
-      <span className={"absolute inset-x-3 top-2 flex h-24 -rotate-1 items-start gap-2 rounded-3xl px-4 pt-2 shadow-[0_4px_12px_rgba(27,32,51,0.14)] transition-transform duration-300 group-hover:-translate-y-2 group-hover:-rotate-2 " + NAY} style={{ background: `color-mix(in srgb, ${mat.nen} 7%, #FFFFFF)` }}>
-        <Avatar khoa={d.doi_phuong?.avatar || ""} ten={ten} size={26} dungYen />
-        <span className="min-w-0 truncate pt-0.5 text-sm font-bold">{d.toi_thach ? t("duel.you_vs", { ten }) : t("duel.vs_you", { ten })}</span>
-      </span>
-      <span className={"relative flex h-36 flex-col justify-between overflow-hidden rounded-3xl p-5 shadow-[0_10px_22px_rgba(27,32,51,0.16)] transition-transform duration-300 group-hover:translate-y-0.5 group-focus-visible:ring-4 group-focus-visible:ring-primary group-active:scale-[0.98] " + NAY} style={{ background: mat.nen }}>
-        <span className="flex items-start justify-between gap-3">
-          <span className="line-clamp-2 text-xl font-extrabold leading-tight tracking-tight">{tenChuDe(d)}</span>
-          <span aria-hidden className="shrink-0"><HinhIcons8 id={mat.hinh} size={32} /></span>
-        </span>
-        <span className="flex items-center justify-between gap-3 text-[13px] font-bold">
-          <span>{d.ho_xong ? tr(`${ten} đã chơi xong`, `${ten} a déjà joué`, `${ten} has played`) : tr("Chưa ai chơi", "Personne n'a joué", "Nobody has played")}</span>
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-extrabold text-white" style={{ background: mat.dam }}><Play size={13} fill="currentColor" />{t("duel.play")}</span>
-        </span>
-      </span>
-    </button>
-  );
+  return <TheChoChoi onClick={onChoi} i={i} mat={mat} hinh={<HinhIcons8 id={mat.hinh} size={32} />} avatar={d.doi_phuong?.avatar} ten={ten} dong={loiThach(d, t)} tieuDe={tenChuDe(d)} nut={t("duel.play")}
+    phu={d.ho_xong ? tr(`${ten} đã chơi xong`, `${ten} a déjà joué`, `${ten} has played`) : tr("Chưa ai chơi", "Personne n'a joué", "Nobody has played")} />;
 }
 
-const BangTran = ({ children }) => <ul className="m-0 list-none overflow-hidden rounded-[1.75rem] border border-solid border-line bg-surface p-2 shadow-sm">{children}</ul>;
-
-/* Một trận mình đã chơi. Bên thắng in đậm, có cúp; hai điểm nằm cạnh nhau để so bằng mắt. */
 function Dong({ d, mat, onXemLai, t }) {
-  const kc = ketCuc(d);
-  const ten = d.doi_phuong?.name;
-  const ben = (nhan, dung, giay, thang, xong = true) => (
-    <span className={"flex min-w-0 flex-col " + (kc && !thang ? "text-soft" : "text-ink")}>
-      <span className="flex items-center gap-1 text-xs font-semibold"><span className="min-w-0 truncate">{nhan}</span>{thang && <Trophy size={12} className="shrink-0 text-warn" />}</span>
-      {xong && dung != null
-        ? <span className="whitespace-nowrap text-sm font-extrabold tabular-nums">{dung}/{d.tong}<span className="ml-1.5 text-xs font-semibold text-soft">{phutGiay(giay)}</span></span>
-        : <span className="inline-flex items-center gap-1 text-sm font-semibold text-soft"><Hourglass size={12} />{t("duel.not_played")}</span>}
-    </span>
-  );
   return (
-    <li className="flex flex-wrap items-center gap-x-4 gap-y-2.5 rounded-2xl px-2.5 py-2.5 transition-colors hover:bg-surface2">
-      <span className="relative shrink-0">
-        <span aria-hidden className="grid h-14 w-11 -rotate-3 place-items-center rounded-xl shadow-sm" style={{ background: mat.nen }}><HinhIcons8 id={mat.hinh} size={24} /></span>
-        <span className="absolute -bottom-1 -right-3 rounded-full ring-2 ring-surface"><Avatar khoa={d.doi_phuong?.avatar || ""} ten={ten} size={26} dungYen /></span>
-      </span>
-      <span className="ml-2 min-w-0 flex-1 basis-32 sm:basis-40">
-        <span className="block truncate text-sm font-extrabold text-ink">{tenChuDe(d)}</span>
-        <span className="block truncate text-[13px] text-soft">{d.toi_thach ? t("duel.you_vs", { ten }) : t("duel.vs_you", { ten })}</span>
-      </span>
-      <span className="grid w-56 grid-cols-2 gap-4 max-sm:order-1 max-sm:w-auto max-sm:flex-1 max-sm:basis-44 max-sm:gap-2">
-        {ben(t("duel.me"), d.toi_dung, d.toi_giay, kc === "thang")}{ben(ten, d.ho_dung, d.ho_giay, kc === "thua", d.ho_xong)}
-      </span>
-      {kc && <span className={"w-14 rounded-full py-1 text-center text-xs font-extrabold " + (kc === "thang" ? "bg-ok-soft text-ok" : kc === "thua" ? "bg-danger-soft text-danger" : "bg-surface2 text-ink")}>{t(kc === "thang" ? "duel.win" : kc === "thua" ? "duel.lose" : "duel.draw")}</span>}
-      <button type="button" onClick={onXemLai} className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-solid border-line bg-surface px-3 py-2 font-sans text-[13px] max-sm:order-2 font-bold text-ink transition-colors hover:border-primary hover:text-primary"><ListChecks size={14} />{tr("Xem lại", "Revoir", "Review")}</button>
-    </li>
+    <HangTran mat={mat} hinh={<HinhIcons8 id={mat.hinh} size={24} />} avatar={d.doi_phuong?.avatar} ten={d.doi_phuong?.name} tieuDe={tenChuDe(d)} phu={loiThach(d, t)} kc={ketCuc(d)}
+      toi={{ chinh: `${d.toi_dung}/${d.tong}`, phu: phutGiay(d.toi_giay) }} ho={{ chinh: d.ho_xong && d.ho_dung != null ? `${d.ho_dung}/${d.tong}` : null, phu: phutGiay(d.ho_giay) }}>
+      <button type="button" onClick={onXemLai} className={NUT_HANG}><ListChecks size={14} />{tr("Xem lại", "Revoir", "Review")}</button>
+    </HangTran>
   );
 }
 

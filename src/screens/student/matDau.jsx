@@ -1,7 +1,9 @@
 import React from "react";
-import { X } from "lucide-react";
+import { X, Play, Trophy, Hourglass } from "lucide-react";
+import { Link } from "react-router-dom";
 import { tr } from "../../shared/i18n.jsx";
 import { MUC_BO } from "../../shared/mauBo.js";
+import { Avatar } from "../../shared/avatars.jsx";
 import { HinhIcons8 } from "./hinhTuVung.jsx";
 import { choTrong } from "../../shared/choTrong.jsx";
 
@@ -59,3 +61,67 @@ export function OChon({ so, kieu = "", lang, onClick, children }) {
     </button>
   );
 }
+
+/* ── Danh sách trận: dùng chung cho Thách đấu Flashcard và sảnh Trò chơi ── */
+const NAY = " ease-[cubic-bezier(.34,1.56,.64,1)] motion-reduce:transition-none ";
+
+/* Trận đang chờ MÌNH chơi: chồng thẻ như ở thư viện, tấm trắng phía sau nói ai thách ai. Cả tấm là nút chơi. */
+export function TheChoChoi({ to, onClick, i = 0, mat, hinh, avatar, ten, dong, tieuDe, phu, nut }) {
+  const The = to ? Link : "button";
+  return (
+    <The {...(to ? { to } : { type: "button", onClick })} className="mcf-cau-vao group relative block w-full cursor-pointer border-0 bg-transparent p-0 pb-2 pt-12 text-left font-sans no-underline outline-none" style={{ animationDelay: `${Math.min(i, 8) * 45}ms`, color: MUC_BO }}>
+      <span aria-hidden className={"absolute inset-x-4 bottom-0 top-20 rounded-3xl transition-transform duration-300 group-hover:translate-y-1.5" + NAY} style={{ background: `color-mix(in srgb, ${mat.nen} 72%, ${mat.dam})` }} />
+      <span className={"absolute inset-x-3 top-2 flex h-24 -rotate-1 items-start gap-2 rounded-3xl px-4 pt-2 shadow-[0_4px_12px_rgba(27,32,51,0.14)] transition-transform duration-300 group-hover:-translate-y-2 group-hover:-rotate-2" + NAY} style={{ background: `color-mix(in srgb, ${mat.nen} 7%, #FFFFFF)` }}>
+        <Avatar khoa={avatar || ""} ten={ten} size={26} dungYen />
+        <span className="min-w-0 truncate pt-0.5 text-sm font-bold">{dong}</span>
+      </span>
+      <span className={"relative flex h-36 flex-col justify-between overflow-hidden rounded-3xl p-5 shadow-[0_10px_22px_rgba(27,32,51,0.16)] transition-transform duration-300 group-hover:translate-y-0.5 group-focus-visible:ring-4 group-focus-visible:ring-primary group-active:scale-[0.98]" + NAY} style={{ background: mat.nen }}>
+        <span className="flex items-start justify-between gap-3">
+          <span className="line-clamp-2 text-xl font-extrabold leading-tight tracking-tight">{tieuDe}</span>
+          <span aria-hidden className="shrink-0">{hinh}</span>
+        </span>
+        <span className="flex items-center justify-between gap-3 text-[13px] font-bold">
+          <span>{phu}</span>
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-extrabold text-white" style={{ background: mat.dam }}><Play size={13} fill="currentColor" />{nut}</span>
+        </span>
+      </span>
+    </The>
+  );
+}
+
+export const BangTran = ({ children }) => <ul className="m-0 list-none overflow-hidden rounded-[1.75rem] border border-solid border-line bg-surface p-2 shadow-sm">{children}</ul>;
+
+/* Một bên của trận. `chinh` null = chưa chơi; `mo`: bên không thắng, chữ nhạt đi. */
+function BenDau({ nhan, chinh, phu, thang, mo }) {
+  return (
+    <span className={"flex min-w-0 flex-col " + (mo ? "text-soft" : "text-ink")}>
+      <span className="flex items-center gap-1 text-xs font-semibold"><span className="min-w-0 truncate">{nhan}</span>{thang && <Trophy size={12} className="shrink-0 text-warn" />}</span>
+      {chinh != null
+        ? <span className="whitespace-nowrap text-sm font-extrabold tabular-nums">{chinh}{phu && <span className="ml-1.5 text-xs font-semibold text-soft">{phu}</span>}</span>
+        : <span className="inline-flex items-center gap-1 text-sm font-semibold text-soft"><Hourglass size={12} />{tr("chưa chơi", "pas encore joué", "not played")}</span>}
+    </span>
+  );
+}
+
+/* Một trận mình đã chơi. Bên thắng in đậm, có cúp; hai điểm nằm cạnh nhau để so bằng mắt. `kc`: thang | thua | hoa | null. */
+export function HangTran({ mat, hinh, avatar, ten, tieuDe, phu, kc, toi, ho, children }) {
+  return (
+    <li className="flex flex-wrap items-center gap-x-4 gap-y-2.5 rounded-2xl px-2.5 py-2.5 transition-colors hover:bg-surface2">
+      <span className="relative shrink-0">
+        <span aria-hidden className="grid h-14 w-11 -rotate-3 place-items-center rounded-xl shadow-sm" style={{ background: mat.nen }}>{hinh}</span>
+        <span className="absolute -bottom-1 -right-3 rounded-full ring-2 ring-surface"><Avatar khoa={avatar || ""} ten={ten} size={26} dungYen /></span>
+      </span>
+      <span className="ml-2 min-w-0 flex-1 basis-32 sm:basis-40">
+        <span className="block truncate text-sm font-extrabold text-ink">{tieuDe}</span>
+        <span className="block truncate text-[13px] text-soft">{phu}</span>
+      </span>
+      <span className="grid w-56 grid-cols-2 gap-4 max-sm:order-1 max-sm:w-auto max-sm:flex-1 max-sm:basis-44 max-sm:gap-2">
+        <BenDau nhan={tr("Bạn", "Vous", "You")} {...toi} thang={kc === "thang"} mo={kc && kc !== "thang"} />
+        <BenDau nhan={ten} {...ho} thang={kc === "thua"} mo={kc && kc !== "thua"} />
+      </span>
+      {kc && <span className={"w-14 rounded-full py-1 text-center text-xs font-extrabold " + (kc === "thang" ? "bg-ok-soft text-ok" : kc === "thua" ? "bg-danger-soft text-danger" : "bg-surface2 text-ink")}>{kc === "thang" ? tr("Thắng", "Gagné", "Won") : kc === "thua" ? tr("Thua", "Perdu", "Lost") : tr("Hoà", "Nul", "Draw")}</span>}
+      {children}
+    </li>
+  );
+}
+export const NUT_HANG = "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-solid border-line bg-surface px-3 py-2 font-sans text-[13px] font-bold text-ink no-underline transition-colors hover:border-primary hover:text-primary max-sm:order-2";

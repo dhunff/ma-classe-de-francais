@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Heart, Play, RotateCcw, Trophy, Volume2, Loader2, Check, X, Scale, Swords } from "lucide-react";
+import { ArrowLeft, Heart, Play, RotateCcw, Volume2, Loader2, Scale, Swords } from "lucide-react";
 import { PhatAm } from "./NgheNoi.jsx";
 import { soCau } from "../../../supabase/functions/_shared/soCau.js";
 import ThamTu from "./thamTu/ThamTu.jsx";
@@ -16,14 +16,13 @@ import { tr } from "../../shared/i18n.jsx";
 import { phat } from "../../shared/amThanh.js";
 import { Leon, LeonNoi, leonVai } from "../../shared/leon.jsx";
 import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
-import { ChanThe, HinhChim, OMau, THE_BAM } from "../../shared/TheNoiDung.jsx";
-import { TRO_CHOI, MO_NGAN, MO_THE_TROI } from "./danhMucTroChoi.js";
-import { motion, MotionConfig } from "framer-motion";
+import { TRO_CHOI } from "./danhMucTroChoi.js";
 import { MUC_CHOI, khopCap, docDanhTuGioi, docMuaChu, phuongAnNghia, docCauNghe, phuongAnCau, ghiTroChoi, docKyLuc, docXepCau, docSanLoi, docDungSai, tron } from "../../shared/troChoiNhanh.js";
 
 import { ngauNhien, datHat, boHat, hatMoi } from "../../shared/ngauNhien.js";
 import { dsDauTroChoi, taoDauTroChoi, nopDauTroChoi, loiDau } from "../../shared/troChoiDau.js";
-import { ChonCheDo, ChonKieu, ChonMuc, TheLoiThach, KetQuaDau, DauTruong } from "./DauTroChoi.jsx";
+import { ChonCheDo, ChonKieu, ChonMuc, TheLoiThach, KetQuaDau, DauTruong, LoiThachCho } from "./DauTroChoi.jsx";
+import SanhTro from "./SanhTroChoi.jsx";
 /* Ba trò chơi nhanh (27/10, migration 168). /etudiant/tro-choi là sảnh, /etudiant/tro-choi/:ma
  * là một trò. Câu hỏi dựng từ kho có sẵn (xem shared/troChoiNhanh.js); điểm, kỷ lục và XP
  * ghi qua RPC ghi_tro_choi, mỗi lượt cũng tính một ngày học cho chuỗi. */
@@ -38,134 +37,19 @@ export default function TroChoiNhanh({ dauMau, banMau }) {
 }
 
 /* ─────────── Sảnh ─────────── */
-/* 15/11 (chủ dự án: « làm lại phần các trò chơi, các trò đều có PvP hết »): khối đầu, Đấu trường
-   (lời thách đến lượt mình, đang chờ, kết quả gần đây), rồi các nhóm trò; mọi thẻ mang nhãn PvP. */
+/* Thứ tự: lời thách đến lượt mình, trò cốt truyện, trò nhanh, rồi các trận đã chơi. Thẻ trò ở SanhTroChoi.jsx. */
 function Sanh({ ds, dauMau }) {
   const [kl, setKl] = useState({});
   const [dau, setDau] = useState(dauMau);
   useEffect(() => { docKyLuc().then(setKl, () => {}); if (!dauMau) dsDauTroChoi().then(setDau); }, [dauMau]);
   return (
-    <div className="mx-auto max-w-5xl px-4 pb-16 pt-4">
+    <div className="mx-auto max-w-6xl px-4 pb-16 pt-4">
       <DaiDauTrang kieu="tro_choi" cam="yeah" khongDe tieuDe={tr("Trò chơi", "Jeux", "Games")}
         moTa={tr("Mỗi ván 1–2 phút, có XP và tính vào chuỗi ngày học. Trò nào cũng thách được bạn bè: bạn chơi trước, bạn bè chơi đúng ván đó.", "1 à 2 minutes par partie, XP et série inclus. Chaque jeu se joue aussi en duel.", "1–2 minutes per round, earns XP and counts for your streak. Every game can be a duel.")} />
-
-      <section>
-        <h2 className="m-0 flex items-center gap-2 text-lg font-extrabold text-ink"><span className="grid h-8 w-8 place-items-center rounded-xl bg-primary-soft text-primary"><Swords size={17} /></span>{tr("Đấu trường", "L'arène", "The arena")}</h2>
-        <DauTruong ds={dau} troChoi={ds} />
-      </section>
-
+      <LoiThachCho ds={dau} troChoi={ds} />
       <SanhTro ds={ds} kl={kl} />
+      <DauTruong ds={dau} troChoi={ds} />
     </div>
-  );
-}
-
-/* 16/11 (chủ dự án: « nhìn như kia giống liệt kê game quá »): thôi xếp 12 thẻ màu cùng cỡ theo năm
-   nhóm. Ba trò có cốt truyện (có ảnh Léon) lên khối lớn kiểu áp phích, một to hai nhỏ; các trò
-   1–2 phút thành thẻ nền trắng gọn (ô biểu tượng màu, một dòng mô tả), lọc theo kỹ năng bằng dải
-   nút có vệt trượt. Đổi bộ lọc thì lưới dựng lại (key) với mcf-cau-vao, KHÔNG dùng hiệu ứng thoát. */
-const NHOM_TRO = () => [
-  ["tat", tr("Tất cả", "Tout", "All")],
-  ["tu", tr("Từ vựng", "Vocabulaire", "Vocabulary")],
-  ["ng", tr("Nghe và nói", "Écoute et oral", "Listening and speaking")],
-  ["np", tr("Ngữ pháp", "Grammaire", "Grammar")],
-  ["on", tr("Ôn luyện", "Révision", "Review")],
-];
-
-function KyLuc({ ma, kl, sang }) {
-  /* Chưa chơi mức nào thì không hiện: ba dấu gạch trên mọi thẻ chỉ làm rối. */
-  if (!["de", "vua", "kho"].some((m) => kl[`${ma}:${m}`] != null)) return null;
-  return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${sang ? "bg-white/20" : "bg-surface2 text-soft"}`} title={tr("Kỷ lục Dễ · Vừa · Khó", "Records Facile · Moyen · Difficile", "Best Easy · Medium · Hard")}>
-      <Trophy size={13} />{["de", "vua", "kho"].map((m, j) => <span key={m} className="tabular-nums">{j > 0 && <span className="opacity-50"> · </span>}<span className="opacity-70">{["D", "V", "K"][j]}</span> {kl[`${ma}:${m}`] ?? "—"}</span>)}
-    </span>
-  );
-}
-const NhanPvp = ({ sang }) => (
-  <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-extrabold ${sang ? "bg-black/25" : "bg-primary-soft text-primary"}`} title={tr("Thách đấu được bạn bè", "Jouable en duel", "Playable as a duel")}><Swords size={12} /> PvP</span>
-);
-
-/* Áp phích trò có cốt truyện. `lon`: ô to bên trái. */
-function ApPhich({ x, kl, lon, i }) {
-  const { ma, Icon, nen, ten, mo, leon, pvp } = x;
-  return (
-    <Link to={`/etudiant/tro-choi/${ma}`} style={{ animationDelay: `${i * 70}ms` }}
-      className={`mcf-cau-vao group relative flex flex-col overflow-hidden rounded-3xl bg-gradient-to-br ${nen} p-6 text-white no-underline shadow-[0_16px_36px_rgba(0,0,0,0.14)] transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_24px_48px_rgba(0,0,0,0.2)] active:scale-[0.99] motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${lon ? "min-h-[300px] md:col-span-2 md:row-span-2 md:p-8" : "min-h-[214px]"}`}>
-      {leon && <img src={leon.src} alt="" aria-hidden loading="lazy" draggable={false} style={leon.kieu} className={`mcf-leon-nen pointer-events-none absolute w-auto select-none object-contain object-right-bottom transition-transform duration-500 ease-out group-hover:scale-105 ${leon.lop}`} />}
-      <span className="relative flex items-center gap-2">
-        <span className={`grid place-items-center rounded-2xl bg-white/25 ${lon ? "h-14 w-14" : "h-11 w-11"}`}><Icon size={lon ? 28 : 22} /></span>
-        {pvp !== false && <NhanPvp sang />}
-      </span>
-      <span className={`relative mt-auto block pt-6 font-extrabold leading-tight tracking-tight ${leon?.chu ?? ""} ${lon ? "text-3xl md:text-4xl" : "text-xl"}`}>{ten}</span>
-      <span className={`relative mt-1.5 block leading-snug text-white/90 ${leon?.chu ?? ""} ${lon ? "text-[15px]" : "text-sm"}`}>{lon ? (MO_NGAN[ma] ? tr(...MO_NGAN[ma]) : mo) : tr(...MO_THE_TROI[ma])}</span>
-      <span className="relative mt-4 flex flex-wrap items-center gap-2 text-sm font-bold">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-[#111] transition-transform duration-300 group-hover:translate-x-0.5"><Play size={14} className="fill-current" /> {tr("Chơi", "Jouer", "Play")}</span>
-        {lon && <KyLuc ma={ma} kl={kl} sang />}
-      </span>
-    </Link>
-  );
-}
-
-/* Thẻ gọn của trò 1–2 phút: khuôn thẻ chung (shared/TheNoiDung.jsx), màu ở ô biểu tượng và vạch chân. */
-function TheTro({ x, kl, tenNhom, i }) {
-  const { ma, den, Icon, nen, ten, pvp } = x;
-  return (
-    <Link to={den ?? `/etudiant/tro-choi/${ma}`} style={{ animationDelay: `${i * 45}ms` }}
-      className={`mcf-cau-vao ${THE_BAM} flex flex-col p-5 no-underline`}>
-      <HinhChim Icon={Icon} />
-      <span className="flex items-start justify-between gap-2">
-        <OMau mau={nen} Icon={Icon} />
-        {pvp !== false && <NhanPvp />}
-      </span>
-      <span className="mt-4 block text-[11px] font-extrabold uppercase tracking-wide text-soft">{tenNhom}</span>
-      <span className="mt-0.5 block text-base font-extrabold leading-snug text-ink">{ten}</span>
-      <span className="mt-1.5 block text-sm leading-snug text-soft">{tr(...MO_THE_TROI[ma])}</span>
-      {!den && <span className="mt-2.5 block empty:hidden"><KyLuc ma={ma} kl={kl} /></span>}
-      <ChanThe mau={nen}>{tr("Chơi", "Jouer", "Play")}</ChanThe>
-    </Link>
-  );
-}
-
-function SanhTro({ ds, kl }) {
-  const [loc, setLoc] = useState("tat");
-  const nhom = NHOM_TRO();
-  const tenNhom = Object.fromEntries(nhom);
-  const truyen = ds.filter((x) => x.leon);
-  const nhanh = ds.filter((x) => !x.leon);
-  const hien = nhanh.filter((x) => loc === "tat" || x.nhom === loc);
-  return (
-    <MotionConfig reducedMotion="user">
-      <section className="mt-9">
-        <h2 className="m-0 text-lg font-extrabold text-ink">{tr("Phiêu lưu cùng Léon", "Les aventures de Léon", "Adventures with Léon")}</h2>
-        <p className="m-0 mt-0.5 text-sm text-soft">{tr("Trò dài có cốt truyện: đọc hiểu và văn hoá Pháp, chơi nhiều buổi.", "Des jeux à histoire : lecture et culture française, sur plusieurs séances.", "Story games: reading and French culture, played over several sessions.")}</p>
-        <div className="mt-4 grid gap-4 md:grid-cols-3 md:grid-rows-2">
-          {truyen.map((x, i) => <ApPhich key={x.ma} x={x} kl={kl} lon={i === 0} i={i} />)}
-        </div>
-      </section>
-
-      <section className="mt-10">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="m-0 text-lg font-extrabold text-ink">{tr("Chơi nhanh", "Parties rapides", "Quick rounds")}</h2>
-            <p className="m-0 mt-0.5 text-sm text-soft">{tr("Mỗi ván 1–2 phút. Chọn kỹ năng bạn muốn luyện.", "1 à 2 minutes par partie. Choisissez la compétence à travailler.", "1–2 minutes a round. Pick the skill you want to train.")}</p>
-          </div>
-          <div role="tablist" aria-label={tr("Kỹ năng", "Compétence", "Skill")} className="no-scrollbar flex max-w-full gap-1 overflow-x-auto rounded-2xl bg-surface p-1 shadow-sm">
-            {nhom.map(([k, ten]) => {
-              const chon = loc === k;
-              return (
-                <button key={k} type="button" role="tab" aria-selected={chon} onClick={() => { if (!chon) phat("bam"); setLoc(k); }}
-                  className={`relative shrink-0 cursor-pointer rounded-xl border-0 bg-transparent px-3.5 py-2 font-sans text-sm font-bold transition-colors ${chon ? "text-on-primary" : "text-soft hover:text-ink"}`}>
-                  {chon && <motion.span layoutId="sanh-tro-loc" aria-hidden transition={{ type: "spring", stiffness: 420, damping: 34 }} className="absolute inset-0 rounded-xl bg-primary shadow-sm" />}
-                  <span className="relative">{ten}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-        <div key={loc} className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {hien.map((x, i) => <TheTro key={x.ma} x={x} kl={kl} tenNhom={tenNhom[x.nhom]} i={i} />)}
-        </div>
-      </section>
-    </MotionConfig>
   );
 }
 

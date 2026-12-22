@@ -1,13 +1,15 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, MotionConfig } from "framer-motion";
-import { Swords, User, Users, Search, Check, Loader2, Trophy, Handshake, Hourglass, Send, ChevronRight } from "lucide-react";
+import { Swords, User, Users, Search, Check, Loader2, Trophy, Handshake, Send } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { phat } from "../../shared/amThanh.js";
 import { Avatar } from "../../shared/avatars.jsx";
 import { Leon } from "../../shared/leon.jsx";
 import { docDangTheoDoi } from "../../shared/xp.js";
 import { ketCucDau } from "../../shared/troChoiDau.js";
+import { MAU_BO } from "../../shared/mauBo.js";
+import { TheChoChoi, BangTran, HangTran, NUT_HANG } from "./matDau.jsx";
 
 /* Các mảnh giao diện PvP dùng chung cho mọi trò chơi nhanh (15/11, migration 214). */
 
@@ -262,78 +264,59 @@ export function KetQuaDau({ dang, kq, ban, diemToi, dungToi, d }) {
   );
 }
 
-/* Đấu trường ở sảnh: lời thách đến lượt mình, lời thách đang chờ, kết quả gần đây. */
-export function DauTruong({ ds, troChoi }) {
-  if (ds === undefined) return <div className="mt-4 grid place-items-center rounded-3xl bg-surface p-6 text-soft"><Loader2 size={18} className="mcf-spin" /></div>;
-  if (ds === null) return <p className="m-0 mt-4 rounded-2xl bg-surface p-4 text-sm text-danger">{tr("Không tải được các trận đấu.", "Impossible de charger les duels.", "Couldn't load duels.")}</p>;
-  const tc = (ma) => troChoi.find((x) => x.ma === ma);
-  const denLuot = ds.filter((d) => !d.toi_moi && !d.xong);
-  const cho = ds.filter((d) => d.toi_moi && !d.xong);
-  const xong = ds.filter((d) => d.xong).slice(0, 6);
-  if (!ds.length) return (
-    <div className="mt-4 flex items-center gap-4 rounded-3xl bg-surface p-5 shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
-      <Leon cam="gian" size={72} className="shrink-0" />
-      <div>
-        <p className="m-0 font-extrabold text-ink">{tr("Chưa có trận nào", "Aucun duel pour l'instant", "No duels yet")}</p>
-        <p className="m-0 mt-1 text-sm text-soft">{tr("Mở một trò bên dưới, chọn « Thách bạn bè »: bạn chơi trước, bạn bè nhận thông báo và chơi đúng ván đó.", "Ouvrez un jeu, choisissez « Défier un ami » : vous jouez, votre ami rejoue la même partie.", "Open a game, pick “Challenge a friend”: you play first, your friend replays the same round.")}</p>
+/* Các trận ở sảnh, cùng thẻ và hàng với Thách đấu Flashcard (matDau.jsx). */
+const cuaTro = (troChoi, d) => { const g = troChoi.find((x) => x.ma === d.tro_choi); return g && { g, mat: MAU_BO[g.mau] }; };
+
+/* Lời thách đến lượt mình: lên đầu sảnh, không có thì không chiếm chỗ. */
+export function LoiThachCho({ ds, troChoi }) {
+  const cho = (ds || []).filter((d) => !d.toi_moi && !d.xong && cuaTro(troChoi, d));
+  if (!cho.length) return null;
+  return (
+    <section className="mb-9">
+      <h2 className="m-0 text-lg font-extrabold tracking-tight text-ink">{tr("Đến lượt bạn", "À vous de jouer", "Your turn")}</h2>
+      <div className="grid gap-x-5 gap-y-4 min-[480px]:grid-cols-2 lg:grid-cols-3">
+        {cho.map((d, i) => {
+          const { g, mat } = cuaTro(troChoi, d), ten = tenNguoi(d);
+          return <TheChoChoi key={d.id} to={`/etudiant/tro-choi/${d.tro_choi}?dau=${d.id}`} i={i} mat={mat} hinh={<g.Icon size={28} style={{ color: mat.dam }} />} avatar={d.doi_phuong?.avatar} ten={ten}
+            dong={tr(`${ten} thách bạn`, `${ten} vous défie`, `${ten} challenges you`)} tieuDe={g.ten} nut={tr("Nhận lời", "Relever", "Accept")}
+            phu={<>{tr("Mức", "Niveau", "Level")} {tenMuc(d.muc).toLowerCase()}<br />{tr("Cần vượt", "À battre :", "To beat:")} <span className="tabular-nums">{d.diem_moi}</span></>} />;
+        })}
       </div>
-    </div>
+    </section>
   );
-  const Dong = ({ d, chu, nut, den }) => {
-    const g = tc(d.tro_choi);
-    if (!g) return null;
+}
+
+/* Trận mình đã chơi: đang chờ bạn bè, rồi kết quả gần đây. */
+export function DauTruong({ ds, troChoi }) {
+  const hang = (d) => {
+    const c = cuaTro(troChoi, d);
+    if (!c) return null;
+    const { g, mat } = c, ten = tenNguoi(d);
     return (
-      <Link to={den} className="group flex min-w-0 items-center gap-3 rounded-2xl bg-surface p-3 no-underline shadow-sm transition-transform hover:-translate-y-0.5">
-        <span className="relative shrink-0">
-          <Avatar khoa={d.doi_phuong?.avatar || ""} ten={tenNguoi(d)} size={44} dungYen />
-          <span className={`absolute -bottom-1 -right-1 grid h-6 w-6 place-items-center rounded-lg bg-gradient-to-br ${g.nen} text-white ring-2 ring-surface`}><g.Icon size={12} /></span>
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-extrabold text-ink">{tenNguoi(d)}</span>
-          <span className="block truncate text-xs font-bold text-soft">{g.ten}</span>
-          <span className="block truncate text-xs text-soft">{chu}</span>
-        </span>
-        {nut}
-      </Link>
+      <HangTran key={d.id} mat={mat} hinh={<g.Icon size={22} style={{ color: mat.dam }} />} avatar={d.doi_phuong?.avatar} ten={ten} tieuDe={g.ten} kc={d.xong ? ketCucDau(d) : null}
+        phu={d.toi_moi ? tr(`Bạn thách ${ten}`, `Vous défiez ${ten}`, `You challenged ${ten}`) : tr(`${ten} thách bạn`, `${ten} vous a défié`, `${ten} challenged you`)}
+        toi={{ chinh: d.toi_moi ? d.diem_moi : d.diem_doi }} ho={{ chinh: d.xong ? (d.toi_moi ? d.diem_doi : d.diem_moi) : null }}>
+        <Link to={`/etudiant/tro-choi/${d.tro_choi}`} className={NUT_HANG}>{tr("Chơi lại", "Rejouer", "Play again")}</Link>
+      </HangTran>
     );
   };
+  const cho = (ds || []).filter((d) => d.toi_moi && !d.xong), xong = (ds || []).filter((d) => d.xong).slice(0, 6);
+  const khoi = (ten, x) => x.length > 0 && <div className="mt-4"><h3 className="m-0 mb-2 text-sm font-bold text-soft">{ten}</h3><BangTran>{x.map(hang)}</BangTran></div>;
   return (
-    <div className="mt-4 grid gap-4 md:grid-cols-2">
-      {denLuot.length > 0 && (
-        <div className="md:col-span-2">
-          <p className="m-0 mb-2 flex items-center gap-1.5 text-sm font-extrabold text-ink"><Swords size={15} className="text-primary" /> {tr("Đến lượt bạn", "À vous de jouer", "Your turn")}</p>
-          <div className="grid gap-2 md:grid-cols-2">
-            {denLuot.map((d) => <Dong key={d.id} d={d} den={`/etudiant/tro-choi/${d.tro_choi}?dau=${d.id}`}
-              chu={<>{tenMuc(d.muc)} · {tr("cần vượt", "à battre", "to beat")} <b className="tabular-nums text-ink">{d.diem_moi}</b></>}
-              nut={<span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary px-3 py-1.5 text-xs font-extrabold text-on-primary">{tr("Nhận lời", "Relever", "Accept")} <ChevronRight size={14} /></span>} />)}
-          </div>
-        </div>
-      )}
-      {cho.length > 0 && (
-        <div>
-          <p className="m-0 mb-2 flex items-center gap-1.5 text-sm font-extrabold text-ink"><Hourglass size={15} className="text-warn" /> {tr("Đang chờ bạn bè", "En attente", "Waiting for friends")}</p>
-          <div className="grid gap-2">
-            {cho.map((d) => <Dong key={d.id} d={d} den={`/etudiant/tro-choi/${d.tro_choi}`}
-              chu={<>{tenMuc(d.muc)} · {tr("điểm của bạn", "votre score", "your score")} <b className="tabular-nums text-ink">{d.diem_moi}</b></>}
-              nut={<span className="shrink-0 rounded-full bg-warn-soft px-2.5 py-1 text-xs font-bold text-warn">{tr("Chờ", "En attente", "Waiting")}</span>} />)}
-          </div>
-        </div>
-      )}
-      {xong.length > 0 && (
-        <div>
-          <p className="m-0 mb-2 flex items-center gap-1.5 text-sm font-extrabold text-ink"><Trophy size={15} className="text-ok" /> {tr("Kết quả gần đây", "Résultats récents", "Recent results")}</p>
-          <div className="grid gap-2">
-            {xong.map((d) => {
-              const k = ketCucDau(d);
-              const toi = d.toi_moi ? d.diem_moi : d.diem_doi, ho = d.toi_moi ? d.diem_doi : d.diem_moi;
-              const pill = { thang: ["bg-ok-soft text-ok", tr("Thắng", "Gagné", "Won")], thua: ["bg-danger-soft text-danger", tr("Thua", "Perdu", "Lost")], hoa: ["bg-surface2 text-soft", tr("Hoà", "Nul", "Draw")] }[k] ?? ["bg-surface2 text-soft", "–"];
-              return <Dong key={d.id} d={d} den={`/etudiant/tro-choi/${d.tro_choi}`}
-                chu={<><b className="tabular-nums text-ink">{toi}</b> – <span className="tabular-nums">{ho}</span></>}
-                nut={<span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-extrabold ${pill[0]}`}>{pill[1]}</span>} />;
-            })}
-          </div>
-        </div>
-      )}
-    </div>
+    <section>
+      <h2 className="m-0 text-lg font-extrabold tracking-tight text-ink">{tr("Đấu với bạn bè", "Duels entre amis", "Duels with friends")}</h2>
+      {ds === undefined ? <span role="status" aria-label={tr("Đang tải…", "Chargement…", "Loading…")} className="mt-3 block h-20 animate-pulse rounded-[1.75rem] bg-surface2 motion-reduce:animate-none" />
+        : ds === null ? <p className="m-0 mt-2 text-sm text-danger">{tr("Không tải được các trận đấu.", "Impossible de charger les duels.", "Couldn't load duels.")}</p>
+        : <>
+          {!cho.length && !xong.length && (
+            <div className="mt-3 flex items-center gap-4 rounded-[1.75rem] border border-solid border-line bg-surface p-5 shadow-sm">
+              <Leon cam="gian" size={72} className="shrink-0" />
+              <p className="m-0 text-sm text-ink">{tr("Mở một trò, chọn « Thách bạn bè »: bạn chơi trước, bạn bè nhận thông báo và chơi đúng ván đó.", "Ouvrez un jeu, choisissez « Défier un ami » : vous jouez, votre ami rejoue la même partie.", "Open a game, pick “Challenge a friend”: you play first, your friend replays the same round.")}</p>
+            </div>
+          )}
+          {khoi(tr("Đang chờ bạn bè", "En attente", "Waiting for friends"), cho)}
+          {khoi(tr("Kết quả gần đây", "Résultats récents", "Recent results"), xong)}
+        </>}
+    </section>
   );
 }
