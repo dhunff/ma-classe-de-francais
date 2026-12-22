@@ -108,7 +108,7 @@ function TheDe({ e, k, so, MAU_KY, coVip, trangThai, soThiSinh, liemChinh, maFor
             {trangThai
               ? <span className="inline-flex items-center gap-1 rounded-full bg-ok-soft px-2.5 py-1 text-ok"><Trophy size={12} /> {trangThai}</span>
               : <span className="rounded-full bg-surface2 px-2.5 py-1 text-soft">{tr("Chưa làm", "Pas encore fait", "Not taken yet")}</span>}
-            {liemChinh && <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-1 text-primary" title={tr("Đã làm cả đề ở chế độ Thi cực căng, không rời tab", "Sujet complet en mode intensif, sans sortie", "Full exam in intense mode, no tab switch")}><ShieldCheck size={12} /> {tr("Liêm chính", "Intégrité", "Integrity")}</span>}
+            {liemChinh && <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-1 text-primary" title={tr("Đã làm cả đề ở chế độ Thi cực căng, không rời tab", "Sujet complet en mode intensif, sans sortie", "Full exam in intense mode, no tab switch")}><ShieldCheck size={12} /> {tr("Thi Liêm Chính", "Examen intègre", "Integrity exam")}</span>}
             <span className="inline-flex items-center gap-1 text-soft"><Clock size={12} />{gioPhut(e.duration_min ?? 0)}</span>
             {soThiSinh > 0 && <span className="text-soft">· {tr(`${soThiSinh} thí sinh đã thử sức`, `${soThiSinh} candidat(s)`, `${soThiSinh} candidate(s)`)}</span>}
           </div>
@@ -1088,36 +1088,73 @@ export function PhanThi({ section, attemptId, attemptTheoBai = {}, answers, setA
 
 /* ─────────────────────────── Kết quả ─────────────────────────── */
 
-/* Báo cáo liêm chính (21/12, chế độ Thi cực căng, migration 304). Làm cả đề mà không rời tab,
-   không thoát toàn màn hình thì được Huy hiệu Liêm chính (hiện ở thẻ đề trong thư viện). */
+/* Báo cáo liêm chính (21/12, Phần 2 22/12; chế độ Thi cực căng, migration 304).
+   Luật huy hiệu chép từ `_luot_liem_chinh` (304): CẢ ĐỀ, không bị tự nộp, và 0 sự cố hoặc
+   đúng 1 sự cố ngắn dưới 3 giây (lỡ tay bấm Esc rồi quay lại ngay). Sửa luật thì sửa cả hai chỗ. */
+export function sachLiemChinh({ roi_tab = 0, thoat_toan_man = 0, tu_nop = 0, su_co_ngan = 0 }, caDe) {
+  const n = roi_tab + thoat_toan_man;
+  return !!caDe && tu_nop === 0 && (n === 0 || (n === 1 && su_co_ngan === 1));
+}
+function baoCaoLiemChinh(cheDo, suCo, caDe) {
+  return {
+    mode: cheDo === "cuc_cang" ? "strict" : "chill",
+    tabSwitches: suCo.roi_tab ?? 0,
+    fullscreenExits: suCo.thoat_toan_man ?? 0,
+    autoSubmits: suCo.tu_nop ?? 0,
+    totalAwaySeconds: suCo.giay_roi ?? 0,
+    shortIncidents: suCo.su_co_ngan ?? 0,
+    caDe,
+    isClean: cheDo === "cuc_cang" && sachLiemChinh(suCo, caDe),
+  };
+}
+function giayDoc(g) {
+  if (g < 60) return `${g} ${tr("giây", "s", "s")}`;
+  return `${Math.floor(g / 60)} ${tr("phút", "min", "min")} ${g % 60} ${tr("giây", "s", "s")}`;
+}
+
 function BaoCaoLiemChinh({ bc }) {
   if (!bc) return null;
-  const sach = bc.roi_tab === 0 && bc.thoat_toan_man === 0 && bc.tu_nop === 0;
   const dong = [
-    [tr("Rời tab", "Sorties d'onglet", "Tab switches"), bc.roi_tab],
-    [tr("Thoát toàn màn hình", "Sorties du plein écran", "Full-screen exits"), bc.thoat_toan_man],
-    [tr("Phần bị tự nộp", "Parties rendues d'office", "Auto-submitted parts"), bc.tu_nop],
+    [tr("Rời màn hình thi", "Sorties de l'écran", "Left the exam screen"), bc.tabSwitches],
+    [tr("Thoát toàn màn hình", "Sorties du plein écran", "Full-screen exits"), bc.fullscreenExits],
+    [tr("Phần bị tự nộp", "Parties rendues d'office", "Auto-submitted parts"), bc.autoSubmits],
   ];
   return (
-    <div className={`mt-5 rounded-3xl border border-solid p-4 ${sach ? "border-primary/40 bg-primary-soft" : "border-line bg-surface"}`}>
-      <p className="m-0 flex items-center gap-2 text-sm font-extrabold text-ink"><ShieldCheck size={16} className="text-primary" /> {tr("Báo cáo liêm chính", "Rapport d'intégrité", "Integrity report")}</p>
-      <div className="mt-3 grid grid-cols-3 gap-2">
-        {dong.map(([t, n]) => (
-          <div key={t} className="rounded-2xl bg-surface2 px-3 py-2 text-center">
-            <p className="m-0 text-xl font-extrabold tabular-nums text-ink">{n}</p>
-            <p className="m-0 text-[11px] font-bold text-soft">{t}</p>
-          </div>
-        ))}
+    <div className="mt-5">
+      {bc.isClean && (
+        <div className="mcf-rise relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-700 via-primary to-sky-500 p-5 text-center text-white shadow-xl">
+          <span aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-white/10" />
+          <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-white/15 ring-4 ring-white/30"><ShieldCheck size={32} /></span>
+          <p className="m-0 mt-3 text-[11px] font-extrabold uppercase tracking-[0.2em] text-white/80">{tr("Huy hiệu", "Badge", "Badge")}</p>
+          <p className="m-0 mt-1 text-xl font-extrabold">{tr("Thi Liêm Chính · Chuẩn Phòng Thi Thật", "Examen intègre · Conditions réelles", "Integrity exam · Real exam conditions")}</p>
+          <p className="m-0 mt-1 text-xs text-white/85">{tr("Bạn làm trọn đề trong toàn màn hình, không rời phòng thi. Huy hiệu hiện trên thẻ đề và trong Kết quả thi.", "Sujet complet en plein écran, sans quitter la salle. Le badge apparaît sur la fiche du sujet et dans vos résultats.", "Full exam in full screen without leaving the room. The badge shows on the exam card and in your results.")}</p>
+        </div>
+      )}
+      <div className="mt-3 rounded-3xl border border-solid border-line bg-surface p-4">
+        <p className="m-0 flex items-center gap-2 text-sm font-extrabold text-ink"><ShieldCheck size={16} className="text-primary" /> {tr("Báo cáo liêm chính", "Rapport d'intégrité", "Integrity report")}</p>
+        <div className="mt-3 grid grid-cols-3 gap-2">
+          {dong.map(([t, n]) => (
+            <div key={t} className="rounded-2xl bg-surface2 px-3 py-2 text-center">
+              <p className="m-0 text-xl font-extrabold tabular-nums text-ink">{n}</p>
+              <p className="m-0 text-[11px] font-bold text-soft">{t}</p>
+            </div>
+          ))}
+        </div>
+        {bc.totalAwaySeconds > 0 && (
+          <p className="m-0 mt-2 text-xs text-soft">{tr("Tổng thời gian ở ngoài phòng thi:", "Temps total hors de la salle :", "Total time outside the exam room:")} <strong className="text-ink">{giayDoc(bc.totalAwaySeconds)}</strong></p>
+        )}
+        {!bc.isClean && (
+          <p className="m-0 mt-2 text-xs text-ink">{!bc.caDe
+            ? tr("Huy hiệu Liêm chính dành cho lần làm CẢ ĐỀ ở chế độ này.", "Le badge Intégrité récompense un sujet complet dans ce mode.", "The Integrity badge is for a full exam in this mode.")
+            : tr("Mọi sự cố đã được ghi lại. Lần sau giữ nguyên toàn màn hình, không rời tab để nhận Huy hiệu Liêm chính (cho phép một lần lỡ tay dưới 3 giây).", "Chaque incident est noté. Restez en plein écran sans changer d'onglet pour le badge (un incident de moins de 3 s est toléré).", "Every incident is logged. Stay in full screen without switching tabs to earn the badge (one slip under 3 s is allowed).")}</p>
+        )}
+        <p className="m-0 mt-2 text-[11px] text-soft">{tr("Giám sát chạy ngay trên trình duyệt của bạn: không camera, không ghi màn hình, chỉ đếm số lần và thời gian rời phòng thi.", "Surveillance dans votre navigateur : ni caméra ni capture d'écran, seulement le nombre et la durée des sorties.", "Monitoring runs in your browser: no camera, no screen recording, only how often and how long you left.")}</p>
       </div>
-      <p className="m-0 mt-3 text-xs text-ink">{sach
-        ? (bc.caDe ? tr("Bài thi sạch tuyệt đối: bạn nhận Huy hiệu Liêm chính cho đề này!", "Examen irréprochable : badge Intégrité obtenu pour ce sujet !", "Spotless exam: Integrity badge earned for this exam!")
-          : tr("Bài thi sạch. Huy hiệu Liêm chính dành cho lần làm cả đề ở chế độ này.", "Épreuve irréprochable. Le badge Intégrité récompense un sujet complet.", "Clean session. The Integrity badge is for a full exam in this mode."))
-        : tr("Mọi sự cố đã được ghi lại. Lần sau giữ nguyên toàn màn hình để nhận Huy hiệu Liêm chính.", "Chaque incident est noté. Restez en plein écran la prochaine fois pour le badge.", "Every incident is logged. Stay in full screen next time to earn the badge.")}</p>
     </div>
   );
 }
 
-function KetQua({ sections, blurCount, onLai, motKyNang = false, baoCao = null }) {
+export function KetQua({ sections, blurCount, onLai, motKyNang = false, baoCao = null }) {
   const [xemLai, setXemLai] = useState(false);
   const idsXemLai = sections.flatMap((s) => s.attemptIds ?? []);
   /* Có phần nào KHÔNG lưu được lên máy chủ không.
@@ -1366,7 +1403,7 @@ export default function ExamMode({ name, loai = "delf", gioiThieu = null }) {
   const [cheDo, setCheDo] = useState("thuong");
   const [khongGio, setKhongGio] = useState(false);
   /* Báo cáo liêm chính của lượt đang làm: số lần rời tab, thoát toàn màn hình, bị tự nộp. */
-  const [suCo, setSuCo] = useState({ roi_tab: 0, thoat_toan_man: 0, tu_nop: 0 });
+  const [suCo, setSuCo] = useState({ roi_tab: 0, thoat_toan_man: 0, tu_nop: 0, giay_roi: 0, su_co_ngan: 0 });
   const cang = cheDo === "cuc_cang";
 
   /* Phiên máy chủ: null = chưa hỏi xong, true/false = câu trả lời.
@@ -1423,7 +1460,8 @@ export default function ExamMode({ name, loai = "delf", gioiThieu = null }) {
       : tr("Không mở được bài thi. Hãy đăng nhập lại.", "Impossible d'ouvrir l'examen. Reconnectez-vous.", "Couldn't open the exam. Please sign in again.");
     luotId.current = data.luot_id;
     setKyNangLe(kyNang); setCheDo(cd); setKhongGio(!!kyNang && cd !== "cuc_cang" && kg);
-    setSuCo({ roi_tab: 0, thoat_toan_man: 0, tu_nop: 0 });
+    setSuCo({ roi_tab: 0, thoat_toan_man: 0, tu_nop: 0, giay_roi: 0, su_co_ngan: 0 });
+    suKienRef.current = []; demRoi.current = 0;
     daNopIdx.current = -1;
     phat("batDau");
     setAnswers({}); setKetQua([]); setBlurCount(0); setIdx(0);
@@ -1595,23 +1633,81 @@ export default function ExamMode({ name, loai = "delf", gioiThieu = null }) {
     else setBuoc("xong");
   };
 
-  /* ── Chế độ Thi cực căng (21/12): toàn màn hình + ghi sự cố liêm chính ── */
+  /* ── Chế độ Thi cực căng (21/12, Phần 2 22/12): toàn màn hình + giám sát liêm chính ──
+     Chạy hoàn toàn ở trình duyệt: không camera, không ghi màn hình, chỉ đếm sự cố và thời gian rời.
+     Mỗi sự cố được ghi LÚC QUAY LẠI, kèm số giây đã rời (sự cố dưới 3 giây là « ngắn »). */
   const xongPhanRef = useRef(null);
   xongPhanRef.current = xongPhan;
-  const ghiSuCo = (loai) => {
-    setSuCo((p) => ({ ...p, [loai]: (p[loai] ?? 0) + 1 }));
-    if (luotId.current) supabase.rpc("ghi_su_co_thi", { p_luot: luotId.current, p_loai: loai }).then(() => {});
+  const suKienRef = useRef([]);
+  const ghiSuCo = (loai, giay = 0) => {
+    const g = Math.max(0, Math.round(giay));
+    setSuCo((p) => ({
+      ...p, [loai]: (p[loai] ?? 0) + 1,
+      giay_roi: (p.giay_roi ?? 0) + (loai === "tu_nop" ? 0 : g),
+      su_co_ngan: (p.su_co_ngan ?? 0) + (loai !== "tu_nop" && g < 3 ? 1 : 0),
+    }));
+    suKienRef.current.push({ loai, luc: new Date().toISOString(), giay: g });
+    if (luotId.current) supabase.rpc("ghi_su_co_thi", { p_luot: luotId.current, p_loai: loai, p_giay: g }).then(() => {});
   };
+  /* Nhắc góc trên: rời màn hình thi, hoặc dán chữ từ ngoài vào. */
+  const [nhac, setNhac] = useState(null);
+  useEffect(() => {
+    if (!nhac) return undefined;
+    const t = setTimeout(() => setNhac(null), 5000);
+    return () => clearTimeout(t);
+  }, [nhac]);
+  const demRoi = useRef(0);
+  const [dangRoi, setDangRoi] = useState(false);
+  /* Rời tab / mất tiêu điểm: visibilitychange + blur gộp thành MỘT lần rời (chuyển tab bắn cả hai). */
+  useEffect(() => {
+    if (buoc !== "thi" || !cang) { setDangRoi(false); return undefined; }
+    let tu = null;
+    const roi = () => { if (tu == null) { tu = Date.now(); setDangRoi(true); } };
+    const ve = () => {
+      if (tu == null || document.hidden || !document.hasFocus()) return;
+      const giay = (Date.now() - tu) / 1000;
+      tu = null; setDangRoi(false);
+      /* Dưới 0,4 giây là nhiễu (hộp thoại hệ thống chớp qua), không phải rời phòng thi. */
+      if (giay < 0.4) return;
+      demRoi.current += 1;
+      ghiSuCo("roi_tab", giay);
+      phat("sai");
+      setNhac({ loai: "roi", n: demRoi.current });
+    };
+    const doiHien = () => (document.hidden ? roi() : ve());
+    document.addEventListener("visibilitychange", doiHien);
+    window.addEventListener("blur", roi);
+    window.addEventListener("focus", ve);
+    return () => {
+      document.removeEventListener("visibilitychange", doiHien);
+      window.removeEventListener("blur", roi);
+      window.removeEventListener("focus", ve);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [buoc, cang]);
+  /* Toàn màn hình. Thiết bị không có Fullscreen API (Safari iPhone, webview) thì chỉ giám sát rời tab. */
+  const hoTroToanMan = typeof document !== "undefined" && !!document.documentElement.requestFullscreen && document.fullscreenEnabled !== false;
   const [demThoat, setDemThoat] = useState(null);
+  const [toanMan, setToanMan] = useState(false);
   const coToanMan = useRef(false);
+  const thoatLuc = useRef(null);
   useEffect(() => {
     if (buoc !== "thi" || !cang) { coToanMan.current = false; setDemThoat(null); return undefined; }
     /* Chỉ canh khi đã THẬT SỰ vào được toàn màn hình (trình duyệt chặn thì chế độ vẫn chạy, chỉ ghi rời tab). */
     coToanMan.current = !!document.fullscreenElement;
+    setToanMan(!!document.fullscreenElement);
     const doi = () => {
-      if (document.fullscreenElement) { coToanMan.current = true; setDemThoat(null); return; }
+      const co = !!document.fullscreenElement;
+      setToanMan(co);
+      if (co) {
+        /* Quay lại kịp trong 10 giây: ghi MỘT lần thoát, kèm số giây đã ra ngoài. */
+        if (thoatLuc.current != null) ghiSuCo("thoat_toan_man", (Date.now() - thoatLuc.current) / 1000);
+        thoatLuc.current = null; coToanMan.current = true; setDemThoat(null);
+        return;
+      }
       if (!coToanMan.current) return;
-      ghiSuCo("thoat_toan_man");
+      thoatLuc.current = Date.now();
+      phat("sai");
       setDemThoat(10);
     };
     document.addEventListener("fullscreenchange", doi);
@@ -1621,8 +1717,10 @@ export default function ExamMode({ name, loai = "delf", gioiThieu = null }) {
   useEffect(() => {
     if (demThoat == null) return undefined;
     if (demThoat <= 0) {
-      /* Quá 10 giây: nộp phần đang làm, rồi thôi canh (không dây chuyền nộp cả bài). */
-      setDemThoat(null); coToanMan.current = false;
+      /* Quá 10 giây: nộp phần đang làm, rồi thôi canh (không dây chuyền nộp cả bài).
+         Học sinh bật lại toàn màn hình bằng nút trên pill thì việc canh chạy lại. */
+      setDemThoat(null); coToanMan.current = false; thoatLuc.current = null;
+      ghiSuCo("thoat_toan_man", 10);
       ghiSuCo("tu_nop"); phat("hetGio");
       xongPhanRef.current?.();
       return undefined;
@@ -1631,9 +1729,41 @@ export default function ExamMode({ name, loai = "delf", gioiThieu = null }) {
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [demThoat]);
+  const vaoToanMan = () => document.documentElement.requestFullscreen?.({ navigationUI: "hide" }).catch(() => {});
   /* Rời phòng thi (xong hoặc thoát) thì trả lại cửa sổ thường. */
   useEffect(() => {
     if (buoc !== "thi" && document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+  }, [buoc]);
+  /* Dán trong phòng thi cực căng: chỉ nhận chữ vừa chép TỪ Giấy nháp (.de-nhap) hoặc từ chính một ô
+     bài làm (dời đoạn trong bài của mình). Chữ từ ngoài, kể cả chép từ đề thi, bị chặn. */
+  const chepNoiBo = useRef("");
+  const gonChu = (x) => String(x ?? "").replace(/\r\n?/g, "\n").replace(/[ \t\u00a0]+/g, " ").trim();
+  const ghiChep = (e) => {
+    const t = e.target;
+    const oNhap = t && (t.tagName === "TEXTAREA" || t.tagName === "INPUT") && typeof t.selectionStart === "number";
+    const tuNhap = t?.closest?.(".de-nhap");
+    if (!oNhap && !tuNhap) { chepNoiBo.current = ""; return; }
+    chepNoiBo.current = gonChu(oNhap ? t.value.slice(t.selectionStart, t.selectionEnd) : window.getSelection()?.toString());
+  };
+  const kiemDan = (e) => {
+    const dl = e.clipboardData ?? e.dataTransfer;
+    const chu = gonChu(dl?.getData?.("text/plain"));
+    if (chu && chu === chepNoiBo.current) return;
+    e.preventDefault();
+    if (e.type === "paste") setNhac({ loai: "dan" });
+  };
+  /* Báo cáo của lượt vừa xong, giữ ở máy này (kèm danh sách sự cố) để xem lại sau. */
+  const daLuuBaoCao = useRef(null);
+  useEffect(() => {
+    if (buoc !== "xong" || !luotId.current || daLuuBaoCao.current === luotId.current) return;
+    daLuuBaoCao.current = luotId.current;
+    try {
+      const kho = JSON.parse(localStorage.getItem("mcf-liem-chinh") || "{}");
+      kho[luotId.current] = { ...baoCaoLiemChinh(cheDo, suCo, !kyNangLe), examId: paper?.id ?? null, luc: new Date().toISOString(), events: suKienRef.current };
+      const giu = Object.entries(kho).sort((a, b) => String(b[1].luc).localeCompare(String(a[1].luc))).slice(0, 30);
+      localStorage.setItem("mcf-liem-chinh", JSON.stringify(Object.fromEntries(giu)));
+    } catch { /* hết chỗ hoặc chế độ riêng tư: báo cáo vẫn hiện trên màn hình */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [buoc]);
 
   if (buoc === "cho") {
@@ -1650,27 +1780,46 @@ export default function ExamMode({ name, loai = "delf", gioiThieu = null }) {
        phủ kín màn hình như phòng thi (chủ dự án chọn): không menu để bấm sang chỗ khác, bài đọc dài
        có đủ chiều ngang. Portal ra body vì tổ tiên có backdrop-blur sẽ giam `fixed` (bẫy TimBan).
        `data-che-do-thi` để nút Hỏi Léon tự ẩn như ở màn làm bài luyện tập. */
-    /* Cực căng: không dịch trang (translate="no"), không dán / thả chữ từ ngoài, không menu chuột phải
-       (lối vào tra từ và dịch của trình duyệt). Chặn ở lớp ngoài, pha bắt (capture), để mọi ô bên trong đều chịu. */
+    /* Cực căng: không dịch trang (translate="no"), không menu chuột phải (lối vào tra từ và dịch của
+       trình duyệt), dán / thả chữ chỉ từ Giấy nháp. Chặn ở lớp ngoài, pha bắt (capture), để mọi ô đều chịu. */
     const chan = (e) => { e.preventDefault(); };
+    const hopLe = !dangRoi && (!hoTroToanMan || toanMan);
     return createPortal(<div id="mcf-phong-thi" data-che-do-thi
       translate={cang ? "no" : undefined}
-      onPasteCapture={cang ? chan : undefined} onDropCapture={cang ? chan : undefined} onContextMenuCapture={cang ? chan : undefined}
+      onCopyCapture={cang ? ghiChep : undefined} onCutCapture={cang ? ghiChep : undefined} onDragStartCapture={cang ? ghiChep : undefined}
+      onPasteCapture={cang ? kiemDan : undefined} onDropCapture={cang ? kiemDan : undefined} onContextMenuCapture={cang ? chan : undefined}
       className={`mcf-scroll fixed inset-0 z-[90] overflow-y-auto bg-bg px-4 ${cang ? "notranslate" : ""}`}>
       {cang && (
-        <div className="pointer-events-none sticky top-2 z-10 mx-auto flex w-fit items-center gap-1.5 rounded-full bg-gradient-to-r from-rose-600 to-orange-500 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-lg">
-          <ShieldCheck size={12} /> {tr("Thi cực căng · đang giám sát liêm chính", "Mode intensif · intégrité surveillée", "Intense mode · integrity monitored")}
+        <div className="sticky top-2 z-10 mx-auto flex w-fit items-center gap-2 rounded-full border border-solid border-line bg-surface/95 px-3 py-1 text-[11px] font-extrabold text-ink shadow-lg backdrop-blur" role="status">
+          <span aria-hidden className={`h-2 w-2 rounded-full ${hopLe ? "bg-ok motion-safe:animate-pulse" : "bg-warn"}`} />
+          <ShieldCheck size={13} className="text-primary" />
+          <span>{tr("Chế độ Liêm chính", "Mode Intégrité", "Integrity mode")} · {hoTroToanMan
+            ? (toanMan ? tr("Toàn màn hình", "Plein écran", "Full screen") : tr("Ngoài toàn màn hình", "Hors plein écran", "Not full screen"))
+            : tr("Giám sát rời tab", "Surveillance des onglets", "Tab monitoring")}</span>
+          {hoTroToanMan && !toanMan && demThoat == null && (
+            <button type="button" onClick={vaoToanMan}
+              className="cursor-pointer rounded-full border-0 bg-primary px-2 py-0.5 font-sans text-[10px] font-extrabold text-on-primary">
+              {tr("Bật lại", "Réactiver", "Turn back on")}
+            </button>
+          )}
+        </div>
+      )}
+      {cang && nhac && (
+        <div role="alert" className="mcf-rise fixed left-1/2 top-14 z-[300] w-[min(92vw,440px)] -translate-x-1/2 rounded-2xl border border-solid border-warn bg-warn-soft px-4 py-3 text-sm font-bold text-ink shadow-xl">
+          {nhac.loai === "roi"
+            ? <>⚠️ {tr(`Đã ghi nhận lần rời màn hình thi thứ ${nhac.n} vào Báo cáo Liêm chính.`, `Sortie n° ${nhac.n} de l'écran d'examen notée dans le Rapport d'intégrité.`, `Leaving the exam screen (#${nhac.n}) was logged in the Integrity report.`)}</>
+            : <>⚠️ {tr("Chế độ Liêm chính chỉ cho dán chữ chép từ Giấy nháp của phòng thi.", "En mode Intégrité, seul le texte copié depuis le Brouillon peut être collé.", "Integrity mode only allows pasting text copied from the exam's scratch paper.")}</>}
         </div>
       )}
       {demThoat != null && (
-        <div role="alertdialog" aria-modal="true" className="fixed inset-0 z-[400] grid place-items-center bg-black/70 p-4 backdrop-blur-sm">
+        <div role="alertdialog" aria-modal="true" aria-labelledby="mcf-thoat-tieu-de" className="fixed inset-0 z-[400] grid place-items-center bg-black/70 p-4 backdrop-blur-sm">
           <div className="w-full max-w-md rounded-3xl bg-surface p-6 text-center shadow-2xl">
             <Maximize size={28} className="mx-auto text-danger" />
-            <h2 className="m-0 mt-3 text-lg font-extrabold text-ink">{tr("Bạn vừa thoát toàn màn hình", "Vous avez quitté le plein écran", "You left full screen")}</h2>
-            <p className="m-0 mt-2 text-sm text-soft">{tr("Quay lại trong", "Revenez dans", "Come back within")} <strong className="text-2xl tabular-nums text-danger">{demThoat}</strong> {tr("giây, nếu không phần thi này sẽ tự nộp.", "s, sinon cette partie sera rendue.", "s or this part will be submitted.")}</p>
-            <button type="button" onClick={() => document.documentElement.requestFullscreen?.().catch(() => {})}
-              className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-2xl border-0 bg-gradient-to-r from-rose-600 via-red-600 to-orange-500 px-6 py-3 font-sans text-sm font-extrabold uppercase text-white">
-              <Maximize size={16} /> {tr("Quay lại toàn màn hình", "Revenir en plein écran", "Back to full screen")}
+            <h2 id="mcf-thoat-tieu-de" className="m-0 mt-3 text-lg font-extrabold text-ink">{tr("Bạn vừa thoát chế độ Toàn màn hình!", "Vous avez quitté le plein écran !", "You left full screen!")}</h2>
+            <p className="m-0 mt-2 text-sm text-soft">{tr("Vui lòng quay lại trong", "Revenez dans", "Please come back within")} <strong className="text-2xl tabular-nums text-danger">{demThoat}</strong> {tr("giây, nếu không phần thi hiện tại sẽ tự động nộp.", "s, sinon la partie en cours sera rendue automatiquement.", "s or the current part will be submitted automatically.")}</p>
+            <button type="button" onClick={vaoToanMan} autoFocus
+              className="mt-5 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border-0 bg-gradient-to-r from-rose-600 via-red-600 to-orange-500 px-6 py-3.5 font-sans text-sm font-extrabold uppercase text-white">
+              <Maximize size={16} /> {tr("Quay lại Toàn màn hình ngay", "Revenir en plein écran", "Back to full screen now")}
             </button>
           </div>
         </div>
@@ -1681,11 +1830,11 @@ export default function ExamMode({ name, loai = "delf", gioiThieu = null }) {
       onDoiBai={setBaiHienTai}
       onThoat={() => setHopThoat(true)}
       khongGio={khongGio}
-      onBlur={() => { setBlurCount((n) => n + 1); if (cang) ghiSuCo("roi_tab"); }} />
+      onBlur={() => setBlurCount((n) => n + 1)} />
       {hopThoat && <HopThoat onO={() => setHopThoat(false)} onThoat={thoatThi} />}
     </div>, document.body);
   }
-  const baoCao = cang ? { ...suCo, caDe: !kyNangLe } : null;
+  const baoCao = cang ? baoCaoLiemChinh(cheDo, suCo, !kyNangLe) : null;
   if (LA_TCF(paper?.level)) return <KetQuaTCF sections={ketQua} blurCount={blurCount} level={paper.level} baoCao={baoCao}
     onLai={() => { setPaper(null); setBuoc("cho"); }} />;
   return <KetQua sections={ketQua} blurCount={blurCount} motKyNang={!!kyNangLe} baoCao={baoCao}

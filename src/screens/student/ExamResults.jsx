@@ -9,7 +9,8 @@ import { chamChinhThuc } from "../../shared/chamPeAI.js";
 import NhanXetAI from "./NhanXetAI.jsx";
 import BaiVietMau from "./BaiVietMau.jsx";
 import NhanXetCauNgan from "./NhanXetCauNgan.jsx";
-import NhanXetTCF from "../exam/NhanXetTCF.jsx";
+import NhanXetTCF from "../exam/NhanXetTCF.jsx";
+
 import XemLaiBaiThi from "../exam/XemLaiBaiThi.jsx";
 import { grilleToRubric, chuanHoaGrille } from "../../shared/grilleRubric.js";
 import { tr } from "../../shared/i18n.jsx";
@@ -162,13 +163,28 @@ function Phan({ s, onTuCham }) {
   );
 }
 
-function Luot({ s, onTuCham, i = 0 }) {
+/* Huy hiệu « Thi Liêm Chính » (22/12, migration 304): lượt thi cực căng đạt luật huy hiệu.
+   Buổi thi ở đây gom từ attempts, còn huy hiệu nằm ở luot_thi: khớp theo đề + mốc nộp phần
+   cuối nằm trong khoảng của lượt (kèm 10 phút cho lần ghi ket_thuc đến muộn). */
+function coHuyHieu(s, ds) {
+  if (!s.examId || !s.at || !ds?.length) return false;
+  const t = Date.parse(s.at);
+  return ds.some((l) => l.exam_id === s.examId && Date.parse(l.bat_dau) <= t
+    && t <= (l.ket_thuc ? Date.parse(l.ket_thuc) : Date.now()) + 10 * 60 * 1000);
+}
+
+function Luot({ s, onTuCham, i = 0, liemChinh = false }) {
   /* 14/11: « Xem lại bài thi »: từng câu đúng/sai, đáp án, lời giải, AI giải thích (XemLaiBaiThi). */
   const [xemLai, setXemLai] = useState(false);
   return (
     <li className="mcf-cau-vao rounded-3xl border border-solid border-line bg-surface p-4 shadow-[0_8px_30px_rgba(0,0,0,0.04)]" style={{ animationDelay: `${i * 80}ms` }}>
       <BangKetLuan diem={s.total} toiDa={s.maxScored} passed={s.passed}
         tieuDe={[s.title, s.level].filter(Boolean).join(" · ")} phu={ngay(s.at)} />
+      {liemChinh && (
+        <p className="m-0 mt-3 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-indigo-700 to-primary px-3 py-1 text-xs font-extrabold text-white shadow">
+          <ShieldCheck size={13} /> {tr("Thi Liêm Chính · Chuẩn Phòng Thi Thật", "Examen intègre · Conditions réelles", "Integrity exam · Real exam conditions")}
+        </p>
+      )}
 
       {/* Còn phần chưa chấm thì KHÔNG đoán kết luận. Nói "bạn đạt rồi" dựa trên
           hai phần ba bài thi là lời nói dối tử tế nhưng vẫn là nói dối. */}
@@ -195,6 +211,7 @@ function Luot({ s, onTuCham, i = 0 }) {
 
 export default function ExamResults() {
   const [sittings, setSittings] = useState(null);
+  const [dsLiemChinh, setDsLiemChinh] = useState([]);
   const [loi, setLoi] = useState("");
   /* Bài đang tự chấm, hoặc null khi đang xem danh sách. Giữ cả object thay vì
      mỗi answerId: dữ liệu đã nằm sẵn trong `sittings`, đi tìm lại nó bằng id là
@@ -244,6 +261,8 @@ export default function ExamResults() {
       }
       setSittings(s);
     });
+    /* Lỗi (database chưa có 304) thì im lặng: không có huy hiệu, mọi thứ khác vẫn hiện. */
+    supabase.rpc("luot_liem_chinh_cua_toi").then(({ data, error }) => { if (!error && Array.isArray(data)) setDsLiemChinh(data); });
   }, []);
 
   /* ── Màn tự chấm ──
@@ -330,7 +349,7 @@ export default function ExamResults() {
         </div>
       ) : (
         <ul className="m-0 mt-6 list-none space-y-4 p-0">
-          {sittings.map((s, i) => <Luot key={(s.examId ?? "cu") + i} i={i} s={{ ...s, sections: s.sections.map((x) => ({ ...x, aiLoi })) }} onTuCham={setDangCham} />)}
+          {sittings.map((s, i) => <Luot key={(s.examId ?? "cu") + i} i={i} s={{ ...s, sections: s.sections.map((x) => ({ ...x, aiLoi })) }} onTuCham={setDangCham} liemChinh={coHuyHieu(s, dsLiemChinh)} />)}
         </ul>
       )}
     </div>

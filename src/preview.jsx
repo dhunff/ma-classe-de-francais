@@ -339,7 +339,7 @@ const GOI_Y_AI_THU = {
     + "kiểu bài B2 cần. Việc nên sửa trước tiên là độ dài câu — cắt đôi những "
     + "câu trên 40 từ thì người đọc theo được mạch mà không mất gì.",
 };
-import { PhanThi } from "./screens/exam/ExamMode.jsx";
+import { PhanThi, KetQua as KetQuaThi } from "./screens/exam/ExamMode.jsx";
 import POSelfEvaluation from "./screens/student/POSelfEvaluation.jsx";
 import HoanThienHoSo from "./shared/HoanThienHoSo.jsx";
 import AccountPage from "./screens/account/AccountPage.jsx";
@@ -1438,6 +1438,7 @@ function Preview() {
     ["/etudiant/tham-tu-mau", "Thám tử Léon (mức vừa)"],
     ["/etudiant/tham-tu-de", "Thám tử Léon (mức dễ)"],
     ["/etudiant/hoan-ho-so", "Hoàn thiện hồ sơ (mới đăng ký)"],
+    ["/etudiant/bao-cao-liem-chinh", "Kết quả thi cực căng (báo cáo liêm chính)"],
     ["/etudiant/tai-khoan-moi", "Trang Tài khoản"],
     ["/etudiant/phan-nghe", "Phần nghe 2 bài (thi thử)"],
     ["/etudiant/phan-thi", "Một phần thi thử"],
@@ -1693,6 +1694,13 @@ function Preview() {
           <Route path="/etudiant/thong-bao" element={<><Controls /><ThongBaoThu /></>} />
           <Route path="/etudiant/phan-nghe" element={<><Controls /><PhanThi section={{ code: "CO", label: "Compréhension de l'oral", minutes: 25, points: 25, exercises: [1, 2].map((k) => ({ id: "co-" + k, level: "A2", title: "Écoute " + k, consigne: "<p>Exercice " + k + "</p>", audioUrl: "/am-thanh-mau-" + k + ".mp3", imageUrl: ANH_MAU, questions: k === 2 ? [{ id: "cq2", ord: 0, type: "qcm", prompt: "Question 1", options: ["a", "b", "c"], nhom: "Document 1", heSo: 4 }, { id: "cq2b", ord: 1, type: "qcm", prompt: "Question 2", options: ["a", "b", "c"], nhom: "Document 2", heSo: 3 }] : [{ id: "cq" + k, ord: 0, type: "qcm", prompt: "Question " + k, options: ["a", "b", "c"] }] })) }} attemptId="xem-thu" attemptTheoBai={{ "co-1": "a1", "co-2": "a2" }} answers={{}} setAnswers={() => {}} onDone={() => {}} onBlur={() => {}} examId="xem-thu" /></>} />
           <Route path="/etudiant/tai-khoan-moi" element={<><Controls /><AccountPage name="Linh" role="eleve" email="linh@example.com" emailVerified onLogout={() => {}} changePw={() => {}} /></>} />
+          <Route path="/etudiant/bao-cao-liem-chinh" element={<><Controls />
+            {/* Hai báo cáo: sạch (có huy hiệu) và có sự cố. Dữ liệu giả chỉ để xem bố cục. */}
+            <KetQuaThi sections={[{ code: "CO", label: "Compréhension orale", score: 18, points: 25 }, { code: "CE", label: "Compréhension écrite", score: 20, points: 25 }, { code: "PE", label: "Production écrite", score: 15, points: 25 }]}
+              blurCount={0} onLai={() => {}} baoCao={{ mode: "strict", tabSwitches: 0, fullscreenExits: 1, autoSubmits: 0, totalAwaySeconds: 2, shortIncidents: 1, caDe: true, isClean: true }} />
+            <KetQuaThi sections={[{ code: "CE", label: "Compréhension écrite", score: 12, points: 25 }]} motKyNang
+              blurCount={2} onLai={() => {}} baoCao={{ mode: "strict", tabSwitches: 2, fullscreenExits: 1, autoSubmits: 1, totalAwaySeconds: 74, shortIncidents: 0, caDe: false, isClean: false }} />
+          </>} />
           <Route path="/etudiant/hoan-ho-so" element={<><Controls /><HoanThienHoSo fixture={{ prenom: "Linh" }} /></>} />
           <Route path="/etudiant/tham-tu-de" element={<><Controls /><ThamTu muc="de" onXong={() => {}} /></>} />
           <Route path="/etudiant/tham-tu-mau" element={<><Controls /><ThamTu muc="vua" onXong={() => {}} /></>} />
