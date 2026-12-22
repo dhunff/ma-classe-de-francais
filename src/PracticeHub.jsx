@@ -1966,7 +1966,7 @@ export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, cha
               {!graded && banTruoc[q.id] && <GoiYVietLai banTruoc={banTruoc[q.id]} />}
               {/* 22/12 (Phần 4): bài Viết có thêm « Viết theo khung dàn ý » (VietTheoKhung), bài nộp vẫn là một văn bản. */}
               {laVietChia
-                ? <VietTheoKhung cao level={ex.level} khoaNhap={`${ex.id}:${q.id}`} value={a || ""} readOnly={!!graded} onChange={(html) => setAnswers((cu) => ({ ...cu, [q.id]: html }))} />
+                ? <VietTheoKhung cao level={ex.level} khoaNhap={`${ex.id}:${q.id}`} deBai={`${ex.consigne ?? ""} ${q.prompt ?? ""}`} value={a || ""} readOnly={!!graded} onChange={(html) => setAnswers((cu) => ({ ...cu, [q.id]: html }))} />
                 : <KhungViet cao={laVietChia} value={a || ""} readOnly={!!graded} onChange={(html) => setAnswers({ ...answers, [q.id]: html })} />}
             </>}
             {/* 16/11 (Luyện thi TCF): bài Viết TCF chấm theo tiêu chí TCF (cham-tcf), MỘT phiếu cho cả bài,

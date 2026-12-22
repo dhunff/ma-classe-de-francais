@@ -156,3 +156,22 @@ export function thongKeKetQua(ds, liemChinh = 0) {
     uuTien: tb.length > 1 ? tb[tb.length - 1] : null,
   };
 }
+
+/* ── Phần 3 (22/12): khu Viết / Nói ──
+ * Số từ của một câu trả lời PE: chữ thường hoặc HTML; phiếu (formulaire) là object, đếm chữ trong các ô. */
+export function soTuTraLoi(raw) {
+  if (raw == null) return 0;
+  if (typeof raw === "object") return Object.values(raw).reduce((n, v) => n + soTuTraLoi(v), 0);
+  return String(raw).replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").trim().split(/\s+/).filter(Boolean).length;
+}
+/* Phần Viết bỏ trống: có câu trả lời mà mọi câu đều 0 từ. Khi đó trang chỉ dựng MỘT khối trống,
+   không dựng một phiếu « bài viết bỏ trống » cho từng tâche (lỗi lặp 4 khối giống nhau). */
+export function laPeTrong(sec) {
+  if (!sec || sec.code !== "PE") return false;
+  const ds = sec.pe ?? [];
+  return ds.length > 0 && ds.every((p) => soTuTraLoi(p.raw) === 0);
+}
+/* Có nên tự gọi AI chấm nền cho câu viết này khi mở trang không: chưa có điểm, câu tự luận, có chữ. */
+export const nenTuChamPe = (p) => p.score == null && !!p.answerId && p.loai === "open" && soTuTraLoi(p.raw) > 0;
+/* Mã lỗi của máy chủ nghĩa là « không có gì để chấm »: không tự gọi lại, không báo là lỗi AI. */
+export const MA_KHONG_CO_BAI = new Set(["CHUA_CO_BAN_GHI", "KHONG_THAY_BAN_GHI", "KHONG_THAY_BAI_NOI", "KHONG_THAY_BAI", "BAI_QUA_NGAN"]);

@@ -35,6 +35,7 @@ export default function POSelfEvaluation({ po, exerciseId, consigne, onXong }) {
 
   const tong = useMemo(() => grille.criteres.reduce((n, c) => n + (Number(bang[c.id]) || 0), 0), [bang, grille]);
   const du = grille.criteres.every((c) => bang[c.id] != null);
+  const soDaChon = grille.criteres.filter((c) => bang[c.id] != null).length;
 
   const xinAI = async () => {
     setAiTT("dang");
@@ -130,8 +131,15 @@ export default function POSelfEvaluation({ po, exerciseId, consigne, onXong }) {
               <div key={c.id}>
                 {nhomMoi && <p className="m-0 mb-2 text-[11px] font-extrabold uppercase tracking-wide text-soft">{c.nhom}</p>}
                 <div className={`rounded-2xl border border-solid p-3 ${bang[c.id] != null ? "border-line" : "border-warn"}`}>
-                  <p lang="fr" className="m-0 text-sm font-bold text-ink">{c.label}</p>
-                  <p className="m-0 mt-0.5 text-xs text-soft">{c.vi} · /{c.max}</p>
+                  {/* 22/12 (Phần 3): grille C1 không có tên tiếng Việt, nên dòng cũ « {c.vi} · /5 » ra « · /5 ».
+                      Điểm đứng riêng: chưa chọn « — / 5 đ », đã chọn « 3 / 5 đ ». */}
+                  <div className="flex items-start justify-between gap-3">
+                    <p lang="fr" className="m-0 min-w-0 text-sm font-bold text-ink">{c.label}</p>
+                    <span className={`shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-extrabold tabular-nums ${bang[c.id] != null ? "bg-primary-soft text-primary" : "bg-surface2 text-soft"}`}>
+                      {bang[c.id] != null ? String(bang[c.id]).replace(".", ",") : "—"} / {c.max} {tr("đ", "pt", "pt")}
+                    </span>
+                  </div>
+                  {c.vi && <p className="m-0 mt-0.5 text-xs text-soft">{c.vi}</p>}
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {mucCuaTieuChi(po.cap, c).map((m) => (
                       <button key={m.v} type="button" title={m.fr ? `${m.fr} · ${m.vi}` : undefined}
@@ -165,7 +173,8 @@ AI: <strong>{String(goiY).replace(".", ",")}</strong>
           <button type="button" onClick={ghi} disabled={!du || luu === "dang"}
             className="mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border-0 bg-primary px-5 py-3 font-sans text-sm font-extrabold text-white disabled:opacity-40">
             {luu === "dang" ? <Loader2 size={15} className="animate-spin" /> : <CheckCircle2 size={15} />}
-            {du ? tr(`Lưu điểm phần nói: ${String(tong).replace(".", ",")}/25`, `Enregistrer : ${tong}/25`, `Save: ${tong}/25`) : tr("Chọn đủ mức cho mọi tiêu chí", "Notez tous les critères", "Rate every criterion")}
+            {du ? tr(`Lưu điểm phần nói: ${String(tong).replace(".", ",")}/25`, `Enregistrer : ${tong}/25`, `Save: ${tong}/25`)
+              : tr(`Lưu điểm tự chấm (Đã chọn ${soDaChon}/${grille.criteres.length} tiêu chí)`, `Enregistrer l'auto-évaluation (${soDaChon}/${grille.criteres.length} critères notés)`, `Save self-assessment (${soDaChon}/${grille.criteres.length} criteria rated)`)}
           </button>
         )}
       </div>

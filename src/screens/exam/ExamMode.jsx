@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import TaiLieuCau from "../../shared/TaiLieuCau.jsx";
 import { createPortal } from "react-dom";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Timer, ShieldCheck, CheckCircle2, AlertTriangle, Clock, Volume2, Trophy, LogOut, ChevronLeft, ChevronRight, Check, Crown, Headphones, BookOpen, PenLine, Mic, Puzzle, SearchCheck, Gift, Maximize, X } from "lucide-react";
 import NutTieng from "../../shared/NutTieng.jsx";
 import { BangKetLuan, ThanhPhan, PhaoGiayLon } from "./KetQuaVisual.jsx";
@@ -245,6 +245,19 @@ function ManCho({ dsDe, chon, paper, onStart, dangTai, lamPhanNoi, setLamPhanNoi
     });
     return () => { con = false; };
   }, []);
+  /* 22/12 (Phần 3): « Luyện viết đề này ngay » ở trang Kết quả mở thẳng sảnh của đề, kỹ năng cho sẵn
+     (location.state.moSanh = { id, kyNang }). Chỉ một lần, khi danh sách đề đã có đề đó. */
+  const viTri = useLocation();
+  const daMoSanh = useRef(false);
+  useEffect(() => {
+    const m = viTri.state?.moSanh;
+    if (!m?.id || daMoSanh.current) return;
+    const e = dsDe.find((x) => x.id === m.id);
+    if (!e) return;
+    daMoSanh.current = true;
+    setSanh({ id: e.id, kyNang: m.kyNang ?? null });
+    if (paper?.id !== e.id) chon(e.id);
+  }, [dsDe, viTri.state]); // eslint-disable-line react-hooks/exhaustive-deps
   const coVip = !!(luot?.vip || luot?.khong_gioi_han);
   const [payFor, setPayFor] = useState(null);
   const [payCfg, setPayCfg] = useState(null);

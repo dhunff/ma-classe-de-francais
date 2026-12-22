@@ -1,11 +1,16 @@
 import React, { useEffect, useState } from "react";
-import { Sparkles, ChevronDown, Loader2, AlertTriangle } from "lucide-react";
+import { Sparkles, ChevronDown, Loader2, AlertTriangle, RotateCcw } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { chamTcf } from "../../shared/chamTcfAI.js";
 
 /* Phiếu AI chấm Viết / Nói TCF (14/11): điểm /20, mức CECRL, NCLC (TCF Canada), mức từng tâche với
  * nhận xét theo ba nhóm tiêu chí của France Éducation international, lỗi, lời khuyên.
  * `ban` = phiếu đã có (đọc từ tcf_cham); không có thì tự gọi `cham-tcf` một lần khi dựng. */
+
+const MA_KHONG_BAI = new Set(["CHUA_CO_BAN_GHI", "KHONG_THAY_BAN_GHI", "KHONG_THAY_BAI", "KHONG_NGHE_RO"]);
+const KHOA_KHONG_BAI = "mcf-tcf-khong-bai";
+const khongCoBai = (id) => { try { return JSON.parse(sessionStorage.getItem(KHOA_KHONG_BAI) || "[]").includes(id); } catch { return false; } };
+const nhoKhongCoBai = (id) => { try { const ds = JSON.parse(sessionStorage.getItem(KHOA_KHONG_BAI) || "[]"); if (!ds.includes(id)) sessionStorage.setItem(KHOA_KHONG_BAI, JSON.stringify([...ds, id].slice(-200))); } catch { /* bỏ qua */ } };
 
 const TEN_MUC = (m) => (m === "non_realisee" ? tr("Chưa làm", "Non réalisée", "Not done") : m === "<A1" ? tr("Chưa đạt A1", "A1 non atteint", "Below A1") : m);
 const NHOM = () => [
@@ -21,22 +26,47 @@ export default function NhanXetTCF({ attemptId, ban = null, tuDong = true, luyen
   const [loi, setLoi] = useState("");
   const [mo, setMo] = useState(false);
 
+  /* 22/12 (Phần 3): máy chủ trả 404 (chưa có bản ghi, không thấy bài) hay lỗi khác thì KHÔNG báo đỏ và
+     không kẹt « đang chấm »: hiện câu êm + nút « Chấm lại ». Lượt đã biết là không có bài làm được nhớ
+     trong phiên (sessionStorage) để mở lại trang không gọi lại hàm. */
+  const [lanGoi, setLanGoi] = useState(0);
+  const [maLoi, setMaLoi] = useState("");
   useEffect(() => {
-    if (kq || !tuDong || !attemptId) return;
+    if (kq || !attemptId) return;
+    if (!lanGoi && (!tuDong || khongCoBai(attemptId))) { if (khongCoBai(attemptId)) setMaLoi("KHONG_CO_BAI"); return; }
     let huy = false;
-    setDang(true);
+    setDang(true); setLoi(""); setMaLoi("");
     chamTcf(attemptId, { luyenTap }).then((r) => {
       if (huy) return;
       setDang(false);
-      if (r.ok) setKq(r); else setLoi(r.thongBao);
+      if (r.ok) { setKq(r); return; }
+      if (MA_KHONG_BAI.has(r.ma)) { nhoKhongCoBai(attemptId); setMaLoi("KHONG_CO_BAI"); }
+      else { setMaLoi(r.ma); setLoi(r.thongBao); }
     });
     return () => { huy = true; };
-  }, [attemptId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [attemptId, lanGoi]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (dang) {
     return <p className="m-0 mt-3 flex items-center gap-2 text-xs font-semibold text-soft"><Loader2 size={14} className="animate-spin text-primary" /> {tr("AI đang chấm theo tiêu chí TCF…", "Correction IA selon les critères du TCF…", "AI grading with TCF criteria…")}</p>;
   }
-  if (loi) return <p className="m-0 mt-3 flex items-start gap-2 text-xs font-semibold text-danger"><AlertTriangle size={14} className="mt-0.5 shrink-0" /> {loi}</p>;
+  if (maLoi) {
+    return (
+      <div className="mt-3 flex flex-wrap items-start gap-2 rounded-xl bg-surface2 p-3 text-xs text-soft">
+        <AlertTriangle size={14} className="mt-0.5 shrink-0 text-warn" />
+        <span className="min-w-0 flex-1">
+          {maLoi === "KHONG_CO_BAI"
+            ? tr("Lượt thi này không có bài làm (chữ viết hoặc bản ghi âm) để AI chấm.", "Aucune production (texte ou enregistrement) à corriger pour cette épreuve.", "No production (text or recording) to grade for this sitting.")
+            : <>{tr("Chưa có nhận xét AI. Bạn có thể bấm Chấm lại sau ít phút.", "Pas encore d'avis de l'IA. Vous pouvez relancer la correction dans quelques minutes.", "No AI feedback yet. You can retry grading in a few minutes.")}{loi && maLoi !== "KHONG_RO" ? <span className="block">{loi}</span> : null}</>}
+        </span>
+        {maLoi !== "KHONG_CO_BAI" && (
+          <button type="button" onClick={() => setLanGoi((n) => n + 1)}
+            className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border-0 bg-primary-soft px-2.5 py-1 font-sans text-xs font-bold text-primary hover:bg-primary/15">
+            <RotateCcw size={12} /> {tr("Chấm lại", "Relancer", "Retry")}
+          </button>
+        )}
+      </div>
+    );
+  }
   if (!kq) return null;
 
   const k = kq.ketQua ?? {};

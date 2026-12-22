@@ -125,7 +125,13 @@ const XEM_LAI_MAU = [
 function KetQuaLuatThu() {
   const p = (code, score, points, extra = {}) => ({ code, score, points, exerciseId: code, pe: [], cauNgan: [], ...extra });
   const tcf = (lv) => ({ laTcf: true, level: lv });
+  /* Phần 3: DELF B2 bỏ trống cả bài viết (4 câu trống) → một khối trống duy nhất; một câu 5 từ → nút AI nâng cấp khoá. */
+  const peTrong = (i) => ({ answerId: `pe${i}`, questionId: null, raw: "", loai: "open", score: 0, max: 25, feedback: null, prompt: "" });
   const ds = [
+    { title: "DELF B2 · Đề 3", level: "B2", at: "2026-12-22T07:00:00Z", giayLam: 7000, attemptIds: [], examId: "b2de3",
+      sections: [p("CO", 12, 25), p("CE", 13, 25), p("PE", 0, 25, { level: "B2", examId: "b2de3", pe: [0, 1, 2, 3].map(peTrong) }),
+        p("PO", null, 25, { level: "B2", aiLoi: "KHONG_CO_BAI", po: { attemptId: "po1", cap: "B2", examId: "b2de3" } })],
+      total: 25, maxScored: 75, toiDa: 100, nguong: 50, passed: false, pending: [] },
     { title: "TCF Pháp · Đề 1", level: "TCF_TP", at: "2026-12-21T09:00:00Z", giayLam: 5400, attemptIds: [],
       sections: [p("CO", 492, 699, tcf("TCF_TP")), p("MS", 559, 699, tcf("TCF_TP")), p("CE", 492, 699, tcf("TCF_TP")), p("PE", 12, 20, tcf("TCF_TP"))] },
     { title: "TCF Canada · Đề 1", level: "TCF", at: "2026-12-20T09:00:00Z", giayLam: 7200, attemptIds: [],
@@ -133,7 +139,8 @@ function KetQuaLuatThu() {
     { title: "TCF Canada · Đề 1", level: "TCF", at: "2026-12-19T09:00:00Z", giayLam: null, attemptIds: [],
       sections: [p("CO", 0, 699, tcf("TCF")), p("CE", 0, 699, tcf("TCF"))] },
     { title: "DELF B2 · Đề 2", level: "B2", at: "2026-12-18T09:00:00Z", giayLam: 9000, attemptIds: [],
-      sections: [p("CO", 18, 25), p("CE", 4.5, 25), p("PE", 16, 25), p("PO", 15, 25)], total: 53.5, maxScored: 100, toiDa: 100, nguong: 50, passed: false, pending: [] },
+      sections: [p("CO", 18, 25), p("CE", 4.5, 25), p("PE", 16, 25, { level: "B2", consigne: "<p>Vous écrivez une lettre au courrier des lecteurs du journal local pour réagir au projet du maire. (250 mots minimum)</p>",
+        pe: [{ answerId: "peb2", questionId: null, raw: "Madame, Monsieur, je vous écris pour réagir au projet de fermer la bibliothèque de quartier.", loai: "open", score: 16, max: 25, feedback: null, prompt: "" }] }), p("PO", 15, 25)], total: 53.5, maxScored: 100, toiDa: 100, nguong: 50, passed: false, pending: [] },
     { title: "DALF C1 · Đề 1", level: "C1", at: "2026-12-17T09:00:00Z", giayLam: 600, attemptIds: [],
       sections: [p("CO", 0, 25), p("CE", 0, 25), p("PE", 0, 25), p("PO", 0, 25)], total: 0, maxScored: 100, toiDa: 100, nguong: 50, passed: false, pending: [] },
     { title: "DELF B1 · Đề 3", level: "B1", at: "2026-12-16T09:00:00Z", giayLam: 1500, attemptIds: [],
@@ -1496,6 +1503,7 @@ function Preview() {
     ["/etudiant/thong-bao", "Bảng thông báo"],
     ["/etudiant/auto-evaluation", "Tự chấm Production écrite"],
     ["/etudiant/tu-cham-noi", "Tự chấm Production orale"],
+    ["/etudiant/tu-cham-noi-c1", "Tự chấm Production orale C1 (chưa chọn tiêu chí)"],
     ["/etudiant/boc-tham", "Phần nói: bốc thăm + chuẩn bị"],
     ["/etudiant/tham-tu", "Thám tử Léon (mức khó)"],
     ["/etudiant/mot-nam", "Một năm ở Paris"],
@@ -1773,6 +1781,7 @@ function Preview() {
           <Route path="/etudiant/mot-nam" element={<><Controls /><MotNam onXong={() => {}} kho={KHO_PN_GIA} /></>} />
           <Route path="/etudiant/tham-tu" element={<><Controls /><ThamTu muc="kho" onXong={() => {}} kho={KHO_TT_GIA} /></>} />
           <Route path="/etudiant/boc-tham" element={<><Controls /><PhanThi section={{ code: "PO", label: "Production orale", minutes: 20, points: 25, exercise: { id: "po-xem-thu", level: "B2", questions: [], consigne: "<p><strong>Production orale : 20 minutes environ.</strong> 30 minutes de préparation.</p><p>Vous tirez au sort deux documents et vous en choisissez un.</p>", bocTham: { chuanBi: 30, phan: [{ ten: "Monologue suivi puis exercice en interaction", cachLam: "Choisissez un document.", soRut: 2, sujets: SUJET_B2_TP68.map((s) => ({ ...s, hoiLai: ["Vous semblez convaincu(e), mais n’est-ce pas un peu optimiste ?", "Dans votre pays, la situation est-elle comparable ?", "Que proposeriez-vous concrètement ?"] })) }] } } }} attemptId="xem-thu" answers={{}} setAnswers={() => {}} onDone={() => {}} onBlur={() => {}} examId="xem-thu" /></>} />
+          <Route path="/etudiant/tu-cham-noi-c1" element={<><Controls /><div className="mx-auto max-w-6xl py-6"><POSelfEvaluation po={{ attemptId: "xem-thu", cap: "C1", examId: "xem-thu", tuCham: { }, thu: true }} exerciseId="xem-thu" consigne="<p>Exposé…</p>" /></div></>} />
           <Route path="/etudiant/tu-cham-noi" element={<><Controls /><div className="mx-auto max-w-6xl py-6"><POSelfEvaluation po={{ attemptId: "xem-thu", cap: "B2", examId: "xem-thu", tuCham: { monologue: 3 }, aiGoiY: { diem: { monologue: 3, interaction: 1, lexique: 3, morpho: 3, phono: 3 }, ly_do: { interaction: "Bản ghi chỉ có phần độc thoại, chưa có phần tranh luận." }, tong_quat: "Bài độc thoại có nêu vấn đề và hai luận điểm rõ, nhưng thiếu ví dụ cụ thể.", chep_loi: "Aujourd’hui, de plus en plus de jeunes reviennent à la photographie argentique. Je pense que les jeunes il cherche quelque chose de plus authentique, euh, parce que avec le numérique on prend trop de photos.", loi: [{ trich: "les jeunes il cherche", sua: "les jeunes cherchent", loai: "accord", giai_thich: "Chủ ngữ số nhiều « les jeunes », không lặp đại từ, động từ chia số nhiều." }, { trich: "parce que avec", sua: "parce qu'avec", loai: "syntaxe", giai_thich: "« que » rút gọn trước nguyên âm." }], cham_doi: { so_luot: 3, tong_cac_luot: [13, 11, 13], chua_chac: false }, troi_chay: { du_lieu: true, muc: { toc_do: "tot", ngap_ngung: "vua", tu_dem: "it", lap_tu: "it" } }, troi_chay_nx: "Bạn nói với nhịp ổn định, đôi chỗ dừng để tìm từ. Luyện trước vài cụm nối như « d'une part, d'autre part » để chuyển ý liền mạch hơn." }, thu: true }} exerciseId="xem-thu" consigne="<p>Vous dégagez le problème soulevé par ce document…</p>" /></div></>} />
           <Route path="/etudiant/auto-evaluation" element={
             <><Controls /><PESelfEvaluation goiYThu={GOI_Y_AI_THU} /></>

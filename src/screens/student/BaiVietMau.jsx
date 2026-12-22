@@ -1,5 +1,6 @@
-import React, { useState } from "react";
-import { Crown, Loader2, ArrowRight } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Crown, Loader2, ArrowRight, Sparkles, BookOpen } from "lucide-react";
+import { demTu } from "../../shared/peGrading.js";
 import { supabase } from "../../storageShim.js";
 import { loiTranVip } from "../../shared/loiTranVip.js";
 import { tr } from "../../shared/i18n.jsx";
@@ -8,7 +9,14 @@ import { tr } from "../../shared/i18n.jsx";
  *
  * AI viết lại CHÍNH bài của học sinh ở đúng trình độ đề, kèm các chỗ đã sửa.
  * Quyền VIP kiểm ở máy chủ; ở đây chỉ hiện lời mời nâng cấp khi nhận CAN_VIP.
- * Mỗi bài một bản: bấm lại chỉ đọc bản đã lưu, không tốn thêm. */
+ * Mỗi bài một bản: bấm lại chỉ đọc bản đã lưu, không tốn thêm.
+ *
+ * 22/12 (Phần 3): đổi tên « Bài viết mẫu (VIP) » thành « AI nâng cấp bài của bạn » vì nó viết lại bài CỦA
+ * HỌC VIÊN, không phải bài mẫu của đề. Bài dưới SO_TU_TOI_THIEU từ thì nút khoá kèm lời giải thích (máy chủ
+ * trả 422 BAI_QUA_NGAN dưới 15 từ; chặn ở 20 cho chắc). Bài mẫu chuẩn của đề (answer_key.model, RPC
+ * get_model_answer, đọc được sau khi nộp) là nút riêng « Xem bài mẫu chuẩn », chỉ hiện khi đề có. */
+export const SO_TU_TOI_THIEU = 20;
+const chuThuan = (s) => String(s ?? "").replace(/<[^>]+>/g, " ");
 const loiTheoMa = (ma) => ({
   CAN_VIP: null,
   HET_LUOT_VIP: loiTranVip(),
@@ -44,7 +52,18 @@ function danhDau(van, ds) {
   return kq;
 }
 
-export default function BaiVietMau({ answerId }) {
+export default function BaiVietMau({ answerId, baiLam = null, questionId = null }) {
+  const soTu = baiLam == null ? null : demTu(chuThuan(baiLam));
+  const quaNgan = soTu != null && soTu < SO_TU_TOI_THIEU;
+  const [mau, setMau] = useState(null);
+  const [moMau, setMoMau] = useState(false);
+  useEffect(() => {
+    if (!questionId) return undefined;
+    let con = true;
+    supabase.rpc("get_model_answer", { p_question: questionId })
+      .then(({ data }) => { if (con && typeof data === "string" && data.trim()) setMau(data); }, () => {});
+    return () => { con = false; };
+  }, [questionId]);
   const [trangThai, setTrangThai] = useState("cho"); // cho | dang | xong | vip | loi
   const [kq, setKq] = useState(null);
   const [loi, setLoi] = useState("");
@@ -65,11 +84,22 @@ export default function BaiVietMau({ answerId }) {
     setLoi(loiTheoMa(than?.ma)); setTrangThai("loi");
   };
 
+  const khoiMau = mau && (
+    <div className="rounded-2xl border border-solid border-line bg-surface p-3">
+      <button type="button" onClick={() => setMoMau((v) => !v)} aria-expanded={moMau}
+        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-0 bg-primary-soft px-4 py-2 font-sans text-sm font-extrabold text-primary hover:bg-primary/15">
+        <BookOpen size={14} /> {moMau ? tr("Ẩn bài mẫu chuẩn", "Masquer le corrigé type", "Hide model answer") : tr("📖 Xem bài mẫu chuẩn", "📖 Voir le corrigé type", "📖 See the model answer")}
+      </button>
+      {moMau && <p lang="fr" className="m-0 mt-2 whitespace-pre-wrap rounded-xl bg-surface2 p-3 text-sm leading-relaxed text-ink">{chuThuan(mau).trim()}</p>}
+    </div>
+  );
+
   if (trangThai === "xong" && kq) {
     return (
+      <div className="space-y-2">
       <div className="rounded-2xl border border-solid border-amber-400 bg-surface p-4">
         <p className="m-0 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-warn">
-          <Crown size={13} /> {tr("Bài viết mẫu từ bài của bạn", "Version modèle de votre texte", "Model version of your text")}
+          <Sparkles size={13} /> {tr("AI nâng cấp bài của bạn", "Votre texte amélioré par l'IA", "Your text upgraded by AI")}
         </p>
         {kq.giai_thich?.length > 0 && (
           <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
@@ -115,24 +145,31 @@ export default function BaiVietMau({ answerId }) {
           </>
         )}
       </div>
+      {khoiMau}
+      </div>
     );
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-dashed border-amber-400 bg-surface p-3">
-      <p className="m-0 min-w-0 flex-1 text-sm text-ink">
-        {trangThai === "vip"
-          ? tr("Bài viết mẫu là quyền lợi của gói VIP. Nâng cấp ở mục Bài tập hoặc màn thi thử.", "La version modèle est réservée aux membres VIP.", "The model version is a VIP benefit.")
-          : trangThai === "loi" ? <span className="text-danger">{loi}</span>
-          : tr("Xem bài của bạn được AI viết lại ở trình độ đề, kèm từng chỗ đã sửa.", "Voyez votre texte réécrit par l'IA au niveau du sujet, avec chaque correction.", "See your text rewritten by AI at the exam level, with each change explained.")}
-      </p>
-      {trangThai !== "vip" && (
-        <button type="button" onClick={goi} disabled={trangThai === "dang"}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-0 bg-amber-400 px-4 py-2 font-sans text-sm font-extrabold text-amber-950 hover:bg-amber-300 disabled:cursor-wait disabled:opacity-60">
-          {trangThai === "dang" ? <Loader2 size={14} className="mcf-spin" /> : <Crown size={14} />}
-          {trangThai === "dang" ? tr("AI đang viết…", "L'IA rédige…", "AI is writing…") : tr("Bài viết mẫu (VIP)", "Version modèle (VIP)", "Model text (VIP)")}
-        </button>
-      )}
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-dashed border-amber-400 bg-surface p-3">
+        <p className="m-0 min-w-0 flex-1 text-sm text-ink">
+          {trangThai === "vip"
+            ? tr("Nâng cấp bài bằng AI là quyền lợi của gói VIP. Nâng cấp ở mục Bài tập hoặc màn thi thử.", "L'amélioration par l'IA est réservée aux membres VIP.", "AI upgrade is a VIP benefit.")
+            : trangThai === "loi" ? <span className="text-danger">{loi}</span>
+            : quaNgan ? tr(`Cần bài viết tối thiểu ${SO_TU_TOI_THIEU} từ để AI nâng cấp.`, `Il faut au moins ${SO_TU_TOI_THIEU} mots pour que l'IA améliore le texte.`, `At least ${SO_TU_TOI_THIEU} words are needed for the AI upgrade.`)
+            : tr("AI viết lại chính bài của bạn ở trình độ đề, kèm từng chỗ đã sửa.", "L'IA réécrit votre propre texte au niveau du sujet, avec chaque correction.", "The AI rewrites your own text at the exam level, with each change explained.")}
+        </p>
+        {trangThai !== "vip" && (
+          <button type="button" onClick={goi} disabled={trangThai === "dang" || quaNgan}
+            title={quaNgan ? tr(`Cần bài viết tối thiểu ${SO_TU_TOI_THIEU} từ để AI nâng cấp`, `${SO_TU_TOI_THIEU} mots minimum`, `${SO_TU_TOI_THIEU} words minimum`) : undefined}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-0 bg-amber-400 px-4 py-2 font-sans text-sm font-extrabold text-amber-950 hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-50">
+            {trangThai === "dang" ? <Loader2 size={14} className="mcf-spin" /> : <Sparkles size={14} />}
+            {trangThai === "dang" ? tr("AI đang viết…", "L'IA rédige…", "AI is writing…") : tr("✨ AI nâng cấp bài của bạn", "✨ Améliorer mon texte avec l'IA", "✨ Upgrade my text with AI")}
+          </button>
+        )}
+      </div>
+      {khoiMau}
     </div>
   );
 }

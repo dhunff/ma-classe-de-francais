@@ -75,12 +75,17 @@ export default function VietLaiPE({ p, s, onDong }) {
             </details>
           </section>
           <section className="min-w-0">
-            <VietTheoKhung level={s.level} value={bai} onChange={setBai} khoaNhap={`vl:${p.answerId}`} cao />
+            {/* 22/12 (Phần 3): khung mặc định theo dạng đề (consigne + prompt); nút gửi nằm trong thanh dính đáy
+                của VietTheoKhung, cạnh nút Ghép và bộ đếm từ, nên không bị đẩy xuống cuối vùng cuộn. */}
+            <VietTheoKhung level={s.level} value={bai} onChange={setBai} khoaNhap={`vl:${p.answerId}`} cao
+              deBai={`${s.consigne ?? ""} ${p.prompt ?? ""}`}
+              hanhDong={(
+                <button type="button" onClick={gui} disabled={dang}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-xl border-0 bg-primary px-4 py-2 font-sans text-sm font-extrabold text-on-primary disabled:cursor-wait disabled:opacity-70">
+                  {dang ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />} {tr("Gửi AI chấm lại", "Faire recorriger par l'IA", "Have the AI regrade")}
+                </button>
+              )} />
             {loi && <p role="alert" className="m-0 mt-2 rounded-xl bg-danger-soft px-3 py-2 text-sm font-semibold text-ink">{loi}</p>}
-            <button type="button" onClick={gui} disabled={dang}
-              className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-xl border-0 bg-primary px-4 py-2.5 font-sans text-sm font-extrabold text-on-primary disabled:cursor-wait disabled:opacity-70">
-              {dang ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />} {tr("Gửi AI chấm lại", "Faire recorriger par l'IA", "Have the AI regrade")}
-            </button>
             <p className="m-0 mt-1 text-xs text-soft">{tr("Chấm thử để luyện: điểm bài thi giữ nguyên. Mỗi lần chấm tốn một lượt AI.", "Correction d'entraînement : la note de l'examen ne change pas. Chaque correction utilise une requête IA.", "Practice grading: the exam score stays the same. Each grading uses one AI request.")}</p>
             {kq && (
               <div className="mt-3 rounded-2xl border border-solid border-line bg-surface p-4">

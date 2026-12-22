@@ -11,7 +11,8 @@ import { EXAM_STRUCTURE, sectionScore, verdict, ghiPhan, gomTheoKyNang, NGUONG_P
   from "../src/screens/exam/examPaper.js";
 import { readFileSync } from "node:fs";
 import { chanDoan, keHoach7Ngay } from "../src/shared/chanDoanThi.js";
-import { laLuotBoDo, thongKeKetQua, nhomKyThi, tieuDeLuot, tomTatTcf, ketLuanDelf, diemTcfTuXemLai, nhanKyThi, leonKetQua } from "../src/shared/ketQuaThi.js";
+import { kieuMacDinh, soTuToiThieu, demTuKhung } from "../src/shared/khungViet.js";
+import { laPeTrong, nenTuChamPe, soTuTraLoi, laLuotBoDo, thongKeKetQua, nhomKyThi, tieuDeLuot, tomTatTcf, ketLuanDelf, diemTcfTuXemLai, nhanKyThi, leonKetQua } from "../src/shared/ketQuaThi.js";
 
 /* Bỏ chú thích trước khi soi bằng regex. BẮT BUỘC ở đây: chính các ca bên dưới
    TRÍCH DẪN đoạn mã sai để giải thích vì sao không được viết nó. Không phân
@@ -589,6 +590,44 @@ t("đầu vào null không làm nổ", gomTheoKyNang(null).length, 0);
   const er = boChuThichJs(readFileSync(new URL("../src/screens/student/ExamResults.jsx", import.meta.url), "utf8"));
   t("mặc định ẩn lượt bỏ dở", /useState\(true\)/.test(er) && /laLuotBoDo\(/.test(er), true);
   t("lượt tự mở là lượt hợp lệ gần nhất", /hopLe\[0\]\?\.k/.test(er), true);
+}
+/* ── Khu Viết / Nói (22/12, Phần 3) ──
+ * Lỗi thật: DELF B2 bỏ trống bài viết hiện 4 khối « bỏ trống » giống nhau; nút « Bài viết mẫu » gọi viet-mau
+ * trên bài 0 hoặc 5 từ → 422; mở trang là gọi cham-po/cham-tcf cho phần không có bản ghi → 404, kẹt « AI đang
+ * chấm »; tự chấm nói C1 in « · /5 »; khung viết lại đề thư trang trọng B2 chỉ có « Bài luận quan điểm ». */
+{
+  const pe = (raw, loai = "open") => ({ answerId: "a", raw, loai, score: null });
+  t("PE bỏ trống cả 4 câu là một phần trống", laPeTrong({ code: "PE", pe: [pe(""), pe("  "), pe("<p></p>"), pe(null)] }), true);
+  t("PE có một câu có chữ thì không trống", laPeTrong({ code: "PE", pe: [pe(""), pe("Bonjour Madame")] }), false);
+  t("phiếu (formulaire) trống là trống", soTuTraLoi({ nom: "", ville: "" }), 0);
+  t("đếm từ bỏ thẻ HTML", soTuTraLoi("<p>Je suis</p><p>content</p>"), 3);
+  t("không tự gọi AI chấm câu 0 chữ", nenTuChamPe(pe("")), false);
+  t("tự gọi AI chấm câu có chữ, chưa điểm", nenTuChamPe(pe("Je pense que")), true);
+  t("không tự gọi lại câu đã có điểm", nenTuChamPe({ ...pe("Je pense"), score: 10 }), false);
+  const er = boChuThichJs(readFileSync(new URL("../src/screens/student/ExamResults.jsx", import.meta.url), "utf8"));
+  t("trang kết quả lọc câu PE bằng nenTuChamPe trước khi gọi AI", /nenTuChamPe\(p\)/.test(er), true);
+  t("phần nói dò bản ghi trước khi gọi cham-po", /storage\.from\("bai-noi"\)\.list\(/.test(er), true);
+  t("khối PE trống thay cho phiếu từng câu", /if \(laPeTrong\(s\)\) return <KhoiPeTrong/.test(er), true);
+  const bm = boChuThichJs(readFileSync(new URL("../src/screens/student/BaiVietMau.jsx", import.meta.url), "utf8"));
+  t("nút AI nâng cấp khoá khi bài dưới 20 từ", /SO_TU_TOI_THIEU = 20/.test(bm) && /disabled=\{[^}]*quaNgan/.test(bm), true);
+  t("không còn nhãn « Bài viết mẫu (VIP) »", /Bài viết mẫu \(VIP\)/.test(bm), false);
+  const po = boChuThichJs(readFileSync(new URL("../src/screens/student/POSelfEvaluation.jsx", import.meta.url), "utf8"));
+  t("tự chấm nói không còn « {c.vi} · /{c.max} »", /\{c\.vi\} · \/\{c\.max\}/.test(po), false);
+  t("nút lưu tự chấm nói ghi tiến độ tiêu chí", /Đã chọn \$\{soDaChon\}/.test(po), true);
+  const nx = boChuThichJs(readFileSync(new URL("../src/screens/exam/NhanXetTCF.jsx", import.meta.url), "utf8"));
+  t("phiếu TCF: lỗi chấm có nút Chấm lại, 404 không bị gọi lại", /setLanGoi/.test(nx) && /nhoKhongCoBai\(/.test(nx), true);
+
+  t("khung: DELF B2 thư gửi courrier des lecteurs là thư trang trọng", kieuMacDinh("B2", "Vous écrivez une lettre au courrier des lecteurs du journal"), "trang_trong");
+  t("khung: B2 écrivez au maire là thư trang trọng", kieuMacDinh("B2", "Vous écrivez au maire de votre ville pour protester"), "trang_trong");
+  t("khung: B2 essai là bài luận", kieuMacDinh("B2", "Rédigez un essai argumenté"), "luan");
+  t("khung: A2 là thư thân mật", kieuMacDinh("A2", "Écrivez une lettre à votre ami"), "thu");
+  t("khung: TCF là bài luận", kieuMacDinh("TCF", "Tâche 3 : comparez deux points de vue"), "luan");
+  t("số từ tối thiểu đọc trong đề", soTuToiThieu("B2", "(250 mots minimum)"), 250);
+  t("số từ tối thiểu theo trình độ khi đề không ghi", soTuToiThieu("B1", "Écrivez au maire."), 160);
+  t("đếm từ cộng dồn mọi ô khung", demTuKhung(["Madame, Monsieur,", "Je vous écris", "", "Cordialement"]), 6);
+  const vk = boChuThichJs(readFileSync(new URL("../src/screens/practice/VietTheoKhung.jsx", import.meta.url), "utf8"));
+  t("khung có mẫu thư trang trọng với Veuillez agréer", /trang_trong:/.test(vk) && /Veuillez agréer/.test(vk), true);
+  t("thanh hành động khung dính đáy", /sticky bottom-0[^"]*bg-surface\/95[^"]*backdrop-blur/.test(vk) || /sticky bottom-0[^"]*backdrop-blur/.test(vk), true);
 }
 console.log(fail ? `\n${pass} đạt, ${fail} hỏng` : `\n${pass} đạt, 0 hỏng`);
 process.exit(fail ? 1 : 0);

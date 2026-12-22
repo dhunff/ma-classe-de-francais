@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { ShieldCheck, Trophy, Clock, MessageSquare, ClipboardCheck, PenLine, ArrowLeft, SearchCheck, ChevronDown, ChevronUp, LayoutGrid, Grid3x3, CalendarCheck, Medal, Target, EyeOff } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { ShieldCheck, Trophy, Clock, MessageSquare, ClipboardCheck, PenLine, ArrowLeft, SearchCheck, RotateCcw, ChevronDown, ChevronUp, LayoutGrid, Grid3x3, CalendarCheck, Medal, Target, EyeOff } from "lucide-react";
 import PESelfEvaluation from "./PESelfEvaluation.jsx";
 import POSelfEvaluation from "./POSelfEvaluation.jsx";
 import { Mic } from "lucide-react";
@@ -20,7 +21,7 @@ import { supabase } from "../../storageShim.js";
 import { Leon } from "../../shared/leon.jsx";
 import NutTieng from "../../shared/NutTieng.jsx";
 import { BangKetLuan, BangKetQuaTcf, ThanhPhan } from "../exam/KetQuaVisual.jsx";
-import { laTcf, tieuDeLuot, nhanKyThi, nhomKyThi, laLuotBoDo, thongKeKetQua, tomTatTcf, ketLuanDelf, leonKetQua } from "../../shared/ketQuaThi.js";
+import { laPeTrong, nenTuChamPe, MA_KHONG_CO_BAI, laTcf, tieuDeLuot, nhanKyThi, nhomKyThi, laLuotBoDo, thongKeKetQua, tomTatTcf, ketLuanDelf, leonKetQua } from "../../shared/ketQuaThi.js";
 import { nclcTCF, capTcfTP } from "../../shared/tcfCanada.js";
 import GoiYNguPhap from "../../shared/GoiYNguPhap.jsx";
 
@@ -73,7 +74,17 @@ function mucTcf(s) {
 }
 
 function Phan({ s, onTuCham, onVietLai, gon = false }) {
-  const choCham = s.score == null && s.po ? tr("AI đang chấm… hoặc bạn tự chấm", "Correction IA en cours… ou auto-évaluez-vous", "AI grading… or self-assess") : s.score == null ? (s.choCham ? (s.aiLoi === "HET_LUOT" ? tr("Hết 3 lượt AI chấm hôm nay · mai mở lại trang (VIP tới 100 lượt AI/ngày)", "Plus de correction IA aujourd'hui (3 par jour) · revenez demain (VIP : 100 requêtes IA/jour)", "No AI grading left today (3 per day) · come back tomorrow (VIP: 100 AI requests/day)") : s.aiLoi ? tr("AI chưa chấm được, mở lại trang để thử lại", "L'IA n'a pas pu corriger, rouvrez la page pour réessayer", "The AI couldn't grade it, reopen the page to retry") : tr("AI đang chấm…", "Correction IA en cours…", "AI grading…")) : tr("chưa có điểm", "pas encore de note", "no score yet")) : null;
+  /* 22/12 (Phần 3): mỗi phần có trạng thái AI riêng (`s.aiLoi`): "HET_LUOT", "KHONG_CO_BAI" (0 chữ / 0 bản
+     ghi, không gọi AI), "LOI" (AI hỏng, có nút Chấm lại), không có = đang chấm. Không còn kẹt « AI đang chấm… ». */
+  const hetLuot = tr("Hết lượt AI chấm hôm nay · mai mở lại trang (VIP tới 100 lượt AI/ngày)", "Plus de correction IA aujourd'hui · revenez demain (VIP : 100 requêtes IA/jour)", "No AI grading left today · come back tomorrow (VIP: 100 AI requests/day)");
+  const em = tr("Chưa có nhận xét AI · bạn có thể tự chấm theo grille hoặc bấm Chấm lại", "Pas encore d'avis IA · auto-évaluez-vous avec la grille ou relancez", "No AI feedback yet · self-assess with the grid or retry");
+  const choCham = s.score != null ? null
+    : laPeTrong(s) ? tr("Chưa nộp bài viết", "Aucune production écrite", "No writing submitted")
+    : s.aiLoi === "HET_LUOT" ? hetLuot
+    : s.aiLoi === "KHONG_CO_BAI" ? (s.po ? tr("Không có bản ghi âm", "Aucun enregistrement", "No recording") : tr("Chưa có bài làm", "Aucune production", "Nothing submitted"))
+    : s.aiLoi ? em
+    : s.po || s.choCham ? tr("AI đang chấm…", "Correction IA en cours…", "AI grading…")
+    : tr("chưa có điểm", "pas encore de note", "no score yet");
   return (
     <li className="list-none">
     {/* TCF: không có vạch ngưỡng 5 (đó là luật DELF); dòng phụ là mức NCLC / CECRL của phần. */}
@@ -86,13 +97,41 @@ function Phan({ s, onTuCham, onVietLai, gon = false }) {
 }
 
 /* Phần có phiếu nhận xét / tự chấm / câu trả lời ngắn để hiện ở tab « Tổng quan & Nhận xét AI ». */
-const coNoiDung = (s) => (s.laTcf && (s.code === "PE" || s.code === "PO") && !!s.attemptDau)
+const coNoiDung = (s) => laPeTrong(s) || (s.laTcf && (s.code === "PE" || s.code === "PO") && !!s.attemptDau)
   || (!s.laTcf && !!s.po) || (s.cauNgan?.length > 0) || (!s.laTcf && s.pe?.length > 0);
 
 /* Phiếu nhận xét của một phần (tách khỏi thanh điểm 22/12 để thanh điểm xếp lưới gọn). */
+/* Phần Viết bỏ trống (22/12, Phần 3): MỘT khối, thay cho một phiếu « bỏ trống » + hai nút cho từng tâche. */
+function KhoiPeTrong({ s }) {
+  const dieuHuong = useNavigate();
+  const duong = s.level === "TCF_TP" ? "/etudiant/tcf-phap" : s.level === "TCF" ? "/etudiant/tcf-canada" : "/etudiant/examen";
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-3 rounded-2xl border border-dashed border-line bg-surface p-4">
+      <PenLine size={18} className="shrink-0 text-soft" aria-hidden="true" />
+      <p className="m-0 min-w-0 flex-1 text-sm text-ink">{tr("Bạn chưa nộp nội dung cho phần Viết ở lượt thi này.", "Vous n'avez rien rédigé pour la production écrite lors de cette épreuve.", "You didn't submit any writing in this sitting.")}</p>
+      {s.examId && (
+        <button type="button" onClick={() => dieuHuong(duong, { state: { moSanh: { id: s.examId, kyNang: "PE" } } })}
+          className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border-0 bg-primary px-4 py-2 font-sans text-sm font-extrabold text-on-primary hover:opacity-90">
+          <span aria-hidden>✍️</span> {tr("Luyện viết đề này ngay", "M'entraîner sur ce sujet", "Practise this writing now")}
+        </button>
+      )}
+    </div>
+  );
+}
+
 function NoiDungPhan({ s, onTuCham, onVietLai }) {
+  if (laPeTrong(s)) return <KhoiPeTrong s={s} />;
   return (
     <>
+      {s.aiLoi && s.aiLoi !== "HET_LUOT" && s.aiLoi !== "KHONG_CO_BAI" && s.score == null && s.chamLai && (
+        <p className="m-0 mt-2 flex flex-wrap items-center gap-2 rounded-xl bg-surface2 p-3 text-xs text-soft">
+          <span className="min-w-0 flex-1">{tr("Chưa có nhận xét AI. Bạn có thể tự chấm theo grille hoặc bấm Chấm lại.", "Pas encore d'avis de l'IA. Auto-évaluez-vous avec la grille ou relancez la correction.", "No AI feedback yet. Self-assess with the grid or retry.")}</span>
+          <button type="button" onClick={s.chamLai}
+            className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border-0 bg-primary-soft px-2.5 py-1 font-sans text-xs font-bold text-primary hover:bg-primary/15">
+            <RotateCcw size={12} /> {tr("Chấm lại", "Relancer", "Retry")}
+          </button>
+        </p>
+      )}
       {/* Nhận xét và điểm từng tiêu chí. Đây là lý do màn hình này tồn tại —
           con số một mình không dạy được gì, "Cohérence 1/3" mới chỉ đúng chỗ
           cần sửa. */}
@@ -165,7 +204,7 @@ function NoiDungPhan({ s, onTuCham, onVietLai }) {
             <NhanXetAI answerId={p.answerId} level={s.level} feedback={p.feedback} baiLam={p.raw}
               rubric={s.grille ? chuanHoaGrille(s.grille, s.level) : grilleToRubric(s.level)} />
           )}
-          {p.answerId && p.loai === "open" && <BaiVietMau answerId={p.answerId} />}
+          {p.answerId && p.loai === "open" && <BaiVietMau answerId={p.answerId} baiLam={p.raw} questionId={p.questionId} />}
           {/* 22/12 (Phần 4): viết lại theo khung dàn ý rồi AI chấm thử bản mới, so với điểm cũ. */}
           {p.score != null && p.answerId && p.loai === "open" && onVietLai && (
             <button type="button" onClick={() => onVietLai(p, s)}
@@ -508,33 +547,72 @@ export default function ExamResults() {
      mọi bài viết CHƯA có điểm, rồi nạp lại. Mỗi bài chỉ một lần mỗi lần mở
      trang; máy chủ từ chối chấm lại bài đã có điểm. */
   const daGoi = React.useRef(new Set());
-  const [aiLoi, setAiLoi] = useState(false);
+  /* 22/12 (Phần 3): trạng thái AI theo TỪNG phần (khoá = attemptId của PO hoặc answerId của PE), cập nhật
+     ngay khi từng lời gọi xong, thay cho một cờ chung chờ mọi lời gọi. Không gọi AI cho câu 0 chữ, cho phần
+     nói không có bản ghi (dò thư mục bai-noi trước), và mã 404 « không có bài » thì nhớ để khỏi gọi lại. */
+  const [aiLoi, setAiLoi] = useState({});
+  const [lanCham, setLanCham] = useState(0);
+  const ghiLoi = (k, v) => setAiLoi((m) => {
+    if (v == null) { if (!(k in m)) return m; const c = { ...m }; delete c[k]; return c; }
+    return m[k] === v ? m : { ...m, [k]: v };
+  });
   useEffect(() => {
-    if (!sittings) return;
+    if (!sittings) return undefined;
+    let con = true;
     const viec = [];
-    /* 14/10: phần nói chưa có điểm → AI chấm theo grille (cham-po chinhThuc). */
-    for (const st of sittings) for (const sec of st.sections) {
-      if (!sec.po || sec.score != null || daGoi.current.has(sec.po.attemptId)) continue;
-      daGoi.current.add(sec.po.attemptId);
-      viec.push(supabase.functions.invoke("cham-po", { body: { attemptId: sec.po.attemptId, chinhThuc: true } })
-        .then(({ data }) => ({ ok: !!data?.ok, daGhi: data?.diem != null, ma: data?.ma })).catch(() => ({ ok: false })));
-    }
-    for (const st of sittings) for (const sec of st.sections) for (const p of sec.pe) {
-      /* Đề TCF: Viết chấm bằng cham-tcf (thang /20), KHÔNG qua cham-pe thang DELF. */
-      if (sec.laTcf) continue;
-      if (p.score != null || !p.answerId || p.loai !== "open" || daGoi.current.has(p.answerId)) continue;
-      daGoi.current.add(p.answerId);
-      const rubric = sec.grille ? chuanHoaGrille(sec.grille, sec.level) : grilleToRubric(sec.level);
-      viec.push(chamChinhThuc(p.answerId, rubric));
-    }
-    if (!viec.length) return;
-    Promise.all(viec).then((kq) => {
-      const het = kq.find((k) => k.ma === "HET_LUOT");
-      if (het) setAiLoi("HET_LUOT");
-      else if (kq.some((k) => !k.ok || !k.daGhi)) setAiLoi(true);
-      loadMyExamResults().then(({ sittings: s }) => { if (s) setSittings(s); });
-    });
-  }, [sittings]);
+    const datLoi = (k, v) => { if (con) ghiLoi(k, v); };
+    const maTheoKq = (r) => (r.ok && r.daGhi ? null : r.ma === "HET_LUOT" ? "HET_LUOT" : MA_KHONG_CO_BAI.has(r.ma) ? "KHONG_CO_BAI" : "LOI");
+    (async () => {
+      const uid = (await supabase.auth.getSession()).data?.session?.user?.id ?? null;
+      const tepTheoDe = new Map();
+      const coBanGhi = async (sec) => {
+        if (!uid || !sec.po?.examId) return true;
+        if (!tepTheoDe.has(sec.po.examId)) {
+          tepTheoDe.set(sec.po.examId, supabase.storage.from("bai-noi").list(`${uid}/${sec.po.examId}`, { limit: 1000 })
+            .then(({ data, error }) => (error || !Array.isArray(data) ? null : data.map((f) => f.name)), () => null));
+        }
+        const ten = await tepTheoDe.get(sec.po.examId);
+        /* Đọc thư mục không được thì cứ gọi, máy chủ sẽ trả lời. */
+        return ten == null || ten.some((n) => !sec.exerciseId || n.startsWith(sec.exerciseId));
+      };
+      for (const st of sittings) for (const sec of st.sections) {
+        if (!sec.po || sec.score != null || daGoi.current.has(sec.po.attemptId)) continue;
+        const k = sec.po.attemptId;
+        daGoi.current.add(k);
+        if (!(await coBanGhi(sec))) { datLoi(k, "KHONG_CO_BAI"); continue; }
+        viec.push(supabase.functions.invoke("cham-po", { body: { attemptId: k, chinhThuc: true } })
+          .then(async ({ data, error }) => {
+            let than = data;
+            if (error) { try { than = await error.context?.json?.(); } catch { than = null; } }
+            return { ok: !!than?.ok, daGhi: than?.diem != null, ma: than?.ma };
+          }).catch(() => ({ ok: false }))
+          .then((r) => { datLoi(k, maTheoKq(r)); return r; }));
+      }
+      for (const st of sittings) for (const sec of st.sections) for (const p of sec.pe) {
+        /* Đề TCF: Viết chấm bằng cham-tcf (thang /20), KHÔNG qua cham-pe thang DELF. */
+        if (sec.laTcf || !nenTuChamPe(p) || daGoi.current.has(p.answerId)) continue;
+        daGoi.current.add(p.answerId);
+        const rubric = sec.grille ? chuanHoaGrille(sec.grille, sec.level) : grilleToRubric(sec.level);
+        viec.push(chamChinhThuc(p.answerId, rubric).catch(() => ({ ok: false }))
+          .then((r) => { datLoi(p.answerId, maTheoKq(r)); return r; }));
+      }
+      if (!viec.length) return;
+      const kq = await Promise.all(viec);
+      if (con && kq.some((r) => r.ok && r.daGhi)) loadMyExamResults().then(({ sittings: s }) => { if (s && con) setSittings(s); });
+    })();
+    return () => { con = false; };
+  }, [sittings, lanCham]);
+  /* « Chấm lại » của một phần: quên lần gọi cũ rồi chạy lại vòng trên. */
+  const chamLai = (sec) => {
+    const ks = [sec.po?.attemptId, ...(sec.pe ?? []).map((p) => p.answerId)].filter(Boolean);
+    for (const k of ks) { daGoi.current.delete(k); ghiLoi(k, null); }
+    setLanCham((n) => n + 1);
+  };
+  const loiCuaPhan = (sec) => {
+    if (sec.po) return aiLoi[sec.po.attemptId];
+    for (const p of sec.pe ?? []) if (aiLoi[p.answerId]) return aiLoi[p.answerId];
+    return undefined;
+  };
 
   useEffect(() => {
     loadMyExamResults().then(({ sittings: s, error }) => {
@@ -628,7 +706,7 @@ export default function ExamResults() {
           </p>
         </div>
       ) : (
-        <DanhSachKetQua sittings={sittings.map((st) => ({ ...st, sections: st.sections.map((x) => ({ ...x, aiLoi })) }))}
+        <DanhSachKetQua sittings={sittings.map((st) => ({ ...st, sections: st.sections.map((x) => ({ ...x, aiLoi: loiCuaPhan(x), chamLai: () => chamLai(x) })) }))}
           dsLiemChinh={dsLiemChinh} dsLuot={dsLuot} onTuCham={setDangCham} />
       )}
     </div>

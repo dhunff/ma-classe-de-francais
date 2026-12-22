@@ -189,6 +189,8 @@ export async function loadMyExamResults() {
 
       return {
         code,
+        /* Đề của buổi thi (22/12, Phần 3): nút « Luyện viết đề này ngay » mở thẳng sảnh của đề. */
+        examId: examId === "__khong_de__" ? null : examId,
         ord: sec?.ord ?? 99,
         points,
         /* TCF: điểm Viết/Nói là điểm AI /20 trong tcf_cham. */
