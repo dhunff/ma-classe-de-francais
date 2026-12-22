@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import TaiLieuCau from "../../shared/TaiLieuCau.jsx";
 import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
-import { Timer, ShieldCheck, CheckCircle2, AlertTriangle, Clock, Volume2, VolumeX, Trophy, Crown, Headphones, BookOpen, PenLine, Mic, Puzzle, SearchCheck } from "lucide-react";
+import { Timer, ShieldCheck, CheckCircle2, AlertTriangle, Clock, Volume2, VolumeX, Trophy, Crown, Headphones, BookOpen, PenLine, Mic, Puzzle, SearchCheck, Gift, Maximize } from "lucide-react";
 import NutTieng from "../../shared/NutTieng.jsx";
 import { BangKetLuan, ThanhPhan, PhaoGiayLon } from "./KetQuaVisual.jsx";
 import { supabase } from "../../storageShim.js";
@@ -15,7 +15,6 @@ import { diemUocLuongTCF, nclcTCF, capTcfTP, diemCauTCF, SO_CAU_TCF } from "../.
 import { EXAM_STRUCTURE, THOI_GIAN_THI, LA_TCF, loaiDe, tenKyThi, sectionScore, verdict, ghiPhan, gomTheoKyNang, NGUONG_PHAN, khongCham }
   from "./examPaper.js";
 import GhiAmBaiNoi from "./GhiAmBaiNoi.jsx";
-import KiemTraMic from "./KiemTraMic.jsx";
 import FormatDe from "./FormatDe.jsx";
 import BocThamNoi, { deDaChon, khoaBoc } from "./BocThamNoi.jsx";
 import GiayNhap from "./GiayNhap.jsx";
@@ -26,7 +25,9 @@ import { GhepCap, DienPhieu, AnhLuaChon } from "../student/dangMoi.jsx";
 import NhanXetTCF from "./NhanXetTCF.jsx";
 import XemLaiBaiThi from "./XemLaiBaiThi.jsx";
 import { nhomTheoTrinhDo } from "../../shared/trinhDoDe.js";
-import { HopBatDau, HopThoat, useGiuPhongThi, gioPhut } from "./LuotThi.jsx";
+import { HopThoat, useGiuPhongThi, gioPhut } from "./LuotThi.jsx";
+import SanhThi from "./SanhThi.jsx";
+import { loadMyExamResults } from "../../shared/examResults.js";
 import { isQuestionAnswered } from "../../shared/questions.js";
 
 /* Màn thi KHÔNG có ô căn cứ cho câu vf, nên chọn Đúng/Sai/? là đã làm.
@@ -69,13 +70,82 @@ const dongHo = (giay) => `${hai(Math.floor(giay / 60))}:${hai(Math.max(0, giay %
 const ICON_KN = { CO: Headphones, CE: BookOpen, PE: PenLine, PO: Mic, MS: Puzzle };
 const MAU_KN = { CO: "from-sky-500 to-blue-600", CE: "from-emerald-500 to-teal-600", PE: "from-amber-500 to-orange-600", PO: "from-fuchsia-500 to-purple-600", MS: "from-indigo-500 to-violet-600" };
 
-/* Công tắc bật/tắt (15/11): cùng kiểu với công tắc của web (AccessPanel): 48×28, màu chủ đạo khi bật. */
-function CongTac({ bat, onDoi, nhan }) {
+const TEN_KN = () => ({
+  CO: tr("Nghe CO", "Écoute CO", "Listening CO"), CE: tr("Đọc CE", "Lecture CE", "Reading CE"),
+  PE: tr("Viết PE", "Écrit PE", "Writing PE"), PO: tr("Nói PO", "Oral PO", "Speaking PO"),
+  MS: tr("Cấu trúc MS", "Structures MS", "Structures MS"),
+});
+
+/* Thẻ đề ở thư viện (21/12, chủ dự án): trạng thái (điểm cao nhất + huy hiệu Liêm chính, hoặc
+   « Chưa làm »), thời lượng, nhãn kỹ năng, số thí sinh đã thử (khi có), Format & Thang chấm, và
+   HAI lối vào: thi cả đề (tính 1 lượt) hoặc thi lẻ một kỹ năng (không tính lượt). */
+function TheDe({ e, k, so, MAU_KY, coVip, trangThai, soThiSinh, liemChinh, maFormat, onVao }) {
+  const [moLe, setMoLe] = useState(false);
+  const phu = e.title.replace(/\s*·?\s*Đề\s*\d+\s*:?\s*/, " ").replace(/\s+/g, " ").trim();
+  const ma = [...new Set(e.sections.map((x) => x.code))];
+  const ten = TEN_KN();
   return (
-    <button type="button" role="switch" aria-checked={bat} aria-label={nhan} onClick={() => onDoi(!bat)}
-      className={`relative h-7 w-12 shrink-0 cursor-pointer rounded-full border-0 p-0 transition-colors duration-200 ${bat ? "bg-primary" : "bg-line-strong"}`}>
-      <span className={`absolute left-1 top-1 h-5 w-5 rounded-full bg-white shadow transition-transform duration-200 ${bat ? "translate-x-5" : ""}`} />
-    </button>
+    <div className="mcf-cau-vao group relative flex flex-col overflow-clip rounded-3xl border border-solid border-line bg-surface p-4 shadow-sm transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-[0_10px_24px_rgba(15,23,42,0.08)]"
+      style={{ animationDelay: `${120 + k * 60}ms` }}>
+      <span aria-hidden className={`pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-gradient-to-br ${MAU_KY} opacity-[0.08] transition-opacity group-hover:opacity-15`} />
+      <div className="relative flex items-start gap-3.5">
+        <span className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br ${MAU_KY} text-white shadow-[0_8px_18px_rgba(15,23,42,0.2)]`}>
+          <span className="text-center leading-none">
+            <span className="block text-[9px] font-extrabold uppercase tracking-[0.15em] text-white/80">{tr("Đề", "Sujet", "Exam")}</span>
+            <span className="mt-0.5 block text-[24px] font-extrabold tabular-nums">{so}</span>
+          </span>
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="max-w-full truncate text-[15px] font-extrabold text-ink">{phu || tenKyThi(e.level)}</span>
+            {e.chi_vip && (
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-extrabold text-amber-950">
+                <Crown size={10} /> {coVip ? "VIP" : tr("Cần VIP", "VIP requis", "VIP only")}
+              </span>
+            )}
+          </div>
+          <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs font-bold">
+            {trangThai
+              ? <span className="inline-flex items-center gap-1 rounded-full bg-ok-soft px-2.5 py-1 text-ok"><Trophy size={12} /> {trangThai}</span>
+              : <span className="rounded-full bg-surface2 px-2.5 py-1 text-soft">{tr("Chưa làm", "Pas encore fait", "Not taken yet")}</span>}
+            {liemChinh && <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-1 text-primary" title={tr("Đã làm cả đề ở chế độ Thi cực căng, không rời tab", "Sujet complet en mode intensif, sans sortie", "Full exam in intense mode, no tab switch")}><ShieldCheck size={12} /> {tr("Liêm chính", "Intégrité", "Integrity")}</span>}
+            <span className="inline-flex items-center gap-1 text-soft"><Clock size={12} />{gioPhut(e.duration_min ?? 0)}</span>
+            {soThiSinh > 0 && <span className="text-soft">· {tr(`${soThiSinh} thí sinh đã thử sức`, `${soThiSinh} candidat(s)`, `${soThiSinh} candidate(s)`)}</span>}
+          </div>
+          <div className="mt-2 flex flex-wrap gap-1">
+            {ma.map((c) => { const I = ICON_KN[c] ?? BookOpen; return <span key={c} className={`inline-flex items-center gap-1 rounded-lg bg-gradient-to-br ${MAU_KN[c] ?? "from-slate-500 to-slate-600"} px-1.5 py-0.5 text-[10px] font-extrabold text-white`}><I size={11} />{c}</span>; })}
+          </div>
+        </div>
+      </div>
+      <div className="relative mt-3 flex flex-wrap items-center gap-2">
+        <button type="button" onClick={() => onVao(null)}
+          className="flex min-w-[8.5rem] flex-1 cursor-pointer flex-col items-center justify-center rounded-2xl border-0 bg-primary px-3 py-2 font-sans text-on-primary transition-transform hover:-translate-y-0.5 active:scale-[0.98]">
+          <span className="text-sm font-extrabold">{tr("Thi cả đề", "Sujet complet", "Full exam")}</span>
+          <span className="text-[11px] font-semibold opacity-80">{tr("Đủ kỹ năng · tính 1 lượt", "Toutes épreuves · 1 essai", "All skills · 1 attempt")}</span>
+        </button>
+        <button type="button" onClick={() => setMoLe((v) => !v)} aria-expanded={moLe}
+          className={`flex min-w-[8.5rem] flex-1 cursor-pointer flex-col items-center justify-center rounded-2xl border border-solid px-3 py-2 font-sans transition-colors ${moLe ? "border-teal-500 bg-teal-500/10 text-teal-700 dark:text-teal-300" : "border-line bg-surface text-ink hover:border-teal-500"}`}>
+          <span className="text-sm font-extrabold">{tr("Thi lẻ từng kỹ năng", "Une seule épreuve", "One skill only")}</span>
+          <span className="text-[11px] font-semibold opacity-80">{tr("20 đến 30 phút · miễn phí lượt", "20 à 30 min · sans essai", "20 to 30 min · free")}</span>
+        </button>
+      </div>
+      {moLe && (
+        <div className="mcf-rise relative mt-2.5 rounded-2xl bg-surface2 p-3">
+          <p className="m-0 mb-2 flex flex-wrap items-center gap-2 text-xs text-soft">
+            <span className="inline-flex items-center gap-1 rounded-full bg-teal-500/15 px-2 py-0.5 font-extrabold text-teal-700 dark:text-teal-300"><Gift size={11} /> {tr("Miễn phí lượt ngày", "Sans essai du jour", "No daily attempt used")}</span>
+            {tr("Bấm giờ chuẩn phòng thi cho một kỹ năng.", "Chrono officiel, une seule épreuve.", "Official timing, one skill.")}
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {ma.map((c) => { const I = ICON_KN[c] ?? BookOpen; return (
+              <button key={c} type="button" onClick={() => onVao(c)}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-solid border-line bg-surface px-3 py-1.5 font-sans text-xs font-extrabold text-ink transition-all hover:-translate-y-0.5 hover:border-teal-500 hover:text-teal-700 dark:hover:text-teal-300">
+                <I size={13} /> {tr("Chỉ", "Seulement", "Only")} {ten[c] ?? c}
+              </button>); })}
+          </div>
+        </div>
+      )}
+      <div className="relative mt-2 flex justify-end"><FormatDe ma={maFormat} gon /></div>
+    </div>
   );
 }
 
@@ -85,16 +155,9 @@ function ManCho({ dsDe, chon, paper, onStart, dangTai, lamPhanNoi, setLamPhanNoi
   const levelTcf = loai === "tcf_tp" ? "TCF_TP" : "TCF";
   const level = paper?.level ?? "B1";
   const cauTruc = EXAM_STRUCTURE[level] ?? [];
-  /* Đề có phần nói không — hỏi DỮ LIỆU của đề, không hỏi cấu trúc chuẩn.
-     EXAM_STRUCTURE khai PO cho mọi trình độ, nhưng đề cụ thể chỉ có nó khi
-     giáo viên đã ghép một bài nói vào. */
   const coPhanNoi = (paper?.sections ?? []).some((x) => x.code === "PO");
-  /* Tổng phút phải theo LỰA CHỌN, không theo cấu trúc: bỏ phần nói mà vẫn hứa
-     "tôi có 130 phút liên tục" là bắt người ta cam kết một điều sai. */
   const phutChuanBiNoi = Number((paper?.sections ?? []).find((x) => x.code === "PO")?.exercise?.bocTham?.chuanBi) || 0;
-  /* 16/11: tổng lấy theo CHÍNH các phần của đề (exam_sections, mỗi kỹ năng một đồng hồ, như
-     gomTheoKyNang), cấu trúc chuẩn chỉ để dự phòng. Trước đó chỉ cộng EXAM_STRUCTURE, mà bảng này
-     không có C1 nên đề DALF C1 hiện « 0 phút liên tục ». Dòng phụ của một khối mang 0 phút: lấy số lớn nhất. */
+  /* 16/11: tổng lấy theo CHÍNH các phần của đề (mỗi kỹ năng một đồng hồ), cấu trúc chuẩn chỉ để dự phòng. */
   const phutTheoDe = new Map();
   for (const s of paper?.sections ?? []) phutTheoDe.set(s.code, Math.max(phutTheoDe.get(s.code) ?? 0, Number(s.minutes) || 0));
   const nguonPhut = [...phutTheoDe.values()].some((m) => m > 0)
@@ -102,46 +165,52 @@ function ManCho({ dsDe, chon, paper, onStart, dangTai, lamPhanNoi, setLamPhanNoi
     : cauTruc;
   const tongPhut = nguonPhut.reduce(
     (n, p) => n + (p.code === "PO" && (!coPhanNoi || !lamPhanNoi) ? 0 : p.minutes + (p.code === "PO" ? phutChuanBiNoi : 0)), 0);
-  /* 18/12: tách phần chuẩn bị Nói ra khỏi tổng để học sinh hiểu vì sao tổng khác số phút trên thẻ đề. */
   const phutChuanBiTinh = coPhanNoi && lamPhanNoi ? phutChuanBiNoi : 0;
-  const [sanSang, setSanSang] = useState(false);
-  /* Lượt thi hôm nay (120) + hộp cảnh báo trước khi vào thi. */
+  /* Lượt thi hôm nay (120, 304: chỉ thi cả đề mới tính). */
   const [luot, setLuot] = useState(null);
   const [luotMoi, setLuotMoi] = useState(0);
-  const [moHop, setMoHop] = useState(false);
-  const [dangMo, setDangMo] = useState(false);
-  const [loiMo, setLoiMo] = useState("");
   const [micOk, setMicOk] = useState(false);
+  /* Sảnh: null = đang ở thư viện đề; { id, kyNang } = đang ở sảnh của một đề. */
+  const [sanh, setSanh] = useState(null);
   useEffect(() => {
     supabase.rpc("luot_thi_hom_nay").then(({ data }) => { if (data) setLuot(data); });
-  }, [moHop, luotMoi]);
-  const dongY = async () => {
-    setDangMo(true); setLoiMo("");
-    const loi = await onStart();
-    setDangMo(false);
-    if (loi) setLoiMo(loi);
-  };
-  /* TCF Canada: một nhóm duy nhất, không có tab trình độ. */
-  const nhom = useMemo(() => (tcf ? [{ level: levelTcf, de: dsDe }] : nhomTheoTrinhDo(dsDe)), [dsDe, tcf, levelTcf]);
-  /* 14/10 (143): tài khoản thường chỉ làm « Đề 1 » mỗi trình độ. Máy chủ chặn thật
-     (bat_dau_thi trả CAN_VIP); ở đây chỉ khoá cho rõ và mở đường mua VIP. */
+  }, [sanh, luotMoi]);
+  /* Trạng thái từng đề: điểm cao nhất của chính mình (Kết quả thi) + số thí sinh + huy hiệu (304). */
+  const [ketQuaCu, setKetQuaCu] = useState({});
+  const [theDe, setTheDe] = useState({});
+  useEffect(() => {
+    let con = true;
+    loadMyExamResults().then(({ sittings }) => {
+      if (!con) return;
+      const m = {};
+      for (const s of sittings ?? []) {
+        if (!s.examId) continue;
+        const cu = m[s.examId];
+        const nhieuPhan = (s.sections?.length ?? 0);
+        if (!cu || nhieuPhan > cu.n || (nhieuPhan === cu.n && (s.total ?? 0) > (cu.total ?? 0))) m[s.examId] = { n: nhieuPhan, total: s.total, toiDa: s.toiDa, maxScored: s.maxScored };
+      }
+      setKetQuaCu(m);
+    }).catch(() => {});
+    supabase.rpc("the_de_thi").then(({ data, error }) => {
+      if (!con || error || !Array.isArray(data)) return;
+      setTheDe(Object.fromEntries(data.map((r) => [r.exam_id, r])));
+    });
+    return () => { con = false; };
+  }, []);
   const coVip = !!(luot?.vip || luot?.khong_gioi_han);
   const [payFor, setPayFor] = useState(null);
   const [payCfg, setPayCfg] = useState(null);
   useEffect(() => { load(PAYMENT_KEY, null).then(setPayCfg).catch(() => {}); }, []);
+  const nhom = useMemo(() => (tcf ? [{ level: levelTcf, de: dsDe }] : nhomTheoTrinhDo(dsDe)), [dsDe, tcf, levelTcf]);
   const [tabChon, setTab] = useState(null);
-  /* Mặc định: trình độ của đề đang chọn, không thì trình độ đầu tiên có đề. */
   const tab = tabChon ?? paper?.level ?? nhom.find((g) => g.de.length)?.level ?? "A1";
   const deTab = nhom.find((g) => g.level === tab)?.de ?? [];
 
-  /* Chưa có đề nào thì nói rõ NGUYÊN NHÂN, đừng hiện một màn hình trống.
-     Trạng thái này có thật và hay gặp lúc mới dựng lớp: giáo viên đã soạn bài
-     nhưng chưa ghép thành đề, hoặc đã ghép mà chưa bấm phát hành. */
   if (!dangTai && dsDe.length === 0 && !tcf) {
     return (
       <div className="mx-auto max-w-2xl py-10">
         <h1 className="m-0 text-2xl font-extrabold text-ink">{tr("Thi thử DELF", "Examen blanc DELF", "DELF mock exam")}</h1>
-        <div className="mt-6 rounded-3xl border border-line bg-surface p-8 text-center">
+        <div className="mt-6 rounded-3xl border border-solid border-line bg-surface p-8 text-center">
           <p className="m-0 font-bold text-ink">{tr("Chưa có đề thi nào", "Aucun sujet pour l'instant", "No exams yet")}</p>
           <p className="m-0 mt-2 text-sm text-soft">
             {tr("Đề thi thử do giáo viên soạn và phát hành. Khi có đề, nó sẽ hiện ở đây.", "Les sujets sont préparés et publiés par l'enseignant. Ils apparaîtront ici.", "Mock exams are prepared and published by the teacher. They will show up here.")}
@@ -154,32 +223,109 @@ function ManCho({ dsDe, chon, paper, onStart, dangTai, lamPhanNoi, setLamPhanNoi
     );
   }
 
-  /* Đổi tab trình độ thì tự chọn đề đầu tiên của tab (09/10). Trước đây bảng
-     cấu trúc vẫn hiện đề của tab cũ, nên tab mới trông như « chưa có bài ». */
-  const doiTab = (lv) => {
-    if (lv !== tab) phat("tiep");
-    setTab(lv);
-    const dau = nhom.find((g) => g.level === lv)?.de?.[0];
-    if (dau && paper?.id !== dau.id) chon(dau.id);
-  };
-  const deDangChon = deTab.some((e) => e.id === paper?.id) ? paper : null;
-  /* 19/12 (chủ dự án): dòng cam kết đọc THOI_GIAN_THI theo tab đang chọn, ngay lập tức, không chờ
-     tải đề (trước đó nháy « 1 giờ 55 phút » hay giữ số của tab cũ). Đề lạ không có trong bảng thì
-     lùi về phép cộng theo đề (tongPhut) như cũ. Đề đã tải mà không có phần Nói thì không cộng. */
-  const chuanTG = THOI_GIAN_THI[tcf ? levelTcf : tab];
-  const lamNoiTG = lamPhanNoi && (deDangChon ? coPhanNoi : true);
-  const phutLamBai = chuanTG ? chuanTG.examMinutes - (lamNoiTG ? 0 : chuanTG.speakingMinutes) : tongPhut - phutChuanBiTinh;
-  const phutChuanBiCK = chuanTG ? (lamNoiTG ? chuanTG.speakingPrepMinutes : 0) : phutChuanBiTinh;
-  const phutCamKet = chuanTG ? phutLamBai + phutChuanBiCK : tongPhut;
-  const khoaVip = !!deDangChon?.chi_vip && !coVip;
+  const doiTab = (lv) => { if (lv !== tab) phat("tiep"); setTab(lv); };
   const MAU_KY = loai === "tcf" ? "from-rose-600 to-orange-500" : loai === "tcf_tp" ? "from-violet-700 to-fuchsia-500" : "from-blue-600 to-indigo-600";
-  const canThuMic = coPhanNoi && lamPhanNoi && !micOk;
-  const sanSangVao = sanSang && !dangTai && !!deDangChon?.sections?.length && phienThuc === true && !khoaVip && !canThuMic;
+  const conLuot = luot && !luot.khong_gioi_han ? Math.max(0, luot.gioi_han - luot.da_dung) : null;
+  const vaoSanh = (e, kyNang) => {
+    phat("bam");
+    setMicOk(false);
+    setSanh({ id: e.id, kyNang });
+    if (paper?.id !== e.id) chon(e.id);
+    document.getElementById("mcf-dau-thi-thu")?.scrollIntoView?.({ block: "start" });
+  };
+  const trangThaiDe = (id) => {
+    const r = ketQuaCu[id];
+    if (!r) return null;
+    if (tcf || !(r.maxScored > 0)) return tr("Đã làm", "Fait", "Done");
+    return `${tr("Cao nhất", "Meilleur", "Best")} ${String(Math.round(r.total * 10) / 10).replace(".", ",")}/${r.toiDa}`;
+  };
 
+  /* ════ SẢNH ════ */
+  if (sanh) {
+    const deSanh = dsDe.find((e) => e.id === sanh.id);
+    const deDangChon = paper?.id === sanh.id ? paper : null;
+    const ky = sanh.kyNang;
+    const coPOde = deDangChon ? coPhanNoi : (deSanh?.sections ?? []).some((x) => x.code === "PO");
+    const ma = [...new Set((deSanh?.sections ?? []).map((x) => x.code))];
+    const lamNoi = ky ? ky === "PO" : coPOde && lamPhanNoi;
+    const coNghe = ky ? ky === "CO" : ma.includes("CO");
+    /* Thời lượng: cả đề theo bảng chuẩn THOI_GIAN_THI (như dòng cam kết cũ, 19/12), thi lẻ theo chính phần đó. */
+    const chuanTG = THOI_GIAN_THI[tcf ? levelTcf : deSanh?.level];
+    let phut;
+    if (ky) {
+      const cs = nguonPhut.find((p) => p.code === ky);
+      phut = deDangChon ? (cs?.minutes || 0) + (ky === "PO" ? phutChuanBiNoi : 0) : null;
+    } else if (chuanTG) {
+      phut = chuanTG.examMinutes - (lamNoi ? 0 : chuanTG.speakingMinutes) + (lamNoi ? chuanTG.speakingPrepMinutes : 0);
+    } else phut = deDangChon ? tongPhut : null;
+    const khoaVip = !!deSanh?.chi_vip && !coVip;
+    const hetLuot = !ky && conLuot === 0;
+    const [chan, lyDo] = dangTai || !deDangChon ? [true, tr("Đang tải đề…", "Chargement du sujet…", "Loading exam…")]
+      /* Không có phiên máy chủ thì không cho vào (phienMayChu.js): chưa hỏi xong và không có là hai câu khác nhau. */
+      : phienThuc !== true ? [true, phienThuc === null ? tr("Đang kiểm phiên đăng nhập…", "Vérification de la session…", "Checking your session…") : tr("Cần đăng nhập lại", "Reconnexion nécessaire", "Sign-in required")]
+      : khoaVip ? [true, tr("Cần VIP", "VIP requis", "VIP only")]
+      : !deDangChon.sections?.length ? [true, tr("Đề chưa có phần nào", "Sujet vide", "Empty exam")]
+      : hetLuot ? [true, tr("Hết lượt thi cả đề hôm nay", "Plus d'essai complet aujourd'hui", "No full-exam attempts left today")]
+      : lamNoi && !micOk ? [true, tr("Thử micro trước", "Testez d'abord le micro", "Test the microphone first")]
+      : [false, ""];
+    const canhBao = <>
+      {hetLuot && (
+        <p className="m-0 mt-4 rounded-2xl bg-warn-soft px-4 py-3 text-sm text-ink">
+          <strong>{tr("Bạn đã dùng hết 2 lượt thi cả đề hôm nay.", "Vos 2 essais complets du jour sont utilisés.", "You've used today's 2 full-exam attempts.")}</strong>{" "}
+          {tr("Thi lẻ từng kỹ năng vẫn mở, không tính lượt.", "Les épreuves isolées restent ouvertes, sans essai.", "Single-skill sessions stay open and don't use attempts.")}{" "}
+          <button type="button" onClick={() => setSanh(null)} className="cursor-pointer border-0 bg-transparent p-0 font-sans text-sm font-bold text-primary underline">{tr("Chọn kỹ năng", "Choisir une épreuve", "Pick a skill")}</button>
+        </p>
+      )}
+      {phienThuc === false && (
+        <div className="mt-4 rounded-2xl bg-danger-soft p-4">
+          <p className="m-0 flex items-start gap-2 text-sm font-bold text-ink"><AlertTriangle size={16} className="mt-0.5 shrink-0 text-danger" />{tr("Phiên đăng nhập không còn hiệu lực với máy chủ.", "Votre session n'est plus valide sur le serveur.", "Your session is no longer valid on the server.")}</p>
+          <p className="m-0 mt-2 text-xs leading-relaxed text-ink">{tr("Bài làm và bản ghi âm sẽ KHÔNG được lưu. Đăng nhập lại rồi quay lại đây; đề vẫn còn nguyên.", "Vos réponses et enregistrements NE seront PAS sauvegardés. Reconnectez-vous puis revenez.", "Answers and recordings will NOT be saved. Sign in again and come back.")}</p>
+          <a href="/login" className="mt-3 inline-block rounded-full bg-primary px-5 py-2 text-sm font-bold text-white no-underline">{tr("Đăng nhập lại", "Se reconnecter", "Sign in again")}</a>
+        </div>
+      )}
+      {khoaVip && (
+        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border-2 border-solid border-amber-400 bg-warn-soft p-4">
+          <Crown size={22} className="shrink-0 text-warn" />
+          <p className="m-0 min-w-0 flex-1 text-sm text-ink"><strong>{tr("Đề này dành cho thành viên VIP.", "Ce sujet est réservé aux membres VIP.", "This exam is for VIP members.")}</strong>{" "}{tr("Tài khoản thường làm được Đề 1 của mỗi trình độ.", "Un compte standard peut passer le Sujet 1 de chaque niveau.", "A standard account can take Exam 1 of each level.")}</p>
+          <button type="button" onClick={() => setPayFor(goiVip(tr("Gói VIP 1 tháng", "Abonnement VIP 1 mois", "1-month VIP plan")))}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-0 bg-amber-400 px-4 py-2 font-sans text-sm font-extrabold text-amber-950 hover:bg-amber-300"><Crown size={14} /> {tr("Nâng cấp VIP", "Passer VIP", "Upgrade to VIP")}</button>
+        </div>
+      )}
+      {paper?.missing?.length > 0 && deDangChon && (
+        <p className="m-0 mt-4 flex items-start gap-2 rounded-xl bg-danger-soft p-3 text-xs text-ink">
+          <AlertTriangle size={14} className="mt-0.5 shrink-0 text-danger" />
+          <span>{tr("Không mở được phần", "Impossible d'ouvrir la partie", "Couldn't open part")} <strong>{paper.missing.map((m) => m.code).join(", ")}</strong> {tr("của đề này: bài tương ứng có thể là bài trả phí bạn chưa có quyền, hoặc đã bị gỡ. Điểm phần đó sẽ không tính được.", "de ce sujet : l'exercice est peut-être payant ou a été retiré. Cette partie ne pourra pas être notée.", "of this exam: the exercise may be paid or removed. This part can't be scored.")}</span>
+        </p>
+      )}
+    </>;
+    return (
+      <div id="mcf-dau-thi-thu" className="mx-auto max-w-3xl px-4 pb-10 pt-0">
+        <SanhThi
+          nhanKyThi={tenKyThi(deSanh?.level ?? level)}
+          tieuDe={deSanh?.title ?? ""}
+          kyNang={ky} tenKyNang={ky ? TEN_KN()[ky] : null}
+          phut={phut}
+          coNghe={coNghe} coNoi={lamNoi} coPhanNoiTuyChon={!ky && coPOde}
+          lamPhanNoi={lamPhanNoi} setLamPhanNoi={setLamPhanNoi}
+          micOk={micOk} setMicOk={setMicOk}
+          conLuot={conLuot != null ? `${conLuot}/${luot.gioi_han}` : null}
+          mienLuot={!!ky} laVip={!!luot?.vip}
+          chan={chan} chanLyDo={lyDo} canhBao={canhBao}
+          onQuayLai={() => { phat("bam"); setSanh(null); }}
+          onVao={async (opts) => {
+            const loi = await onStart({ ...opts, kyNang: ky });
+            if (loi) setLuotMoi((x) => x + 1);
+            return loi;
+          }} />
+        {payFor && <PaymentModal ex={payFor} student={name} config={payCfg}
+          onClose={() => setPayFor(null)} onUnlocked={() => setLuotMoi((x) => x + 1)} />}
+      </div>
+    );
+  }
+
+  /* ════ THƯ VIỆN ĐỀ ════ */
   return (
-    <div className="mx-auto max-w-3xl px-4 pb-8 pt-0">
-      {/* 09/11: màn chờ nằm TRONG vỏ app (có thanh bên), nên bỏ nút « Về trang chủ ». Lúc đang
-          làm bài thì phần thi phủ kín màn hình, xem ExamMode. */}
+    <div id="mcf-dau-thi-thu" className="mx-auto max-w-3xl px-4 pb-8 pt-0">
       <div className="flex flex-wrap items-center justify-end gap-3">
         <div className="flex items-center gap-2">
           <NutTieng />
@@ -190,58 +336,53 @@ function ManCho({ dsDe, chon, paper, onStart, dangTai, lamPhanNoi, setLamPhanNoi
         </div>
       </div>
 
-      {/* ── Khung đầu trang (09/10) ── */}
-      {/* Màu khối đầu phân biệt các kỳ thi (chủ dự án): DELF xanh, TCF Canada đỏ như lá phong,
-          TCF tout public tím (10/11). */}
+      {/* Màu khối đầu phân biệt các kỳ thi (chủ dự án): DELF xanh, TCF Canada đỏ, TCF tout public tím. */}
       <header className={`mcf-cau-vao relative mt-3 overflow-hidden rounded-3xl bg-gradient-to-br p-6 text-white ${loai === "tcf" ? "from-rose-700 via-red-600 to-orange-500 shadow-[0_20px_50px_rgba(220,38,38,0.3)]" : loai === "tcf_tp" ? "from-violet-800 via-purple-600 to-fuchsia-500 shadow-[0_20px_50px_rgba(147,51,234,0.3)]" : "from-blue-700 via-primary to-indigo-600 shadow-[0_20px_50px_rgba(37,99,235,0.3)]"}`}>
         <span aria-hidden className="absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/10" />
         <span aria-hidden className="absolute -bottom-20 left-1/4 h-44 w-44 rounded-full bg-sky-300/20 blur-2xl" />
         <div className="relative flex items-center gap-4">
           <Leon cam="co-len" size={116} className="mcf-leon-bay shrink-0 drop-shadow-[0_12px_18px_rgba(0,0,0,0.3)] max-sm:h-20 max-sm:w-20" />
           <div className="min-w-0 flex-1">
-            <p className="m-0 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-[0.2em] text-white/80"><ShieldCheck size={14} /> {tr("Phòng thi mô phỏng", "Salle d'examen simulée", "Simulated exam room")}</p>
+            <p className="m-0 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-[0.2em] text-white/80"><ShieldCheck size={14} /> {tr("Thư viện đề thi", "Bibliothèque de sujets", "Exam library")}</p>
             <h1 className="m-0 mt-1 text-3xl font-extrabold tracking-tight">{tcf ? `${tr("Thi thử", "Examen blanc", "Mock exam")} ${tenKyThi(levelTcf)}` : tr("Thi thử DELF", "Examen blanc DELF", "DELF mock exam")}</h1>
             <p className="m-0 mt-1 text-sm text-white/85">
-              {tr("Một lần duy nhất, có tính giờ, không xem đáp án giữa chừng.", "Une seule fois, chronométré, sans voir les réponses en cours.", "One sitting, timed, no answers shown along the way.")}
+              {tr("Thi cả đề như phòng thi thật, hoặc luyện lẻ từng kỹ năng mỗi tối.", "Sujet complet comme le jour J, ou une épreuve par soir.", "Full exam like the real day, or one skill each evening.")}
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               {luot?.vip ? (
                 <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/90 px-3 py-1 text-xs font-extrabold text-amber-950"><Crown size={12} /> {tr("VIP: không giới hạn lượt", "VIP : essais illimités", "VIP: unlimited attempts")}</span>
-              ) : luot && !luot.khong_gioi_han ? (
+              ) : conLuot != null ? (
                 <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-3 py-1 text-xs font-extrabold">
-                  <Timer size={12} /> {tr("Hôm nay còn", "Reste aujourd'hui", "Left today")} {Math.max(0, luot.gioi_han - luot.da_dung)}/{luot.gioi_han} {tr("lượt", "essai(s)", "attempt(s)")}
+                  <Timer size={12} /> {tr("Hôm nay còn", "Reste aujourd'hui", "Left today")} {conLuot}/{luot.gioi_han} {tr("lượt thi cả đề", "essai(s) complet(s)", "full-exam attempt(s)")}
                 </span>
               ) : null}
-              <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-extrabold">{tr("Allez, courage !", "Allez, courage !", "Allez, courage!")}</span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-3 py-1 text-xs font-extrabold"><Gift size={12} /> {tr("Thi lẻ: miễn phí lượt", "Épreuve isolée : sans essai", "Single skill: free")}</span>
             </div>
           </div>
         </div>
       </header>
 
-      {/* ── Trình độ ── (TCF Canada không chia trình độ) */}
-      {/* 15/11 (chủ dự án): ô « Format đề » (và « Quy đổi điểm » của TCF) nằm cùng hàng với tab trình độ. */}
       <div className="mt-6 flex flex-wrap items-center gap-2">
-      {!tcf && <div role="tablist" aria-label={tr("Trình độ", "Niveau", "Level")} className="no-scrollbar flex min-w-0 gap-2 overflow-x-auto pb-1">
-        {nhom.map((g, k) => {
-          const dang = g.level === tab;
-          return (
-            <button key={g.level} type="button" role="tab" aria-selected={dang} onClick={() => doiTab(g.level)}
-              className={`mcf-cau-vao flex shrink-0 cursor-pointer flex-col items-center rounded-2xl border-2 border-solid px-5 py-2.5 font-sans transition-[transform,box-shadow,border-color] duration-200 ${
-                dang ? "-translate-y-0.5 border-primary bg-primary text-white shadow-[0_10px_24px_rgba(37,99,235,0.3)]" : "border-line bg-surface text-ink hover:-translate-y-0.5 hover:border-primary/50"}`}
-              style={{ animationDelay: `${80 + k * 50}ms` }}>
-              <span className="text-lg font-extrabold leading-none">{g.level}</span>
-              <span className={`mt-1 text-[11px] font-bold ${dang ? "text-white/80" : "text-soft"}`}>{g.de.length} {tr("đề", "sujet(s)", "exam(s)")}</span>
-            </button>
-          );
-        })}
-      </div>}
+        {!tcf && <div role="tablist" aria-label={tr("Trình độ", "Niveau", "Level")} className="no-scrollbar flex min-w-0 gap-2 overflow-x-auto pb-1">
+          {nhom.map((g, k) => {
+            const dang = g.level === tab;
+            return (
+              <button key={g.level} type="button" role="tab" aria-selected={dang} onClick={() => doiTab(g.level)}
+                className={`mcf-cau-vao flex shrink-0 cursor-pointer flex-col items-center rounded-2xl border-2 border-solid px-5 py-2.5 font-sans transition-[transform,box-shadow,border-color] duration-200 ${
+                  dang ? "-translate-y-0.5 border-primary bg-primary text-white shadow-[0_10px_24px_rgba(37,99,235,0.3)]" : "border-line bg-surface text-ink hover:-translate-y-0.5 hover:border-primary/50"}`}
+                style={{ animationDelay: `${80 + k * 50}ms` }}>
+                <span className="text-lg font-extrabold leading-none">{g.level}</span>
+                <span className={`mt-1 text-[11px] font-bold ${dang ? "text-white/80" : "text-soft"}`}>{g.de.length} {tr("đề", "sujet(s)", "exam(s)")}</span>
+              </button>
+            );
+          })}
+        </div>}
         <div className={`flex flex-wrap gap-2 ${tcf ? "" : "sm:ml-auto"}`}>
           <FormatDe ma={tcf ? levelTcf : tab} />
           {gioiThieu}
         </div>
       </div>
 
-      {/* ── Danh sách đề ── */}
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         {deTab.length === 0 && (
           <div className="flex items-center gap-3 rounded-2xl bg-surface2 px-5 py-4 sm:col-span-2">
@@ -251,181 +392,12 @@ function ManCho({ dsDe, chon, paper, onStart, dangTai, lamPhanNoi, setLamPhanNoi
               : <>{tr("Chưa có đề", "Aucun sujet", "No exam at level")} {tab} {tr("nào được phát hành.", "publié pour ce niveau.", "published yet.")}</>}</p>
           </div>
         )}
-        {/* 15/11 (chủ dự án: thẻ đề đơn điệu): ô số đề lớn màu theo kỳ thi, dòng biểu tượng các kỹ năng có
-            trong đề (màu như Format đề), thời lượng bên phải. Đang chọn: viền + nền màu chủ đạo và dấu tích. */}
-        {deTab.map((e, k) => {
-          const dang = paper?.id === e.id;
-          const so = (e.title.match(/Đề\s*(\d+)/) || [])[1] ?? String(k + 1);
-          const phu = e.title.replace(/\s*·?\s*Đề\s*\d+\s*:?\s*/, " ").replace(/\s+/g, " ").trim();
-          const ma = [...new Set(e.sections.map((x) => x.code))];
-          return (
-            <button key={e.id} type="button" onClick={() => { phat("bam"); chon(e.id); }} aria-pressed={dang}
-              className={`mcf-cau-vao group relative flex cursor-pointer items-center gap-4 overflow-hidden rounded-3xl border-2 border-solid p-3.5 pr-4 text-left font-sans transition-all duration-200 ${
-                dang ? "-translate-y-0.5 border-primary bg-primary-soft shadow-[0_14px_30px_rgba(37,99,235,0.2)]" : "border-line bg-surface hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-[0_10px_24px_rgba(15,23,42,0.08)]"}`}
-              style={{ animationDelay: `${120 + k * 60}ms` }}>
-              <span aria-hidden className={`pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-gradient-to-br ${MAU_KY} opacity-[0.08] transition-opacity group-hover:opacity-15`} />
-              <span className={`relative grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-gradient-to-br ${MAU_KY} text-white shadow-[0_8px_18px_rgba(15,23,42,0.2)]`}>
-                <span className="text-center leading-none">
-                  <span className="block text-[10px] font-extrabold uppercase tracking-[0.15em] text-white/80">{tr("Đề", "Sujet", "Exam")}</span>
-                  <span className="mt-0.5 block text-[28px] font-extrabold tabular-nums">{so}</span>
-                </span>
-              </span>
-              <span className="relative min-w-0 flex-1">
-                {/* 19/12 (chủ dự án): tên kỳ thi không co lại vì nhãn VIP (« DALF C1 » từng thành « DA… »);
-                    chật thì nhãn VIP xuống dòng. Tab trình độ chỉ chuyển dần vị trí, bóng, viền: chuyển dần cả
-                    màu chữ lẫn màu nền thì giữa chừng có chữ tối trên nền xanh. */}
-                <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span className="max-w-full shrink-0 truncate whitespace-nowrap text-[15px] font-extrabold text-ink">{phu || tenKyThi(e.level)}</span>
-                  {e.chi_vip && (
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-extrabold text-amber-950">
-                      <Crown size={10} /> {coVip ? "VIP" : tr("Cần VIP", "VIP requis", "VIP only")}
-                    </span>
-                  )}
-                </span>
-                <span className="mt-2 flex items-center gap-1">
-                  {ma.map((c) => { const I = ICON_KN[c] ?? BookOpen; return <span key={c} title={c} className={`grid h-6 w-6 place-items-center rounded-lg bg-gradient-to-br ${MAU_KN[c] ?? "from-slate-500 to-slate-600"} text-white`}><I size={12} /></span>; })}
-                </span>
-              </span>
-              <span className="relative flex shrink-0 flex-col items-end gap-1">
-                {dang
-                  ? <span className="mcf-nay grid h-7 w-7 place-items-center rounded-full bg-primary text-white"><CheckCircle2 size={16} /></span>
-                  : <span className="h-7 w-7 rounded-full border-2 border-solid border-line-strong" />}
-                <span className="inline-flex items-center gap-1 text-xs font-bold tabular-nums text-soft"><Clock size={12} />{e.duration_min ?? 0}′</span>
-              </span>
-            </button>
-          );
-        })}
+        {deTab.map((e, k) => (
+          <TheDe key={e.id} e={e} k={k} so={(e.title.match(/Đề\s*(\d+)/) || [])[1] ?? String(k + 1)} MAU_KY={MAU_KY} coVip={coVip}
+            trangThai={trangThaiDe(e.id)} soThiSinh={theDe[e.id]?.so_thi_sinh ?? 0} liemChinh={!!theDe[e.id]?.liem_chinh}
+            maFormat={tcf ? levelTcf : e.level} onVao={(kn) => vaoSanh(e, kn)} />
+        ))}
       </div>
-
-
-      {/* TCF Canada chưa có đề: dừng ở lời báo trên, không hiện cấu trúc, cảnh báo, nút bắt đầu. */}
-      {(!tcf || dsDe.length > 0) && <>
-      {/* Đề KHÔNG có phần nói, và phải nói ra: nó là 25/100 của kỳ thi thật,
-          im lặng ở đây là để học sinh tưởng điểm thi thử dự đoán được điểm
-          thật.
-
-          Câu này từng hiện VÔ ĐIỀU KIỆN. Đúng vào lúc viết ra, vì hồi đó chưa
-          đề nào có PO — nhưng nó thành lời nói dối ngay khi có đề đầu tiên
-          kèm phần nói, và màn hình khẳng định điều ngược hẳn với bảng ngay
-          phía trên nó. */}
-      {/* 15/11 (chủ dự án): bỏ cảnh báo « đề này không có phần thi nói ». */}
-
-      {paper?.missing?.length > 0 && (
-        <p className="m-0 mt-3 flex items-start gap-2 rounded-xl bg-danger-soft p-3 text-xs text-ink">
-          <AlertTriangle size={14} className="mt-0.5 shrink-0 text-danger" />
-          {/* `missing` ở đây KHÔNG phải "giáo viên quên chọn bài" — đề đã lưu
-              thì phần nào cũng có exercise_id. Nó nghĩa là bài được trỏ tới
-              hiện KHÔNG ĐỌC ĐƯỢC: bài trả phí mà em chưa mua (RLS 019 giấu
-              câu hỏi), hoặc bài vừa bị xoá. Nói đúng nguyên nhân, vì hai
-              trường hợp đó cần hai hành động khác nhau. */}
-          <span>
-            {tr("Không mở được phần", "Impossible d'ouvrir la partie", "Couldn't open part")} <strong>{paper.missing.map((m) => m.code).join(", ")}</strong> {tr("của đề này — bài tương ứng có thể là bài trả phí bạn chưa có quyền, hoặc đã bị gỡ. Báo giáo viên; điểm phần đó sẽ không tính được.", "de ce sujet : l'exercice est peut-être payant ou a été retiré. Prévenez l'enseignant ; cette partie ne pourra pas être notée.", "of this exam: the exercise may be paid or removed. Tell your teacher; this part can't be scored.")}
-          </span>
-        </p>
-      )}
-
-      {/* Bỏ chọn phần nói.
-          Chỉ hiện khi đề THẬT SỰ có phần đó — một ô tích cho thứ không tồn tại
-          làm người dùng tưởng mình vừa tắt mất cái gì.
-
-          Mặc định BẬT: đề có phần nói thì mặc định làm đủ. Người muốn bỏ tự
-          bấm, và khi đó họ biết chính xác mình đang bỏ gì. */}
-      {/* 15/11 (chủ dự án): một dòng gọn: ô tích « Làm phần NÓI », tích thì hiện nút thử mic ngay cạnh.
-          Thử mic chưa đạt thì khoá nút vào thi (KiemTraMic). */}
-
-      {/* ── KHÔNG CÓ PHIÊN MÁY CHỦ THÌ KHÔNG CHO VÀO ──
-          Xem phienMayChu.js. Ngắn gọn: app có đường đăng nhập cũ chỉ lưu tên
-          trong trình duyệt, đủ để đi qua RequireRole nhưng KHÔNG có token nào.
-          Người đó thi đủ 115 phút và không một dòng nào được ghi.
-
-          Chặn ở CỬA, không báo lỗi ở cuối. Mời ai đó bỏ ra gần hai tiếng rồi
-          mới nói "không lưu được gì" là hỏng ở chỗ tệ nhất. */}
-      {phienThuc === false && (
-        <div className="mt-6 rounded-2xl bg-danger-soft p-4">
-          <p className="m-0 flex items-start gap-2 text-sm font-bold text-ink">
-            <AlertTriangle size={16} className="mt-0.5 shrink-0 text-danger" />
-            {tr("Phiên đăng nhập không còn hiệu lực với máy chủ.", "Votre session n'est plus valide sur le serveur.", "Your session is no longer valid on the server.")}
-          </p>
-          <p className="m-0 mt-2 text-xs leading-relaxed text-ink">
-            {tr("Trình duyệt vẫn nhớ tên bạn, nhưng máy chủ thì không — nên bài làm và bản ghi âm sẽ KHÔNG được lưu, dù màn hình vẫn hiện điểm. Đăng nhập lại rồi quay lại đây; đề vẫn còn nguyên.", "Le navigateur se souvient de vous, mais pas le serveur : vos réponses et enregistrements NE seront PAS sauvegardés. Reconnectez-vous puis revenez ; le sujet est toujours là.", "Your browser remembers you but the server doesn't, so answers and recordings will NOT be saved. Sign in again and come back; the exam is still here.")}
-          </p>
-          <a href="/login"
-            className="mt-3 inline-block rounded-full bg-primary px-5 py-2 text-sm font-bold text-white no-underline">
-            {tr("Đăng nhập lại", "Se reconnecter", "Sign in again")}
-          </a>
-        </div>
-      )}
-
-      {khoaVip && (
-        <div className="mt-6 flex flex-wrap items-center gap-3 rounded-2xl border-2 border-solid border-amber-400 bg-warn-soft p-4">
-          <Crown size={22} className="shrink-0 text-warn" />
-          <p className="m-0 min-w-0 flex-1 text-sm text-ink">
-            <strong>{tr("Đề này dành cho thành viên VIP.", "Ce sujet est réservé aux membres VIP.", "This exam is for VIP members.")}</strong>{" "}
-            {tr("Tài khoản thường làm được Đề 1 của mỗi trình độ.", "Un compte standard peut passer le Sujet 1 de chaque niveau.", "A standard account can take Exam 1 of each level.")}
-          </p>
-          <button type="button" onClick={() => setPayFor(goiVip(tr("Gói VIP 1 tháng", "Abonnement VIP 1 mois", "1-month VIP plan")))}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-0 bg-amber-400 px-4 py-2 font-sans text-sm font-extrabold text-amber-950 hover:bg-amber-300">
-            <Crown size={14} /> {tr("Nâng cấp VIP", "Passer VIP", "Upgrade to VIP")}
-          </button>
-        </div>
-      )}
-      {payFor && <PaymentModal ex={payFor} student={name} config={payCfg}
-        onClose={() => setPayFor(null)} onUnlocked={() => setLuotMoi((x) => x + 1)} />}
-
-      {/* 15/11 (chủ dự án): các lựa chọn trước khi thi gom vào MỘT thẻ, mỗi dòng cùng khuôn: ô biểu
-          tượng màu, chữ, công tắc bên phải. Ghi chú nộp sớm là chân thẻ. */}
-      {/* 15/11 (chủ dự án): thẻ lựa chọn gọn: mỗi dòng một ô biểu tượng nhỏ nền đậm, chữ ngắn, công tắc bên phải. */}
-      <div className="mt-4 max-w-md overflow-hidden rounded-3xl border border-solid border-line bg-surface text-sm text-ink">
-        {coPhanNoi && (
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-0 border-b border-solid border-line px-4 py-2.5">
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-primary to-indigo-600 text-white shadow-[0_4px_10px_rgba(37,99,235,0.3)]"><Mic size={15} /></span>
-            <span className="min-w-0 flex-1 font-bold">{tr("Làm phần NÓI", "Faire l'ORAL", "Do the SPEAKING part")}</span>
-            {lamPhanNoi && <KiemTraMic onKetQua={setMicOk} />}
-            <CongTac bat={lamPhanNoi} onDoi={setLamPhanNoi} nhan={tr("Làm phần NÓI", "Faire l'ORAL", "Do the SPEAKING part")} />
-          </div>
-        )}
-        <div className="flex items-center gap-3 px-4 py-2.5">
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-primary to-indigo-600 text-white shadow-[0_4px_10px_rgba(37,99,235,0.3)]"><Timer size={15} /></span>
-          <span className="min-w-0 flex-1">
-            {/* Bảng chuẩn có số ngay theo tab; chỉ đề ngoài bảng mới phải chờ tải đề. */}
-            {!chuanTG && (dangTai || !paper)
-              ? <span className="text-soft">{tr("Đang tính thời lượng…", "Calcul de la durée…", "Working out the duration…")}</span>
-              : <>
-                {tr("Tôi có", "J'ai", "I have")} <strong>{gioPhut(phutCamKet)} {tr("liên tục", "d'affilée", "in a row")}</strong>{tr(", không rời bài thi", ", sans quitter l'examen", ", without leaving the exam")}
-                <span className="mt-0.5 block text-xs tabular-nums text-soft">
-                  {phutChuanBiCK > 0
-                    ? tr(`${phutLamBai}′ làm bài + ${phutChuanBiCK}′ chuẩn bị Nói`, `${phutLamBai}′ d'épreuves + ${phutChuanBiCK}′ de préparation à l'oral`, `${phutLamBai}′ of papers + ${phutChuanBiCK}′ speaking prep`)
-                    : tr(`${phutLamBai}′ làm bài, không làm phần Nói`, `${phutLamBai}′ d'épreuves, sans l'oral`, `${phutLamBai}′ of papers, no speaking part`)}
-                </span>
-              </>}
-          </span>
-          <CongTac bat={sanSang} onDoi={(v) => { phat(v ? "dung" : "bam"); setSanSang(v); }} nhan={tr("Tôi sẵn sàng", "Je suis prêt(e)", "I'm ready")} />
-        </div>
-        {/* 14/10 (chủ dự án): báo trước rằng nộp sớm được; phút dư KHÔNG cộng sang phần sau. */}
-        <p className="m-0 flex items-center gap-2 border-0 border-t border-solid border-line bg-surface2 px-4 py-2 text-[11.5px] text-soft">
-          <Clock size={13} className="shrink-0" />
-          {tr("Nộp sớm được, phút dư không cộng sang phần sau.", "Vous pouvez rendre plus tôt ; le temps restant n'est pas reporté.", "You can finish early; leftover time isn't carried over.")}
-        </p>
-      </div>
-
-      <button type="button"
-        disabled={!sanSangVao}
-        onClick={() => { phat("bam"); setLoiMo(""); setMoHop(true); }}
-        className={`mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl border-0 border-b-4 border-solid border-blue-800 bg-gradient-to-r from-primary to-indigo-600 px-6 py-4 font-sans text-base font-extrabold uppercase tracking-wide text-white shadow-[0_14px_30px_rgba(37,99,235,0.35)] transition-all enabled:hover:-translate-y-0.5 enabled:active:translate-y-0.5 enabled:active:border-b-0 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto sm:px-10 ${sanSangVao ? "mcf-nay" : ""}`}>
-        {/* Nút mờ đi mà không nói vì sao là một cánh cửa khoá không biển
-            báo. Ba lý do khoá, ba câu khác nhau. */}
-        <Timer size={16} /> {dangTai ? tr("Đang tải đề…", "Chargement du sujet…", "Loading exam…")
-          : phienThuc === null ? tr("Đang kiểm phiên đăng nhập…", "Vérification de la session…", "Checking your session…")
-          : phienThuc === false ? tr("Cần đăng nhập lại", "Reconnexion nécessaire", "Sign-in required")
-          : khoaVip ? tr("Cần VIP", "VIP requis", "VIP only")
-          : canThuMic ? tr("Thử micro trước", "Testez d'abord le micro", "Test the microphone first")
-          : tr("Bắt đầu thi", "Commencer l'examen", "Start the exam")}
-      </button>
-      {moHop && (
-        <HopBatDau tongPhut={phutCamKet} luot={luot} dangMo={dangMo} loi={loiMo}
-          onHuy={() => setMoHop(false)} onDongY={dongY} />
-      )}
-      </>}
     </div>
   );
 }
@@ -623,7 +595,7 @@ function NutTiengThi() {
   );
 }
 
-export function PhanThi({ section, attemptId, attemptTheoBai = {}, answers, setAnswers, onDone, onBlur, onDoiBai, examId, onThoat, xemThu = false }) {
+export function PhanThi({ section, attemptId, attemptTheoBai = {}, answers, setAnswers, onDone, onBlur, onDoiBai, examId, onThoat, xemThu = false, khongGio = false }) {
   /* Phần nói: đồng hồ = thời gian thi + thời gian chuẩn bị (13/10, bocTham). */
   const phutChuanBi = section.code === "PO" ? Number((section.exercises ?? [section.exercise])[0]?.bocTham?.chuanBi) || 0 : 0;
   const tongPhut = section.minutes + phutChuanBi;
@@ -672,6 +644,7 @@ export function PhanThi({ section, attemptId, attemptTheoBai = {}, answers, setA
   const lanDoiBai = useRef(0);
   useEffect(() => { if (lanDoiBai.current++) phat("bam"); }, [baiIdx]);
   useEffect(() => {
+    if (khongGio) return;
     const b = daBao.current;
     if (section.minutes * 60 > 300 && conLai <= 300 && conLai > 60 && !b.n5) { b.n5 = 1; phat("canhBao"); }
     if (conLai <= 60 && conLai > 0 && !b.n1) { b.n1 = 1; phat("sapHet"); }
@@ -688,6 +661,8 @@ export function PhanThi({ section, attemptId, attemptTheoBai = {}, answers, setA
      setInterval bị trình duyệt giảm nhịp ở tab nền, nên đếm ngược bằng cách
      trừ dần sẽ chạy chậm lại — học sinh chuyển tab là được thêm giờ. */
   useEffect(() => {
+    /* 21/12: thi lẻ « Không giới hạn giờ » (sảnh): không đếm, không tự nộp. */
+    if (khongGio) return undefined;
     const het = Date.now() + tongPhut * 60 * 1000;
     const id = setInterval(() => {
       const s = Math.ceil((het - Date.now()) / 1000);
@@ -803,7 +778,7 @@ export function PhanThi({ section, attemptId, attemptTheoBai = {}, answers, setA
         <NutTiengThi />
         {/* Không nhấp nháy: gây hoảng, không giúp gì thêm. */}
         <div className={`flex shrink-0 items-center gap-2 rounded-md border border-solid border-[#111] bg-white px-3 py-1.5 text-lg font-bold tabular-nums ${conLai <= 60 ? "text-[#c00]" : conLai <= 300 ? "text-[#b45309]" : "text-[#111]"}`}>
-          <Clock size={16} /> {dongHo(Math.max(0, conLai))}
+          <Clock size={16} /> {khongGio ? tr("Không giới hạn", "Illimité", "No limit") : dongHo(Math.max(0, conLai))}
         </div>
       </div>
 
@@ -1113,7 +1088,36 @@ export function PhanThi({ section, attemptId, attemptTheoBai = {}, answers, setA
 
 /* ─────────────────────────── Kết quả ─────────────────────────── */
 
-function KetQua({ sections, blurCount, onLai }) {
+/* Báo cáo liêm chính (21/12, chế độ Thi cực căng, migration 304). Làm cả đề mà không rời tab,
+   không thoát toàn màn hình thì được Huy hiệu Liêm chính (hiện ở thẻ đề trong thư viện). */
+function BaoCaoLiemChinh({ bc }) {
+  if (!bc) return null;
+  const sach = bc.roi_tab === 0 && bc.thoat_toan_man === 0 && bc.tu_nop === 0;
+  const dong = [
+    [tr("Rời tab", "Sorties d'onglet", "Tab switches"), bc.roi_tab],
+    [tr("Thoát toàn màn hình", "Sorties du plein écran", "Full-screen exits"), bc.thoat_toan_man],
+    [tr("Phần bị tự nộp", "Parties rendues d'office", "Auto-submitted parts"), bc.tu_nop],
+  ];
+  return (
+    <div className={`mt-5 rounded-3xl border border-solid p-4 ${sach ? "border-primary/40 bg-primary-soft" : "border-line bg-surface"}`}>
+      <p className="m-0 flex items-center gap-2 text-sm font-extrabold text-ink"><ShieldCheck size={16} className="text-primary" /> {tr("Báo cáo liêm chính", "Rapport d'intégrité", "Integrity report")}</p>
+      <div className="mt-3 grid grid-cols-3 gap-2">
+        {dong.map(([t, n]) => (
+          <div key={t} className="rounded-2xl bg-surface2 px-3 py-2 text-center">
+            <p className="m-0 text-xl font-extrabold tabular-nums text-ink">{n}</p>
+            <p className="m-0 text-[11px] font-bold text-soft">{t}</p>
+          </div>
+        ))}
+      </div>
+      <p className="m-0 mt-3 text-xs text-ink">{sach
+        ? (bc.caDe ? tr("Bài thi sạch tuyệt đối: bạn nhận Huy hiệu Liêm chính cho đề này!", "Examen irréprochable : badge Intégrité obtenu pour ce sujet !", "Spotless exam: Integrity badge earned for this exam!")
+          : tr("Bài thi sạch. Huy hiệu Liêm chính dành cho lần làm cả đề ở chế độ này.", "Épreuve irréprochable. Le badge Intégrité récompense un sujet complet.", "Clean session. The Integrity badge is for a full exam in this mode."))
+        : tr("Mọi sự cố đã được ghi lại. Lần sau giữ nguyên toàn màn hình để nhận Huy hiệu Liêm chính.", "Chaque incident est noté. Restez en plein écran la prochaine fois pour le badge.", "Every incident is logged. Stay in full screen next time to earn the badge.")}</p>
+    </div>
+  );
+}
+
+function KetQua({ sections, blurCount, onLai, motKyNang = false, baoCao = null }) {
   const [xemLai, setXemLai] = useState(false);
   const idsXemLai = sections.flatMap((s) => s.attemptIds ?? []);
   /* Có phần nào KHÔNG lưu được lên máy chủ không.
@@ -1124,7 +1128,9 @@ function KetQua({ sections, blurCount, onLai }) {
    * nhập lại. */
   const mat = sections.some((s) => s.luuDuoc === false);
 
-  const v = verdict(sections);
+  /* Thi lẻ một kỹ năng (21/12): không kết luận đạt/trượt cả kỳ thi từ một phần. */
+  const v0 = verdict(sections);
+  const v = motKyNang ? { ...v0, passed: null } : v0;
   useEffect(() => { phat(mat ? "sai" : v.passed === true ? "thang" : v.passed === false ? "thua" : "nop"); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="relative mx-auto max-w-3xl px-4 py-8">
@@ -1138,9 +1144,10 @@ function KetQua({ sections, blurCount, onLai }) {
         tieuDe={tr("Tổng điểm", "Note totale", "Total score")}
         phu={v.passed === true ? tr("C'est super ! Bạn đã vượt cả hai ngưỡng của DELF.", "C'est super ! Les deux seuils du DELF sont franchis.", "C'est super! You cleared both DELF thresholds.")
           : v.passed === false ? tr("Allez, courage ! Xem phần nào kéo điểm xuống rồi luyện tiếp nhé.", "Allez, courage ! Repère la partie qui pèse et entraîne-toi.", "Allez, courage! Find the weak part and keep practising.")
+            : motKyNang ? tr("Thi lẻ: đây là điểm riêng phần này, chưa kết luận đạt hay trượt cả kỳ thi.", "Épreuve isolée : note de cette partie seulement, sans verdict global.", "Single skill: this part's score only, no overall pass/fail.")
             : null}>
         {/* Chưa chấm hết thì KHÔNG đoán. */}
-        {v.passed === null && (
+        {v.passed === null && v.pending.length > 0 && (
           <p className="m-0 mt-2 rounded-xl bg-white/20 px-3 py-2 text-xs font-semibold">
             {tr("Còn", "Encore", "There are")} {v.pending.map((p) => p.code).join(", ")} {tr("chưa có điểm. AI sẽ chấm bài viết; phần nói bạn tự chấm (có AI gợi ý) ở « Kết quả thi ».", "n'a pas de note. L'écrit est corrigé par l'IA ; l'oral s'auto-évalue dans « Mes résultats ».", "has no score yet. Writing is AI-graded; you self-assess speaking in « My results ».")}
           </p>
@@ -1177,7 +1184,8 @@ function KetQua({ sections, blurCount, onLai }) {
         </span>
       </p>
 
-      {blurCount > 0 && (
+      <BaoCaoLiemChinh bc={baoCao} />
+      {blurCount > 0 && !baoCao && (
         <p className="m-0 mt-3 text-xs text-soft">
           {tr("Bạn rời khỏi tab", "Vous avez quitté l'onglet", "You left the tab")} {blurCount} {tr("lần trong lúc thi. Không bị trừ điểm — chỉ để bạn biết, vì phòng thi thật thì không rời được.", "fois pendant l'examen. Pas de pénalité, c'est pour information : en vrai, on ne peut pas sortir.", "times during the exam. No penalty — just so you know; in a real exam room you can't leave.")}
         </p>
@@ -1213,7 +1221,7 @@ function KetQua({ sections, blurCount, onLai }) {
    (shared/tcfCanada.js). Viết, Nói: hệ thống chưa chấm theo thang TCF, nên nói thẳng là chưa có
    điểm thay vì đưa một con số (quy tắc 1). Không có « đạt / trượt »: TCF không có ngưỡng đạt,
    người thi cần đúng mức NCLC mà chương trình định cư của mình đòi. */
-function KetQuaTCF({ sections, blurCount, onLai, level = "TCF" }) {
+function KetQuaTCF({ sections, blurCount, onLai, level = "TCF", baoCao = null }) {
   const [xemLai, setXemLai] = useState(false);
   const idsXemLai = sections.flatMap((s) => s.attemptIds ?? []);
   const tp = level === "TCF_TP";
@@ -1271,7 +1279,8 @@ function KetQuaTCF({ sections, blurCount, onLai, level = "TCF" }) {
           );
         })}
       </div>
-      {blurCount > 0 && (
+      <BaoCaoLiemChinh bc={baoCao} />
+      {blurCount > 0 && !baoCao && (
         <p className="m-0 mt-3 text-xs text-soft">
           {tr("Bạn rời khỏi tab", "Vous avez quitté l'onglet", "You left the tab")} {blurCount} {tr("lần trong lúc thi.", "fois pendant l'examen.", "times during the exam.")}
         </p>
@@ -1352,6 +1361,13 @@ export default function ExamMode({ name, loai = "delf", gioiThieu = null }) {
      Lọc ở chỗ khác thì đồng hồ, thanh tiến trình và phép chấm mỗi nơi đếm một
      kiểu — và số phần hiện ra sẽ lệch với số phần thật sự phải làm. */
   const [lamPhanNoi, setLamPhanNoi] = useState(true);
+  /* Sảnh (21/12, 304): thi lẻ một kỹ năng, chế độ thường / cực căng, không giới hạn giờ (chỉ thi lẻ). */
+  const [kyNangLe, setKyNangLe] = useState(null);
+  const [cheDo, setCheDo] = useState("thuong");
+  const [khongGio, setKhongGio] = useState(false);
+  /* Báo cáo liêm chính của lượt đang làm: số lần rời tab, thoát toàn màn hình, bị tự nộp. */
+  const [suCo, setSuCo] = useState({ roi_tab: 0, thoat_toan_man: 0, tu_nop: 0 });
+  const cang = cheDo === "cuc_cang";
 
   /* Phiên máy chủ: null = chưa hỏi xong, true/false = câu trả lời.
      Ba trạng thái chứ không phải hai — coi "chưa biết" như "không có" thì màn
@@ -1365,8 +1381,8 @@ export default function ExamMode({ name, loai = "delf", gioiThieu = null }) {
   /* Tên bài trên màn kết quả: đề TCF dùng tên của chính kỳ thi (« Expression écrite »…), DELF giữ nhãn cũ. */
   const nhanKhoi = (k) => (LA_TCF(paper?.level) && EXAM_STRUCTURE[paper.level]?.find((p) => p.code === k.code)?.label) || (k.label ?? k.code);
   const khoi = useMemo(
-    () => gomTheoKyNang(paper?.sections).filter((k) => lamPhanNoi || k.code !== "PO"),
-    [paper, lamPhanNoi]);
+    () => gomTheoKyNang(paper?.sections).filter((k) => (kyNangLe ? k.code === kyNangLe : lamPhanNoi || k.code !== "PO")),
+    [paper, lamPhanNoi, kyNangLe]);
 
   /* Đề đến từ bảng `exams` — do giáo viên soạn và phát hành (migration 026).
      RLS lo phần lọc: học sinh chỉ nhận đề đã phát hành. Không lọc lại ở đây,
@@ -1392,14 +1408,23 @@ export default function ExamMode({ name, loai = "delf", gioiThieu = null }) {
 
   /* Trả về CHUỖI LỖI nếu không mở được, để hộp cảnh báo hiện tại chỗ. Lượt
      bị trừ ở máy chủ ngay đây; không có lượt thì không vào được bài. */
-  const batDau = async () => {
-    const { data, error } = await supabase.rpc("bat_dau_thi", { p_exam_id: paper?.id ?? null });
+  const batDau = async ({ kyNang = null, cheDo: cd = "thuong", khongGio: kg = false } = {}) => {
+    let { data, error } = await supabase.rpc("bat_dau_thi", { p_exam_id: paper?.id ?? null, p_ky_nang: kyNang, p_che_do: cd });
+    /* Database chưa có migration 304 (PGRST202: không có hàm ba tham số). Thi cả đề lùi về hàm cũ;
+       thi lẻ thì KHÔNG lùi, vì hàm cũ sẽ trừ lượt, trái luật « thi lẻ miễn phí lượt ». */
+    if (error?.code === "PGRST202") {
+      if (kyNang) return tr("Thi lẻ từng kỹ năng chưa mở trên máy chủ. Hãy thi cả đề hoặc thử lại sau.", "Les épreuves isolées ne sont pas encore ouvertes. Passez le sujet complet ou réessayez plus tard.", "Single-skill sessions aren't open on the server yet. Take the full exam or try later.");
+      ({ data, error } = await supabase.rpc("bat_dau_thi", { p_exam_id: paper?.id ?? null }));
+    }
     if (error) return tr("Không kết nối được máy chủ, chưa mở được bài thi. Thử lại sau giây lát.", "Serveur injoignable, examen non ouvert. Réessayez dans un instant.", "Can't reach the server; exam not opened. Try again shortly.");
     if (data?.ma === "CAN_VIP") return tr("Đề này dành cho thành viên VIP. Tài khoản thường làm được Đề 1 của mỗi trình độ.", "Ce sujet est réservé aux membres VIP. Un compte standard peut passer le Sujet 1 de chaque niveau.", "This exam is for VIP members. A standard account can take Exam 1 of each level.");
     if (!data?.ok) return data?.ma === "HET_LUOT"
       ? tr("Bạn đã dùng hết 2 lượt thi hôm nay. Hãy quay lại vào ngày mai.", "Vous avez utilisé vos 2 essais d'aujourd'hui. Revenez demain.", "You've used today's 2 attempts. Come back tomorrow.")
       : tr("Không mở được bài thi. Hãy đăng nhập lại.", "Impossible d'ouvrir l'examen. Reconnectez-vous.", "Couldn't open the exam. Please sign in again.");
     luotId.current = data.luot_id;
+    setKyNangLe(kyNang); setCheDo(cd); setKhongGio(!!kyNang && cd !== "cuc_cang" && kg);
+    setSuCo({ roi_tab: 0, thoat_toan_man: 0, tu_nop: 0 });
+    daNopIdx.current = -1;
     phat("batDau");
     setAnswers({}); setKetQua([]); setBlurCount(0); setIdx(0);
     setBaiHienTai(null); attemptTheoBai.current = {};
@@ -1434,7 +1459,12 @@ export default function ExamMode({ name, loai = "delf", gioiThieu = null }) {
     return () => { huy = true; };
   }, [buoc, idx, paper, baiHienTai]);
 
+  const daNopIdx = useRef(-1);
   const xongPhan = async () => {
+    /* Hai đường cùng nộp một phần (nút / hết giờ trong PhanThi, và tự nộp khi thoát toàn màn hình
+       quá 10 giây ở chế độ cực căng): chỉ đường tới trước được chạy. */
+    if (daNopIdx.current === idx) return;
+    daNopIdx.current = idx;
     const k = khoi[idx];
     const conNua = idx + 1 < khoi.length;
 
@@ -1565,6 +1595,47 @@ export default function ExamMode({ name, loai = "delf", gioiThieu = null }) {
     else setBuoc("xong");
   };
 
+  /* ── Chế độ Thi cực căng (21/12): toàn màn hình + ghi sự cố liêm chính ── */
+  const xongPhanRef = useRef(null);
+  xongPhanRef.current = xongPhan;
+  const ghiSuCo = (loai) => {
+    setSuCo((p) => ({ ...p, [loai]: (p[loai] ?? 0) + 1 }));
+    if (luotId.current) supabase.rpc("ghi_su_co_thi", { p_luot: luotId.current, p_loai: loai }).then(() => {});
+  };
+  const [demThoat, setDemThoat] = useState(null);
+  const coToanMan = useRef(false);
+  useEffect(() => {
+    if (buoc !== "thi" || !cang) { coToanMan.current = false; setDemThoat(null); return undefined; }
+    /* Chỉ canh khi đã THẬT SỰ vào được toàn màn hình (trình duyệt chặn thì chế độ vẫn chạy, chỉ ghi rời tab). */
+    coToanMan.current = !!document.fullscreenElement;
+    const doi = () => {
+      if (document.fullscreenElement) { coToanMan.current = true; setDemThoat(null); return; }
+      if (!coToanMan.current) return;
+      ghiSuCo("thoat_toan_man");
+      setDemThoat(10);
+    };
+    document.addEventListener("fullscreenchange", doi);
+    return () => document.removeEventListener("fullscreenchange", doi);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [buoc, cang]);
+  useEffect(() => {
+    if (demThoat == null) return undefined;
+    if (demThoat <= 0) {
+      /* Quá 10 giây: nộp phần đang làm, rồi thôi canh (không dây chuyền nộp cả bài). */
+      setDemThoat(null); coToanMan.current = false;
+      ghiSuCo("tu_nop"); phat("hetGio");
+      xongPhanRef.current?.();
+      return undefined;
+    }
+    const t = setTimeout(() => setDemThoat((n) => (n == null ? n : n - 1)), 1000);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [demThoat]);
+  /* Rời phòng thi (xong hoặc thoát) thì trả lại cửa sổ thường. */
+  useEffect(() => {
+    if (buoc !== "thi" && document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+  }, [buoc]);
+
   if (buoc === "cho") {
     return <ManCho name={name} dsDe={dsDe} chon={chonDe} paper={paper} loai={loai} gioiThieu={gioiThieu}
       lamPhanNoi={lamPhanNoi} setLamPhanNoi={setLamPhanNoi}
@@ -1579,18 +1650,44 @@ export default function ExamMode({ name, loai = "delf", gioiThieu = null }) {
        phủ kín màn hình như phòng thi (chủ dự án chọn): không menu để bấm sang chỗ khác, bài đọc dài
        có đủ chiều ngang. Portal ra body vì tổ tiên có backdrop-blur sẽ giam `fixed` (bẫy TimBan).
        `data-che-do-thi` để nút Hỏi Léon tự ẩn như ở màn làm bài luyện tập. */
-    return createPortal(<div id="mcf-phong-thi" data-che-do-thi className="mcf-scroll fixed inset-0 z-[90] overflow-y-auto bg-bg px-4">
+    /* Cực căng: không dịch trang (translate="no"), không dán / thả chữ từ ngoài, không menu chuột phải
+       (lối vào tra từ và dịch của trình duyệt). Chặn ở lớp ngoài, pha bắt (capture), để mọi ô bên trong đều chịu. */
+    const chan = (e) => { e.preventDefault(); };
+    return createPortal(<div id="mcf-phong-thi" data-che-do-thi
+      translate={cang ? "no" : undefined}
+      onPasteCapture={cang ? chan : undefined} onDropCapture={cang ? chan : undefined} onContextMenuCapture={cang ? chan : undefined}
+      className={`mcf-scroll fixed inset-0 z-[90] overflow-y-auto bg-bg px-4 ${cang ? "notranslate" : ""}`}>
+      {cang && (
+        <div className="pointer-events-none sticky top-2 z-10 mx-auto flex w-fit items-center gap-1.5 rounded-full bg-gradient-to-r from-rose-600 to-orange-500 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-lg">
+          <ShieldCheck size={12} /> {tr("Thi cực căng · đang giám sát liêm chính", "Mode intensif · intégrité surveillée", "Intense mode · integrity monitored")}
+        </div>
+      )}
+      {demThoat != null && (
+        <div role="alertdialog" aria-modal="true" className="fixed inset-0 z-[400] grid place-items-center bg-black/70 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-3xl bg-surface p-6 text-center shadow-2xl">
+            <Maximize size={28} className="mx-auto text-danger" />
+            <h2 className="m-0 mt-3 text-lg font-extrabold text-ink">{tr("Bạn vừa thoát toàn màn hình", "Vous avez quitté le plein écran", "You left full screen")}</h2>
+            <p className="m-0 mt-2 text-sm text-soft">{tr("Quay lại trong", "Revenez dans", "Come back within")} <strong className="text-2xl tabular-nums text-danger">{demThoat}</strong> {tr("giây, nếu không phần thi này sẽ tự nộp.", "s, sinon cette partie sera rendue.", "s or this part will be submitted.")}</p>
+            <button type="button" onClick={() => document.documentElement.requestFullscreen?.().catch(() => {})}
+              className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-2xl border-0 bg-gradient-to-r from-rose-600 via-red-600 to-orange-500 px-6 py-3 font-sans text-sm font-extrabold uppercase text-white">
+              <Maximize size={16} /> {tr("Quay lại toàn màn hình", "Revenir en plein écran", "Back to full screen")}
+            </button>
+          </div>
+        </div>
+      )}
       <PhanThi key={khoi[idx].code} section={khoi[idx]} examId={paper?.id}
       attemptId={attemptId} attemptTheoBai={attemptTheoBai.current}
       answers={answers} setAnswers={setAnswers} onDone={xongPhan}
       onDoiBai={setBaiHienTai}
       onThoat={() => setHopThoat(true)}
-      onBlur={() => setBlurCount((n) => n + 1)} />
+      khongGio={khongGio}
+      onBlur={() => { setBlurCount((n) => n + 1); if (cang) ghiSuCo("roi_tab"); }} />
       {hopThoat && <HopThoat onO={() => setHopThoat(false)} onThoat={thoatThi} />}
     </div>, document.body);
   }
-  if (LA_TCF(paper?.level)) return <KetQuaTCF sections={ketQua} blurCount={blurCount} level={paper.level}
+  const baoCao = cang ? { ...suCo, caDe: !kyNangLe } : null;
+  if (LA_TCF(paper?.level)) return <KetQuaTCF sections={ketQua} blurCount={blurCount} level={paper.level} baoCao={baoCao}
     onLai={() => { setPaper(null); setBuoc("cho"); }} />;
-  return <KetQua sections={ketQua} blurCount={blurCount}
+  return <KetQua sections={ketQua} blurCount={blurCount} motKyNang={!!kyNangLe} baoCao={baoCao}
     onLai={() => { setPaper(null); setBuoc("cho"); }} />;
 }

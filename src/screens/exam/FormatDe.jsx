@@ -147,7 +147,8 @@ const t3 = (x) => tr(x[0], x[1], x[2]);
 
 /* Ô công cụ cạnh tab trình độ (15/11, chủ dự án): cùng khuôn với tab (khung bo 2xl, viền 2px, cao
  * bằng nhau), bấm mở cửa sổ. Kiểu nút phụ chung của web (viên thuốc viền xám, như « Kết quả thi của tôi »). Dùng cho « Format đề » và « Quy đổi điểm » của trang TCF. */
-export function NutCuaSo({ icon: Icon, nhan, phu, tieuDe, rong = "max-w-2xl", children }) {
+/* `gon` (21/12): nút chữ nhỏ trên thẻ đề; `chan`: dòng cuối cửa sổ (liên kết thang chấm). */
+export function NutCuaSo({ icon: Icon, nhan, phu, tieuDe, rong = "max-w-2xl", gon = false, chan = null, children }) {
   const [mo, setMo] = useState(false);
   useEffect(() => {
     if (!mo) return;
@@ -160,8 +161,10 @@ export function NutCuaSo({ icon: Icon, nhan, phu, tieuDe, rong = "max-w-2xl", ch
   return (
     <>
       <button type="button" onClick={() => setMo(true)} aria-haspopup="dialog"
-        className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full border border-solid border-line bg-surface px-4 py-2 font-sans text-sm font-bold text-ink transition-all hover:-translate-y-0.5 hover:border-primary hover:text-primary">
-        <Icon size={15} /> {nhan}{phu && <span className="font-semibold text-soft">· {phu}</span>}
+        className={gon
+          ? "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border-0 bg-transparent px-1 py-1 font-sans text-xs font-bold text-soft transition-colors hover:text-primary"
+          : "inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full border border-solid border-line bg-surface px-4 py-2 font-sans text-sm font-bold text-ink transition-all hover:-translate-y-0.5 hover:border-primary hover:text-primary"}>
+        <Icon size={gon ? 13 : 15} /> {nhan}{phu && <span className="font-semibold text-soft">· {phu}</span>}
       </button>
       {mo && createPortal(
         <div role="dialog" aria-modal="true" aria-label={tieuDe} onClick={() => setMo(false)}
@@ -173,7 +176,7 @@ export function NutCuaSo({ icon: Icon, nhan, phu, tieuDe, rong = "max-w-2xl", ch
               <button type="button" onClick={() => setMo(false)} aria-label={tr("Đóng", "Fermer", "Close")} autoFocus
                 className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-surface2 text-ink hover:bg-primary-soft hover:text-primary"><X size={17} /></button>
             </div>
-            <div className="overflow-y-auto p-5">{children}</div>
+            <div className="overflow-y-auto p-5">{children}{chan && <div className="mt-4">{chan}</div>}</div>
           </div>
         </div>,
         document.body,
@@ -195,7 +198,7 @@ const tachNhan = (t) => { const m = t.match(/^([^:]{1,30}\d[^:]{0,12}?)\s?:\s*(.
 const soPhut = (x) => Number(String(x).match(/\d+/)?.[0]) || 0;
 const dongHo = (ph) => (ph >= 60 && typeof ph === "number" ? `${Math.floor(ph / 60)}h${ph % 60 ? String(ph % 60).padStart(2, "0") : ""}` : `${ph}′`);
 
-export default function FormatDe({ ma }) {
+export default function FormatDe({ ma, gon = false }) {
   const ds = FORMAT[ma];
   if (!ds) return null;
   const tcf = ma === "TCF" || ma === "TCF_TP";
@@ -206,7 +209,9 @@ export default function FormatDe({ ma }) {
   const chuan = THOI_GIAN_THI[ma];
   const tong = chuan ? chuan.examMinutes : Math.round(ds.reduce((n, p) => n + soPhut(p.phut), 0) / 5) * 5;
   return (
-    <NutCuaSo icon={LayoutList} nhan={tr("Format đề", "Format", "Format")} phu={tenKy(ma)} rong="max-w-3xl"
+    <NutCuaSo icon={LayoutList} gon={gon} rong="max-w-3xl"
+      nhan={gon ? tr("Format & Thang chấm", "Format & barème", "Format & scoring") : tr("Format đề", "Format", "Format")} phu={gon ? null : tenKy(ma)}
+      chan={gon && !tcf ? <a href="/grille-delf" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-sm font-bold text-primary no-underline hover:underline">{tr("Xem thang chấm Viết & Nói (grille DELF)", "Voir la grille Écrit & Oral", "See the Writing & Speaking grid")} →</a> : null}
       tieuDe={`${tr("Format đề", "Format de l'épreuve", "Exam format")} ${tenKy(ma)}`}>
       {/* Thanh thời gian: mỗi kỹ năng một đoạn, dài theo số phút thi (không tính giờ chuẩn bị). */}
       <div className="rounded-2xl bg-surface2 p-4">

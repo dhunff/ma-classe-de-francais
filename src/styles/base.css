@@ -813,3 +813,16 @@ html.mcf-dark-root .leon-chat[data-chu-de="keo-ngot"], .mcf-dark .leon-chat[data
   .mcf-leon-nghe, .mcf-leon-nghe[data-lang="1"], .mcf-xuc-giac:hover, .mcf-xuc-giac:active { transform: none; }
   .mcf-hien { opacity: 1; transform: none; }
 }
+
+/* Sảnh trước giờ thi (21/12): cảnh minh hoạ hai chế độ. Mây trôi, Léon thở, tia lửa bay lên. */
+@keyframes mcfMayTroi { from { transform: translateX(-30%); } to { transform: translateX(130%); } }
+.mcf-may-troi { animation: mcfMayTroi 28s linear infinite; }
+@keyframes mcfTho { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-3px) scale(1.025); } }
+.mcf-tho { animation: mcfTho 3.6s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes mcfKhoiCafe { 0% { opacity: 0; transform: translateY(4px) scaleX(1); } 40% { opacity: .7; } 100% { opacity: 0; transform: translateY(-16px) scaleX(1.4); } }
+.mcf-khoi-cafe { animation: mcfKhoiCafe 2.8s ease-out infinite; }
+@keyframes mcfTiaBay { 0% { opacity: 0; transform: translateY(0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-120px); } }
+.mcf-tia-bay { animation: mcfTiaBay 3.2s ease-in infinite; }
+@keyframes mcfDemSo { from { opacity: 0; transform: scale(1.6); } to { opacity: 1; transform: none; } }
+.mcf-dem-so { animation: mcfDemSo .45s cubic-bezier(.23,1,.32,1) both; }
+@media (prefers-reduced-motion: reduce) { .mcf-may-troi, .mcf-tho, .mcf-khoi-cafe, .mcf-tia-bay, .mcf-dem-so { animation: none; } }
