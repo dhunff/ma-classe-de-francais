@@ -961,8 +961,8 @@ function PhanThiTcfThu() {
 function PhanVietThu() {
   const [ans, setAns] = useState({});
   return (
-    <div className="mx-auto max-w-4xl py-6">
-      <PhanThi section={PHAN_VIET_MAU} attemptId="xem-thu" answers={ans} setAnswers={setAns} onDone={() => {}} onBlur={() => {}} />
+    <div className="px-4">
+      <PhanThi section={PHAN_VIET_MAU} attemptId="xem-thu" answers={ans} setAnswers={setAns} onDone={() => {}} onBlur={() => {}} onThoat={() => {}} tenDe="DELF A2 · Đề 1" examId="xem-viet" />
     </div>
   );
 }
@@ -970,9 +970,9 @@ function PhanVietThu() {
 function PhanThiThu() {
   const [ans, setAns] = useState({});
   return (
-    <div className="mx-auto max-w-4xl py-6">
+    <div className="px-4">
       <PhanThi section={PHAN_THI_MAU} attemptId="xem-thu" answers={ans} setAnswers={setAns}
-        onDone={() => {}} onBlur={() => {}} />
+        onDone={() => {}} onBlur={() => {}} onThoat={() => {}} tenDe="DELF B1 · Đề 1" examId="xem-thu" />
     </div>
   );
 }

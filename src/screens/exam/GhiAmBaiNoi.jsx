@@ -58,7 +58,7 @@ let mayDangChay = null;
    `onBanGhi(cauId, duongDan)` báo bản ghi mới nhất (bài được giao lưu đường dẫn vào câu trả lời). */
 /* `nhanXet={false}` (thi thử, phần tranh luận 15/11): không gọi AI nhận xét từng câu, vì cả bài được
    cham-po chấm chung sau khi nộp. */
-export default function GhiAmBaiNoi({ examId, exerciseId, cauId, gon = false, mau = "var(--mcf-primary)", gioiHanGiay = 900, moTa = null, tuLuc = 0, khoa = false, onDiem = null, nhanXet = true, onBanGhi = null }) {
+export default function GhiAmBaiNoi({ examId, exerciseId, cauId, gon = false, mau = "var(--mcf-primary)", gioiHanGiay = 900, moTa = null, tuLuc = 0, khoa = false, onDiem = null, nhanXet = true, onBanGhi = null, escHuy = false }) {
   const [trangThai, setTrangThai] = useState("cho");   // cho · dangGhi · dangLuu · xong · loi
   const [loi, setLoi] = useState("");
   const [giay, setGiay] = useState(0);
@@ -79,6 +79,10 @@ export default function GhiAmBaiNoi({ examId, exerciseId, cauId, gon = false, ma
   const mayRef = useRef(null);
   const manhRef = useRef([]);
   const dongHoRef = useRef(null);
+  /* 22/12 (Phần 3): thi thường, phím Esc huỷ lượt đang ghi dở để thu lại; bản đó bị bỏ, không lưu,
+     không tính là lỗi. `escHuy` chỉ bật ở phòng thi chế độ thường (cực căng: Esc là thoát toàn màn hình). */
+  const huyRef = useRef(false);
+  const [daHuy, setDaHuy] = useState(false);
 
   /* Dừng mọi thứ khi rời màn. Thiếu phần này thì micro vẫn sáng đèn sau khi
      người dùng đã chuyển trang — vừa đáng sợ, vừa là rò rỉ thật. */
@@ -98,7 +102,7 @@ export default function GhiAmBaiNoi({ examId, exerciseId, cauId, gon = false, ma
   }, [examId, exerciseId, cauId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const batDau = async () => {
-    setLoi("");
+    setLoi(""); setDaHuy(false);
     /* `getUserMedia` chỉ chạy trên HTTPS (hoặc localhost). Nói rõ, vì lỗi mặc
        định của trình duyệt là "NotAllowedError" — đọc xong không ai biết phải
        làm gì. */
@@ -115,6 +119,7 @@ export default function GhiAmBaiNoi({ examId, exerciseId, cauId, gon = false, ma
       may.onstop = async () => {
         luong.getTracks().forEach((t) => t.stop());
         clearInterval(dongHoRef.current);
+        if (huyRef.current) { huyRef.current = false; manhRef.current = []; setTrangThai("cho"); setGiay(0); setDaHuy(true); return; }
         const blob = new Blob(manhRef.current, { type: may.mimeType });
         setTrangThai("dangLuu");
         const kq = await luuBaiNoi({ blob, examId, exerciseId, cauId });
@@ -157,6 +162,24 @@ export default function GhiAmBaiNoi({ examId, exerciseId, cauId, gon = false, ma
   };
 
   const dung = () => { try { mayRef.current?.stop(); } catch { /* đã dừng */ } };
+  useEffect(() => {
+    if (!escHuy || trangThai !== "dangGhi") return undefined;
+    const f = (e) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      huyRef.current = true;
+      try { mayRef.current?.stop(); } catch { /* đã dừng */ }
+    };
+    document.addEventListener("keydown", f);
+    return () => document.removeEventListener("keydown", f);
+  }, [escHuy, trangThai]);
+  const nhacEsc = escHuy && (trangThai === "dangGhi" || daHuy) && (
+    <p className={`m-0 mt-2 text-xs ${daHuy && trangThai !== "dangGhi" ? "font-bold text-warn" : "text-soft"}`} role="status">
+      {trangThai === "dangGhi"
+        ? tr("Nói vấp? Bấm Esc để huỷ lượt này và thu lại.", "Un faux départ ? Appuyez sur Échap pour annuler et recommencer.", "Stumbled? Press Esc to cancel this take and record again.")
+        : tr("Đã huỷ lượt ghi dở. Bấm ghi để thu lại từ đầu.", "Prise annulée. Relancez l'enregistrement pour recommencer.", "Take cancelled. Start recording again.")}
+    </p>
+  );
 
   const moNghe = async (duongDan) => setNghe(await duongNghe(duongDan));
 
@@ -174,7 +197,7 @@ export default function GhiAmBaiNoi({ examId, exerciseId, cauId, gon = false, ma
         {moTa ?? tr("Ghi âm bài nói của bạn. Nộp xong, AI chấm theo thang DELF chính thức ở trang « Kết quả thi »; bạn cũng có thể tự chấm lại theo từng tiêu chí.", "Enregistrez-vous. Après l’envoi, l’IA vous note avec la grille DELF officielle dans « Mes résultats » ; vous pouvez aussi vous auto-évaluer.", "Record yourself. After submitting, the AI grades you with the official DELF grid in « My results »; you can also self-assess.")}
       </p>}
 
-      {gon ? daTai && (!dsCu.length || ghiLai) && !khoa && <NutGhiGon trangThai={trangThai} giay={giay} toiDa={gioiHanGiay} mau={mau} onBam={trangThai === "dangGhi" ? dung : batDau} /> : (
+      {gon ? daTai && (!dsCu.length || ghiLai) && !khoa && <><NutGhiGon trangThai={trangThai} giay={giay} toiDa={gioiHanGiay} mau={mau} onBam={trangThai === "dangGhi" ? dung : batDau} />{nhacEsc}</> : (
 <div className="mt-4 flex flex-wrap items-center gap-3">
 
         {trangThai !== "dangGhi" ? (
@@ -237,6 +260,7 @@ export default function GhiAmBaiNoi({ examId, exerciseId, cauId, gon = false, ma
 
       </div>
       )}
+      {!gon && nhacEsc}
 
       {loi && (
         <p className="m-0 mt-3 flex items-start gap-2 rounded-xl bg-danger-soft p-3 text-xs font-bold text-danger">

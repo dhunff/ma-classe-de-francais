@@ -432,7 +432,7 @@ html.mcf-dark-root .de-ban, .mcf-dark .de-ban {
   --sh-2: 0 12px 40px rgba(35,35,46,.10), 0 2px 8px rgba(35,35,46,.04);
   color-scheme: light;
 }
-.de-giay { background: #fff; color: #111; font-family: "Roboto Condensed", "Arial Narrow", Arial, sans-serif; box-shadow: 0 2px 14px rgba(0,0,0,.18); }
+.de-giay { background: #fff; color: #111; font-family: var(--de-phong, "Roboto Condensed", "Arial Narrow", Arial, sans-serif); box-shadow: 0 2px 14px rgba(0,0,0,.18); }
 .de-giay * { font-family: inherit; }
 .de-dau-trang { background: #efefef; border-bottom: 2px solid #111; color: #222; letter-spacing: .02em; }
 .de-so-phan { background: #222; color: #fff; }
@@ -466,6 +466,31 @@ html.mcf-dark-root .de-ban, .mcf-dark .de-ban {
 /* Bút tô sáng trên bài đọc thi thử (14/10, VanBanToSang). Màu cố định như tờ đề. */
 mark.de-to { background: #fde047; color: inherit; cursor: pointer; padding: 0 1px; border-radius: 2px; }
 mark.de-to:hover { background: #facc15; }
+/* 22/12 (Phần 3): bút nhiều màu + gạch chân trong phòng thi (congCuThi.jsx). Màu cố định như giấy. */
+mark.de-to[data-mau="xanh"] { background: #7dd3fc; }
+mark.de-to[data-mau="hong"] { background: #f9a8d4; }
+mark.de-to[data-mau="la"] { background: #86efac; }
+mark.de-to[data-mau="gach"] { background: transparent; text-decoration: underline; text-decoration-color: #dc2626; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+mark.de-to[data-mau]:hover { filter: brightness(.94); }
+
+/* Tông giấy (popover « Aa »): đổi bằng filter trên cả tờ giấy để MỌI chữ, khung, ô chọn đổi cùng
+ * lúc mà không phải viết lại từng màu cứng của tờ đề. Sepia giữ chữ gần đen trên nền kem; Tối đảo
+ * 90 % (nền #1a1a1a, chữ #e5e5e5) rồi đảo ngược lại ảnh và dấu tô để chúng giữ màu thật. */
+.de-ban[data-giay="sepia"] .de-giay { filter: sepia(.38) brightness(.985); }
+.de-ban[data-giay="toi"] .de-giay { filter: invert(.9) hue-rotate(180deg); }
+.de-ban[data-giay="toi"] .de-giay img,
+.de-ban[data-giay="toi"] .de-giay mark.de-to:not([data-mau="gach"]) { filter: invert(1) hue-rotate(180deg); }
+.de-ban[data-giay="toi"] { background: #3a3a3e; }
+/* Ô viết bài Production écrite: chữ viết tay Pháp (tuỳ chọn). */
+.de-ban[data-viet-tay] .de-giay textarea.de-dong-cham { font-family: Kalam, "Segoe Print", cursive; font-size: 1.12em; }
+
+/* Đồng hồ phòng thi dưới 1 phút: nhấp nháy NHẸ (độ mờ 1 → .55), tắt khi giảm chuyển động. */
+@keyframes mcfDongHoNhay { 50% { opacity: .55; } }
+.mcf-dong-ho-nhay { animation: mcfDongHoNhay 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .mcf-dong-ho-nhay { animation: none; } }
+/* Câu vừa nhảy tới từ bản đồ câu: viền sáng rồi tắt dần. */
+@keyframes mcfCauToi { from { box-shadow: 0 0 0 3px rgba(37,99,235,.55); } to { box-shadow: 0 0 0 3px rgba(37,99,235,0); } }
+.mcf-cau-toi { animation: mcfCauToi 1.6s ease-out; border-radius: 4px; }
 
 /* Xem lại bài thi (17/11): chỗ chứa đáp án trong tài liệu, tô xanh kèm số câu. Màu cố định như tờ đề. */
 mark.de-dap { background: #bbf7d0; color: inherit; cursor: pointer; padding: 0 1px; border-radius: 2px; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-color .2s; }

@@ -29,21 +29,33 @@ export function gioPhut(ph) {
   return `${g} ${tr("giờ", "h", "h")} ${p}${tr(" phút", "", " min")}`;
 }
 
-export function HopThoat({ onO, onThoat }) {
+/* 22/12 (Phần 3): thi CẢ ĐỀ thì thoát là mất lượt thi trong ngày; thi LẺ một kỹ năng thì không
+   (bat_dau_thi với p_ky_nang không tính hạn mức, migration 304), nên hộp nói khác hẳn. */
+export function HopThoat({ onO, onThoat, le = false }) {
   return (
     <Nen>
       <div className="flex items-center gap-3">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-danger-soft text-danger"><AlertTriangle size={22} /></span>
-        <h2 className="m-0 text-lg font-extrabold text-ink">{tr("Bạn vẫn chưa làm xong bài thi", "Vous n'avez pas terminé l'examen", "You haven't finished the exam")}</h2>
+        <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl ${le ? "bg-warn-soft text-warn" : "bg-danger-soft text-danger"}`}><AlertTriangle size={22} /></span>
+        <h2 className="m-0 text-lg font-extrabold text-ink">
+          {le ? tr("Thoát khỏi phòng luyện kỹ năng này?", "Quitter cette salle d'entraînement ?", "Leave this skill practice room?")
+            : tr("Bạn vẫn chưa làm xong bài thi", "Vous n'avez pas terminé l'examen", "You haven't finished the exam")}
+        </h2>
       </div>
-      <p className="m-0 mt-3 text-sm leading-relaxed text-ink">
-        {tr("Nếu thoát bây giờ, bài thi sẽ dừng lại và", "Si vous quittez maintenant, l'examen s'arrête et", "If you leave now, the exam stops and")} <strong>{tr("bạn mất lượt thi này trong ngày", "vous perdez cet essai pour aujourd'hui", "you lose today's attempt")}</strong>{tr(". Phần đã nộp vẫn được lưu, phần đang làm thì không.", ". Les parties déjà rendues sont enregistrées, pas celle en cours.", ". Parts already submitted are saved; the current one is not.")}
-      </p>
+      {le ? (
+        <p className="m-0 mt-3 text-sm leading-relaxed text-ink">
+          <strong>{tr("Không bị trừ lượt thi trong ngày.", "Aucun essai du jour n'est décompté.", "No daily attempt is used.")}</strong>{" "}
+          {tr("Phần đang làm sẽ không được lưu.", "La partie en cours ne sera pas enregistrée.", "The part in progress won't be saved.")}
+        </p>
+      ) : (
+        <p className="m-0 mt-3 text-sm leading-relaxed text-ink">
+          {tr("Thoát bây giờ sẽ", "Quitter maintenant", "Leaving now will")} <strong>{tr("mất 1 lượt thi trong ngày", "vous fait perdre 1 essai du jour", "cost you 1 daily attempt")}</strong>{tr(". Phần đã nộp vẫn được lưu, phần đang làm thì không.", ". Les parties déjà rendues sont enregistrées, pas celle en cours.", ". Parts already submitted are saved; the current one is not.")}
+        </p>
+      )}
       <div className="mt-5 flex flex-wrap justify-end gap-2">
         <button type="button" onClick={onThoat}
           className="h-10 cursor-pointer rounded-full border border-solid border-danger bg-surface px-5 font-sans text-sm font-bold text-danger">{tr("Vẫn thoát", "Quitter quand même", "Leave anyway")}</button>
-        <button type="button" onClick={onO}
-          className="h-10 cursor-pointer rounded-full border-0 bg-primary px-5 font-sans text-sm font-bold text-white">{tr("Tiếp tục làm bài", "Continuer l'examen", "Keep going")}</button>
+        <button type="button" onClick={onO} autoFocus
+          className="h-10 cursor-pointer rounded-full border-0 bg-primary px-5 font-sans text-sm font-bold text-on-primary">{tr("Tiếp tục làm bài", "Continuer l'examen", "Keep going")}</button>
       </div>
     </Nen>
   );

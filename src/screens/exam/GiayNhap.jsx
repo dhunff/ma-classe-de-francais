@@ -3,7 +3,9 @@ import { DAU, chenKyTu } from "../../shared/BangDauPhap.jsx";
 import { NotebookPen, X } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 
-/* Giấy nháp cho phần Nghe, Đọc, Viết trong thi thử (14/10, theo chủ dự án).
+/* 22/12 (Phần 3): nút và ngăn kéo nhích lên trên thanh bản đồ câu ở đáy (h-14), ngăn mở có trượt nhẹ.
+ *
+ * Giấy nháp cho phần Nghe, Đọc, Viết trong thi thử (14/10, theo chủ dự án).
  *
  * Như tờ nháp phát trong phòng thi: KHÔNG chấm, KHÔNG gửi lên máy chủ. Lưu
  * tạm trong sessionStorage theo đề + phần, nên tải lại trang không mất chữ,
@@ -20,13 +22,13 @@ export default function GiayNhap({ khoa }) {
   return (
     <>
       <button type="button" onClick={() => setMo((x) => !x)} aria-expanded={mo}
-        className="fixed bottom-5 right-5 z-40 inline-flex cursor-pointer items-center gap-2 rounded-none border-[1.5px] border-solid border-[#111] bg-white px-4 py-2.5 text-sm font-bold uppercase tracking-wide text-[#111] shadow-[4px_4px_0_#111] hover:bg-[#f4f4f4]"
+        className="fixed bottom-[4.5rem] right-4 z-40 inline-flex cursor-pointer items-center gap-2 rounded-none border-[1.5px] border-solid border-[#111] bg-white px-4 py-2.5 text-sm font-bold uppercase tracking-wide text-[#111] shadow-[4px_4px_0_#111] hover:bg-[#f4f4f4]"
         style={{ fontFamily: '"Roboto Condensed", sans-serif' }}>
         <NotebookPen size={16} /> {tr("Giấy nháp", "Brouillon", "Scratch paper")}{chu.trim() ? " •" : ""}
       </button>
       {mo && (
         <aside data-khong-bang-dau aria-label={tr("Giấy nháp", "Brouillon", "Scratch paper")}
-          className="de-nhap fixed bottom-20 right-5 z-40 flex h-[min(70vh,520px)] w-[min(92vw,380px)] flex-col border-[1.5px] border-solid border-[#111] bg-white shadow-2xl"
+          className="de-nhap mcf-rise fixed bottom-[8.25rem] right-4 z-40 flex h-[min(62vh,520px)] w-[min(92vw,380px)] flex-col border-[1.5px] border-solid border-[#111] bg-white shadow-2xl"
           style={{ fontFamily: '"Roboto Condensed", sans-serif' }}>
           <div className="flex items-center justify-between border-0 border-b border-solid border-[#111] bg-[#efefef] px-3 py-2">
             <span className="text-[13px] font-bold uppercase tracking-wide text-[#111]">Brouillon</span>
