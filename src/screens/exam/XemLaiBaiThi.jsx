@@ -647,7 +647,7 @@ export default function XemLaiBaiThi({ attemptIds, tieuDe = "", onDong, duLieu =
 
   const nutNho = "inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-md border border-solid border-[#bbb] bg-white px-2.5 text-[12px] font-bold text-[#333] hover:border-[#111]";
   return createPortal(
-    <div ref={goc} role="dialog" aria-modal="true" aria-label={tr("Chữa đề tương tác", "Correction interactive", "Interactive review")}
+    <div ref={goc} role="dialog" aria-modal="true" aria-label={tr("Chữa đề chi tiết", "Correction détaillée", "Detailed correction")}
       className="de-ban fixed inset-0 z-[320] flex h-[100dvh] w-full max-w-[100vw] flex-col overflow-hidden" {...thuocTinhBan(cfg)}>
       <div className="shrink-0 border-0 border-b border-solid border-[#bbb] bg-white/95 backdrop-blur" style={PHONG_THANH}>
         {/* 22/12, Phần 4: hàng 1 = Đóng, tiêu đề, Aa (popover không được nằm trong vùng cuộn ngang, nó sẽ bị cắt);
@@ -656,7 +656,7 @@ export default function XemLaiBaiThi({ attemptIds, tieuDe = "", onDong, duLieu =
         <div className="flex flex-wrap items-center gap-2 px-3 py-2 text-[#111] lg:flex-nowrap">
           <button type="button" onClick={onDong} aria-label={tr("Đóng", "Fermer", "Close")} className={nutNho}><X size={15} /> {tr("Đóng", "Fermer", "Close")}</button>
           <div className="min-w-0 flex-1">
-            <div className="truncate text-[11px] font-bold uppercase tracking-[.12em] text-[#555]">{tr("Chữa đề tương tác", "Correction interactive", "Interactive review")}</div>
+            <div className="truncate text-[11px] font-bold uppercase tracking-[.12em] text-[#555]">{tr("Chữa đề chi tiết", "Correction détaillée", "Detailed correction")}</div>
             <div className="truncate text-[15px] font-bold">{tieuDe || " "}</div>
           </div>
           <div className="order-last flex w-full min-w-0 items-center gap-2 overflow-x-auto no-scrollbar lg:order-none lg:w-auto lg:overflow-visible">

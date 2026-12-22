@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { ShieldCheck, Trophy, Clock, MessageSquare, ClipboardCheck, PenLine, ArrowLeft, SearchCheck, RotateCcw, ChevronDown, ChevronUp, LayoutGrid, Grid3x3, CalendarCheck, Medal, Target, EyeOff } from "lucide-react";
 import PESelfEvaluation from "./PESelfEvaluation.jsx";
 import POSelfEvaluation from "./POSelfEvaluation.jsx";
-import { Mic } from "lucide-react";
+import { Mic, TrendingUp, TrendingDown, ArrowRight } from "lucide-react";
 import { loadMyExamResults } from "../../shared/examResults.js";
 import { NGUONG_PHAN, NGUONG_TONG } from "../exam/examPaper.js";
 import { chamChinhThuc } from "../../shared/chamPeAI.js";
@@ -428,8 +428,13 @@ export function Luot({ s, onTuCham, i = 0, liemChinh = false, luot = null, mo = 
             <GoiYThi attemptIds={s.attemptIds} level={s.level} />
             {coBai && (
               <button type="button" onClick={() => moStudio({})}
-                className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border-0 bg-primary px-4 py-3 font-sans text-sm font-extrabold text-on-primary shadow-lg transition hover:opacity-90">
-                <span aria-hidden>🔍</span> {tr("Mở Studio Chữa Đề Tương Tác", "Ouvrir le studio de correction interactif", "Open the interactive review studio")}
+                className="group mt-4 flex w-full cursor-pointer items-center gap-3 rounded-2xl border-0 bg-gradient-to-r from-primary to-indigo-600 px-4 py-3 text-left font-sans text-white shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/15"><SearchCheck size={20} /></span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-extrabold">{tr("Chữa đề chi tiết", "Correction détaillée", "Detailed correction")}</span>
+                  <span className="block truncate text-xs text-white/80">{tr("Từng câu: bạn chọn gì, đáp án đúng, vì sao, chỗ chứa đáp án trong bài", "Chaque question : votre choix, la bonne réponse, pourquoi, où la trouver", "Every question: your answer, the right one, why, and where to find it")}</span>
+                </span>
+                <ArrowRight size={18} className="shrink-0 transition-transform group-hover:translate-x-1" />
               </button>
             )}
           </>
@@ -466,22 +471,33 @@ export function DanhSachKetQua({ sittings, dsLiemChinh = [], dsLuot = [], onTuCh
   const LOC = [["tat_ca", tr("Tất cả", "Tous", "All")], ["delf", "DELF · DALF"], ["tcf_ca", "TCF Canada"], ["tcf_tp", tr("TCF Pháp", "TCF France", "TCF France")]]
     .filter(([k]) => k === "tat_ca" || coKy(k));
   const TP = TEN_PHAN();
-  const Bento = ({ icon: Icon, nhan, chu, phu, mau }) => (
-    <div className="rounded-2xl border border-solid border-line bg-surface p-4">
-      <p className="m-0 flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wide text-soft"><Icon size={13} className={mau} /> {nhan}</p>
-      <p className="m-0 mt-1.5 truncate text-xl font-extrabold tabular-nums text-ink">{chu}</p>
-      {phu && <p className="m-0 mt-0.5 truncate text-xs text-soft">{phu}</p>}
+  /* 22/12 (chủ dự án: « hơi đơn điệu »): mỗi ô một màu nhấn (chip biểu tượng + quầng màu góc phải), số to,
+     rê chuột nhấc nhẹ. Màu qua token (primary, warn, ok, danger), không viết cứng. */
+  const Bento = ({ icon: Icon, nhan, chu, phu, nen, mau, children }) => (
+    <div className="group relative overflow-hidden rounded-2xl border border-solid border-line bg-surface p-4 transition hover:-translate-y-0.5 hover:shadow-lg">
+      <span aria-hidden className={`absolute -right-6 -top-6 h-20 w-20 rounded-full opacity-70 blur-xl ${nen}`} />
+      <div className="relative flex items-start gap-3">
+        <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${nen} ${mau}`}><Icon size={19} /></span>
+        <div className="min-w-0 flex-1">
+          <p className="m-0 text-[11px] font-extrabold uppercase leading-tight tracking-wide text-soft">{nhan}</p>
+          {children ?? <p className="m-0 mt-1 text-xl font-extrabold tabular-nums leading-tight text-ink [overflow-wrap:anywhere] sm:text-2xl">{chu}</p>}
+          {phu && <p className="m-0 mt-0.5 truncate text-xs text-soft">{phu}</p>}
+        </div>
+      </div>
     </div>
   );
   return (
     <>
       <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Bento icon={ClipboardCheck} mau="text-primary" nhan={tr("Số đề đã hoàn thành", "Sujets terminés", "Papers completed")} chu={tk.soDe} />
-        <Bento icon={Medal} mau="text-warn" nhan={tr("Kết quả tốt nhất", "Meilleur résultat", "Best result")} chu={tk.totNhat?.chu ?? "–"} phu={tk.totNhat?.ky} />
-        <Bento icon={ShieldCheck} mau="text-primary" nhan={tr("Phòng thi giám sát", "Salle surveillée", "Proctored room")} chu={tk.liemChinh} phu={tr("lượt đạt 🛡️ Liêm chính", "sceau 🛡️ d'intégrité", "🛡️ integrity seals")} />
-        <Bento icon={Target} mau="text-ok" nhan={tr("Kỹ năng mạnh nhất / cần ưu tiên", "Point fort / à travailler", "Strongest / to prioritise")}
-          chu={tk.manhNhat ? (TP[tk.manhNhat.code] ?? tk.manhNhat.code) : "–"}
-          phu={tk.uuTien ? `${tr("Ưu tiên:", "Priorité :", "Priority:")} ${TP[tk.uuTien.code] ?? tk.uuTien.code}` : null} />
+        <Bento icon={ClipboardCheck} nen="bg-primary-soft" mau="text-primary" nhan={tr("Số đề đã hoàn thành", "Sujets terminés", "Papers completed")} chu={tk.soDe} />
+        <Bento icon={Medal} nen="bg-warn-soft" mau="text-warn" nhan={tr("Kết quả tốt nhất", "Meilleur résultat", "Best result")} chu={tk.totNhat?.chu ?? "–"} phu={tk.totNhat?.ky} />
+        <Bento icon={ShieldCheck} nen="bg-primary-soft" mau="text-primary" nhan={tr("Phòng thi giám sát", "Salle surveillée", "Proctored room")} chu={tk.liemChinh} phu={tr("lượt đạt 🛡️ Liêm chính", "sceau 🛡️ d'intégrité", "🛡️ integrity seals")} />
+        <Bento icon={Target} nen="bg-ok-soft" mau="text-ok" nhan={tr("Mạnh nhất · cần ưu tiên", "Point fort · à travailler", "Strongest · to prioritise")}>
+          <div className="mt-1.5 grid gap-1">
+            <span className="flex min-w-0 items-center gap-1.5 text-sm font-extrabold text-ink"><TrendingUp size={14} className="shrink-0 text-ok" /><span className="truncate">{tk.manhNhat ? (TP[tk.manhNhat.code] ?? tk.manhNhat.code) : "–"}</span></span>
+            <span className="flex min-w-0 items-center gap-1.5 text-sm font-extrabold text-ink"><TrendingDown size={14} className="shrink-0 text-danger" /><span className="truncate">{tk.uuTien ? (TP[tk.uuTien.code] ?? tk.uuTien.code) : "–"}</span></span>
+          </div>
+        </Bento>
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-2">

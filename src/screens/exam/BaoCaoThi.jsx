@@ -174,7 +174,7 @@ export function BanDoPhanTich({ s, dl, onMoStudio }) {
         {/* ── Lưới bản đồ kết quả từng câu ── */}
         <section className={`rounded-2xl border border-solid border-line bg-bg p-4 ${cd.dang.length ? "lg:col-span-7" : "lg:col-span-12"}`}>
           <h3 className="m-0 flex items-center gap-2 text-sm font-extrabold text-ink"><Grid3x3 size={16} className="text-primary" /> {tr("Bản đồ kết quả từng câu", "Carte des réponses", "Question map")}</h3>
-          <p className="m-0 mt-1 text-xs text-soft">{tr("Bấm vào một ô để mở đúng câu đó trong Studio Chữa Đề.", "Cliquez sur une case pour ouvrir la question dans le studio de correction.", "Click a box to open that question in the review studio.")}</p>
+          <p className="m-0 mt-1 text-xs text-soft">{tr("Bấm vào một ô để mở đúng câu đó trong phần Chữa đề chi tiết.", "Cliquez sur une case pour ouvrir la question dans la correction détaillée.", "Click a box to open that question in the detailed correction.")}</p>
           <div className="mt-3 grid gap-2.5">
             {nhom.map((g) => (
               /* 22/12, Phần 4: điện thoại thì nhãn « ĐỌC · BÀI 1 » thành dòng tiêu đề nhỏ trên lưới ô (w-full), từ sm mới nằm cạnh. */
