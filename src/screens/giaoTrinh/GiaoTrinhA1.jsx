@@ -2,10 +2,12 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
 import { motion, MotionConfig, useReducedMotion } from "framer-motion";
-import { ArrowRight, ChevronLeft, Check, Lock, LockOpen, Play, Flag, BookOpen, PenLine, GraduationCap, Users, Trophy, Layers, ClipboardCheck, X, RotateCcw, Download } from "lucide-react";
+import { ArrowRight, ChevronLeft, Check, Lock, LockOpen, Play, Flag, BookOpen, PenLine, GraduationCap, Users, Trophy, Layers, ClipboardCheck, X, RotateCcw, Download, ChevronRight, Flame, Headphones, Mic, MessagesSquare, Languages, Puzzle, FileText, Target } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { phat } from "../../shared/amThanh.js";
 import { Leon } from "../../shared/leon.jsx";
+import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
+import { DauThe, MAU_O, OMau, THE_BAM } from "../../shared/TheNoiDung.jsx";
 import { NutNghe } from "../../shared/docCau.jsx";
 import { GIAO_TRINH_A1 } from "../../content/giaoTrinh/a1/index.js";
 import { tienTrinhGiaoTrinh, moDuoc, batDauTuDiem } from "../../shared/tienTrinhGiaoTrinh.js";
@@ -65,10 +67,10 @@ export function diTiepGiaoTrinh(maBai) {
 }
 const tenVi = (x) => x.tenVi || x.ten;
 const NHOM = () => [
-  ["khoiDong", tr("Khởi động", "Échauffement", "Warm-up")],
-  ["hoc", tr("Học", "Apprendre", "Learn")],
-  ["luyenDe", tr("Luyện đề DELF", "Entraînement DELF", "DELF practice")],
-  ["tongKet", tr("Tổng kết", "Bilan", "Wrap-up")],
+  ["khoiDong", tr("Khởi động", "Échauffement", "Warm-up"), Flame, MAU_O.cam],
+  ["hoc", tr("Học", "Apprendre", "Learn"), BookOpen, MAU_O.xanh],
+  ["luyenDe", tr("Luyện đề DELF", "Entraînement DELF", "DELF practice"), Target, MAU_O.do],
+  ["tongKet", tr("Tổng kết", "Bilan", "Wrap-up"), Trophy, MAU_O.luc],
 ];
 /* Hình minh hoạ và màu từng chủ đề (09/12, chủ dự án « thiết kế hơi đơn điệu »). Hình: Icons8 bộ
  * « color » (cùng bộ với Học từ vựng, khoá ở icons8.json), id lấy từ công cụ tìm của Icons8. Màu
@@ -225,10 +227,6 @@ function ThongBaoMoKhoa({ ten, loai, onVao, onDong }) {
 }
 const nutPhu = "inline-flex cursor-pointer items-center gap-1 rounded-full border border-solid border-line bg-surface py-2 pl-2.5 pr-4 font-sans text-sm font-bold text-ink transition-colors hover:border-primary hover:text-primary";
 
-/* 10/12 (chủ dự án: « cái hoàn thành bài tập trông đơn điệu quá », lần hai: « vẫn đơn điệu, bỏ ngôi sao »):
-   dòng xong = thẻ nền chuyển xanh nhạt → trắng, vạch xanh bên trái (DONG_XONG + VachXong), huy hiệu ô vuông
-   nổi kiểu nút bấm, dòng phụ « Hoàn thành » chữ xanh. Không đốm lấp lánh. */
-const DONG_XONG = "relative overflow-hidden border border-solid border-ok/30 bg-gradient-to-r from-ok-soft via-ok-soft/60 to-surface shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] hover:border-ok/60";
 const VachXong = () => <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-ok" />;
 function DauBai({ tt }) {
   if (tt === "xong") return (
@@ -466,7 +464,7 @@ function BanDo({ r, doiTuong, onDoiDoiTuong, onMoChuDe, onMoBai, onOnKyNang, onT
           </span>
           <ChevronLeft size={18} className="-rotate-90 text-soft transition-transform group-open:rotate-90" />
         </summary>
-        <ol className="m-0 mt-3 grid list-none gap-1.5 p-0">
+        <ol className="m-0 mt-3 grid list-none gap-3 p-0 md:grid-cols-2">
           {r.phan0.bai.map((o, j) => <DongBai key={o.bai.ma} o={o} k={j} onMo={onMoBai} />)}
         </ol>
       </details>
@@ -553,37 +551,48 @@ function KhoiMoKhoa({ vuaMo, children }) {
   );
 }
 
+/* Thẻ bài học (22/12, chủ dự án: « thiết kế lại phần này sao cho đồng bộ »): MỌI trạng thái cùng một khuôn thẻ
+   của TheNoiDung, ô màu theo kỹ năng. Trạng thái chỉ đổi dấu ở góc ô, dòng phụ và phần bên phải; không tô cả
+   dòng xanh nữa (bài xong từng là thanh xanh nặng, bài chưa xong thì trơ không khung). */
 function DongBai({ o, k = 0, onMo }) {
+  const [nhan, Icon, mau] = tagBai(o.bai);
+  const dong = o.tt === "khoa" || o.tt === "sapCo", dang = o.tt === "hienTai", xong = o.tt === "xong";
   return (
-    <motion.li data-gt-muc={o.bai.ma} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3, delay: Math.min(0.03 * k, 0.4), ease: EASE }}>
+    <motion.li data-gt-muc={o.bai.ma} className="min-w-0" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: Math.min(0.03 * k, 0.4), ease: EASE }}>
       <button type="button" onClick={() => onMo(o)}
-        className={`group flex w-full cursor-pointer items-center gap-3 rounded-2xl px-3 py-2.5 text-left font-sans transition-[background-color,transform,box-shadow,border-color] duration-200 hover:-translate-y-px hover:shadow-md motion-reduce:transform-none ${o.tt === "xong" ? DONG_XONG
-          : o.tt === "hienTai" ? "border-2 border-solid border-primary bg-primary-soft shadow-[0_8px_24px_-12px_rgba(37,99,235,0.6)] ring-4 ring-primary/15"
-          : `border-0 hover:bg-surface2 bg-transparent ${o.tt === "khoa" ? "opacity-60 hover:opacity-90" : ""}`}`}>
-        {o.tt === "xong" && <VachXong />}
-        <DauBai tt={o.tt} />
+        className={`${THE_BAM} flex h-full w-full cursor-pointer items-center gap-3 p-3 text-left font-sans ${dang ? "!border-primary ring-4 ring-primary/15" : ""}`}>
+        <span className="relative shrink-0">
+          <OMau mau={dong ? MAU_O.xam : mau} Icon={dong ? (o.tt === "khoa" ? Lock : PenLine) : Icon} className={`h-11 w-11 [&>svg]:h-5 [&>svg]:w-5 ${dong ? "opacity-60" : ""}`} />
+          {xong && <span className="absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-full border-2 border-solid border-surface bg-ok text-surface"><Check size={11} strokeWidth={4} /></span>}
+        </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-bold text-ink">{o.bai.ten}</span>
+          <span className="block text-[11px] font-bold text-soft">{nhan}</span>
+          <span className={`block text-sm font-extrabold leading-snug ${dong ? "text-soft" : "text-ink"}`}>{o.bai.ten}</span>
           <NhanBai tt={o.tt} o={o} />
         </span>
-        {(o.bai.loai === "kiemTra" || o.bai.loai === "xepLop") && <Flag size={15} className="shrink-0 text-warn" />}
-        {o.tt === "hienTai" ? <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary px-3 py-1.5 text-xs font-extrabold text-on-primary">{tr("Học ngay", "Commencer", "Start")} <ArrowRight size={13} /></span>
-          : o.tt === "xong" ? <span className="hidden shrink-0 items-center gap-1 rounded-full bg-ok px-3 py-1 text-[11px] font-extrabold text-white shadow-[0_4px_10px_-4px_rgba(22,163,74,0.7)] transition-transform duration-200 group-hover:scale-105 motion-reduce:transform-none sm:inline-flex"><Check size={12} strokeWidth={3.5} />{tr("Đã xong", "Terminé", "Done")}</span>
-          : tagBai(o.bai) && <span className="hidden shrink-0 rounded-full bg-surface2 px-2.5 py-1 text-[11px] font-bold text-soft sm:inline">{tagBai(o.bai)}</span>}
+        {dang ? <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary px-3 py-1.5 text-xs font-extrabold text-on-primary">{tr("Học ngay", "Commencer", "Start")} <ArrowRight size={13} /></span>
+          : !dong && <ChevronRight size={17} className="shrink-0 text-soft transition-transform group-hover:translate-x-1 group-hover:text-primary" />}
       </button>
     </motion.li>
   );
 }
 
-/* Tag kỹ năng của bài (suy từ mã bài, không cần thêm dữ liệu). */
+/* Kỹ năng của bài: [nhãn, biểu tượng, màu ô], suy từ mã bài, không cần thêm dữ liệu. */
 function tagBai(b) {
-  if (b.loai === "kiemTra" || b.loai === "xepLop") return tr("Kiểm tra", "Évaluation", "Test");
-  if (/-tv-/.test(b.ma)) return tr("Từ vựng", "Vocabulaire", "Vocabulary");
-  if (/-np-/.test(b.ma)) return tr("Ngữ pháp", "Grammaire", "Grammar");
-  if (/giao-tiep|de-noi/.test(b.ma)) return tr("Hội thoại", "Oral", "Speaking");
-  if (/doc-hieu/.test(b.ma)) return tr("Đọc hiểu", "Lecture", "Reading");
-  if (/de-viet/.test(b.ma)) return tr("Viết", "Écrit", "Writing");
-  return null;
+  if (b.loai === "kiemTra" || b.loai === "xepLop") return [tr("Kiểm tra", "Évaluation", "Test"), Flag, MAU_O.do];
+  if (/-tv-/.test(b.ma)) return [tr("Từ vựng", "Vocabulaire", "Vocabulary"), Languages, MAU_O.luc];
+  if (/-np-/.test(b.ma)) return [tr("Ngữ pháp", "Grammaire", "Grammar"), Puzzle, MAU_O.tim];
+  if (/de-noi/.test(b.ma)) return [tr("Nói", "Oral", "Speaking"), Mic, MAU_O.tim];
+  if (/giao-tiep/.test(b.ma)) return [tr("Hội thoại", "Dialogue", "Conversation"), MessagesSquare, MAU_O.hong];
+  if (/doc-hieu|de-doc/.test(b.ma)) return [tr("Đọc hiểu", "Lecture", "Reading"), BookOpen, MAU_O.troi];
+  if (/de-viet/.test(b.ma)) return [tr("Viết", "Écrit", "Writing"), PenLine, MAU_O.cam];
+  if (/de-nghe/.test(b.ma)) return [tr("Nghe", "Écoute", "Listening"), Headphones, MAU_O.xanh];
+  if (/ngu-am/.test(b.ma)) return [tr("Phát âm", "Prononciation", "Pronunciation"), Mic, MAU_O.cam];
+  if (/khoi-dong/.test(b.ma)) return [tr("Khởi động", "Échauffement", "Warm-up"), Flame, MAU_O.cam];
+  if (/tu-danh-gia/.test(b.ma)) return [tr("Tự đánh giá", "Auto-évaluation", "Self-assessment"), ClipboardCheck, MAU_O.xanh];
+  if (/on-lai/.test(b.ma)) return [tr("Ôn lại", "Révision", "Review"), RotateCcw, MAU_O.troi];
+  if (/tong-ket/.test(b.ma)) return [tr("Tổng kết", "Bilan", "Wrap-up"), Trophy, MAU_O.luc];
+  return [tr("Bài đọc", "Leçon", "Lesson"), FileText, MAU_O.xanh];
 }
 
 /* Chia nhóm « Học » thành cụm nhỏ: từ vựng (tối đa 4 bài một cụm) rồi ngữ pháp. Tên cụm riêng cho
@@ -610,22 +619,18 @@ function TrangChuDe({ x, onBack, onMoBai }) {
   return (
     <div className="grid gap-4">
       <button type="button" onClick={onBack} className={`${nutPhu} justify-self-start`}><ChevronLeft size={17} /> {tr("Giáo trình", "Parcours", "Course")}</button>
-      <motion.header initial="nghi" animate="nghi" whileHover="mo"
-        className={`group relative grid items-center gap-2 overflow-hidden rounded-[28px] bg-gradient-to-br ${hinhCua(x.cd.ma).mau} p-5 text-white shadow-[0_20px_50px_-20px_rgba(15,23,42,0.5)] sm:grid-cols-[1fr_auto] sm:p-6`}>
-        <NenTrangTri />
-        <div className="relative">
-          <p className="m-0 text-xs font-bold uppercase tracking-wide text-white/90">{tenVi(x.cd)}</p>
-          <h2 lang="fr" className="m-0 mt-1 text-3xl font-extrabold">{x.cd.ten}</h2>
-          <div className="mt-4 flex max-w-md flex-wrap items-center gap-x-3 gap-y-2">
-            <div className="min-w-[160px] flex-1"><ThanhTienDo x={x.tienDo} nen="bg-white/30" mau="bg-white" /></div>
-            {coBai.length > 0 && <span className="shrink-0 rounded-full bg-white/20 px-2.5 py-1 text-xs font-extrabold backdrop-blur">{soXong}/{coBai.length} {tr("bài", "leçons", "lessons")} • {Math.round((soXong / coBai.length) * 100)}%</span>}
-          </div>
+      <DaiDauTrang kieu={x.cd.ma.replace("a1-", "gt_")} gon cam={null} nhan={tenVi(x.cd)} tieuDe={<span lang="fr">{x.cd.ten}</span>}
+        phai={(
+          <motion.div initial="nghi" animate="nghi" whileHover="mo" className="hidden items-end sm:flex">
+            <div className="w-56"><QuatHinh ma={x.cd.ma} to /></div>
+            <Leon cam="chao" size={96} className="-ml-3 hidden shrink-0 drop-shadow-lg xl:block" />
+          </motion.div>
+        )}>
+        <div className="flex w-full max-w-md flex-wrap items-center gap-x-3 gap-y-2">
+          <div className="min-w-[160px] flex-1"><ThanhTienDo x={x.tienDo} nen="bg-white/30" mau="bg-white" /></div>
+          {coBai.length > 0 && <span className="shrink-0 rounded-full bg-black/20 px-2.5 py-1 text-xs font-extrabold">{soXong}/{coBai.length} {tr("bài", "leçons", "lessons")} • {Math.round((soXong / coBai.length) * 100)}%</span>}
         </div>
-        <motion.div className="relative flex items-end justify-self-center sm:min-h-[150px]" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ ...LO_XO, delay: 0.1 }}>
-          <div className="w-56 xl:w-64"><QuatHinh ma={x.cd.ma} to /></div>
-          <Leon cam="chao" size={96} className="-ml-4 hidden shrink-0 drop-shadow-lg xl:block" />
-        </motion.div>
-      </motion.header>
+      </DaiDauTrang>
       {x.hocNhanh && x.tt !== "xong" && (
         <div className="flex items-center gap-3 rounded-2xl bg-ok-soft p-4">
           <Leon cam="yeah" size={56} className="shrink-0" />
@@ -635,38 +640,35 @@ function TrangChuDe({ x, onBack, onMoBai }) {
         </div>
       )}
       {x.tt === "sapCo" && <p className="m-0 rounded-2xl bg-surface2 p-4 text-sm text-soft">{tr("Chủ đề này đang được soạn. Bạn học các chủ đề khác trước nhé.", "Ce thème est en préparation.", "This topic is being prepared.")}</p>}
-      {NHOM().map(([nhom, ten], k) => {
+      {NHOM().map(([nhom, ten, Icon, mau], k) => {
         const ds = x.bai.filter((o) => o.bai.nhom === nhom);
         if (!ds.length) return null;
         return (
           <motion.section key={nhom} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: 0.1 + 0.07 * k, ease: EASE }}
-            className="rounded-3xl border border-solid border-line bg-surface p-3">
-            <div className="mb-2 flex items-center gap-2 px-3 pt-1">
-              <h3 className="m-0 flex flex-1 items-center gap-2 text-sm font-extrabold uppercase tracking-wider text-ink">
-                <span className={`h-2.5 w-2.5 rounded-full bg-gradient-to-br ${hinhCua(x.cd.ma).mau}`} />{ten}
-              </h3>
+            className="mt-2">
+            <DauThe mau={mau} Icon={Icon} tieuDe={ten} className="mb-3 !flex-nowrap [&>div]:!min-w-0">
               {(() => { const c = ds.filter((o) => o.tt !== "sapCo"), xn = c.filter((o) => o.tt === "xong").length; return c.length > 0 && (
                 <span className={"shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold " + (xn === c.length ? "bg-ok-soft text-ok" : "bg-surface2 text-soft")}>
                   {xn === c.length && <Check size={11} strokeWidth={3.5} className="-mt-0.5 mr-1 inline" />}{tr(`${xn}/${c.length} hoàn thành`, `${xn}/${c.length} terminé`, `${xn}/${c.length} done`)}
                 </span>); })()}
-            </div>
+            </DauThe>
             {chiaCum(ds, x.cd.ma).map(([tenCum, c], ci) => (
-              <div key={ci} className={tenCum && ci > 0 ? "mt-4" : ""}>
+              <div key={ci} className={tenCum && ci > 0 ? "mt-5" : ""}>
                 {tenCum && (
-                  <div className="mb-2 mt-1 flex items-center gap-2 px-3">
+                  <div className="mb-2.5 flex items-center gap-2">
                     <span aria-hidden className="h-4 w-1 rounded-full bg-primary" />
                     <p className="m-0 flex-1 text-[13px] font-extrabold text-ink">{tenCum}</p>
                     <span className="shrink-0 rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-bold text-primary">{tr(`${c.length} bài`, `${c.length} leçons`, `${c.length} lessons`)}</span>
                   </div>
                 )}
-                <ol className="m-0 grid list-none gap-1.5 p-0">{c.map((o, j) => <DongBai key={o.bai.ma} o={o} k={j} onMo={onMoBai} />)}</ol>
+                <ol className={`m-0 grid list-none gap-3 p-0 ${c.length > 1 ? "md:grid-cols-2" : ""}`}>{c.map((o, j) => <DongBai key={o.bai.ma} o={o} k={j} onMo={onMoBai} />)}</ol>
               </div>
             ))}
           </motion.section>
         );
       })}
       {coBai.length > 0 && (
-        <div className="flex items-center gap-3 rounded-3xl border border-solid border-primary/20 bg-primary-soft/50 p-4">
+        <div className="flex items-center gap-3 rounded-2xl border border-solid border-line bg-surface p-4 shadow-sm">
           <Leon cam="nhay-mat" size={52} className="shrink-0" />
           <p className="m-0 text-sm text-ink">{tr(`Hoàn thành các bài nền tảng này là bạn đã sẵn sàng cho chủ đề « ${tenVi(x.cd)} » bằng tiếng Pháp rồi đấy!`, `Terminez ces leçons et vous serez prêt·e pour le thème « ${x.cd.ten} » !`, `Finish these lessons and you'll be ready for « ${x.cd.ten} » in French!`)}</p>
         </div>
