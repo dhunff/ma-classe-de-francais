@@ -78,15 +78,15 @@ function ThuLoa({ ok, onOk }) {
 const LUOI_XANH = { backgroundImage: "linear-gradient(rgba(37,99,235,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(37,99,235,0.08) 1px, transparent 1px)", backgroundSize: "24px 24px" };
 const LUOI_SANG = { backgroundImage: "linear-gradient(rgba(255,255,255,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.07) 1px, transparent 1px)", backgroundSize: "24px 24px" };
 
-function CanhThuong() {
+function CanhThuong({ kyThi }) {
   return (
     <div aria-hidden className="relative h-40 overflow-hidden rounded-2xl bg-gradient-to-br from-[#EFF6FF] via-[#DBEAFE] to-[#E0E7FF] dark:from-slate-800 dark:via-blue-950/70 dark:to-indigo-950/70">
       <span className="absolute inset-0" style={LUOI_XANH} />
       <span className="absolute -left-8 -top-10 h-32 w-32 rounded-full bg-white/70 blur-2xl dark:bg-white/10" />
       {/* Tờ đề thu nhỏ */}
-      <div className="absolute left-4 top-4 w-36 -rotate-2 rounded-xl border border-solid border-blue-200/80 bg-white/95 p-2.5 shadow-[0_10px_25px_rgba(37,99,235,0.14)]">
+      <div className="absolute left-4 top-4 z-10 w-36 -rotate-2 rounded-xl border border-solid border-blue-200/80 bg-white/95 p-2.5 shadow-[0_10px_25px_rgba(37,99,235,0.14)]">
         <div className="flex items-center justify-between gap-1">
-          <span className="flex items-center gap-1 text-[9px] font-extrabold tracking-wider text-[#2563EB]"><span className="h-1.5 w-1.5 rounded-full bg-[#2563EB]" />DELF · TỰ LUYỆN</span>
+          <span className="flex items-center gap-1 text-[9px] font-extrabold tracking-wider text-[#2563EB]"><span className="h-1.5 w-1.5 rounded-full bg-[#2563EB]" />{kyThi} · TỰ LUYỆN</span>
         </div>
         <span className="mt-1 inline-block rounded bg-emerald-50 px-1.5 py-0.5 text-[9px] font-bold text-emerald-700">⏱ Đúng giờ</span>
         <div className="mt-2 h-1.5 w-full rounded bg-slate-200" />
@@ -98,7 +98,7 @@ function CanhThuong() {
         </div>
       </div>
       <img src="/leon/hoc.webp" alt="" draggable={false}
-        className="absolute bottom-0 right-3 h-[118px] w-auto select-none object-contain drop-shadow-[0_10px_16px_rgba(37,99,235,0.22)] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-105" />
+        className="absolute bottom-0 right-2 h-[96px] w-auto sm:right-3 sm:h-[118px] select-none object-contain drop-shadow-[0_10px_16px_rgba(37,99,235,0.22)] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-105" />
     </div>
   );
 }
@@ -112,7 +112,7 @@ function CanhGiamSat({ chon }) {
       {/* Bốn góc khung ngắm: khoá toàn màn hình */}
       {GOC.map(([vt, canh]) => <span key={canh} className={`absolute h-3 w-3 border-solid border-white/35 ${vt}`} style={gocVien(canh)} />)}
       {/* Thẻ kính mờ giám sát */}
-      <div className="absolute left-4 top-4 w-40 rounded-xl border border-solid border-white/20 bg-white/10 p-2.5 text-white shadow-lg backdrop-blur-md">
+      <div className="absolute left-4 top-4 z-10 w-40 rounded-xl border border-solid border-white/20 bg-white/10 p-2.5 text-white shadow-lg backdrop-blur-md">
         <div className="flex items-center gap-1.5">
           <span className="h-2 w-2 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
           <span className="text-[10px] font-extrabold tracking-wide text-white">GIÁM SÁT BẬT</span>
@@ -124,7 +124,7 @@ function CanhGiamSat({ chon }) {
         <div className="mt-1.5 text-[9px] font-medium text-blue-200/80">Rời màn hình: 0 lần</div>
       </div>
       <img src="/leon/phap.webp" alt="" draggable={false}
-        className={`absolute bottom-0 right-3 h-[118px] w-auto select-none object-contain drop-shadow-[0_12px_20px_rgba(15,23,42,0.55)] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-105 ${chon ? "scale-105" : ""}`} />
+        className={`absolute bottom-0 right-2 h-[96px] w-auto sm:right-3 sm:h-[118px] select-none object-contain drop-shadow-[0_12px_20px_rgba(15,23,42,0.55)] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-105 ${chon ? "scale-105" : ""}`} />
     </div>
   );
 }
@@ -134,14 +134,14 @@ const gocVien = (canh) => ({
   borderTopWidth: canh.includes("t") ? 2 : 0, borderBottomWidth: canh.includes("b") ? 2 : 0,
 });
 
-function TheCheDo({ chon, onChon, khoa, kieu }) {
+function TheCheDo({ chon, onChon, khoa, kieu, kyThi }) {
   const cang = kieu === "cuc_cang";
   return (
     <button type="button" role="radio" aria-checked={chon} disabled={khoa} onClick={onChon} tabIndex={chon ? 0 : -1}
       className={`group relative flex cursor-pointer flex-col gap-3 rounded-3xl border-2 border-solid bg-surface p-3 text-left font-sans transition-[transform,box-shadow,border-color] duration-200 disabled:cursor-not-allowed ${chon
         ? (cang ? "-translate-y-0.5 border-[#1E3A8A] shadow-md ring-2 ring-indigo-500/25 dark:border-indigo-400" : "-translate-y-0.5 border-primary shadow-md ring-2 ring-primary/20")
         : "border-line hover:-translate-y-0.5 hover:border-line-strong"} ${khoa && !chon ? "opacity-50" : ""}`}>
-      {cang ? <CanhGiamSat chon={chon} /> : <CanhThuong />}
+      {cang ? <CanhGiamSat chon={chon} /> : <CanhThuong kyThi={kyThi} />}
       <span className="flex items-start gap-2 px-1 pb-1">
         <span className="min-w-0 flex-1">
           <span className={`inline-block rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider ${cang ? "bg-indigo-950 text-amber-300" : "bg-primary-soft text-primary"}`}>
@@ -182,6 +182,8 @@ export default function SanhThi({
   const cang = cheDo === "cuc_cang";
   const coKhongGio = !!kyNang && !cang;
   const dangDem = dem != null;
+  /* Chữ trên tờ đề thu nhỏ: « DELF », « DALF », « TCF » theo kỳ thi đang mở. */
+  const nhanNgan = /TCF/i.test(nhanKyThi ?? "") ? "TCF" : /DALF/i.test(nhanKyThi ?? "") ? "DALF" : "DELF";
 
   useEffect(() => () => clearInterval(henDem.current), []);
   const doiCheDo = (v) => { if (dangDem) return; phat("bam"); setCheDo(v); try { localStorage.setItem("mcf-che-do-thi", v); } catch { /* */ } };
@@ -241,7 +243,7 @@ export default function SanhThi({
         <div role="radiogroup" aria-label={tr("Chế độ thi", "Mode d'examen", "Exam mode")}
           onKeyDown={(e) => { if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) { e.preventDefault(); const v = cang ? "thuong" : "cuc_cang"; doiCheDo(v); e.currentTarget.querySelectorAll('[role="radio"]')[v === "thuong" ? 0 : 1]?.focus(); } }}
           className="mt-6 grid gap-4 sm:grid-cols-2">
-          <TheCheDo kieu="thuong" chon={!cang} khoa={dangDem} onChon={() => doiCheDo("thuong")} />
+          <TheCheDo kyThi={nhanNgan} kieu="thuong" chon={!cang} khoa={dangDem} onChon={() => doiCheDo("thuong")} />
           <TheCheDo kieu="cuc_cang" chon={cang} khoa={dangDem} onChon={() => doiCheDo("cuc_cang")} />
         </div>
 
