@@ -187,7 +187,7 @@ function coHuyHieu(s, ds) {
 /* « Viết lại để cải thiện điểm » cần bản cham-pe có chế độ `vietLai` (22/12). Bản cũ trên máy chủ sẽ coi
    lời gọi đó là « gợi ý chấm » thường và GHI một phiếu pe_ai_goi_y cho bài gốc, nên nút tắt cho tới khi
    `npx supabase functions deploy cham-pe` xong. Deploy rồi thì đổi thành true. */
-const VIET_LAI_SAN_SANG = false;
+const VIET_LAI_SAN_SANG = true;
 
 /* Lượt luot_thi cực căng khớp với buổi thi (cùng luật khớp với coHuyHieu). */
 function luotCuaBuoi(s, ds) {
