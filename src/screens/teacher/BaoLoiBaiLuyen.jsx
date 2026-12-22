@@ -112,7 +112,7 @@ export default function BaoLoiBaiLuyen({ thu = null }) {
               const c = r.question_id ? cau[r.question_id] : null;
               const de = c ? chuThuan(c.prompt) : "";
               return (
-                <li key={r.id} className={`rounded-2xl border border-solid p-4 ${r.da_xu_ly ? "border-line bg-surface opacity-70" : "border-warn/40 bg-surface"}`}>
+                <li key={r.id} className={`rounded-2xl border border-solid p-4 shadow-sm ${r.da_xu_ly ? "border-line bg-surface opacity-70" : "border-warn/40 bg-surface"}`}>
                   <div className="flex flex-wrap items-center gap-2 text-xs text-soft">
                     <span className="rounded-full bg-primary-soft px-2 py-0.5 font-bold text-primary">{tenLoai(r.loai)}</span>
                     <span lang="fr" className="font-bold text-ink">{b ? `${b.level ? `${b.level} · ` : ""}${b.title}` : r.exercise_id}</span>

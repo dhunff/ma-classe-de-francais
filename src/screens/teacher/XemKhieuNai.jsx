@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Scale, Check, RotateCcw, ChevronDown, Save, Loader2, Mic } from "lucide-react";
+import { Check, RotateCcw, ChevronDown, Save, Loader2, Mic } from "lucide-react";
 import { supabase } from "../../storageShim.js";
 import { tr } from "../../shared/i18n.jsx";
+import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
 import { grilleToRubric } from "../../shared/grilleRubric.js";
 import { BaiVietCoLoi, thangLuyen } from "../practice/LoiVietAI.jsx";
 import { chuThuan } from "../../../supabase/functions/_shared/loiViet.js";
@@ -64,7 +65,7 @@ function TheKhieuNai({ r, onXong }) {
   };
 
   return (
-    <li className={`rounded-2xl border border-solid bg-surface ${r.trang_thai === "cho" ? "border-warn/40" : "border-line"}`}>
+    <li className={`rounded-2xl border border-solid bg-surface shadow-sm ${r.trang_thai === "cho" ? "border-warn/40" : "border-line"}`}>
       <button type="button" onClick={() => setMo(!mo)} aria-expanded={mo}
         className="grid w-full cursor-pointer grid-cols-[1fr_auto] items-start gap-3 border-0 bg-transparent p-4 text-left font-sans">
         <span className="grid min-w-0 gap-1">
@@ -194,7 +195,7 @@ function TheKhieuNaiPO({ r, onXong }) {
   };
 
   return (
-    <li className={`rounded-2xl border border-solid bg-surface ${r.trang_thai === "cho" ? "border-warn/40" : "border-line"}`}>
+    <li className={`rounded-2xl border border-solid bg-surface shadow-sm ${r.trang_thai === "cho" ? "border-warn/40" : "border-line"}`}>
       <button type="button" onClick={() => setMo(!mo)} aria-expanded={mo}
         className="grid w-full cursor-pointer grid-cols-[1fr_auto] items-start gap-3 border-0 bg-transparent p-4 text-left font-sans">
         <span className="grid min-w-0 gap-1">
@@ -324,9 +325,9 @@ export default function XemKhieuNai({ thu }) {
   const soCho = (ds ?? []).filter((r) => r.trang_thai === "cho").length;
 
   return (
-    <div className="mx-auto max-w-4xl px-4 pb-24 pt-6">
-      <h1 className="m-0 flex items-center gap-2 text-2xl font-extrabold text-ink"><Scale size={22} className="text-primary" /> {tr("Khiếu nại điểm AI", "Contestations de notes IA", "AI score appeals")}</h1>
-      <p className="m-0 mt-1 text-sm text-soft">{tr("Học sinh thấy điểm AI chấm bài viết chưa đúng. Đọc bài, chấm lại từng tiêu chí hoặc giữ nguyên điểm AI. Mỗi bài bạn xem lại giúp đo độ chính xác của AI.", "Élèves contestant une note de l'IA. Relisez, notez critère par critère ou confirmez. Chaque relecture sert à mesurer la fiabilité de l'IA.", "Students disputing an AI writing score. Review, re-mark per criterion or confirm. Each review helps measure AI accuracy.")}</p>
+    <div className="mx-auto max-w-5xl pb-16">
+      <DaiDauTrang kieu="gv_duyet" cam="suy-nghi" gon tieuDe={tr("Khiếu nại điểm AI", "Contestations de notes IA", "AI score appeals")}
+        moTa={tr("Học sinh thấy điểm AI chấm bài viết chưa đúng. Đọc bài, chấm lại từng tiêu chí hoặc giữ nguyên điểm AI. Mỗi bài bạn xem lại giúp đo độ chính xác của AI.", "Élèves contestant une note de l'IA. Relisez, notez critère par critère ou confirmez. Chaque relecture sert à mesurer la fiabilité de l'IA.", "Students disputing an AI writing score. Review, re-mark per criterion or confirm. Each review helps measure AI accuracy.")} />
 
       <div className="mt-5 flex flex-wrap gap-2">
         {[["cho", tr(`Chờ xem (${soCho})`, `À traiter (${soCho})`, `Open (${soCho})`)], ["xong", tr("Đã xử lý", "Traitées", "Handled")], ["tat", tr("Tất cả", "Toutes", "All")]].map(([k, t]) => (

@@ -11,6 +11,8 @@ import KetQuaKiemTraGV from "./KetQuaKiemTraGV.jsx";
 import { loadPractice, saveExercise, deleteExercise } from "../../shared/exerciseStore.js";
 import { loadSubmissions, patchSubmission } from "../../shared/submissions.js";
 import { useT, tr } from "../../shared/i18n.jsx";
+import DaiDauTrang, { NUT_DAI, NUT_DAI_CHINH } from "../../shared/DaiDauTrang.jsx";
+import { THE_NEN, OMau } from "../../shared/TheNoiDung.jsx";
 import { SKILLS, fmtDate, isLate, exSkills, assignedTo, totalScore } from "../../shared/exercises.js";
 import { guiThongBao } from "../../shared/notifications.js";
 import { uid, norm, stripHtml, wordCount, vfOk, fillAccepted, fillOk, autoQ, ordreOk, tableauCells, tableauOk, isQuestionAnswered, getUnansweredQuestionsCount, laBanGhi } from "../../shared/questions.js";
@@ -24,7 +26,7 @@ import { GhepCap, DienPhieu } from "../student/dangMoi.jsx";
 import { apparierOk } from "../../shared/questions.js";
 import ReadingPanel from "../../editor/ReadingPanel.jsx";
 import RichTextEditor from "../../editor/RichTextEditor.jsx";
-import { BookOpen, GraduationCap, MoreVertical, Pencil, Copy, Trash2, RotateCcw, RotateCw, Bell, Loader2, Send, AlertTriangle, Image as ImageIcon, X, Phone, Calendar, Target, Briefcase, ChevronLeft, TrendingUp, Clock, CheckCircle } from "lucide-react";
+import { BookOpen, GraduationCap, MoreVertical, Pencil, Copy, Trash2, RotateCcw, RotateCw, Bell, Loader2, Send, AlertTriangle, Image as ImageIcon, X, Phone, Calendar, Target, Briefcase, ChevronLeft, TrendingUp, Clock, Users, CheckCircle } from "lucide-react";
 import { BarChart, Bar, LineChart, Line, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from "recharts";
 import Builder from "./Builder.jsx";
 import PracticeHub from "../../PracticeHub.jsx";
@@ -38,21 +40,8 @@ import { BangSticker, maSticker } from "../../shared/leon.jsx";
 
 
 /* ================= Teacher ================= */
-/* Nút hình viên thuốc cho thanh công cụ.
- *
- * MÀU ĐI QUA TOKEN, không viết cứng. Bản mô tả đề nghị bg-[#1C1D22] và
- * border-gray-700/50 — đúng màu, nhưng viết cứng thì nút giữ nguyên màu tối
- * khi người dùng bật bản SÁNG, và `check:design` chặn (quy tắc 2). Chính
- * token là thứ tạo ra bản tối trong ảnh chụp: surface2 = #14141A ở bản tối,
- * #FAFAFC ở bản sáng.
- *
- * `border-0` bắt buộc vì preflight của Tailwind đang TẮT — thiếu nó thì nút
- * còn viền xám mặc định của trình duyệt chồng lên viền ta tự đặt. */
-const NUT_PILL =
-  "inline-flex cursor-pointer items-center gap-2 rounded-full border-0 bg-surface2 px-4 py-2 " +
-  "text-sm font-semibold text-soft ring-1 ring-inset ring-line transition-colors " +
-  "hover:bg-primary-soft hover:text-primary hover:ring-primary/40 " +
-  "disabled:cursor-not-allowed disabled:opacity-50";
+/* Ô trình độ ở danh sách bài giao: bậc 600 trở lên để chữ trắng đọc rõ, giống nhau ở bản sáng và tối. */
+const MAU_CAP = { A1: "from-emerald-700 to-teal-700", A2: "from-sky-700 to-blue-600", B1: "from-indigo-600 to-violet-600", B2: "from-rose-600 to-pink-700", C1: "from-slate-600 to-slate-800" };
 
 function Teacher({ exercises, setExercises, submissions, setSubmissions, accounts, setAccounts, classes, setClasses, refresh, routeView }) {
   /* `routeView` đến từ URL. State nội bộ vẫn giữ, vì hai màn hình không có
@@ -240,6 +229,18 @@ ${r.error?.message ?? ""}`); return; }
           lối vào nào. `view` vẫn giữ vì nó còn điều khiển hai màn con không
           có URL riêng: soạn bài mới và chấm bài. */}
       {view === "list" && (
+        <DaiDauTrang kieu="gv_bai" cam="lam-viec" gon tieuDe={t("nav.exercises")}
+          moTa={khoBai === "luyen"
+            ? tr("Kho bài luyện tập và bài thi thử mà học sinh đang dùng.", "Les exercices et les sujets d'examen blanc utilisés par les élèves.", "The practice exercises and mock exam items students use.")
+            : tr("Bài bạn giao cho học sinh: ai đã nộp, bài nào còn chờ, hạn nộp.", "Les devoirs donnés : qui a rendu, ce qui reste, les échéances.", "Work you assigned: who submitted, what is pending, deadlines.")}>
+          {khoBai !== "luyen" && <>
+            <button type="button" onClick={() => { setDraft(blank()); setView("new"); }} className={NUT_DAI_CHINH}>{t("actions.new_exercise")}</button>
+            <button type="button" onClick={refresh} className={NUT_DAI}><RotateCw size={15} aria-hidden /> {t("actions.refresh")}</button>
+            <button type="button" onClick={() => navigate("/professeur/thong-bao")} className={NUT_DAI}><Bell size={15} aria-hidden /> {t("actions.announce")}</button>
+          </>}
+        </DaiDauTrang>
+      )}
+      {view === "list" && (
         <div role="tablist" className="mb-4 inline-flex gap-1 rounded-full bg-surface2 p-1">
           {[["giao", tr("Bài được giao", "Devoirs", "Assigned")], ["luyen", tr("Thư viện luyện tập", "Bibliothèque d'entraînement", "Practice library")]].map(([k, nhan]) => (
             <button key={k} type="button" role="tab" aria-selected={khoBai === k} onClick={() => setKhoBai(k)}
@@ -250,25 +251,6 @@ ${r.error?.message ?? ""}`); return; }
         </div>
       )}
       {view === "list" && khoBai === "luyen" ? <PracticeHub role="prof" accounts={accounts} /> : <>
-      <div className="mb-5 flex flex-wrap items-center gap-2">
-        <button type="button" onClick={refresh}
-          className={NUT_PILL}>
-          <RotateCw size={15} aria-hidden /> {t("actions.refresh")}
-        </button>
-        {view === "list" && (
-          <button type="button"
-            onClick={() => navigate("/professeur/thong-bao")}
-            className={NUT_PILL}>
-            <Bell size={15} aria-hidden /> {t("actions.announce")}
-          </button>
-        )}
-        {view === "list" && (
-          <button type="button" onClick={() => { setDraft(blank()); setView("new"); }}
-            className="ml-auto rounded-md border border-solid border-transparent bg-primary px-4 py-2 text-sm font-bold text-on-primary transition-opacity hover:opacity-90">
-            {t("actions.new_exercise")}
-          </button>
-        )}
-      </div>
 
       {annModal && (
         /* Bấm ra ngoài để đóng — nhưng chỉ khi bấm ĐÚNG lớp phủ. `onMouseDown`
@@ -369,10 +351,10 @@ ${r.error?.message ?? ""}`); return; }
           boxShadow: "0 10px 30px rgba(17,24,39,.35)" }}>{annToast}</div>
       )}
       {view === "students" && <Accounts refresh={refresh} accounts={accounts} setAccounts={setAccounts} classes={classes} setClasses={setClasses} exercises={exercises} submissions={submissions} />}
-      {view === "stats" && <ThongKe accounts={accounts} />}
+      {view === "stats" && <ThongKe accounts={accounts} onTaiLai={refresh} />}
       {view === "list" && (
         exercises.length === 0 ? (
-          <div className="mcf-card" style={{ ...S.card, textAlign: "center", padding: 40, color: C.soft }}>
+          <div className={`${THE_NEN} p-10 text-center text-sm text-soft`}>
             {t("empty.no_exercise")}
           </div>
         ) : (
@@ -384,28 +366,30 @@ ${r.error?.message ?? ""}`); return; }
               const toGrade = subs.filter((s) => !s.graded && ex.questions.some((q) => q.type === "open")).length;
               const late = isLate(ex);
               return (
-                <div key={ex.id} className="mcf-card" style={{ ...S.card, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-                  <div>
-                    <span style={S.badge(ex.level)}>{ex.level}</span>
-                    <span style={S.chip(C.primarySoft, C.primary)}>{exSkills(ex).join(" · ")}</span>{" "}
-                    <strong style={{ fontSize: 17 }}>{ex.title}</strong>
-                    <div style={{ fontSize: 12, color: C.soft, marginTop: 5 }}>
-                      {ex.questions.length} {tr("câu ·", "question(s) ·", "question(s) ·")} {subs.length}/{targets.length} copies
+                <div key={ex.id} className={`${THE_NEN} flex flex-wrap items-center gap-4 p-4`}>
+                  <OMau mau={MAU_CAP[ex.level] ?? MAU_CAP.B1} className="h-12 w-12"><span className="text-lg">{ex.level}</span></OMau>
+                  <div className="min-w-[200px] flex-1">
+                    <strong className="block text-base font-extrabold leading-snug text-ink">{ex.title}</strong>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-soft">
+                      <span className="font-bold text-primary">{exSkills(ex).join(" · ")}</span>
+                      <span>{ex.questions.length} {tr("câu", "question(s)", "question(s)")}</span>
+                      <span>{subs.length}/{targets.length} {tr("bài nộp", "copies", "submitted")}</span>
                       {ex.assignedTo?.length
-                        ? <span style={{ color: C.primary, fontWeight: 700 }} title={ex.assignedTo.join(", ")}> · 👤 {ex.assignedTo.length} élève{ex.assignedTo.length > 1 ? "s" : ""}{ex.assignedClasses?.length ? ` · 🏫 ${ex.assignedClasses.map((id) => classes.find((c) => c.id === id)?.name).filter(Boolean).join(", ")}` : ""}</span>
-                        : " · 👥 tous les élèves"}
-                      {toGrade > 0 && <span style={{ color: C.warn, fontWeight: 700 }}> · ✏️ {toGrade} à corriger</span>}
-                      {ex.deadline && <span style={{ color: late ? C.danger : C.warn, fontWeight: 700 }}> · ⏰ {fmtDate(ex.deadline)}{late && tr(" (đã đóng)", " (clôturé)", " (closed)")}</span>}
-                      {ex.audioUrl && " · 🎧 audio"}
-                      {ex.timeLimit && <span style={{ fontWeight: 700 }}> · ⏱ {ex.timeLimit} min</span>}
+                        ? <span className="inline-flex items-center gap-1 font-bold text-primary" title={ex.assignedTo.join(", ")}><Users size={13} aria-hidden /> {ex.assignedTo.length} {tr("học sinh", "élève(s)", "student(s)")}{ex.assignedClasses?.length ? ` · ${ex.assignedClasses.map((id) => classes.find((c) => c.id === id)?.name).filter(Boolean).join(", ")}` : ""}</span>
+                        : <span className="inline-flex items-center gap-1"><Users size={13} aria-hidden /> {tr("Tất cả học sinh", "Tous les élèves", "All students")}</span>}
+                      {toGrade > 0 && <span className="inline-flex items-center gap-1 font-bold text-warn"><Pencil size={13} aria-hidden /> {toGrade} {tr("bài cần chấm", "à corriger", "to grade")}</span>}
+                      {ex.deadline && <span className={`inline-flex items-center gap-1 font-bold ${late ? "text-danger" : "text-warn"}`}><Clock size={13} aria-hidden /> {fmtDate(ex.deadline)}{late && tr(" (đã đóng)", " (clôturé)", " (closed)")}</span>}
+                      {ex.audioUrl && <span>audio</span>}
+                      {ex.timeLimit && <span className="font-bold">{ex.timeLimit} {tr("phút", "min", "min")}</span>}
                     </div>
                   </div>
-                  <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                    <button style={S.btn(true)} onClick={() => setView("progress:" + ex.id)}>Suivi & correction</button>
+                  <div className="flex items-center gap-2">
+                    <button type="button" onClick={() => setView("progress:" + ex.id)}
+                      className="cursor-pointer rounded-full border-0 bg-primary px-4 py-2 font-sans text-sm font-bold text-on-primary transition-opacity hover:opacity-90">{tr("Theo dõi và chữa bài", "Suivi et correction", "Track and grade")}</button>
                     <KebabMenu items={[
-                      { label: "Modifier", icon: <Pencil size={16} />, onClick: () => { setDraft(editPrep(ex)); setView("new"); } },
-                      { label: "Dupliquer", icon: <Copy size={16} />, onClick: () => duplicate(ex) },
-                      { label: "Supprimer", icon: <Trash2 size={16} />, danger: true, onClick: () => remove(ex.id) },
+                      { label: tr("Sửa", "Modifier", "Edit"), icon: <Pencil size={16} />, onClick: () => { setDraft(editPrep(ex)); setView("new"); } },
+                      { label: tr("Nhân bản", "Dupliquer", "Duplicate"), icon: <Copy size={16} />, onClick: () => duplicate(ex) },
+                      { label: tr("Xoá", "Supprimer", "Delete"), icon: <Trash2 size={16} />, danger: true, onClick: () => remove(ex.id) },
                     ]} />
                   </div>
                 </div>
@@ -421,6 +405,7 @@ ${r.error?.message ?? ""}`); return; }
 
 /* ================= Accounts ================= */
 function Accounts({ refresh, accounts, setAccounts, classes, setClasses, exercises = [], submissions = [] }) {
+  const t = useT();
   /* Ô tìm kiếm ở thanh trên mở thẳng hồ sơ qua state `moHocSinh` (25/09). */
   const viTri = useLocation();
   const [openStudent, setOpenStudent] = useState(() => viTri.state?.moHocSinh ?? null);   // 📂 dossier détaillé
@@ -524,6 +509,10 @@ function Accounts({ refresh, accounts, setAccounts, classes, setClasses, exercis
 
   return (
     <div>
+      <DaiDauTrang kieu="gv_hoc_sinh" cam="chao" gon tieuDe={t("nav.students")}
+        moTa={tr("Theo dõi việc học, gói VIP và quyền mở bài trả phí của từng học sinh.", "Suivi, offre VIP et accès aux exercices payants de chaque élève.", "Each student's progress, VIP plan and paid exercise access.")}>
+        <button type="button" onClick={refresh} className={NUT_DAI}><RotateCw size={15} aria-hidden /> {t("actions.refresh")}</button>
+      </DaiDauTrang>
       {/* Khung « Classes » (tạo/xoá lớp) đã gỡ 07/10 theo chủ dự án. */}
       <QuanLyVip />
       {/* Ô « Créer le compte » và nút « Supprimer » gỡ 24/09 theo yêu cầu chủ

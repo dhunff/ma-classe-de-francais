@@ -1,7 +1,7 @@
 import React from "react";
 import { Leon } from "./leon.jsx";
 
-/* Dải đầu trang của khu học sinh (22/12). Ban đầu cho nhóm Thi thử (docs/prompt-nen-hoc-sinh-thi-thu.md), cùng ngày
+/* Dải đầu trang của khu học sinh và khu giáo viên (22/12; kiểu giáo viên mang tiền tố `gv_`, luôn `gon`). Ban đầu cho nhóm Thi thử (docs/prompt-nen-hoc-sinh-thi-thu.md), cùng ngày
  * chủ dự án: « thiết kế tương tự với các thẻ khác » nên mọi mục ở thanh bên dùng chung. Ngôn ngữ hình lấy từ hero
  * trang chủ: lưới kẻ mờ, chữ Pháp có dấu trôi, mép sóng. Trang mới thì thêm một `kieu` ở MAU và CHIM.
  *
@@ -33,6 +33,17 @@ const MAU = {
   tro_giup: "from-cyan-800 via-cyan-700 to-blue-700",
   trang_chu: "from-blue-700 via-blue-600 to-violet-700",
   on_tap: "from-rose-700 via-pink-700 to-violet-700",
+  /* Trang giáo viên (22/12). */
+  gv_chu: "from-blue-700 via-blue-600 to-violet-700",
+  gv_bai: "from-indigo-700 via-blue-600 to-blue-700",
+  gv_de: "from-blue-700 via-blue-600 to-indigo-600",
+  gv_the: "from-emerald-800 via-emerald-700 to-teal-700",
+  gv_neo: "from-teal-800 via-teal-700 to-cyan-700",
+  gv_duyet: "from-violet-800 via-purple-700 to-violet-600",
+  gv_hoc_sinh: "from-sky-800 via-sky-700 to-blue-700",
+  gv_tin: "from-fuchsia-800 via-fuchsia-700 to-purple-700",
+  gv_so_lieu: "from-blue-700 via-indigo-600 to-violet-700",
+  gv_chan: "from-rose-800 via-red-700 to-rose-600",
 };
 const CHIM = {
   delf: ["A1", "B2", "C1", "A2", "B1"],
@@ -54,9 +65,23 @@ const CHIM = {
   tro_giup: ["?", "FAQ"],
   trang_chu: ["bonjour", "ça va"],
   on_tap: ["encore", "oui"],
+  gv_chu: ["ça va", "oui"],
+  gv_bai: ["B1", "A2"],
+  gv_de: ["DELF", "TCF"],
+  gv_the: ["mot", "carte"],
+  gv_neo: ["ici", "mot"],
+  gv_duyet: ["vu", "bien"],
+  gv_hoc_sinh: ["A2", "moi"],
+  gv_tin: ["salut", "info"],
+  gv_so_lieu: ["%", "B1"],
+  gv_chan: ["non", "!"],
 };
 const VI_TRI_CHIM = ["right-[24%] top-1 text-7xl", "right-[3%] bottom-14 text-8xl", "left-[46%] bottom-10 text-6xl", "left-[30%] -top-3 text-6xl", "right-[42%] top-16 text-5xl"];
 const CHU = [["é", "left-[4%] top-4", 9, 0], ["ê", "left-[40%] top-3", 12, -3], ["à", "right-[34%] bottom-16", 10, -6], ["ç", "right-[7%] top-24", 14, -2], ["« »", "left-[22%] bottom-14", 11, -8]];
+
+/* Nút đặt trong dải: phụ (nền tối mờ) và chính (nền trắng, chữ đậm cố định vì dải không đảo màu ở bản tối). */
+export const NUT_DAI = "inline-flex cursor-pointer items-center gap-1.5 rounded-full border-0 bg-black/20 px-4 py-2 font-sans text-sm font-bold text-white transition-colors hover:bg-black/30 disabled:cursor-wait disabled:opacity-60";
+export const NUT_DAI_CHINH = "inline-flex cursor-pointer items-center gap-1.5 rounded-full border-0 bg-white px-5 py-2 font-sans text-sm font-extrabold text-slate-900 shadow-md transition-opacity hover:opacity-90";
 
 export default function DaiDauTrang({ kieu = "delf", cam = "co-len", tieuDe, moTa, nhan, phai, duoi, khongDe = false, gon = false, children }) {
   const mau = MAU[kieu] ?? MAU.delf;

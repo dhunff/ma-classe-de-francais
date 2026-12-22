@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { TrendingUp, RefreshCw, Loader2, Info, Target, CircleAlert } from "lucide-react";
+import { RefreshCw, Loader2, Info, Target, CircleAlert } from "lucide-react";
 import { BarChart, Bar, AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { supabase } from "../../storageShim.js";
 import { tr } from "../../shared/i18n.jsx";
+import DaiDauTrang, { NUT_DAI } from "../../shared/DaiDauTrang.jsx";
 import { nhanHoSo } from "../../shared/nhanHoSo.js";
 
 /* « Tăng trưởng » (23/11, theo chủ dự án, migration 239).
@@ -37,7 +38,7 @@ const ngayNgan = (s) => { const [, m, d] = String(s).split("-"); return `${Numbe
 
 function O({ nhan, so, phu, mau = "text-ink" }) {
   return (
-    <div className="rounded-2xl border border-solid border-line bg-surface p-4">
+    <div className="rounded-2xl border border-solid border-line bg-surface p-4 shadow-sm">
       <p className="m-0 text-xs font-bold text-soft">{nhan}</p>
       <p className={`m-0 mt-1 whitespace-nowrap text-2xl font-extrabold tabular-nums ${mau}`}>{so}</p>
       {phu && <p className="m-0 mt-1 text-xs text-soft">{phu}</p>}
@@ -47,7 +48,7 @@ function O({ nhan, so, phu, mau = "text-ink" }) {
 
 function Khoi({ tieuDe, moTa, children }) {
   return (
-    <section className="mt-6 rounded-2xl border border-solid border-line bg-surface p-5">
+    <section className="mt-6 rounded-2xl border border-solid border-line bg-surface p-5 shadow-sm">
       <h2 className="m-0 text-base font-extrabold text-ink">{tieuDe}</h2>
       {moTa && <p className="m-0 mt-1 text-xs text-soft">{moTa}</p>}
       <div className="mt-4">{children}</div>
@@ -106,18 +107,15 @@ export default function TangTruong({ thu }) {
   const chuaKhai = (d?.muc_tieu ?? []).find((x) => !x.k)?.n ?? 0;
 
   return (
-    <div className="mx-auto max-w-5xl px-4 pb-24 pt-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="m-0 flex items-center gap-2 text-2xl font-extrabold text-ink"><TrendingUp size={22} className="text-primary" /> {tr("Tăng trưởng", "Croissance", "Growth")}</h1>
-          <p className="m-0 mt-1 max-w-2xl text-sm text-soft">{tr("Số liệu thật của FRACILE: ai đến, ai ở lại, ai trả tiền, họ học gì. Chỉ có số đếm, không hiện tên hay email học sinh.", "Chiffres réels de FRACILE : qui arrive, qui reste, qui paie, ce qu'ils étudient. Uniquement des comptages, sans nom ni e-mail.", "FRACILE's real numbers: who arrives, who stays, who pays, what they study. Counts only, no names or emails.")}</p>
-        </div>
+    <div className="mx-auto max-w-6xl pb-16">
+      <DaiDauTrang kieu="gv_so_lieu" cam="yeah" gon tieuDe={tr("Tăng trưởng", "Croissance", "Growth")}
+        moTa={tr("Số liệu thật của FRACILE: ai đến, ai ở lại, ai trả tiền, họ học gì. Chỉ có số đếm, không hiện tên hay email học sinh.", "Chiffres réels de FRACILE : qui arrive, qui reste, qui paie, ce qu'ils étudient. Uniquement des comptages, sans nom ni e-mail.", "FRACILE's real numbers: who arrives, who stays, who pays, what they study. Counts only, no names or emails.")}>
         <button type="button" onClick={tai} disabled={dang}
-          className="flex items-center gap-2 rounded-xl border-0 bg-primary-soft px-3 py-2 text-sm font-bold text-primary disabled:opacity-60">
+          className={NUT_DAI}>
           {dang ? <Loader2 size={15} className="animate-spin" /> : <RefreshCw size={15} />} {tr("Tải lại", "Actualiser", "Refresh")}
         </button>
-      </div>
-      {luc && <p className="m-0 mt-2 text-xs text-soft">{tr("Cập nhật lúc", "Mis à jour à", "Updated at")} {luc.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })} · {tr("tính từ", "depuis le", "since")} {d?.tong?.dau_tien ? ngayNgan(d.tong.dau_tien) + "/" + String(d.tong.dau_tien).slice(0, 4) : "–"}</p>}
+      </DaiDauTrang>
+      {luc && <p className="m-0 text-xs text-soft">{tr("Cập nhật lúc", "Mis à jour à", "Updated at")} {luc.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })} · {tr("tính từ", "depuis le", "since")} {d?.tong?.dau_tien ? ngayNgan(d.tong.dau_tien) + "/" + String(d.tong.dau_tien).slice(0, 4) : "–"}</p>}
 
       {loi && <p className="m-0 mt-4 flex items-start gap-2 rounded-xl bg-danger-soft p-3 text-sm text-danger"><CircleAlert size={16} className="mt-0.5 shrink-0" /> {loi}</p>}
       {!d && !loi && <p className="m-0 mt-8 flex items-center gap-2 text-sm text-soft"><Loader2 size={16} className="animate-spin" /> {tr("Đang tính…", "Calcul…", "Computing…")}</p>}

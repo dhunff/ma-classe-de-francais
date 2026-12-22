@@ -78,7 +78,7 @@ export default function QuanLyVip({ thu }) {
   const Cot = (p) => <TieuDeCot sx={sx} setSx={setSx} {...p} />;
 
   return (
-    <section className="mb-6 rounded-3xl border border-solid border-line bg-surface p-4">
+    <section className="mb-6 rounded-2xl border border-solid border-line bg-surface shadow-sm p-4">
       <div className="mb-3 flex flex-wrap items-center gap-3">
         <span className="grid h-10 w-10 place-items-center rounded-2xl bg-warn-soft text-warn"><Crown size={20} /></span>
         <div className="min-w-0 flex-1">

@@ -32,7 +32,7 @@ export default function HoatDongChuoi({ uid }) {
   const L = LOAI();
 
   return (
-    <div className="rounded-3xl border border-solid border-line bg-surface p-5">
+    <div className="rounded-2xl border border-solid border-line bg-surface shadow-sm p-5">
       <h3 className="m-0 flex items-center gap-2 text-base font-extrabold text-ink"><Flame size={18} className="text-orange-500" /> {tr("Hoạt động giữ chuỗi", "Activité de la série", "Streak activity")}</h3>
       <p className="m-0 mt-1 text-xs text-soft">{tr("Mọi việc tính vào chuỗi ngày học: bài tập, thi thử, Flashcard, Thách đấu, Lộ trình, Nghe & Nói, Ngữ pháp, Bài luyện của tôi.", "Tout ce qui compte pour la série.", "Everything that counts toward the streak.")}</p>
       {hd === undefined ? <p className="m-0 mt-3 text-sm text-soft">{tr("Đang tải…", "Chargement…", "Loading…")}</p>

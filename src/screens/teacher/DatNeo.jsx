@@ -6,6 +6,8 @@ import { chuThuan, kiemNeo } from "../../shared/neoNguLieu.js";
 import NeoNguLieu from "../student/NeoNguLieu.jsx";
 import ChonDoanVan from "./ChonDoanVan.jsx";
 import { tr } from "../../shared/i18n.jsx";
+import DaiDauTrang, { NUT_DAI } from "../../shared/DaiDauTrang.jsx";
+import { THE_BAM, HinhChim } from "../../shared/TheNoiDung.jsx";
 
 /* Đặt neo — màn của giáo viên. Làm lại giao diện 07/10.
  *
@@ -95,7 +97,7 @@ function SoanNeo({ bai, cau, so, neoCu, onXong }) {
 
       {/* ── Phải: neo hiện tại ── */}
       <aside className="grid gap-4 xl:sticky xl:top-4">
-        <section className="rounded-3xl border border-solid border-line bg-surface p-5">
+        <section className="rounded-2xl border border-solid border-line bg-surface p-5 shadow-sm">
           <p className={nhan}>{tr("Đoạn chứa đáp án", "Passage de la réponse", "Answer passage")}</p>
           <p className="m-0 mt-1.5 text-sm leading-relaxed text-ink">
             {neo.trich ? <span className="rounded bg-ok-soft px-1">« {neo.trich} »</span> : <span className="text-soft">{tr("Chưa đặt.", "Non défini.", "Not set.")}</span>}
@@ -137,7 +139,7 @@ function SoanNeo({ bai, cau, so, neoCu, onXong }) {
         </section>
 
         {neo.trich && tinh.ok && (
-          <section className="rounded-3xl border border-solid border-line bg-surface p-5">
+          <section className="rounded-2xl border border-solid border-line bg-surface p-5 shadow-sm">
             <p className={`${nhan} flex items-center gap-1.5`}><Eye size={13} /> {tr("Học sinh sẽ thấy", "Ce que verra l'élève", "What students will see")}</p>
             <p className="m-0 mt-1 text-xs text-soft">{tr("Khi học sinh chọn bẫy đầu tiên.", "Quand l'élève choisit le premier piège.", "When a student picks the first trap.")}</p>
             <div className="mcf-scroll mt-3 max-h-80 overflow-y-auto">
@@ -245,16 +247,13 @@ export default function DatNeo() {
 
   /* ── Danh sách bài ── */
   return (
-    <div className="mx-auto max-w-6xl py-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="m-0 text-2xl font-extrabold tracking-tight text-ink">{tr("Neo ngữ liệu", "Repères dans le texte", "Text anchors")}</h1>
-          <p className="m-0 mt-1 text-sm text-soft">{tr("Chỉ ra chỗ trong bài chứa câu trả lời, và chỗ đã dụ học sinh chọn sai.", "Montrez où se trouve la réponse et ce qui a induit l'élève en erreur.", "Show where the answer is and what misled the student.")}</p>
-        </div>
-        <button type="button" onClick={tai} className={nutPhu}><RefreshCw size={14} /> {tr("Tải lại", "Recharger", "Reload")}</button>
-      </div>
+    <div className="mx-auto max-w-6xl pb-16">
+      <DaiDauTrang kieu="gv_neo" cam="quyet-tam" gon tieuDe={tr("Neo ngữ liệu", "Repères dans le texte", "Text anchors")}
+        moTa={tr("Chỉ ra chỗ trong bài chứa câu trả lời, và chỗ đã dụ học sinh chọn sai.", "Montrez où se trouve la réponse et ce qui a induit l'élève en erreur.", "Show where the answer is and what misled the student.")}>
+        <button type="button" onClick={tai} className={NUT_DAI}><RefreshCw size={14} /> {tr("Tải lại", "Recharger", "Reload")}</button>
+      </DaiDauTrang>
 
-      <div className="mt-6 flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-[220px] flex-1">
           <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-soft" />
           <input value={tim} onChange={(e) => setTim(e.target.value)} placeholder={tr("Tìm bài…", "Rechercher un exercice…", "Search exercises…")}
@@ -278,7 +277,8 @@ export default function DatNeo() {
           {loc.map((x) => (
             <li key={x.id}>
               <button type="button" onClick={() => { setBaiId(x.id); setCauId(null); }}
-                className="flex h-full w-full cursor-pointer flex-col rounded-3xl border border-solid border-line bg-surface p-5 text-left font-sans transition-shadow hover:shadow-md">
+                className={`${THE_BAM} flex h-full w-full cursor-pointer flex-col p-5 text-left font-sans`}>
+                <HinhChim Icon={Anchor} size={88} />
                 <span className="flex items-center gap-2">
                   <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-bold text-primary">{x.level}</span>
                   <span className="text-xs text-soft">{(x.questions ?? []).length} {tr("câu", "questions", "questions")}</span>

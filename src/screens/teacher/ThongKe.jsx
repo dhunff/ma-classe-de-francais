@@ -32,6 +32,7 @@ import {
 import { C } from "../../shared/tokens.js";
 import { supabase } from "../../storageShim.js";
 import { tr } from "../../shared/i18n.jsx";
+import DaiDauTrang, { NUT_DAI } from "../../shared/DaiDauTrang.jsx";
 
 const NGUONG_DAT = 50;
 const NGAY = 86400000;
@@ -51,7 +52,7 @@ const hopThoai = {
   contentStyle: { background: C.surface, border: `1px solid ${C.line}`, borderRadius: 12, color: C.ink, fontSize: 12.5, boxShadow: "0 8px 24px -12px rgba(0,0,0,.25)" },
   itemStyle: { color: C.ink }, labelStyle: { color: C.soft, fontWeight: 700 },
 };
-const THE = "min-w-0 rounded-2xl border border-solid border-line bg-surface p-4 sm:p-5";
+const THE = "min-w-0 rounded-2xl border border-solid border-line bg-surface p-4 shadow-sm sm:p-5";
 const NHAN = "m-0 mb-3 text-[13px] font-extrabold text-ink";
 const NUT = "inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-solid border-line bg-surface px-3 py-2 font-sans text-[13px] font-bold text-ink transition-colors duration-150 hover:bg-surface2";
 
@@ -65,7 +66,7 @@ async function taiDuLieu() {
   return { luot: a.data, bai: Object.fromEntries((e.data ?? []).map((x) => [x.id, x])) };
 }
 
-export default function ThongKe({ accounts = [], thu = null }) {
+export default function ThongKe({ accounts = [], thu = null, onTaiLai }) {
   const [duLieu, setDuLieu] = useState(thu);
   const [ky, setKy] = useState(7);          // 7 | 30 | 0 (từ đầu tới nay)
   const [chon, setChon] = useState(null);   // học sinh đang xem nhanh
@@ -81,7 +82,7 @@ export default function ThongKe({ accounts = [], thu = null }) {
 
   return (
     <div className="grid gap-4 font-sans">
-      <ThanhCongCu ky={ky} setKy={setKy} dongBo={dongBo} tk={tk} accounts={accounts} bai={duLieu?.bai} />
+      <ThanhCongCu ky={ky} setKy={setKy} dongBo={dongBo} tk={tk} accounts={accounts} bai={duLieu?.bai} onTaiLai={onTaiLai} />
       {duLieu?.loi && (
         <div className="rounded-2xl bg-danger-soft p-4 text-sm text-danger">
           {tr("Không đọc được lượt làm bài:", "Impossible de lire les tentatives :", "Couldn't load attempts:")} {duLieu.loi}
@@ -252,7 +253,7 @@ function loiDongBo(ma) {
 }
 
 /* ── Thanh công cụ ── */
-function ThanhCongCu({ ky, setKy, dongBo, tk, accounts, bai }) {
+function ThanhCongCu({ ky, setKy, dongBo, tk, accounts, bai, onTaiLai }) {
   const [bao, setBao] = useState("");
   const { tat, tuDong, doiTuDong, trangThai, luc, url, chay } = dongBo;
   const dang = trangThai === "dang";
@@ -262,12 +263,12 @@ function ThanhCongCu({ ky, setKy, dongBo, tk, accounts, bai }) {
   };
   const ky_ = [[7, tr("7 ngày qua", "7 derniers jours", "Last 7 days")], [30, tr("30 ngày qua", "30 derniers jours", "Last 30 days")], [0, tr("Từ đầu tới nay", "Depuis le début", "All time")]];
   return (
+    <div>
+    <DaiDauTrang kieu="gv_so_lieu" cam="yeah" gon tieuDe={tr("Thống kê lớp", "Statistiques de la classe", "Class statistics")} moTa={new Date().toLocaleDateString("vi-VN", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" })}>
+      {onTaiLai && <button type="button" onClick={onTaiLai} className={NUT_DAI}><RefreshCw size={14} /> {tr("Tải lại", "Recharger", "Reload")}</button>}
+    </DaiDauTrang>
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex min-w-0 flex-wrap items-center gap-3">
-        <div className="min-w-0">
-          <h2 className="m-0 text-lg font-extrabold text-ink">{tr("Thống kê lớp", "Statistiques de la classe", "Class statistics")}</h2>
-          <p className="m-0 text-xs text-soft">{new Date().toLocaleDateString("vi-VN", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" })}</p>
-        </div>
         <div role="tablist" className="flex rounded-xl bg-surface2 p-1">
           {ky_.map(([v, ten]) => (
             <button key={v} type="button" role="tab" aria-selected={ky === v} onClick={() => setKy(v)}
@@ -305,6 +306,7 @@ function ThanhCongCu({ ky, setKy, dongBo, tk, accounts, bai }) {
         <button type="button" onClick={() => tk && xuatCsv(tk, bai)} className={NUT}><Download size={15} />{tr("Tải CSV", "Télécharger CSV", "Download CSV")}</button>
       </div>
       {bao && <p className="m-0 w-full text-right text-xs font-semibold text-soft" role="status">{bao}</p>}
+    </div>
     </div>
   );
 }

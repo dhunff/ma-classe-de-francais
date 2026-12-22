@@ -1,9 +1,11 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { FileCheck2, ChevronDown, ChevronUp, Check, Loader2, Rocket, BookOpen } from "lucide-react";
+import { ChevronDown, ChevronUp, Check, Loader2, Rocket, BookOpen } from "lucide-react";
 import { supabase } from "../../storageShim.js";
 import { loadAssignments } from "../../shared/exerciseStore.js";
 import { LEVEL_COLORS } from "../../shared/tokens.js";
 import { useT } from "../../shared/i18n.jsx";
+import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
+import { THE_NEN } from "../../shared/TheNoiDung.jsx";
 
 /* Duyệt bài nháp (02/10) — /professeur/duyet-nhap.
  *
@@ -68,13 +70,8 @@ export default function DuyetNhap() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl px-4 pb-24 pt-6 font-sans">
-      <header className="mb-5">
-        <h1 className="m-0 flex items-center gap-2 text-2xl font-extrabold tracking-tight text-ink">
-          <FileCheck2 size={24} className="text-primary" />{t("nav.drafts")}
-        </h1>
-        <p className="m-0 mt-1 text-sm text-soft">{t("drafts.subtitle")}</p>
-      </header>
+    <div className="mx-auto max-w-5xl pb-16 font-sans">
+      <DaiDauTrang kieu="gv_duyet" cam="ok" gon tieuDe={t("nav.drafts")} moTa={t("drafts.subtitle")} />
 
       {vuaXong.length > 0 && (
         <div className="mb-4 rounded-2xl bg-ok-soft px-4 py-3 text-sm text-ink" role="status">
@@ -100,7 +97,7 @@ export default function DuyetNhap() {
           </h2>
           <ul className="m-0 flex list-none flex-col gap-2 p-0">
             {bai.map((b) => (
-              <li key={b.id} className="overflow-hidden rounded-2xl border border-solid border-line bg-surface">
+              <li key={b.id} className={`${THE_NEN} overflow-hidden`}>
                 <div className="flex flex-wrap items-center gap-3 p-4">
                   <button type="button" onClick={() => setMo(mo === b.id ? null : b.id)}
                     className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 border-0 bg-transparent p-0 text-left font-sans">

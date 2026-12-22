@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Flag, Check, RotateCcw, ExternalLink, Pencil } from "lucide-react";
+import { Check, RotateCcw, ExternalLink, Pencil } from "lucide-react";
 import { supabase } from "../../storageShim.js";
 import { tr } from "../../shared/i18n.jsx";
+import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
 import { TAT_CA, timCau, laySua, napSuaNguPhap } from "../../content/nguPhap/index.js";
 import SuaCauNguPhap from "./SuaCauNguPhap.jsx";
 import BaoLoiBaiLuyen from "./BaoLoiBaiLuyen.jsx";
@@ -17,9 +18,9 @@ export default function BaoLoiNguPhap() {
   const [tim, setTim] = useSearchParams();
   const tab = tim.get("tab") === "bai" ? "bai" : "ngu_phap";
   return (
-    <div className="mx-auto max-w-4xl px-4 pb-24 pt-6">
-      <h1 className="m-0 flex items-center gap-2 text-2xl font-extrabold text-ink"><Flag size={22} className="text-primary" /> {tr("Báo lỗi & góp ý", "Signalements", "Reports")}</h1>
-      <div role="tablist" className="mt-4 inline-flex gap-1 rounded-full bg-surface2 p-1">
+    <div className="mx-auto max-w-5xl pb-16">
+      <DaiDauTrang kieu="gv_duyet" cam="xin-loi" gon tieuDe={tr("Báo lỗi & góp ý", "Signalements", "Reports")} />
+      <div role="tablist" className="inline-flex gap-1 rounded-full bg-surface2 p-1">
         {[["ngu_phap", tr("Học ngữ pháp", "Grammaire", "Grammar")], ["bai", tr("Bài luyện", "Exercices", "Exercises")]].map(([k, nhan]) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTim(k === "bai" ? { tab: "bai" } : {}, { replace: true })}
             className={`h-9 cursor-pointer rounded-full border-0 px-4 font-sans text-sm font-bold ${tab === k ? "bg-surface text-ink shadow-sm" : "bg-transparent text-soft hover:text-ink"}`}>{nhan}</button>
@@ -76,7 +77,7 @@ function BaoLoiNguPhapDs() {
             {hien.map((r) => {
               const cau = timCau(r.ma_bai, r.cau);
               return (
-                <li key={r.id} className={`rounded-2xl border border-solid p-4 ${r.da_xu_ly ? "border-line bg-surface opacity-70" : "border-warn/40 bg-surface"}`}>
+                <li key={r.id} className={`rounded-2xl border border-solid p-4 shadow-sm ${r.da_xu_ly ? "border-line bg-surface opacity-70" : "border-warn/40 bg-surface"}`}>
                   <div className="flex flex-wrap items-center gap-2 text-xs text-soft">
                     <span className="font-bold text-ink">{tenBai[r.ma_bai] ?? r.ma_bai}</span>
                     <span>· {new Date(r.tao_luc).toLocaleString()}</span>

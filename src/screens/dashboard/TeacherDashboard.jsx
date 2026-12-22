@@ -1,6 +1,10 @@
 import React from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { Users, BookOpen, Inbox } from "lucide-react";
-import { Card, StatTile, EmptyState, Rise } from "./parts.jsx";
+import { EmptyState, Rise } from "./parts.jsx";
+import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
+import { THE_NEN, THE_BAM, HinhChim, OMau, ChanThe } from "../../shared/TheNoiDung.jsx";
+import { tr } from "../../shared/i18n.jsx";
 import { totalScore, fmtDate } from "../../shared/exercises.js";
 
 /* Trang chủ giáo viên.
@@ -23,6 +27,7 @@ import { totalScore, fmtDate } from "../../shared/exercises.js";
    dưới vẫn ghi rõ từng dòng. */
 
 export default function TeacherDashboard({ exercises, submissions, accounts, t, onOpen }) {
+  const navigate = useNavigate();
   const exById = new Map(exercises.map((ex) => [ex.id, ex]));
 
   const recent = [...submissions]
@@ -31,30 +36,31 @@ export default function TeacherDashboard({ exercises, submissions, accounts, t, 
     .slice(0, 6);
 
   return (
-    /* Cùng vỏ nền với trang chủ học sinh: nền chuyển sắc rất nhạt để thẻ nền
-       mờ có thứ để nổi lên trên. Bản tối ăn theo token nên không đen thuần. */
-    <div className="-mx-4 -mt-6 min-h-full bg-gradient-to-br from-[#eef2f6] to-[#f4f7fa] px-4 pt-6 md:-mx-6 md:px-6 dark:from-bg dark:to-surface2">
-      <div className="mx-auto flex max-w-6xl flex-col gap-4">
-        <Rise delay={0}>
-          <section className="rounded-3xl bg-surface/80 p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-md">
-            <p className="m-0 text-sm font-semibold text-soft">{t("dash.hello")}</p>
-            <h1 className="m-0 mt-1 text-3xl font-extrabold tracking-tight text-ink">
-              {t("header.teacher")}
-            </h1>
-          </section>
-        </Rise>
+    <div className="mx-auto max-w-6xl pb-10">
+        <DaiDauTrang kieu="gv_chu" cam="chao" gon nhan={t("dash.hello")} tieuDe={t("header.teacher")}
+          moTa={tr("Bài tập, học sinh và những bài vừa nộp.", "Vos exercices, vos élèves et les derniers rendus.", "Your exercises, your students and the latest submissions.")} />
 
-        {/* Hai ô, nên `sm:grid-cols-2`. Để nguyên `grid-cols-3` thì hai ô co
-            lại còn hai phần ba hàng và chừa một khoảng trống bên phải — mắt
-            đọc đó là "thiếu mất một ô", tức là đúng cái vừa gỡ, nhưng dưới
-            dạng một lỗi dựng. */}
+        {/* Hai ô, nên `sm:grid-cols-2`: để `grid-cols-3` thì chừa một khoảng trống bên phải. */}
         <Rise delay={80} className="grid gap-4 sm:grid-cols-2">
-          <StatTile Icon={Users} label={t("nav.students")} value={accounts.length} />
-          <StatTile Icon={BookOpen} label={t("nav.exercises")} value={exercises.length} />
+          {[["/professeur/eleves", Users, t("nav.students"), accounts.length, "from-sky-700 to-blue-600", tr("Xem học sinh", "Voir les élèves", "View students")],
+            ["/professeur/exercices", BookOpen, t("nav.exercises"), exercises.length, "from-indigo-700 to-violet-600", tr("Mở bài tập", "Ouvrir les exercices", "Open exercises")]].map(([to, Icon, nhan, so, mau, moi]) => (
+            <Link key={to} to={to} className={`${THE_BAM} flex h-full flex-col p-5 no-underline`}>
+              <HinhChim Icon={Icon} />
+              <span className="flex items-center gap-4">
+                <OMau mau={mau} Icon={Icon} />
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold text-soft">{nhan}</span>
+                  <span className="block text-3xl font-extrabold leading-tight tabular-nums text-ink">{so}</span>
+                </span>
+              </span>
+              <ChanThe mau={mau}>{moi}</ChanThe>
+            </Link>
+          ))}
         </Rise>
 
-        <Rise delay={160}>
-        <Card title={t("dash.recent_submissions")}>
+        <Rise delay={160} className="mt-4">
+        <section className={`${THE_NEN} p-5`}>
+          <h2 className="m-0 mb-2 text-base font-extrabold text-ink">{t("dash.recent_submissions")}</h2>
         {recent.length === 0 ? (
           <EmptyState
             Icon={Inbox}
@@ -64,16 +70,16 @@ export default function TeacherDashboard({ exercises, submissions, accounts, t, 
         ) : (
           /* list-none và p-0 là bắt buộc: preflight bị tắt nên <ul> giữ nguyên
              chấm đầu dòng và thụt lề mặc định của trình duyệt. */
-          <ul className="m-0 flex list-none flex-col divide-y divide-solid divide-line p-0">
+          <ul className="m-0 list-none p-0">
             {recent.map((s) => {
               const ex = exById.get(s.exerciseId);
               const { score, max, pending } = totalScore(s, ex);
               return (
-                <li key={s.id}>
+                <li key={s.id} className="border-0 border-t border-solid border-line first:border-t-0">
                   <button
                     type="button"
-                    onClick={() => onOpen?.(ex)}
-                    className="flex w-full cursor-pointer items-center gap-3 border-0 bg-transparent py-3 text-left transition-colors hover:bg-surface2"
+                    onClick={() => (onOpen ? onOpen(ex) : navigate("/professeur/exercices"))}
+                    className="flex w-full cursor-pointer items-center gap-3 rounded-xl border-0 bg-transparent px-2 py-3 text-left font-sans transition-colors hover:bg-surface2"
                   >
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-bold text-ink">{s.student}</span>
@@ -94,9 +100,8 @@ export default function TeacherDashboard({ exercises, submissions, accounts, t, 
             })}
           </ul>
         )}
-        </Card>
+        </section>
         </Rise>
-      </div>
     </div>
   );
 }

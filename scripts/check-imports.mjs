@@ -4,6 +4,7 @@
    `npm run build` vẫn xanh. */
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, extname } from "node:path";
+import { createRequire } from "node:module";
 
 const files = [];
 (function walk(dir) {
@@ -223,6 +224,29 @@ for (const file of files) {
     console.log(`FAIL  ${file}`);
     for (const [n, kind] of missing) console.log(`        ${n}  — dùng ở ${kind} nhưng không import, không định nghĩa`);
   }
+}
+
+/* 22/12: phép dò trên xét « có khai báo ở ĐÂU ĐÓ trong file », nên màn học sinh của
+   giáo viên gọi t("…") mà thiếu `const t = useT()` vẫn xanh (hàm khác cùng file có
+   khai báo t), và trang trắng lúc mở. Babel cho biết tên nào thật sự nằm ngoài mọi
+   PHẠM VI, nên bắt được đúng trường hợp đó. */
+const babel = createRequire(import.meta.url)("@babel/core");
+const TRINH_DUYET = new Set([...GLOBALS, ...Object.getOwnPropertyNames(globalThis),
+  "undefined", "CSS", "NodeFilter"]);
+for (const file of files) {
+  const cay = babel.parseSync(readFileSync(file, "utf8"), {
+    filename: file, configFile: false, babelrc: false, parserOpts: { plugins: ["jsx"] },
+  });
+  babel.traverse(cay, {
+    Program(p) {
+      for (const [ten, nut] of Object.entries(p.scope.globals)) {
+        if (TRINH_DUYET.has(ten)) continue;
+        problems++;
+        console.log(`FAIL  ${file}:${nut.loc.start.line}  ${ten}: không khai báo trong phạm vi này`);
+      }
+      p.stop();
+    },
+  });
 }
 
 console.log(problems ? `\n${problems} định danh thiếu` : "\nKhông có định danh nào thiếu");

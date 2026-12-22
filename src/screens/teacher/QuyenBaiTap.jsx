@@ -136,7 +136,7 @@ export default function QuyenBaiTap({ accounts, exercises }) {
   };
 
   return (
-    <section className="mt-6 rounded-3xl border border-solid border-line bg-surface p-5">
+    <section className="mt-6 rounded-2xl border border-solid border-line bg-surface shadow-sm p-5">
       <div className="flex flex-wrap items-center gap-3">
         <span className="grid h-10 w-10 place-items-center rounded-2xl bg-primary-soft text-primary"><KeyRound size={20} /></span>
         <div className="min-w-0 flex-1">

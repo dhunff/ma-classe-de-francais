@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { Ban, Loader2, Unlock } from "lucide-react";
 import { supabase } from "../../storageShim.js";
 import { tr } from "../../shared/i18n.jsx";
+import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
+import { THE_NEN, HinhChim } from "../../shared/TheNoiDung.jsx";
 
 /* « Danh sách đen » (09/11, migration 197, theo chủ dự án).
  *
@@ -66,11 +68,12 @@ export default function DanhSachDen({ thu }) {
   };
 
   return (
-    <div className="mx-auto max-w-3xl px-4 pb-24 pt-6">
-      <h1 className="m-0 flex items-center gap-2 text-2xl font-extrabold text-ink"><Ban size={22} className="text-danger" /> {tr("Danh sách đen", "Liste noire", "Blocklist")}</h1>
-      <p className="m-0 mt-1 text-sm text-soft">{tr("Email trong danh sách không đăng nhập được, kể cả bằng Google, và không đăng ký tài khoản mới được. Dữ liệu học tập của người đó vẫn giữ nguyên.", "Les adresses listées ne peuvent ni se connecter (Google compris) ni créer de compte. Leurs données sont conservées.", "Listed emails can't sign in (Google included) or create an account. Their data is kept.")}</p>
+    <div className="mx-auto max-w-5xl pb-16">
+      <DaiDauTrang kieu="gv_chan" cam="hum" gon tieuDe={tr("Danh sách đen", "Liste noire", "Blocklist")}
+        moTa={tr("Email trong danh sách không đăng nhập được, kể cả bằng Google, và không đăng ký tài khoản mới được. Dữ liệu học tập của người đó vẫn giữ nguyên.", "Les adresses listées ne peuvent ni se connecter (Google compris) ni créer de compte. Leurs données sont conservées.", "Listed emails can't sign in (Google included) or create an account. Their data is kept.")} />
 
-      <form onSubmit={chan} className="mt-5 grid gap-3 rounded-2xl border border-solid border-line bg-surface p-4">
+      <form onSubmit={chan} className={`${THE_NEN} grid gap-3 p-5`}>
+        <HinhChim Icon={Ban} tren />
         <label className="grid gap-1.5">
           <span className="text-xs font-extrabold text-ink">Email</span>
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="ten@vidu.com" autoComplete="off"
@@ -95,7 +98,7 @@ export default function DanhSachDen({ thu }) {
         : (
           <ul className="m-0 mt-5 grid list-none gap-2 p-0">
             {ds.map((r) => (
-              <li key={r.id} className="flex flex-wrap items-center gap-3 rounded-2xl border border-solid border-line bg-surface px-4 py-3">
+              <li key={r.id} className={`${THE_NEN} flex flex-wrap items-center gap-3 px-4 py-3`}>
                 <div className="min-w-0 flex-1">
                   <p className="m-0 truncate text-sm font-bold text-ink">{r.email}</p>
                   <p className="m-0 text-xs text-soft">

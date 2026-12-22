@@ -9,6 +9,8 @@ import {
   docTheDeSoan, themThe, suaThe, xoaThe, bocDong, dsHocSinhCapQuyen, dsQuyenBo, datQuyenBo,
 } from "../../shared/boTheGiaoVien.js";
 import { tr } from "../../shared/i18n.jsx";
+import DaiDauTrang, { NUT_DAI, NUT_DAI_CHINH } from "../../shared/DaiDauTrang.jsx";
+import { THE_BAM, HinhChim } from "../../shared/TheNoiDung.jsx";
 
 /* Soạn Flashcard — màn của giáo viên. Làm lại giao diện 07/10.
  *
@@ -350,7 +352,7 @@ function SoanMotBo({ bo: boGoc, onQuay, onDoi }) {
 
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[340px_1fr]">
         {/* ── Thêm thẻ ── */}
-        <section className="rounded-3xl border border-solid border-line bg-surface p-5 lg:sticky lg:top-4">
+        <section className="rounded-2xl border border-solid border-line bg-surface p-5 shadow-sm lg:sticky lg:top-4">
           <div role="tablist" className="inline-flex gap-1 rounded-full bg-surface2 p-1">
             {[["mot", tr("Từng thẻ", "Carte par carte", "One card")], ["lo", tr("Dán nhiều dòng", "Coller plusieurs lignes", "Paste many lines")]].map(([k, n]) => (
               <button key={k} type="button" role="tab" aria-selected={che === k} onClick={() => setChe(k)}
@@ -469,17 +471,12 @@ export default function SoanBoThe() {
 
   const hien = (ds ?? []).filter((b) => loc === "tat" || b.kyNang === loc);
   return (
-    <div className="mx-auto max-w-6xl py-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="m-0 text-2xl font-extrabold tracking-tight text-ink">{tr("Soạn Flashcard", "Créer des flashcards", "Flashcard editor")}</h1>
-          <p className="m-0 mt-1 text-sm text-soft">{tr("Bộ đang công khai hiện ở mục Flashcard của học sinh.", "Les paquets publiés apparaissent dans « Flashcards » chez les élèves.", "Published decks appear in students' Flashcards.")}</p>
-        </div>
-        <div className="flex gap-2">
-          <button type="button" onClick={tai} className={nutPhu}><RefreshCw size={14} /> {tr("Tải lại", "Recharger", "Reload")}</button>
-          <button type="button" onClick={() => setTao(true)} className={nutChinh}><Plus size={14} /> {tr("Bộ mới", "Nouveau paquet", "New deck")}</button>
-        </div>
-      </div>
+    <div className="mx-auto max-w-6xl pb-16">
+      <DaiDauTrang kieu="gv_the" cam="hoc" gon tieuDe={tr("Soạn Flashcard", "Créer des flashcards", "Flashcard editor")}
+        moTa={tr("Bộ đang công khai hiện ở mục Flashcard của học sinh.", "Les paquets publiés apparaissent dans « Flashcards » chez les élèves.", "Published decks appear in students' Flashcards.")}>
+          <button type="button" onClick={tai} className={NUT_DAI}><RefreshCw size={14} /> {tr("Tải lại", "Recharger", "Reload")}</button>
+          <button type="button" onClick={() => setTao(true)} className={NUT_DAI_CHINH}><Plus size={14} /> {tr("Bộ mới", "Nouveau paquet", "New deck")}</button>
+      </DaiDauTrang>
 
       {tao && <KhungTaoBo onHuy={() => setTao(false)} onXong={() => { setTao(false); tai(); }} />}
       {loi && <p className="m-0 mt-4 rounded-xl bg-danger-soft px-4 py-3 text-sm font-semibold text-danger">{loi}</p>}
@@ -505,7 +502,7 @@ export default function SoanBoThe() {
         </div>
       ) : (
         <>
-          <div role="tablist" className="mt-6 flex flex-wrap gap-2">
+          <div role="tablist" className="flex flex-wrap gap-2">
             {[{ ma: "tat", ten: tr("Tất cả", "Tous", "All") }, ...KY_NANG].map((k) => {
               const n = k.ma === "tat" ? ds.length : ds.filter((b) => b.kyNang === k.ma).length;
               return (
@@ -525,12 +522,13 @@ export default function SoanBoThe() {
           ) : (
             <ul className="m-0 mt-5 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
               {hien.map((b) => (
-                <li key={b.id} className="flex flex-col rounded-3xl border border-solid border-line bg-surface p-5 transition-shadow hover:shadow-md">
+                <li key={b.id} className={`${THE_BAM} flex flex-col p-5`}>
+                  <HinhChim Icon={Layers} size={88} />
                   <div className="flex items-center gap-2">
                     <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-bold text-primary">{tenKN(b.kyNang)}</span>
                     <button type="button" onClick={() => doiCongKhai(b)} title={b.congKhai ? tr("Bấm để chuyển về nháp", "Cliquer pour repasser en brouillon", "Click to make it a draft") : tr("Bấm để công khai", "Cliquer pour publier", "Click to publish")}
                       className={`ml-auto inline-flex cursor-pointer items-center gap-1 rounded-full border-0 px-2.5 py-1 font-sans text-xs font-bold ${b.congKhai ? "bg-ok-soft text-ok" : "bg-warn-soft text-warn"}`}>
-                      {b.congKhai ? <><Eye size={12} /> {tr("Công khai", "Publié", "Published")}</> : <><EyeOff size={12} /> Nháp</>}
+                      {b.congKhai ? <><Eye size={12} /> {tr("Công khai", "Publié", "Published")}</> : <><EyeOff size={12} /> {tr("Nháp", "Brouillon", "Draft")}</>}
                     </button>
                   </div>
                   <button type="button" onClick={() => setDangMo(b)} className="mt-3 flex-1 cursor-pointer border-0 bg-transparent p-0 text-left font-sans">

@@ -192,7 +192,7 @@ export function DanhSachHocSinh({ accounts, exercises, onMo, onDoi }) {
   const nutPhu = "grid h-8 w-8 cursor-pointer place-items-center rounded-lg border border-solid border-line bg-surface text-ink hover:border-primary hover:text-primary";
 
   return (
-    <div className="rounded-3xl border border-solid border-line bg-surface p-4">
+    <div className="rounded-2xl border border-solid border-line bg-surface shadow-sm p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h3 className="m-0 text-[13px] font-extrabold text-ink">{tr("Theo dõi học sinh", "Suivi des élèves", "Student tracking")}</h3>
         <div className="flex flex-wrap items-center gap-2">
@@ -308,7 +308,7 @@ export function ChiTietHocSinh({ acc, exercises, onDoi, back }) {
       <button type="button" onClick={back} className="inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-xl border border-solid border-line bg-surface px-3 py-2 font-sans text-sm font-bold text-ink">
         <ChevronLeft size={16} /> {tr("Danh sách học sinh", "Liste des élèves", "Student list")}
       </button>
-      <div className="flex flex-wrap items-center gap-4 rounded-3xl bg-gradient-to-br from-blue-600 to-violet-600 p-5 text-white">
+      <div className="flex flex-wrap items-center gap-4 rounded-3xl bg-gradient-to-br from-blue-700 via-blue-600 to-violet-700 p-5 text-white">
         <span className="grid h-16 w-16 place-items-center rounded-full bg-white/20 text-2xl font-extrabold">{acc.name.charAt(0).toUpperCase()}</span>
         <div className="min-w-0 flex-1">
           <h2 className="m-0 text-2xl font-extrabold">{acc.name}</h2>
@@ -330,7 +330,7 @@ export function ChiTietHocSinh({ acc, exercises, onDoi, back }) {
             </div>
           )}
           {r?.thi && (
-            <div className="rounded-3xl border border-solid border-line bg-surface p-5">
+            <div className="rounded-2xl border border-solid border-line bg-surface shadow-sm p-5">
               <h3 className="m-0 mb-3 text-base font-extrabold text-ink">{tr("Thi thử gần nhất", "Dernier examen blanc", "Latest mock exam")}: {r.thi.title}</h3>
               <div className="flex flex-wrap gap-2">
                 {Object.entries(r.thi.phan).map(([k, v]) => (
@@ -346,7 +346,7 @@ export function ChiTietHocSinh({ acc, exercises, onDoi, back }) {
           {ct === null && <p className="m-0 text-sm font-bold text-danger">{tr("Không đọc được chi tiết.", "Détails indisponibles.", "Couldn't load details.")}</p>}
           {ct && (
             <div className="grid gap-4 lg:grid-cols-2">
-              <div className="rounded-3xl border border-solid border-line bg-surface p-5">
+              <div className="rounded-2xl border border-solid border-line bg-surface shadow-sm p-5">
                 <h3 className="m-0 mb-3 text-base font-extrabold text-ink">{tr("Điểm theo kỹ năng", "Par compétence", "By skill")}</h3>
                 {!Object.keys(ct.theo_ky_nang).length && <p className="m-0 text-sm text-soft">{tr("Chưa có bài chấm điểm.", "Aucun exercice noté.", "No graded work yet.")}</p>}
                 <div className="grid gap-2.5">
@@ -368,7 +368,7 @@ export function ChiTietHocSinh({ acc, exercises, onDoi, back }) {
                   ))}
                 </ol>
               </div>
-              <div className="rounded-3xl border border-solid border-line bg-surface p-5">
+              <div className="rounded-2xl border border-solid border-line bg-surface shadow-sm p-5">
                 <h3 className="m-0 mb-3 text-base font-extrabold text-ink">{tr("Lượt làm gần đây", "Activité récente", "Recent attempts")}</h3>
                 {!ct.luot.length && <p className="m-0 text-sm text-soft">{tr("Chưa nộp bài nào.", "Aucun envoi.", "No submissions yet.")}</p>}
                 <div className="grid gap-2">

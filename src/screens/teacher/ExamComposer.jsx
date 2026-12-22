@@ -9,6 +9,8 @@ import { loadExams, saveExam, deleteExam, cotGrilleSanSang, luuThuTuDe } from ".
 import { EXAM_STRUCTURE, khongCham, LA_TCF, tenKyThi } from "../exam/examPaper.js";
 import GrilleEditor, { grilleLuuDuoc } from "./GrilleEditor.jsx";
 import { tr } from "../../shared/i18n.jsx";
+import DaiDauTrang, { NUT_DAI_CHINH } from "../../shared/DaiDauTrang.jsx";
+import { THE_NEN } from "../../shared/TheNoiDung.jsx";
 
 /* Soạn đề thi thử — màn hình của giáo viên.
  *
@@ -147,26 +149,21 @@ export default function ExamComposer({ t }) {
   /* ── Danh sách ── */
   if (!draft) {
     return (
-      <div className="mx-auto max-w-3xl py-6">
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <h1 className="m-0 text-2xl font-extrabold text-ink">{tr("Đề thi thử", "Examens blancs", "Mock exams")}</h1>
-            <p className="m-0 mt-1 text-sm text-soft">
-              {tr("Soạn trọn một đề: Nghe, Đọc, Viết, Nói. Nội dung đề thi nằm riêng, không lẫn với thư viện luyện tập.", "Rédigez un sujet complet : CO, CE, PE, PO. Le contenu des examens est séparé de la bibliothèque.", "Write a full exam: listening, reading, writing, speaking. Exam content is kept apart from the practice library.")}
-            </p>
-          </div>
+      <div className="mx-auto max-w-5xl pb-16">
+        <DaiDauTrang kieu="gv_de" cam="co-len" gon tieuDe={tr("Đề thi thử", "Examens blancs", "Mock exams")}
+          moTa={tr("Soạn trọn một đề: Nghe, Đọc, Viết, Nói. Nội dung đề thi nằm riêng, không lẫn với thư viện luyện tập.", "Rédigez un sujet complet : CO, CE, PE, PO. Le contenu des examens est séparé de la bibliothèque.", "Write a full exam: listening, reading, writing, speaking. Exam content is kept apart from the practice library.")}>
           <button type="button" onClick={() => { setTab("de"); setDraft(DeMoi("B1")); }}
-            className="inline-flex shrink-0 items-center gap-2 rounded-full border-0 bg-primary px-5 py-2.5 text-sm font-bold text-white shadow-lg">
+            className={NUT_DAI_CHINH}>
             <Plus size={16} /> {tr("Soạn đề mới", "Nouveau sujet", "New exam")}
           </button>
-        </div>
+        </DaiDauTrang>
 
         {toast && <p className="m-0 mt-4 text-sm font-semibold text-ok">{toast}</p>}
         {lopXem}
 
         {loiThuTu && <p className="m-0 mt-4 text-sm font-semibold text-danger">{loiThuTu}</p>}
         {dsDe.length === 0 ? (
-          <div className="mt-8 rounded-2xl border border-line bg-surface p-8 text-center">
+          <div className="mt-8 rounded-2xl border border-solid border-line bg-surface p-8 text-center">
             <p className="m-0 font-bold text-ink">{tr("Chưa có đề nào", "Aucun sujet", "No exams yet")}</p>
             <p className="m-0 mt-1 text-sm text-soft">
               {tr("Học sinh chỉ thấy đề đã phát hành. Chưa có đề thì mục « Thi thử » của các em sẽ trống.", "Les élèves ne voient que les sujets publiés.", "Students only see published exams.")}
@@ -182,15 +179,15 @@ export default function ExamComposer({ t }) {
             {g.de.length === 0 && <p className="m-0 rounded-2xl bg-surface2 px-4 py-3 text-xs text-soft">{tr("Chưa có đề", "Aucun sujet", "No exam at")} {g.level}.</p>}
           <ul className="m-0 list-none space-y-3 p-0">
             {g.de.map((e, i) => (
-              <li key={e.id} className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-4">
+              <li key={e.id} className={`${THE_NEN} flex flex-wrap items-center justify-between gap-3 p-4`}>
                 <div className="flex shrink-0 flex-col gap-1">
                   <button type="button" onClick={() => doiCho(g.de, i, -1)} disabled={i === 0} title={tr("Lên trên", "Monter", "Move up")}
                     className="grid h-7 w-7 cursor-pointer place-items-center rounded-lg border-0 bg-surface2 text-soft hover:text-primary disabled:cursor-default disabled:opacity-30"><ChevronUp size={15} /></button>
                   <button type="button" onClick={() => doiCho(g.de, i, 1)} disabled={i === g.de.length - 1} title={tr("Xuống dưới", "Descendre", "Move down")}
                     className="grid h-7 w-7 cursor-pointer place-items-center rounded-lg border-0 bg-surface2 text-soft hover:text-primary disabled:cursor-default disabled:opacity-30"><ChevronDown size={15} /></button>
                 </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
+                <div className="min-w-[200px] flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="text-sm font-bold text-ink">{e.title}</span>
                     <span className="rounded-full bg-surface2 px-2 py-0.5 text-xs font-bold text-soft">{e.level}</span>
                     {e.chi_vip
@@ -198,7 +195,7 @@ export default function ExamComposer({ t }) {
                       : <span className="rounded-full bg-surface2 px-2 py-0.5 text-xs font-bold text-soft">{tr("Thường", "Gratuit", "Free")}</span>}
                     {e.is_published
                       ? <span className="inline-flex items-center gap-1 text-xs font-bold text-ok"><Eye size={12} /> {tr("đã phát hành", "publié(s)", "published")}</span>
-                      : <span className="inline-flex items-center gap-1 text-xs font-bold text-warn"><EyeOff size={12} /> nháp</span>}
+                      : <span className="inline-flex items-center gap-1 text-xs font-bold text-warn"><EyeOff size={12} /> {tr("nháp", "brouillon", "draft")}</span>}
                   </div>
                   <div className="mt-1 text-xs text-soft">
                     {/* Đếm KỸ NĂNG, không đếm dòng: một đề 6 bài chia đều ba kỹ
@@ -219,7 +216,7 @@ export default function ExamComposer({ t }) {
                     )}
                   </div>
                 </div>
-                <div className="flex shrink-0 gap-2">
+                <div className="flex flex-wrap gap-2">
                   <button type="button" onClick={() => setXemThu(e)} title={tr("Xem đề như học sinh", "Voir comme un élève", "View as a student")}
                     className="inline-flex items-center gap-1.5 rounded-full border-0 bg-primary-soft px-4 py-2 text-sm font-semibold text-primary hover:bg-primary hover:text-white">
                     <Eye size={15} /> {tr("Xem như học sinh", "Aperçu élève", "Student view")}

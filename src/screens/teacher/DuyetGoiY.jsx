@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { Lightbulb, Check, Ban, Save, Loader2, Plus, X } from "lucide-react";
+import { Check, Ban, Save, Loader2, Plus, X } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
+import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
+import { THE_NEN } from "../../shared/TheNoiDung.jsx";
 import { choTrong } from "../../shared/choTrong.jsx";
 import { dsGoiYGiaoVien, luuGoiY } from "../../shared/goiYDuLieu.js";
 import { SO_BUOC_TOI_DA, DO_DAI_BUOC_TOI_DA, buocLoDapAn, kiemBuoc, dapAnCuaCau } from "../../shared/goiY.js";
@@ -49,7 +51,7 @@ function TheGoiY({ r, onLuu }) {
   };
 
   return (
-    <article className="rounded-3xl border border-solid border-line bg-surface p-5">
+    <article className={`${THE_NEN} p-5`}>
       <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-soft">
         <span className={`rounded-full px-2 py-0.5 ${mau}`}>{nhan}</span>
         <span className="min-w-0 truncate">{r.title}</span>
@@ -120,13 +122,11 @@ export default function DuyetGoiY({ thu = null }) {
   const LOC = [["nhap", TRANG_THAI.nhap()[0]], ["duyet", TRANG_THAI.duyet()[0]], ["bo", TRANG_THAI.bo()[0]], ["tat_ca", tr("Tất cả", "Tous", "All")]];
 
   return (
-    <div className="mx-auto max-w-3xl p-4 sm:p-6">
-      <h1 className="m-0 flex items-center gap-2 text-2xl font-extrabold text-ink"><Lightbulb size={24} /> {tr("Duyệt gợi ý", "Indices à valider", "Hint review")}</h1>
-      <p className="m-0 mt-2 text-sm leading-relaxed text-soft">
-        {tr("Gợi ý mở từng bước khi học sinh bấm « Gợi ý », không bao giờ cho đáp án. Học sinh chỉ thấy gợi ý đã duyệt; trả lời đúng sau khi mở gợi ý được tính là « đúng nhờ gợi ý » và câu đó sẽ quay lại sớm hơn.",
+    <div className="mx-auto max-w-5xl pb-16">
+      <DaiDauTrang kieu="gv_duyet" cam="suy-nghi" gon tieuDe={tr("Duyệt gợi ý", "Indices à valider", "Hint review")}
+        moTa={tr("Gợi ý mở từng bước khi học sinh bấm « Gợi ý », không bao giờ cho đáp án. Học sinh chỉ thấy gợi ý đã duyệt; trả lời đúng sau khi mở gợi ý được tính là « đúng nhờ gợi ý » và câu đó sẽ quay lại sớm hơn.",
           "Les indices s'ouvrent étape par étape, sans jamais donner la réponse. Les élèves ne voient que les indices validés ; une bonne réponse après un indice compte comme « réussie avec aide » et revient plus tôt en révision.",
-          "Hints open one step at a time and never give the answer. Students only see approved hints; a correct answer after a hint counts as \"correct with help\" and comes back sooner for review.")}
-      </p>
+          "Hints open one step at a time and never give the answer. Students only see approved hints; a correct answer after a hint counts as \"correct with help\" and comes back sooner for review.")} />
       <div className="mt-4 flex flex-wrap gap-2">
         {LOC.map(([ma, nhan]) => (
           <button key={ma} type="button" onClick={() => setLoc(ma)}

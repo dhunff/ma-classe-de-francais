@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Tags, Check, Save, Loader2, X, ArrowLeft, Search, CheckCheck, AlertTriangle } from "lucide-react";
+import { Check, Save, Loader2, X, ArrowLeft, Search, CheckCheck, AlertTriangle } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
+import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
+import { THE_NEN, THE_BAM } from "../../shared/TheNoiDung.jsx";
 import { choTrong } from "../../shared/choTrong.jsx";
 import { dapAnCuaCau } from "../../shared/goiY.js";
 import { DIEM_KIEN_THUC, NHOM_DIEM, SO_DIEM_TOI_DA } from "../../shared/diemKienThuc.js";
@@ -60,7 +62,7 @@ function TheCau({ c, onLuu }) {
   };
 
   return (
-    <article className="rounded-3xl border border-solid border-line bg-surface p-5">
+    <article className={`${THE_NEN} p-5`}>
       <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-soft">
         <span className={`rounded-full px-2 py-0.5 ${daDuyet ? "bg-ok-soft text-ink" : "bg-warn-soft text-ink"}`}>
           {daDuyet ? tr("Đã duyệt", "Validé", "Approved") : tr("Nháp", "Brouillon", "Draft")}
@@ -226,13 +228,11 @@ export default function DuyetNhanCau({ thu = null }) {
   const LOC = [["chua", tr("Còn câu chưa duyệt", "À valider", "To review")], ["xong", tr("Đã duyệt hết", "Validés", "Done")], ["tat_ca", tr("Tất cả", "Tous", "All")]];
 
   return (
-    <div className="mx-auto max-w-3xl p-4 sm:p-6">
-      <h1 className="m-0 flex items-center gap-2 text-2xl font-extrabold text-ink"><Tags size={24} /> {tr("Nhãn câu hỏi", "Étiquettes des questions", "Question tags")}</h1>
-      <p className="m-0 mt-2 text-sm leading-relaxed text-soft">
-        {tr("Mỗi câu mang kỹ năng, trình độ và 1 đến 2 điểm kiến thức. Nhãn nháp do máy gắn chưa được dùng; sau khi duyệt, nhãn sẽ dùng để biết học sinh yếu ở đâu và dẫn tới đúng bài cần học.",
+    <div className="mx-auto max-w-5xl pb-16">
+      {!mo && <DaiDauTrang kieu="gv_duyet" cam="hoc" gon tieuDe={tr("Nhãn câu hỏi", "Étiquettes des questions", "Question tags")}
+        moTa={tr("Mỗi câu mang kỹ năng, trình độ và 1 đến 2 điểm kiến thức. Nhãn nháp do máy gắn chưa được dùng; sau khi duyệt, nhãn sẽ dùng để biết học sinh yếu ở đâu và dẫn tới đúng bài cần học.",
           "Chaque question porte une compétence, un niveau et 1 à 2 points de connaissance. Les brouillons ne sont pas utilisés ; une fois validées, les étiquettes servent à repérer les points faibles et à orienter vers la bonne leçon.",
-          "Each question carries a skill, a level and 1 to 2 knowledge points. Drafts are not used; once approved, tags show where students struggle and point them to the right lesson.")}
-      </p>
+          "Each question carries a skill, a level and 1 to 2 knowledge points. Drafts are not used; once approved, tags show where students struggle and point them to the right lesson.")} />}
       {mo ? (
         <div className="mt-4"><ChiTietBai exId={mo} thu={thu?.bai} onVe={() => setMo(null)} onDoi={doi} /></div>
       ) : (
@@ -257,7 +257,7 @@ export default function DuyetNhanCau({ thu = null }) {
             {hien.slice(0, 200).map((b) => (
               <li key={b.exercise_id}>
                 <button type="button" onClick={() => setMo(b.exercise_id)}
-                  className="flex w-full cursor-pointer items-center gap-3 rounded-2xl border border-solid border-line bg-surface px-4 py-3 text-left font-sans hover:bg-surface2">
+                  className={`${THE_BAM} flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left font-sans`}>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-bold text-ink">{b.title}</span>
                     <span className="block text-xs text-soft">{[b.level, b.ky_nang, b.store].filter(Boolean).join(" · ")}</span>

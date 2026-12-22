@@ -1127,12 +1127,12 @@ ${r.error?.message ?? ""}`); return; }
       {/* Khung đầu (10/10): Léon + số liệu THẬT từ exercises / hist. */}
       {/* 16/11 (chủ dự án): ở cửa chọn kỳ thi KHÔNG hiện khối đầu lẫn khối VIP, chọn xong mới hiện. */}
       {(() => {
-        if (oCuaChon) return null;
+        if (oCuaChon || teacher) return null; // giáo viên: dải đầu nằm ở màn « Bài tập » (TeacherScreens)
         const tong = exercises.length;
         const daLam = exercises.filter((e) => hist[e.id]).length;
         const pct = tong ? Math.round((daLam / tong) * 100) : 0;
         /* 22/12: học sinh dùng dải đầu chung, bản gọn (giữ ý 19/12: bài học hiện ngay màn hình đầu). */
-        if (!teacher) return (
+        return (
           <DaiDauTrang kieu="luyen_thi" cam="lam-viec" gon tieuDe={t("practice.library_title")}>
             <span className="rounded-full bg-black/20 px-3 py-1 text-xs font-extrabold">{tong} {tr("bài", "exercices", "exercises")}</span>
             <span className="rounded-full bg-black/20 px-3 py-1 text-xs font-extrabold">{daLam} {tr("đã làm", "faits", "done")} · {pct}%</span>
@@ -1143,47 +1143,28 @@ ${r.error?.message ?? ""}`); return; }
             )}
           </DaiDauTrang>
         );
-        return (
-          /* 19/12: với học sinh khối đầu thu thành một dải thấp (Léon nhỏ, một dòng mô tả, ẩn trên màn hẹp),
-             để bài học hiện ngay trong màn hình đầu. Giáo viên giữ khối lớn có nút « Bài tập mới ». */
-          <header className={`mcf-cau-vao relative overflow-hidden rounded-3xl bg-gradient-to-br from-amber-300 via-amber-400 to-orange-400 text-amber-950 ${teacher ? "mb-6 p-6 shadow-[0_20px_50px_rgba(245,158,11,0.35)]" : "mb-4 px-4 py-3 shadow-[0_10px_28px_rgba(245,158,11,0.28)]"}`}>
-            <span aria-hidden className="absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/25" />
-            <span aria-hidden className="absolute -bottom-20 left-1/3 h-44 w-44 rounded-full bg-yellow-100/40 blur-2xl" />
-            <div className={`relative flex flex-wrap items-center ${teacher ? "gap-4" : "gap-3"}`}>
-              <Leon cam="lam-viec" size={teacher ? 104 : 52} className={`mcf-leon-bay shrink-0 drop-shadow-[0_12px_18px_rgba(0,0,0,0.3)] ${teacher ? "max-sm:h-20 max-sm:w-20" : ""}`} />
-              <div className="min-w-0 flex-1">
-                <h2 className={`m-0 font-extrabold tracking-tight ${teacher ? "text-3xl" : "text-xl"}`}>{t("practice.library_title")}</h2>
-                <p className={`m-0 text-amber-900 ${teacher ? "mt-1 text-sm" : "text-xs max-sm:hidden"}`}>{teacher ? tr("Chọn kỹ năng, chọn trình độ rồi luyện. Mỗi bài có Từ vựng, Giải thích và đáp án sau khi nộp.", "Choisissez une compétence et un niveau. Chaque exercice a son vocabulaire, ses explications et son corrigé après envoi.", "Pick a skill and a level. Every exercise has vocabulary, explanations and an answer key after you submit.") : tr("Chọn trình độ rồi đi lần lượt từng kỹ năng nhỏ. Xong bước này, bước sau tự mở.", "Choisissez un niveau et avancez compétence par compétence. Chaque étape ouvre la suivante.", "Pick a level and go skill by skill. Each step unlocks the next.")}</p>
-                <div className={`flex flex-wrap gap-2 text-xs font-extrabold ${teacher ? "mt-3" : "mt-1.5"}`}>
-                  <span className="rounded-full bg-white/45 px-3 py-1">{tong} {tr("bài", "exercices", "exercises")}</span>
-                  {!teacher && <span className="rounded-full bg-white/45 px-3 py-1">{daLam} {tr("đã làm", "faits", "done")} · {pct}%</span>}
-                  {xp !== null && (
-                    <span title={t("xp.balance_hint")} className="inline-flex items-center gap-1 rounded-full bg-amber-950 px-3 py-1 tabular-nums text-amber-300">
-                      <Star size={13} className="fill-current" /> {xp.toLocaleString("vi-VN")} XP
-                    </span>
-                  )}
-                </div>
-              </div>
-              {teacher && topTab !== "suivi" && (
-                <button type="button" onClick={() => { setDraft(blank()); setView({ page: "builder" }); }}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border-0 bg-white px-5 py-3 font-sans text-sm font-extrabold text-amber-700 shadow-lg">
-                  <Plus size={16} /> {tr("Bài tập mới", "Nouvel exercice", "New exercise")}
-                </button>
-              )}
-            </div>
-          </header>
-        );
       })()}
       {teacher && (
-        <div role="tablist" className="mb-5 flex gap-6 border-0 border-b border-solid border-line">
+        <div className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-0 border-b border-solid border-line">
+        <div role="tablist" className="no-scrollbar flex min-w-0 gap-6 overflow-x-auto">
           {[["bib", BookOpen, t("suivi.tab_library")], ["de", Timer, tr("Bài thi thử", "Sujets d'examen blanc", "Mock exam items")], ["suivi", Users, t("suivi.tab_tracking")]].map(([k, Icon, l]) => (
             <button key={k} type="button" role="tab" aria-selected={topTab === k} onClick={() => setTopTab(k)}
-              className={`-mb-px flex cursor-pointer items-center gap-2 border-0 border-b-2 border-solid bg-transparent px-1 pb-3 pt-1 font-sans text-sm transition-colors ${topTab === k
+              className={`flex shrink-0 cursor-pointer items-center gap-2 border-0 border-b-2 border-solid bg-transparent px-1 pb-3 pt-1 font-sans text-sm transition-colors ${topTab === k
                 ? "border-primary font-semibold text-primary"
                 : "border-transparent text-soft hover:text-ink"}`}>
               <Icon size={16} /> {l}
             </button>
           ))}
+        </div>
+        {topTab !== "suivi" && (
+          <div className="mb-2 ml-auto flex items-center gap-3">
+            <span className="text-xs font-bold text-soft">{exercises.length} {tr("bài", "exercices", "exercises")}</span>
+            <button type="button" onClick={() => { setDraft(blank()); setView({ page: "builder" }); }}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-0 bg-primary px-4 py-2 font-sans text-sm font-bold text-on-primary transition-opacity hover:opacity-90">
+              <Plus size={16} /> {tr("Bài tập mới", "Nouvel exercice", "New exercise")}
+            </button>
+          </div>
+        )}
         </div>
       )}
       {teacher && topTab === "suivi" ? renderSuivi() : null}

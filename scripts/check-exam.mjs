@@ -680,9 +680,9 @@ t("đầu vào null không làm nổ", gomTheoKyNang(null).length, 0);
   t("dải đầu: có đủ màu cho các mục", mau.length >= 15, true);
   t("dải đầu: chữ trắng đạt 4,5:1 ở mọi chặng màu", nhat.map((x) => x.join(" ")).join(", "), "");
   const kieuCo = new Set([...mau.map((m) => m[1]), "ket_qua"]);
-  const TRANG = ["PracticeHub", "screens/practice/ChonKyThi", "screens/student/NguPhap", "screens/student/TuVung", "screens/student/ThuVienBoThe", "screens/student/LoTrinh", "screens/student/NgheNoi", "screens/student/TroChoiNhanh", "screens/student/ThachDau", "screens/student/Student", "screens/student/TienBoVip", "screens/student/OnHomNay", "screens/student/KiemTraDinhKy", "screens/student/BaiLuyenCuaToi", "screens/calendar/CalendarView", "screens/account/AccountPage", "screens/public/TrangPhapLy"];
+  const TRANG = ["PracticeHub", "screens/practice/ChonKyThi", "screens/student/NguPhap", "screens/student/TuVung", "screens/student/ThuVienBoThe", "screens/student/LoTrinh", "screens/student/NgheNoi", "screens/student/TroChoiNhanh", "screens/student/ThachDau", "screens/student/Student", "screens/student/TienBoVip", "screens/student/OnHomNay", "screens/student/KiemTraDinhKy", "screens/student/BaiLuyenCuaToi", "screens/calendar/CalendarView", "screens/account/AccountPage", "screens/public/TrangPhapLy", "screens/dashboard/TeacherDashboard", ...["TeacherScreens", "ThongKe", "TangTruong", "GuiThongBao", "XemKhieuNai", "DuyetGoiY", "DuyetNhanCau", "DuyetNhap", "DanhSachDen", "ExamComposer", "DatNeo", "SoanBoThe", "BaoLoiNguPhap"].map((x) => `screens/teacher/${x}`)];
   const thieu = TRANG.filter((f) => { const s = doc(`${f}.jsx`), k = [...s.matchAll(/<DaiDauTrang kieu=(?:"(\w+)"|\{cuaToi \? "(\w+)" : "(\w+)"\})/g)].flatMap((m) => m.slice(1).filter(Boolean)); return !k.length || k.some((x) => !kieuCo.has(x)); });
-  t("mọi mục học sinh dùng dải đầu chung, kiểu có thật", thieu.join(", "), "");
+  t("mọi mục học sinh và giáo viên dùng dải đầu chung, kiểu có thật", thieu.join(", "), "");
 }
 console.log(fail ? `\n${pass} đạt, ${fail} hỏng` : `\n${pass} đạt, 0 hỏng`);
 process.exit(fail ? 1 : 0);

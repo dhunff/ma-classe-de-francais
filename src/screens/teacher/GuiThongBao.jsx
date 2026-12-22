@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Megaphone, Send, Loader2, Search, Bell, RotateCcw, Users, CheckCircle2, Trash2 } from "lucide-react";
+import { Send, Loader2, Search, Bell, RotateCcw, Users, CheckCircle2, Trash2 } from "lucide-react";
 import { supabase } from "../../storageShim.js";
 import { guiThongBao } from "../../shared/notifications.js";
 import { trangThaiOnline } from "../../shared/hienDien.js";
 import { thoiGianTuongDoi } from "../../shared/display.js";
 import { tr } from "../../shared/i18n.jsx";
+import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
 
 /* Trang « Thông báo » của giáo viên (08/10). Thay hộp nổi cũ ở trang Bài tập.
  *
@@ -89,18 +90,13 @@ export default function GuiThongBao() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl py-6">
-      <div className="flex items-center gap-3">
-        <span className="grid h-11 w-11 place-items-center rounded-2xl bg-primary-soft text-primary"><Megaphone size={22} /></span>
-        <div>
-          <h1 className="m-0 text-2xl font-extrabold tracking-tight text-ink">{tr("Thông báo", "Annonces", "Announcements")}</h1>
-          <p className="m-0 text-sm text-soft">{tr("Gửi tin tới chuông thông báo của học sinh.", "Envoyez un message dans les notifications des élèves.", "Send a message to students' notification bell.")}</p>
-        </div>
-      </div>
+    <div className="mx-auto max-w-6xl pb-16">
+      <DaiDauTrang kieu="gv_tin" cam="chao" gon tieuDe={tr("Thông báo", "Annonces", "Announcements")}
+        moTa={tr("Gửi tin tới chuông thông báo của học sinh.", "Envoyez un message dans les notifications des élèves.", "Send a message to students' notification bell.")} />
 
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1fr_380px]">
+      <div className="grid items-start gap-6 lg:grid-cols-[1fr_380px]">
         {/* ── Soạn ── */}
-        <section className="grid gap-5 rounded-3xl border border-solid border-line bg-surface p-5">
+        <section className="grid gap-5 rounded-2xl border border-solid border-line bg-surface p-5 shadow-sm">
           <div>
             <p className="m-0 text-xs font-bold uppercase tracking-wide text-soft">{tr("Nội dung", "Message", "Message")}</p>
             <div className="mt-2 flex flex-wrap gap-2">
@@ -177,7 +173,7 @@ export default function GuiThongBao() {
         </section>
 
         {/* ── Lịch sử ── */}
-        <aside className="rounded-3xl border border-solid border-line bg-surface p-5 lg:sticky lg:top-4">
+        <aside className="rounded-2xl border border-solid border-line bg-surface p-5 shadow-sm lg:sticky lg:top-4">
           <p className="m-0 text-xs font-bold uppercase tracking-wide text-soft">{tr("Đã gửi gần đây", "Envoyées récemment", "Recently sent")}</p>
           {lichSu === undefined ? <p className="m-0 mt-3 text-sm text-soft">{tr("Đang tải…", "Chargement…", "Loading…")}</p>
             : lichSu === null ? <p className="m-0 mt-3 text-sm text-danger">{tr("Không đọc được lịch sử.", "Impossible de charger l'historique.", "Couldn't load history.")}</p>
