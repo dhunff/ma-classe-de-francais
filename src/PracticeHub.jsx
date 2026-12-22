@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { C, S, QTYPES, VF_OPTS, LEVEL_COLORS } from "./shared/tokens.js";
 import { cauKieuSo, uid, fillOk, fillAccepted, vfOk, stripHtml, autoQ, tableauOk, tableauCells, diemCau, ordreOk, apparierOk, isQuestionAnswered, getUnansweredQuestionsCount } from "./shared/questions.js";
+import { daBatDauLam } from "./shared/dangLamDo.js";
 import { load, save } from "./shared/storage.js";
 import { docTienDo } from "./shared/tienDoLuyenTap.js";
 import { docDoKho, kyCuaLuot } from "./shared/duLieuDoKho.js";
@@ -1978,7 +1979,10 @@ export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, cha
     </div>, document.body) : null;
 
   return (
-    <ManDoc ex={ex} luu={soTu} dam={dam} remaining={!graded ? remaining : null} daNop={!!graded} onThoat={back} apiBaoLoi={apiBaoLoi}
+    <ManDoc ex={ex} luu={soTu} dam={dam} remaining={!graded ? remaining : null} daNop={!!graded} onThoat={back}
+      hoiThoat={!graded && (daBatDauLam(answers) || Object.keys(diemNoi).length > 0 || dangGk)}
+      loiThoat={laNoi ? tr("Bài nói chưa hoàn thành nên chưa được tính điểm và XP.", "L'exercice n'est pas terminé : il ne compte pas encore (ni note, ni XP).", "The exercise isn't finished, so it doesn't count yet (no score, no XP).") : null}
+      apiBaoLoi={apiBaoLoi}
       thanhNghe={laNgheChia ? <AudioBar src={ex.audioLuyen || ex.audioUrl} stickyTop={0} nen={mauKn.dai} dam={dam} luyenTap /> : null}
       tenTrai={laNgheChia ? tr("Lời nghe", "Transcription", "Transcript") : deBenTrai ? tr("Đề bài", "Sujet", "Task") : null}
       tenPhai={laVietChia ? tr("Bài làm", "Votre copie", "Your answer") : laNoiChia ? tr("Bài nói", "À l'oral", "Speaking") : null}

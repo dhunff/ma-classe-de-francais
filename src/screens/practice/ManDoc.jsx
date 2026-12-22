@@ -10,6 +10,7 @@ import { baoLoiBai, LOAI_BAO_LOI } from "../../shared/baoLoiBai.js";
 import HoiLeon from "../../shared/HoiLeon.jsx";
 import { chiaTaiLieu, TaiLieuThe } from "./TaiLieuThe.jsx";
 import DichDe from "./DichDe.jsx";
+import { useGiuPhongThi } from "../exam/LuotThi.jsx";
 
 /* Màn làm bài ĐỌC (và NGHE, 09/12 chiều) chia đôi (09/12, theo chủ dự án: lấy BỐ CỤC và TÍNH NĂNG của một màn luyện đọc mẫu,
  * không lấy nhận diện của trang đó). Dùng cho mọi bài có văn bản đọc ở Luyện tập, giáo trình và bài được
@@ -145,6 +146,9 @@ export default function ManDoc({
   /* Bài Ngữ pháp, Từ vựng, Dịch… (22/12, chủ dự án: « đồng bộ phần làm bài màu tím giống mấy bài còn lại »):
      đề chỉ một câu ngắn, nên điện thoại vào thẳng tab Câu hỏi và nhắc lại đề ngay trên câu đầu. */
   vaoCauTruoc = false,
+  /* 22/12 (chủ dự án: « thêm hỏi lại khi thoát giữa chừng cho mọi bài »): `hoiThoat` = đã làm dở, chưa nộp. Nút ✕ và
+     nút Back của trình duyệt mở hộp hỏi; đóng tab thì trình duyệt tự hỏi. `loiThoat` nói điều gì xảy ra với bài. */
+  hoiThoat = false, loiThoat = null,
   /* Trang bài GIÁO TRÌNH (11/12, chủ dự án: « có công cụ hỗ trợ như bài kỹ năng không », « vào học giáo trình
      không hiện sidebar »): `motTrang` = một cột duy nhất là `deTrai` (nội dung bài), không cột câu hỏi, không tab,
      không lưới câu; `tieuDeGiua` thay chữ « Làm bài » giữa thanh trên. `apiBaoLoi={null}` ẩn nút Báo lỗi.
@@ -171,6 +175,8 @@ export default function ManDoc({
   const [mo, setMo] = useState(null);             // popover đang mở: 'mau' | 'co' | 'luoi' | null
   const [co, setCo] = useState(() => { const v = docLS("mcf-doc-co", null); return v && CO_CHU[v.k] ? v : { k: 1, vung: "ca" }; });
   const [moBaoLoi, setMoBaoLoi] = useState(false);
+  const [dangHoiThoat, setDangHoiThoat] = useState(false);
+  useGiuPhongThi(hoiThoat, () => setDangHoiThoat(true));
   const [tab, setTab] = useState(thanhNghe || vaoCauTruoc ? "cau" : "van");   // điện thoại: 'van' | 'cau'
   const [chia, setChia] = useState(() => { const v = Number(docLS("mcf-doc-chia", 50)); return v >= 30 && v <= 70 ? v : 50; });
   const [cauDang, setCauDang] = useState(cau[0]?.id ?? null);
@@ -307,7 +313,7 @@ export default function ManDoc({
   }, [mo]);
 
   useEffect(() => {
-    const k = (e) => { if (e.key === "Escape") { setMo(null); setThanh(null); setMoBaoLoi(false); } };
+    const k = (e) => { if (e.key === "Escape") { setMo(null); setThanh(null); setMoBaoLoi(false); setDangHoiThoat(false); } };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, []);
@@ -512,7 +518,7 @@ export default function ManDoc({
 
       {/* ── Thanh trên ── */}
       <header className="relative flex h-14 shrink-0 items-center gap-1.5 border-0 border-b border-solid border-line bg-surface px-2 sm:gap-2 sm:px-3">
-        <NutGiai tieuDe={tr("Thoát", "Quitter", "Exit")} moTa={moTaThoat ?? tr("Về danh sách bài. Câu trả lời chưa nộp sẽ không được lưu.", "Retour à la liste. Les réponses non envoyées ne sont pas gardées.", "Back to the list. Unsubmitted answers are not kept.")} onClick={onThoat} canTrai
+        <NutGiai tieuDe={tr("Thoát", "Quitter", "Exit")} moTa={moTaThoat ?? tr("Về danh sách bài. Câu trả lời chưa nộp sẽ không được lưu.", "Retour à la liste. Les réponses non envoyées ne sont pas gardées.", "Back to the list. Unsubmitted answers are not kept.")} onClick={() => (hoiThoat ? setDangHoiThoat(true) : onThoat?.())} canTrai
           className="border border-solid border-line">
           <X size={18} />
         </NutGiai>
@@ -742,6 +748,21 @@ export default function ManDoc({
         <p role="status" className="fixed bottom-24 left-1/2 z-[60] m-0 -translate-x-1/2 rounded-xl bg-ink px-4 py-2.5 text-sm font-semibold text-bg shadow-lg">{baoNhanh}</p>, document.body)}
 
       {moBaoLoi && apiBaoLoi && <BaoLoi ex={ex} cau={cau} cauDang={cauDang} api={apiBaoLoi} onDong={() => setMoBaoLoi(false)} />}
+      {/* Hết giờ tự nộp trong lúc hộp đang mở thì `hoiThoat` tắt và hộp tự đóng. */}
+      {dangHoiThoat && hoiThoat && createPortal(
+        <div className="mcf-float fixed inset-0 z-[9999] grid place-items-center bg-[rgba(15,23,42,.45)] p-4 backdrop-blur-sm" onClick={() => setDangHoiThoat(false)}>
+          <div role="alertdialog" aria-modal="true" aria-labelledby="hoi-thoat-tieu-de" aria-describedby="hoi-thoat-mo-ta" onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-3xl border border-solid border-line bg-surface p-6 text-ink shadow-xl">
+            <h3 id="hoi-thoat-tieu-de" className="m-0 font-display text-xl font-extrabold">{tr("Bạn đang làm dở, thoát bài này?", "Exercice en cours : quitter ?", "Exercise in progress: leave?")}</h3>
+            <p id="hoi-thoat-mo-ta" className="m-0 mt-2 text-sm leading-relaxed text-soft">{loiThoat ?? tr("Câu trả lời chưa nộp sẽ không được lưu.", "Les réponses non envoyées ne seront pas gardées.", "Answers you haven't submitted won't be saved.")}</p>
+            <div className="mt-5 flex flex-wrap justify-end gap-2">
+              <button type="button" onClick={() => { setDangHoiThoat(false); onThoat?.(); }}
+                className="h-11 cursor-pointer rounded-xl border border-solid border-line bg-surface px-4 font-sans text-sm font-bold text-ink hover:bg-surface2">{tr("Thoát", "Quitter", "Leave")}</button>
+              <button type="button" autoFocus onClick={() => setDangHoiThoat(false)}
+                className="h-11 cursor-pointer rounded-xl border-0 px-5 font-sans text-sm font-extrabold text-white shadow-md" style={{ background: dam }}>{tr("Làm tiếp", "Continuer", "Keep going")}</button>
+            </div>
+          </div>
+        </div>, document.body)}
     </div>
   );
 }

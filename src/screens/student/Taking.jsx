@@ -5,6 +5,7 @@ import { loadSubmissions, saveSubmission } from "../../shared/submissions.js";
 import { useT, tr } from "../../shared/i18n.jsx";
 import { SKILLS, fmtDate, isLate, exSkills, assignedTo, totalScore } from "../../shared/exercises.js";
 import { cauKieuSo, uid, norm, stripHtml, wordCount, vfOk, fillAccepted, fillOk, autoQ, ordreOk, tableauCells, tableauOk, diemCau, isQuestionAnswered, getUnansweredQuestionsCount, laBanGhi } from "../../shared/questions.js";
+import { daBatDauLam } from "../../shared/dangLamDo.js";
 import GhiAmBaiNoi from "../exam/GhiAmBaiNoi.jsx";
 import GoiYNoi from "../practice/GoiYNoi.jsx";
 import DoiDapGiamKhao from "../practice/DoiDapGiamKhao.jsx";
@@ -242,7 +243,13 @@ function Taking({ ex, name, setSubmissions, done, apiGiamKhao = null }) {
   const deBenTrai = vietChia || laNoi || laDeChung;
 
   return (
-    <ManDoc ex={ex} luu leon={false} remaining={locked ? null : remaining} daNop={locked} onThoat={done} moTaThoat={t("quit_draft")}
+    <ManDoc ex={ex} luu leon={false} remaining={locked ? null : remaining} daNop={locked}
+      /* Nháp tự lưu trễ 1,2 giây: lưu ngay lúc thoát để không mất mấy chữ cuối. */
+      onThoat={() => { if (!locked && daBatDauLam(answers)) save(draftKey, answers, false); done(); }}
+      hoiThoat={!locked && !saving && (daBatDauLam(answers) || dangGk)}
+      loiThoat={tr("Bài chưa nộp cho giáo viên. Bài làm được lưu nháp, mở lại là làm tiếp.", "La copie n'est pas rendue. Le brouillon est gardé : vous pourrez reprendre.", "Not submitted to your teacher yet. A draft is kept, so you can resume later.")
+        + (remaining != null ? " " + tr("Đồng hồ vẫn chạy khi bạn rời bài.", "Le temps continue de s'écouler.", "The timer keeps running while you're away.") : "")}
+      moTaThoat={t("quit_draft")}
       thanhNghe={ngheChia ? <AudioBar src={ex.audioLuyen || ex.audioUrl} stickyTop={0} /> : null}
       tenTrai={ngheChia ? tr("Lời nghe", "Transcription", "Transcript") : deBenTrai ? tr("Đề bài", "Sujet", "Task") : null}
       tenPhai={vietChia ? tr("Bài làm", "Votre copie", "Your answer") : laNoi ? tr("Bài nói", "À l'oral", "Speaking") : null}

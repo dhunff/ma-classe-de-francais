@@ -69,7 +69,8 @@ export function useGiuPhongThi(dangThi, onMuonThoat) {
     const truocKhiDong = (e) => { e.preventDefault(); e.returnValue = ""; };
     /* Đẩy một mốc lịch sử giả: bấm Back chỉ lùi về mốc đó, ta mở hộp cảnh
        báo và đẩy mốc lại — trang không rời đi. */
-    window.history.pushState({ phongThi: true }, "");
+    /* 22/12: bài luyện cũng dùng, vào ra nhiều bài liền nhau: mốc cũ còn đó thì dùng lại, không chồng thêm. */
+    if (!window.history.state?.phongThi) window.history.pushState({ phongThi: true }, "");
     const quayLai = () => { window.history.pushState({ phongThi: true }, ""); cb.current?.(); };
     window.addEventListener("beforeunload", truocKhiDong);
     window.addEventListener("popstate", quayLai);
