@@ -4,6 +4,7 @@ import { batNhac, tatNhac } from "../../shared/nhacNen.js";
 import { docKetQua, ghiKetQua, docLoTrinh } from "../../shared/loTrinhStore.js";
 import { useT, tr } from "../../shared/i18n.jsx";
 import { Leon } from "../../shared/leon.jsx";
+import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
 import { phat, amThanhBat, datAmThanh } from "../../shared/amThanh.js";
 import TroChoiMan from "./TroChoiMan.jsx";
 import HocTapTab from "./HocTapTab.jsx";
@@ -180,33 +181,28 @@ export default function LoTrinh() {
     <div className="mx-auto max-w-5xl px-4 pb-24 pt-6">
       <HocTapTab />
       {/* Khung đầu trang (09/10): Léon + tổng sao + thanh tiến độ. */}
-      <header className="mcf-cau-vao relative mb-5 overflow-hidden rounded-3xl bg-gradient-to-br from-violet-600 via-purple-600 to-fuchsia-600 p-6 text-white shadow-[0_20px_50px_rgba(147,51,234,0.3)]">
-        <span aria-hidden className="absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/10" />
-        <span aria-hidden className="absolute -bottom-20 left-10 h-44 w-44 rounded-full bg-pink-300/20 blur-2xl" />
-        <button type="button" onClick={doiNhac} aria-pressed={coNhac}
-          title={coNhac ? tr("Tắt âm thanh và nhạc nền", "Couper le son et la musique", "Mute sound and music") : tr("Bật âm thanh và nhạc nền", "Activer le son et la musique", "Turn on sound and music")}
-          aria-label={coNhac ? tr("Tắt âm thanh và nhạc nền", "Couper le son et la musique", "Mute sound and music") : tr("Bật âm thanh và nhạc nền", "Activer le son et la musique", "Turn on sound and music")}
-          className="absolute right-4 top-4 z-10 grid h-10 w-10 cursor-pointer place-items-center rounded-full border-0 bg-white/20 p-0 text-white backdrop-blur transition-colors hover:bg-white/30">
-          {coNhac ? <Volume2 size={18} /> : <VolumeX size={18} />}
-        </button>
-        <div className="relative flex items-center gap-4">
-          <Leon cam="phap" size={112} className="mcf-leon-bay shrink-0 drop-shadow-[0_12px_18px_rgba(0,0,0,0.3)] max-sm:h-20 max-sm:w-20" />
-          <div className="min-w-0 flex-1">
-            <h1 className="m-0 text-3xl font-extrabold tracking-tight">{t("nav.path")}</h1>
-            <p className="m-0 mt-1 text-sm text-white/85">{t("path.subtitle_topics", { n: tongMan - chuongs.reduce((n, c) => n + c.cacChuong.length, 0), c: chuongs.length })}</p>
-            <div className="mt-3 flex items-center gap-3">
-              <div className="h-3 flex-1 overflow-hidden rounded-full bg-white/20">
-                <div className="relative h-full overflow-hidden rounded-full bg-gradient-to-r from-amber-300 to-amber-400 transition-[width] duration-1000 ease-out" style={{ width: `${Math.max(3, (tongSao / (tongMan * 3)) * 100)}%` }}>
-                  <span aria-hidden className="mcf-anh-sang absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/60 to-transparent" />
-                </div>
+      <DaiDauTrang kieu="lo_trinh" cam="phap" khongDe tieuDe={t("nav.path")}
+        moTa={t("path.subtitle_topics", { n: tongMan - chuongs.reduce((n, c) => n + c.cacChuong.length, 0), c: chuongs.length })}
+        phai={
+          <button type="button" onClick={doiNhac} aria-pressed={coNhac}
+            title={coNhac ? tr("Tắt âm thanh và nhạc nền", "Couper le son et la musique", "Mute sound and music") : tr("Bật âm thanh và nhạc nền", "Activer le son et la musique", "Turn on sound and music")}
+            aria-label={coNhac ? tr("Tắt âm thanh và nhạc nền", "Couper le son et la musique", "Mute sound and music") : tr("Bật âm thanh và nhạc nền", "Activer le son et la musique", "Turn on sound and music")}
+            className="grid h-9 w-9 cursor-pointer place-items-center rounded-full border border-solid border-line bg-surface p-0 text-soft transition-colors hover:text-primary">
+            {coNhac ? <Volume2 size={17} /> : <VolumeX size={17} />}
+          </button>
+        }
+        duoi={
+          <div className="flex items-center gap-3">
+            <div className="h-3 flex-1 overflow-hidden rounded-full bg-black/25">
+              <div className="relative h-full overflow-hidden rounded-full bg-gradient-to-r from-amber-300 to-amber-400 transition-[width] duration-1000 ease-out" style={{ width: `${Math.max(3, (tongSao / (tongMan * 3)) * 100)}%` }}>
+                <span aria-hidden className="mcf-anh-sang absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/60 to-transparent" />
               </div>
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/20 px-3 py-1 text-sm font-extrabold">
-                <Star size={15} className="text-amber-300" fill="currentColor" />{tongSao}<span className="text-white/70">/{tongMan * 3}</span>
-              </span>
             </div>
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-black/20 px-3 py-1 text-sm font-extrabold">
+              <Star size={15} className="text-amber-300" fill="currentColor" />{tongSao}<span className="text-white/80">/{tongMan * 3}</span>
+            </span>
           </div>
-        </div>
-      </header>
+        } />
 
       {/* 13/10: chủ đề thành CỘT DỌC bên trái (màn rộng), lộ trình bên phải.
           Màn hẹp vẫn là dải ngang nhưng cuộn được bằng con lăn chuột (đổi

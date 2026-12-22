@@ -28,7 +28,7 @@ import XemLaiBaiThi from "./XemLaiBaiThi.jsx";
 import { nhomTheoTrinhDo } from "../../shared/trinhDoDe.js";
 import { HopThoat, useGiuPhongThi, gioPhut } from "./LuotThi.jsx";
 import SanhThi from "./SanhThi.jsx";
-import DaiDauThi from "./DaiDauThi.jsx";
+import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
 import { loadMyExamResults } from "../../shared/examResults.js";
 import { isQuestionAnswered } from "../../shared/questions.js";
 
@@ -395,7 +395,7 @@ function ManCho({ dsDe, chon, paper, onStart, dangTai, lamPhanNoi, setLamPhanNoi
   return (
     <div id="mcf-dau-thi-thu" className="mx-auto max-w-5xl pb-8 pt-0">
       {/* Màu khối đầu phân biệt các kỳ thi (chủ dự án): DELF xanh, TCF Canada đỏ, TCF tout public tím. */}
-      <DaiDauThi kieu={loai} cam="co-len"
+      <DaiDauTrang kieu={loai} cam="co-len"
         nhan={<><ShieldCheck size={14} /> {tr("Thư viện đề thi", "Bibliothèque de sujets", "Exam library")}</>}
         tieuDe={tcf ? `${tr("Thi thử", "Examen blanc", "Mock exam")} ${tenKyThi(levelTcf)}` : tr("Thi thử DELF · DALF", "Examen blanc DELF · DALF", "DELF · DALF mock exam")}
         moTa={tr("Thi cả đề như phòng thi thật, hoặc luyện lẻ từng kỹ năng mỗi tối.", "Sujet complet comme le jour J, ou une épreuve par soir.", "Full exam like the real day, or one skill each evening.")}
@@ -414,7 +414,7 @@ function ManCho({ dsDe, chon, paper, onStart, dangTai, lamPhanNoi, setLamPhanNoi
             </span>
           ) : null}
           <span className="inline-flex items-center gap-1 rounded-full bg-black/20 px-3 py-1 text-xs font-extrabold"><Gift size={12} /> {tr("Thi lẻ: miễn phí lượt", "Épreuve isolée : sans essai", "Single skill: free")}</span>
-      </DaiDauThi>
+      </DaiDauTrang>
 
       {/* Trồi lên đè mép sóng của dải đầu. */}
       <div className="relative -mt-12 px-4 sm:px-8">

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
 import { useNavigate } from "react-router-dom";
 import {
   ChevronLeft, ChevronRight, CalendarDays, ClipboardList, Trash2, Mail, X, MousePointerClick,
@@ -309,7 +310,9 @@ export default function CalendarView({
     <div className="pt-2 font-sans [&_button]:font-sans [&_input]:font-sans [&_select]:font-sans">
       <CalendarTour t={t} />
       <Rise delay={0} className="mx-auto max-w-6xl">
-        <div className="flex flex-col overflow-hidden rounded-[2rem] bg-surface shadow-[0_10px_40px_rgb(0,0,0,0.07)] xl:flex-row">
+        <DaiDauTrang kieu="lich" cam="ok" tieuDe={tr("Lịch học", "Calendrier", "Calendar")}
+          moTa={tr("Đặt giờ học, xem hạn nộp bài và sự kiện của lớp ở cùng một chỗ.", "Vos séances, vos échéances et les événements de la classe au même endroit.", "Your study sessions, deadlines and class events in one place.")} />
+        <div className="relative -mt-12 flex flex-col overflow-hidden rounded-[2rem] bg-surface shadow-[0_10px_40px_rgb(0,0,0,0.07)] xl:flex-row">
 
           {/* ───────── Khoang trái: dòng thời gian ───────── */}
           <div className="flex min-w-0 flex-1 flex-col">

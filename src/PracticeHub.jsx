@@ -48,6 +48,7 @@ import { gradeRemote } from "./shared/gradeRemote.js";
 import { useDemThoiGianCau } from "./shared/demThoiGianCau.js";
 import { phat } from "./shared/amThanh.js";
 import { Leon } from "./shared/leon.jsx";
+import DaiDauTrang from "./shared/DaiDauTrang.jsx";
 import HuyHieuHang from "./screens/practice/HuyHieuHang.jsx";
 import { hangTuTiLe } from "./shared/hangLuyenTap.js";
 import GoiYNguPhap from "./shared/GoiYNguPhap.jsx";
@@ -1129,6 +1130,18 @@ ${r.error?.message ?? ""}`); return; }
         const tong = exercises.length;
         const daLam = exercises.filter((e) => hist[e.id]).length;
         const pct = tong ? Math.round((daLam / tong) * 100) : 0;
+        /* 22/12: học sinh dùng dải đầu chung, bản gọn (giữ ý 19/12: bài học hiện ngay màn hình đầu). */
+        if (!teacher) return (
+          <DaiDauTrang kieu="luyen_thi" cam="lam-viec" gon tieuDe={t("practice.library_title")}>
+            <span className="rounded-full bg-black/20 px-3 py-1 text-xs font-extrabold">{tong} {tr("bài", "exercices", "exercises")}</span>
+            <span className="rounded-full bg-black/20 px-3 py-1 text-xs font-extrabold">{daLam} {tr("đã làm", "faits", "done")} · {pct}%</span>
+            {xp !== null && (
+              <span title={t("xp.balance_hint")} className="inline-flex items-center gap-1 rounded-full bg-amber-950 px-3 py-1 text-xs font-extrabold tabular-nums text-amber-300">
+                <Star size={13} className="fill-current" /> {xp.toLocaleString("vi-VN")} XP
+              </span>
+            )}
+          </DaiDauTrang>
+        );
         return (
           /* 19/12: với học sinh khối đầu thu thành một dải thấp (Léon nhỏ, một dòng mô tả, ẩn trên màn hẹp),
              để bài học hiện ngay trong màn hình đầu. Giáo viên giữ khối lớn có nút « Bài tập mới ». */

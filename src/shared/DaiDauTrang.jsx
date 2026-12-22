@@ -1,0 +1,90 @@
+import React from "react";
+import { Leon } from "./leon.jsx";
+
+/* Dải đầu trang của khu học sinh (22/12). Ban đầu cho nhóm Thi thử (docs/prompt-nen-hoc-sinh-thi-thu.md), cùng ngày
+ * chủ dự án: « thiết kế tương tự với các thẻ khác » nên mọi mục ở thanh bên dùng chung. Ngôn ngữ hình lấy từ hero
+ * trang chủ: lưới kẻ mờ, chữ Pháp có dấu trôi, mép sóng. Trang mới thì thêm một `kieu` ở MAU và CHIM.
+ *
+ * MÀU VIẾT CỨNG CÓ CHỦ Ý (như STAT_GRADIENTS): mỗi mục một màu nhận diện, giống nhau ở bản sáng và tối. KHÔNG dùng
+ * `primary` ở đây: bản tối token đó thành xanh nhạt, chữ trắng trên nó chỉ còn khoảng 2:1. Chọn bậc 600 đậm (đỏ, xanh
+ * dương, tím) hoặc 700 trở lên (lục, lam ngọc) để chữ trắng đạt 4,5:1; check:exam đo mọi chặng màu.
+ *
+ * Mép sóng cắt bằng mask (.mcf-song-truoc / .mcf-song-sau ở base.css), không phải tô đè màu nền: nền trang có lưới
+ * và quầng màu, tô đè sẽ lộ một mảng phẳng.
+ *
+ * `duoi`: nội dung trải hết bề ngang dưới tiêu đề (ô số liệu, dải nút). `khongDe`: khối kế tiếp KHÔNG trồi lên đè mép
+ * sóng (mặc định có, nơi gọi đặt -mt-12). `gon`: bản thấp cho trang cần nội dung hiện ngay màn hình đầu (Luyện thi). Chuyển động: 5 chữ trôi + Léon = 6, đúng trần; giảm chuyển động thì đứng yên. */
+const MAU = {
+  delf: "from-blue-700 via-blue-600 to-indigo-600",
+  tcf: "from-rose-800 via-red-700 to-rose-600",
+  tcf_tp: "from-violet-800 via-purple-700 to-violet-600",
+  ngu_phap: "from-rose-700 via-rose-600 to-pink-700",
+  tu_vung: "from-emerald-800 via-emerald-700 to-teal-700",
+  the_cua_toi: "from-teal-800 via-teal-700 to-cyan-700",
+  bo_the: "from-indigo-700 via-indigo-600 to-violet-700",
+  lo_trinh: "from-purple-800 via-purple-700 to-fuchsia-700",
+  nghe_noi: "from-fuchsia-800 via-fuchsia-700 to-purple-700",
+  luyen_thi: "from-indigo-700 via-blue-600 to-blue-700",
+  tro_choi: "from-violet-700 via-indigo-600 to-blue-700",
+  bai_giao: "from-blue-700 via-blue-600 to-indigo-700",
+  tien_bo: "from-blue-700 via-indigo-600 to-violet-700",
+  lich: "from-sky-800 via-sky-700 to-blue-700",
+  tai_khoan: "from-indigo-800 via-blue-700 to-sky-700",
+  tro_giup: "from-cyan-800 via-cyan-700 to-blue-700",
+  on_tap: "from-rose-700 via-pink-700 to-violet-700",
+};
+const CHIM = {
+  delf: ["A1", "B2", "C1", "A2", "B1"],
+  tcf: ["NCLC", "699"],
+  tcf_tp: ["CECRL", "699"],
+  ket_qua: ["/100", "/699"],
+  ngu_phap: ["être", "avoir", "que"],
+  tu_vung: ["le", "la", "les"],
+  the_cua_toi: ["mot", "carte"],
+  bo_the: ["mot", "carte"],
+  lo_trinh: ["A1", "B2", "B1"],
+  nghe_noi: ["oui", "bonjour"],
+  luyen_thi: ["DELF", "TCF"],
+  tro_choi: ["jeu", "bravo"],
+  bai_giao: ["B1", "devoir"],
+  tien_bo: ["%", "bravo"],
+  lich: ["lundi", "mardi"],
+  tai_khoan: ["moi", "salut"],
+  tro_giup: ["?", "FAQ"],
+  on_tap: ["encore", "oui"],
+};
+const VI_TRI_CHIM = ["right-[24%] top-1 text-7xl", "right-[3%] bottom-14 text-8xl", "left-[46%] bottom-10 text-6xl", "left-[30%] -top-3 text-6xl", "right-[42%] top-16 text-5xl"];
+const CHU = [["é", "left-[4%] top-4", 9, 0], ["ê", "left-[40%] top-3", 12, -3], ["à", "right-[34%] bottom-16", 10, -6], ["ç", "right-[7%] top-24", 14, -2], ["« »", "left-[22%] bottom-14", 11, -8]];
+
+export default function DaiDauTrang({ kieu = "delf", cam = "co-len", tieuDe, moTa, nhan, phai, duoi, khongDe = false, gon = false, children }) {
+  const mau = MAU[kieu] ?? MAU.delf;
+  return (
+    <header className={`mcf-cau-vao relative text-white ${khongDe || gon ? "mb-5" : ""}`}>
+      <span aria-hidden className={`mcf-song-sau absolute inset-0 rounded-t-3xl bg-gradient-to-br opacity-40 ${mau}`} />
+      <span aria-hidden className={`mcf-song-truoc pointer-events-none absolute inset-0 overflow-hidden rounded-t-3xl bg-gradient-to-br ${mau}`}>
+        <span className="mcf-luoi-trang absolute inset-0" />
+        {(CHIM[kieu] ?? CHIM.delf).map((c, i) => (
+          <span key={i} className={`absolute font-extrabold leading-none tracking-tighter text-white/10 ${VI_TRI_CHIM[i]} ${i % 2 ? "max-sm:hidden" : ""}`}>{c}</span>
+        ))}
+        {CHU.map(([c, vt, giay, tre]) => (
+          <span key={c} className={`mcf-chu-troi absolute text-3xl font-extrabold leading-none text-white/15 ${vt}`} style={{ animationDuration: `${giay}s`, animationDelay: `${tre}s` }}>{c}</span>
+        ))}
+      </span>
+      <div className={`relative px-5 pt-5 sm:px-8 ${gon ? "pb-10" : khongDe ? "pb-14" : "pb-20 sm:pb-24"}`}>
+        <div className={`flex items-center gap-4 ${gon ? "" : "min-h-[90px] sm:min-h-[104px]"}`}>
+          <div className="min-w-0 flex-1">
+            {nhan && <p className="m-0 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-[0.2em] text-white">{nhan}</p>}
+            <h1 className={`m-0 mt-1 text-2xl font-extrabold tracking-tight ${gon ? "" : "sm:text-4xl"}`}>{tieuDe}</h1>
+            {moTa && <p className="m-0 mt-1.5 max-w-xl text-sm text-white">{moTa}</p>}
+            {children && <div className="mt-3 flex flex-wrap gap-2">{children}</div>}
+          </div>
+          <div className="flex shrink-0 flex-col items-end gap-2 self-start">
+            {phai && <div className="flex items-center gap-2">{phai}</div>}
+            {cam && <Leon cam={cam} size={gon ? 84 : phai ? 136 : 150} className="mcf-leon-bay drop-shadow-[0_12px_18px_rgba(0,0,0,0.3)] max-sm:!h-[84px] max-sm:!w-[84px]" />}
+          </div>
+        </div>
+        {duoi && <div className="mt-4">{duoi}</div>}
+      </div>
+    </header>
+  );
+}

@@ -552,6 +552,9 @@ const LOI_NGHE_THU = {
   phan_tich: { loai: "Bốn đoạn hội thoại ngắn", chu_de: "Hỏi đường và đi lại bằng tàu, xe buýt, taxi.", y_chinh: ["Hội thoại 1: mua vé tàu một chiều đi Lyon, 40 euro.", "Hội thoại 2: hỏi xe buýt có đến toà thị chính không."] },
 };
 import { LuyenTheoCap, ChiTietKyNho, MeoKyNho, capDelfDaXem } from "./screens/practice/LuyenTheoCap.jsx";
+import { TrangFAQ as TrangFAQThu } from "./screens/public/TrangPhapLy.jsx";
+import NgheNoiThu from "./screens/student/NgheNoi.jsx";
+import ThachDauThu from "./screens/student/ThachDau.jsx";
 import GiaoTrinhA1 from "./screens/giaoTrinh/GiaoTrinhA1.jsx";
 import { MungXongA1 } from "./screens/giaoTrinh/ChungNhanA1.jsx";
 import { GIAO_TRINH_A1 } from "./content/giaoTrinh/a1/index.js";
@@ -1528,6 +1531,9 @@ function Preview() {
     ["/etudiant/hoan-ho-so", "Hoàn thiện hồ sơ (mới đăng ký)"],
     ["/etudiant/bao-cao-liem-chinh", "Kết quả Phòng thi giám sát (báo cáo liêm chính)"],
     ["/etudiant/tai-khoan-moi", "Trang Tài khoản"],
+    ["/etudiant/faq-thu", "Câu hỏi thường gặp (trong app)"],
+    ["/etudiant/nghe-noi", "Nghe & Nói"],
+    ["/etudiant/thach-dau", "Thách đấu"],
     ["/etudiant/phan-nghe", "Phần nghe 2 bài (thi thử)"],
     ["/etudiant/phan-thi", "Một phần thi thử"],
     ["/etudiant/phan-viet", "Phần Viết (khung thư)"],
@@ -1775,6 +1781,9 @@ function Preview() {
           <Route path="/etudiant/danh-tinh" element={<><Controls /><DanhTinhThu /></>} />
           <Route path="/etudiant/thong-bao" element={<><Controls /><ThongBaoThu /></>} />
           <Route path="/etudiant/phan-nghe" element={<><Controls /><PhanThi section={{ code: "CO", label: "Compréhension de l'oral", minutes: 25, points: 25, exercises: [1, 2].map((k) => ({ id: "co-" + k, level: "A2", title: "Écoute " + k, consigne: "<p>Exercice " + k + "</p>", audioUrl: "/am-thanh-mau-" + k + ".mp3", imageUrl: ANH_MAU, questions: k === 2 ? [{ id: "cq2", ord: 0, type: "qcm", prompt: "Question 1", options: ["a", "b", "c"], nhom: "Document 1", heSo: 4 }, { id: "cq2b", ord: 1, type: "qcm", prompt: "Question 2", options: ["a", "b", "c"], nhom: "Document 2", heSo: 3 }] : [{ id: "cq" + k, ord: 0, type: "qcm", prompt: "Question " + k, options: ["a", "b", "c"] }] })) }} attemptId="xem-thu" attemptTheoBai={{ "co-1": "a1", "co-2": "a2" }} answers={{}} setAnswers={() => {}} onDone={() => {}} onBlur={() => {}} examId="xem-thu" /></>} />
+          <Route path="/etudiant/faq-thu" element={<><Controls /><TrangFAQThu trongApp /></>} />
+          <Route path="/etudiant/nghe-noi" element={<><Controls /><NgheNoiThu name="Linh" /></>} />
+          <Route path="/etudiant/thach-dau" element={<><Controls /><ThachDauThu /></>} />
           <Route path="/etudiant/tai-khoan-moi" element={<><Controls /><AccountPage name="Linh" role="eleve" email="linh@example.com" emailVerified onLogout={() => {}} changePw={() => {}} /></>} />
           <Route path="/etudiant/bao-cao-liem-chinh" element={<><Controls />
             {/* Hai báo cáo: sạch (có huy hiệu) và có sự cố. Dữ liệu giả chỉ để xem bố cục. */}

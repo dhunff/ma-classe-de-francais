@@ -5,6 +5,7 @@ import { useSeo } from "../../shared/seo.js";
 import { AlertTriangle, ChevronRight, Search, Send, Loader2, X, LifeBuoy, Scale, ShieldCheck, Mail } from "lucide-react";
 import KhungCongKhai, { HeroCongKhai, HienDan } from "./KhungCongKhai.jsx";
 import { Leon } from "../../shared/leon.jsx";
+import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
 import { tr } from "../../shared/i18n.jsx";
 
 /* Ba trang công khai: Câu hỏi thường gặp · Điều khoản sử dụng · Chính sách bảo mật.
@@ -356,8 +357,9 @@ export function TrangFAQ({ trongApp = false, lang, langs, onLang }) {
   if (trongApp) {
     return (
       <div data-no-global-accent="true" className="mx-auto max-w-3xl px-5 py-6">
-        <h1 className="m-0 text-[34px] font-bold leading-tight tracking-tight text-ink">{tieuDe}</h1>
-        <div className="mt-6">{oTim(false)}</div>
+        <DaiDauTrang kieu="tro_giup" cam="hoi" tieuDe={tieuDe}
+          moTa={tr("Tìm nhanh câu trả lời, hoặc gửi câu hỏi cho chúng tôi ở cuối trang.", "Trouvez vite une réponse, ou écrivez-nous en bas de page.", "Find a quick answer, or write to us at the bottom of the page.")} />
+        <div className="relative -mt-12 px-3 sm:px-8">{oTim(false)}</div>
         <div className="mt-4">{loc_chu_de}</div>
         {danhSach}
         <FormLienHe trang={pathname} />

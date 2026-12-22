@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
 import { Link } from "react-router-dom";
 import { ArrowRight, ClipboardCheck, Clock, Headphones, BookOpen, CircleCheck, XCircle, Lightbulb, RotateCcw, Sprout, TrendingUp, ShieldCheck } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
@@ -229,6 +230,10 @@ export default function KiemTraDinhKy({ api: apiThu }) {
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-6 sm:px-6" id="kiem-tra-dau">
+      {trang !== "lam" ? (
+        <DaiDauTrang kieu="on_tap" cam="suy-nghi" khongDe tieuDe={tr("Kiểm tra định kỳ", "Bilan périodique", "Progress check")}
+          moTa={tr("Một bài Nghe và một bài Đọc, khoảng 15 phút, để xem bạn đang ở đâu.", "Une écoute et une lecture, environ 15 minutes, pour faire le point.", "One listening and one reading task, about 15 minutes, to see where you stand.")} />
+      ) : (
       <header className="flex items-center gap-3">
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary"><ClipboardCheck size={22} /></span>
         <div className="min-w-0 flex-1">
@@ -242,6 +247,7 @@ export default function KiemTraDinhKy({ api: apiThu }) {
           </span>
         )}
       </header>
+      )}
 
       {thongBao && <p className="m-0 mt-4 rounded-2xl bg-warn-soft px-4 py-3 text-sm font-semibold text-ink" role="status">{thongBao}</p>}
 

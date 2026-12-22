@@ -3,6 +3,7 @@ import { Headphones, Mic, Square, Play, Turtle, RotateCcw, ArrowRight, ArrowLeft
 import { supabase } from "../../storageShim.js";
 import { tr } from "../../shared/i18n.jsx";
 import { Leon } from "../../shared/leon.jsx";
+import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
 import { phat } from "../../shared/amThanh.js";
 import NutTieng from "../../shared/NutTieng.jsx";
 import { loiTranVip } from "../../shared/loiTranVip.js";
@@ -373,30 +374,24 @@ export default function NgheNoi() {
   return (
     <div className="mx-auto max-w-3xl px-4 pb-24 pt-6">
       <HocTapTab />
-      <header className="mcf-cau-vao relative overflow-hidden rounded-3xl bg-gradient-to-br from-rose-500 via-fuchsia-600 to-indigo-600 p-6 text-white shadow-[0_20px_50px_rgba(192,38,211,0.3)]">
-        <span aria-hidden className="absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/10" />
-        <div className="relative flex items-center gap-4">
-          <Leon cam={loai === "phat_am" ? "chao" : "lam-viec"} size={104} className="mcf-leon-bay shrink-0 drop-shadow-[0_12px_18px_rgba(0,0,0,0.3)] max-sm:h-20 max-sm:w-20" />
-          <div className="min-w-0 flex-1">
-            <h1 className="m-0 text-3xl font-extrabold tracking-tight">{tr("Nghe & Nói", "Écoute & Oral", "Listen & Speak")}</h1>
-            <p className="m-0 mt-1 text-sm text-white/85">{tr("Chép chính tả, nghe điền từ và luyện đọc cho máy nghe ra đúng.", "Dictées, textes à trous et lecture à voix haute reconnue par la machine.", "Dictations, gap fills and read-aloud practice checked by speech recognition.")}</p>
+      <DaiDauTrang kieu="nghe_noi" cam={loai === "phat_am" ? "chao" : "lam-viec"} phai={<NutTieng />}
+        tieuDe={tr("Nghe & Nói", "Écoute & Oral", "Listen & Speak")}
+        moTa={tr("Chép chính tả, nghe điền từ và luyện đọc cho máy nghe ra đúng.", "Dictées, textes à trous et lecture à voix haute reconnue par la machine.", "Dictations, gap fills and read-aloud practice checked by speech recognition.")}
+        duoi={
+          <div className="inline-flex max-w-full gap-1 overflow-x-auto rounded-2xl bg-black/20 p-1.5 no-scrollbar">
+            {[["chinh_ta", PenLine, tr("Chép chính tả", "Dictée", "Dictation")], ["dien_tu", TextCursorInput, tr("Nghe điền từ", "Texte à trous", "Fill the gaps")], ["phat_am", Mic, tr("Phát âm", "Prononciation", "Pronunciation")]].map(([k, Icon, nhan]) => (
+              <button key={k} type="button" onClick={() => { if (k !== loai) phat("tiep"); setLoai(k); setDang(null); }}
+                className={`inline-flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl border-0 px-2 py-2 font-sans text-xs font-extrabold transition-all sm:px-4 sm:text-sm ${loai === k ? "bg-white text-fuchsia-700 shadow" : "bg-transparent text-white hover:bg-white/15"}`}>
+                <Icon size={15} className="max-sm:hidden" /> {nhan}
+              </button>
+            ))}
           </div>
-          <NutTieng className="border-white/30 bg-white/15 text-white hover:border-white hover:text-white" />
-        </div>
-        <div className="relative mt-5 inline-flex gap-1 rounded-2xl bg-white/15 p-1.5">
-          {[["chinh_ta", PenLine, tr("Chép chính tả", "Dictée", "Dictation")], ["dien_tu", TextCursorInput, tr("Nghe điền từ", "Texte à trous", "Fill the gaps")], ["phat_am", Mic, tr("Phát âm", "Prononciation", "Pronunciation")]].map(([k, Icon, nhan]) => (
-            <button key={k} type="button" onClick={() => { if (k !== loai) phat("tiep"); setLoai(k); setDang(null); }}
-              className={`inline-flex cursor-pointer items-center gap-2 rounded-xl border-0 px-4 py-2 font-sans text-sm font-extrabold transition-all ${loai === k ? "bg-white text-fuchsia-700 shadow" : "bg-transparent text-white hover:bg-white/15"}`}>
-              <Icon size={15} /> {nhan}
-            </button>
-          ))}
-        </div>
-      </header>
+        } />
 
-      <div className="mt-5 flex flex-wrap items-center gap-2">
+      <div className="relative -mt-12 flex flex-wrap items-center gap-1.5 px-3 sm:gap-2 sm:px-8">
         {CAP.map((c) => (
           <button key={c} type="button" onClick={() => { setCap(c); setDang(null); phat("bam"); }}
-            className={`cursor-pointer rounded-2xl border-2 border-solid px-4 py-2 font-sans text-sm font-extrabold transition-all ${cap === c ? "border-primary bg-primary text-white shadow-md" : "border-line bg-surface text-ink hover:border-primary/50"}`}>{c}</button>
+            className={`cursor-pointer rounded-2xl border-2 border-solid px-3 py-2 font-sans text-sm font-extrabold transition-all sm:px-4 ${cap === c ? "border-primary bg-primary text-white shadow-md" : "border-line bg-surface text-ink hover:border-primary/50"}`}>{c}</button>
         ))}
         {loc.length > 0 && <span className="ml-auto text-xs font-bold text-soft">{tr(`Hoàn thành ${xongCap}/${loc.length} câu (từ 90%)`, `${xongCap}/${loc.length} réussies (≥ 90 %)`, `${xongCap}/${loc.length} done (≥ 90%)`)}</span>}
       </div>

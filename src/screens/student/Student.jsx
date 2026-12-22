@@ -22,6 +22,7 @@ import PracticeHub from "../../PracticeHub.jsx";
 import Taking from "./Taking.jsx";
 import NeoCauHoi from "./NeoCauHoi.jsx";
 import { ChuCoSticker, Leon } from "../../shared/leon.jsx";
+import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
 import NutTieng from "../../shared/NutTieng.jsx";
 import { lamSachHtml } from "../../shared/lamSachHtml.js";
 import { phat } from "../../shared/amThanh.js";
@@ -363,31 +364,19 @@ function Student({ name, exercises, submissions, setSubmissions, accounts, setAc
           nằm trong prop `trailing` của cụm tab đó, nên được tách ra đây. */}
       {/* Nút « Làm mới » gỡ 08/10 theo chủ dự án: dữ liệu tự nạp khi vào trang. */}
 
+      {/* 09/11 (chủ dự án: « làm lại cho gọn »): khối đầu thấp hơn, Léon nhỏ lại, dải số liệu nằm luôn
+           trong khối này thay cho hàng bốn thẻ lớn bên dưới. */}
       {(tab === "todo" || tab === "done") && (
-        /* 09/11 (chủ dự án: « làm lại cho gọn »): khối đầu thấp hơn, Léon nhỏ lại, dải số liệu nằm luôn
-           trong khối này thay cho hàng bốn thẻ lớn bên dưới. */
-        <header className="mcf-cau-vao relative mb-4 overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-primary to-indigo-600 p-5 text-white shadow-[0_16px_40px_rgba(37,99,235,0.25)]">
-          <span aria-hidden className="absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/10" />
-          <span aria-hidden className="absolute -bottom-20 left-1/3 h-44 w-44 rounded-full bg-sky-300/20 blur-2xl" />
-          <div className="relative flex items-center gap-4">
-            <Leon cam={todo.length ? "lam-viec" : "yeah"} size={64} className="shrink-0 drop-shadow-[0_8px_14px_rgba(0,0,0,0.25)]" />
-            <div className="min-w-0 flex-1">
-              <h1 className="m-0 text-2xl font-extrabold tracking-tight">{t("nav.assigned")}</h1>
-              <p className="m-0 mt-1 text-sm text-white/85">
-                {todo.length
-                  ? tr(`Bạn còn ${todo.length} bài cần làm. Allez, courage !`, `Il te reste ${todo.length} devoir(s). Allez, courage !`, `You have ${todo.length} assignment(s) left. Allez, courage!`)
-                  : tr("Xong hết bài được giao rồi. C'est super !", "Tous les devoirs sont faits. C'est super !", "All assignments done. C'est super!")}
-              </p>
-            </div>
-            <NutTieng className="border-white/30 bg-white/15 text-white hover:border-white hover:text-white" />
-          </div>
-          <TongQuanBaiGiao exercises={exercises} submissions={submissions} name={name} t={t} />
-        </header>
+        <DaiDauTrang kieu="bai_giao" cam={todo.length ? "lam-viec" : "yeah"} phai={<NutTieng />} tieuDe={t("nav.assigned")}
+          moTa={todo.length
+            ? tr(`Bạn còn ${todo.length} bài cần làm. Allez, courage !`, `Il te reste ${todo.length} devoir(s). Allez, courage !`, `You have ${todo.length} assignment(s) left. Allez, courage!`)
+            : tr("Xong hết bài được giao rồi. C'est super !", "Tous les devoirs sont faits. C'est super !", "All assignments done. C'est super!")}
+          duoi={<TongQuanBaiGiao exercises={exercises} submissions={submissions} name={name} t={t} />} />
       )}
       {/* « Bài tập được giao » (08/10): Cần làm + Đã nộp là hai tab của một mục. */}
       {(tab === "todo" || tab === "done") && (
         <MotionConfig reducedMotion="user">
-          <div role="tablist" aria-label={t("nav.assigned")} className="mb-4 grid grid-cols-2 gap-2 rounded-3xl border border-solid border-line bg-surface p-2 shadow-sm">
+          <div role="tablist" aria-label={t("nav.assigned")} className="relative -mt-12 mx-3 mb-5 grid grid-cols-2 gap-2 rounded-3xl border border-solid border-line bg-surface p-2 shadow-sm">
             {[["todo", t("nav.todo"), todo.length, IcCanLam, "from-blue-600 to-indigo-600", "bg-primary-soft text-primary"],
               ["done", t("nav.done"), doneList.length, IcDaNop, "from-emerald-500 to-teal-600", "bg-ok-soft text-ok"]].map(([k, nhan, n, Icon, mau, nen]) => {
               const chon = tab === k;
@@ -400,7 +389,7 @@ function Student({ name, exercises, submissions, setSubmissions, accounts, setAc
                     </motion.span>
                   )}
                   <motion.span key={chon ? "chon" : "khong"} initial={chon ? { scale: 0.6, rotate: -15 } : false} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 500, damping: 14 }}
-                    className={`relative grid h-10 w-10 shrink-0 place-items-center rounded-xl ${chon ? "bg-white/25 text-white" : nen}`}><Icon size={20} /></motion.span>
+                    className={`relative grid h-10 w-10 shrink-0 place-items-center rounded-xl max-sm:hidden ${chon ? "bg-white/25 text-white" : nen}`}><Icon size={20} /></motion.span>
                   <span className="relative min-w-0 flex-1 truncate text-[15px] font-extrabold">{nhan}</span>
                   <span className={`relative grid h-7 min-w-7 place-items-center rounded-full px-2 text-xs font-extrabold tabular-nums ${chon ? "bg-white/25 text-white" : "bg-surface2 text-soft"}`}>{n}</span>
                 </motion.button>

@@ -857,7 +857,7 @@ html.mcf-dark-root .leon-chat[data-chu-de="keo-ngot"], .mcf-dark .leon-chat[data
 /* Nền khu học sinh (22/12). Quầng là radial-gradient chứ không phải blur-3xl: cùng hình, không tốn lớp lọc. */
 .mcf-nen-hoc { background: radial-gradient(circle 420px at 100% 0%, var(--mcf-quang-1), transparent), radial-gradient(circle 460px at 0% 100%, var(--mcf-quang-2), transparent); }
 .mcf-nen-hoc::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(var(--mcf-nen-luoi) 1.2px, transparent 1.2px); background-size: 24px 24px; -webkit-mask-image: linear-gradient(to bottom, #000 30%, rgb(0 0 0 / .35)); mask-image: linear-gradient(to bottom, #000 30%, rgb(0 0 0 / .35)); }
-/* Dải đầu nhóm Thi thử (DaiDauThi.jsx): lưới trắng, chữ có dấu trôi, hai mép sóng cắt bằng mask. */
+/* Dải đầu trang học sinh (DaiDauTrang.jsx): lưới trắng, chữ có dấu trôi, hai mép sóng cắt bằng mask. */
 .mcf-luoi-trang { background-image: linear-gradient(rgb(255 255 255 / .09) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .09) 1px, transparent 1px); background-size: 32px 32px; }
 @keyframes mcfChuTroi { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-12px) rotate(5deg); } }
 .mcf-chu-troi { animation: mcfChuTroi 10s ease-in-out infinite; }

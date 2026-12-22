@@ -2,7 +2,7 @@ import React from "react";
 import { motion, MotionConfig } from "framer-motion";
 import { ArrowRight, ChevronLeft, Headphones, BookOpen, PenLine, Mic } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
-import { Leon } from "../../shared/leon.jsx";
+import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
 import { phat } from "../../shared/amThanh.js";
 
 /* Cửa vào Luyện thi (16/11, chủ dự án): mới vào chỉ có HAI ô lớn, trái DELF · DALF, phải TCF;
@@ -97,13 +97,9 @@ export default function ChonKyThi({ onChon, lanTruoc = null, muc = null, tieuDe 
             <ChevronLeft size={17} className="transition-transform group-hover:-translate-x-0.5" /> {nhanLui || tr("Quay lại", "Retour", "Back")}
           </button>
         )}
-        <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={LO_XO} className="mb-5 flex items-center gap-3">
-          <Leon cam={leon} size={56} className="shrink-0" />
-          <div className="min-w-0">
-            <h1 className="m-0 text-xl font-extrabold leading-tight text-ink sm:text-2xl">{tieuDe || tr("Bạn luyện cho kỳ thi nào?", "Quel examen préparez-vous ?", "Which exam are you preparing?")}</h1>
-            <p className="m-0 mt-0.5 text-sm text-soft">{moTa || tr("Mỗi kỳ thi có lộ trình luyện riêng. Bạn đổi lại được bất cứ lúc nào.", "Chaque examen a son propre parcours. Vous pouvez changer à tout moment.", "Each exam has its own path. You can switch at any time.")}</p>
-          </div>
-        </motion.div>
+        <DaiDauTrang kieu="luyen_thi" cam={leon} khongDe
+          tieuDe={tieuDe || tr("Bạn luyện cho kỳ thi nào?", "Quel examen préparez-vous ?", "Which exam are you preparing?")}
+          moTa={moTa || tr("Mỗi kỳ thi có lộ trình luyện riêng. Bạn đổi lại được bất cứ lúc nào.", "Chaque examen a son propre parcours. Vous pouvez changer à tout moment.", "Each exam has its own path. You can switch at any time.")} />
 
         <div id={tour ? "tour-xp-grid" : undefined} className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5">
           {ds.map(({ k, ten, nen, dam, y, phu, vao, Hinh, nhan }, i) => (

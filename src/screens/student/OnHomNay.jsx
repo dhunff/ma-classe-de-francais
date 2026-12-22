@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
 import { Link } from "react-router-dom";
 import { ArrowRight, CalendarCheck, CircleCheck, XCircle, Lightbulb, RotateCcw, BookOpen, Layers, PartyPopper, HelpCircle, PenLine } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
@@ -394,6 +395,10 @@ export default function OnHomNay({ duLieu, api: apiThu, kiemTra: kiemTraThu }) {
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-6 sm:px-6">
+      {trang !== "phien" ? (
+        <DaiDauTrang kieu="on_tap" cam="hoc" khongDe tieuDe={tr("Ôn hôm nay", "Révisions du jour", "Today's review")}
+          moTa={tr("Những câu bạn từng sai, thẻ đến hạn và vài câu cũ để xem còn nhớ không.", "Vos erreurs, vos cartes à revoir et quelques anciennes questions pour vérifier que vous vous en souvenez.", "Your past mistakes, due cards and a few older questions to check you still remember.")} />
+      ) : (
       <header className="flex items-center gap-3">
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary"><CalendarCheck size={22} /></span>
         <div className="min-w-0">
@@ -401,6 +406,7 @@ export default function OnHomNay({ duLieu, api: apiThu, kiemTra: kiemTraThu }) {
           <p className="m-0 text-sm text-soft">{tr("Những câu bạn từng sai, thẻ đến hạn và vài câu cũ để xem còn nhớ không.", "Vos erreurs, vos cartes à revoir et quelques anciennes questions pour vérifier que vous vous en souvenez.", "Your past mistakes, due cards and a few older questions to check you still remember.")}</p>
         </div>
       </header>
+      )}
 
       {/* Lời mời kiểm tra định kỳ (D2, chặng 7): chỉ hiện khi tới lượt hoặc đang dở. Xem thử thì dùng dữ liệu giả. */}
       <TheKiemTra duLieu={duLieu ? (kiemTraThu ?? null) : undefined} />

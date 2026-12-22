@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, Check, Volume2, X, RotateCcw, Shapes, Images, Pe
 import { supabase } from "../../storageShim.js";
 import { tr } from "../../shared/i18n.jsx";
 import { Leon } from "../../shared/leon.jsx";
+import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
 import { phat } from "../../shared/amThanh.js";
 import HocTapTab from "./HocTapTab.jsx";
 import { HinhTu } from "./hinhTuVung.jsx";
@@ -172,26 +173,6 @@ const TheChuDe = React.forwardRef(function TheChuDe({ cd, kq, k }, ref) {
     </motion.div>
   );
 });
-
-/* Hình bay nhẹ trong khối đầu: lấy một từ của mỗi chủ đề đầu tiên. Chuyển động lặp chậm, chỉ để
-   trang trí (aria-hidden), tắt khi máy bật giảm chuyển động. */
-const VI_TRI_BAY = [
-  "right-[33%] top-[12%]", "right-[24%] bottom-[10%]", "right-[16%] top-[8%]", "right-[5%] bottom-[14%]", "right-[3%] top-[22%]",
-];
-function HinhBay() {
-  const ds = useMemo(() => CHU_DE_TU_VUNG.slice(0, 5).map((cd, k) => cd.tu[(k * 3) % cd.tu.length]), []);
-  return (
-    <span aria-hidden className="pointer-events-none absolute inset-0 hidden sm:block">
-      {ds.map((t, k) => (
-        <motion.span key={t.fr} className={`absolute ${VI_TRI_BAY[k]}`}
-          initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: 1, y: [0, -10, 0], rotate: [k % 2 ? -6 : 6, k % 2 ? 4 : -4, k % 2 ? -6 : 6] }}
-          transition={{ opacity: { duration: 0.5, delay: 0.2 + k * 0.08 }, scale: { ...LO_XO, delay: 0.2 + k * 0.08 }, y: { duration: 3.6 + k * 0.5, repeat: Infinity, ease: "easeInOut" }, rotate: { duration: 5 + k * 0.6, repeat: Infinity, ease: "easeInOut" } }}>
-          <OHinhTrang tu={t} size={30} className="h-14 w-14 opacity-95" />
-        </motion.span>
-      ))}
-    </span>
-  );
-}
 
 /* ── Bước 1: HỌC (11/11, theo chủ dự án: « đã học đâu mà cho làm thẻ, học trước rồi mới làm bài »)
  * Mỗi từ hiện ĐỦ ngay: hình, từ kèm mạo từ, giống, nghĩa, câu ví dụ có dịch. Không giấu gì như thẻ
@@ -693,25 +674,12 @@ export default function TuVung({ thu }) {
     <MotionConfig reducedMotion="user">
       <div className="mx-auto max-w-5xl px-4 pb-24 pt-6">
         <HocTapTab />
-        <motion.header initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: EASE }}
-          className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-600 p-6 text-white shadow-[0_20px_50px_rgba(13,148,136,0.3)] sm:p-8">
-          <span aria-hidden className="pointer-events-none absolute inset-0 opacity-20 [background-image:radial-gradient(rgba(255,255,255,0.7)_1px,transparent_1px)] [background-size:18px_18px] [mask-image:linear-gradient(to_left,black,transparent_70%)]" />
-          <span aria-hidden className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/10" />
-          <HinhBay />
-          <div className="relative flex items-center gap-4 sm:max-w-[62%]">
-            <motion.span initial={{ opacity: 0, scale: 0.6, rotate: -10 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ ...LO_XO, delay: 0.1 }} className="shrink-0">
-              <Leon cam="hoc" size={110} className="mcf-leon-bay max-sm:h-20 max-sm:w-20" />
-            </motion.span>
-            <div className="min-w-0 flex-1">
-              <p className="m-0 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-[0.2em] text-white/80"><Images size={14} /> {tr("Nhìn hình, nhớ từ", "Une image, un mot", "See it, remember it")}</p>
-              <h1 className="m-0 mt-1 text-3xl font-extrabold tracking-tight sm:text-[34px]">{tr("Học từ vựng", "Vocabulaire", "Vocabulary")}</h1>
-              <p className="m-0 mt-1 text-sm text-white/85">{tr("Học từng từ có hình và câu ví dụ, rồi mới chơi ghép hình và luyện tập.", "Apprenez chaque mot en images, puis associez et entraînez-vous.", "Learn each word with pictures, then match and practise.")}</p>
-            </div>
-          </div>
-        </motion.header>
+        <DaiDauTrang kieu="tu_vung" cam="hoc" nhan={<><Images size={14} /> {tr("Nhìn hình, nhớ từ", "Une image, un mot", "See it, remember it")}</>}
+          tieuDe={tr("Học từ vựng", "Vocabulaire", "Vocabulary")}
+          moTa={tr("Học từng từ có hình và câu ví dụ, rồi mới chơi ghép hình và luyện tập.", "Apprenez chaque mot en images, puis associez et entraînez-vous.", "Learn each word with pictures, then match and practise.")} />
 
         {/* Chọn trình độ: vệt sáng trượt theo trình độ đang chọn. */}
-        <div role="tablist" aria-label={tr("Trình độ", "Niveau", "Level")} className="mt-6 grid grid-cols-6 gap-1.5 rounded-3xl bg-surface p-1.5 shadow-sm">
+        <div role="tablist" aria-label={tr("Trình độ", "Niveau", "Level")} className="relative -mt-12 mx-3 grid grid-cols-6 gap-1.5 rounded-3xl border border-solid border-line bg-surface p-1.5 shadow-sm sm:mx-8">
           {CAP_TU_VUNG.map((c) => (
             <button key={c} type="button" role="tab" aria-selected={cap === c} onClick={() => setCap(c)}
               className={`relative flex cursor-pointer flex-col items-center rounded-2xl border-0 bg-transparent px-2 py-2.5 font-sans transition-colors lg:flex-row lg:justify-center lg:gap-2.5 ${cap === c ? "text-white" : "text-ink hover:bg-surface2"}`}>

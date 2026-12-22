@@ -17,7 +17,7 @@ import { timCau } from "../../content/nguPhap/index.js";
 import { ngayHomNay } from "../../shared/hoatDong.js";
 import { choTrong } from "../../shared/choTrong.jsx";
 import HoSoLoiViet from "./HoSoLoiViet.jsx";
-import { Leon } from "../../shared/leon.jsx";
+import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
 
 /* Tiến bộ VIP — 14/10 (migration 143), LÀM LẠI 06/11 theo chủ dự án (« sơ sài, không có gì nổi bật »).
  *
@@ -161,11 +161,11 @@ function TuanNay({ ngay, homNay }) {
 /* Ô số liệu trong khối đầu: icon tròn màu như thẻ kỹ năng trang chủ, số đếm lên. */
 const OSo = ({ Icon, mau, nhan, tre, children }) => (
   <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: tre, ease: EASE }}
-    className="flex min-w-0 items-center gap-3 rounded-2xl bg-white/15 p-3 backdrop-blur sm:p-4">
+    className="flex min-w-0 items-center gap-3 rounded-2xl bg-black/20 p-2.5 sm:p-4">
     <span className={`hidden h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br ${mau} text-white shadow-[0_8px_16px_rgba(15,23,42,0.2)] sm:grid`}><Icon size={20} /></span>
     <div className="min-w-0">
-      <p className="m-0 whitespace-nowrap text-2xl font-extrabold leading-none tabular-nums sm:text-[28px]">{children}</p>
-      <p className="m-0 mt-1 truncate text-xs font-medium text-white/80">{nhan}</p>
+      <p className="m-0 whitespace-nowrap text-xl font-extrabold leading-none tabular-nums sm:text-[28px]">{children}</p>
+      <p className="m-0 mt-1 text-xs font-medium leading-tight text-white/90 sm:truncate">{nhan}</p>
     </div>
   </motion.div>
 );
@@ -173,30 +173,16 @@ const OSo = ({ Icon, mau, nhan, tre, children }) => (
 function DauTrang({ d, ngay, homNay }) {
   const soNgay = d.ngay_hoc ?? 0;
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-primary to-[#6d5ce7] p-6 text-on-primary shadow-[0_20px_50px_rgba(37,99,235,0.3)] sm:p-8">
-      <span aria-hidden className="pointer-events-none absolute inset-0 opacity-20 [background-image:radial-gradient(rgba(255,255,255,0.7)_1px,transparent_1px)] [background-size:18px_18px] [mask-image:linear-gradient(to_left,black,transparent_70%)]" />
-      <span aria-hidden className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/10" />
-      <span aria-hidden className="absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-sky-300/25 blur-3xl" />
-
-      <div className="relative flex items-center gap-4">
-        <div className="min-w-0 flex-1">
-          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: EASE }} className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-3 py-1 text-xs font-extrabold text-amber-950 shadow-sm"><Crown size={13} /> VIP</span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold backdrop-blur"><CalendarDays size={13} /> {dm(d.tu)} → {dm(d.den)}</span>
-          </motion.div>
-          <motion.h1 initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: 0.05, ease: EASE }}
-            className="m-0 mt-3 text-2xl font-extrabold leading-tight tracking-tight sm:text-[32px]">{tr("Tiến bộ của bạn", "Vos progrès", "Your progress")}</motion.h1>
-          <p className="m-0 mt-2 max-w-md text-sm font-medium text-white/85">{tr("Nhịp học, điểm theo kỹ năng và những câu cần sửa lại.", "Votre rythme, vos scores par compétence et les questions à revoir.", "Your rhythm, scores by skill and the questions to fix.")}</p>
-          {ngay && <div className="mt-5"><TuanNay ngay={ngay} homNay={homNay} /></div>}
-        </div>
-        {/* Léon đổi biểu cảm theo số ngày học trong tuần, nhảy vào sau cùng. */}
-        <motion.div className="hidden shrink-0 self-end sm:block" initial={{ opacity: 0, y: 40, rotate: -8 }} animate={{ opacity: 1, y: 0, rotate: 0 }}
-          transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.5 }}>
-          <Leon cam={leonTheoTuan(soNgay)} size={132} className="drop-shadow-[0_12px_20px_rgba(15,23,42,0.3)]" />
-        </motion.div>
-      </div>
-
-      <div className="relative mt-6 grid grid-cols-3 gap-2 sm:gap-3">
+    <DaiDauTrang kieu="tien_bo" cam={leonTheoTuan(soNgay)} khongDe
+      nhan={<span className="flex flex-wrap items-center gap-2 normal-case tracking-normal">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-3 py-1 text-xs font-extrabold text-amber-950 shadow-sm"><Crown size={13} /> VIP</span>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-black/20 px-3 py-1 text-xs font-bold"><CalendarDays size={13} /> {dm(d.tu)} → {dm(d.den)}</span>
+      </span>}
+      tieuDe={tr("Tiến bộ của bạn", "Vos progrès", "Your progress")}
+      moTa={tr("Nhịp học, điểm theo kỹ năng và những câu cần sửa lại.", "Votre rythme, vos scores par compétence et les questions à revoir.", "Your rhythm, scores by skill and the questions to fix.")}
+      duoi={<>
+      {ngay && <div className="mb-5"><TuanNay ngay={ngay} homNay={homNay} /></div>}
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
         <OSo Icon={Flame} mau="from-orange-500 to-rose-600" tre={0.2} nhan={tr("ngày có học", "jours actifs", "active days")}>
           <SoChay den={soNgay} tre={0.2} /><span className="text-base font-bold text-white/70">/7</span>
         </OSo>
@@ -207,7 +193,7 @@ function DauTrang({ d, ngay, homNay }) {
           <SoChay den={d.giay ?? 0} tre={0.34} dinhDang={thoiGian} />
         </OSo>
       </div>
-    </section>
+      </>} />
   );
 }
 
@@ -569,7 +555,8 @@ export default function TienBoVip({ name, thu }) {
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-6">
       {canVip ? (
         <>
-          <h1 className="m-0 flex items-center gap-2 text-2xl font-extrabold text-ink"><Crown size={22} className="text-warn" /> {tr("Tiến bộ VIP", "Progrès VIP", "VIP progress")}</h1>
+          <DaiDauTrang kieu="tien_bo" cam="yeah" khongDe tieuDe={tr("Tiến bộ VIP", "Progrès VIP", "VIP progress")}
+            moTa={tr("Nhịp học, điểm theo kỹ năng và những câu cần sửa lại.", "Votre rythme, vos scores par compétence et les questions à revoir.", "Your rhythm, scores by skill and the questions to fix.")} />
           <MoiVip onMua={() => setPayFor(goiVip(tr("Gói VIP 1 tháng", "Abonnement VIP 1 mois", "1-month VIP plan")))} />
         </>
       ) : baoCao === undefined ? <DangTai /> : !baoCao?.ok ? <LoiDoc /> : (

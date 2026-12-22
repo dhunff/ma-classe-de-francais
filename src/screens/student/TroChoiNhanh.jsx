@@ -15,6 +15,7 @@ import MotNam from "./paris/MotNam.jsx";
 import { tr } from "../../shared/i18n.jsx";
 import { phat } from "../../shared/amThanh.js";
 import { Leon, LeonNoi, leonVai } from "../../shared/leon.jsx";
+import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
 import { TRO_CHOI, MO_NGAN, MO_THE_TROI } from "./danhMucTroChoi.js";
 import { motion, MotionConfig } from "framer-motion";
 import { MUC_CHOI, khopCap, docDanhTuGioi, docMuaChu, phuongAnNghia, docCauNghe, phuongAnCau, ghiTroChoi, docKyLuc, docXepCau, docSanLoi, docDungSai, tron } from "../../shared/troChoiNhanh.js";
@@ -44,19 +45,10 @@ function Sanh({ ds, dauMau }) {
   useEffect(() => { docKyLuc().then(setKl, () => {}); if (!dauMau) dsDauTroChoi().then(setDau); }, [dauMau]);
   return (
     <div className="mx-auto max-w-5xl px-4 pb-16 pt-4">
-      <header className="mcf-cau-vao relative overflow-hidden rounded-3xl bg-gradient-to-br from-violet-600 via-indigo-600 to-sky-500 p-6 text-white shadow-[0_20px_50px_rgba(79,70,229,0.3)]">
-        <span aria-hidden className="absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/10" />
-        <Swords aria-hidden size={150} strokeWidth={1.1} className="absolute -bottom-10 right-6 text-white/10" />
-        <div className="relative flex items-center gap-4">
-          <Leon cam="yeah" size={96} className="mcf-leon-bay shrink-0 drop-shadow-[0_10px_16px_rgba(0,0,0,0.25)] max-sm:h-16 max-sm:w-16" />
-          <div className="min-w-0">
-            <h1 className="m-0 text-3xl font-extrabold tracking-tight max-sm:text-2xl">{tr("Trò chơi", "Jeux", "Games")}</h1>
-            <p className="m-0 mt-1 max-w-xl text-sm text-white/90">{tr("Mỗi ván 1–2 phút, có XP và tính vào chuỗi ngày học. Trò nào cũng thách được bạn bè: bạn chơi trước, bạn bè chơi đúng ván đó.", "1 à 2 minutes par partie, XP et série inclus. Chaque jeu se joue aussi en duel.", "1–2 minutes per round, earns XP and counts for your streak. Every game can be a duel.")}</p>
-          </div>
-        </div>
-      </header>
+      <DaiDauTrang kieu="tro_choi" cam="yeah" khongDe tieuDe={tr("Trò chơi", "Jeux", "Games")}
+        moTa={tr("Mỗi ván 1–2 phút, có XP và tính vào chuỗi ngày học. Trò nào cũng thách được bạn bè: bạn chơi trước, bạn bè chơi đúng ván đó.", "1 à 2 minutes par partie, XP et série inclus. Chaque jeu se joue aussi en duel.", "1–2 minutes per round, earns XP and counts for your streak. Every game can be a duel.")} />
 
-      <section className="mt-7">
+      <section>
         <h2 className="m-0 flex items-center gap-2 text-lg font-extrabold text-ink"><span className="grid h-8 w-8 place-items-center rounded-xl bg-primary-soft text-primary"><Swords size={17} /></span>{tr("Đấu trường", "L'arène", "The arena")}</h2>
         <DauTruong ds={dau} troChoi={ds} />
       </section>

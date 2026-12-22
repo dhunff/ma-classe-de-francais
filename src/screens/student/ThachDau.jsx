@@ -9,6 +9,7 @@ import { docDangTheoDoi } from "../../shared/xp.js";
 import { dsThachDau, layDe, nopThachDau, dsChuDe, taoThachDauChuDe } from "../../shared/thachDau.js";
 import { useT, tr } from "../../shared/i18n.jsx";
 import { Leon } from "../../shared/leon.jsx";
+import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
 import { choTrong } from "../../shared/choTrong.jsx";
 
 /* Thách đấu bạn bè (30/09) — hai người làm CÙNG một đề 8 câu rút từ một bộ
@@ -100,27 +101,18 @@ export default function ThachDau({ nhung = false }) {
       {/* ── Đấu trường ── */}
       {/* 15/11 (chủ dự án): trong tab Thách đấu của Flashcard thì bỏ khối đầu trang này. */}
       {!nhung && (
-      <header className="mcf-cau-vao relative mb-6 overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 p-6 text-white shadow-[0_20px_50px_rgba(99,102,241,0.35)]">
-        <span aria-hidden className="absolute -right-10 -top-10 h-44 w-44 rounded-full bg-white/10" />
-        <span aria-hidden className="absolute -bottom-16 left-1/3 h-40 w-40 rounded-full bg-fuchsia-300/20 blur-2xl" />
-        <div className="relative flex items-center gap-4">
-          <Leon cam="gian" size={110} className="mcf-leon-bay shrink-0 drop-shadow-[0_12px_18px_rgba(0,0,0,0.3)] max-sm:h-20 max-sm:w-20" />
-          <div className="min-w-0 flex-1">
-            <p className="m-0 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-[0.2em] text-white/80"><Swords size={14} /> {tr("Đấu trường", "L'arène", "The arena")}</p>
-            <h1 className="m-0 mt-1 text-3xl font-extrabold tracking-tight">{t("nav.duel")}</h1>
-            <p className="m-0 mt-1 text-sm text-white/85">{t("duel.subtitle")}</p>
+      <DaiDauTrang kieu="tro_choi" cam="gian" khongDe phai={<NutTieng />}
+        nhan={<><Swords size={14} /> {tr("Đấu trường", "L'arène", "The arena")}</>} tieuDe={t("nav.duel")} moTa={t("duel.subtitle")}
+        duoi={
+          <div className="grid grid-cols-4 gap-2">
+            {[["thang", tr("Thắng", "Victoires", "Wins"), <Trophy size={12} strokeWidth={2.5} />], ["thua", tr("Thua", "Défaites", "Losses"), <XCircle size={12} strokeWidth={2.5} />], ["hoa", tr("Hoà", "Nuls", "Draws"), <Handshake size={12} strokeWidth={2.5} />], ["cho", tr("Đến lượt", "À jouer", "Your turn"), <Zap size={12} strokeWidth={2.5} />]].map(([k, nhan, bieu], i) => (
+              <div key={k} className="mcf-cau-vao rounded-2xl bg-black/20 px-2 py-2.5 text-center sm:px-3" style={{ animationDelay: `${120 + i * 70}ms` }}>
+                <p className="m-0 text-xl font-extrabold tabular-nums">{ds ? thanhTich[k] : "–"}</p>
+                <p className="m-0 inline-flex items-center gap-1 text-[11px] font-bold text-white">{bieu}{nhan}</p>
+              </div>
+            ))}
           </div>
-          <NutTieng />
-        </div>
-        <div className="relative mt-5 grid grid-cols-4 gap-2">
-          {[["thang", tr("Thắng", "Victoires", "Wins"), <Trophy size={12} strokeWidth={2.5} />], ["thua", tr("Thua", "Défaites", "Losses"), <XCircle size={12} strokeWidth={2.5} />], ["hoa", tr("Hoà", "Nuls", "Draws"), <Handshake size={12} strokeWidth={2.5} />], ["cho", tr("Đến lượt", "À jouer", "Your turn"), <Zap size={12} strokeWidth={2.5} />]].map(([k, nhan, bieu], i) => (
-            <div key={k} className="mcf-cau-vao rounded-2xl bg-white/15 px-3 py-2.5 text-center backdrop-blur" style={{ animationDelay: `${120 + i * 70}ms` }}>
-              <p className="m-0 text-xl font-extrabold tabular-nums">{ds ? thanhTich[k] : "–"}</p>
-              <p className="m-0 inline-flex items-center gap-1 text-[11px] font-bold text-white/85">{bieu}{nhan}</p>
-            </div>
-          ))}
-        </div>
-      </header>
+        } />
       )}
 
       {/* 15/11 (chủ dự án): bản gọn của dải thành tích khi nằm trong tab Thách đấu. */}

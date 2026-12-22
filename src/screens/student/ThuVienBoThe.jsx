@@ -6,6 +6,7 @@ import TourGioiThieu from "../../shared/TourGioiThieu.jsx";
 import { useT, tr } from "../../shared/i18n.jsx";
 import { KY_NANG } from "../../shared/kyNang.js";
 import { Leon } from "../../shared/leon.jsx";
+import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
 import { phat } from "../../shared/amThanh.js";
 import NutTieng from "../../shared/NutTieng.jsx";
 
@@ -122,23 +123,14 @@ export default function ThuVienBoThe({ ds, onMo, soTu, onOnSoTu, onThemThe, onSu
         { target: "#tour-fc-deck", title: t("tour.fc2_title"), content: t("tour.fc2_body") },
         { target: "#tour-fc-count", title: t("tour.fc3_title"), content: t("tour.fc3_body") },
       ]} />
-      <header className={`mcf-cau-vao relative overflow-hidden rounded-3xl bg-gradient-to-br px-5 py-4 text-white ${cuaToi ? "from-emerald-500 via-teal-500 to-cyan-600 shadow-[0_14px_34px_rgba(20,184,166,0.28)]" : "from-indigo-500 via-violet-500 to-purple-600 shadow-[0_14px_34px_rgba(99,102,241,0.28)]"}`}>
-        <span aria-hidden className="absolute -right-10 -top-12 h-40 w-40 rounded-full bg-white/10" />
-        <div className="relative flex items-center gap-3">
-          <Leon cam="hoc" size={64} className="shrink-0 drop-shadow-[0_8px_12px_rgba(0,0,0,0.25)]" />
-          <div className="min-w-0 flex-1">
-            <h1 className="m-0 text-2xl font-extrabold tracking-tight">{"Flashcard"}</h1>
-            <p className="m-0 text-sm text-white/85">{cuaToi
-              ? tr("Thẻ của riêng bạn: tự tạo, tự xếp nhóm, ôn theo lịch nhắc đúng lúc sắp quên.", "Vos cartes à vous : créez, classez, révisez au bon moment.", "Your own cards: make, group and review them at the right time.")
-              : tr("Luyện các bộ thẻ có sẵn hoặc thách đấu bạn bè.", "Révisez les paquets ou défiez vos amis.", "Practise ready-made decks or duel your friends.")}</p>
-          </div>
-          <NutTieng className="border-white/30 bg-white/15 text-white hover:border-white hover:text-white" />
-        </div>
-      </header>
+      <DaiDauTrang kieu={cuaToi ? "the_cua_toi" : "bo_the"} cam="hoc" phai={<NutTieng />} khongDe={cuaToi} tieuDe="Flashcard"
+        moTa={cuaToi
+          ? tr("Thẻ của riêng bạn: tự tạo, tự xếp nhóm, ôn theo lịch nhắc đúng lúc sắp quên.", "Vos cartes à vous : créez, classez, révisez au bon moment.", "Your own cards: make, group and review them at the right time.")
+          : tr("Luyện các bộ thẻ có sẵn hoặc thách đấu bạn bè.", "Révisez les paquets ou défiez vos amis.", "Practise ready-made decks or duel your friends.")} />
 
       {/* Hai mục nằm ngang (26/10, theo chủ dự án). */}
       {!cuaToi && (
-        <div role="tablist" className="mt-4 grid grid-cols-2 gap-1.5 rounded-2xl bg-surface2 p-1.5">
+        <div role="tablist" className="relative -mt-12 mx-3 grid grid-cols-2 gap-1.5 rounded-2xl border border-solid border-line bg-surface2 p-1.5 shadow-sm sm:mx-8">
           {TAB.map(([ma, ten, Icon]) => (
             <button key={ma} type="button" role="tab" aria-selected={tab === ma} onClick={() => doiTab(ma)}
               className={"inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border-0 px-3 py-2.5 font-sans text-sm font-extrabold transition-colors duration-200 "
@@ -184,7 +176,7 @@ export default function ThuVienBoThe({ ds, onMo, soTu, onOnSoTu, onThemThe, onSu
                 <p className="m-0 mt-2 font-bold text-ink">{tr("Chưa có bộ thẻ nào cho kỹ năng này", "Aucun paquet pour cette compétence", "No decks for this skill yet")}</p>
               </div>
             ) : (
-              <div className="grid gap-2.5 md:grid-cols-2">
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-2.5 md:grid-cols-2">
                 {hien.map((b, i) => <TheBo key={b.id} b={b} onMo={onMo} dau={i === 0} thuTu={i} />)}
               </div>
             )}

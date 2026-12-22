@@ -4,6 +4,7 @@ import CaiDatMail from "./CaiDatMail.jsx";
 import XoaTaiKhoan from "./XoaTaiKhoan.jsx";
 import { useT, tr } from "../../shared/i18n.jsx";
 import { Leon } from "../../shared/leon.jsx";
+import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
 import { loadHoSo, luuHoSo, loadMucTieuThi, luuMucTieuThi, KY_THI } from "../../shared/profileStore.js";
 import { emptyProfile, calculateProfileCompletion, validateProfile, LEVELS_PROFILE, GOALS_PROFILE } from "../../shared/profile.js";
 import { nhanHoSo } from "../../shared/nhanHoSo.js";
@@ -281,7 +282,12 @@ export default function AccountPage({ name, role, email, emailVerified, onLogout
   const roleLabel = role === "prof" ? t("header.teacher") : t("header.student");
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-8 lg:flex-row">
+    <div className="mx-auto max-w-6xl">
+    {role !== "prof" && (
+      <DaiDauTrang kieu="tai_khoan" cam="nhay-mat" khongDe tieuDe={tr("Tài khoản", "Mon compte", "My account")}
+        moTa={tr("Hồ sơ, bảo mật và thông báo của bạn.", "Votre profil, la sécurité et vos notifications.", "Your profile, security and notifications.")} />
+    )}
+    <div className="flex flex-col gap-8 lg:flex-row">
       {/* Tour hoàn thiện hồ sơ (26/09). Chờ tải xong hồ sơ — trước đó các ô
           chưa dựng. Bước 1 chỉ có đích khi hồ sơ CHƯA đủ 100% (huy hiệu ẩn khi
           đã đủ), và Joyride bỏ qua bước không tìm thấy đích — đúng ý. */}
@@ -293,13 +299,13 @@ export default function AccountPage({ name, role, email, emailVerified, onLogout
       ]} />
 
       {/* ─────────────── Cột trái: nhận dạng + điều hướng ─────────────── */}
-      <aside className="w-full shrink-0 lg:w-80">
+      <aside className={`relative w-full shrink-0 lg:w-80 ${role !== "prof" ? "-mt-16 px-3 sm:px-6 lg:pl-6 lg:pr-0" : ""}`}>
         <div className="overflow-hidden rounded-3xl bg-surface shadow-sm lg:sticky lg:top-4">
           {/* Ảnh bìa trang trí (13/10). */}
           <div className="relative h-28 overflow-hidden bg-gradient-to-br from-blue-600 via-primary to-violet-600">
             <span aria-hidden className="absolute -right-8 -top-10 h-36 w-36 rounded-full bg-white/15" />
             <span aria-hidden className="absolute -bottom-14 left-6 h-28 w-28 rounded-full bg-sky-300/25 blur-xl" />
-            <Leon cam="chao" size={72} className="absolute bottom-0 right-3 drop-shadow-[0_8px_12px_rgba(0,0,0,0.25)]" />
+            {role === "prof" && <Leon cam="chao" size={72} className="absolute bottom-0 right-3 drop-shadow-[0_8px_12px_rgba(0,0,0,0.25)]" />}
           </div>
           <div className="px-6 pb-6">
           <div className="-mt-12 flex flex-col items-center text-center">
@@ -366,7 +372,7 @@ export default function AccountPage({ name, role, email, emailVerified, onLogout
         {tab === "infos" ? (
           <form onSubmit={submit} className="grid gap-5">
             <div>
-              <h1 className="m-0 text-2xl font-extrabold tracking-tight text-ink">{t("account.title")}</h1>
+              <h2 className="m-0 text-2xl font-extrabold tracking-tight text-ink">{t("account.title")}</h2>
               <p className="m-0 mt-1 text-sm text-soft">{tr("Thông tin này giúp giáo viên hiểu trình độ và mục tiêu của bạn.", "Ces informations aident votre professeur à connaître votre niveau et vos objectifs.", "This helps your teacher understand your level and goals.")}</p>
             </div>
 
@@ -599,6 +605,7 @@ export default function AccountPage({ name, role, email, emailVerified, onLogout
           dong={() => setMoChonAvatar(false)}
         />
       )}
+    </div>
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { supabase } from "../../storageShim.js";
 import { tr } from "../../shared/i18n.jsx";
 import { phat } from "../../shared/amThanh.js";
 import { Leon } from "../../shared/leon.jsx";
+import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
 import { usePracticeStore } from "../dashboard/PracticeRail.jsx";
 import { TAT_CA, CAP, chiaPhan, BAI_CONG_KHAI, napSuaNguPhap } from "../../content/nguPhap/index.js";
 import SuaCauNguPhap from "../teacher/SuaCauNguPhap.jsx";
@@ -650,19 +651,13 @@ function DanhMuc({ congKhai, goc, ketQua, moDuoc }) {
       <div className={`mx-auto max-w-6xl px-4 pb-24 ${congKhai ? "" : "pt-6"}`}>
         {!congKhai && <HocTapTab />}
         {!congKhai && (
-          <header className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-rose-500 via-rose-600 to-pink-600 p-6 text-white shadow-[0_20px_50px_rgba(225,29,72,0.28)]">
-            <div className="relative flex items-center gap-4">
-              <Leon cam="hoc" size={110} className="mcf-leon-bay shrink-0 max-sm:h-20 max-sm:w-20" />
-              <div className="min-w-0 flex-1">
-                <p className="m-0 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-[0.2em] text-white/80"><BookA size={14} /> {tr("Học trước, luyện sau", "Apprendre puis pratiquer", "Learn, then practise")}</p>
-                <h1 className="m-0 mt-1 text-3xl font-extrabold tracking-tight">{tr("Học ngữ pháp", "Grammaire", "Grammar")}</h1>
-                <p className="m-0 mt-1 text-sm text-white/85">{tr("Mỗi bài: lý thuyết dễ hiểu, ví dụ, lỗi hay mắc và vài câu thực hành ngay bên dưới.", "Chaque leçon : explications claires, exemples, erreurs fréquentes et exercices.", "Each lesson: clear explanations, examples, common mistakes and quick practice.")}</p>
-                <p className="m-0 mt-3 inline-flex rounded-full bg-white/20 px-3 py-1 text-xs font-extrabold tabular-nums">{tr("Đã học", "Leçons faites", "Done")}: {daHoc}/{TAT_CA.length}</p>
-              </div>
-            </div>
-          </header>
+          <DaiDauTrang kieu="ngu_phap" cam="hoc" nhan={<><BookA size={14} /> {tr("Học trước, luyện sau", "Apprendre puis pratiquer", "Learn, then practise")}</>}
+            tieuDe={tr("Học ngữ pháp", "Grammaire", "Grammar")}
+            moTa={tr("Mỗi bài: lý thuyết dễ hiểu, ví dụ, lỗi hay mắc và vài câu thực hành ngay bên dưới.", "Chaque leçon : explications claires, exemples, erreurs fréquentes et exercices.", "Each lesson: clear explanations, examples, common mistakes and quick practice.")}>
+            <span className="inline-flex rounded-full bg-black/20 px-3 py-1 text-xs font-extrabold tabular-nums">{tr("Đã học", "Leçons faites", "Done")}: {daHoc}/{TAT_CA.length}</span>
+          </DaiDauTrang>
         )}
-        {!congKhai && <div className="mt-5">{oTim}</div>}
+        {!congKhai && <div className="relative -mt-12 px-4 sm:px-8">{oTim}</div>}
 
         {/* Dải trình độ, dính dưới thanh trên khi cuộn */}
         <div ref={dauDs} className={`sticky z-30 -mx-4 mt-4 scroll-mt-20 bg-bg/90 px-4 py-3 backdrop-blur-xl ${congKhai ? "top-16" : "top-0"}`}>

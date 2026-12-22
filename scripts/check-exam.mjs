@@ -6,6 +6,7 @@
  * hai thì hệ thống báo "đạt" cho một người sẽ trượt thật.
  */
 
+import { createRequire } from "node:module";
 import { EXAM_STRUCTURE, sectionScore, verdict, ghiPhan, gomTheoKyNang, NGUONG_PHAN,
   chiaLuotThi, gopDiemKyNang }
   from "../src/screens/exam/examPaper.js";
@@ -657,7 +658,7 @@ t("đầu vào null không làm nổ", gomTheoKyNang(null).length, 0);
 /* ── Nền khu học sinh + dải đầu Thi thử (22/12) ── */
 {
   const doc = (f) => boChuThichJs(readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8"));
-  const dd = doc("screens/exam/DaiDauThi.jsx"), em = doc("screens/exam/ExamMode.jsx"), al = doc("layout/AppLayout.jsx");
+  const dd = doc("shared/DaiDauTrang.jsx"), em = doc("screens/exam/ExamMode.jsx"), al = doc("layout/AppLayout.jsx");
   const css = doc("styles/base.css"), tk = doc("styles/tokens.css");
   t("nền học sinh: ba biến khai ở cả bản sáng lẫn bản tối", ["nen-luoi", "quang-1", "quang-2"].every((v) => tk.split(`--mcf-${v}:`).length === 3), true);
   t("nền học sinh: không bắt chuột, tự khoá tràn", /mcf-nen-hoc[^"]*pointer-events-none[^"]*overflow-hidden/.test(al), true);
@@ -667,7 +668,21 @@ t("đầu vào null không làm nổ", gomTheoKyNang(null).length, 0);
   t("dải đầu: tối đa 6 phần tử chuyển động (chữ + Léon)", (dd.match(/const CHU = \[(.*)\];/)?.[1].match(/\["/g)?.length ?? 99) + 1 <= 6, true);
   t("dải đầu: không dùng primary (bản tối thành xanh nhạt)", /(from|via|to)-primary/.test(dd), false);
   t("dải đầu: không có màu hex", /#[0-9a-fA-F]{3,8}(?![\w])/.test(dd), false);
-  t("sảnh thi và Kết quả thi dùng chung dải đầu", /<DaiDauThi kieu=\{loai\}/.test(em) && /<DaiDauThi kieu="ket_qua"/.test(doc("screens/student/ExamResults.jsx")), true);
+  t("sảnh thi và Kết quả thi dùng chung dải đầu", /<DaiDauTrang kieu=\{loai\}/.test(em) && /<DaiDauTrang kieu="ket_qua"/.test(doc("screens/student/ExamResults.jsx")), true);
+  /* 22/12: mọi mục ở thanh bên dùng chung dải đầu. Chữ trắng phải đạt 4,5:1 ở MỌI chặng màu của mọi mục. */
+  const mau = [...(dd.match(/const MAU = \{([\s\S]*?)\n\};/)?.[1] ?? "").matchAll(/(\w+): "([^"]+)"/g)];
+  const bangMau = createRequire(import.meta.url)("tailwindcss/colors");
+  const tuongPhan = (hex) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05);
+  };
+  const nhat = mau.flatMap(([, k, lop]) => lop.split(" ").map((l) => { const [, ten, bac] = l.match(/^(?:from|via|to)-(\w+)-(\d+)$/) ?? []; return [k, l, tuongPhan(bangMau[ten]?.[bac] ?? "#ffffff")]; })).filter((x) => x[2] < 4.5);
+  t("dải đầu: có đủ màu cho các mục", mau.length >= 15, true);
+  t("dải đầu: chữ trắng đạt 4,5:1 ở mọi chặng màu", nhat.map((x) => x.join(" ")).join(", "), "");
+  const kieuCo = new Set([...mau.map((m) => m[1]), "ket_qua"]);
+  const TRANG = ["PracticeHub", "screens/practice/ChonKyThi", "screens/student/NguPhap", "screens/student/TuVung", "screens/student/ThuVienBoThe", "screens/student/LoTrinh", "screens/student/NgheNoi", "screens/student/TroChoiNhanh", "screens/student/ThachDau", "screens/student/Student", "screens/student/TienBoVip", "screens/student/OnHomNay", "screens/student/KiemTraDinhKy", "screens/student/BaiLuyenCuaToi", "screens/calendar/CalendarView", "screens/account/AccountPage", "screens/public/TrangPhapLy"];
+  const thieu = TRANG.filter((f) => { const s = doc(`${f}.jsx`), k = [...s.matchAll(/<DaiDauTrang kieu=(?:"(\w+)"|\{cuaToi \? "(\w+)" : "(\w+)"\})/g)].flatMap((m) => m.slice(1).filter(Boolean)); return !k.length || k.some((x) => !kieuCo.has(x)); });
+  t("mọi mục học sinh dùng dải đầu chung, kiểu có thật", thieu.join(", "), "");
 }
 console.log(fail ? `\n${pass} đạt, ${fail} hỏng` : `\n${pass} đạt, 0 hỏng`);
 process.exit(fail ? 1 : 0);

@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { ShieldCheck, Trophy, Clock, MessageSquare, ClipboardCheck, PenLine, ArrowLeft, SearchCheck, RotateCcw, ChevronDown, ChevronUp, LayoutGrid, Grid3x3, CalendarCheck, Medal, Target, EyeOff } from "lucide-react";
 import PESelfEvaluation from "./PESelfEvaluation.jsx";
 import POSelfEvaluation from "./POSelfEvaluation.jsx";
-import DaiDauThi from "../exam/DaiDauThi.jsx";
+import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
 import { Mic, TrendingUp, TrendingDown, ArrowRight } from "lucide-react";
 import { loadMyExamResults } from "../../shared/examResults.js";
 import { NGUONG_PHAN, NGUONG_TONG } from "../exam/examPaper.js";
@@ -44,7 +44,7 @@ function GoiYThi({ attemptIds, level }) {
 
 /* Dải đầu trang; tách riêng để /preview.html dựng được (trang thật cần đăng nhập). */
 export const DaiDauKetQua = () => (
-  <DaiDauThi kieu="ket_qua" cam="hoc" phai={<NutTieng />}
+  <DaiDauTrang kieu="ket_qua" cam="hoc" phai={<NutTieng />}
     tieuDe={tr("Kết quả thi thử", "Résultats des examens blancs", "Mock exam results")}
     moTa={tr("Điểm từng phần và phiếu nhận xét AI cho bài viết.", "Notes par partie et évaluation IA de la production écrite.", "Scores per part and AI feedback on your writing.")} />
 );
