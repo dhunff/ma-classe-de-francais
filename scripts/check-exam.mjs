@@ -10,7 +10,8 @@ import { EXAM_STRUCTURE, sectionScore, verdict, ghiPhan, gomTheoKyNang, NGUONG_P
   chiaLuotThi, gopDiemKyNang }
   from "../src/screens/exam/examPaper.js";
 import { readFileSync } from "node:fs";
-import { tieuDeLuot, tomTatTcf, ketLuanDelf, diemTcfTuXemLai, nhanKyThi, leonKetQua } from "../src/shared/ketQuaThi.js";
+import { chanDoan, keHoach7Ngay } from "../src/shared/chanDoanThi.js";
+import { laLuotBoDo, thongKeKetQua, nhomKyThi, tieuDeLuot, tomTatTcf, ketLuanDelf, diemTcfTuXemLai, nhanKyThi, leonKetQua } from "../src/shared/ketQuaThi.js";
 
 /* Bỏ chú thích trước khi soi bằng regex. BẮT BUỘC ở đây: chính các ca bên dưới
    TRÍCH DẪN đoạn mã sai để giải thích vì sao không được viết nó. Không phân
@@ -542,6 +543,52 @@ t("đầu vào null không làm nổ", gomTheoKyNang(null).length, 0);
   const nguonKqUi = boChuThichJs(readFileSync(new URL("../src/screens/student/ExamResults.jsx", import.meta.url), "utf8"));
   t("ThanhPhan TCF không có vạch ngưỡng 5", /nguong=\{s\.points && !s\.laTcf \? NGUONG_PHAN : null\}/.test(nguonKqUi), true);
   t("đầu thẻ TCF không dùng BangKetLuan Đạt/Chưa đạt", /laTcf\(s\.level\) \? \(\s*<BangKetQuaTcf/.test(nguonKqUi), true);
+}
+/* ── Danh sách lịch sử + báo cáo ba tab (22/12, Phần 2) ──
+ * Lỗi thật: lượt bỏ dở 2 phút (39 câu trống) tự bung, đóng dấu « 0 % CẦN VÁ » khắp nơi, và « Kế hoạch ôn
+ * 7 ngày » chỉ có 5 dòng. */
+{
+  const s25 = (code, score) => ({ code, score, points: 25, pe: [] });
+  t("lượt 0 điểm là bỏ dở", laLuotBoDo({ giayLam: 300, sections: [s25("CO", 0), s25("CE", 0)] }), true);
+  t("lượt dưới 1 phút là bỏ dở", laLuotBoDo({ giayLam: 40, sections: [s25("CO", 3)] }), true);
+  t("lượt có điểm không phải bỏ dở", laLuotBoDo({ giayLam: 3000, sections: [s25("CO", 12)] }), false);
+  t("bài viết đang chờ AI chấm không phải bỏ dở", laLuotBoDo({ giayLam: 3000, sections: [{ code: "PE", score: null, points: 25, choCham: true, pe: [{ raw: "Bonjour…" }] }] }), false);
+  t("lượt cũ không có thời gian vẫn xét theo điểm", laLuotBoDo({ giayLam: null, sections: [s25("CO", 8)] }), false);
+  t("nhóm lọc: DALF vào DELF · DALF", nhomKyThi("C1"), "delf");
+  t("nhóm lọc: TCF_TP", nhomKyThi("TCF_TP"), "tcf_tp");
+  t("nhóm lọc: TCF Canada", nhomKyThi("TCF"), "tcf_ca");
+  const tk = thongKeKetQua([
+    { level: "B2", total: 60, maxScored: 100, sections: [s25("CO", 20), s25("CE", 10), s25("PE", 15), s25("PO", 15)] },
+    { level: "B1", total: 18, maxScored: 25, sections: [s25("CE", 18)] },
+  ], 1);
+  t("bento: số đề", tk.soDe, 2);
+  t("bento: kết quả tốt nhất bỏ qua lượt thi lẻ", tk.totNhat?.chu, "60/100");
+  t("bento: kỹ năng mạnh nhất", tk.manhNhat?.code, "CO");
+  t("bento: kỹ năng cần ưu tiên (CE trung bình 0,56 < PE 0,6)", tk.uuTien?.code, "CE");
+  t("bento: số lượt Liêm chính do nơi gọi truyền", tk.liemChinh, 1);
+  t("bento TCF Canada: NCLC", thongKeKetQua([{ level: "TCF", sections: [{ code: "CO", score: 470 }, { code: "CE", score: 505 }] }]).totNhat?.chu, "NCLC 7");
+
+  /* Dạng bỏ trống hết: « Chưa làm », không vào kế hoạch ôn. */
+  const q = (correct, raw) => ({ type: "qcm", correct, raw });
+  const bai = [
+    { code: "CO", title: "Annonces à la gare", questions: [q(null, null), q(null, null), q(null, null)] },
+    { code: "CE", title: "Article de journal", questions: [q(false, 1), q(false, 2), q(true, 0)] },
+  ];
+  const cd = chanDoan(bai);
+  const co = cd.dang.find((g) => g.dang === "co_thong_bao");
+  t("dạng bỏ trống hết có daLam = 0", co?.daLam, 0);
+  t("dạng bỏ trống hết xếp cuối, không đứng đầu nhóm yếu", cd.dang[cd.dang.length - 1].dang, "co_thong_bao");
+  t("dạng đã làm có daLam", cd.dang.find((g) => g.dang === "ce_bao")?.daLam, 3);
+  const kh = keHoach7Ngay({ dang: cd.dang, level: "B1" });
+  t("kế hoạch không ôn dạng chưa làm", kh.some((v) => v.dang === "co_thong_bao"), false);
+  t("kế hoạch vẫn ôn dạng làm sai", kh.some((v) => v.dang === "ce_bao"), true);
+  const bc = boChuThichJs(readFileSync(new URL("../src/screens/exam/BaoCaoThi.jsx", import.meta.url), "utf8"));
+  t("tiêu đề lộ trình khớp số mục (không « 7 ngày » cho 5 dòng)", /du7 = keHoach\.length >= 7/.test(bc) && /Lộ trình \$\{keHoach\.length\} trọng tâm/.test(bc), true);
+  t("bảng dạng câu có nhãn « Chưa làm »", /Chưa làm/.test(bc), true);
+  t("không còn nhãn « cần vá »", /cần vá/.test(bc), false);
+  const er = boChuThichJs(readFileSync(new URL("../src/screens/student/ExamResults.jsx", import.meta.url), "utf8"));
+  t("mặc định ẩn lượt bỏ dở", /useState\(true\)/.test(er) && /laLuotBoDo\(/.test(er), true);
+  t("lượt tự mở là lượt hợp lệ gần nhất", /hopLe\[0\]\?\.k/.test(er), true);
 }
 console.log(fail ? `\n${pass} đạt, ${fail} hỏng` : `\n${pass} đạt, 0 hỏng`);
 process.exit(fail ? 1 : 0);

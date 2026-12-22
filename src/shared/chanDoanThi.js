@@ -100,13 +100,16 @@ export function chanDoan(bai) {
       o.push({ baiIdx: bi, cauIdx: qi, so: qi + 1, code: b.code, tt, dang, id: q.id });
       const p = phanDung(q, tt);
       if (!dang || p == null) return;
-      const g = (theoDang[dang] ??= { dang, dung: 0, tong: 0, sai: [] });
+      const g = (theoDang[dang] ??= { dang, dung: 0, tong: 0, daLam: 0, sai: [] });
       g.dung += p; g.tong += 1;
+      /* 22/12: số câu ĐÃ TRẢ LỜI. Dạng bỏ trống hết (daLam = 0) là « Chưa làm », không phải « 0 %, cần ôn ». */
+      if (tt !== "trong") g.daLam += 1;
       if (tt !== "dung") g.sai.push({ baiIdx: bi, cauIdx: qi });
     });
   });
+  /* Dạng chưa làm câu nào xếp cuối (không lẫn vào nhóm yếu nhất). */
   const dang = Object.values(theoDang).map((g) => ({ ...g, tiLe: g.tong ? g.dung / g.tong : null }))
-    .sort((a, b) => (a.tiLe ?? 1) - (b.tiLe ?? 1));
+    .sort((a, b) => (!a.daLam) - (!b.daLam) || (a.tiLe ?? 1) - (b.tiLe ?? 1));
   return { o, dang };
 }
 
@@ -149,7 +152,7 @@ export function keHoach7Ngay({ dang = [], nhanSai = [], tieuChi = [], level, bai
   const D = DANG();
   const viec = [];
   for (const g of dang) {
-    if (g.tiLe == null || g.tiLe >= NGUONG_YEU || g.tong < 2) continue;
+    if (g.tiLe == null || g.tiLe >= NGUONG_YEU || g.tong < 2 || !g.daLam) continue;
     const ma = kyNhoChoDang(g.dang, level);
     viec.push({ loai: "dang", diem: g.tiLe, dang: g.dang, ten: D[g.dang], den: ma ? duongKyNho(ma, level) : null, maKy: ma });
   }

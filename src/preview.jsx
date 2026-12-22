@@ -139,10 +139,20 @@ function KetQuaLuatThu() {
     { title: "DELF B1 · Đề 3", level: "B1", at: "2026-12-16T09:00:00Z", giayLam: 1500, attemptIds: [],
       sections: [p("CE", 9, 25)], total: 9, maxScored: 25, toiDa: 25, nguong: 12.5, passed: false, pending: [] },
   ];
+  /* Thêm lượt bỏ dở (ẩn mặc định) và chế độ thi cho vài lượt. */
+  const them = [
+    { title: "TCF Canada · Đề 2", level: "TCF", at: "2026-12-22T08:00:00Z", giayLam: 120, attemptIds: ["x"], sections: [p("CO", 0, 699, tcf("TCF")), p("CE", 0, 699, tcf("TCF"))] },
+    { title: "DELF B1 · Đề 1", level: "B1", at: "2026-12-21T20:00:00Z", giayLam: 30, attemptIds: ["x"], sections: [p("CO", 0, 25)], total: 0, maxScored: 25, toiDa: 25, nguong: 12.5, passed: false, pending: [] },
+  ];
+  const tat = [...them, ...ds].map((s, i) => ({ ...s, examId: `de${i}`, pending: s.pending ?? [], attemptIds: ["a1", "a2"] }));
+  const dsLuot = [
+    { exam_id: "de2", bat_dau: "2026-12-21T07:00:00Z", ket_thuc: "2026-12-21T10:00:00Z", che_do: "cuc_cang", roi_tab: 1, thoat_toan_man: 0, tu_nop: 0, giay_roi: 7 },
+    { exam_id: "de3", bat_dau: "2026-12-20T07:00:00Z", ket_thuc: "2026-12-20T10:00:00Z", che_do: "thuong", roi_tab: 0, thoat_toan_man: 0, tu_nop: 0, giay_roi: 0 },
+  ];
   return (
-    <ul className="mx-auto m-0 max-w-3xl list-none space-y-4 p-0 py-6">
-      {ds.map((s, i) => <Luot key={i} i={i} s={{ ...s, pending: s.pending ?? [] }} onTuCham={() => {}} />)}
-    </ul>
+    <div className="mx-auto max-w-5xl px-4 py-6">
+      <DanhSachKetQua sittings={tat} dsLuot={dsLuot} onTuCham={() => {}} duLieuThu={XEM_LAI_MAU} />
+    </div>
   );
 }
 
@@ -157,7 +167,7 @@ function BaoCaoThu() {
         <DongTongKet s={s} nguongPhan={5} />
         <TomTatLiemChinh huyHieu={false} luot={{ che_do: "cuc_cang", roi_tab: 1, thoat_toan_man: 0, tu_nop: 0, giay_roi: 7 }} />
       </BangKetLuan>
-      <BaoCaoChanDoan s={s} tuDong duLieu={XEM_LAI_MAU} onMoStudio={setMo} />
+      <BaoCaoChanDoan s={s} duLieu={XEM_LAI_MAU} onMoStudio={setMo} />
       {mo && <XemLaiBaiThi tieuDe="DELF B1 · Đề 1" duLieu={XEM_LAI_MAU} moTai={mo.baiIdx != null ? mo : null} onDong={() => setMo(null)} />}
     </div>
   );
@@ -541,7 +551,7 @@ import NhanXetCauNgan from "./screens/student/NhanXetCauNgan.jsx";
 import NhanXetTCF from "./screens/exam/NhanXetTCF.jsx";
 import XemLaiBaiThi from "./screens/exam/XemLaiBaiThi.jsx";
 import { BaoCaoChanDoan, DongTongKet, TomTatLiemChinh } from "./screens/exam/BaoCaoThi.jsx";
-import { Luot } from "./screens/student/ExamResults.jsx";
+import { DanhSachKetQua } from "./screens/student/ExamResults.jsx";
 import { BangKetLuan } from "./screens/exam/KetQuaVisual.jsx";
 import PaymentModal from "./screens/student/PaymentModal.jsx";
 import HoiLeon from "./shared/HoiLeon.jsx";

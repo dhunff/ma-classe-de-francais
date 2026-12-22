@@ -84,10 +84,11 @@ export function DongTongKet({ s, nguongPhan, kl = null }) {
   );
 }
 
-/* `duLieu`: bài đã có sẵn (trang xem thử), khi đó không gọi máy chủ. */
-export function BaoCaoChanDoan({ s, tuDong = false, onMoStudio, duLieu = null }) {
-  const [mo, setMo] = useState(tuDong);
-  const [bai, setBai] = useState(duLieu);
+/* Dữ liệu chẩn đoán của một lượt thi, nạp MỘT lần cho cả hai tab « Bản đồ câu » và « Lộ trình » (22/12, Phần 2).
+ * `bat`: chỉ nạp khi lượt đang mở. `duLieu`: bài có sẵn (trang xem thử), không gọi máy chủ. Lượt TCF đã có
+ * `s.baiXemLai` (examResults.js đọc để tính điểm) thì dùng lại, khỏi gọi rpc lần hai. */
+export function useChanDoan(s, { bat = true, duLieu = null } = {}) {
+  const [bai, setBai] = useState(duLieu ?? s.baiXemLai ?? null);
   const [loi, setLoi] = useState("");
   const [nhanSai, setNhanSai] = useState([]);
   const [tieuChi, setTieuChi] = useState([]);
@@ -95,14 +96,14 @@ export function BaoCaoChanDoan({ s, tuDong = false, onMoStudio, duLieu = null })
   const khoa = (s.attemptIds ?? []).join(",");
 
   useEffect(() => {
-    if (!mo || !khoa) return undefined;
+    if (!bat || !khoa) return undefined;
     let huy = false;
-    if (duLieu) { import("../../content/nguPhap/index.js").then(({ TAT_CA }) => { if (!huy) setNguPhap(TAT_CA); }, () => {}); return () => { huy = true; }; }
-    docBaiThi(s.attemptIds).then((r) => { if (huy) return; if (r.ok) setBai(r.bai); else setLoi(r.thongBao); });
+    import("../../content/nguPhap/index.js").then(({ TAT_CA }) => { if (!huy) setNguPhap(TAT_CA); }, () => {});
+    if (duLieu) return () => { huy = true; };
+    if (!s.baiXemLai) docBaiThi(s.attemptIds).then((r) => { if (huy) return; if (r.ok) setBai(r.bai); else setLoi(r.thongBao); });
     supabase.from("answers").select("questions!inner (point_gram)")
       .in("attempt_id", s.attemptIds).eq("correct", false).not("questions.point_gram", "is", null)
       .then(({ data }) => { if (!huy) setNhanSai((data ?? []).map((r) => r.questions?.point_gram).filter(Boolean)); }, () => {});
-    import("../../content/nguPhap/index.js").then(({ TAT_CA }) => { if (!huy) setNguPhap(TAT_CA); }, () => {});
     /* Tiêu chí Viết (phiếu AI mới nhất từng bài) + phần Viết/Nói điểm thấp mà không có phiếu chi tiết. */
     const pe = s.sections.filter((x) => x.code === "PE" && !x.laTcf);
     const ids = pe.flatMap((x) => x.pe.map((p) => p.answerId)).filter(Boolean);
@@ -129,26 +130,29 @@ export function BaoCaoChanDoan({ s, tuDong = false, onMoStudio, duLieu = null })
         setTieuChi(ra.length ? [...ra, ...thap.filter((x) => x.ky === "PO")] : thap);
       }, () => { if (!huy) setTieuChi(thap); });
     return () => { huy = true; };
-  }, [mo, khoa]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [bat, khoa]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const cd = useMemo(() => (bai ? chanDoan(bai) : null), [bai]);
   const keHoach = useMemo(() => (cd ? keHoach7Ngay({
     dang: cd.dang, nhanSai, tieuChi, level: s.level,
     baiNguPhap: (n) => (nguPhap ? chonBaiNguPhap(n, s.level, nguPhap) : null),
   }) : []), [cd, nhanSai, tieuChi, nguPhap, s.level]);
+  const saiDau = cd?.o.find((x) => x.tt === "sai" || x.tt === "trong") ?? null;
+  return { bai, loi, cd, keHoach, saiDau };
+}
 
-  if (!mo) {
-    return (
-      <button type="button" onClick={() => setMo(true)}
-        className="mt-3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border-0 bg-primary-soft px-4 py-2.5 font-sans text-sm font-extrabold text-primary transition-colors hover:bg-primary/15">
-        <BarChart3 size={16} /> {tr("Mở báo cáo chẩn đoán & kế hoạch ôn 7 ngày", "Ouvrir le diagnostic et le plan de 7 jours", "Open the diagnostic and 7-day plan")}
-      </button>
-    );
-  }
-  if (loi) return <p className="m-0 mt-3 rounded-xl bg-danger-soft p-3 text-sm font-semibold text-ink">{loi}</p>;
-  if (!cd) return <p className="m-0 mt-3 flex items-center gap-2 text-sm text-soft"><Loader2 size={15} className="animate-spin" /> {tr("Đang dựng báo cáo…", "Préparation du diagnostic…", "Building the report…")}</p>;
-  if (!cd.o.length) return null;
+function TrangThaiNap({ dl }) {
+  if (dl.loi) return <p className="m-0 rounded-xl bg-danger-soft p-3 text-sm font-semibold text-ink">{dl.loi}</p>;
+  if (!dl.cd) return <p className="m-0 flex items-center gap-2 text-sm text-soft"><Loader2 size={15} className="animate-spin" /> {tr("Đang dựng báo cáo…", "Préparation du diagnostic…", "Building the report…")}</p>;
+  if (!dl.cd.o.length) return <p className="m-0 text-sm text-soft">{tr("Lượt thi này không có câu trắc nghiệm để phân tích (chỉ có phần Viết, Nói).", "Pas de questions à choix dans cette épreuve (écrit et oral seulement).", "No multiple-choice questions to analyse in this sitting (writing and speaking only).")}</p>;
+  return null;
+}
 
+/* Tab « Bản đồ câu & Phân tích dạng bài »: lưới từng câu cạnh bảng dạng câu (lg:grid-cols-12), rồi điểm TCF. */
+export function BanDoPhanTich({ s, dl, onMoStudio }) {
+  const cho = TrangThaiNap({ dl });
+  if (cho) return cho;
+  const { bai, cd } = dl;
   const nhom = [];
   const dem = {};
   bai.forEach((b, bi) => {
@@ -163,56 +167,64 @@ export function BaoCaoChanDoan({ s, tuDong = false, onMoStudio, duLieu = null })
     if (diem == null) return null;
     return { code, diem, muc: s.level === "TCF_TP" ? capTcfTP(code, diem) : code === "MS" ? null : nclcTCF(code, diem) };
   }).filter(Boolean) : [];
-  const saiDau = cd.o.find((x) => x.tt === "sai" || x.tt === "trong");
 
   return (
-    <div className="mt-4 grid gap-4">
-      {/* ── Lưới bản đồ kết quả từng câu ── */}
-      <section className="rounded-2xl border border-solid border-line bg-bg p-4">
-        <h3 className="m-0 flex items-center gap-2 text-sm font-extrabold text-ink"><Grid3x3 size={16} className="text-primary" /> {tr("Bản đồ kết quả từng câu", "Carte des réponses", "Question map")}</h3>
-        <p className="m-0 mt-1 text-xs text-soft">{tr("Bấm vào một ô để mở đúng câu đó trong Studio Chữa Đề.", "Cliquez sur une case pour ouvrir la question dans le studio de correction.", "Click a box to open that question in the review studio.")}</p>
-        <div className="mt-3 grid gap-2.5">
-          {nhom.map((g) => (
-            <div key={g.bi} className="flex flex-wrap items-center gap-1.5">
-              <span className="w-24 shrink-0 text-[11px] font-extrabold uppercase tracking-wide text-soft">{g.ten}</span>
-              {g.o.map((x) => (
-                <button key={x.id} type="button" onClick={() => onMoStudio({ baiIdx: x.baiIdx, so: x.so })}
-                  aria-label={`${g.ten}, ${tr("câu", "question", "question")} ${x.so}: ${x.tt ? NHAN_O()[x.tt] : tr("chưa chấm", "non noté", "not graded")}`}
-                  className={`grid h-8 w-8 cursor-pointer place-items-center rounded-lg border border-solid font-sans text-xs font-extrabold tabular-nums transition hover:scale-110 ${MAU_O[x.tt] ?? "border-line bg-surface2 text-soft"}`}>
-                  {x.so}
-                </button>
-              ))}
-            </div>
-          ))}
-        </div>
-        <div className="mt-3 flex flex-wrap gap-3 text-[11px] font-bold text-soft">
-          {["dung", "sai", "trong", "mot_phan"].map((k) => <span key={k} className="inline-flex items-center gap-1.5"><span className={`h-3 w-3 rounded border border-solid ${MAU_O[k]}`} />{NHAN_O()[k]}</span>)}
-        </div>
-      </section>
-
-      {/* ── Chi tiết theo dạng câu hỏi ── */}
-      {cd.dang.length > 0 && (
-        <section className="rounded-2xl border border-solid border-line bg-bg p-4">
-          <h3 className="m-0 flex items-center gap-2 text-sm font-extrabold text-ink"><BarChart3 size={16} className="text-primary" /> {tr("Chi tiết theo dạng câu hỏi", "Détail par type de question", "Breakdown by question type")}</h3>
-          <ul className="m-0 mt-3 grid list-none gap-2.5 p-0">
-            {cd.dang.map((g) => {
-              const yeu = g.tiLe != null && g.tiLe < NGUONG_YEU;
-              return (
-                <li key={g.dang}>
-                  <div className="flex items-baseline justify-between gap-3 text-sm">
-                    <span className="min-w-0 font-bold text-ink">{tr(D[g.dang].vi, D[g.dang].fr, D[g.dang].en)}{yeu && <span className="ml-2 rounded-full bg-danger-soft px-2 py-0.5 text-[10px] font-extrabold uppercase text-danger">{tr("cần vá", "à renforcer", "to fix")}</span>}</span>
-                    <span className={`shrink-0 font-extrabold tabular-nums ${yeu ? "text-danger" : "text-ok"}`}>{pct(g.tiLe)}</span>
-                  </div>
-                  <div className="mt-1 h-2 overflow-hidden rounded-full bg-surface2">
-                    <div className={`h-full rounded-full ${yeu ? "bg-danger" : "bg-ok"}`} style={{ width: pct(g.tiLe).replace(" ", "") }} />
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-          <p className="m-0 mt-3 text-[11px] text-soft">{tr("Dạng câu hỏi được suy từ tên bài, đề bài và loại câu, không phải nhãn chính thức của đề. Dưới 65 % là lỗ hổng cần vá.", "Le type est déduit du titre, de la consigne et du format de la question, ce n'est pas une étiquette officielle. Sous 65 % : à renforcer.", "Types are inferred from the title, instructions and format, not official labels. Below 65% needs work.")}</p>
+    <div className="grid gap-4">
+      <div className="grid gap-4 lg:grid-cols-12">
+        {/* ── Lưới bản đồ kết quả từng câu ── */}
+        <section className={`rounded-2xl border border-solid border-line bg-bg p-4 ${cd.dang.length ? "lg:col-span-7" : "lg:col-span-12"}`}>
+          <h3 className="m-0 flex items-center gap-2 text-sm font-extrabold text-ink"><Grid3x3 size={16} className="text-primary" /> {tr("Bản đồ kết quả từng câu", "Carte des réponses", "Question map")}</h3>
+          <p className="m-0 mt-1 text-xs text-soft">{tr("Bấm vào một ô để mở đúng câu đó trong Studio Chữa Đề.", "Cliquez sur une case pour ouvrir la question dans le studio de correction.", "Click a box to open that question in the review studio.")}</p>
+          <div className="mt-3 grid gap-2.5">
+            {nhom.map((g) => (
+              <div key={g.bi} className="flex flex-wrap items-center gap-1.5">
+                <span className="w-24 shrink-0 text-[11px] font-extrabold uppercase tracking-wide text-soft">{g.ten}</span>
+                {g.o.map((x) => (
+                  <button key={x.id} type="button" onClick={() => onMoStudio({ baiIdx: x.baiIdx, so: x.so })}
+                    aria-label={`${g.ten}, ${tr("câu", "question", "question")} ${x.so}: ${x.tt ? NHAN_O()[x.tt] : tr("chưa chấm", "non noté", "not graded")}`}
+                    className={`grid h-8 w-8 cursor-pointer place-items-center rounded-lg border border-solid font-sans text-xs font-extrabold tabular-nums transition hover:scale-110 ${MAU_O[x.tt] ?? "border-line bg-surface2 text-soft"}`}>
+                    {x.so}
+                  </button>
+                ))}
+              </div>
+            ))}
+          </div>
+          <div className="mt-3 flex flex-wrap gap-3 text-[11px] font-bold text-soft">
+            {["dung", "sai", "trong", "mot_phan"].map((k) => <span key={k} className="inline-flex items-center gap-1.5"><span className={`h-3 w-3 rounded border border-solid ${MAU_O[k]}`} />{NHAN_O()[k]}</span>)}
+          </div>
         </section>
-      )}
+
+        {/* ── Chi tiết theo dạng câu hỏi ── */}
+        {cd.dang.length > 0 && (
+          <section className="rounded-2xl border border-solid border-line bg-bg p-4 lg:col-span-5">
+            <h3 className="m-0 flex items-center gap-2 text-sm font-extrabold text-ink"><BarChart3 size={16} className="text-primary" /> {tr("Chi tiết theo dạng câu hỏi", "Détail par type de question", "Breakdown by question type")}</h3>
+            <ul className="m-0 mt-3 grid list-none gap-2.5 p-0">
+              {cd.dang.map((g) => {
+                /* 22/12: dạng bỏ trống hết là « Chưa làm » (xám, trung tính), không phải « 0 % cần ôn ». */
+                const chuaLam = !g.daLam;
+                const yeu = !chuaLam && g.tiLe != null && g.tiLe < NGUONG_YEU;
+                return (
+                  <li key={g.dang}>
+                    <div className="flex items-baseline justify-between gap-3 text-sm">
+                      <span className="min-w-0 font-bold text-ink">{tr(D[g.dang].vi, D[g.dang].fr, D[g.dang].en)}</span>
+                      <span className="flex shrink-0 items-center gap-2">
+                        {yeu && <span className="shrink-0 whitespace-nowrap rounded-full bg-warn-soft px-2 py-0.5 text-[10px] font-extrabold text-warn">{tr("Cần củng cố", "À consolider", "Needs work")}</span>}
+                        {chuaLam
+                          ? <span className="shrink-0 whitespace-nowrap rounded-full bg-surface2 px-2 py-0.5 text-[10px] font-extrabold text-soft">{tr("Chưa làm", "Non traité", "Not attempted")}</span>
+                          : <span className={`font-extrabold tabular-nums ${yeu ? "text-warn" : "text-ok"}`}>{pct(g.tiLe)}</span>}
+                      </span>
+                    </div>
+                    <div className="mt-1 h-2 overflow-hidden rounded-full bg-surface2">
+                      {!chuaLam && <div className={`h-full rounded-full ${yeu ? "bg-warn" : "bg-ok"}`} style={{ width: pct(g.tiLe).replace(" ", "") }} />}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="m-0 mt-3 text-[11px] text-soft">{tr("Dạng câu hỏi được suy từ tên bài, đề bài và loại câu, không phải nhãn chính thức của đề. Dưới 65 % là phần cần củng cố.", "Le type est déduit du titre, de la consigne et du format de la question, ce n'est pas une étiquette officielle. Sous 65 % : à consolider.", "Types are inferred from the title, instructions and format, not official labels. Below 65% needs work.")}</p>
+          </section>
+        )}
+      </div>
 
       {tcf.length > 0 && (
         <section className="rounded-2xl border border-solid border-line bg-bg p-4">
@@ -227,8 +239,24 @@ export function BaoCaoChanDoan({ s, tuDong = false, onMoStudio, duLieu = null })
           </div>
         </section>
       )}
+    </div>
+  );
+}
 
-      <KeHoach keHoach={keHoach} s={s} onOnCauSai={() => onMoStudio({ baiIdx: saiDau?.baiIdx ?? 0, so: saiDau?.so ?? null, chiSai: true })} />
+/* Tab « Lộ trình vá lỗ hổng ». */
+export function LoTrinhVa({ s, dl, onMoStudio }) {
+  const cho = TrangThaiNap({ dl });
+  if (cho) return cho;
+  return <KeHoach keHoach={dl.keHoach} s={s} onOnCauSai={() => onMoStudio({ baiIdx: dl.saiDau?.baiIdx ?? 0, so: dl.saiDau?.so ?? null, chiSai: true })} />;
+}
+
+/* Cả báo cáo trên một trang (trang xem thử). */
+export function BaoCaoChanDoan({ s, onMoStudio, duLieu = null }) {
+  const dl = useChanDoan(s, { bat: true, duLieu });
+  return (
+    <div className="mt-4 grid gap-4">
+      <BanDoPhanTich s={s} dl={dl} onMoStudio={onMoStudio} />
+      <LoTrinhVa s={s} dl={dl} onMoStudio={onMoStudio} />
     </div>
   );
 }
@@ -253,6 +281,7 @@ function KeHoach({ keHoach, s, onOnCauSai }) {
       </section>
     );
   }
+  const du7 = keHoach.length >= 7;
   const hom = luu?.batDau ? Math.min(keHoach.length, Math.max(1, cachNgay(luu.batDau, homNay()) + 1)) : 1;
   const xong = new Set(luu?.xong ?? []);
   const doiXong = (n) => {
@@ -269,9 +298,12 @@ function KeHoach({ keHoach, s, onOnCauSai }) {
   };
   return (
     <section className="rounded-2xl border border-solid border-line bg-bg p-4">
-      <h3 className="m-0 flex items-center gap-2 text-sm font-extrabold text-ink"><CalendarCheck size={16} className="text-primary" /> {tr("Kế hoạch ôn 7 ngày vá lỗ hổng", "Plan de 7 jours pour combler vos lacunes", "7-day plan to close your gaps")}</h3>
+      {/* 22/12: tiêu đề khớp số mục thật, không bao giờ « 7 ngày » cho 5 dòng. */}
+      <h3 className="m-0 flex items-center gap-2 text-sm font-extrabold text-ink"><CalendarCheck size={16} className="text-primary" /> {du7
+        ? tr("Kế hoạch ôn 7 ngày vá lỗ hổng", "Plan de 7 jours pour combler vos lacunes", "7-day plan to close your gaps")
+        : tr(`Lộ trình ${keHoach.length} trọng tâm cần ôn ngay`, `Parcours : ${keHoach.length} points à revoir maintenant`, `${keHoach.length} priorities to review now`)}</h3>
       <p className="m-0 mt-1 text-xs text-soft">{tr("Lập tự động từ dạng câu dưới 65 %, câu sai có nhãn ngữ pháp và tiêu chí Viết, Nói bị trừ điểm của lượt thi này.", "Généré à partir des types sous 65 %, des erreurs de grammaire et des critères pénalisés de cette épreuve.", "Built from types below 65%, grammar-tagged mistakes and penalised writing/speaking criteria in this sitting.")}</p>
-      <ol className="m-0 mt-3 grid list-none gap-2 p-0">
+      <ol className="m-0 mt-3 grid list-none gap-3 p-0 md:grid-cols-2">
         {keHoach.map((v) => {
           const [tieuDe, lyDo] = moTa(v);
           const daXong = xong.has(v.ngay);
@@ -283,7 +315,7 @@ function KeHoach({ keHoach, s, onOnCauSai }) {
                 {daXong ? <Check size={16} strokeWidth={3} /> : v.ngay}
               </button>
               <div className="min-w-[10rem] flex-1">
-                <p className="m-0 text-[11px] font-extrabold uppercase tracking-wide text-soft">{tr(`Ngày ${v.ngay}`, `Jour ${v.ngay}`, `Day ${v.ngay}`)}{laHom && <span className="ml-2 text-primary">· {tr("Hôm nay", "Aujourd'hui", "Today")}</span>}</p>
+                <p className="m-0 text-[11px] font-extrabold uppercase tracking-wide text-soft">{du7 ? tr(`Ngày ${v.ngay}`, `Jour ${v.ngay}`, `Day ${v.ngay}`) : tr(`Bước ${v.ngay}`, `Étape ${v.ngay}`, `Step ${v.ngay}`)}{laHom && <span className="ml-2 text-primary">· {tr("Hôm nay", "Aujourd'hui", "Today")}</span>}</p>
                 <p className={`m-0 text-sm font-bold ${daXong ? "text-soft line-through" : "text-ink"}`}>{tieuDe}</p>
                 <p className="m-0 text-xs text-soft">{lyDo}</p>
               </div>

@@ -104,3 +104,55 @@ export function ketLuanDelf(s, { laLe = false, nguongPhan = 5 } = {}) {
 /* Hình Léon theo kết quả: vui (cờ Pháp) khi đạt / mức tốt, đọc sách khích lệ khi chưa đạt, suy nghĩ khi
  * chưa kết luận. */
 export const leonKetQua = (tone) => (tone === "dat" ? "phap" : tone === "cho" ? "suy-nghi" : "hoc");
+
+/* ══ Danh sách lịch sử (22/12, Phần 2 « Compact history ») ══ */
+
+/* Nhóm kỳ thi cho bộ lọc: delf (DELF và DALF), tcf_ca, tcf_tp. */
+export const nhomKyThi = (level) => {
+  const l = String(level ?? "").toUpperCase();
+  return l === "TCF_TP" ? "tcf_tp" : l.startsWith("TCF") ? "tcf_ca" : "delf";
+};
+
+/* Lượt bỏ dở: làm dưới 1 phút, HOẶC không phần nào có điểm trên 0 mà cũng không có phần nào đang chờ chấm
+ * (bài viết đã nộp chờ AI, phần nói chờ tự chấm). Lượt chỉ có bài Viết chưa chấm KHÔNG phải bỏ dở. */
+export function laLuotBoDo(s) {
+  if (s.giayLam != null && s.giayLam < 60) return true;
+  const ds = (s.sections ?? []).filter((x) => x.code !== "—");
+  const coDiem = ds.some((x) => Number(x.score) > 0);
+  const choCham = ds.some((x) => x.score == null && (x.choCham || x.po || (x.pe ?? []).some((p) => String(p.raw ?? "").trim())));
+  return !coDiem && !choCham;
+}
+
+const TEN_KY_NANG = { CO: "co", CE: "ce", MS: "ms", PE: "pe", PO: "po" };
+
+/* Số liệu bento đầu trang, tính trên các lượt HỢP LỆ đang hiện. `liemChinh` = số lượt đạt dấu Liêm chính
+ * (do nơi gọi khớp với luot_thi). Kết quả tốt nhất xếp theo tỉ lệ trên thang của chính kỳ thi đó. */
+export function thongKeKetQua(ds, liemChinh = 0) {
+  let tot = null;
+  const xet = (r, chu, s) => { if (r != null && (!tot || r > tot.r)) tot = { r, chu, ky: nhanKyThi(s.level) }; };
+  const ky = {};
+  for (const s of ds) {
+    const n = nhomKyThi(s.level);
+    if (n === "delf") {
+      const soPhan = (s.sections ?? []).filter((x) => Number(x.points) > 0 && x.score != null).length;
+      if (soPhan > 1 && Number(s.maxScored) > 0) xet(s.total / s.maxScored, `${String(s.total).replace(".", ",")}/${s.maxScored}`, s);
+    } else {
+      const tt = tomTatTcf(s.sections, s.level);
+      if (tt.loai === "tp" && tt.diemChung != null) xet(tt.diemChung / 699, `${tt.diemChung}/699${tt.cap ? ` · ${tt.cap}` : ""}`, s);
+      if (tt.loai === "ca" && tt.nclcChung != null && tt.nclcChung >= 4) xet(tt.nclcChung / 12, `NCLC ${tt.nclcChung}`, s);
+    }
+    for (const x of s.sections ?? []) {
+      if (!TEN_KY_NANG[x.code] || x.score == null || !(Number(x.points) > 0)) continue;
+      const g = (ky[x.code] ??= { code: x.code, tong: 0, n: 0 });
+      g.tong += Math.max(0, Math.min(1, Number(x.score) / Number(x.points))); g.n += 1;
+    }
+  }
+  const tb = Object.values(ky).map((g) => ({ code: g.code, tiLe: g.tong / g.n })).sort((a, b) => b.tiLe - a.tiLe);
+  return {
+    soDe: ds.length,
+    totNhat: tot,
+    liemChinh,
+    manhNhat: tb[0] ?? null,
+    uuTien: tb.length > 1 ? tb[tb.length - 1] : null,
+  };
+}

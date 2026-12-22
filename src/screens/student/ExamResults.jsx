@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { ShieldCheck, Trophy, Clock, MessageSquare, ClipboardCheck, PenLine, ArrowLeft, SearchCheck } from "lucide-react";
+import { ShieldCheck, Trophy, Clock, MessageSquare, ClipboardCheck, PenLine, ArrowLeft, SearchCheck, ChevronDown, ChevronUp, LayoutGrid, Grid3x3, CalendarCheck, Medal, Target, EyeOff } from "lucide-react";
 import PESelfEvaluation from "./PESelfEvaluation.jsx";
 import POSelfEvaluation from "./POSelfEvaluation.jsx";
 import { Mic } from "lucide-react";
@@ -12,7 +12,7 @@ import NhanXetCauNgan from "./NhanXetCauNgan.jsx";
 import NhanXetTCF from "../exam/NhanXetTCF.jsx";
 
 import XemLaiBaiThi from "../exam/XemLaiBaiThi.jsx";
-import { BaoCaoChanDoan, DongTongKet, TomTatLiemChinh } from "../exam/BaoCaoThi.jsx";
+import { useChanDoan, BanDoPhanTich, LoTrinhVa, DongTongKet, TomTatLiemChinh } from "../exam/BaoCaoThi.jsx";
 import VietLaiPE from "./VietLaiPE.jsx";
 import { grilleToRubric, chuanHoaGrille } from "../../shared/grilleRubric.js";
 import { tr } from "../../shared/i18n.jsx";
@@ -20,7 +20,7 @@ import { supabase } from "../../storageShim.js";
 import { Leon } from "../../shared/leon.jsx";
 import NutTieng from "../../shared/NutTieng.jsx";
 import { BangKetLuan, BangKetQuaTcf, ThanhPhan } from "../exam/KetQuaVisual.jsx";
-import { laTcf, tieuDeLuot, tomTatTcf, ketLuanDelf, leonKetQua } from "../../shared/ketQuaThi.js";
+import { laTcf, tieuDeLuot, nhanKyThi, nhomKyThi, laLuotBoDo, thongKeKetQua, tomTatTcf, ketLuanDelf, leonKetQua } from "../../shared/ketQuaThi.js";
 import { nclcTCF, capTcfTP } from "../../shared/tcfCanada.js";
 import GoiYNguPhap from "../../shared/GoiYNguPhap.jsx";
 
@@ -72,13 +72,27 @@ function mucTcf(s) {
   return n == null ? null : n >= 4 ? `NCLC ${n}` : tr("Dưới NCLC 4", "Sous NCLC 4", "Below CLB 4");
 }
 
-function Phan({ s, onTuCham, onVietLai }) {
+function Phan({ s, onTuCham, onVietLai, gon = false }) {
   const choCham = s.score == null && s.po ? tr("AI đang chấm… hoặc bạn tự chấm", "Correction IA en cours… ou auto-évaluez-vous", "AI grading… or self-assess") : s.score == null ? (s.choCham ? (s.aiLoi === "HET_LUOT" ? tr("Hết 3 lượt AI chấm hôm nay · mai mở lại trang (VIP tới 100 lượt AI/ngày)", "Plus de correction IA aujourd'hui (3 par jour) · revenez demain (VIP : 100 requêtes IA/jour)", "No AI grading left today (3 per day) · come back tomorrow (VIP: 100 AI requests/day)") : s.aiLoi ? tr("AI chưa chấm được, mở lại trang để thử lại", "L'IA n'a pas pu corriger, rouvrez la page pour réessayer", "The AI couldn't grade it, reopen the page to retry") : tr("AI đang chấm…", "Correction IA en cours…", "AI grading…")) : tr("chưa có điểm", "pas encore de note", "no score yet")) : null;
   return (
     <li className="list-none">
     {/* TCF: không có vạch ngưỡng 5 (đó là luật DELF); dòng phụ là mức NCLC / CECRL của phần. */}
     <ThanhPhan code={s.code} score={s.score} points={s.points} nguong={s.points && !s.laTcf ? NGUONG_PHAN : null} choCham={choCham}
       phu={s.laTcf && s.score != null ? mucTcf(s) : null}>
+      {!gon && <NoiDungPhan s={s} onTuCham={onTuCham} onVietLai={onVietLai} />}
+    </ThanhPhan>
+    </li>
+  );
+}
+
+/* Phần có phiếu nhận xét / tự chấm / câu trả lời ngắn để hiện ở tab « Tổng quan & Nhận xét AI ». */
+const coNoiDung = (s) => (s.laTcf && (s.code === "PE" || s.code === "PO") && !!s.attemptDau)
+  || (!s.laTcf && !!s.po) || (s.cauNgan?.length > 0) || (!s.laTcf && s.pe?.length > 0);
+
+/* Phiếu nhận xét của một phần (tách khỏi thanh điểm 22/12 để thanh điểm xếp lưới gọn). */
+function NoiDungPhan({ s, onTuCham, onVietLai }) {
+  return (
+    <>
       {/* Nhận xét và điểm từng tiêu chí. Đây là lý do màn hình này tồn tại —
           con số một mình không dạy được gì, "Cohérence 1/3" mới chỉ đúng chỗ
           cần sửa. */}
@@ -183,8 +197,7 @@ function Phan({ s, onTuCham, onVietLai }) {
           )}
         </div>
       ))}
-    </ThanhPhan>
-    </li>
+    </>
   );
 }
 
@@ -211,16 +224,119 @@ function luotCuaBuoi(s, ds) {
     && t <= (l.ket_thuc ? Date.parse(l.ket_thuc) : Date.now()) + 10 * 60 * 1000) ?? null;
 }
 
-export function Luot({ s, onTuCham, i = 0, liemChinh = false, luot = null }) {
-  /* 14/11: « Xem lại bài thi ». 22/12 (Phần 4): thành Studio Chữa Đề, mở được thẳng tới một câu từ lưới
-     kết quả; báo cáo chẩn đoán tự mở cho buổi thi mới nhất. */
+const TEN_PHAN = () => ({ CO: tr("Nghe", "CO", "Listening"), CE: tr("Đọc", "CE", "Reading"), MS: tr("Cấu trúc", "Structures", "Structures"), PE: tr("Viết", "PE", "Writing"), PO: tr("Nói", "PO", "Speaking") });
+
+/* Pill chế độ thi (22/12): từ luot_thi khớp với buổi thi. Lượt cũ không khớp được dòng nào thì không hiện gì. */
+function PillCheDo({ luot, toi = false }) {
+  if (!luot?.che_do) return null;
+  if (luot.che_do !== "cuc_cang") {
+    return <span className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${toi ? "bg-white/20 text-white" : "bg-surface2 text-soft"}`}>{tr("Thi tiêu chuẩn", "Épreuve standard", "Standard mode")}</span>;
+  }
+  const suCo = (luot.roi_tab ?? 0) + (luot.thoat_toan_man ?? 0);
+  const goi = suCo === 0 && !luot.tu_nop
+    ? tr("Không rời tab, không thoát toàn màn hình.", "Aucune sortie d'onglet ni du plein écran.", "No tab switch or full-screen exit.")
+    : tr(`Rời tab ${luot.roi_tab ?? 0} lần · thoát toàn màn hình ${luot.thoat_toan_man ?? 0} lần`, `Onglet quitté ${luot.roi_tab ?? 0} fois · plein écran quitté ${luot.thoat_toan_man ?? 0} fois`, `Left the tab ${luot.roi_tab ?? 0} times · exited full screen ${luot.thoat_toan_man ?? 0} times`);
+  return (
+    <span title={goi} className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-gradient-to-r from-indigo-700 to-primary px-2.5 py-0.5 text-[11px] font-extrabold text-white">
+      <span aria-hidden>🛡️</span> {tr("Phòng thi giám sát", "Salle surveillée", "Proctored room")}
+    </span>
+  );
+}
+
+/* Điểm tổng / bậc nổi bật của một lượt, cho thẻ thu gọn. */
+function DiemNoiBat({ s }) {
+  if (laTcf(s.level)) {
+    const tt = tomTatTcf(s.sections, s.level);
+    const chu = tt.loai === "tp"
+      ? (tt.diemChung == null ? "–" : `${tt.diemChung}/699${tt.cap ? ` · ${tt.cap}` : ""}`)
+      : (tt.nclcChung == null ? "–" : tt.nclcChung >= 4 ? `NCLC ${tt.nclcChung}` : tr("< NCLC 4", "< NCLC 4", "< CLB 4"));
+    return <span className="shrink-0 whitespace-nowrap text-base font-extrabold tabular-nums text-primary">{chu}</span>;
+  }
+  const mau = s.passed === true ? "text-ok" : "text-ink";
+  return <span className={`shrink-0 whitespace-nowrap text-base font-extrabold tabular-nums ${mau}`}>{String(s.total ?? 0).replace(".", ",")}<span className="text-xs text-soft">/{s.maxScored || 0}</span></span>;
+}
+
+export function Luot({ s, onTuCham, i = 0, liemChinh = false, luot = null, mo = true, onMo = null, duLieuThu = null }) {
+  /* 14/11: « Xem lại bài thi ». 22/12 (Phần 4): Studio Chữa Đề, mở được thẳng tới một câu từ lưới kết quả.
+     22/12 (Phần 2): một lượt mở thành báo cáo ba tab, các lượt khác là một hàng thu gọn. */
   const [xemLai, setXemLai] = useState(null);
   const [vietLai, setVietLai] = useState(null);
+  const [tab, setTab] = useState("tong");
+  /* Báo cáo chẩn đoán chỉ nạp khi lần đầu mở tab 2 hoặc 3, rồi giữ cho cả hai tab. */
+  const [daXemPhanTich, setDaXemPhanTich] = useState(false);
+  const dl = useChanDoan(s, { bat: mo && daXemPhanTich, duLieu: duLieuThu });
   /* Thi lẻ một kỹ năng (22/12): buổi thi chỉ có MỘT phần được chấm, thì đánh giá theo chính phần đó. */
   const laLe = s.sections.filter((x) => x.code !== "—" && Number(x.points) > 0).length === 1;
   const kl = laTcf(s.level) ? null : ketLuanDelf(s, { laLe, nguongPhan: NGUONG_PHAN });
+  const coBai = s.attemptIds?.length > 0 || !!duLieuThu;
+  const moStudio = (o) => setXemLai(o ?? {});
+  const studio = (
+    <>
+      {xemLai && <XemLaiBaiThi attemptIds={s.attemptIds} duLieu={duLieuThu} tieuDe={tieuDeLuot(s.title, s.level)}
+        moTai={xemLai.baiIdx != null ? xemLai : null} onDong={() => setXemLai(null)} />}
+      {vietLai && <VietLaiPE p={vietLai.p} s={vietLai.sec} onDong={() => setVietLai(null)} />}
+    </>
+  );
+
+  if (!mo) {
+    const tp = TEN_PHAN();
+    return (
+      <li className="mcf-cau-vao list-none" style={{ animationDelay: `${Math.min(i, 8) * 50}ms` }}>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-solid border-line bg-surface px-5 py-3.5 transition-all hover:border-primary/40">
+          <button type="button" onClick={onMo} aria-expanded={false}
+            className="flex min-w-0 flex-1 cursor-pointer flex-wrap items-center gap-x-3 gap-y-1.5 border-0 bg-transparent p-0 text-left font-sans">
+            <span className="shrink-0 whitespace-nowrap rounded-lg bg-primary-soft px-2 py-0.5 text-[11px] font-extrabold text-primary">{nhanKyThi(s.level) || tr("Đề cũ", "Ancien sujet", "Old paper")}</span>
+            <span className="min-w-0 flex-1 basis-40">
+              <span className="block truncate text-sm font-extrabold text-ink">{s.title}</span>
+              <span className="block text-xs text-soft">{ngay(s.at)}</span>
+            </span>
+            <PillCheDo luot={luot} />
+            <span className="flex flex-wrap gap-1">
+              {s.sections.filter((x) => x.code !== "—").map((x) => (
+                <span key={x.code + x.exerciseId} className="whitespace-nowrap rounded-full bg-surface2 px-2 py-0.5 text-[11px] font-bold tabular-nums text-ink" title={tp[x.code] ?? x.code}>
+                  {x.code} {x.score == null ? "…" : String(Math.round(x.score * 10) / 10).replace(".", ",")}
+                </span>
+              ))}
+            </span>
+            <DiemNoiBat s={s} />
+          </button>
+          <span className="flex shrink-0 items-center gap-1.5">
+            {coBai && (
+              <button type="button" onClick={() => moStudio({})}
+                className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-xl border-0 bg-primary-soft px-3 py-1.5 font-sans text-xs font-extrabold text-primary hover:bg-primary/15">
+                <SearchCheck size={13} /> {tr("Chữa đề", "Corriger", "Review")}
+              </button>
+            )}
+            <button type="button" onClick={onMo} aria-label={tr("Mở chi tiết", "Ouvrir le détail", "Open details")}
+              className="grid h-8 w-8 cursor-pointer place-items-center rounded-full border-0 bg-surface2 text-soft hover:text-ink">
+              <ChevronDown size={16} />
+            </button>
+          </span>
+        </div>
+        {studio}
+      </li>
+    );
+  }
+
+  const TABS = [
+    ["tong", tr("Tổng quan & Nhận xét AI", "Vue d'ensemble & avis IA", "Overview & AI feedback"), LayoutGrid],
+    ["ban_do", tr("Bản đồ câu & Phân tích dạng bài", "Carte des réponses & analyse", "Question map & analysis"), Grid3x3],
+    ["lo_trinh", tr("Lộ trình vá lỗ hổng", "Parcours de révision", "Gap-closing plan"), CalendarCheck],
+  ];
+  const chonTab = (k) => { setTab(k); if (k !== "tong") setDaXemPhanTich(true); };
+  const coPhieu = s.sections.filter(coNoiDung);
+  const onVietLai = VIET_LAI_SAN_SANG ? (p, sec) => setVietLai({ p, sec }) : null;
   return (
-    <li className="mcf-cau-vao rounded-3xl border border-solid border-line bg-surface p-4 shadow-[0_8px_30px_rgba(0,0,0,0.04)]" style={{ animationDelay: `${i * 80}ms` }}>
+    <li className="mcf-cau-vao list-none rounded-3xl border border-solid border-line bg-surface p-4 shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
+      {onMo && (
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <span className="text-[11px] font-extrabold uppercase tracking-wide text-soft">{tr("Báo cáo đang mở", "Rapport ouvert", "Open report")}</span>
+          <PillCheDo luot={luot} />
+          <button type="button" onClick={onMo} className="ml-auto inline-flex cursor-pointer items-center gap-1 rounded-full border-0 bg-surface2 px-3 py-1 font-sans text-xs font-bold text-soft hover:text-ink">
+            {tr("Thu gọn", "Réduire", "Collapse")} <ChevronUp size={14} />
+          </button>
+        </div>
+      )}
       {laTcf(s.level) ? (
         <BangKetQuaTcf tt={tomTatTcf(s.sections, s.level)} tieuDe={tieuDeLuot(s.title, s.level)} phu={ngay(s.at)}
           pill={laLe ? tr("Luyện lẻ 1 kỹ năng", "Une seule compétence", "Single-skill practice") : null}>
@@ -242,36 +358,146 @@ export function Luot({ s, onTuCham, i = 0, liemChinh = false, luot = null }) {
         </p>
       )}
 
-      {/* Còn phần chưa chấm thì KHÔNG đoán kết luận. Nói "bạn đạt rồi" dựa trên
-          hai phần ba bài thi là lời nói dối tử tế nhưng vẫn là nói dối. */}
-      {!laTcf(s.level) && s.passed === null && s.pending.length > 0 && (
-        <p className="m-0 mt-2 text-xs text-soft">
-          {tr("Còn", "Encore", "Still")} {s.pending.map((p) => p.code).join(", ")} {tr("chưa có điểm, nên chưa kết luận được.", "n'a pas encore de note, résultat impossible à conclure.", "has no score yet, so no verdict.")}
+      {/* ── Ba tab ── */}
+      <div role="tablist" className="no-scrollbar mt-4 flex gap-1 overflow-x-auto rounded-2xl bg-surface2 p-1">
+        {TABS.map(([k, ten, Icon]) => (
+          <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => chonTab(k)}
+            className={`inline-flex flex-1 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border-0 px-3 py-2 font-sans text-xs font-extrabold transition-colors sm:text-sm ${tab === k ? "bg-surface text-primary shadow-sm" : "bg-transparent text-soft hover:text-ink"}`}>
+            <Icon size={15} /> {ten}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-4">
+        {tab === "tong" && (
+          <>
+            {/* Còn phần chưa chấm thì KHÔNG đoán kết luận. */}
+            {!laTcf(s.level) && s.passed === null && s.pending.length > 0 && (
+              <p className="m-0 mb-3 text-xs text-soft">
+                {tr("Còn", "Encore", "Still")} {s.pending.map((p) => p.code).join(", ")} {tr("chưa có điểm, nên chưa kết luận được.", "n'a pas encore de note, résultat impossible à conclure.", "has no score yet, so no verdict.")}
+              </p>
+            )}
+            <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-4">
+              {s.sections.map((x) => <Phan key={x.code + x.exerciseId} s={x} gon onTuCham={onTuCham} onVietLai={onVietLai} />)}
+            </ul>
+            {coPhieu.map((x) => (
+              <section key={x.code + x.exerciseId} className="mt-4 rounded-2xl border border-solid border-line bg-bg p-4">
+                <h3 className="m-0 text-sm font-extrabold text-ink">{tr("Phiếu nhận xét", "Évaluation", "Feedback")} · {TEN_PHAN()[x.code] ?? x.code}</h3>
+                <NoiDungPhan s={x} onTuCham={onTuCham} onVietLai={onVietLai} />
+              </section>
+            ))}
+            <GoiYThi attemptIds={s.attemptIds} level={s.level} />
+            {coBai && (
+              <button type="button" onClick={() => moStudio({})}
+                className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border-0 bg-primary px-4 py-3 font-sans text-sm font-extrabold text-on-primary shadow-lg transition hover:opacity-90">
+                <span aria-hidden>🔍</span> {tr("Mở Studio Chữa Đề Tương Tác", "Ouvrir le studio de correction interactif", "Open the interactive review studio")}
+              </button>
+            )}
+          </>
+        )}
+        {tab === "ban_do" && (coBai ? <BanDoPhanTich s={s} dl={dl} onMoStudio={moStudio} /> : <KhongCoBai />)}
+        {tab === "lo_trinh" && (coBai ? <LoTrinhVa s={s} dl={dl} onMoStudio={moStudio} /> : <KhongCoBai />)}
+      </div>
+      {studio}
+    </li>
+  );
+}
+
+function KhongCoBai() {
+  return <p className="m-0 text-sm text-soft">{tr("Lượt thi cũ này không lưu bài làm từng câu nên chưa phân tích được.", "Cette ancienne épreuve n'a pas de copie détaillée à analyser.", "This old sitting has no per-question data to analyse.")}</p>;
+}
+
+/* Danh sách lịch sử (22/12, Phần 2 « Compact history & tabbed report »): bento số liệu, lọc theo kỳ thi, ẩn
+ * lượt bỏ dở (mặc định bật), MỘT lượt hợp lệ gần nhất mở thành báo cáo, các lượt khác là hàng thu gọn.
+ * Số đếm ở đây (số đề, số lượt Liêm chính, số lượt đang ẩn) là thứ chủ dự án yêu cầu rõ trong Phần 2. */
+export function DanhSachKetQua({ sittings, dsLiemChinh = [], dsLuot = [], onTuCham, duLieuThu = null }) {
+  const [loc, setLoc] = useState("tat_ca");
+  const [anBoDo, setAnBoDo] = useState(true);
+  /* undefined = theo mặc định (lượt hợp lệ gần nhất); null = người dùng đã thu gọn hết. */
+  const [moKhoa, setMoKhoa] = useState(undefined);
+  const khoa = (st, i) => `${st.examId ?? "cu"}#${st.at}#${i}`;
+  const ds = sittings.map((st, i) => ({ st, k: khoa(st, i), boDo: laLuotBoDo(st), lc: coHuyHieu(st, dsLiemChinh) }));
+  const theoKy = ds.filter((x) => loc === "tat_ca" || nhomKyThi(x.st.level) === loc);
+  const soAn = anBoDo ? theoKy.filter((x) => x.boDo).length : 0;
+  const hien = anBoDo ? theoKy.filter((x) => !x.boDo) : theoKy;
+  const hopLe = theoKy.filter((x) => !x.boDo);
+  const mo = moKhoa === undefined ? (hopLe[0]?.k ?? null) : moKhoa;
+  const tk = thongKeKetQua(hopLe.map((x) => x.st), hopLe.filter((x) => x.lc).length);
+  const coKy = (n) => ds.some((x) => nhomKyThi(x.st.level) === n);
+  const LOC = [["tat_ca", tr("Tất cả", "Tous", "All")], ["delf", "DELF · DALF"], ["tcf_ca", "TCF Canada"], ["tcf_tp", tr("TCF Pháp", "TCF France", "TCF France")]]
+    .filter(([k]) => k === "tat_ca" || coKy(k));
+  const TP = TEN_PHAN();
+  const Bento = ({ icon: Icon, nhan, chu, phu, mau }) => (
+    <div className="rounded-2xl border border-solid border-line bg-surface p-4">
+      <p className="m-0 flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wide text-soft"><Icon size={13} className={mau} /> {nhan}</p>
+      <p className="m-0 mt-1.5 truncate text-xl font-extrabold tabular-nums text-ink">{chu}</p>
+      {phu && <p className="m-0 mt-0.5 truncate text-xs text-soft">{phu}</p>}
+    </div>
+  );
+  return (
+    <>
+      <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Bento icon={ClipboardCheck} mau="text-primary" nhan={tr("Số đề đã hoàn thành", "Sujets terminés", "Papers completed")} chu={tk.soDe} />
+        <Bento icon={Medal} mau="text-warn" nhan={tr("Kết quả tốt nhất", "Meilleur résultat", "Best result")} chu={tk.totNhat?.chu ?? "–"} phu={tk.totNhat?.ky} />
+        <Bento icon={ShieldCheck} mau="text-primary" nhan={tr("Phòng thi giám sát", "Salle surveillée", "Proctored room")} chu={tk.liemChinh} phu={tr("lượt đạt 🛡️ Liêm chính", "sceau 🛡️ d'intégrité", "🛡️ integrity seals")} />
+        <Bento icon={Target} mau="text-ok" nhan={tr("Kỹ năng mạnh nhất / cần ưu tiên", "Point fort / à travailler", "Strongest / to prioritise")}
+          chu={tk.manhNhat ? (TP[tk.manhNhat.code] ?? tk.manhNhat.code) : "–"}
+          phu={tk.uuTien ? `${tr("Ưu tiên:", "Priorité :", "Priority:")} ${TP[tk.uuTien.code] ?? tk.uuTien.code}` : null} />
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <div className="no-scrollbar flex gap-1 overflow-x-auto rounded-full bg-surface2 p-1">
+          {LOC.map(([k, ten]) => (
+            <button key={k} type="button" onClick={() => { setLoc(k); setMoKhoa(undefined); }} aria-pressed={loc === k}
+              className={`shrink-0 cursor-pointer whitespace-nowrap rounded-full border-0 px-3.5 py-1.5 font-sans text-xs font-extrabold transition-colors ${loc === k ? "bg-primary text-on-primary" : "bg-transparent text-soft hover:text-ink"}`}>
+              {ten}
+            </button>
+          ))}
+        </div>
+        <label className="ml-auto inline-flex cursor-pointer items-center gap-2 text-xs font-bold text-soft">
+          <input type="checkbox" checked={anBoDo} onChange={(e) => setAnBoDo(e.target.checked)} className="peer sr-only" />
+          <span className={`relative inline-block h-5 w-9 rounded-full transition-colors ${anBoDo ? "bg-primary" : "bg-line"}`}>
+            <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${anBoDo ? "left-[18px]" : "left-0.5"}`} />
+          </span>
+          <EyeOff size={13} />
+          {tr("Ẩn lượt bỏ dở (0 điểm / < 1 phút)", "Masquer les essais abandonnés (0 point / < 1 min)", "Hide abandoned attempts (0 points / < 1 min)")}
+          {soAn > 0 && <span className="whitespace-nowrap rounded-full bg-surface2 px-2 py-0.5 text-[11px] text-ink">{tr(`Đang ẩn ${soAn} lượt bỏ dở`, `${soAn} masqué(s)`, `${soAn} hidden`)}</span>}
+        </label>
+      </div>
+
+      {/* Thang điểm nói ngay từ đầu, vì luật đạt có hai vế và vế thứ hai mới
+          là vế hay làm trượt người ta. Chỉ khi đang xem DELF · DALF. */}
+      {(loc === "tat_ca" || loc === "delf") && coKy("delf") && (
+        <p className="m-0 mt-3 flex items-start gap-2 rounded-2xl bg-surface2 p-3 text-xs text-soft">
+          <ShieldCheck size={13} className="mt-0.5 shrink-0" />
+          <span>
+            {tr("Đạt DELF cần", "Pour réussir le DELF :", "To pass DELF you need")} <strong className="text-ink">≥ 50 %{tr(" tổng điểm", " du total", " of the total")}</strong> {tr("VÀ", "ET", "AND")}{" "}
+            <strong className="text-ink">≥ {NGUONG_PHAN}{tr("/25 mỗi phần", "/25 par partie", "/25 per part")}</strong>{tr(". Thi cả phần nói thì tổng /100 (cần 50); bỏ phần nói thì tổng /75 (cần 37,5). Phần nói bạn tự chấm theo thang DELF chính thức, có AI gợi ý.", ". Avec l'oral, total /100 (50 requis) ; sans l'oral, /75 (37,5 requis). L'oral s'auto-évalue avec la grille officielle, suggestions de l'IA.", ". With speaking the total is /100 (50 needed); without it /75 (37.5 needed). You self-assess speaking with the official grid, with AI suggestions.")}
+          </span>
         </p>
       )}
 
-      <ul className="m-0 mt-4 grid list-none gap-3 p-0">
-        {s.sections.map((x) => <Phan key={x.code + x.exerciseId} s={x} onTuCham={onTuCham} onVietLai={VIET_LAI_SAN_SANG ? (p, sec) => setVietLai({ p, sec }) : null} />)}
-      </ul>
-      <GoiYThi attemptIds={s.attemptIds} level={s.level} />
-      {s.attemptIds?.length > 0 && (
-        <button type="button" onClick={() => setXemLai({})}
-          className="mt-3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-solid border-primary bg-surface px-4 py-2.5 font-sans text-sm font-extrabold text-primary transition-colors hover:bg-primary-soft">
-          <SearchCheck size={16} /> {tr("Xem lại & Chữa từng bước", "Revoir et corriger pas à pas", "Review & correct step by step")}
-        </button>
+      {hien.length === 0 ? (
+        <p className="m-0 mt-6 rounded-2xl bg-surface2 p-5 text-center text-sm text-soft">
+          {soAn > 0 ? tr("Chỉ có lượt bỏ dở ở mục này. Tắt nút « Ẩn lượt bỏ dở » để xem.", "Seulement des essais abandonnés ici. Désactivez le filtre pour les voir.", "Only abandoned attempts here. Turn off the filter to see them.")
+            : tr("Chưa có lượt thi nào ở mục này.", "Aucune épreuve dans cette catégorie.", "No sittings in this category yet.")}
+        </p>
+      ) : (
+        <ul className="m-0 mt-4 grid list-none gap-2.5 p-0">
+          {hien.map(({ st, k, lc }, i) => (
+            <Luot key={k} i={i} s={st} onTuCham={onTuCham} liemChinh={lc} luot={luotCuaBuoi(st, dsLuot)} duLieuThu={duLieuThu}
+              mo={mo === k} onMo={() => setMoKhoa(mo === k ? null : k)} />
+          ))}
+        </ul>
       )}
-      {s.attemptIds?.length > 0 && <BaoCaoChanDoan s={s} tuDong={i === 0} onMoStudio={(o) => setXemLai(o)} />}
-      {xemLai && <XemLaiBaiThi attemptIds={s.attemptIds} tieuDe={[s.title, s.level].filter(Boolean).join(" · ")}
-        moTai={xemLai.baiIdx != null ? xemLai : null} onDong={() => setXemLai(null)} />}
-      {vietLai && <VietLaiPE p={vietLai.p} s={vietLai.sec} onDong={() => setVietLai(null)} />}
-    </li>
+    </>
   );
 }
 
 export default function ExamResults() {
   const [sittings, setSittings] = useState(null);
   const [dsLiemChinh, setDsLiemChinh] = useState([]);
-  const [dsCucCang, setDsCucCang] = useState([]);
+  const [dsLuot, setDsLuot] = useState([]);
   const [loi, setLoi] = useState("");
   /* Bài đang tự chấm, hoặc null khi đang xem danh sách. Giữ cả object thay vì
      mỗi answerId: dữ liệu đã nằm sẵn trong `sittings`, đi tìm lại nó bằng id là
@@ -324,13 +550,14 @@ export default function ExamResults() {
     /* Lỗi (database chưa có 304) thì im lặng: không có huy hiệu, mọi thứ khác vẫn hiện. */
     supabase.rpc("luot_liem_chinh_cua_toi").then(({ data, error }) => { if (!error && Array.isArray(data)) setDsLiemChinh(data); });
     /* 22/12 (Phần 4): tóm tắt Báo cáo Liêm chính của các lượt thi cực căng (luot_thi, RLS: dòng của mình;
-       lọc thêm user_id vì giáo viên đọc được mọi dòng). Lỗi (cột 305 chưa có) thì bỏ qua. */
+       lọc thêm user_id vì giáo viên đọc được mọi dòng). Lỗi (cột 305 chưa có) thì bỏ qua.
+       22/12 (Phần 2): đọc MỌI chế độ, để thẻ nào cũng có pill « Thi tiêu chuẩn » / « Phòng thi giám sát ». */
     supabase.auth.getSession().then(({ data }) => {
       const uid = data?.session?.user?.id;
       if (!uid) return;
       supabase.from("luot_thi").select("exam_id, bat_dau, ket_thuc, che_do, roi_tab, thoat_toan_man, tu_nop, giay_roi")
-        .eq("user_id", uid).eq("che_do", "cuc_cang").order("bat_dau", { ascending: false }).limit(200)
-        .then(({ data: d, error }) => { if (!error && Array.isArray(d)) setDsCucCang(d); }, () => {});
+        .eq("user_id", uid).order("bat_dau", { ascending: false }).limit(300)
+        .then(({ data: d, error }) => { if (!error && Array.isArray(d)) setDsLuot(d); }, () => {});
     });
   }, []);
 
@@ -375,7 +602,7 @@ export default function ExamResults() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-6">
+    <div className="mx-auto max-w-5xl px-4 py-6">
       <header className="mcf-cau-vao relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-700 via-primary to-indigo-600 p-6 text-white shadow-[0_20px_50px_rgba(37,99,235,0.3)]">
         <span aria-hidden className="absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/10" />
         <div className="relative flex items-center gap-4">
@@ -383,26 +610,10 @@ export default function ExamResults() {
           <div className="min-w-0 flex-1">
             <h1 className="m-0 text-3xl font-extrabold tracking-tight">{tr("Kết quả thi thử", "Résultats des examens blancs", "Mock exam results")}</h1>
             <p className="m-0 mt-1 text-sm text-white/85">{tr("Điểm từng phần và phiếu nhận xét AI cho bài viết.", "Notes par partie et évaluation IA de la production écrite.", "Scores per part and AI feedback on your writing.")}</p>
-            {Array.isArray(sittings) && sittings.length > 0 && (
-              <div className="mt-3 flex flex-wrap gap-2 text-xs font-extrabold">
-                <span className="rounded-full bg-white/20 px-3 py-1">{sittings.length} {tr("lượt thi", "examen(s)", "sitting(s)")}</span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-3 py-1"><Trophy size={12} /> {sittings.filter((x) => x.passed === true && !laTcf(x.level) && x.sections.filter((y) => Number(y.points) > 0).length > 1).length} {tr("đạt", "réussi(s)", "passed")}</span>
-              </div>
-            )}
           </div>
           <NutTieng />
         </div>
       </header>
-
-      {/* Thang điểm nói ngay từ đầu, vì luật đạt có hai vế và vế thứ hai mới
-          là vế hay làm trượt người ta. */}
-      <p className="m-0 mt-4 flex items-start gap-2 rounded-2xl bg-surface2 p-3 text-xs text-soft">
-        <ShieldCheck size={13} className="mt-0.5 shrink-0" />
-        <span>
-          {tr("Đạt DELF cần", "Pour réussir le DELF :", "To pass DELF you need")} <strong className="text-ink">≥ 50 %{tr(" tổng điểm", " du total", " of the total")}</strong> {tr("VÀ", "ET", "AND")}{" "}
-          <strong className="text-ink">≥ {NGUONG_PHAN}{tr("/25 mỗi phần", "/25 par partie", "/25 per part")}</strong>{tr(". Thi cả phần nói thì tổng /100 (cần 50); bỏ phần nói thì tổng /75 (cần 37,5). Phần nói bạn tự chấm theo thang DELF chính thức, có AI gợi ý.", ". Avec l'oral, total /100 (50 requis) ; sans l'oral, /75 (37,5 requis). L'oral s'auto-évalue avec la grille officielle, suggestions de l'IA.", ". With speaking the total is /100 (50 needed); without it /75 (37.5 needed). You self-assess speaking with the official grid, with AI suggestions.")}
-        </span>
-      </p>
 
       {loi && <p className="m-0 mt-5 rounded-xl bg-danger-soft p-4 text-sm font-semibold text-ink">{loi}</p>}
 
@@ -417,9 +628,8 @@ export default function ExamResults() {
           </p>
         </div>
       ) : (
-        <ul className="m-0 mt-6 list-none space-y-4 p-0">
-          {sittings.map((s, i) => <Luot key={(s.examId ?? "cu") + i} i={i} s={{ ...s, sections: s.sections.map((x) => ({ ...x, aiLoi })) }} onTuCham={setDangCham} liemChinh={coHuyHieu(s, dsLiemChinh)} luot={luotCuaBuoi(s, dsCucCang)} />)}
-        </ul>
+        <DanhSachKetQua sittings={sittings.map((st) => ({ ...st, sections: st.sections.map((x) => ({ ...x, aiLoi })) }))}
+          dsLiemChinh={dsLiemChinh} dsLuot={dsLuot} onTuCham={setDangCham} />
       )}
     </div>
   );
