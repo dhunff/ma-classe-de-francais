@@ -121,9 +121,10 @@ for (const [tep, phep] of Object.entries(DUOC_PHEP)) {
   t("ô tô màu đọc expected của máy chủ",
     (ph.match(/remote\?\.\[q\.id\]\?\.expected/g) ?? []).length >= 2, true);
 
-  /* Gạch ngang phải theo ĐÚNG/SAI, không theo q.answer. */
-  t("gạch ngang theo isGood, không theo q.answer",
-    /textDecoration: graded && j === a && !isGood\(q\)/.test(ph), true);
+  /* Tô đúng/sai của phương án trắc nghiệm phải theo isGood, không theo q.answer (22/12: mọi bài dùng HangChon). */
+  t("phương án tô theo isGood, không theo q.answer",
+    /const dung = isGood\(q\);\s*const dapAn = remote\?\.\[q\.id\]\?\.expected;\s*if \(j === a\) tt = dung \? "dung" : "sai";/.test(ph)
+      && !/j === q\.answer/.test(ph.replace(/\/\*[\s\S]*?\*\//g, "")), true);
 
   /* 09/10: học sinh cũng mở « Đề và đáp án », nhưng đáp án PHẢI đi qua RPC
      corrige_bai (126, chỉ trả sau khi đã nộp), không đọc q.answer trần. */

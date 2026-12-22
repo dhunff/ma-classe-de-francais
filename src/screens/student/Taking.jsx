@@ -15,10 +15,6 @@ import { PROFILE_FIELDS, LEVELS_PROFILE, GOALS_PROFILE, emptyProfile, calculateP
 import { OrdreChip, OrdreBlocks, TableauCompare, ConfirmSubmitModal } from "./answers.jsx";
 import { GhepCap, DienPhieu, AnhLuaChon } from "./dangMoi.jsx";
 import KhungViet from "../practice/KhungViet.jsx";
-import SplitPane from "../practice/SplitPane.jsx";
-import FocusShell, { FOCUS_TOP } from "../practice/FocusShell.jsx";
-import { BocSoTu } from "../practice/SoTuMoi.jsx";
-import KhoiDeBai from "../practice/KhoiDeBai.jsx";
 import ManDoc, { DeBaiViet } from "../practice/ManDoc.jsx";
 import AudioBar from "../practice/AudioBar.jsx";
 import RichTextEditor from "../../editor/RichTextEditor.jsx";
@@ -41,8 +37,6 @@ function Taking({ ex, name, setSubmissions, done, apiGiamKhao = null }) {
   const [err, setErr] = useState("");
   const [remaining, setRemaining] = useState(null); // giây còn lại (null = không giới hạn)
   const [locked, setLocked] = useState(false);
-  const [zen, setZen] = useState(false); // 🧘 chế độ tập trung
-  const [imgZoom, setImgZoom] = useState(false); // 🔍 lightbox ảnh đề bài
   const answersRef = React.useRef(answers);
   answersRef.current = answers;
   const [confirmCount, setConfirmCount] = useState(null);   // ⚠️ modal copie incomplète
@@ -102,8 +96,6 @@ function Taking({ ex, name, setSubmissions, done, apiGiamKhao = null }) {
     await del(draftKey); await del(startKey);
     setTimeout(done, 1800); // cho học sinh thấy thông báo hết giờ rồi thoát
   };
-
-  const fmtLeft = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
 
   useEffect(() => { load(draftKey, null, false).then((d) => d && setAnswers(d)); }, [draftKey]);
   useEffect(() => {
@@ -245,157 +237,57 @@ function Taking({ ex, name, setSubmissions, done, apiGiamKhao = null }) {
     </div>
   ));
 
-  if (ngheChia || vietChia || laNoi || (ex.readingText && exSkills(ex).includes("Lecture"))) {
-    return (
-      <ManDoc ex={ex} luu leon={false} remaining={locked ? null : remaining} daNop={locked} onThoat={done} moTaThoat={t("quit_draft")}
-        thanhNghe={ngheChia ? <AudioBar src={ex.audioLuyen || ex.audioUrl} stickyTop={0} /> : null}
-        tenTrai={ngheChia ? tr("Lời nghe", "Transcription", "Transcript") : vietChia || laNoi ? tr("Đề bài", "Sujet", "Task") : null}
-        tenPhai={vietChia ? tr("Bài làm", "Votre copie", "Your answer") : laNoi ? tr("Bài nói", "À l'oral", "Speaking") : null}
-        anHuongDan={vietChia || laNoi}
-        tungCau={laNoi}
-        deTrai={vietChia || laNoi ? <DeBaiViet ex={ex} /> : null}
-        cau={dangGk ? [] : ex.questions.map((q, i) => ({ id: q.id, loai: laNoi && q.type === "open" ? "noi" : q.type, xong: isQuestionAnswered(q, answers), node: questionCards[i] }))}
-        tenPhan={ex.title}
-        dongDaLam={`${t("taking.answered")} ${answeredCount} / ${ex.questions.length}` + (savedAt ? ` · ${tr("đã lưu nháp", "brouillon enregistré", "draft saved")} ${savedAt.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}` : "")}
-        dauCauHoi={<>
-          {locked && <p className="m-0 mb-4 rounded-2xl bg-danger-soft px-4 py-3 text-sm font-bold text-danger">{tr("Hết giờ: bài của bạn đã được nộp tự động.", "Temps écoulé : ta copie a été rendue automatiquement.", "Time's up: your work was submitted automatically.")}</p>}
-          {err && <p className="m-0 mb-4 rounded-2xl bg-danger-soft px-4 py-3 text-sm font-bold text-danger">{err}</p>}
-          {coGiamKhao && !locked && (
-            <div role="tablist" className="mb-4 inline-flex rounded-xl bg-surface2 p-1">
-              {[[false, tr("Từng câu", "Question par question", "One by one")], [true, tr("Giám khảo AI", "Examinateur IA", "AI examiner")]].map(([gt, nhan]) => (
-                <button key={String(gt)} type="button" role="tab" aria-selected={cheDoGk === gt} onClick={() => setCheDoGk(gt)}
-                  className={"cursor-pointer rounded-lg border-0 px-3 py-1.5 font-sans text-sm font-bold " + (cheDoGk === gt ? "bg-surface text-ink shadow-sm" : "bg-transparent text-soft")}>
-                  {nhan}
-                </button>
-              ))}
-            </div>
-          )}
-          {dangGk && <>
-            <p className="m-0 mb-3 text-sm leading-relaxed text-soft">{tr("Phần đối đáp chỉ để luyện, không nộp cho giáo viên. Muốn nộp bài, quay lại « Từng câu » và ghi âm từng câu.", "L'échange sert à s'entraîner et n'est pas envoyé au professeur. Pour rendre la copie, revenez à « Question par question ».", "The exchange is practice only and isn't sent to your teacher. To submit, go back to « One by one ».")}</p>
-            <DoiDapGiamKhao ex={ex} {...(apiGiamKhao ? { api: apiGiamKhao } : {})} />
-          </>}
-        </>}
-        nutPhai={!locked && !dangGk && (
-          <>
-            <button type="button" disabled={saving}
-              onClick={() => { const n = getUnansweredQuestionsCount(answers, ex.questions); if (n > 0) setConfirmCount(n); else submit(); }}
-              className="h-10 shrink-0 cursor-pointer rounded-xl border-0 bg-primary px-5 font-sans text-sm font-bold text-on-primary transition-opacity hover:opacity-90 disabled:opacity-60">
-              {saving ? t("sending") : t("submit_copy")}
-            </button>
-            {confirmCount != null && (
-              <ConfirmSubmitModal count={confirmCount} onCancel={() => setConfirmCount(null)} onConfirm={() => { setConfirmCount(null); submit(); }} />
-            )}
-          </>
-        )} />
-    );
-  }
+  /* 22/12 (chủ dự án): mọi bài còn lại (Ngữ pháp, Từ vựng, Dịch…) cũng vào khung chia đôi, đề bên trái. */
+  const laDeChung = !ngheChia && !vietChia && !laNoi && !(ex.readingText && exSkills(ex).includes("Lecture"));
+  const deBenTrai = vietChia || laNoi || laDeChung;
 
   return (
-    <FocusShell zen={zen} setZen={setZen} title={ex.title}
-      meta={[ex.level, exSkills(ex).join(" + "), tr(`${ex.questions.length} questions`, `${ex.questions.length} câu`, `${ex.questions.length} questions`),
-        ex.timeLimit && !locked ? tr(`Temps limite : ${ex.timeLimit} min`, `Thời gian làm bài: ${ex.timeLimit} phút`, `Time limit: ${ex.timeLimit} min`) : null,
-        ex.deadline ? (isLate(ex) ? tr("Đã quá hạn nộp, bài sẽ bị tính muộn", "Date limite dépassée, copie marquée en retard", "Deadline passed, submission marked late") : `À rendre avant le ${fmtDate(ex.deadline)}`) : null,
-        savedAt ? `Brouillon enregistré à ${savedAt.toLocaleTimeString("fr-FR")}` : "Enregistrement automatique"]}
-      answered={answeredCount} total={0} remaining={null}>{/* tiến độ + đồng hồ đã có ở thanh đáy */}
-      {/* Thanh trạng thái nổi: tiến độ trả lời · đồng hồ · nút nộp.
-
-          Gộp ba thứ vào một chỗ cố định đáy màn hình vì hết giờ là TỰ NỘP.
-          Học sinh phải luôn thấy còn bao lâu, còn bao nhiêu câu chưa làm, và
-          nộp được ngay — không phải cuộn xuống cuối trang mới tìm thấy nút. */}
-      {!locked && (
-        <div className="fixed inset-x-0 bottom-0 z-[100] border-0 border-t border-solid border-line bg-surface/95 backdrop-blur"
-          style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
-          <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-3 px-4 py-3">
-            <div className="min-w-[150px] flex-1">
-              <div className="mb-1 flex items-baseline justify-between gap-2 text-xs font-semibold">
-                <span className="text-soft">{t("taking.answered")}</span>
-                <span className="text-ink">{answeredCount}/{ex.questions.length}</span>
-              </div>
-              <div role="progressbar" aria-valuenow={answeredCount} aria-valuemin={0}
-                aria-valuemax={ex.questions.length} aria-label={t("taking.answered")}
-                className="h-1.5 w-full overflow-hidden rounded-full bg-primary-soft">
-                <div className="h-full rounded-full bg-primary"
-                  style={{ width: ex.questions.length ? `${(answeredCount / ex.questions.length) * 100}%` : "0%" }} />
-              </div>
-            </div>
-
-            {remaining != null && (
-              /* Dưới 5 phút chuyển sang màu cảnh báo VÀ đổi chữ, để dấu hiệu
-                 không chỉ nằm ở màu sắc. */
-              <div className={[
-                "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-base font-extrabold tabular-nums",
-                remaining <= 300 ? "bg-danger-soft text-danger" : "bg-surface2 text-ink",
-              ].join(" ")} aria-live={remaining <= 60 ? "polite" : "off"}>
-                <span>{fmtLeft(remaining)}</span>
-                {remaining <= 300 && <span className="text-xs font-bold">{t("taking.hurry")}</span>}
-              </div>
-            )}
-
-            <button
-              disabled={saving}
-              onClick={() => {
-                const n = getUnansweredQuestionsCount(answers, ex.questions);
-                if (n > 0) setConfirmCount(n); else submit();
-              }}
-              className="h-10 shrink-0 rounded-md border border-solid border-transparent bg-primary px-5 text-sm font-bold text-on-primary transition-opacity hover:opacity-90 disabled:opacity-60"
-            >
-              {saving ? t("sending") : t("submit_copy")}
-            </button>
+    <ManDoc ex={ex} luu leon={false} remaining={locked ? null : remaining} daNop={locked} onThoat={done} moTaThoat={t("quit_draft")}
+      thanhNghe={ngheChia ? <AudioBar src={ex.audioLuyen || ex.audioUrl} stickyTop={0} /> : null}
+      tenTrai={ngheChia ? tr("Lời nghe", "Transcription", "Transcript") : deBenTrai ? tr("Đề bài", "Sujet", "Task") : null}
+      tenPhai={vietChia ? tr("Bài làm", "Votre copie", "Your answer") : laNoi ? tr("Bài nói", "À l'oral", "Speaking") : null}
+      anHuongDan={deBenTrai}
+      vaoCauTruoc={laDeChung && !ex.imageUrl && !ex.readingText}
+      tungCau={laNoi}
+      deTrai={deBenTrai ? <DeBaiViet ex={ex} /> : null}
+      cau={dangGk ? [] : ex.questions.map((q, i) => ({ id: q.id, loai: laNoi && q.type === "open" ? "noi" : q.type, xong: isQuestionAnswered(q, answers), node: questionCards[i] }))}
+      tenPhan={ex.title}
+      dongDaLam={`${t("taking.answered")} ${answeredCount} / ${ex.questions.length}` + (savedAt ? ` · ${tr("đã lưu nháp", "brouillon enregistré", "draft saved")} ${savedAt.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}` : "")}
+      dauCauHoi={<>
+        {locked && <p className="m-0 mb-4 rounded-2xl bg-danger-soft px-4 py-3 text-sm font-bold text-danger">{tr("Hết giờ: bài của bạn đã được nộp tự động.", "Temps écoulé : ta copie a été rendue automatiquement.", "Time's up: your work was submitted automatically.")}</p>}
+        {ex.deadline && !locked && (
+          <p className={"m-0 mb-4 text-sm font-semibold " + (isLate(ex) ? "text-danger" : "text-soft")}>
+            {isLate(ex) ? tr("Đã quá hạn nộp, bài sẽ bị tính muộn", "Date limite dépassée, copie marquée en retard", "Deadline passed, submission marked late") : tr(`Hạn nộp: ${fmtDate(ex.deadline)}`, `À rendre avant le ${fmtDate(ex.deadline)}`, `Due ${fmtDate(ex.deadline)}`)}
+          </p>
+        )}
+        {err && <p className="m-0 mb-4 rounded-2xl bg-danger-soft px-4 py-3 text-sm font-bold text-danger">{err}</p>}
+        {coGiamKhao && !locked && (
+          <div role="tablist" className="mb-4 inline-flex rounded-xl bg-surface2 p-1">
+            {[[false, tr("Từng câu", "Question par question", "One by one")], [true, tr("Giám khảo AI", "Examinateur IA", "AI examiner")]].map(([gt, nhan]) => (
+              <button key={String(gt)} type="button" role="tab" aria-selected={cheDoGk === gt} onClick={() => setCheDoGk(gt)}
+                className={"cursor-pointer rounded-lg border-0 px-3 py-1.5 font-sans text-sm font-bold " + (cheDoGk === gt ? "bg-surface text-ink shadow-sm" : "bg-transparent text-soft")}>
+                {nhan}
+              </button>
+            ))}
           </div>
-        </div>
-      )}
-      {locked && (
-        <div className="mcf-card" style={{ ...S.card, marginBottom: 16, borderLeft: `3px solid ${C.danger}`, fontWeight: 700, color: C.danger }}>
-          {tr("Hết giờ: bài của bạn đã được nộp tự động.", "Temps écoulé : ta copie a été rendue automatiquement.", "Time's up: your work was submitted automatically.")}
-        </div>
-      )}
-      <div className="mx-auto max-w-6xl">
-      <BocSoTu bat ex={ex} stickyTop={zen ? FOCUS_TOP : 8}>
-      {ex.consigne && <KhoiDeBai html={ex.consigne} ex={ex} />}
-
-      {ex.imageUrl && (
-        <div style={{ marginBottom: 16 }}>
-          <img src={ex.imageUrl} alt="illustration — cliquez pour agrandir" title={tr("Bấm để phóng to", "Cliquez pour agrandir", "Click to enlarge")}
-            onClick={() => setImgZoom(true)}
-            onMouseEnter={(e) => (e.currentTarget.style.opacity = 0.9)}
-            onMouseLeave={(e) => (e.currentTarget.style.opacity = 1)}
-            style={{ display: "block", width: "100%", maxWidth: 900, margin: "0 auto", objectFit: "contain",
-              borderRadius: 16, border: `1px solid ${C.line}`, boxShadow: "0 3px 12px rgba(17,24,39,.08)",
-              cursor: "zoom-in", transition: "opacity .15s ease" }} />
-          <div style={{ textAlign: "center", fontSize: 12, color: C.soft, marginTop: 6 }}>{tr("Bấm vào ảnh để phóng to", "Cliquez sur l'image pour l'agrandir", "Click the image to enlarge")}</div>
-        </div>
-      )}
-      {imgZoom && (
-        <div onClick={() => setImgZoom(false)}
-          style={{ position: "fixed", inset: 0, zIndex: 400, background: "rgba(0,0,0,.9)", backdropFilter: "blur(4px)",
-            display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
-          <button onClick={() => setImgZoom(false)} title="Fermer"
-            style={{ position: "fixed", top: 16, right: 16, zIndex: 401, width: 44, height: 44, borderRadius: 999,
-              border: "none", background: "rgba(255,255,255,.15)", color: "#fff", fontSize: 22, fontWeight: 800,
-              cursor: "pointer", display: "grid", placeItems: "center" }}>✕</button>
-          <img src={ex.imageUrl} alt="illustration agrandie" onClick={(e) => e.stopPropagation()}
-            style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain", borderRadius: 8, cursor: "zoom-out" }} />
-        </div>
-      )}
-
-      <SplitPane audioUrl={ex.audioLuyen || ex.audioUrl} readingText={ex.readingText} stickyTop={zen ? FOCUS_TOP : 8}>
-        {questionCards}
-      </SplitPane>
-      </BocSoTu>
-      </div>
-
-      {err && <p style={{ color: C.danger, fontSize: 13 }}>{err}</p>}
-      {/* Nút nộp nay nằm ở thanh trạng thái nổi; ở đây chỉ còn lối thoát.
-          pb-28 chừa chỗ để thanh đó không che mất câu hỏi cuối. */}
-      <div className="mt-5 pb-28">
-        <button style={S.btn(false)} onClick={done}>{t("quit_draft")}</button>
-      </div>
-      {confirmCount != null && (
-        <ConfirmSubmitModal count={confirmCount}
-          onCancel={() => setConfirmCount(null)}
-          onConfirm={() => { setConfirmCount(null); submit(); }} />
-      )}
-    </FocusShell>
+        )}
+        {dangGk && <>
+          <p className="m-0 mb-3 text-sm leading-relaxed text-soft">{tr("Phần đối đáp chỉ để luyện, không nộp cho giáo viên. Muốn nộp bài, quay lại « Từng câu » và ghi âm từng câu.", "L'échange sert à s'entraîner et n'est pas envoyé au professeur. Pour rendre la copie, revenez à « Question par question ».", "The exchange is practice only and isn't sent to your teacher. To submit, go back to « One by one ».")}</p>
+          <DoiDapGiamKhao ex={ex} {...(apiGiamKhao ? { api: apiGiamKhao } : {})} />
+        </>}
+      </>}
+      nutPhai={!locked && !dangGk && (
+        <>
+          <button type="button" disabled={saving}
+            onClick={() => { const n = getUnansweredQuestionsCount(answers, ex.questions); if (n > 0) setConfirmCount(n); else submit(); }}
+            className="h-10 shrink-0 cursor-pointer rounded-xl border-0 bg-primary px-5 font-sans text-sm font-bold text-on-primary transition-opacity hover:opacity-90 disabled:opacity-60">
+            {saving ? t("sending") : t("submit_copy")}
+          </button>
+          {confirmCount != null && (
+            <ConfirmSubmitModal count={confirmCount} onCancel={() => setConfirmCount(null)} onConfirm={() => { setConfirmCount(null); submit(); }} />
+          )}
+        </>
+      )} />
   );
 }
 

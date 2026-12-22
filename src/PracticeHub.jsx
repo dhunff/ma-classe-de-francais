@@ -24,10 +24,6 @@ import VietTheoKhung from "./screens/practice/VietTheoKhung.jsx";
 import GhiAmBaiNoi from "./screens/exam/GhiAmBaiNoi.jsx";
 import GoiYNoi from "./screens/practice/GoiYNoi.jsx";
 import TaiLieuCau from "./shared/TaiLieuCau.jsx";
-import SplitPane from "./screens/practice/SplitPane.jsx";
-import FocusShell, { FOCUS_TOP } from "./screens/practice/FocusShell.jsx";
-import { BocSoTu } from "./screens/practice/SoTuMoi.jsx";
-import KhoiDeBai from "./screens/practice/KhoiDeBai.jsx";
 import ManDoc, { HangChon, DeBaiViet } from "./screens/practice/ManDoc.jsx";
 import DoiDapGiamKhao from "./screens/practice/DoiDapGiamKhao.jsx";
 import { kieuCuaBai } from "../supabase/functions/_shared/giamKhao.js";
@@ -527,7 +523,7 @@ ${r.error?.message ?? ""}`); return; }
     return (
       <>
         {payFor && <PaymentModal ex={payFor} student={name} config={payCfg} onClose={() => setPayFor(null)} onUnlocked={sauKhiMoKhoa} />}
-        <PracticeWorkspace key={ex.id} ex={ex} back={back} toanMan={!teacher} soTu={role === "eleve" && !!name} kyNho={view.kyNho || kyNhoCuaBai(ex)}
+        <PracticeWorkspace key={ex.id} ex={ex} back={back} soTu={role === "eleve" && !!name} kyNho={view.kyNho || kyNhoCuaBai(ex)}
           onFinish={(score, max) => saveHist(ex.id, score, max)}
           onMuaVip={fullAccess ? null : () => setPayFor(goiVip(t("vip.pay_title")))}
           baiTiep={tiepGt || (tiep && { title: tiep.title, mo: () => { setView({ page: "quiz", kyNho: kyNhoCuaBai(tiep), exId: tiep.id }); window.scrollTo(0, 0); } })} />
@@ -1421,7 +1417,7 @@ const nhanDang = (q) => laVraiFaux(q) ? tr("Đúng / Sai", "Vrai / Faux", "True 
   : q.type === "fill" ? tr("Điền từ", "Complétez", "Fill in") : q.type === "ordre" ? tr("Sắp xếp câu", "Remettez en ordre", "Word order")
   : q.type === "apparier" ? tr("Nối cặp", "Associez", "Matching") : q.type === "qcm" ? tr("Trắc nghiệm", "QCM", "Multiple choice") : QTYPES[q.type];
 
-export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, chamBang = null, kyNho = null, baiTiep = null, onMuaVip = null, apiGoiY = API_GOI_Y, apiBaoLoi = undefined, loiNgheThu = undefined, toanMan = false, apiGiamKhao = null }) {
+export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, chamBang = null, kyNho = null, baiTiep = null, onMuaVip = null, apiGoiY = API_GOI_Y, apiBaoLoi = undefined, loiNgheThu = undefined, apiGiamKhao = null }) {
   /* Bốc thẻ (Kiểm tra giữa chặng 1, Nói phần 2): meta.bocThe = { tien, so }. Trong các câu có đề bắt đầu
      bằng `tien`, mỗi lượt chỉ giữ `so` câu rút ngẫu nhiên, như thí sinh rút thẻ lúc bắt đầu chuẩn bị.
      Rút lại khi bấm Làm lại (luotBoc). Câu nói không chấm điểm nên bỏ bớt câu không ảnh hưởng điểm. */
@@ -1514,10 +1510,6 @@ export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, cha
   const [cheDoGk, setCheDoGk] = useState(false);
   const [luotLai, setLuotLai] = useState(0);
   const baoDiem = useCallback((id, d) => setDiemNoi((x) => ({ ...x, [id]: d })), []);
-  /* `toanMan` (10/12, chủ dự án: « khi làm bài tập ở thẻ luyện thi không hiện sidebar »): vào thẳng chế độ
-     tập trung (phủ kín, không thanh bên); nút « Quay lại » ở thanh trên rời bài thay vì về giao diện có thanh bên. */
-  const [zen, setZen] = useState(toanMan); // 🧘 chế độ tập trung
-  const [imgZoom, setImgZoom] = useState(false); // 🔍 lightbox ảnh đề bài
   const answersRef = useRef(answers); answersRef.current = answers;
   const gradedRef = useRef(false);
 
@@ -1692,7 +1684,6 @@ export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, cha
     : q.type === "open" ? stripHtml(answers[q.id]) !== ""
     : q.type === "apparier" || q.type === "formulaire" ? isQuestionAnswered(q, answers)
     : (answers[q.id] || "").trim() !== "");
-  const fmtLeft = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
   const laNoi = !!ex.ghiAm;
   /* Màn Đọc chia đôi (09/12, ManDoc): mọi bài Đọc có văn bản. Bài nói dùng readingText làm thẻ tình huống
@@ -1712,7 +1703,11 @@ export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, cha
   const laNoiChia = laNoi;
   const coGiamKhao = laNoi && !!kieuCuaBai(ex);
   const dangGk = coGiamKhao && cheDoGk && !graded;
-  const laManDoc = laNgheChia || laVietChia || laNoiChia || (!!ex.readingText && !laNoi && exSkills(ex).includes("Lecture"));
+  /* 22/12 (chủ dự án: « đồng bộ thiết kế phần làm bài màu tím giống với mấy bài còn lại »): các bài còn lại (Ngữ
+     pháp, Từ vựng, Dịch, bài nhỏ « Làm quen kỳ thi », TCF có audio hoặc tài liệu từng câu) cũng vào khung này: đề
+     bên trái, câu hỏi bên phải. Màn cũ (FocusShell) đã bỏ, mọi bài luyện chung MỘT khung. */
+  const laDeChung = !laNgheChia && !laVietChia && !laNoiChia && !(ex.readingText && exSkills(ex).includes("Lecture"));
+  const deBenTrai = laVietChia || laNoiChia || laDeChung;
   const coLoiNghe = !!ex.audioUrl && (soTu || loiNgheThu !== undefined);
   const doiChamNoi = Object.values(diemNoi).includes("cho");
   const canLam = laNoi ? autos : ex.questions;
@@ -1729,30 +1724,16 @@ export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, cha
     const a = answers[q.id];
     const good = graded && autoQ(q) ? isGood(q) : null;
     const daChon = isQuestionAnswered(q, answers);
-    /* Đáp án ngắn (số, giờ, giá) thành ô lớn nằm ngang: bấm dễ, đỡ cuộn. Có ảnh thì giữ danh sách. */
-    const oNgan = q.type === "qcm" && q.options.length >= 2 && q.options.length <= 4 && !q.optionImages?.some(Boolean) && q.options.every((o) => String(o).length <= 12);
     return (
-      <div key={q.id} id={`cau-${q.id}`} data-cau-id={q.id} className={laManDoc
-        ? "rounded-2xl border border-solid bg-surface p-4 shadow-sm transition-colors " + (graded ? (good === true ? "border-ok" : good === false ? "border-danger" : "border-line") : "border-line")
-        : "mcf-card rounded-3xl border-2 border-solid bg-surface p-5 shadow-[0_6px_24px_rgba(15,23,42,0.05)] transition-colors " + (graded ? (good === true ? "border-ok" : good === false ? "border-danger" : "border-line") : daChon ? "" : "border-transparent")}
-        style={!laManDoc && !graded && daChon ? { borderColor: dam } : undefined}>
+      <div key={q.id} id={`cau-${q.id}`} data-cau-id={q.id} className={"rounded-2xl border border-solid bg-surface p-4 shadow-sm transition-colors " + (graded && good === true ? "border-ok" : graded && good === false ? "border-danger" : "border-line")}>
         {/* Gợi ý từng bước (07/12, migration 259; 12/12 nút lên cạnh tiêu đề câu): chỉ câu có gợi ý đã duyệt, khoá khi đã nộp. */}
         <NutGoiY qid={q.id} tong={goiY[q.id]} xem={apiGoiY.xemGoiY} khoa={graded || dangCham} mau={dam}
           onMo={(id) => setDaMoGoiY((x) => new Set(x).add(id))}>
-        {laManDoc ? (
           <div className="flex items-start gap-2">
             <span className={"shrink-0 text-base font-extrabold tabular-nums " + (good === true ? "text-ok" : good === false ? "text-danger" : "text-primary")}>{i + 1}.</span>
             <p className="m-0 min-w-0 flex-1 text-base font-bold leading-snug text-ink">{choTrong(q.prompt)}</p>
-            <span className="shrink-0 rounded-full bg-surface2 px-2 py-0.5 text-[11px] font-bold text-soft">{nhanDang(q)}</span>
+            <span className="shrink-0 rounded-full bg-surface2 px-2 py-0.5 text-[11px] font-bold text-soft">{laNoi && q.type === "open" ? tr("Nói", "À l'oral", "Speak") : nhanDang(q)}</span>
           </div>
-        ) : (
-        <div className="flex items-start gap-3">
-          <span key={daChon ? "co" : "chua"} className={"grid h-10 w-10 shrink-0 place-items-center rounded-2xl text-base font-extrabold tabular-nums " + (graded ? (good === true ? "bg-ok text-white" : good === false ? "bg-danger text-white" : "bg-surface2 text-ink") : daChon ? "mcf-nay text-white" : "bg-surface2 text-ink")}
-            style={!graded && daChon ? { background: dam } : undefined}>{i + 1}</span>
-          <p className="m-0 min-w-0 flex-1 self-center text-base font-bold leading-snug text-ink">{choTrong(q.prompt)}</p>
-          <span className="shrink-0 pt-1 text-xs font-semibold text-soft">{laNoi && q.type === "open" ? tr("Nói", "À l'oral", "Speak") : nhanDang(q)}</span>
-        </div>
-        )}
         </NutGoiY>
         {/* 16/11 (Luyện thi TCF): câu có đoạn nghe riêng (`q.audio`), nghe một lần như đề TCF. */}
         {q.audio && <div className="mb-3"><NgheMotLan src={q.audio} moLai={!!graded} mau={dam} questionId={q.id} /></div>}
@@ -1781,12 +1762,13 @@ export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, cha
               );
             })}
           </div>
-        ) : q.type === "qcm" && laManDoc ? (
+        ) : q.type === "qcm" ? (
           <div role="radiogroup" className="grid gap-1">
             {q.options.map((o, j) => {
               let tt = null;
               if (graded) {
-                /* Như khối dưới: đúng/sai lấy từ máy chủ, `expected` chỉ có khi học sinh làm sai. */
+                /* Từ migration 022 học sinh KHÔNG nhận `q.answer` (undefined): đúng/sai lấy từ máy chủ (isGood),
+                   `expected` là đáp án, chỉ có khi học sinh làm sai. So với `q.answer` là mọi câu hiện sai hết. */
                 const dung = isGood(q);
                 const dapAn = remote?.[q.id]?.expected;
                 if (j === a) tt = dung ? "dung" : "sai";
@@ -1797,50 +1779,6 @@ export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, cha
                   onChon={() => setAnswers({ ...answers, [q.id]: j })}>
                   <AnhLuaChon q={q} j={j} /> {o === String.fromCharCode(65 + j) ? null : o}
                 </HangChon>
-              );
-            })}
-          </div>
-        ) : q.type === "qcm" ? (
-          <div style={oNgan ? { display: "grid", gap: 8, gridTemplateColumns: `repeat(${q.options.length === 4 ? 2 : q.options.length}, minmax(0, 1fr))` } : { display: "grid", gap: 6 }}>
-            {q.options.map((o, j) => {
-              let bg = "var(--mcf-surface2)", border = "transparent", icon = null;
-              if (graded) {
-                /* ══ VÌ SAO KHÔNG DÙNG `q.answer` ══
-                 *
-                 * Từ migration 022, `answer_key` KHÔNG cấp SELECT cho trình
-                 * duyệt, nên với học sinh `q.answer` là `undefined`. Khối cũ so
-                 * `j === q.answer` nên KHÔNG Ô NÀO xanh, còn nhánh `else if`
-                 * tô ĐỎ ô học sinh chọn — kể cả khi họ làm ĐÚNG. Máy chủ chấm
-                 * đúng, màn hình vẽ ngược lại: mọi câu hiện như sai hết.
-                 *
-                 * Nguồn đúng là kết quả máy chủ: `dung` cho biết đúng/sai,
-                 * `dapAn` là đáp án máy chủ gửi kèm (`expected`) và chỉ có mặt
-                 * khi học sinh làm SAI — đúng thì không cần, ô họ chọn chính là
-                 * đáp án. */
-                const dung = isGood(q);
-                const dapAn = remote?.[q.id]?.expected;
-                if (j === a) {
-                  bg = dung ? C.okSoft : C.dangerSoft;
-                  border = dung ? C.ok : C.danger;
-                  icon = dung ? <CheckCircle2 size={17} color={C.ok} /> : <XCircle size={17} color={C.danger} />;
-                } else if (!dung && dapAn != null && o === dapAn) {
-                  bg = C.okSoft; border = C.ok; icon = <CheckCircle2 size={17} color={C.ok} />;
-                }
-              } else if (j === a) { bg = dam; border = dam; }
-              const chonChua = j === a && !graded;
-              return (
-                <button key={j} disabled={!!graded || dangCham} onClick={() => setAnswers({ ...answers, [q.id]: j })}
-                  className={graded ? "" : "transition-all duration-150 hover:-translate-y-px hover:shadow-[0_4px_14px_rgba(37,99,235,0.12)]"}
-                  style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: oNgan ? "center" : "flex-start", gap: oNgan ? 8 : 10, textAlign: "left",
-                    padding: oNgan ? "6px 6px" : "6px 10px", borderRadius: 12, fontSize: 14.5, fontWeight: oNgan || chonChua ? 700 : 500,
-                    fontFamily: "inherit", cursor: graded ? "default" : "pointer", background: bg, border: `2px solid ${border}`, color: chonChua ? "#fff" : C.ink,
-                    /* Gạch ngang CHỈ khi ô này là lựa chọn SAI. Điều kiện cũ
-                       `j !== q.answer` luôn đúng với học sinh (q.answer rỗng),
-                       nên ô họ chọn bị gạch cả khi làm đúng — chữ gạch ngang
-                       trên một ô đang tô xanh đọc ra hai nghĩa trái nhau. */
-                    textDecoration: graded && j === a && !isGood(q) ? "line-through" : "none" }}>
-                  <span className={"grid h-6 w-6 shrink-0 place-items-center rounded-md text-[11px] font-extrabold " + (j === a ? (graded ? (isGood(q) ? "bg-ok text-white" : "bg-danger text-white") : "bg-white/25 text-white") : "bg-surface text-soft")}>{String.fromCharCode(65 + j)}</span> <AnhLuaChon q={q} j={j} /> {o === String.fromCharCode(65 + j) ? null : o}<span style={oNgan ? { position: "absolute", top: "50%", right: 6, transform: "translateY(-50%)" } : { marginLeft: "auto" }}>{icon}</span>
-                </button>
               );
             })}
           </div>
@@ -1863,7 +1801,6 @@ export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, cha
             onChange={(v) => setAnswers({ ...answers, [q.id]: v })} />
         ) : q.type === "vf" ? (
           <div style={{ display: "grid", gap: 10 }}>
-            {laManDoc ? (
               <div role="radiogroup" className="grid gap-1">
                 {VF_OPTS.map((o, j) => {
                   let tt = null;
@@ -1879,40 +1816,6 @@ export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, cha
                   );
                 })}
               </div>
-            ) : (
-            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-              {VF_OPTS.map((o, j) => {
-                const sel = a?.choice === j;
-                let bg = sel ? dam : "var(--mcf-surface2)", border = sel ? dam : "transparent", col = sel ? "#fff" : C.ink;
-                if (graded) {
-                  /* Cùng lỗi, cùng cách sửa như khối qcm ở trên: với học sinh
-                     `q.answer` là undefined từ migration 022. `expected` của
-                     câu vf là CHỈ SỐ (0/1/2), không phải chữ. */
-                  const dung = isGood(q);
-                  const dapAn = remote?.[q.id]?.expected;
-                  if (sel) {
-                    bg = dung ? C.okSoft : C.dangerSoft;
-                    border = dung ? C.ok : C.danger;
-                    col = dung ? C.ok : C.danger;
-                  } else if (!dung && dapAn != null && j === Number(dapAn)) {
-                    bg = C.okSoft; border = C.ok; col = C.ok;
-                  }
-                }
-                return (
-                  <button key={j} disabled={!!graded || dangCham}
-                    onClick={() => setAnswers({ ...answers, [q.id]: { choice: j, just: j === 2 ? "" : (a?.just || "") } })}
-                    style={{ padding: "10px 22px", borderRadius: 999, fontSize: 14.5, fontWeight: 700,
-                      cursor: graded ? "default" : "pointer", fontFamily: "inherit",
-                      border: `2px solid ${border}`, background: bg, color: col }}>
-                    {/* Dấu ✓ đi theo đúng ô được tô xanh ở trên, không theo
-                        `q.answer` — với học sinh nó là undefined nên dấu này
-                        trước đây không bao giờ hiện. */}
-                    {o}
-                  </button>
-                );
-              })}
-            </div>
-            )}
             {!graded && (a?.choice === 0 || a?.choice === 1) && (
               <textarea lang="fr" value={a?.just || ""}
                 placeholder={tr("Giải thích câu trả lời bằng cách trích bài đọc…", "Justifiez votre réponse en citant le texte…", "Justify your answer by quoting the text…")}
@@ -2014,9 +1917,9 @@ export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, cha
     );
   });
 
-  /* Thẻ kết quả sau khi chấm: màn cũ đặt dưới câu hỏi, màn Đọc chia đôi đặt đầu khung câu hỏi. */
+  /* Thẻ kết quả sau khi chấm: đặt đầu khung câu hỏi (nút Làm lại, Bài tiếp theo ở thanh dưới). */
   const theKetQua = graded ? (
-        <div className={"mcf-card overflow-hidden" + (laManDoc ? " mb-5" : " mt-5") + " rounded-3xl bg-surface text-center shadow-md"}>
+        <div className={"mcf-card mb-5 overflow-hidden rounded-3xl bg-surface text-center shadow-md"}>
           <div className="flex flex-wrap items-center justify-center gap-4 px-5 py-5 text-white" style={{ background: mauKn.dai }}>
             <Leon cam={tiLeDiem === null || tiLeDiem >= 0.7 ? "yeah" : "quyet-tam"} size={84} className="shrink-0" />
             <div className="min-w-0 text-left">
@@ -2045,22 +1948,8 @@ export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, cha
           {soTu && kyNho && !baiTiep && hangTuTiLe(tiLeDiem) === "F" && (
             <p className="m-0 mt-1 max-w-md text-sm font-semibold text-danger">{tr(`Bài điểm F chưa mở được bài sau. Xem lại lỗi rồi làm lại, đạt từ ${NGUONG_F * 100}% là đi tiếp được.`, `Avec la note F, l'exercice suivant reste fermé. Revoyez vos erreurs et refaites-le : dès ${NGUONG_F * 100} %, vous pourrez continuer.`, `An F doesn't unlock the next exercise. Review your mistakes and try again: from ${NGUONG_F * 100}% you can move on.`)}</p>
           )}
-          {/* Màn Đọc chia đôi: hai nút này nằm ở thanh dưới. */}
-          {!laManDoc && <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-            <button type="button" onClick={retry}
-              className="flex cursor-pointer items-center justify-center gap-2 rounded-full border border-solid border-line bg-surface px-6 py-2.5 font-sans text-sm font-medium text-ink shadow-sm transition-all duration-200 hover:bg-surface2 hover:shadow-md active:scale-95 dark:shadow-none">
-              <RotateCcw size={16} /> {t("exercise.retry")}
-            </button>
-            {baiTiep && vietLaiDaXong && (
-              <button type="button" onClick={baiTiep.mo} title={baiTiep.title}
-                className="flex cursor-pointer items-center justify-center gap-2 rounded-full border-0 px-6 py-2.5 font-sans text-sm font-extrabold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg active:scale-95 motion-reduce:hover:translate-y-0"
-                style={{ background: dam }}>
-                {tr("Bài tiếp theo", "Exercice suivant", "Next exercise")} <ArrowRight size={16} />
-              </button>
-            )}
-          </div>}
           {/* Lời nghe và phân tích (04/11): chỉ VIP, server tự kiểm (rpc xem_loi_nghe). */}
-          {ex.audioUrl && soTu && !laManDoc && <div className="w-full max-w-3xl"><LoiNgheBai exId={ex.id} onMuaVip={onMuaVip} cau={canLam} dapAn={dapAnQcm} /></div>}
+          {ex.audioUrl && soTu && !laNgheChia && <div className="w-full max-w-3xl"><LoiNgheBai exId={ex.id} onMuaVip={onMuaVip} cau={canLam} dapAn={dapAnQcm} /></div>}
           </div>
         </div>
   ) : null;
@@ -2088,166 +1977,70 @@ export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, cha
       </div>
     </div>, document.body) : null;
 
-  if (laManDoc) {
-    return (
-      <ManDoc ex={ex} luu={soTu} dam={dam} remaining={!graded ? remaining : null} daNop={!!graded} onThoat={back} apiBaoLoi={apiBaoLoi}
-        thanhNghe={laNgheChia ? <AudioBar src={ex.audioLuyen || ex.audioUrl} stickyTop={0} nen={mauKn.dai} dam={dam} luyenTap /> : null}
-        tenTrai={laNgheChia ? tr("Lời nghe", "Transcription", "Transcript") : laVietChia || laNoiChia ? tr("Đề bài", "Sujet", "Task") : null}
-        tenPhai={laVietChia ? tr("Bài làm", "Votre copie", "Your answer") : laNoiChia ? tr("Bài nói", "À l'oral", "Speaking") : null}
-        anHuongDan={laVietChia || laNoiChia}
-        tungCau={laNoiChia}
-        deTrai={laVietChia || laNoiChia ? <DeBaiViet ex={ex} dam={dam} /> : null}
-        phuTrai={laNgheChia && coLoiNghe
-          ? <LoiNgheBai key={graded ? "da-nop" : "chua-nop"} exId={ex.id} onMuaVip={onMuaVip} cau={canLam} dapAn={dapAnQcm} truocNop={!graded} thu={loiNgheThu} chiaDoi />
-          : null}
-        cau={dangGk ? [] : ex.questions.map((q, i) => ({ id: q.id, loai: laNoi && q.type === "open" ? "noi" : laVraiFaux(q) ? "vraiFaux" : q.type, xong: xongCau(q), dung: graded && autoQ(q) ? isGood(q) : undefined, node: questionCards[i] }))}
-        tenPhan={ex.title}
-        dongDaLam={moiCau.length > 0 ? tr(`Đã làm ${soCauXong} / ${moiCau.length}`, `${soCauXong} / ${moiCau.length} réponses`, `${soCauXong} / ${moiCau.length} answered`) : null}
-        dauCauHoi={<>
-          {theKetQua}
-          {kyNho && !graded && <div className="mb-4"><MeoKyNho ma={kyNho} /></div>}
-          {coGiamKhao && !graded && (
-            <div role="tablist" className="mb-4 inline-flex rounded-xl bg-surface2 p-1">
-              {[[false, tr("Từng câu", "Question par question", "One by one")], [true, tr("Giám khảo AI", "Examinateur IA", "AI examiner")]].map(([gt, nhan]) => (
-                <button key={String(gt)} type="button" role="tab" aria-selected={cheDoGk === gt} onClick={() => setCheDoGk(gt)}
-                  className={"cursor-pointer rounded-lg border-0 px-3 py-1.5 font-sans text-sm font-bold " + (cheDoGk === gt ? "bg-surface text-ink shadow-sm" : "bg-transparent text-soft")}>
-                  {nhan}
-                </button>
-              ))}
-            </div>
-          )}
-          {dangGk && <DoiDapGiamKhao ex={ex} mau={dam} dangNhap={soTu || !!apiGiamKhao} {...(apiGiamKhao ? { api: apiGiamKhao } : {})} />}
-          {laVietChia && choSuaTruoc && !graded && !Object.keys(banTruoc).length && (
-            <p className="m-0 mb-4 flex items-start gap-2 rounded-2xl bg-warn-soft px-4 py-3 text-[13px] font-semibold leading-relaxed text-ink">
-              <RotateCcw size={15} className="mt-0.5 shrink-0 text-warn" />
-              {tr("Bạn đã nộp bản đầu của bài này nhưng chưa viết lại. Viết lại, tránh những lỗi đã được chỉ ra lần trước, rồi nộp: lần này được chấm như bản sửa.",
-                "Vous avez rendu une première version sans la réécrire. Réécrivez-la d'après la correction précédente, puis renvoyez : elle sera corrigée comme version revue.",
-                "You submitted a first version but haven't rewritten it yet. Rewrite it using the previous feedback, then submit: it will be marked as your revised version.")}
-            </p>
-          )}
-        </>}
-        nutPhai={dangGk ? null : !graded ? (
-          <>
-            <button type="button" disabled={dangCham || doiChamNoi} onClick={nopBai}
-              className="h-10 shrink-0 rounded-xl border-0 px-4 font-sans text-sm font-extrabold text-white shadow-md transition-transform hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 sm:px-5"
-              style={{ background: dam, opacity: dangCham || doiChamNoi ? 0.6 : 1, cursor: dangCham || doiChamNoi ? "wait" : "pointer" }}>
-              {dangCham || doiChamNoi ? tr("Đang chấm…", "Correction en cours…", "Grading…") : laNoi ? tr("Hoàn thành bài", "Terminer", "Finish") : tr("Nộp bài", "Envoyer", "Submit")}
-            </button>
-            {confirmCount != null && (
-              <ConfirmSubmitModal count={confirmCount} onCancel={() => setConfirmCount(null)} onConfirm={() => { setConfirmCount(null); grade(false); }} />
-            )}
-            {hopChanNoi}
-          </>
-        ) : (
-          <>
-            <button type="button" onClick={retry} title={t("exercise.retry")}
-              className="flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-solid border-line bg-surface px-3 font-sans text-sm font-bold text-ink hover:bg-surface2">
-              <RotateCcw size={16} /> <span className="hidden sm:inline">{t("exercise.retry")}</span>
-            </button>
-            {baiTiep && vietLaiDaXong && (
-              <button type="button" onClick={baiTiep.mo} title={baiTiep.title}
-                className="flex h-10 cursor-pointer items-center gap-2 rounded-xl border-0 px-4 font-sans text-sm font-extrabold text-white shadow-md" style={{ background: dam }}>
-                <span className="hidden sm:inline">{tr("Bài tiếp theo", "Exercice suivant", "Next exercise")}</span> <ArrowRight size={16} />
-              </button>
-            )}
-          </>
-        )} />
-    );
-  }
-
   return (
-    <>
-      {!zen && (
-        <div className="mb-4 flex flex-wrap items-center gap-3">
-          <button style={S.btn(false)} onClick={back}><ChevronLeft size={16} /> {t("practice.back")}</button>
-          {kyNho && <MeoKyNho ma={kyNho} />}
-        </div>
-      )}
-    <FocusShell zen={zen} setZen={setZen} title={ex.title} onThoat={toanMan ? back : null}
-      hoiRoi={!graded && canLam.length - getUnansweredQuestionsCount(answers, canLam) > 0}
-      meta={[...(/^a1-p0-(?!xep-lop)/.test(ex.giaoTrinh?.maBai || "")
-        /* 19/12 (chủ dự án): bài nhỏ « Làm quen kỳ thi » hỏi về đề thi bằng tiếng Việt, không phải ngữ pháp. */
-        ? [tr("DELF A1 · Tổng quan", "DELF A1 · Présentation", "DELF A1 · Overview")]
-        : [ex.level, exSkills(ex).join(" + ")]), tr(`${ex.questions.length} câu`, `${ex.questions.length} questions`, `${ex.questions.length} questions`), ex.timeLimit && !graded ? tr(`Thời gian làm bài: ${ex.timeLimit} phút`, `Temps limite : ${ex.timeLimit} min`, `Time limit: ${ex.timeLimit} min`) : null]}
-      answered={canLam.length - getUnansweredQuestionsCount(answers, canLam)} total={canLam.length}
-      remaining={!graded ? remaining : null} mau={{ nen: mauKn.dai, dam, Icon: mauKn.Icon }}>
-      {/* Thu vào giữa, chừa hai bên (23/10, theo chủ dự án). */}
-      <div className="mx-auto max-w-6xl">
-      {toanMan && kyNho && <div className="mb-4"><MeoKyNho ma={kyNho} /></div>}
-      <BocSoTu bat={soTu} ex={ex} stickyTop={zen ? FOCUS_TOP : 8}>
-      {ex.consigne && <KhoiDeBai html={ex.consigne} dam={dam} ex={ex} />}
-      {choSuaTruoc && !graded && !Object.keys(banTruoc).length && (
-        <p className="m-0 mb-3 flex items-start gap-2 rounded-2xl bg-warn-soft px-4 py-3 text-[13px] font-semibold leading-relaxed text-ink">
-          <RotateCcw size={15} className="mt-0.5 shrink-0 text-warn" />
-          {tr("Bạn đã nộp bản đầu của bài này nhưng chưa viết lại. Viết lại, tránh những lỗi đã được chỉ ra lần trước, rồi nộp: lần này được chấm như bản sửa.",
-            "Vous avez rendu une première version sans la réécrire. Réécrivez-la d'après la correction précédente, puis renvoyez : elle sera corrigée comme version revue.",
-            "You submitted a first version but haven't rewritten it yet. Rewrite it using the previous feedback, then submit: it will be marked as your revised version.")}
-        </p>
-      )}
-
-      {ex.imageUrl && (
-        <div style={{ marginBottom: 16 }}>
-          <img src={ex.imageUrl} alt="illustration — cliquez pour agrandir" title={tr("Bấm để phóng to", "Cliquez pour agrandir", "Click to enlarge")}
-            onClick={() => setImgZoom(true)}
-            onMouseEnter={(e) => (e.currentTarget.style.opacity = 0.9)}
-            onMouseLeave={(e) => (e.currentTarget.style.opacity = 1)}
-            style={{ display: "block", width: "100%", maxWidth: 900, margin: "0 auto", objectFit: "contain",
-              borderRadius: 16, border: `1px solid ${C.line}`, boxShadow: "0 3px 12px rgba(17,24,39,.08)",
-              cursor: "zoom-in", transition: "opacity .15s ease" }} />
-          <div style={{ textAlign: "center", fontSize: 12, color: C.soft, marginTop: 6 }}>{tr("Bấm vào ảnh để phóng to", "Cliquez sur l'image pour l'agrandir", "Click the image to enlarge")}</div>
-        </div>
-      )}
-      {imgZoom && (
-        <div onClick={() => setImgZoom(false)}
-          style={{ position: "fixed", inset: 0, zIndex: 400, background: "rgba(0,0,0,.9)", backdropFilter: "blur(4px)",
-            display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
-          <button onClick={() => setImgZoom(false)} title={tr("Đóng", "Fermer", "Close")}
-            style={{ position: "fixed", top: 16, right: 16, zIndex: 401, width: 44, height: 44, borderRadius: 999,
-              border: "none", background: "rgba(255,255,255,.15)", color: "#fff", fontSize: 22, fontWeight: 800,
-              cursor: "pointer", display: "grid", placeItems: "center" }}>✕</button>
-          <img src={ex.imageUrl} alt="illustration agrandie" onClick={(e) => e.stopPropagation()}
-            style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain", borderRadius: 8, cursor: "zoom-out" }} />
-        </div>
-      )}
-
-      <SplitPane audioUrl={ex.audioLuyen || ex.audioUrl} readingText={ex.readingText} stickyTop={zen ? FOCUS_TOP : 8} nen={mauKn.dai} dam={dam}>
-        {questionCards}
-      </SplitPane>
-      </BocSoTu>
-
-      {!graded ? (
-        <>
-        {/* Chừa bên phải cho nút Léon nổi ở góc màn hình khi màn chưa đủ rộng. */}
-        <div className="sticky bottom-3 z-20 mt-5 mr-[4.5rem] flex items-center gap-3 rounded-2xl border border-solid border-line bg-surface p-2.5 shadow-lg 2xl:mr-0">
-          {moiCau.length > 0 && <span className="shrink-0 pl-1.5 text-sm font-bold tabular-nums text-ink">{tr(`Đã làm ${soCauXong}/${moiCau.length}`, `${soCauXong}/${moiCau.length} réponses`, `${soCauXong}/${moiCau.length} answered`)}</span>}
-          {moiCau.length > 1 && moiCau.length <= 30 && (
-            <span className="hidden min-w-0 flex-1 flex-wrap gap-1 sm:flex">
-              {moiCau.map((c, i) => (
-                <button key={c.id} type="button" onClick={() => toiCau(c.id)} aria-label={tr(`Tới câu ${i + 1}`, `Aller à la question ${i + 1}`, `Go to question ${i + 1}`)}
-                  className={`grid h-7 w-7 cursor-pointer place-items-center rounded-lg border-0 font-sans text-xs font-bold tabular-nums ${c.xong ? "text-white" : "bg-surface2 text-soft"}`} style={c.xong ? { background: dam } : undefined}>{i + 1}</button>
-              ))}
-            </span>
-          )}
-          {!zen && remaining != null && (
-            <span className={`ml-auto rounded-xl px-3 py-2 text-base font-extrabold tabular-nums ${remaining <= 60 ? "bg-danger-soft text-danger" : "bg-surface2 text-ink"}`}>{fmtLeft(remaining)}</span>
-          )}
-          <button type="button" disabled={dangCham || doiChamNoi} className={`${!zen && remaining != null ? "" : "ml-auto"} h-11 shrink-0 rounded-xl border-0 px-4 font-sans text-sm font-extrabold text-white shadow-md sm:px-6 transition-transform hover:-translate-y-0.5 motion-reduce:hover:translate-y-0`}
-            style={{ background: dam, opacity: dangCham || doiChamNoi ? 0.6 : 1, cursor: dangCham || doiChamNoi ? "wait" : "pointer" }}
-            onClick={nopBai}>
-            {dangCham || doiChamNoi ? tr("Đang chấm…", "Correction en cours…", "Grading…") : <>{laNoi ? tr("Hoàn thành bài", "Terminer", "Finish") : <><span className="sm:hidden">{tr("Nộp bài", "Envoyer", "Submit")}</span><span className="hidden sm:inline">{t("submit_button")}</span></>}</>}
-          </button>
-        </div>
-        {confirmCount != null && (
-          <ConfirmSubmitModal count={confirmCount}
-            onCancel={() => setConfirmCount(null)}
-            onConfirm={() => { setConfirmCount(null); grade(false); }} />
+    <ManDoc ex={ex} luu={soTu} dam={dam} remaining={!graded ? remaining : null} daNop={!!graded} onThoat={back} apiBaoLoi={apiBaoLoi}
+      thanhNghe={laNgheChia ? <AudioBar src={ex.audioLuyen || ex.audioUrl} stickyTop={0} nen={mauKn.dai} dam={dam} luyenTap /> : null}
+      tenTrai={laNgheChia ? tr("Lời nghe", "Transcription", "Transcript") : deBenTrai ? tr("Đề bài", "Sujet", "Task") : null}
+      tenPhai={laVietChia ? tr("Bài làm", "Votre copie", "Your answer") : laNoiChia ? tr("Bài nói", "À l'oral", "Speaking") : null}
+      anHuongDan={deBenTrai}
+      vaoCauTruoc={laDeChung && !ex.imageUrl && !ex.readingText}
+      tungCau={laNoiChia}
+      deTrai={deBenTrai ? <DeBaiViet ex={ex} dam={dam} /> : null}
+      phuTrai={laNgheChia && coLoiNghe
+        ? <LoiNgheBai key={graded ? "da-nop" : "chua-nop"} exId={ex.id} onMuaVip={onMuaVip} cau={canLam} dapAn={dapAnQcm} truocNop={!graded} thu={loiNgheThu} chiaDoi />
+        : null}
+      cau={dangGk ? [] : ex.questions.map((q, i) => ({ id: q.id, loai: laNoi && q.type === "open" ? "noi" : laVraiFaux(q) ? "vraiFaux" : q.type, xong: xongCau(q), dung: graded && autoQ(q) ? isGood(q) : undefined, node: questionCards[i] }))}
+      tenPhan={ex.title}
+      dongDaLam={moiCau.length > 0 ? tr(`Đã làm ${soCauXong} / ${moiCau.length}`, `${soCauXong} / ${moiCau.length} réponses`, `${soCauXong} / ${moiCau.length} answered`) : null}
+      dauCauHoi={<>
+        {theKetQua}
+        {kyNho && !graded && <div className="mb-4"><MeoKyNho ma={kyNho} /></div>}
+        {coGiamKhao && !graded && (
+          <div role="tablist" className="mb-4 inline-flex rounded-xl bg-surface2 p-1">
+            {[[false, tr("Từng câu", "Question par question", "One by one")], [true, tr("Giám khảo AI", "Examinateur IA", "AI examiner")]].map(([gt, nhan]) => (
+              <button key={String(gt)} type="button" role="tab" aria-selected={cheDoGk === gt} onClick={() => setCheDoGk(gt)}
+                className={"cursor-pointer rounded-lg border-0 px-3 py-1.5 font-sans text-sm font-bold " + (cheDoGk === gt ? "bg-surface text-ink shadow-sm" : "bg-transparent text-soft")}>
+                {nhan}
+              </button>
+            ))}
+          </div>
         )}
-        {hopChanNoi}
+        {dangGk && <DoiDapGiamKhao ex={ex} mau={dam} dangNhap={soTu || !!apiGiamKhao} {...(apiGiamKhao ? { api: apiGiamKhao } : {})} />}
+        {choSuaTruoc && !graded && !Object.keys(banTruoc).length && (
+          <p className="m-0 mb-4 flex items-start gap-2 rounded-2xl bg-warn-soft px-4 py-3 text-[13px] font-semibold leading-relaxed text-ink">
+            <RotateCcw size={15} className="mt-0.5 shrink-0 text-warn" />
+            {tr("Bạn đã nộp bản đầu của bài này nhưng chưa viết lại. Viết lại, tránh những lỗi đã được chỉ ra lần trước, rồi nộp: lần này được chấm như bản sửa.",
+              "Vous avez rendu une première version sans la réécrire. Réécrivez-la d'après la correction précédente, puis renvoyez : elle sera corrigée comme version revue.",
+              "You submitted a first version but haven't rewritten it yet. Rewrite it using the previous feedback, then submit: it will be marked as your revised version.")}
+          </p>
+        )}
+      </>}
+      nutPhai={dangGk ? null : !graded ? (
+        <>
+          <button type="button" disabled={dangCham || doiChamNoi} onClick={nopBai}
+            className="h-10 shrink-0 rounded-xl border-0 px-4 font-sans text-sm font-extrabold text-white shadow-md transition-transform hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 sm:px-5"
+            style={{ background: dam, opacity: dangCham || doiChamNoi ? 0.6 : 1, cursor: dangCham || doiChamNoi ? "wait" : "pointer" }}>
+            {dangCham || doiChamNoi ? tr("Đang chấm…", "Correction en cours…", "Grading…") : laNoi ? tr("Hoàn thành bài", "Terminer", "Finish") : tr("Nộp bài", "Envoyer", "Submit")}
+          </button>
+          {confirmCount != null && (
+            <ConfirmSubmitModal count={confirmCount} onCancel={() => setConfirmCount(null)} onConfirm={() => { setConfirmCount(null); grade(false); }} />
+          )}
+          {hopChanNoi}
         </>
-      ) : theKetQua}
-      </div>
-    </FocusShell>
-    </>
+      ) : (
+        <>
+          <button type="button" onClick={retry} title={t("exercise.retry")}
+            className="flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-solid border-line bg-surface px-3 font-sans text-sm font-bold text-ink hover:bg-surface2">
+            <RotateCcw size={16} /> <span className="hidden sm:inline">{t("exercise.retry")}</span>
+          </button>
+          {baiTiep && vietLaiDaXong && (
+            <button type="button" onClick={baiTiep.mo} title={baiTiep.title}
+              className="flex h-10 cursor-pointer items-center gap-2 rounded-xl border-0 px-4 font-sans text-sm font-extrabold text-white shadow-md" style={{ background: dam }}>
+              <span className="hidden sm:inline">{tr("Bài tiếp theo", "Exercice suivant", "Next exercise")}</span> <ArrowRight size={16} />
+            </button>
+          )}
+        </>
+      )} />
   );
 }
 

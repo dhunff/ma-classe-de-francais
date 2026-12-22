@@ -142,6 +142,9 @@ export default function ManDoc({
      cột trái (đề bài, tài liệu), `anHuongDan` bỏ khối consigne ở cột phải vì đề đã nằm bên trái,
      `tenPhai` đổi tên tab điện thoại « Câu hỏi » (thành « Bài làm »). */
   deTrai = null, anHuongDan = false, tenPhai = null,
+  /* Bài Ngữ pháp, Từ vựng, Dịch… (22/12, chủ dự án: « đồng bộ phần làm bài màu tím giống mấy bài còn lại »):
+     đề chỉ một câu ngắn, nên điện thoại vào thẳng tab Câu hỏi và nhắc lại đề ngay trên câu đầu. */
+  vaoCauTruoc = false,
   /* Trang bài GIÁO TRÌNH (11/12, chủ dự án: « có công cụ hỗ trợ như bài kỹ năng không », « vào học giáo trình
      không hiện sidebar »): `motTrang` = một cột duy nhất là `deTrai` (nội dung bài), không cột câu hỏi, không tab,
      không lưới câu; `tieuDeGiua` thay chữ « Làm bài » giữa thanh trên. `apiBaoLoi={null}` ẩn nút Báo lỗi.
@@ -168,7 +171,7 @@ export default function ManDoc({
   const [mo, setMo] = useState(null);             // popover đang mở: 'mau' | 'co' | 'luoi' | null
   const [co, setCo] = useState(() => { const v = docLS("mcf-doc-co", null); return v && CO_CHU[v.k] ? v : { k: 1, vung: "ca" }; });
   const [moBaoLoi, setMoBaoLoi] = useState(false);
-  const [tab, setTab] = useState(thanhNghe ? "cau" : "van");   // điện thoại: 'van' | 'cau'
+  const [tab, setTab] = useState(thanhNghe || vaoCauTruoc ? "cau" : "van");   // điện thoại: 'van' | 'cau'
   const [chia, setChia] = useState(() => { const v = Number(docLS("mcf-doc-chia", 50)); return v >= 30 && v <= 70 ? v : 50; });
   const [cauDang, setCauDang] = useState(cau[0]?.id ?? null);
   const [toi, setToi] = useState(() => typeof document !== "undefined" && document.documentElement.classList.contains("mcf-dark-root"));
@@ -409,7 +412,7 @@ export default function ManDoc({
           {ex.audioUrl && !thanhNghe && (
             <audio controls controlsList="nodownload noplaybackrate" onContextMenu={(e) => e.preventDefault()} src={ex.audioLuyen || ex.audioUrl} className="mb-4 w-full" />
           )}
-          {ex.imageUrl && <img src={ex.imageUrl} alt="" className="mb-4 mx-auto block h-auto max-w-full rounded-2xl border border-solid border-line object-contain" />}
+          {ex.imageUrl && !deTrai && <img src={ex.imageUrl} alt="" className="mb-4 mx-auto block h-auto max-w-full rounded-2xl border border-solid border-line object-contain" />}
           <h1 lang="fr" className="m-0 mb-4 font-display text-2xl font-extrabold leading-tight text-ink" style={{ textWrap: "balance" }}>{ex.title}</h1>
           {/* Nội dung do giáo viên soạn, cùng mức tin cậy với consigne vốn đã dựng bằng HTML. */}
           <div ref={vanRef} lang="fr">
@@ -442,8 +445,8 @@ export default function ManDoc({
       <div ref={cuonCauRef} className={"mcf-scroll min-h-0 flex-1 overflow-y-auto" + (thanhNghe && tab !== "cau" ? " max-lg:hidden" : "")}>
         <div ref={cauRef} className="mx-auto max-w-3xl px-4 py-5 sm:px-6" style={{ zoom: kCau }}>
           {dauCauHoi}
-          {ex.consigne && !anHuongDan && (
-            <div className="mb-5 flex items-start gap-3 rounded-2xl border border-solid border-line bg-surface px-4 py-3">
+          {ex.consigne && (!anHuongDan || vaoCauTruoc) && (
+            <div className={(vaoCauTruoc ? "lg:hidden " : "") + "mb-5 flex items-start gap-3 rounded-2xl border border-solid border-line bg-surface px-4 py-3"}>
               <Lightbulb size={18} className="mt-0.5 shrink-0 text-warn" />
               <div className="min-w-0">
                 <p className="m-0 text-xs font-extrabold uppercase tracking-wide text-soft">{tr("Hướng dẫn làm bài", "Consigne", "Instructions")}</p>
