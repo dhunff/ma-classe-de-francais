@@ -7,7 +7,7 @@ import { tr } from "./i18n.jsx";
  * (migration 011) được ánh xạ sang bài trong « Học ngữ pháp ». Chọn bài ở đúng
  * trình độ của bài luyện; không có thì lấy bài gần nhất bên dưới, rồi bên trên.
  * lexique_thematique (từ vựng) không có bài ngữ pháp tương ứng: bỏ qua. */
-const BAI_THEO_NHAN = {
+export const BAI_THEO_NHAN = {
   temps_present: ["a1-present", "a2-present", "b1-present"],
   temps_passe: ["a1-passe-compose", "a2-temps-passe", "b1-temps-passe", "b2-temps-passe", "c1-temps-litteraires"],
   temps_futur: ["a1-futur-proche", "a2-futur", "b1-temps-futur"],
@@ -19,6 +19,18 @@ const BAI_THEO_NHAN = {
   formation_mots: ["a2-adverbes", "c1-nominalisation"],
 };
 const THU_TU = ["A0", "A1", "A2", "B1", "B2", "C1"];
+
+/* Bài ngữ pháp hợp nhất cho một nhãn ở một trình độ (dùng chung với kế hoạch ôn 7 ngày, 22/12). */
+export function chonBaiNguPhap(nhan, level, TAT_CA) {
+  const ds = BAI_THEO_NHAN[nhan];
+  if (!ds) return null;
+  const theoMa = Object.fromEntries(TAT_CA.map((b) => [b.ma, b]));
+  const ung = ds.map((m) => theoMa[m]).filter(Boolean);
+  const muc = THU_TU.indexOf(String(level ?? "").toUpperCase().slice(0, 2));
+  if (muc < 0) return ung[0] ?? null;
+  const kc = (b) => { const d = THU_TU.indexOf(b.cap) - muc; return d === 0 ? 0 : d < 0 ? -d : d + 0.5; };
+  return [...ung].sort((a, b) => kc(a) - kc(b))[0] ?? null;
+}
 
 export default function GoiYNguPhap({ nhan, level }) {
   const [ds, setDs] = useState([]);

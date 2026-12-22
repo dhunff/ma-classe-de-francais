@@ -1,0 +1,291 @@
+import React, { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { Loader2, Grid3x3, BarChart3, CalendarCheck, ArrowRight, Check, ShieldCheck, Clock, AlertTriangle, SearchCheck } from "lucide-react";
+import { tr } from "../../shared/i18n.jsx";
+import { supabase } from "../../storageShim.js";
+import { docBaiThi } from "../../shared/xemLaiThi.js";
+import { chanDoan, keHoach7Ngay, DANG, NGUONG_YEU } from "../../shared/chanDoanThi.js";
+import { chonBaiNguPhap } from "../../shared/GoiYNguPhap.jsx";
+import { grilleToRubric, chuanHoaGrille } from "../../shared/grilleRubric.js";
+import { diemUocLuongTCF, nclcTCF, capTcfTP } from "../../shared/tcfCanada.js";
+
+/* Báo cáo chẩn đoán của một lượt thi (22/12, Phần 4 « Diagnostic Result Report », theo chủ dự án):
+ * lưới kết quả từng câu (bấm để mở Studio Chữa Đề đúng câu đó), tỉ lệ đúng theo dạng câu hỏi, điểm
+ * ước lượng TCF, và kế hoạch ôn 7 ngày. Số đếm, phần trăm ở đây là thứ chủ dự án yêu cầu rõ trong Phần 4.
+ * Dữ liệu câu: rpc xem_lai_bai_thi (chỉ lượt đã nộp của chính mình); nhãn ngữ pháp câu sai: answers (RLS);
+ * tiêu chí Viết: pe_ai_goi_y (RLS, phiếu của chính mình). */
+
+const TEN_KY = () => ({ CO: tr("Nghe", "Oral", "Listening"), CE: tr("Đọc", "Écrit", "Reading"), MS: tr("Cấu trúc", "Structures", "Structures") });
+const pct = (x) => `${Math.round(x * 100)} %`;
+const homNay = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const cachNgay = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
+export const thoiLuong = (giay) => {
+  if (!giay) return null;
+  const g = Math.floor(giay / 3600), p = Math.round((giay % 3600) / 60);
+  return g ? tr(`${g} giờ ${p} phút`, `${g} h ${String(p).padStart(2, "0")}`, `${g} h ${p} min`) : tr(`${p} phút`, `${p} min`, `${p} min`);
+};
+
+const MAU_O = {
+  dung: "bg-ok text-white border-ok",
+  sai: "bg-danger text-white border-danger",
+  trong: "bg-warn-soft text-warn border-warn",
+  mot_phan: "bg-ok-soft text-ok border-ok",
+};
+const NHAN_O = () => ({ dung: tr("Đúng", "Juste", "Correct"), sai: tr("Sai", "Faux", "Wrong"), trong: tr("Bỏ qua", "Sans réponse", "Skipped"), mot_phan: tr("Đúng một phần", "Partiel", "Partly right") });
+
+/* Tóm tắt Báo cáo Liêm chính của lượt thi cực căng (luot_thi, học sinh đọc được dòng của mình). */
+export function TomTatLiemChinh({ luot, huyHieu }) {
+  if (!luot || luot.che_do !== "cuc_cang") return null;
+  const suCo = (luot.roi_tab ?? 0) + (luot.thoat_toan_man ?? 0);
+  return (
+    <div className="mt-3 rounded-2xl bg-white/15 p-3 text-xs text-white">
+      <p className="m-0 flex items-center gap-1.5 font-extrabold"><ShieldCheck size={14} /> {tr("Báo cáo Liêm chính · Thi cực căng", "Rapport d'intégrité · Mode intense", "Integrity report · Strict mode")}</p>
+      <p className="m-0 mt-1 text-white/90">
+        {suCo === 0 && !luot.tu_nop
+          ? tr("Không rời tab, không thoát toàn màn hình suốt bài thi.", "Aucune sortie d'onglet ni du plein écran pendant l'épreuve.", "No tab switch or full-screen exit during the exam.")
+          : tr(`Rời tab ${luot.roi_tab ?? 0} lần · thoát toàn màn hình ${luot.thoat_toan_man ?? 0} lần · tổng ${luot.giay_roi ?? 0} giây ngoài phòng thi${luot.tu_nop ? " · bị tự nộp" : ""}.`,
+            `Onglet quitté ${luot.roi_tab ?? 0} fois · plein écran quitté ${luot.thoat_toan_man ?? 0} fois · ${luot.giay_roi ?? 0} s hors de la salle${luot.tu_nop ? " · envoi automatique" : ""}.`,
+            `Left the tab ${luot.roi_tab ?? 0} times · exited full screen ${luot.thoat_toan_man ?? 0} times · ${luot.giay_roi ?? 0} s away${luot.tu_nop ? " · auto-submitted" : ""}.`)}
+        {" "}{huyHieu ? tr("Đạt huy hiệu Thi Liêm Chính.", "Badge d'intégrité obtenu.", "Integrity badge earned.") : tr("Chưa đủ điều kiện huy hiệu.", "Badge non obtenu.", "Badge not earned.")}
+      </p>
+      <p className="m-0 mt-1 text-[11px] text-white/70">{tr("Số liệu do trình duyệt ghi lại trong lúc thi, không phải giám sát bằng camera.", "Données relevées par le navigateur pendant l'épreuve, sans caméra.", "Recorded by the browser during the exam, no camera.")}</p>
+    </div>
+  );
+}
+
+/* Dòng thời gian thực làm + cảnh báo điểm liệt, đặt trong khối kết luận đầu thẻ. */
+export function DongTongKet({ s, nguongPhan }) {
+  const lit = s.sections.filter((x) => x.score != null && x.points === 25 && !x.laTcf && x.score < nguongPhan);
+  const tl = thoiLuong(s.giayLam);
+  return (
+    <>
+      {tl && <p className="m-0 mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-extrabold"><Clock size={12} /> {tr("Thời gian thực làm:", "Temps réel :", "Actual time:")} {tl}</p>}
+      {lit.length > 0 && (
+        <p className="m-0 mt-2 flex items-start gap-1.5 rounded-xl bg-white/95 px-3 py-2 text-xs font-bold text-danger">
+          <AlertTriangle size={14} className="mt-0.5 shrink-0" />
+          <span>{tr("Điểm liệt:", "Note éliminatoire :", "Eliminatory score:")} {lit.map((x) => `${x.code} ${String(x.score).replace(".", ",")}/25`).join(", ")} {tr(`dưới ${nguongPhan}/25, nên CHƯA ĐẠT dù tổng điểm đủ.`, `sous ${nguongPhan}/25 : échec même si le total suffit.`, `below ${nguongPhan}/25: not passed even if the total is enough.`)}</span>
+        </p>
+      )}
+    </>
+  );
+}
+
+/* `duLieu`: bài đã có sẵn (trang xem thử), khi đó không gọi máy chủ. */
+export function BaoCaoChanDoan({ s, tuDong = false, onMoStudio, duLieu = null }) {
+  const [mo, setMo] = useState(tuDong);
+  const [bai, setBai] = useState(duLieu);
+  const [loi, setLoi] = useState("");
+  const [nhanSai, setNhanSai] = useState([]);
+  const [tieuChi, setTieuChi] = useState([]);
+  const [nguPhap, setNguPhap] = useState(null);
+  const khoa = (s.attemptIds ?? []).join(",");
+
+  useEffect(() => {
+    if (!mo || !khoa) return undefined;
+    let huy = false;
+    if (duLieu) { import("../../content/nguPhap/index.js").then(({ TAT_CA }) => { if (!huy) setNguPhap(TAT_CA); }, () => {}); return () => { huy = true; }; }
+    docBaiThi(s.attemptIds).then((r) => { if (huy) return; if (r.ok) setBai(r.bai); else setLoi(r.thongBao); });
+    supabase.from("answers").select("questions!inner (point_gram)")
+      .in("attempt_id", s.attemptIds).eq("correct", false).not("questions.point_gram", "is", null)
+      .then(({ data }) => { if (!huy) setNhanSai((data ?? []).map((r) => r.questions?.point_gram).filter(Boolean)); }, () => {});
+    import("../../content/nguPhap/index.js").then(({ TAT_CA }) => { if (!huy) setNguPhap(TAT_CA); }, () => {});
+    /* Tiêu chí Viết (phiếu AI mới nhất từng bài) + phần Viết/Nói điểm thấp mà không có phiếu chi tiết. */
+    const pe = s.sections.filter((x) => x.code === "PE" && !x.laTcf);
+    const ids = pe.flatMap((x) => x.pe.map((p) => p.answerId)).filter(Boolean);
+    const thap = s.sections.filter((x) => (x.code === "PE" || x.code === "PO") && x.score != null && x.points > 0 && x.score / x.points < 0.6)
+      .map((x) => ({ id: x.code.toLowerCase(), ten: x.code, diem: x.score, max: x.points, ky: x.code }));
+    if (!ids.length) { setTieuChi(thap); return () => { huy = true; }; }
+    supabase.from("pe_ai_goi_y").select("answer_id, created_at, ket_qua").in("answer_id", ids).order("created_at", { ascending: false })
+      .then(({ data }) => {
+        if (huy) return;
+        const moi = {};
+        for (const d of data ?? []) moi[d.answer_id] ??= d;
+        const ra = [];
+        for (const sec of pe) {
+          const rubric = sec.grille ? chuanHoaGrille(sec.grille, sec.level) : grilleToRubric(sec.level);
+          for (const p of sec.pe) {
+            const tc = moi[p.answerId]?.ket_qua?.tieu_chi;
+            if (!tc) continue;
+            for (const c of rubric?.criteria ?? []) {
+              const d = Number(tc[c.id]?.diem);
+              if (Number.isFinite(d) && c.max_score) ra.push({ id: c.id, ten: c.name ?? c.id, diem: d, max: Number(c.max_score), ky: "PE" });
+            }
+          }
+        }
+        setTieuChi(ra.length ? [...ra, ...thap.filter((x) => x.ky === "PO")] : thap);
+      }, () => { if (!huy) setTieuChi(thap); });
+    return () => { huy = true; };
+  }, [mo, khoa]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const cd = useMemo(() => (bai ? chanDoan(bai) : null), [bai]);
+  const keHoach = useMemo(() => (cd ? keHoach7Ngay({
+    dang: cd.dang, nhanSai, tieuChi, level: s.level,
+    baiNguPhap: (n) => (nguPhap ? chonBaiNguPhap(n, s.level, nguPhap) : null),
+  }) : []), [cd, nhanSai, tieuChi, nguPhap, s.level]);
+
+  if (!mo) {
+    return (
+      <button type="button" onClick={() => setMo(true)}
+        className="mt-3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border-0 bg-primary-soft px-4 py-2.5 font-sans text-sm font-extrabold text-primary transition-colors hover:bg-primary/15">
+        <BarChart3 size={16} /> {tr("Mở báo cáo chẩn đoán & kế hoạch ôn 7 ngày", "Ouvrir le diagnostic et le plan de 7 jours", "Open the diagnostic and 7-day plan")}
+      </button>
+    );
+  }
+  if (loi) return <p className="m-0 mt-3 rounded-xl bg-danger-soft p-3 text-sm font-semibold text-ink">{loi}</p>;
+  if (!cd) return <p className="m-0 mt-3 flex items-center gap-2 text-sm text-soft"><Loader2 size={15} className="animate-spin" /> {tr("Đang dựng báo cáo…", "Préparation du diagnostic…", "Building the report…")}</p>;
+  if (!cd.o.length) return null;
+
+  const nhom = [];
+  const dem = {};
+  bai.forEach((b, bi) => {
+    dem[b.code] = (dem[b.code] ?? 0) + 1;
+    nhom.push({ bi, ten: `${TEN_KY()[b.code] ?? b.code} · ${tr("Bài", "Ex.", "Ex.")} ${dem[b.code]}`, o: cd.o.filter((x) => x.baiIdx === bi) });
+  });
+  const D = DANG();
+  const laTcf = String(s.level ?? "").toUpperCase().startsWith("TCF");
+  const tcf = laTcf ? ["CO", "MS", "CE"].map((code) => {
+    const ds = bai.filter((b) => b.code === code).flatMap((b) => b.questions ?? []).map((q) => (q.correct === true ? true : q.correct === false || q.raw == null ? false : null));
+    const diem = diemUocLuongTCF(ds);
+    if (diem == null) return null;
+    return { code, diem, muc: s.level === "TCF_TP" ? capTcfTP(code, diem) : code === "MS" ? null : nclcTCF(code, diem) };
+  }).filter(Boolean) : [];
+  const saiDau = cd.o.find((x) => x.tt === "sai" || x.tt === "trong");
+
+  return (
+    <div className="mt-4 grid gap-4">
+      {/* ── Lưới bản đồ kết quả từng câu ── */}
+      <section className="rounded-2xl border border-solid border-line bg-bg p-4">
+        <h3 className="m-0 flex items-center gap-2 text-sm font-extrabold text-ink"><Grid3x3 size={16} className="text-primary" /> {tr("Bản đồ kết quả từng câu", "Carte des réponses", "Question map")}</h3>
+        <p className="m-0 mt-1 text-xs text-soft">{tr("Bấm vào một ô để mở đúng câu đó trong Studio Chữa Đề.", "Cliquez sur une case pour ouvrir la question dans le studio de correction.", "Click a box to open that question in the review studio.")}</p>
+        <div className="mt-3 grid gap-2.5">
+          {nhom.map((g) => (
+            <div key={g.bi} className="flex flex-wrap items-center gap-1.5">
+              <span className="w-24 shrink-0 text-[11px] font-extrabold uppercase tracking-wide text-soft">{g.ten}</span>
+              {g.o.map((x) => (
+                <button key={x.id} type="button" onClick={() => onMoStudio({ baiIdx: x.baiIdx, so: x.so })}
+                  aria-label={`${g.ten}, ${tr("câu", "question", "question")} ${x.so}: ${x.tt ? NHAN_O()[x.tt] : tr("chưa chấm", "non noté", "not graded")}`}
+                  className={`grid h-8 w-8 cursor-pointer place-items-center rounded-lg border border-solid font-sans text-xs font-extrabold tabular-nums transition hover:scale-110 ${MAU_O[x.tt] ?? "border-line bg-surface2 text-soft"}`}>
+                  {x.so}
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>
+        <div className="mt-3 flex flex-wrap gap-3 text-[11px] font-bold text-soft">
+          {["dung", "sai", "trong", "mot_phan"].map((k) => <span key={k} className="inline-flex items-center gap-1.5"><span className={`h-3 w-3 rounded border border-solid ${MAU_O[k]}`} />{NHAN_O()[k]}</span>)}
+        </div>
+      </section>
+
+      {/* ── Chi tiết theo dạng câu hỏi ── */}
+      {cd.dang.length > 0 && (
+        <section className="rounded-2xl border border-solid border-line bg-bg p-4">
+          <h3 className="m-0 flex items-center gap-2 text-sm font-extrabold text-ink"><BarChart3 size={16} className="text-primary" /> {tr("Chi tiết theo dạng câu hỏi", "Détail par type de question", "Breakdown by question type")}</h3>
+          <ul className="m-0 mt-3 grid list-none gap-2.5 p-0">
+            {cd.dang.map((g) => {
+              const yeu = g.tiLe != null && g.tiLe < NGUONG_YEU;
+              return (
+                <li key={g.dang}>
+                  <div className="flex items-baseline justify-between gap-3 text-sm">
+                    <span className="min-w-0 font-bold text-ink">{tr(D[g.dang].vi, D[g.dang].fr, D[g.dang].en)}{yeu && <span className="ml-2 rounded-full bg-danger-soft px-2 py-0.5 text-[10px] font-extrabold uppercase text-danger">{tr("cần vá", "à renforcer", "to fix")}</span>}</span>
+                    <span className={`shrink-0 font-extrabold tabular-nums ${yeu ? "text-danger" : "text-ok"}`}>{pct(g.tiLe)}</span>
+                  </div>
+                  <div className="mt-1 h-2 overflow-hidden rounded-full bg-surface2">
+                    <div className={`h-full rounded-full ${yeu ? "bg-danger" : "bg-ok"}`} style={{ width: pct(g.tiLe).replace(" ", "") }} />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="m-0 mt-3 text-[11px] text-soft">{tr("Dạng câu hỏi được suy từ tên bài, đề bài và loại câu, không phải nhãn chính thức của đề. Dưới 65 % là lỗ hổng cần vá.", "Le type est déduit du titre, de la consigne et du format de la question, ce n'est pas une étiquette officielle. Sous 65 % : à renforcer.", "Types are inferred from the title, instructions and format, not official labels. Below 65% needs work.")}</p>
+        </section>
+      )}
+
+      {tcf.length > 0 && (
+        <section className="rounded-2xl border border-solid border-line bg-bg p-4">
+          <h3 className="m-0 text-sm font-extrabold text-ink">{s.level === "TCF_TP" ? tr("Điểm TCF và bậc CECRL", "Score TCF et niveau CECRL", "TCF score and CEFR level") : tr("Điểm TCF và mức NCLC", "Score TCF et niveau NCLC", "TCF score and CLB level")}</h3>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {tcf.map((x) => (
+              <span key={x.code} className="rounded-xl bg-surface px-3 py-2 text-sm font-bold text-ink">
+                {TEN_KY()[x.code]} <strong className="tabular-nums">{x.diem}/699</strong>
+                {x.muc != null && x.muc !== "" && <span className="ml-1.5 text-primary">{s.level === "TCF_TP" ? x.muc : `NCLC ${x.muc}`}</span>}
+              </span>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <KeHoach keHoach={keHoach} s={s} onOnCauSai={() => onMoStudio({ baiIdx: saiDau?.baiIdx ?? 0, so: saiDau?.so ?? null, chiSai: true })} />
+    </div>
+  );
+}
+
+/* Kế hoạch 7 ngày: mỗi ngày một việc, nút « Luyện ngay → ». Ngày bắt đầu và các ngày đã xong nhớ trên máy
+   này (localStorage), để « Hôm nay » chạy theo lịch và học sinh quay lại đánh dấu từng ngày. */
+function KeHoach({ keHoach, s, onOnCauSai }) {
+  const khoa = `mcf-ke-hoach7:${s.examId ?? "cu"}:${s.at}`;
+  const [luu, setLuu] = useState(() => { try { return JSON.parse(localStorage.getItem(khoa) || "null"); } catch { return null; } });
+  useEffect(() => {
+    if (!keHoach.length || luu?.batDau) return;
+    const moi = { batDau: homNay(), xong: [] };
+    setLuu(moi);
+    try { localStorage.setItem(khoa, JSON.stringify(moi)); } catch { /* bỏ qua */ }
+  }, [keHoach.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  const D = DANG();
+  if (!keHoach.length) {
+    return (
+      <section className="rounded-2xl border border-solid border-line bg-bg p-4">
+        <h3 className="m-0 flex items-center gap-2 text-sm font-extrabold text-ink"><CalendarCheck size={16} className="text-primary" /> {tr("Kế hoạch ôn 7 ngày", "Plan de révision sur 7 jours", "7-day study plan")}</h3>
+        <p className="m-0 mt-1 text-sm text-soft">{tr("Lượt thi này không có dạng câu hỏi nào dưới 65 % hay tiêu chí bị trừ nặng, nên chưa cần kế hoạch vá lỗ hổng. Thử một đề khó hơn nhé.", "Aucun type sous 65 % ni critère fortement pénalisé : pas de plan nécessaire. Essayez un sujet plus difficile.", "No type below 65% and no heavily penalised criterion, so no plan is needed. Try a harder paper.")}</p>
+      </section>
+    );
+  }
+  const hom = luu?.batDau ? Math.min(keHoach.length, Math.max(1, cachNgay(luu.batDau, homNay()) + 1)) : 1;
+  const xong = new Set(luu?.xong ?? []);
+  const doiXong = (n) => {
+    const moi = { batDau: luu?.batDau ?? homNay(), xong: xong.has(n) ? [...xong].filter((x) => x !== n) : [...xong, n] };
+    setLuu(moi);
+    try { localStorage.setItem(khoa, JSON.stringify(moi)); } catch { /* bỏ qua */ }
+  };
+  const moTa = (v) => {
+    if (v.loai === "dang") return [tr(`Luyện dạng « ${D[v.dang].vi} »`, `Travailler « ${D[v.dang].fr} »`, `Practise "${D[v.dang].en}"`), tr(`Đúng ${pct(v.diem)} ở lượt thi này.`, `${pct(v.diem)} de réussite à cette épreuve.`, `${pct(v.diem)} correct in this sitting.`)];
+    if (v.loai === "ngu_phap") return [tr(`Ôn ngữ pháp: ${v.bai.ten}`, `Grammaire : ${v.bai.ten}`, `Grammar: ${v.bai.ten}`), tr("Câu sai trong đề rơi vào điểm ngữ pháp này.", "Vos erreurs portent sur ce point de grammaire.", "Your mistakes fall on this grammar point.")];
+    if (v.loai === "tieu_chi") return [tr(`Vá tiêu chí ${v.tc.ky === "PO" ? "Nói" : "Viết"}: ${v.tc.ten}`, `Critère ${v.tc.ky === "PO" ? "oral" : "écrit"} : ${v.tc.ten}`, `${v.tc.ky === "PO" ? "Speaking" : "Writing"} criterion: ${v.tc.ten}`), tr(`Được ${String(v.tc.diem).replace(".", ",")}/${v.tc.max} ở lượt thi này.`, `${String(v.tc.diem).replace(".", ",")}/${v.tc.max} à cette épreuve.`, `${v.tc.diem}/${v.tc.max} in this sitting.`)];
+    if (v.loai === "on_cau_sai") return [tr("Chữa lại các câu sai trong Studio", "Revoir vos erreurs dans le studio", "Review your mistakes in the studio"), tr("Đọc lại « Vì sao » và nghe lại đoạn chứa đáp án.", "Relisez les « Pourquoi » et réécoutez les passages.", "Reread the \"Why\" and replay the passages.")];
+    return [tr("Thi lại một đề cùng trình độ", "Repasser un sujet du même niveau", "Retake a paper at the same level"), tr("Đo xem lỗ hổng đã vá được chưa.", "Mesurez vos progrès.", "Check whether the gaps are closed.")];
+  };
+  return (
+    <section className="rounded-2xl border border-solid border-line bg-bg p-4">
+      <h3 className="m-0 flex items-center gap-2 text-sm font-extrabold text-ink"><CalendarCheck size={16} className="text-primary" /> {tr("Kế hoạch ôn 7 ngày vá lỗ hổng", "Plan de 7 jours pour combler vos lacunes", "7-day plan to close your gaps")}</h3>
+      <p className="m-0 mt-1 text-xs text-soft">{tr("Lập tự động từ dạng câu dưới 65 %, câu sai có nhãn ngữ pháp và tiêu chí Viết, Nói bị trừ điểm của lượt thi này.", "Généré à partir des types sous 65 %, des erreurs de grammaire et des critères pénalisés de cette épreuve.", "Built from types below 65%, grammar-tagged mistakes and penalised writing/speaking criteria in this sitting.")}</p>
+      <ol className="m-0 mt-3 grid list-none gap-2 p-0">
+        {keHoach.map((v) => {
+          const [tieuDe, lyDo] = moTa(v);
+          const daXong = xong.has(v.ngay);
+          const laHom = v.ngay === hom && !daXong;
+          return (
+            <li key={v.ngay} className={`flex flex-wrap items-center gap-3 rounded-xl border border-solid p-3 ${laHom ? "border-primary bg-primary-soft" : "border-line bg-surface"}`}>
+              <button type="button" onClick={() => doiXong(v.ngay)} aria-pressed={daXong} aria-label={tr(`Đánh dấu ngày ${v.ngay} đã xong`, `Marquer le jour ${v.ngay} comme fait`, `Mark day ${v.ngay} done`)}
+                className={`grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full border-2 border-solid font-sans text-xs font-extrabold ${daXong ? "border-ok bg-ok text-white" : "border-line bg-surface text-ink hover:border-primary"}`}>
+                {daXong ? <Check size={16} strokeWidth={3} /> : v.ngay}
+              </button>
+              <div className="min-w-[10rem] flex-1">
+                <p className="m-0 text-[11px] font-extrabold uppercase tracking-wide text-soft">{tr(`Ngày ${v.ngay}`, `Jour ${v.ngay}`, `Day ${v.ngay}`)}{laHom && <span className="ml-2 text-primary">· {tr("Hôm nay", "Aujourd'hui", "Today")}</span>}</p>
+                <p className={`m-0 text-sm font-bold ${daXong ? "text-soft line-through" : "text-ink"}`}>{tieuDe}</p>
+                <p className="m-0 text-xs text-soft">{lyDo}</p>
+              </div>
+              {v.loai === "on_cau_sai" ? (
+                <button type="button" onClick={onOnCauSai} className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border-0 bg-primary px-3.5 py-2 font-sans text-xs font-extrabold text-on-primary">
+                  <SearchCheck size={14} /> {tr("Mở Studio", "Ouvrir", "Open")}
+                </button>
+              ) : v.den ? (
+                <Link to={v.den} className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-extrabold text-on-primary no-underline">
+                  {tr("Luyện ngay", "S'entraîner", "Practise now")} <ArrowRight size={14} />
+                </Link>
+              ) : null}
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}

@@ -86,6 +86,8 @@ const dauNgayVN = () => {
    250 từ; 12 nghìn ký tự là rộng rãi gấp nhiều lần. Trần này không để chặn học
    sinh — nó chặn một dòng dữ liệu hỏng biến thành một hoá đơn. */
 const TRAN_KY_TU = 12000;
+/* Lượt chấm bài viết lại mỗi ngày cho tài khoản thường (VIP đi tranVip). */
+const HAN_MUC_VIET_LAI = 3;
 
 function nhacKhoa() {
   return json(503, {
@@ -132,9 +134,19 @@ Deno.serve(async (req) => {
      bài (bản 2 cùng ngày, theo chủ dự án). Tìm câu trả lời theo attemptId + questionId (màn luyện
      tập không cầm id câu trả lời). Không ghi answers.score: điểm nằm trong pe_ai_goi_y. */
   const luyenTap = than?.luyenTap === true && !chinhThuc;
+  /* vietLai (22/12, Phần 4 trang Kết quả, theo chủ dự án): học sinh viết lại bài Viết của một lượt thi
+     ĐÃ CHẤM (tự do hoặc theo khung dàn ý) rồi xin AI chấm lại để xem điểm tăng bao nhiêu. Đây là chỗ
+     DUY NHẤT nhận chữ từ client, vì bản viết lại chưa nằm ở đâu trong database. Đề bài, trình độ, quyền
+     sở hữu vẫn đọc từ database theo answerId; bản mới bị cắt ở TRAN_KY_TU; KHÔNG ghi gì (không đụng
+     answers.score, không thêm dòng pe_ai_goi_y để khỏi chạm trigger viết lại bắt buộc 258); hạn mức
+     riêng qua ai_dung_luot. */
+  const vietLai = than?.vietLai === true && !chinhThuc && !luyenTap;
+  const banMoi = vietLai ? String(than?.banMoi ?? "") : "";
+  const cheDoLuyen = luyenTap || vietLai;
   if ((luyenTap ? !(than?.attemptId && than?.questionId) : !answerId) || !rubric?.criteria?.length) {
     return json(400, { ok: false, ma: "THIEU_THAM_SO" });
   }
+  if (vietLai && banMoi.length > TRAN_KY_TU * 2) return json(400, { ok: false, ma: "BAI_QUA_DAI" });
 
   /* VIP còn hạn: không giới hạn lượt (124). Đọc thẳng profiles bằng service_role. */
   const { data: hs } = await admin.from("profiles").select("vip_den").eq("id", userId).maybeSingle();
@@ -149,7 +161,7 @@ Deno.serve(async (req) => {
 
   /* 17/12 (chủ dự án): AI chấm bài ở Luyện tập chỉ dành cho VIP (giáo viên vẫn dùng được). */
   if (luyenTap && !laVip && (u?.user?.app_metadata as any)?.role !== "prof") return json(403, { ok: false, ma: "CAN_VIP" });
-  if (!laVip && (daDung ?? 0) >= HAN_MUC) {
+  if (!laVip && !vietLai && (daDung ?? 0) >= HAN_MUC) {
     /* Mã lỗi RIÊNG, không gộp vào "thử lại sau".
        "Thử lại sau" mời người ta bấm lại ngay, và lần bấm đó cũng hỏng. Giao
        diện cần nói được "hết lượt, "+giờ+" nữa có lại" — cùng bài học với
@@ -160,6 +172,13 @@ Deno.serve(async (req) => {
     });
   }
   if (laVip) { const tran = await tranVip(admin, userId, "cham-pe"); if (tran) return tran; }
+  else if (vietLai) {
+    const { data: con, error: loiL } = await admin.rpc("ai_dung_luot", { p_user: userId, p_ham: "cham-pe-viet-lai", p_tran: HAN_MUC_VIET_LAI });
+    if (!loiL && typeof con === "number" && con < 0) {
+      return json(429, { ok: false, ma: "HET_LUOT", han_muc: HAN_MUC_VIET_LAI,
+        thong_bao: `Bạn đã dùng hết ${HAN_MUC_VIET_LAI} lượt AI chấm bài viết lại hôm nay. Lượt mới mở lúc 0 giờ; gói VIP không giới hạn.` });
+    }
+  }
 
   /* ── Bài viết + đề bài, đọc từ database ──
      Lọc theo attempts.user_id NGAY TRONG câu truy vấn: service_role bỏ qua
@@ -190,7 +209,7 @@ Deno.serve(async (req) => {
      thì AI chấm bài A2 bằng thang B1. Bài luyện tập không có phiếu điền nên bỏ tiêu chí « fiche »
      (A1) thay vì để AI chấm một thứ học sinh không được làm. */
   const capBai = String((ans as any).questions?.exercises?.level ?? "").slice(0, 2).toUpperCase();
-  if (luyenTap) {
+  if (cheDoLuyen) {
     if (capBai && String(rubric.level ?? "").slice(0, 2).toUpperCase() !== capBai) {
       return json(400, { ok: false, ma: "SAI_TRINH_DO", cap_bai: capBai });
     }
@@ -217,7 +236,7 @@ Deno.serve(async (req) => {
     : Promise.resolve();
 
   /* Chữ thuần (bài luyện tập là HTML của KhungViet): CÙNG hàm trình duyệt dùng để tô lỗi. */
-  const baiViet = chuThuan((ans as any).raw);
+  const baiViet = chuThuan(vietLai ? banMoi : (ans as any).raw);
   if (baiViet.length < 20) {
     if (!chinhThuc) return json(400, { ok: false, ma: "BAI_QUA_NGAN" });
     /* Bỏ trống / quá ngắn: không gọi AI (không có gì để chấm), cho 0 kèm lý do. */
@@ -236,12 +255,12 @@ Deno.serve(async (req) => {
   const consigne = String((ans as any).questions?.exercises?.consigne ?? "");
   const cauHoi = String((ans as any).questions?.prompt ?? "");
   const deBaiTho = consigne && !chuThuan(cauHoi).includes(chuThuan(consigne)) ? consigne + "<br>" + cauHoi : (cauHoi || consigne);
-  const kt = kiemTraCoDinh((ans as any).raw, deBaiTho);
+  const kt = kiemTraCoDinh(vietLai ? banMoi : (ans as any).raw, deBaiTho);
   /* ── Lời nhắc ── dựng ở _shared/loiNhacPE.js, dùng chung với scripts/check-chamai.mjs để bộ
      hiệu chỉnh đo đúng máy chấm đang chạy thật. Trình độ lấy từ bài (database) trước thang. */
   const capDo = String((capBai || rubric.level) ?? "B1").slice(0, 2).toUpperCase();
   const { heThong, heThongDiem, nguoiDung } = dungLoiNhac({
-    capDo, rubric, luyenTap, kt, copie,
+    capDo, rubric, luyenTap: cheDoLuyen, kt, copie,
     deBai: chuThuan(deBaiTho).slice(0, 2000),
     tenBai: (ans as any).questions?.exercises?.title ?? "",
   });
@@ -252,7 +271,7 @@ Deno.serve(async (req) => {
      hỏng thì lùi về số lượt còn lại, không làm hỏng cả lượt chấm. Xem goiYPE.js › gopDiemNhieuLuot. */
   const effort = Deno.env.get("PE_AI_EFFORT") || "low";
   const goi = (h: string, maxTok: number) => goiMoHinh({ model, khoa: KHOA, heThong: h, nguoiDung, maxTok, effort });
-  const [l1, l2]: any[] = await Promise.all([goi(heThong, luyenTap ? 4000 : 2000), goi(heThongDiem, 600)]);
+  const [l1, l2]: any[] = await Promise.all([goi(heThong, cheDoLuyen ? 4000 : 2000), goi(heThongDiem, 600)]);
   if (!l1.ok) return json(502, { ok: false, ma: l1.ma, trang_thai: l1.trang_thai, chi_tiet: l1.chi_tiet });
   const cacLuot: any[] = [l1.tho];
   let tokVao = l1.vao, tokRa = l1.ra;
@@ -267,7 +286,7 @@ Deno.serve(async (req) => {
   /* ── Kiểm khuôn TRƯỚC khi ghi ──
      Bước 4 trong phác thảo cũ ở gradingEngine.js, và là bước duy nhất có thể
      hỏng mà không ai thấy. Xem _shared/goiYPE.js. */
-  const kq: any = luyenTap ? kiemChamLuyen(tho, rubric, baiViet) : kiemGoiY(tho, rubric, baiViet);
+  const kq: any = cheDoLuyen ? kiemChamLuyen(tho, rubric, baiViet) : kiemGoiY(tho, rubric, baiViet);
   if (!kq.ok) {
     return json(502, { ok: false, ma: "AI_TRA_VE_SAI_KHUON", ly_do: kq.ly_do });
   }
@@ -276,6 +295,8 @@ Deno.serve(async (req) => {
     so_luot: gop.so_luot, tong_cac_luot: gop.tong_cac_luot,
     lech_lon_nhat: gop.lech_lon_nhat, chua_chac: gop.chua_chac,
   };
+
+  if (vietLai) return json(200, { ok: true, viet_lai: true, goi_y: kq.goiY, bo: kq.bo, model, da_luu: false });
 
   const { data: dongGhi, error: loiGhi } = await admin.from("pe_ai_goi_y").insert({
     answer_id: idCauTraLoi,

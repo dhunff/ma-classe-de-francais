@@ -1,5 +1,6 @@
 import { supabase } from "../storageShim.js";
 import { sectionScore, verdict, chiaLuotThi, gopDiemKyNang } from "../screens/exam/examPaper.js";
+import { giayLamBai } from "./chanDoanThi.js";
 
 /* Kết quả thi thử của CHÍNH học sinh đang đăng nhập.
  *
@@ -242,6 +243,8 @@ export async function loadMyExamResults() {
          point_gram và gợi ý bài « Học ngữ pháp » (17/10). */
       attemptIds: list.map((r) => r.id),
       at: list.reduce((m, r) => (r.finished_at > m ? r.finished_at : m), ""),
+      /* Thời gian thực làm (22/12, Phần 4): cộng từng phần, xem chanDoanThi.js › giayLamBai. */
+      giayLam: giayLamBai(list),
       sections,
       ...verdict(sections),
     });

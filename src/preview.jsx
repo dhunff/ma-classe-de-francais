@@ -108,6 +108,36 @@ const TANG_TRUONG_MAU = (() => {
 const ON_DAP_AN = { "q-on-1": { dap: 1, chu: "le lundi", giai: "Le texte dit : « Nous sommes fermés le lundi ». Les autres jours, le musée est ouvert." },
   "q-on-2": { dap: "allé", chu: "allé", giai: "Avec être, le participe passé s'accorde avec le sujet : je suis allé(e)." },
   "q-kiem-1": { dap: 2, chu: "parce qu'il pleuvait", giai: "Le texte dit : « Comme il pleuvait, nous sommes restés à la maison »." } };
+/* Dữ liệu giả « Xem lại bài thi » + báo cáo chẩn đoán (14/11, 22/12). */
+const XEM_LAI_MAU = [
+            { attempt_id: "a1", code: "CE", title: "Lecture : un musée ouvert la nuit", consigne: "<p>Lisez l'article puis répondez aux questions.</p>", reading_text: "<p><strong>Un musée qui ne dort plus</strong></p><p>Depuis mai, le musée des Beaux-Arts reste ouvert jusqu'à 22 heures le vendredi. La direction veut attirer un public qui travaille la journée et ne vient jamais le week-end.</p><p>L'entrée coûte 8 euros. Après trois mois, la fréquentation du vendredi soir a doublé, surtout chez les moins de trente ans.</p>", questions: [
+              { id: "q1", type: "qcm", prompt: "Le musée ferme à quelle heure le vendredi ?", payload: { options: ["18 h", "20 h", "22 h"] }, answer_key: { answer: 2 }, raw: 0, correct: false, explanation: "« jusqu'à 22 heures le vendredi »." },
+              { id: "q2", type: "qcm", prompt: "Depuis quand ?", payload: { options: ["mars", "mai", "juin"] }, answer_key: { answer: 1 }, raw: 1, correct: true, explanation: "« Depuis mai »." },
+              { id: "q3", type: "vf", prompt: "Le musée est gratuit le vendredi soir.", payload: {}, answer_key: { answer: 1, justification: "« L'entrée coûte 8 euros. »" }, raw: { choice: 0, just: "gratuit" }, correct: false },
+              { id: "q4", type: "fill", prompt: "Le musée ouvre le ______.", payload: {}, answer_key: { accepted: "vendredi" }, raw: "", correct: false },
+              { id: "q5", type: "court", prompt: "Pourquoi le musée ouvre-t-il le soir ?", payload: {}, answer_key: { model: "Pour attirer les actifs qui travaillent la journée." }, raw: "Pour les touristes.", score: 0.5, max_score: 2, feedback: JSON.stringify({ loai: "court", nhan_xet: "Chưa nêu đối tượng là người đi làm." }) },
+            ] },
+            { attempt_id: "a2", code: "CO", title: "TCF Canada : Compréhension orale", questions: [
+              { id: "t1", type: "qcm", prompt: "Écoutez les quatre propositions. Choisissez celle qui correspond à l'image.", payload: { audio: "x.mp3", anh: "https://ouch-prod-var-cdn.icons8.com/rh/illustrations/previews/faWP68YLZ2-CC9Ih.webp", options: ["", "", "", ""] }, answer_key: { answer: 1, model: "A. Une femme dort sous un arbre. B. Une jeune femme lit, allongée sur une couverture. C. Une femme court. D. Une femme écrit." }, raw: 3, correct: false, explanation: "La jeune femme est allongée sur une couverture et lit un livre." },
+            ] },
+          ];
+function BaoCaoThu() {
+  const [mo, setMo] = React.useState(null);
+  const s = { title: "DELF B1 · Đề 1", level: "B1", examId: "thu", at: "2026-12-20T09:00:00Z", attemptIds: ["a1", "a2"], giayLam: 5820,
+    total: 46.5, maxScored: 100, passed: false,
+    sections: [{ code: "CO", score: 14, points: 25 }, { code: "CE", score: 4.5, points: 25 }, { code: "PE", score: 15, points: 25, pe: [] }, { code: "PO", score: 13, points: 25 }] };
+  return (
+    <div className="mx-auto max-w-2xl py-6">
+      <BangKetLuan diem={s.total} toiDa={s.maxScored} passed={s.passed} tieuDe="DELF B1 · Đề 1" phu="20/12/2026">
+        <DongTongKet s={s} nguongPhan={5} />
+        <TomTatLiemChinh huyHieu={false} luot={{ che_do: "cuc_cang", roi_tab: 1, thoat_toan_man: 0, tu_nop: 0, giay_roi: 7 }} />
+      </BangKetLuan>
+      <BaoCaoChanDoan s={s} tuDong duLieu={XEM_LAI_MAU} onMoStudio={setMo} />
+      {mo && <XemLaiBaiThi tieuDe="DELF B1 · Đề 1" duLieu={XEM_LAI_MAU} moTai={mo.baiIdx != null ? mo : null} onDong={() => setMo(null)} />}
+    </div>
+  );
+}
+
 function onHomNayMau() {
   let np = null;
   for (const b of NP_TAT_CA) { for (const ph of npChiaPhan(b)) { np = ph.cau.find((c) => c.loai === "dien") && { ma: b.ma, cau: ph.cau.find((c) => c.loai === "dien").de }; if (np) break; } if (np) break; }
@@ -485,6 +515,8 @@ import { Avatar, DS_AVATAR } from "./shared/avatars.jsx";
 import NhanXetCauNgan from "./screens/student/NhanXetCauNgan.jsx";
 import NhanXetTCF from "./screens/exam/NhanXetTCF.jsx";
 import XemLaiBaiThi from "./screens/exam/XemLaiBaiThi.jsx";
+import { BaoCaoChanDoan, DongTongKet, TomTatLiemChinh } from "./screens/exam/BaoCaoThi.jsx";
+import { BangKetLuan } from "./screens/exam/KetQuaVisual.jsx";
 import PaymentModal from "./screens/student/PaymentModal.jsx";
 import HoiLeon from "./shared/HoiLeon.jsx";
 import { goiVip } from "./shared/vip.js";
@@ -1446,6 +1478,7 @@ function Preview() {
     ["/etudiant/phan-thi-tcf", "Một phần thi TCF"],
     ["/etudiant/cham-tcf", "Phiếu AI chấm TCF"],
     ["/etudiant/xem-lai-thi", "Xem lại bài thi"],
+    ["/etudiant/bao-cao-thi", "Kết quả thi: báo cáo chẩn đoán + kế hoạch 7 ngày"],
     ["/etudiant/mua-vip", "Mua VIP (chuyển khoản, MoMo)"],
     ["/etudiant/hoi-leon", "Hỏi Léon: khung trống có gợi ý"],
     ["/etudiant/hoi-leon-ls", "Hỏi Léon: có lịch sử"],
@@ -1620,18 +1653,9 @@ function Preview() {
           <Route path="/etudiant/mua-vip" element={<><Controls /><PaymentModal ex={goiVip("Gói VIP 1 tháng")} student="Hoc Sinh Thu" config={{ bank: "MB", account: "0000000000", accountName: "FRACILE" }} onClose={() => {}} /></>} />
           <Route path="/etudiant/mung-chuoi" element={<><Controls /><MungChuoiThu /></>} />
           {/* 14/11: xem lại bài thi (dữ liệu giả). */}
-          <Route path="/etudiant/xem-lai-thi" element={<><Controls /><XemLaiBaiThi tieuDe="DELF B1 · Đề 1" onDong={() => {}} duLieu={[
-            { attempt_id: "a1", code: "CE", title: "Lecture : un musée ouvert la nuit", consigne: "<p>Lisez l'article puis répondez aux questions.</p>", reading_text: "<p><strong>Un musée qui ne dort plus</strong></p><p>Depuis mai, le musée des Beaux-Arts reste ouvert jusqu'à 22 heures le vendredi. La direction veut attirer un public qui travaille la journée et ne vient jamais le week-end.</p><p>L'entrée coûte 8 euros. Après trois mois, la fréquentation du vendredi soir a doublé, surtout chez les moins de trente ans.</p>", questions: [
-              { id: "q1", type: "qcm", prompt: "Le musée ferme à quelle heure le vendredi ?", payload: { options: ["18 h", "20 h", "22 h"] }, answer_key: { answer: 2 }, raw: 0, correct: false, explanation: "« jusqu'à 22 heures le vendredi »." },
-              { id: "q2", type: "qcm", prompt: "Depuis quand ?", payload: { options: ["mars", "mai", "juin"] }, answer_key: { answer: 1 }, raw: 1, correct: true, explanation: "« Depuis mai »." },
-              { id: "q3", type: "vf", prompt: "Le musée est gratuit le vendredi soir.", payload: {}, answer_key: { answer: 1, justification: "« L'entrée coûte 8 euros. »" }, raw: { choice: 0, just: "gratuit" }, correct: false },
-              { id: "q4", type: "fill", prompt: "Le musée ouvre le ______.", payload: {}, answer_key: { accepted: "vendredi" }, raw: "", correct: false },
-              { id: "q5", type: "court", prompt: "Pourquoi le musée ouvre-t-il le soir ?", payload: {}, answer_key: { model: "Pour attirer les actifs qui travaillent la journée." }, raw: "Pour les touristes.", score: 0.5, max_score: 2, feedback: JSON.stringify({ loai: "court", nhan_xet: "Chưa nêu đối tượng là người đi làm." }) },
-            ] },
-            { attempt_id: "a2", code: "CO", title: "TCF Canada : Compréhension orale", questions: [
-              { id: "t1", type: "qcm", prompt: "Écoutez les quatre propositions. Choisissez celle qui correspond à l'image.", payload: { audio: "x.mp3", anh: "https://ouch-prod-var-cdn.icons8.com/rh/illustrations/previews/faWP68YLZ2-CC9Ih.webp", options: ["", "", "", ""] }, answer_key: { answer: 1, model: "A. Une femme dort sous un arbre. B. Une jeune femme lit, allongée sur une couverture. C. Une femme court. D. Une femme écrit." }, raw: 3, correct: false, explanation: "La jeune femme est allongée sur une couverture et lit un livre." },
-            ] },
-          ]} /></>} />
+          {/* 22/12 (Phần 4): báo cáo chẩn đoán + kế hoạch 7 ngày + Studio, cùng dữ liệu giả. */}
+          <Route path="/etudiant/bao-cao-thi" element={<><Controls /><BaoCaoThu /></>} />
+          <Route path="/etudiant/xem-lai-thi" element={<><Controls /><XemLaiBaiThi tieuDe="DELF B1 · Đề 1" onDong={() => {}} duLieu={XEM_LAI_MAU} /></>} />
           {/* 14/11: phiếu AI chấm Viết TCF (dữ liệu giả, không gọi máy chủ). */}
           <Route path="/etudiant/cham-tcf" element={<><Controls /><div className="mx-auto max-w-2xl rounded-3xl bg-surface p-5"><NhanXetTCF ban={{ diem: 11, cap: "B2", nclc: 7, level: "TCF", ketQua: {
             tong_quat: "Bạn hoàn thành đủ ba tâche, bài 3 có lập luận rõ nhưng phần tóm tắt hai tài liệu còn chép lại câu gốc.",

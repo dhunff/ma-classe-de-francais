@@ -186,3 +186,20 @@ export async function chamChinhThuc(answerId, rubric) {
   }
   return { ok: !!data?.ok, daGhi: data?.da_ghi_diem === true || data?.chinh_thuc === true };
 }
+
+/* Viết lại bài Viết của một lượt thi đã chấm (22/12, Phần 4): gửi BẢN MỚI kèm answerId của bài gốc.
+   Máy chủ đọc đề, trình độ, quyền sở hữu từ bài gốc; KHÔNG lưu bản mới, không đổi điểm thi.
+   Trả cùng khuôn phiếu luyện tập (điểm từng tiêu chí, lỗi, tang_diem). */
+export async function chamVietLai(answerId, rubric, banMoi) {
+  if (!answerId) return { ok: false, ma: "THIEU_THAM_SO", thongBao: "Thiếu mã bài viết." };
+  const { data, error } = await supabase.functions.invoke("cham-pe", { body: { vietLai: true, answerId, rubric, banMoi } });
+  if (error) {
+    let than = null;
+    try { than = await error.context?.json?.(); } catch { /* không đọc được thì thôi */ }
+    const ma = than?.ma ?? "KHONG_RO";
+    return { ok: false, ma, thongBao: ma === "HET_LUOT_VIP" ? loiTranVip() : ma === "HET_LUOT" ? (than?.thong_bao ?? noiHetLuot(than))
+      : ma === "BAI_QUA_DAI" ? "Bài quá dài để chấm." : (CAU[ma] ?? than?.thong_bao ?? "Chưa chấm được bài lúc này. Thử lại sau ít phút.") };
+  }
+  if (!data?.ok || !data?.viet_lai) return { ok: false, ma: data?.ma ?? "CHUA_HO_TRO", thongBao: CAU[data?.ma] ?? "Máy chấm chưa nhận chế độ viết lại. Tải lại trang (Ctrl+F5) rồi thử lại." };
+  return { ok: true, goiY: data.goi_y, bo: data.bo ?? [] };
+}

@@ -12,6 +12,8 @@ import NhanXetCauNgan from "./NhanXetCauNgan.jsx";
 import NhanXetTCF from "../exam/NhanXetTCF.jsx";
 
 import XemLaiBaiThi from "../exam/XemLaiBaiThi.jsx";
+import { BaoCaoChanDoan, DongTongKet, TomTatLiemChinh } from "../exam/BaoCaoThi.jsx";
+import VietLaiPE from "./VietLaiPE.jsx";
 import { grilleToRubric, chuanHoaGrille } from "../../shared/grilleRubric.js";
 import { tr } from "../../shared/i18n.jsx";
 import { supabase } from "../../storageShim.js";
@@ -58,7 +60,7 @@ const ngay = (iso) => {
   });
 };
 
-function Phan({ s, onTuCham }) {
+function Phan({ s, onTuCham, onVietLai }) {
   const choCham = s.score == null && s.po ? tr("AI đang chấm… hoặc bạn tự chấm", "Correction IA en cours… ou auto-évaluez-vous", "AI grading… or self-assess") : s.score == null ? (s.choCham ? (s.aiLoi === "HET_LUOT" ? tr("Hết 3 lượt AI chấm hôm nay · mai mở lại trang (VIP tới 100 lượt AI/ngày)", "Plus de correction IA aujourd'hui (3 par jour) · revenez demain (VIP : 100 requêtes IA/jour)", "No AI grading left today (3 per day) · come back tomorrow (VIP: 100 AI requests/day)") : s.aiLoi ? tr("AI chưa chấm được, mở lại trang để thử lại", "L'IA n'a pas pu corriger, rouvrez la page pour réessayer", "The AI couldn't grade it, reopen the page to retry") : tr("AI đang chấm…", "Correction IA en cours…", "AI grading…")) : tr("chưa có điểm", "pas encore de note", "no score yet")) : null;
   return (
     <li className="list-none">
@@ -136,6 +138,15 @@ function Phan({ s, onTuCham }) {
               rubric={s.grille ? chuanHoaGrille(s.grille, s.level) : grilleToRubric(s.level)} />
           )}
           {p.answerId && p.loai === "open" && <BaiVietMau answerId={p.answerId} />}
+          {/* 22/12 (Phần 4): viết lại theo khung dàn ý rồi AI chấm thử bản mới, so với điểm cũ. */}
+          {p.score != null && p.answerId && p.loai === "open" && onVietLai && (
+            <button type="button" onClick={() => onVietLai(p, s)}
+              className="flex w-full cursor-pointer items-center gap-2 rounded-lg border-0 bg-primary-soft px-3 py-2.5 text-left font-sans text-xs font-extrabold text-primary transition hover:bg-primary/15">
+              <PenLine size={13} className="shrink-0" aria-hidden="true" />
+              {tr("Viết lại để cải thiện điểm", "Réécrire pour améliorer ma note", "Rewrite to improve my score")}
+              <span className="ml-auto font-normal text-soft">{tr("viết tự do hoặc theo khung", "libre ou guidé", "free or guided")}</span>
+            </button>
+          )}
 
           {p.selfBreakdown && typeof p.selfBreakdown === "object" && (
             <ul className="m-0 list-none space-y-1 p-0">
@@ -173,13 +184,31 @@ function coHuyHieu(s, ds) {
     && t <= (l.ket_thuc ? Date.parse(l.ket_thuc) : Date.now()) + 10 * 60 * 1000);
 }
 
-function Luot({ s, onTuCham, i = 0, liemChinh = false }) {
-  /* 14/11: « Xem lại bài thi »: từng câu đúng/sai, đáp án, lời giải, AI giải thích (XemLaiBaiThi). */
-  const [xemLai, setXemLai] = useState(false);
+/* « Viết lại để cải thiện điểm » cần bản cham-pe có chế độ `vietLai` (22/12). Bản cũ trên máy chủ sẽ coi
+   lời gọi đó là « gợi ý chấm » thường và GHI một phiếu pe_ai_goi_y cho bài gốc, nên nút tắt cho tới khi
+   `npx supabase functions deploy cham-pe` xong. Deploy rồi thì đổi thành true. */
+const VIET_LAI_SAN_SANG = false;
+
+/* Lượt luot_thi cực căng khớp với buổi thi (cùng luật khớp với coHuyHieu). */
+function luotCuaBuoi(s, ds) {
+  if (!s.examId || !s.at || !ds?.length) return null;
+  const t = Date.parse(s.at);
+  return ds.find((l) => l.exam_id === s.examId && Date.parse(l.bat_dau) <= t
+    && t <= (l.ket_thuc ? Date.parse(l.ket_thuc) : Date.now()) + 10 * 60 * 1000) ?? null;
+}
+
+function Luot({ s, onTuCham, i = 0, liemChinh = false, luot = null }) {
+  /* 14/11: « Xem lại bài thi ». 22/12 (Phần 4): thành Studio Chữa Đề, mở được thẳng tới một câu từ lưới
+     kết quả; báo cáo chẩn đoán tự mở cho buổi thi mới nhất. */
+  const [xemLai, setXemLai] = useState(null);
+  const [vietLai, setVietLai] = useState(null);
   return (
     <li className="mcf-cau-vao rounded-3xl border border-solid border-line bg-surface p-4 shadow-[0_8px_30px_rgba(0,0,0,0.04)]" style={{ animationDelay: `${i * 80}ms` }}>
       <BangKetLuan diem={s.total} toiDa={s.maxScored} passed={s.passed}
-        tieuDe={[s.title, s.level].filter(Boolean).join(" · ")} phu={ngay(s.at)} />
+        tieuDe={[s.title, s.level].filter(Boolean).join(" · ")} phu={ngay(s.at)}>
+        <DongTongKet s={s} nguongPhan={NGUONG_PHAN} />
+        <TomTatLiemChinh luot={luot} huyHieu={liemChinh} />
+      </BangKetLuan>
       {liemChinh && (
         <p className="m-0 mt-3 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-indigo-700 to-primary px-3 py-1 text-xs font-extrabold text-white shadow">
           <ShieldCheck size={13} /> {tr("Thi Liêm Chính · Chuẩn Phòng Thi Thật", "Examen intègre · Conditions réelles", "Integrity exam · Real exam conditions")}
@@ -195,16 +224,19 @@ function Luot({ s, onTuCham, i = 0, liemChinh = false }) {
       )}
 
       <ul className="m-0 mt-4 grid list-none gap-3 p-0">
-        {s.sections.map((x) => <Phan key={x.code + x.exerciseId} s={x} onTuCham={onTuCham} />)}
+        {s.sections.map((x) => <Phan key={x.code + x.exerciseId} s={x} onTuCham={onTuCham} onVietLai={VIET_LAI_SAN_SANG ? (p, sec) => setVietLai({ p, sec }) : null} />)}
       </ul>
       <GoiYThi attemptIds={s.attemptIds} level={s.level} />
       {s.attemptIds?.length > 0 && (
-        <button type="button" onClick={() => setXemLai(true)}
+        <button type="button" onClick={() => setXemLai({})}
           className="mt-3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-solid border-primary bg-surface px-4 py-2.5 font-sans text-sm font-extrabold text-primary transition-colors hover:bg-primary-soft">
-          <SearchCheck size={16} /> {tr("Xem lại bài thi: đúng sai ở đâu, vì sao", "Revoir ma copie : erreurs et explications", "Review my paper: mistakes and why")}
+          <SearchCheck size={16} /> {tr("Xem lại & Chữa từng bước", "Revoir et corriger pas à pas", "Review & correct step by step")}
         </button>
       )}
-      {xemLai && <XemLaiBaiThi attemptIds={s.attemptIds} tieuDe={[s.title, s.level].filter(Boolean).join(" · ")} onDong={() => setXemLai(false)} />}
+      {s.attemptIds?.length > 0 && <BaoCaoChanDoan s={s} tuDong={i === 0} onMoStudio={(o) => setXemLai(o)} />}
+      {xemLai && <XemLaiBaiThi attemptIds={s.attemptIds} tieuDe={[s.title, s.level].filter(Boolean).join(" · ")}
+        moTai={xemLai.baiIdx != null ? xemLai : null} onDong={() => setXemLai(null)} />}
+      {vietLai && <VietLaiPE p={vietLai.p} s={vietLai.sec} onDong={() => setVietLai(null)} />}
     </li>
   );
 }
@@ -212,6 +244,7 @@ function Luot({ s, onTuCham, i = 0, liemChinh = false }) {
 export default function ExamResults() {
   const [sittings, setSittings] = useState(null);
   const [dsLiemChinh, setDsLiemChinh] = useState([]);
+  const [dsCucCang, setDsCucCang] = useState([]);
   const [loi, setLoi] = useState("");
   /* Bài đang tự chấm, hoặc null khi đang xem danh sách. Giữ cả object thay vì
      mỗi answerId: dữ liệu đã nằm sẵn trong `sittings`, đi tìm lại nó bằng id là
@@ -263,6 +296,15 @@ export default function ExamResults() {
     });
     /* Lỗi (database chưa có 304) thì im lặng: không có huy hiệu, mọi thứ khác vẫn hiện. */
     supabase.rpc("luot_liem_chinh_cua_toi").then(({ data, error }) => { if (!error && Array.isArray(data)) setDsLiemChinh(data); });
+    /* 22/12 (Phần 4): tóm tắt Báo cáo Liêm chính của các lượt thi cực căng (luot_thi, RLS: dòng của mình;
+       lọc thêm user_id vì giáo viên đọc được mọi dòng). Lỗi (cột 305 chưa có) thì bỏ qua. */
+    supabase.auth.getSession().then(({ data }) => {
+      const uid = data?.session?.user?.id;
+      if (!uid) return;
+      supabase.from("luot_thi").select("exam_id, bat_dau, ket_thuc, che_do, roi_tab, thoat_toan_man, tu_nop, giay_roi")
+        .eq("user_id", uid).eq("che_do", "cuc_cang").order("bat_dau", { ascending: false }).limit(200)
+        .then(({ data: d, error }) => { if (!error && Array.isArray(d)) setDsCucCang(d); }, () => {});
+    });
   }, []);
 
   /* ── Màn tự chấm ──
@@ -349,7 +391,7 @@ export default function ExamResults() {
         </div>
       ) : (
         <ul className="m-0 mt-6 list-none space-y-4 p-0">
-          {sittings.map((s, i) => <Luot key={(s.examId ?? "cu") + i} i={i} s={{ ...s, sections: s.sections.map((x) => ({ ...x, aiLoi })) }} onTuCham={setDangCham} liemChinh={coHuyHieu(s, dsLiemChinh)} />)}
+          {sittings.map((s, i) => <Luot key={(s.examId ?? "cu") + i} i={i} s={{ ...s, sections: s.sections.map((x) => ({ ...x, aiLoi })) }} onTuCham={setDangCham} liemChinh={coHuyHieu(s, dsLiemChinh)} luot={luotCuaBuoi(s, dsCucCang)} />)}
         </ul>
       )}
     </div>

@@ -16,7 +16,7 @@ import { usePhong, VUNG_TO } from "./congCuThi.jsx";
  * quay lại vẫn còn. Không gửi lên máy chủ. */
 const DA_TO = new Map();   // khoá vùng → innerHTML đã tô (trong phiên)
 
-function toVung(range, goc, kieu) {
+export function toVung(range, goc, kieu) {
   const walker = document.createTreeWalker(goc, NodeFilter.SHOW_TEXT);
   const ds = [];
   while (walker.nextNode()) {
@@ -42,7 +42,7 @@ function toVung(range, goc, kieu) {
   return ds.length > 0;
 }
 
-function xoaTrong(range, goc) {
+export function xoaTrong(range, goc) {
   let co = false;
   goc.querySelectorAll("mark.de-to").forEach((m) => {
     if (range.intersectsNode(m)) { m.replaceWith(...m.childNodes); co = true; }

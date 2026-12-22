@@ -20,6 +20,7 @@ import { TableauCompare, OrdreBlocks, ConfirmSubmitModal } from "./screens/stude
 import RichTextEditor from "./editor/RichTextEditor.jsx";
 import { GhepCap, DienPhieu, AnhLuaChon } from "./screens/student/dangMoi.jsx";
 import KhungViet from "./screens/practice/KhungViet.jsx";
+import VietTheoKhung from "./screens/practice/VietTheoKhung.jsx";
 import GhiAmBaiNoi from "./screens/exam/GhiAmBaiNoi.jsx";
 import GoiYNoi from "./screens/practice/GoiYNoi.jsx";
 import TaiLieuCau from "./shared/TaiLieuCau.jsx";
@@ -204,6 +205,18 @@ function PracticeHubInner({ role = "eleve", name = "", accounts = [], onRequireL
     if (viTri.state?.moBai) setView({ page: "quiz", exId: viTri.state.moBai, tuTimKiem: true });
   }, [viTri.key]); // eslint-disable-line react-hooks/exhaustive-deps
   const [draft, setDraft] = useState(null);
+  /* 22/12 (Phần 4): kế hoạch ôn 7 ngày ở trang Kết quả thi trỏ thẳng tới một kỹ năng nhỏ bằng ?ky=<mã>
+     (vd. B1-CO-2). Mở đúng kỳ thi, trình độ, rồi trang kỹ năng nhỏ; gỡ tham số để quay ra không mở lại. */
+  useEffect(() => {
+    const ma = thamSo.get("ky");
+    if (!ma || teacher) return;
+    const f = timKyNho(ma);
+    const p = new URLSearchParams(thamSo); p.delete("ky"); datThamSo(p, { replace: true });
+    if (!f) return;
+    setKyThi(f.cap === CAP_TCF ? "tcf" : "delf");
+    doiCap(f.cap);
+    setView({ page: "kyNho", ma });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* Mở bài từ kho nhẹ (10/12): tải đủ câu hỏi của bài rồi thay vào danh sách. `loiTaiCau` = id bài lỗi mạng. */
   const [loiTaiCau, setLoiTaiCau] = useState(null);
@@ -373,6 +386,7 @@ function PracticeHubInner({ role = "eleve", name = "", accounts = [], onRequireL
     if (teacher) return;
     const p = new URLSearchParams(thamSo);
     const dat = (k, v) => (v ? p.set(k, v) : p.delete(k));
+    p.delete("ky");
     dat("exam", kyThi); dat("level", capHienTai); dat("mode", kyThi && onKyNang ? "ky-nang" : null);
     if (p.toString() !== thamSo.toString()) datThamSo(p, { replace: true });
   }, [teacher, kyThi, capHienTai, onKyNang]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -1950,7 +1964,10 @@ export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, cha
               </div>
             ) : <>
               {!graded && banTruoc[q.id] && <GoiYVietLai banTruoc={banTruoc[q.id]} />}
-              <KhungViet cao={laVietChia} value={a || ""} readOnly={!!graded} onChange={(html) => setAnswers({ ...answers, [q.id]: html })} />
+              {/* 22/12 (Phần 4): bài Viết có thêm « Viết theo khung dàn ý » (VietTheoKhung), bài nộp vẫn là một văn bản. */}
+              {laVietChia
+                ? <VietTheoKhung cao level={ex.level} khoaNhap={`${ex.id}:${q.id}`} value={a || ""} readOnly={!!graded} onChange={(html) => setAnswers((cu) => ({ ...cu, [q.id]: html }))} />
+                : <KhungViet cao={laVietChia} value={a || ""} readOnly={!!graded} onChange={(html) => setAnswers({ ...answers, [q.id]: html })} />}
             </>}
             {/* 16/11 (Luyện thi TCF): bài Viết TCF chấm theo tiêu chí TCF (cham-tcf), MỘT phiếu cho cả bài,
                 đặt dưới câu viết cuối; mỗi câu kèm bài mẫu (thang DELF của NhanXetVietLuyen không áp được). */}

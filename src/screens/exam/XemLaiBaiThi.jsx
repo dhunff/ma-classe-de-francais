@@ -1,10 +1,13 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ghiSuKien } from "../../shared/suKien.js";
 import { createPortal } from "react-dom";
-import { X, Check, Minus, Sparkles, Loader2, Headphones, Lightbulb, MapPin, ChevronLeft, ChevronRight } from "lucide-react";
+import { X, Check, Minus, Sparkles, Loader2, Headphones, Lightbulb, MapPin, ChevronLeft, ChevronRight, Play, BookmarkPlus, Gauge } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { docBaiThi } from "../../shared/xemLaiThi.js";
-import LoiNgheBai from "../practice/LoiNgheBai.jsx";
+import { supabase } from "../../storageShim.js";
+import { themTu } from "../../shared/soTu.js";
+import { useTuyChinhThi, thuocTinhBan, useManRong, ThanhBut, PopoverAa, VachKeo, CO_GOC } from "./congCuThi.jsx";
+import { toVung, xoaTrong } from "./VanBanToSang.jsx";
 import { BangOuiNon } from "./ToDe.jsx";
 
 /* « Xem lại bài thi » (14/11, chủ dự án): sau khi thi (DELF, DALF, TCF) xem lại từng câu: mình chọn gì,
@@ -188,7 +191,7 @@ function toChoDapAn(goc, ds) {
       const m = document.createElement("mark");
       m.className = "de-dap"; m.dataset.cau = nhan; m.title = tr(`Chỗ chứa đáp án câu ${nhan}`, `Réponse à la question ${nhan}`, `Answer to question ${nhan}`);
       t.parentNode.insertBefore(m, t); m.appendChild(t);
-      if (k === 0) { const sup = document.createElement("sup"); sup.textContent = nhan; m.appendChild(sup); }
+      if (k === 0) { const sup = document.createElement("sup"); sup.textContent = `${tr("Câu", "Q.", "Q.")} ${nhan.replace(/,/g, ", ")}`; m.appendChild(sup); }
     });
   }
   return co;
@@ -214,7 +217,7 @@ function VanBanDapAn({ html, ds, className, onCo, onBamCau }) {
 /* Ô đánh dấu như tờ đề: ✕ ở phương án đã chọn. */
 const O = ({ chon }) => <span aria-hidden className="de-o inline-grid h-[18px] w-[18px] shrink-0 place-items-center text-[15px] font-bold leading-none">{chon ? "✕" : ""}</span>;
 
-function CauXemLai({ q, i, exId, coCho, onChiCho, laCO }) {
+function CauXemLai({ q, i, exId, coCho, onChiCho, laCO, onNghe }) {
   const p = q.payload ?? {}, k = q.answer_key ?? {};
   const tt = trangThai(q);
   const loiGiai = q.type === "vf" ? "" : q.explanation;
@@ -271,6 +274,12 @@ function CauXemLai({ q, i, exId, coCho, onChiCho, laCO }) {
             <MapPin size={13} /> {tr("Chỉ chỗ đáp án trong bài", "Voir la réponse dans le texte", "Show it in the text")}
           </button>
         )}
+        {laCO && onNghe && (
+          <button type="button" onClick={() => onNghe(so, q)}
+            className="mt-2 mr-2 inline-flex cursor-pointer items-center gap-1.5 rounded border border-solid border-[#1d4ed8] bg-white px-2.5 py-1 text-[12.5px] font-bold text-[#1d4ed8] hover:bg-[#eff6ff]">
+            <Play size={12} /> {tr("Nghe đoạn chứa đáp án", "Écouter le passage de la réponse", "Play the answer passage")}
+          </button>
+        )}
         {laCO && !p.audio && manhCau(q).length > 0 && (
           <p className="m-0 mt-2 text-[12.5px] italic text-[#555]">{tr(`Chỗ chứa đáp án được tô xanh, số ${so}, trong lời nghe ở đầu bài.`, `La réponse est surlignée (n° ${so}) dans la transcription.`, `The answer is highlighted (no. ${so}) in the transcript.`)}</p>
         )}
@@ -285,118 +294,240 @@ function CauXemLai({ q, i, exId, coCho, onChiCho, laCO }) {
   );
 }
 
+
 const TEN_PHAN_DE = { CO: "Compréhension de l'oral", CE: "Compréhension des écrits", MS: "Maîtrise des structures de la langue" };
 const TEN_NGAN = () => ({ CO: tr("Nghe", "Oral", "Listening"), CE: tr("Đọc", "Écrit", "Reading"), MS: tr("Cấu trúc", "Structures", "Structures") });
+const TOC_DO = [0.8, 1, 1.2];
+const PHONG_THANH = { fontFamily: '"Roboto Condensed", sans-serif' };
+const thoat = (x) => String(x ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const MOC_LOI = /^(Dialogue|Message|Annonce|Document)\s+[\p{L}\d-]+\.\s*/u;
 
-/* Một bài = một trang giấy như màn thi: đầu trang, ô số phần, « ▶ EXERCICE », consigne, audio nghe lại,
-   tài liệu (tô chỗ đáp án), rồi các câu đã chấm. */
-function TrangBai({ b, soPhan, dauPhan, soBai, chiSai, trang, tongTrang, tieuDe }) {
+/* ══ STUDIO CHỮA ĐỀ (22/12, Phần 4, theo chủ dự án) ══
+ * Thay trang giấy một cột bằng không gian hai cột kéo giãn được (màn ≥ 1024px):
+ *   · cột trái: lời nghe (bài Nghe) hoặc văn bản gốc (bài Đọc), câu chứa đáp án tô xanh kèm nhãn « Câu N »;
+ *   · cột phải: câu hỏi, bạn chọn gì, đáp án đúng, « Vì sao », nút « Nghe đoạn chứa đáp án ».
+ * Có bút tô 4 màu (chỉ trên cột trái: nội dung ở đó đặt bằng innerHTML nên tô không làm vỡ React),
+ * nút lưu chữ đang bôi đen vào Sổ từ, tông giấy, cỡ chữ, tốc độ audio 0.8x / 1x / 1.2x.
+ *
+ * MỐC THỜI GIAN: chưa bài nghe nào có mốc thời gian từng câu, nên « Nghe đoạn chứa đáp án » phát lại từ
+ * ĐẦU bài (câu TCF có audio riêng thì phát audio của câu) và tô câu thoại chứa đáp án ở lời nghe. Màn
+ * hình nói rõ điều đó; đừng ước lượng mốc theo vị trí chữ (file thi có lời dẫn, khoảng lặng, hai lượt).
+ *
+ * BẢN DỊCH TIẾNG VIỆT: chỉ hiện khi đoạn lời nghe có trường `vi` (chưa đoạn nào có). Không dịch máy. */
+
+/* Lời nghe đọc qua rpc xem_loi_nghe (VIP, đã nộp), dựng thành HTML để VanBanDapAn tô chỗ đáp án và bút
+   tô được. */
+function LoiNgheStudio({ exId, ds, onBamCau, dich }) {
+  const [kq, setKq] = useState(undefined);
+  useEffect(() => {
+    let huy = false;
+    supabase.rpc("xem_loi_nghe", { p_ex: exId }).then(({ data, error }) => { if (!huy) setKq(error ? null : data ?? null); }, () => { if (!huy) setKq(null); });
+    return () => { huy = true; };
+  }, [exId]);
+  const loi = Array.isArray(kq?.loi) ? kq.loi : null;
+  const coDich = !!loi?.some((d) => d.vi);
+  const html = useMemo(() => (loi ?? []).map((d) => {
+    const chu = String(d.chu ?? "");
+    const moc = chu.match(MOC_LOI);
+    const than = moc ? chu.slice(moc[0].length) : chu;
+    return `<p>${moc ? `<strong>${thoat(moc[0].trim())}</strong> ` : ""}${thoat(than)}</p>${dich?.bat && d.vi ? `<p class="xl-dich" lang="vi">${thoat(d.vi)}</p>` : ""}`;
+  }).join(""), [loi, dich?.bat]);
+  useEffect(() => { dich?.bao?.(coDich); }, [coDich]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (kq === undefined) return <p className="m-0 flex items-center gap-2 text-[13px] text-[#444]"><Loader2 size={14} className="animate-spin" /> {tr("Đang tải lời nghe…", "Chargement de la transcription…", "Loading transcript…")}</p>;
+  if (!kq || kq.khoa === "chua_nop") return <p className="m-0 border border-dashed border-[#999] bg-[#fafafa] p-3 text-[13px] text-[#444]">{tr("Bài nghe này chưa có lời nghe soạn sẵn.", "Ce document n'a pas encore de transcription.", "This recording has no transcript yet.")}</p>;
+  if (kq.khoa === "vip") return <p className="m-0 border border-dashed border-[#b45309] bg-[#fdf6e9] p-3 text-[13px] text-[#111]">{tr("Lời nghe kèm chỗ chứa đáp án từng câu dành cho tài khoản VIP.", "La transcription avec l'emplacement des réponses est réservée aux comptes VIP.", "The transcript with each answer's location is for VIP accounts.")}</p>;
+  const pt = kq.phan_tich;
+  return (
+    <>
+      {pt?.chu_de && <p className="m-0 mb-3 text-[13px] text-[#333]"><strong>{tr("Chủ đề:", "Thème :", "Topic:")}</strong> {pt.chu_de}</p>}
+      <VanBanDapAn html={html} ds={ds} onBamCau={onBamCau}
+        className="xl-to-duoc text-[15px] leading-relaxed [&_p]:m-0 [&_p+p]:mt-2.5 [&_.xl-dich]:mt-1 [&_.xl-dich]:text-[13.5px] [&_.xl-dich]:italic [&_.xl-dich]:text-[#555]" />
+    </>
+  );
+}
+
+/* Một bài = cột ngữ liệu + cột câu hỏi. `chia`: hai cột cuộn riêng; không thì xếp chồng một cột. */
+function TrangBai({ b, soPhan, dauPhan, soBai, chiSai, trang, tongTrang, tieuDe, chia, cfg, setCfg, toc, moCau, dich }) {
   const [coCho, setCoCho] = useState(() => new Set());
   const laCO = b.code === "CO";
   const qs = b.questions ?? [];
   const dsManh = useMemo(() => qs.flatMap((q, i) => manhCau(q).map((x) => ({ x, so: i + 1 }))), [b.attempt_id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const goc = useRef(null);
+  const audioRef = useRef(null);
   const ghiCo = (so, co) => setCoCho((s) => (co && !s.has(so) ? new Set([...s, so]) : s));
   const chiCho = (so, chiGhi) => {
     if (chiGhi === true) { ghiCo(so, true); return; }
-    const ms = [...document.querySelectorAll(`[data-trang="${b.attempt_id}"] mark.de-dap[data-cau]`)].filter((m) => m.dataset.cau.split(",").includes(String(so)));
+    const ms = [...(goc.current?.querySelectorAll("mark.de-dap[data-cau]") ?? [])].filter((m) => m.dataset.cau.split(",").includes(String(so)));
     if (!ms.length) return;
     ms[0].scrollIntoView({ behavior: "smooth", block: "center" });
     ms.forEach((m) => m.classList.add("de-dap-nhay"));
-    setTimeout(() => ms.forEach((m) => m.classList.remove("de-dap-nhay")), 1800);
+    setTimeout(() => ms.forEach((m) => m.classList.remove("de-dap-nhay")), 2200);
   };
-  const toiCau = (so) => document.getElementById(`xl-${b.attempt_id}-${so}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
-  const ds = qs.map((q, i) => ({ q, i })).filter(({ q }) => !chiSai || ["sai", "trong", "mot_phan"].includes(trangThai(q)));
+  const toiCau = (so) => {
+    const el = goc.current?.querySelector(`#xl-${b.attempt_id}-${so}`);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+    el.classList.remove("mcf-cau-toi"); void el.offsetWidth; el.classList.add("mcf-cau-toi");
+  };
+  /* Mở từ ô câu ở trang Kết quả: cuộn tới câu đó sau khi trang dựng xong. */
+  useEffect(() => { if (moCau) { const h = setTimeout(() => toiCau(moCau), 250); return () => clearTimeout(h); } return undefined; }, [moCau]); // eslint-disable-line react-hooks/exhaustive-deps
+  const ds = qs.map((q, i) => ({ q, i })).filter(({ q, i }) => !chiSai || i + 1 === moCau || ["sai", "trong", "mot_phan"].includes(trangThai(q)));
   const nghe = b.audio_luyen || b.audio_url;
+  const onNghe = laCO ? (so, q) => {
+    const li = goc.current?.querySelector(`#xl-${b.attempt_id}-${so}`);
+    const rieng = q.payload?.audio ? li?.querySelector("audio") : null;
+    const a = rieng || audioRef.current;
+    if (a) { a.currentTime = 0; a.playbackRate = toc; a.play().catch(() => {}); if (!rieng) a.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+    chiCho(so);
+  } : null;
 
-  return (
-    <article data-trang={b.attempt_id} className="de-giay mx-auto max-w-[840px]">
-      <div className="de-dau-trang px-6 pb-3 pt-6 text-center text-[13px] uppercase sm:pt-8">Corrigé – document réservé au candidat</div>
-      <div className="px-5 pb-8 pt-6 sm:px-14">
-        {dauPhan && (
-          <div className="mb-7 flex items-center gap-4">
-            <span className="de-so-phan grid h-14 w-14 shrink-0 place-items-center text-[34px] font-bold">{soPhan}</span>
-            <h1 className="m-0 flex-1 text-[28px] font-extrabold leading-tight text-[#111] sm:text-[36px]">{TEN_PHAN_DE[b.code] ?? b.title}</h1>
-          </div>
-        )}
-        <div className="mb-1 flex items-start gap-3">
-          <span aria-hidden className="mt-1 text-[22px] leading-none">▶</span>
-          <h2 className="m-0 flex-1 text-[24px] font-extrabold uppercase leading-none text-[#111]">Exercice {soBai}</h2>
+  /* Bút tô: chỉ trên vùng `.xl-to-duoc` (nội dung đặt bằng innerHTML). */
+  const khiNha = () => {
+    if (!cfg.but) return;
+    const sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+    const r = sel.getRangeAt(0);
+    const vung = (r.commonAncestorContainer.nodeType === 1 ? r.commonAncestorContainer : r.commonAncestorContainer.parentElement)?.closest?.(".xl-to-duoc");
+    if (!vung || !goc.current?.contains(vung)) return;
+    const xong = cfg.but === "xoa" ? xoaTrong(r, vung) : toVung(r, vung, cfg.but);
+    if (xong) sel.removeAllRanges();
+  };
+  const zoom = { zoom: cfg.co / CO_GOC };
+
+  const dauBai = (
+    <>
+      {dauPhan && (
+        <div className="mb-6 flex items-center gap-4">
+          <span className="de-so-phan grid h-12 w-12 shrink-0 place-items-center text-[28px] font-bold">{soPhan}</span>
+          <h1 className="m-0 flex-1 text-[24px] font-extrabold leading-tight text-[#111] sm:text-[30px]">{TEN_PHAN_DE[b.code] ?? b.title}</h1>
         </div>
-        <p className="m-0 mb-4 text-[12.5px] italic text-[#555] sm:ml-9">{b.title}</p>
-        {b.consigne && (
-          <div className="mb-5 text-[15px] font-bold leading-snug text-[#111] sm:ml-9 [&_em]:font-normal [&_p]:m-0 [&_p+p]:mt-2" dangerouslySetInnerHTML={{ __html: b.consigne }} />
-        )}
-
-        {nghe && (
-          <div className="mb-6 sm:ml-9">
-            <p className="m-0 mb-1.5 flex items-center gap-1.5 text-[13px] font-bold"><Headphones size={14} /> {tr("Nghe lại tài liệu (không giới hạn số lần)", "Réécouter le document (sans limite)", "Listen again (no limit)")}</p>
-            <audio controls preload="none" src={nghe} className="block w-full max-w-lg"><track kind="captions" /></audio>
-          </div>
-        )}
-        {laCO && (
-          <div className="mb-6">
-            <LoiNgheBai exId={b.exercise_id} cau={qs.map((q) => ({ explanation: [q.explanation, q.type === "vf" && q.answer_key?.justification ? `« ${String(q.answer_key.justification).replace(/[«»]/g, "")} »` : ""].filter(Boolean).join(" ") }))} />
-          </div>
-        )}
-        {b.image_url && !laCO && <img src={b.image_url} alt={tr("Tài liệu của bài", "Document de l'exercice", "Exercise document")} loading="lazy" className="mx-auto mb-6 block w-full border border-solid border-[#111] object-contain" />}
-        {b.reading_text && (
-          <>
-            {coCho.size > 0 && (
-              <p className="m-0 mb-2 text-[13px] text-[#333]">
-                <mark className="de-dap">{tr("Chỗ tô xanh", "En vert", "Green")}<sup>3</sup></mark> {tr("là nơi chứa đáp án, số nhỏ là số câu. Bấm vào để tới câu đó.", ": là où se trouve la réponse, avec le numéro de la question. Cliquez pour y aller.", ": where the answer is, with the question number. Click to jump to it.")}
-              </p>
-            )}
-            <div className="de-van mb-8 p-5 text-[15px] leading-[1.45] sm:p-7">
-              <VanBanDapAn html={b.reading_text} ds={dsManh} onCo={(c) => setCoCho(new Set(c))} onBamCau={toiCau}
-                className="de-van-cot [&_strong:first-child]:block [&_p:first-child]:mb-4 [&_p:first-child]:text-center [&_p:first-child]:text-[20px] [&_p:first-child]:font-bold [&_p:first-child]:[column-span:all]" />
-            </div>
-          </>
-        )}
-
-        {ds.length ? (
-          <ol className="m-0 list-none space-y-7 p-0 text-[15.5px] leading-snug text-[#111]">
-            {ds.map(({ q, i }) => (
-              <React.Fragment key={q.id}>
-                {q.payload?.nhom && q.payload.nhom !== qs[i - 1]?.payload?.nhom && <li className="text-[20px] font-extrabold uppercase tracking-wide">{q.payload.nhom}</li>}
-                <CauXemLai q={q} i={i} exId={b.attempt_id} coCho={coCho.has(i + 1)} onChiCho={chiCho} laCO={laCO} />
-              </React.Fragment>
-            ))}
-          </ol>
-        ) : (
-          <p className="m-0 border border-solid border-[#166534] bg-[#f0fdf4] px-3 py-2 text-[14px] font-bold text-[#166534]">{tr("Bài này không có câu sai.", "Aucune erreur dans cet exercice.", "No mistakes in this exercise.")}</p>
-        )}
+      )}
+      <div className="mb-1 flex items-start gap-3">
+        <span aria-hidden className="mt-1 text-[20px] leading-none">▶</span>
+        <h2 className="m-0 flex-1 text-[22px] font-extrabold uppercase leading-none text-[#111]">Exercice {soBai}</h2>
       </div>
-      <div className="de-chan-trang mx-5 flex items-center justify-between gap-3 py-3 text-[12px] sm:mx-14">
-        <strong>FRACILE</strong>
-        <span className="truncate">{tieuDe}</span>
-        <span className="shrink-0 tabular-nums">Page {trang} sur {tongTrang}</span>
+      <p className="m-0 mb-4 text-[12.5px] italic text-[#555] sm:ml-8">{b.title}</p>
+      {b.consigne && <div className="mb-5 text-[15px] font-bold leading-snug text-[#111] sm:ml-8 [&_em]:font-normal [&_p]:m-0 [&_p+p]:mt-2" dangerouslySetInnerHTML={{ __html: b.consigne }} />}
+    </>
+  );
+  const coNguLieu = !!(nghe || laCO || b.reading_text || (b.image_url && !laCO));
+  const nguLieu = coNguLieu && (
+    <>
+      {nghe && (
+        <div className="mb-5 border border-solid border-[#bbb] bg-[#f7f7f7] p-3" style={PHONG_THANH}>
+          <p className="m-0 mb-1.5 flex items-center gap-1.5 text-[13px] font-bold text-[#111]"><Headphones size={14} /> {tr("Nghe lại tài liệu (không giới hạn số lần)", "Réécouter le document (sans limite)", "Listen again (no limit)")}</p>
+          <audio ref={audioRef} controls preload="none" src={nghe} className="block w-full" onPlay={(e) => { e.currentTarget.playbackRate = toc; }}><track kind="captions" /></audio>
+          <p className="m-0 mt-1.5 text-[11.5px] leading-snug text-[#555]">{tr("Bài nghe chưa có mốc thời gian từng câu: « Nghe đoạn chứa đáp án » phát lại từ đầu bài và tô câu thoại chứa đáp án trong lời nghe.", "Pas encore de repères temporels par question : « Écouter le passage » relance le document depuis le début et surligne la réplique dans la transcription.", "No per-question timestamps yet: \"Play the answer passage\" restarts the recording and highlights the line in the transcript.")}</p>
+        </div>
+      )}
+      {laCO && (
+        <>
+          <h3 className="m-0 mb-2 text-[13px] font-extrabold uppercase tracking-wide text-[#111]" style={PHONG_THANH}>{tr("Lời nghe · câu chứa đáp án tô xanh", "Transcription · réponses surlignées", "Transcript · answers highlighted")}</h3>
+          <LoiNgheStudio exId={b.exercise_id} onBamCau={toiCau} dich={dich}
+            ds={qs.flatMap((q, i) => manhCau(q).map((x) => ({ x, so: i + 1 })))} />
+        </>
+      )}
+      {b.image_url && !laCO && <img src={b.image_url} alt={tr("Tài liệu của bài", "Document de l'exercice", "Exercise document")} loading="lazy" className="mx-auto mb-6 block w-full border border-solid border-[#111] object-contain" />}
+      {b.reading_text && (
+        <>
+          <h3 className="m-0 mb-2 text-[13px] font-extrabold uppercase tracking-wide text-[#111]" style={PHONG_THANH}>{tr("Văn bản gốc · câu chứa đáp án tô xanh", "Texte · réponses surlignées", "Source text · answers highlighted")}</h3>
+          <div className="de-van mb-6 p-5 text-[15px] leading-[1.45] sm:p-6">
+            <VanBanDapAn html={b.reading_text} ds={dsManh} onCo={(c) => setCoCho(new Set(c))} onBamCau={toiCau}
+              className="xl-to-duoc [&_strong:first-child]:block [&_p:first-child]:mb-4 [&_p:first-child]:text-center [&_p:first-child]:text-[20px] [&_p:first-child]:font-bold" />
+          </div>
+        </>
+      )}
+    </>
+  );
+  const cauHoi = ds.length ? (
+    <ol className="m-0 list-none space-y-7 p-0 text-[15.5px] leading-snug text-[#111]">
+      {ds.map(({ q, i }) => (
+        <React.Fragment key={q.id}>
+          {q.payload?.nhom && q.payload.nhom !== qs[i - 1]?.payload?.nhom && <li className="text-[20px] font-extrabold uppercase tracking-wide">{q.payload.nhom}</li>}
+          <CauXemLai q={q} i={i} exId={b.attempt_id} coCho={coCho.has(i + 1)} onChiCho={chiCho} laCO={laCO} onNghe={onNghe} />
+        </React.Fragment>
+      ))}
+    </ol>
+  ) : (
+    <p className="m-0 border border-solid border-[#166534] bg-[#f0fdf4] px-3 py-2 text-[14px] font-bold text-[#166534]">{tr("Bài này không có câu sai.", "Aucune erreur dans cet exercice.", "No mistakes in this exercise.")}</p>
+  );
+  const chanTrang = (
+    <div className="de-chan-trang mx-5 flex items-center justify-between gap-3 py-3 text-[12px] sm:mx-10">
+      <strong>FRACILE</strong><span className="truncate">{tieuDe}</span><span className="shrink-0 tabular-nums">Page {trang} sur {tongTrang}</span>
+    </div>
+  );
+  const dauTrang = <div className="de-dau-trang px-6 pb-3 pt-5 text-center text-[13px] uppercase">Corrigé – document réservé au candidat</div>;
+
+  if (chia && coNguLieu) {
+    return (
+      <div ref={goc} onMouseUp={khiNha} className="flex min-h-0 flex-1 gap-0 px-3 pb-3">
+        <section className="mcf-scroll min-h-0 overflow-y-auto pr-1" style={{ width: `${cfg.chia}%` }} aria-label={tr("Lời nghe / văn bản gốc", "Transcription / texte", "Transcript / source text")}>
+          <article className="de-giay">
+            {dauTrang}
+            <div className="px-5 pb-8 pt-5 sm:px-8" style={zoom}>{dauBai}{nguLieu}</div>
+          </article>
+        </section>
+        <VachKeo giaTri={cfg.chia} onDoi={(v) => setCfg({ chia: v })} khungRef={goc} />
+        <section className="mcf-scroll min-h-0 flex-1 overflow-y-auto pl-1" aria-label={tr("Bài làm của bạn và giải thích", "Votre copie et explications", "Your answers and explanations")}>
+          <article className="de-giay">
+            <div className="de-dau-trang px-6 pb-3 pt-5 text-center text-[13px] uppercase">{tr("Bài làm của bạn & « Vì sao »", "Votre copie et « Pourquoi »", "Your answers & \"Why\"")}</div>
+            <div className="px-5 pb-8 pt-5 sm:px-8" style={zoom}>{cauHoi}</div>
+            {chanTrang}
+          </article>
+        </section>
       </div>
-    </article>
+    );
+  }
+  return (
+    <div ref={goc} onMouseUp={khiNha} className="mcf-scroll min-h-0 flex-1 overflow-y-auto px-2 pb-12 sm:px-6">
+      <article className="de-giay mx-auto max-w-[840px]">
+        {dauTrang}
+        <div className="px-5 pb-8 pt-6 sm:px-14" style={zoom}>
+          {dauBai}
+          {nguLieu}
+          {cauHoi}
+        </div>
+        {chanTrang}
+      </article>
+    </div>
   );
 }
 
-/* `duLieu`: chỉ để /preview.html dựng màn này bằng dữ liệu giả, không gọi máy chủ. */
-export default function XemLaiBaiThi({ attemptIds, tieuDe = "", onDong, duLieu = null }) {
+/* `duLieu`: dữ liệu đã đọc sẵn (trang Kết quả đã gọi rpc cho báo cáo) hoặc dữ liệu giả của /preview.html.
+   `moTai`: { baiIdx, so } để mở thẳng tới một câu. */
+export default function XemLaiBaiThi({ attemptIds, tieuDe = "", onDong, duLieu = null, moTai = null }) {
   const [bai, setBai] = useState(duLieu);
   const [loi, setLoi] = useState("");
   const [chiSai, setChiSai] = useState(false);
-  const [idx, setIdx] = useState(0);
-  const khung = useRef(null);
+  const [idx, setIdx] = useState(moTai?.baiIdx ?? 0);
+  const [moCau, setMoCau] = useState(moTai?.so ?? null);
+  const [toc, setToc] = useState(1);
+  const [dich, setDich] = useState(false);
+  const [coDich, setCoDich] = useState(false);
+  const [bao, setBao] = useState("");
+  const [cfg, setCfgGoc] = useTuyChinhThi();
+  const [but, setBut] = useState(null);
+  const cfgCoBut = { ...cfg, but };
+  const setCfg = (x) => setCfgGoc(x);
+  const manRong = useManRong(1024);
   const khoa = useMemo(() => (attemptIds ?? []).join(","), [attemptIds]);
   useEffect(() => {
+    if (khoa) ghiSuKien("xem_loi_giai", { attemptId: attemptIds?.[0], duLieu: { nguon: "xem_lai_thi", so_luot: attemptIds?.length ?? 0 } });
     if (duLieu) return undefined;
-    ghiSuKien("xem_loi_giai", { attemptId: attemptIds?.[0], duLieu: { nguon: "xem_lai_thi", so_luot: attemptIds?.length ?? 0 } });
     let huy = false;
     docBaiThi(attemptIds).then((r) => { if (huy) return; if (r.ok) setBai(r.bai); else setLoi(r.thongBao); });
     return () => { huy = true; };
   }, [khoa]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    const thoat = (e) => { if (e.key === "Escape") onDong?.(); };
-    window.addEventListener("keydown", thoat);
-    return () => window.removeEventListener("keydown", thoat);
+    const thoatEsc = (e) => { if (e.key === "Escape" && !e.defaultPrevented) onDong?.(); };
+    window.addEventListener("keydown", thoatEsc);
+    return () => window.removeEventListener("keydown", thoatEsc);
   }, [onDong]);
+  /* Tốc độ áp cho mọi audio đang có trong studio (cả audio riêng từng câu TCF). */
+  const goc = useRef(null);
+  useEffect(() => { goc.current?.querySelectorAll("audio").forEach((a) => { a.playbackRate = toc; }); }, [toc, idx]);
 
-  /* Số phần như tờ đề (DELF, TCF Canada: CO 1, CE 2; TCF tout public: CO 1, MS 2, CE 3), số bài trong phần. */
   const ds = useMemo(() => {
     const coMS = (bai ?? []).some((b) => b.code === "MS"), dem = {};
     const SO = { CO: 1, MS: 2, CE: coMS ? 3 : 2 };
@@ -406,54 +537,86 @@ export default function XemLaiBaiThi({ attemptIds, tieuDe = "", onDong, duLieu =
     });
   }, [bai]);
   const chon = Math.min(idx, Math.max(0, ds.length - 1));
-  const sang = (k) => { setIdx(k); khung.current?.scrollTo({ top: 0 }); };
+  const sang = (k) => { setIdx(k); setMoCau(null); };
   const hien = ds[chon];
+  const coAudio = !!(hien && (hien.b.audio_url || hien.b.audio_luyen || (hien.b.questions ?? []).some((q) => q.payload?.audio)));
 
+  /* Lưu chữ đang bôi đen vào Sổ từ (bảng so_tu, loai 'tu'): onMouseDown chặn để nút không xoá vùng chọn. */
+  const luuSoTu = async () => {
+    const chu = String(window.getSelection()?.toString() ?? "").replace(/\s+/g, " ").trim();
+    if (!chu) { setBao(tr("Bôi đen một từ hoặc cụm từ trong bài trước đã.", "Sélectionnez d'abord un mot ou une expression.", "Select a word or phrase first.")); return; }
+    if (chu.length > 80) { setBao(tr("Chọn ngắn hơn: một từ hoặc cụm từ.", "Sélection trop longue : un mot ou une expression.", "Too long: pick a word or phrase.")); return; }
+    const r = await themTu({ exerciseId: hien?.b.exercise_id, tenBai: hien?.b.title, loai: "tu", tu: chu });
+    setBao(r ? tr(`Đã lưu « ${chu} » vào Sổ từ.`, `« ${chu} » ajouté au carnet.`, `Saved "${chu}" to your word list.`)
+      : tr("Chưa lưu được vào Sổ từ. Kiểm tra đăng nhập rồi thử lại.", "Impossible d'ajouter au carnet. Vérifiez la connexion.", "Couldn't save. Check you're signed in."));
+  };
+  useEffect(() => { if (!bao) return undefined; const h = setTimeout(() => setBao(""), 3500); return () => clearTimeout(h); }, [bao]);
+
+  const nutNho = "inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-md border border-solid border-[#bbb] bg-white px-2.5 text-[12px] font-bold text-[#333] hover:border-[#111]";
   return createPortal(
-    <div ref={khung} role="dialog" aria-modal="true" aria-label={tr("Xem lại bài thi", "Revoir ma copie", "Review my paper")} className="de-ban mcf-scroll fixed inset-0 z-[320] overflow-y-auto">
-      <div className="sticky top-0 z-10 border-0 border-b border-solid border-[#bbb] bg-white/95 backdrop-blur" style={{ fontFamily: '"Roboto Condensed", sans-serif' }}>
-        <div className="mx-auto flex max-w-[840px] flex-wrap items-center gap-3 px-4 py-2.5 text-[#111]">
+    <div ref={goc} role="dialog" aria-modal="true" aria-label={tr("Chữa đề tương tác", "Correction interactive", "Interactive review")}
+      className="de-ban fixed inset-0 z-[320] flex flex-col overflow-hidden" {...thuocTinhBan(cfg)}>
+      <div className="shrink-0 border-0 border-b border-solid border-[#bbb] bg-white/95 backdrop-blur" style={PHONG_THANH}>
+        <div className="flex flex-wrap items-center gap-2 px-3 py-2 text-[#111]">
+          <button type="button" onClick={onDong} aria-label={tr("Đóng", "Fermer", "Close")} className={nutNho}><X size={15} /> {tr("Đóng", "Fermer", "Close")}</button>
           <div className="min-w-0 flex-1">
-            <div className="text-[11px] font-bold uppercase tracking-[.12em] text-[#555]">{tr("Xem lại bài thi", "Revoir ma copie", "Review my paper")}</div>
-            <div className="truncate text-[15px] font-bold">{tieuDe || " "}</div>
+            <div className="text-[11px] font-bold uppercase tracking-[.12em] text-[#555]">{tr("Chữa đề tương tác", "Correction interactive", "Interactive review")}</div>
+            <div className="truncate text-[15px] font-bold">{tieuDe || " "}</div>
           </div>
           <label className="inline-flex cursor-pointer items-center gap-2 text-[13px] font-bold">
             <input type="checkbox" checked={chiSai} onChange={(e) => setChiSai(e.target.checked)} className="h-4 w-4 accent-[#111]" />
-            {tr("Chỉ xem câu sai và bỏ trống", "Seulement les erreurs", "Mistakes only")}
+            {tr("Chỉ xem câu sai & bỏ trống", "Erreurs et réponses vides", "Mistakes & blanks only")}
           </label>
-          <button type="button" onClick={onDong}
-            className="h-9 shrink-0 cursor-pointer rounded-md border border-solid border-[#999] bg-white px-4 text-xs font-bold text-[#333] hover:border-[#111]">
-            {tr("Đóng", "Fermer", "Close")}
+          {coAudio && (
+            <div role="group" aria-label={tr("Tốc độ audio", "Vitesse audio", "Audio speed")} className="inline-flex items-center gap-0.5 rounded-md border border-solid border-[#bbb] bg-white p-0.5">
+              <Gauge size={14} className="mx-1 text-[#555]" aria-hidden />
+              {TOC_DO.map((t) => (
+                <button key={t} type="button" onClick={() => setToc(t)} aria-pressed={toc === t}
+                  className={`h-7 cursor-pointer rounded border-0 px-2 text-[12px] font-bold tabular-nums ${toc === t ? "bg-[#111] text-white" : "bg-transparent text-[#333] hover:bg-[#eee]"}`}>{String(t).replace(".", ",")}x</button>
+              ))}
+            </div>
+          )}
+          {coDich && (
+            <label className="inline-flex cursor-pointer items-center gap-2 text-[13px] font-bold">
+              <input type="checkbox" checked={dich} onChange={(e) => setDich(e.target.checked)} className="h-4 w-4 accent-[#111]" />
+              {tr("Bản dịch tiếng Việt", "Traduction vietnamienne", "Vietnamese translation")}
+            </label>
+          )}
+          <div className="hidden md:block"><ThanhBut but={but} setBut={setBut} /></div>
+          <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={luuSoTu} className={nutNho} title={tr("Bôi đen một từ rồi bấm để lưu vào Sổ từ", "Sélectionnez un mot puis cliquez pour l'ajouter au carnet", "Select a word, then click to save it")}>
+            <BookmarkPlus size={14} /> {tr("Lưu vào Sổ từ", "Ajouter au carnet", "Save word")}
           </button>
+          <PopoverAa cfg={cfg} setCfg={setCfg} but={but} setBut={setBut} coBut />
         </div>
-      </div>
-
-      <div className="px-2 pb-12 pt-5 sm:px-6">
-        {loi && <p className="mx-auto m-0 max-w-[840px] bg-white p-4 text-sm font-semibold text-danger">{loi}</p>}
-        {!bai && !loi && <p className="mx-auto m-0 flex max-w-[840px] items-center gap-2 text-sm text-[#333]"><Loader2 size={16} className="animate-spin" /> {tr("Đang mở bài thi…", "Chargement de la copie…", "Loading the paper…")}</p>}
-        {bai && !bai.length && <p className="mx-auto m-0 max-w-[840px] bg-white p-4 text-sm text-[#333]">{tr("Không có phần trắc nghiệm nào để xem lại (Viết và Nói xem ở phiếu chấm).", "Aucune épreuve à revoir (écrit et oral : voir la fiche d'évaluation).", "Nothing to review (writing and speaking have their own feedback).")}</p>}
-
         {ds.length > 1 && (
-          <nav aria-label={tr("Các bài của bài thi", "Exercices de la copie", "Exercises")} className="mx-auto flex max-w-[840px] flex-wrap gap-1 px-2" style={{ fontFamily: '"Roboto Condensed", sans-serif' }}>
+          <nav aria-label={tr("Các bài của bài thi", "Exercices de la copie", "Exercises")} className="flex gap-1 overflow-x-auto px-3 no-scrollbar">
             {ds.map((x, j) => (
               <button key={x.b.attempt_id} type="button" onClick={() => sang(j)} aria-current={j === chon ? "step" : undefined}
-                className={`cursor-pointer rounded-t-md border border-b-0 border-solid px-4 py-2 text-sm font-bold uppercase ${j === chon ? "border-[#111] bg-white text-[#111]" : "border-[#aaa] bg-[#ececec] text-[#555] hover:bg-white"}`}>
-                {TEN_NGAN()[x.b.code] ?? x.b.code} · {tr("Bài", "Exercice", "Exercise")} {x.soBai}
+                className={`shrink-0 cursor-pointer rounded-t-md border border-b-0 border-solid px-3 py-1.5 text-[12.5px] font-bold uppercase ${j === chon ? "border-[#111] bg-white text-[#111]" : "border-[#ccc] bg-[#ececec] text-[#555] hover:bg-white"}`}>
+                {TEN_NGAN()[x.b.code] ?? x.b.code} · {tr("Bài", "Ex.", "Ex.")} {x.soBai}
               </button>
             ))}
           </nav>
         )}
+      </div>
+      {bao && <p role="status" className="m-0 shrink-0 bg-[#111] px-4 py-1.5 text-center text-[13px] font-bold text-white" style={PHONG_THANH}>{bao}</p>}
+
+      <div className="flex min-h-0 flex-1 flex-col pt-3">
+        {loi && <p className="mx-auto m-0 max-w-[840px] bg-white p-4 text-sm font-semibold text-danger">{loi}</p>}
+        {!bai && !loi && <p className="mx-auto m-0 flex max-w-[840px] items-center gap-2 text-sm text-[#333]"><Loader2 size={16} className="animate-spin" /> {tr("Đang mở bài thi…", "Chargement de la copie…", "Loading the paper…")}</p>}
+        {bai && !bai.length && <p className="mx-auto m-0 max-w-[840px] bg-white p-4 text-sm text-[#333]">{tr("Không có phần trắc nghiệm nào để xem lại (Viết và Nói xem ở phiếu chấm).", "Aucune épreuve à revoir (écrit et oral : voir la fiche d'évaluation).", "Nothing to review (writing and speaking have their own feedback).")}</p>}
         {hien && (
           <TrangBai key={hien.b.attempt_id} b={hien.b} soPhan={hien.soPhan} dauPhan={hien.dauPhan} soBai={hien.soBai}
-            chiSai={chiSai} trang={chon + 1} tongTrang={ds.length} tieuDe={tieuDe} />
+            chiSai={chiSai} trang={chon + 1} tongTrang={ds.length} tieuDe={tieuDe} chia={manRong && cfg.boCuc !== "mot"}
+            cfg={cfgCoBut} setCfg={setCfg} toc={toc} moCau={moCau} dich={{ bat: dich, bao: setCoDich }} />
         )}
         {ds.length > 1 && (
-          <div className="mx-auto mt-6 flex max-w-[840px] items-center gap-2" style={{ fontFamily: '"Roboto Condensed", sans-serif' }}>
+          <div className="flex shrink-0 items-center gap-2 border-0 border-t border-solid border-[#ccc] bg-white px-3 py-2" style={PHONG_THANH}>
             <button type="button" disabled={chon === 0} onClick={() => sang(chon - 1)}
-              className="inline-flex h-10 cursor-pointer items-center gap-1 rounded-none border-[1.5px] border-solid border-[#111] bg-white px-4 text-[13px] font-bold uppercase tracking-wide text-[#111] hover:bg-[#f2f2f2] disabled:invisible"><ChevronLeft size={15} /> {tr("Bài trước", "Précédent", "Previous")}</button>
+              className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-none border-[1.5px] border-solid border-[#111] bg-white px-3 text-[12.5px] font-bold uppercase text-[#111] hover:bg-[#f2f2f2] disabled:invisible"><ChevronLeft size={15} /> {tr("Bài trước", "Précédent", "Previous")}</button>
             <span className="flex-1 text-center text-[13px] italic text-[#444]">{chon + 1} / {ds.length}</span>
             <button type="button" disabled={chon === ds.length - 1} onClick={() => sang(chon + 1)}
-              className="inline-flex h-10 cursor-pointer items-center gap-1 rounded-none border-[1.5px] border-solid border-[#111] bg-[#111] px-4 text-[13px] font-bold uppercase tracking-wide text-white hover:bg-[#333] disabled:invisible">{tr("Bài sau", "Suivant", "Next")} <ChevronRight size={15} /></button>
+              className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-none border-[1.5px] border-solid border-[#111] bg-[#111] px-3 text-[12.5px] font-bold uppercase text-white hover:bg-[#333] disabled:invisible">{tr("Bài sau", "Suivant", "Next")} <ChevronRight size={15} /></button>
           </div>
         )}
       </div>
