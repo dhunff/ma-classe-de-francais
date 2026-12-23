@@ -386,6 +386,22 @@ function thongKeMau() {
 }
 import TcfCanada, { TcfPhap } from "./screens/exam/TcfCanada.jsx";
 import TuVung from "./screens/student/TuVung.jsx";
+import LoTrinh from "./screens/student/LoTrinh.jsx";
+import { CHU_DE as CD_LT } from "../scripts/lo-trinh/chu-de.mjs";
+import { A1 as A1_LT } from "../scripts/lo-trinh/chuong1-a1.mjs";
+/* Lộ trình thử: nội dung thật từ scripts/lo-trinh (thiếu các màn thêm sau), kết quả thì giả. */
+const LO_TRINH_THU = (() => {
+  const kho = [];
+  const chuDe = CD_LT.map((c) => ({ id: c.id, tenFr: c.fr, tenVi: c.vi, mau: c.mau,
+    man: [...(A1_LT[c.id] ?? []), ...c.man].map((m, i) => {
+      const id = `${c.id}-${i}`;
+      const tu = m.tu.map((x, j) => ({ id: `${id}-${j}`, man: id, matTruoc: x.fr, matSau: x.vi, loai: x.loai, chuDe: c.id }));
+      kho.push(...tu);
+      return { id, ten: m.ten, cap: m.cap, bat: true, soCau: 8, chuong: m.cap === "B1" ? 2 : m.cap === "B2" ? 3 : 1, tu };
+    }) }));
+  const kq = (ma, n) => Array.from({ length: n }, (_, i) => [`man:${ma}-${i}`, 3 - (i % 3)]);
+  return { lt: { chuDe, kho }, ketQua: new Map([...kq("moi-truong", 5), ...kq("nang-luong", 2), ...kq("binh-dang-gioi", 7), ["trum:binh-dang-gioi", 3]]) };
+})();
 import TabLuyenTap from "./screens/practice/TabLuyenTap.jsx";
 import ExamMode from "./screens/exam/ExamMode.jsx";
 import Student from "./screens/student/Student.jsx";
@@ -601,6 +617,45 @@ const VI = {
   /* Phải khớp đủ các khoá mà navItems.js dùng. Thiếu khoá nào thì t() trả về
      chính tên khoá, và thanh bên hiện "nav.todo" thay vì "Cần làm" — trang
      xem thử khi đó nói dối về diện mạo thật. */
+    path: {
+      subtitle_topics: "{c} tuyến métro là {c} chủ đề xã hội, {n} trạm từ vựng. Chọn một tuyến rồi qua từng trạm.",
+      topics: "Chủ đề",
+      subtitle: "Mỗi màn là một bộ flashcard. Qua màn để mở màn tiếp theo.",
+      stars: "{sao}/{tong} sao",
+      chapter: "Chương {ky}",
+      chapter_count: "{xong}/{n} trạm đã qua",
+      sk_CO: "Nghe",
+      sk_CE: "Đọc",
+      sk_PE: "Viết",
+      sk_PO: "Nói",
+      boss: "Thử thách cuối chương",
+      boss_of: "Thử thách chương {ky}",
+      boss_hint: "Qua hết các trạm của chương để mở",
+      locked: "Qua trạm trước để mở",
+      start: "Bắt đầu",
+      cards_n: "{n} thẻ",
+      empty_title: "Lộ trình còn trống",
+      empty_body: "Chưa có bộ flashcard công khai nào đủ 4 thẻ, nên chưa dựng được màn chơi. Lộ trình sẽ hiện ra khi giáo viên công khai bộ đầu tiên.",
+      load_error: "Không đọc được lộ trình. Kiểm tra mạng rồi tải lại trang.",
+      g_meaning: "Cụm này nghĩa là gì?",
+      g_french: "Chọn cách nói bằng tiếng Pháp",
+      g_match: "Ghép từng cụm với nghĩa của nó",
+      g_correct: "Chính xác!",
+      g_wrong: "Chưa đúng. Đáp án đúng:",
+      g_continue: "Tiếp tục",
+      g_quit: "Thoát",
+      g_win: "Qua màn!",
+      g_lose: "Hết tim rồi",
+      g_lose_body: "Chơi lại để qua màn — câu hỏi sẽ được xáo mới.",
+      g_mistakes: "Sai {n} lần",
+      g_retry: "Chơi lại",
+      g_back: "Về lộ trình",
+      g_saving: "Đang lưu kết quả…",
+      g_saved: "Đã lưu kết quả",
+      g_save_err: "Chưa lưu được kết quả: {msg}",
+      g_too_few: "Màn này có ít hơn 4 thẻ nên chưa đủ để chơi.",
+      g_combo: "Chuỗi {n}",
+    },
   nav: { dashboard: "Trang chủ", exercises: "Thư viện bài tập", students: "Theo dõi học sinh",
     practice: "Luyện thi", speak: "Nghe & Nói", grammar: "Học ngữ pháp", progress: "Tiến bộ VIP", calendar: "Lịch", settings: "Cài đặt",
     todo: "Cần làm", done: "Đã nộp", assigned: "Bài tập được giao", account: "Tài khoản", stats: "Thống kê", exam: "Thi thử", delf: "DELF-DALF", tcf: "TCF Canada", tcf_tp: "TCF Pháp", exams: "Đề thi thử", results: "Kết quả thi", decks: "Flashcard",
@@ -1543,6 +1598,7 @@ function Preview() {
     ["", "— màn hình phụ —"],
     ["/etudiant/danh-tinh", "Danh tính (avatar + @username)"],
     ["/etudiant/tu-vung", "Học từ vựng theo chủ đề"],
+    ["/etudiant/lo-trinh", "Lộ trình: bản đồ métro"],
     ["/etudiant/thong-bao", "Bảng thông báo"],
     ["/etudiant/auto-evaluation", "Tự chấm Production écrite"],
     ["/etudiant/tu-cham-noi", "Tự chấm Production orale"],
@@ -1796,6 +1852,7 @@ function Preview() {
           <Route path="/etudiant/tcf-canada" element={<><Controls /><TcfCanada name="Minh Anh" /></>} />
           <Route path="/etudiant/tcf-phap" element={<><Controls /><TcfPhap name="Minh Anh" /></>} />
           <Route path="/etudiant/tu-vung" element={<><Controls /><TuVung thu={{ ketQua: { "tv-do-an": { diem: 14, tong: 16 } } }} /></>} />
+          <Route path="/etudiant/lo-trinh" element={<><Controls /><LoTrinh thu={LO_TRINH_THU} /></>} />
           <Route path="/etudiant/tu-vung/:ma" element={<TuVung thu={{ ketQua: {} }} />} />
           <Route path="/etudiant/examen" element={<><Controls /><ExamMode name="Minh Anh" /></>} />
           <Route path="/etudiant/devoirs" element={<><Controls /><Student routeView="todo" name="Linh" exercises={exercises} submissions={submissions} setSubmissions={() => {}} accounts={[]} setAccounts={() => {}} refresh={() => {}} /></>} />

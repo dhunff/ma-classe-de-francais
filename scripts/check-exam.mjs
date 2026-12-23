@@ -680,6 +680,12 @@ t("đầu vào null không làm nổ", gomTheoKyNang(null).length, 0);
   t("dải đầu: có đủ màu cho các mục", mau.length >= 15, true);
   t("dải đầu: chữ trắng đạt 4,5:1 ở mọi chặng màu", nhat.map((x) => x.join(" ")).join(", "), "");
   const kieuCo = new Set([...mau.map((m) => m[1]), "ket_qua"]);
+  /* Lộ trình: chữ trắng nằm trên màu tuyến đã pha đen (dam) và trên bảng men. */
+  const metro = doc("shared/tuyenMetro.jsx"), pha = Number(metro.match(/\$\{mau\} (\d+)%, black/)?.[1]) / 100;
+  const mauTuyen = [...readFileSync(new URL("./lo-trinh/chu-de.mjs", import.meta.url), "utf8").matchAll(/mau: "(#[0-9A-F]{6})"/gi)].map((m) => m[1]);
+  const toi = (hex) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * pha).toString(16).padStart(2, "0")).join("");
+  t("lộ trình: đủ 16 màu tuyến", mauTuyen.length, 16);
+  t("lộ trình: chữ trắng đạt 4,5:1 trên màu tuyến và bảng men", [...mauTuyen.map(toi), metro.match(/MEN = "(#\w{6})"/)?.[1] ?? "#ffffff"].filter((h) => !(tuongPhan(h) >= 4.5)).join(", "), "");
   const TRANG = ["PracticeHub", "screens/practice/ChonKyThi", "screens/student/NguPhap", "screens/student/TuVung", "screens/student/ThuVienBoThe", "screens/student/LoTrinh", "screens/student/NgheNoi", "screens/student/TroChoiNhanh", "screens/student/ThachDau", "screens/student/Student", "screens/student/TienBoVip", "screens/student/OnHomNay", "screens/student/KiemTraDinhKy", "screens/student/BaiLuyenCuaToi", "screens/calendar/CalendarView", "screens/account/AccountPage", "screens/public/TrangPhapLy", "screens/dashboard/TeacherDashboard", ...["TeacherScreens", "ThongKe", "TangTruong", "GuiThongBao", "XemKhieuNai", "DuyetGoiY", "DuyetNhanCau", "DuyetNhap", "DanhSachDen", "ExamComposer", "DatNeo", "SoanBoThe", "BaoLoiNguPhap"].map((x) => `screens/teacher/${x}`)];
   const thieu = TRANG.filter((f) => { const s = doc(`${f}.jsx`), k = [...s.matchAll(/<DaiDauTrang kieu=(?:"(\w+)"|\{cuaToi \? "(\w+)" : "(\w+)"\})/g)].flatMap((m) => m.slice(1).filter(Boolean)); return !k.length || k.some((x) => !kieuCo.has(x)); });
   t("mọi mục học sinh và giáo viên dùng dải đầu chung, kiểu có thật", thieu.join(", "), "");
