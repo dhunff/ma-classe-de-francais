@@ -59,14 +59,14 @@ export default function XPBadge({ t }) {
   return (
     <Link id="tour-xp-badge" to="/etudiant/entrainement"
       title={tq ? (tq.hom_nay >= tq.tran_ngay ? t("xp.han_muc_day") + " " : "") + t("xp.han_muc", { d: tq.hom_nay, td: tq.tran_ngay, w: tq.tuan, tw: tq.tran_tuan }) : t("xp.topbar_title")}
-      className={`flex shrink-0 items-center gap-1 rounded-full border border-solid border-amber-200 bg-amber-50 px-2 py-1.5 min-[430px]:gap-1.5 min-[430px]:px-3 no-underline transition-all duration-300 hover:bg-amber-100 dark:border-amber-500/20 dark:bg-amber-500/10 dark:hover:bg-amber-500/20 ${nay ? "scale-110" : "scale-100"}`}>
-      <Star size={16} className="fill-amber-500/20 text-amber-500 dark:text-amber-400" />
+      className={`hidden shrink-0 items-center gap-1 rounded-full min-[350px]:flex border border-solid border-amber-200 bg-amber-50 px-2 py-1.5 min-[480px]:gap-1.5 min-[480px]:px-3 no-underline transition-all duration-300 hover:bg-amber-100 dark:border-amber-500/20 dark:bg-amber-500/10 dark:hover:bg-amber-500/20 ${nay ? "scale-110" : "scale-100"}`}>
+      <Star size={16} className="hidden fill-amber-500/20 text-amber-500 min-[375px]:block dark:text-amber-400" />
       <span className="text-sm font-bold tabular-nums text-amber-600 dark:text-amber-400">
         {hien.toLocaleString("vi-VN")}
       </span>
       <span className="sr-only">XP</span>
       {tq && (
-        <span aria-hidden className="hidden h-1.5 w-8 overflow-hidden min-[430px]:block rounded-full bg-amber-200/70 dark:bg-amber-500/20">
+        <span aria-hidden className="hidden h-1.5 w-8 overflow-hidden min-[480px]:block rounded-full bg-amber-200/70 dark:bg-amber-500/20">
           <span className="block h-full rounded-full bg-amber-500" style={{ width: Math.min(100, Math.round((tq.hom_nay / tq.tran_ngay) * 100)) + "%" }} />
         </span>
       )}

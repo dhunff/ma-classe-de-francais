@@ -75,7 +75,7 @@ export default function LangMenu({ lang, langs, onLang, t }) {
            hình không đọc emoji cờ — thiếu dòng này thì người dùng nghe được
            "Ngôn ngữ, nút" và không biết đang ở thứ tiếng nào. */
         aria-label={`${t("lang_label")}: ${currentLabel}`}
-        className="flex h-10 cursor-pointer items-center gap-1.5 rounded-full border-0 bg-transparent px-3 font-[inherit] text-sm font-bold text-ink transition-colors hover:bg-surface2 focus:outline-none focus:ring-2 focus:ring-primary/40"
+        className="flex h-10 cursor-pointer items-center gap-1.5 rounded-full border-0 bg-transparent px-2 min-[480px]:px-3 font-[inherit] text-sm font-bold text-ink transition-colors hover:bg-surface2 focus:outline-none focus:ring-2 focus:ring-primary/40"
       >
         {/* Chỉ còn lá cờ, bỏ mã ngắn. Windows không có glyph cờ nên vẽ 🇻🇳
             thành hai chữ cái chỉ vùng "VN" — đứng cạnh mã ngắn "VN" thì nút
@@ -84,7 +84,7 @@ export default function LangMenu({ lang, langs, onLang, t }) {
             đọc màn hình, vốn không đọc được emoji cờ. */}
         <span aria-hidden className="text-base leading-none">{flag}</span>
         <ChevronDown size={14} aria-hidden
-          className={`text-soft transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
+          className={`hidden text-soft transition-transform duration-200 min-[480px]:block ${open ? "rotate-180" : ""}`} />
       </button>
 
       {open && (

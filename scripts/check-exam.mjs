@@ -650,8 +650,9 @@ t("đầu vào null không làm nổ", gomTheoKyNang(null).length, 0);
   t("nhãn Câu N: nowrap + inline-flex + lề", /\.de-dap-nhan \{[^}]*inline-flex[^}]*white-space: nowrap[^}]*margin: 0 \.25rem/.test(css), true);
   const tb = readFileSync(new URL("../src/layout/Topbar.jsx", import.meta.url), "utf8");
   const xp = readFileSync(new URL("../src/layout/XPBadge.jsx", import.meta.url), "utf8");
-  t("topbar < 430px: gap-1, vạch ngăn ẩn", /gap-1 min-\[430px\]:gap-1\.5/.test(tb) && /hidden h-6 w-px[^"]*min-\[430px\]:block/.test(tb), true);
-  t("pill XP < 430px: px-2, ẩn vạch hạn mức", /px-2 py-1\.5 min-\[430px\]:gap-1\.5 min-\[430px\]:px-3/.test(xp) && /hidden h-1\.5 w-8[^"]*min-\[430px\]:block/.test(xp), true);
+  t("topbar < 480px: gap-1, vạch ngăn ẩn", /gap-1 min-\[480px\]:gap-1\.5/.test(tb) && /hidden h-6 w-px[^"]*min-\[480px\]:block/.test(tb), true);
+  t("topbar: cụm nút không co, học sinh màn hẹp ẩn tiêu đề (23/12, nút kính lúp)", /ml-auto flex shrink-0/.test(tb) && /max-\[519px\]:sr-only/.test(tb), true);
+  t("pill XP < 480px: px-2, ẩn vạch hạn mức", /px-2 py-1\.5 min-\[480px\]:gap-1\.5 min-\[480px\]:px-3/.test(xp) && /hidden h-1\.5 w-8[^"]*min-\[480px\]:block/.test(xp), true);
   const bc = boChuThichJs(readFileSync(new URL("../src/screens/exam/BaoCaoThi.jsx", import.meta.url), "utf8"));
   t("bản đồ câu: nhãn bài là dòng riêng trên điện thoại", /w-full shrink-0 text-\[11px\][^"]*sm:w-24/.test(bc), true);
 }

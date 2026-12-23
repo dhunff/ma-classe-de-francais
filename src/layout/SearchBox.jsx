@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Search, BookOpen, User, Loader2, Headphones, PenLine, Mic, Puzzle, BookA, Languages, Gamepad2, Compass, X, History } from "lucide-react";
+import { createPortal } from "react-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import { ArrowLeft, Search, BookOpen, User, Loader2, Headphones, PenLine, Mic, Puzzle, BookA, Languages, Gamepad2, Compass, X, History } from "lucide-react";
 import { tr } from "../shared/i18n.jsx";
 import { useMucTim, useTimHocSinh } from "../shared/timKiem.js";
 import { timTrong, manhKhop } from "../shared/timKiemLuat.js";
@@ -9,7 +10,9 @@ import { timTrong, manhKhop } from "../shared/timKiemLuat.js";
  *
  * Tìm trang, bài học (ngữ pháp, từ vựng), bài tập, trò chơi; giáo viên thêm học sinh. Kết quả khớp nhất đứng đầu và
  * được chọn sẵn, Enter là mở. Ctrl+K (⌘K) để vào ô. Bài tập mở qua state `moBai`, học sinh qua `moHocSinh`.
- * Khách chưa đăng nhập: ô vẫn hiện, bảng nhắc đăng nhập. */
+ * Khách chưa đăng nhập: ô vẫn hiện, bảng nhắc đăng nhập.
+ * Màn dưới 1024 px: thanh trên chỉ có nút kính lúp, bấm thì ô tìm (`OTim full`) phủ cả màn hình. Mỗi lúc chỉ
+ * dựng MỘT ô, vì hai ô cùng sống là giáo viên hỏi máy chủ hai lần cho mỗi từ. */
 const HINH = { "Écoute": Headphones, "Lecture": BookOpen, "Production écrite": PenLine, "Écriture": PenLine, "Production orale": Mic,
   "Grammaire": Puzzle, "Vocabulaire": BookA, "Traduction": Languages, np: Puzzle, tv: BookA };
 const hinhCua = (x) => ({ trang: Compass, tro: Gamepad2, hs: User }[x.loai] ?? HINH[x.hinh] ?? BookOpen);
@@ -55,10 +58,57 @@ function Dong({ x, trung, tu, i, chon, onChon, onMo }) {
 const TieuDe = ({ children }) => <p className="m-0 px-3 pb-1 pt-2 text-xs font-bold text-soft">{children}</p>;
 const Loi = ({ children }) => <p className="m-0 px-3 py-2 text-sm text-danger">{children}</p>;
 
-export default function SearchBox({ session, query, onQuery, t }) {
-  const nav = useNavigate();
+const DANG_LAM_BAI = "[data-che-do-thi],[data-man-doc]";
+const laCtrlK = (e) => (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "k";
+const RONG = "(min-width: 1024px)";   // mốc `lg` của Tailwind
+
+function useManRong() {
+  const [rong, setRong] = useState(() => window.matchMedia(RONG).matches);
+  useEffect(() => {
+    const m = window.matchMedia(RONG);
+    const doi = () => setRong(m.matches);
+    doi(); m.addEventListener("change", doi);
+    return () => m.removeEventListener("change", doi);
+  }, []);
+  return rong;
+}
+
+export default function SearchBox(props) {
+  const rong = useManRong();
+  return rong ? <OTim {...props} /> : <TimManHep {...props} />;
+}
+
+function TimManHep(props) {
   const [mo, setMo] = useState(false);
-  const [daCham, setDaCham] = useState(false);
+  const nut = useRef(null);
+  const { key } = useLocation();
+  const { onQuery } = props;
+  useEffect(() => { setMo(false); }, [key]);   // đổi trang (kể cả nút Back của máy) thì đóng
+  useEffect(() => {
+    const tat = (e) => { if (laCtrlK(e) && !document.querySelector(DANG_LAM_BAI)) { e.preventDefault(); setMo(true); } };
+    document.addEventListener("keydown", tat);
+    return () => document.removeEventListener("keydown", tat);
+  }, []);
+  const dong = () => { setMo(false); onQuery(""); nut.current?.focus(); };
+  return (
+    <>
+      <button ref={nut} type="button" onClick={() => setMo(true)} aria-label={tr("Tìm kiếm", "Rechercher", "Search")} aria-haspopup="dialog" aria-expanded={mo}
+        className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-soft transition-colors hover:bg-surface2 hover:text-ink">
+        <Search size={19} />
+      </button>
+      {mo && createPortal(
+        <div role="dialog" aria-modal="true" aria-label={tr("Tìm kiếm", "Rechercher", "Search")} className="fixed inset-x-0 top-0 z-[60] h-[100dvh] bg-surface font-sans text-ink">
+          <OTim {...props} full onDong={dong} />
+        </div>, document.body)}
+    </>
+  );
+}
+
+function OTim({ session, query, onQuery, t, full = false, onDong }) {
+  const nav = useNavigate();
+  const [moBang, setMo] = useState(false);
+  const mo = full || moBang;
+  const [daCham, setDaCham] = useState(full);
   const [chon, setChon] = useState(0);
   const [moRong, setMoRong] = useState({});
   const goc = useRef(null), o = useRef(null), khung = useRef(null);
@@ -80,22 +130,23 @@ export default function SearchBox({ session, query, onQuery, t }) {
   const gan = useMemo(() => (mo && !coTu && session ? docGan(session) : []), [mo, coTu, session]);
   const phang = coTu ? nhom.flatMap((n) => n.hien) : gan.map((x) => ({ x }));
 
+  useEffect(() => { if (full) o.current?.focus(); }, [full]);
   useEffect(() => { setChon(0); setMoRong({}); if (khung.current) khung.current.scrollTop = 0; }, [query]);
   useEffect(() => {
+    if (full) return undefined;
     const ngoai = (e) => { if (goc.current && !goc.current.contains(e.target)) setMo(false); };
     const tat = (e) => {
-      if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== "k") return;
-      if (!o.current?.offsetParent || document.querySelector("[data-che-do-thi],[data-man-doc]")) return;   // ô đang ẩn hoặc đang làm bài
+      if (!laCtrlK(e) || !o.current?.offsetParent || document.querySelector(DANG_LAM_BAI)) return;   // ô đang ẩn hoặc đang làm bài
       e.preventDefault(); o.current.focus(); o.current.select();
     };
     document.addEventListener("mousedown", ngoai);
     document.addEventListener("keydown", tat);
     return () => { document.removeEventListener("mousedown", ngoai); document.removeEventListener("keydown", tat); };
-  }, []);
+  }, [full]);
 
   const moKetQua = (x) => {
     ghiGan(session, x);
-    setMo(false); onQuery(""); o.current?.blur();
+    setMo(false); onQuery(""); o.current?.blur(); onDong?.();
     if (x.loai === "hs") nav("/professeur/eleves", { state: { moHocSinh: x.ten } });
     else if (x.den) nav(x.den);
     else if (gv) nav("/professeur/exercices", x.giao ? undefined : { state: { moBai: x.id } });
@@ -105,7 +156,7 @@ export default function SearchBox({ session, query, onQuery, t }) {
 
   const phim = (e) => {
     if (e.nativeEvent.isComposing) return;   // bộ gõ tiếng Việt đang ghép chữ
-    if (e.key === "Escape") { if (query) onQuery(""); else { setMo(false); o.current?.blur(); } return; }
+    if (e.key === "Escape") { if (query) onQuery(""); else if (full) onDong(); else { setMo(false); o.current?.blur(); } return; }
     if (!phang.length) return;
     if (e.key === "ArrowDown") { e.preventDefault(); toi((chon + 1) % phang.length); }
     else if (e.key === "ArrowUp") { e.preventDefault(); toi(chon <= 0 ? phang.length - 1 : chon - 1); }
@@ -119,8 +170,13 @@ export default function SearchBox({ session, query, onQuery, t }) {
     : tr("Tìm bài tập, bài học…", "Rechercher un exercice, une leçon…", "Search exercises, lessons…");
 
   return (
-    <div ref={goc} className="relative hidden lg:block">
-      <label className="relative flex items-center">
+    <div ref={goc} className={full ? "flex h-full flex-col" : "relative"}>
+      <div className={full ? "flex shrink-0 items-center gap-1 border-0 border-b border-solid border-line px-2 py-2.5" : ""}>
+      {full && (
+        <button type="button" onClick={onDong} aria-label={tr("Đóng tìm kiếm", "Fermer la recherche", "Close search")}
+          className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-ink"><ArrowLeft size={20} /></button>
+      )}
+      <label className={`relative flex items-center ${full ? "min-w-0 flex-1" : ""}`}>
         <Search size={16} className="pointer-events-none absolute left-3 text-soft" />
         <span className="sr-only">{nhan}</span>
         <input
@@ -134,7 +190,9 @@ export default function SearchBox({ session, query, onQuery, t }) {
           placeholder={nhan}
           role="combobox" aria-expanded={mo} aria-controls="tim-ket-qua" aria-autocomplete="list"
           aria-activedescendant={mo && phang.length ? `tim-${chon}` : undefined}
-          className="h-10 w-56 rounded-md border border-solid border-line bg-surface2 pl-9 pr-16 font-sans text-sm text-ink transition-colors placeholder:text-soft focus:border-primary focus:outline-none xl:w-72 [&::-webkit-search-cancel-button]:hidden"
+          enterKeyHint="go"
+          /* Màn hẹp dùng chữ 16 px: nhỏ hơn thì iPhone tự phóng to trang khi chạm vào ô. */
+          className={`${full ? "h-11 w-full text-base" : "h-10 w-56 text-sm xl:w-72"} rounded-md border border-solid border-line bg-surface2 pl-9 pr-16 font-sans text-ink transition-colors placeholder:text-soft focus:border-primary focus:outline-none [&::-webkit-search-cancel-button]:hidden`}
         />
         <span className="absolute right-2 flex items-center gap-1">
           {coTu && tai && <Loader2 size={15} className="animate-spin text-soft" />}
@@ -142,15 +200,17 @@ export default function SearchBox({ session, query, onQuery, t }) {
             <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => { onQuery(""); o.current?.focus(); }}
               aria-label={tr("Xoá chữ đã gõ", "Effacer", "Clear")}
               className="grid h-7 w-7 cursor-pointer place-items-center rounded-md border-0 bg-transparent text-soft hover:text-ink"><X size={15} /></button>
-          ) : (
+          ) : !full && (
             <kbd aria-hidden className="pointer-events-none rounded-md border border-solid border-line bg-surface px-1.5 py-0.5 font-sans text-[11px] font-semibold text-soft">Ctrl K</kbd>
           )}
         </span>
       </label>
+      </div>
 
       {mo && (
-        <div ref={khung} id="tim-ket-qua" role="listbox" aria-label={nhan} onMouseDown={(e) => e.preventDefault()}
-          className="absolute right-0 top-full z-50 mt-2 max-h-[70vh] w-96 overflow-y-auto rounded-2xl border border-solid border-line bg-surface p-1.5 shadow-[0_20px_50px_rgb(0,0,0,0.22)] xl:w-[28rem]">
+        <div ref={khung} id="tim-ket-qua" role="listbox" aria-label={nhan} onMouseDown={(e) => { if (!full) e.preventDefault(); }}
+          className={full ? "min-h-0 flex-1 overflow-y-auto overscroll-contain p-1.5 pb-8"
+            : "absolute right-0 top-full z-50 mt-2 max-h-[70vh] w-96 overflow-y-auto rounded-2xl border border-solid border-line bg-surface p-1.5 shadow-[0_20px_50px_rgb(0,0,0,0.22)] xl:w-[28rem]"}>
           {!session ? (
             <p className="m-0 px-3 py-3 text-sm text-soft">{t("search.need_login")}</p>
           ) : !coTu ? (

@@ -37,8 +37,8 @@ export default function Topbar({
 
        Góc bo đồng tâm với tấm thẻ: thẻ bo 2.5rem, thanh cách mép 0.75rem nên bo
        1.75rem. Đổi một trong ba số này thì phải đổi cả hai số kia. */
-    <header className="mcf-rise relative z-30 shrink-0 p-3 pb-0" style={{ "--mcf-delay": "60ms" }}>
-      <div className="relative flex h-16 items-center gap-2 rounded-2xl bg-surface md:rounded-[1.75rem] bg-[linear-gradient(100deg,rgb(var(--mcf-primary-rgb)/0.14)_0%,rgb(var(--mcf-primary-rgb)/0.03)_38%,transparent_64%)] px-3 shadow-[0_10px_28px_rgb(var(--mcf-primary-rgb)/0.14)] ring-1 ring-primary/10 md:gap-3 md:px-5">
+    <header className="mcf-rise relative z-30 shrink-0 p-2 pb-0 min-[375px]:p-3 min-[375px]:pb-0" style={{ "--mcf-delay": "60ms" }}>
+      <div className="relative flex h-16 items-center gap-2 rounded-2xl bg-surface md:rounded-[1.75rem] bg-[linear-gradient(100deg,rgb(var(--mcf-primary-rgb)/0.14)_0%,rgb(var(--mcf-primary-rgb)/0.03)_38%,transparent_64%)] px-1.5 shadow-[0_10px_28px_rgb(var(--mcf-primary-rgb)/0.14)] ring-1 ring-primary/10 min-[375px]:px-3 md:gap-3 md:px-5">
         <button
           type="button"
           onClick={onOpenMenu}
@@ -49,7 +49,7 @@ export default function Topbar({
         </button>
 
         {title && (
-          <div className="flex min-w-0 shrink items-center gap-3">
+          <div className={`flex min-w-0 shrink items-center gap-3 ${session?.role === "eleve" ? "max-[519px]:sr-only md:max-[859px]:sr-only" : ""}`}>
             <span aria-hidden className="hidden h-9 w-1.5 shrink-0 rounded-full bg-gradient-to-b from-primary to-violet-500 md:block" />
             <div className="min-w-0">
               <h1 className="m-0 truncate text-base font-extrabold leading-tight tracking-tight text-ink md:text-xl">{title}</h1>
@@ -58,8 +58,10 @@ export default function Topbar({
           </div>
         )}
 
-        {/* 22/12, Phần 4: màn < 430px (390 × 844) thì khoảng cách gap-1 và bỏ vạch ngăn, để ảnh đại diện góc phải luôn hiện trọn. */}
-        <div className="ml-auto flex min-w-0 items-center gap-1 min-[430px]:gap-1.5 md:gap-2">
+        {/* 22/12, Phần 4: màn < 480px thì khoảng cách gap-1 và bỏ vạch ngăn, để ảnh đại diện góc phải luôn hiện trọn.
+            23/12: thêm nút kính lúp nên dưới 375px lề thanh hẹp lại, mũi tên ngôn ngữ (< 480px) và ngôi sao XP (< 375px) ẩn đi;
+            cụm này KHÔNG co (co là ảnh đại diện tràn ra ngoài), và học sinh < 520px hoặc 768 đến 859px (có thanh bên) thì tiêu đề chỉ còn cho trình đọc màn hình. */}
+        <div className="ml-auto flex shrink-0 items-center gap-1 min-[480px]:gap-1.5 md:gap-2">
           <SearchBox session={session} query={query} onQuery={onQuery} t={t} />
 
           <div className="flex items-center rounded-full bg-surface2 p-0.5">
@@ -83,7 +85,7 @@ export default function Topbar({
               ]} />
               {/* XP ngay trước ảnh đại diện — chỉ học sinh có số dư XP. */}
               {session?.role === "eleve" && <XPBadge t={t} />}
-              <span aria-hidden className="mx-1 hidden h-6 w-px shrink-0 bg-line min-[430px]:block" />
+              <span aria-hidden className="mx-1 hidden h-6 w-px shrink-0 bg-line min-[480px]:block" />
               <AvatarMenu
                 session={session}
                 t={t}
