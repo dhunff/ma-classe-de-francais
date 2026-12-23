@@ -209,7 +209,7 @@ export function DemNguoc({ onXong }) {
   }, []);
   return (
     <button type="button" onClick={() => cb.current()} aria-label={tr("Bỏ qua đếm ngược", "Passer le décompte", "Skip the countdown")} className="grid h-full w-full cursor-pointer place-items-center border-0 bg-transparent font-sans text-white">
-      <span aria-hidden key={so} className="mcf-dem-so text-[7rem] font-black leading-none">{so}</span>
+      <span aria-hidden key={so} className="mcf-tc-dem text-[7rem] font-black leading-none">{so}</span>
     </button>
   );
 }

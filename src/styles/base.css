@@ -519,12 +519,30 @@ mark.de-dap.de-dap-nhay { background: #4ade80; outline: 2px solid #166534; }
 @keyframes mcfTauChay { to { transform: translateX(120%); } }
 .mcf-tau-chay { animation: mcfTauChay .9s cubic-bezier(.55,0,.8,.2) forwards; }
 /* Khung chung trò chơi (23/12): số đếm ngược, « +10 » bay lên, và ván tạm dừng thì mọi hoạt ảnh đứng lại. */
-@keyframes mcfDemSo { 0% { transform: scale(1.6); opacity: 0; } 35% { transform: scale(1); opacity: 1; } 75% { opacity: 1; } 100% { transform: scale(1); opacity: .15; } }
-.mcf-dem-so { animation: mcfDemSo .6s cubic-bezier(.22,1,.36,1) both; }
+@keyframes mcfTcDem { 0% { transform: scale(1.6); opacity: 0; } 35% { transform: scale(1); opacity: 1; } 75% { opacity: 1; } 100% { transform: scale(1); opacity: .15; } }
+.mcf-tc-dem { animation: mcfTcDem .6s cubic-bezier(.22,1,.36,1) both; }
 @keyframes mcfCongBay { 0% { transform: translateY(6px); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(-20px); opacity: 0; } }
 .mcf-cong-bay { animation: mcfCongBay .8s ease-out both; }
 .mcf-tam, .mcf-tam * { animation-play-state: paused !important; }
-@media (prefers-reduced-motion: reduce) { .mcf-dem-so { animation: none; } .mcf-cong-bay { display: none; } }
+@media (prefers-reduced-motion: reduce) { .mcf-tc-dem { animation: none; } .mcf-cong-bay { display: none; } }
+/* Trò chơi, đợt 2 (23/12): tàu rời ga, băng quay, giọt vỡ, hoa mọc, thẻ mới nhấc khỏi chồng thư. */
+@keyframes mcfTauRoi { 0% { transform: none; } 12% { transform: translateX(8px); } 100% { transform: translateX(-115%); } }
+.mcf-tau-roi { animation: mcfTauRoi .7s cubic-bezier(.55,0,.8,.2) forwards; }
+@keyframes mcfQuayTrai { to { transform: rotate(-360deg); } }
+.mcf-banh-xe { transform-box: fill-box; transform-origin: center; animation: mcfQuayTrai .4s linear infinite; }
+.mcf-cuon-bang { animation: mcfQuayTrai 2.4s linear infinite; }
+@keyframes mcfKhoiTau { from { transform: none; opacity: 1; } to { transform: translate(26px, -14px) scale(1.5); opacity: 0; } }
+.mcf-khoi-tau { transform-box: fill-box; transform-origin: center; animation: mcfKhoiTau .5s ease-out infinite; }
+@keyframes mcfGaTruot { from { transform: translateX(33.33%); } to { transform: none; } }
+.mcf-ga-truot { animation: mcfGaTruot .5s cubic-bezier(.22,1,.36,1) both; }
+@keyframes mcfTiaNuoc { from { transform: translate(-50%, -50%) scale(1.2); opacity: 1; } to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.3); opacity: 0; } }
+.mcf-tia-nuoc { animation: mcfTiaNuoc .5s cubic-bezier(.2,.8,.3,1) both; }
+@keyframes mcfHoaMoc { from { transform: scale(.2, 0); } to { transform: none; } }
+.mcf-hoa-moc { transform-origin: 50% 100%; animation: mcfHoaMoc .45s .12s cubic-bezier(.34,1.56,.64,1) both; }
+.mcf-hoa-than { transform-origin: 12px 36px; transition: transform .5s ease-in; }
+@keyframes mcfNhacThu { from { transform: translateY(10px) scale(.95); } to { transform: none; } }
+.mcf-nhac-thu { animation: mcfNhacThu .2s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .mcf-tau-roi, .mcf-banh-xe, .mcf-cuon-bang, .mcf-khoi-tau, .mcf-ga-truot, .mcf-hoa-moc, .mcf-nhac-thu { animation: none; } .mcf-tia-nuoc { display: none; } .mcf-hoa-than { transition: none; } }
 
 /* Đố vui (31/10): bản đồ Tour de France. Nền game luôn tối nên màu viết thẳng, không đảo theo chủ đề. */
 .mcf-dv-dat { fill: #2a1b66; stroke: #8b7bd8; stroke-width: .35; stroke-linejoin: round; }

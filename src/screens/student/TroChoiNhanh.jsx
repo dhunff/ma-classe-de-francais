@@ -1,6 +1,6 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Check, Droplet, Drama, Ear, Flower2, Hand, Heart, Loader2, Mail, Mailbox, PenTool, Play, RadioTower, RotateCcw, Scale, Swords, Target, TrainFront, Trophy, Undo2, Volume2, X, Zap } from "lucide-react";
+import { ArrowLeft, Check, Droplet, Drama, Ear, Hand, Heart, Loader2, Mail, Mailbox, PenTool, Play, RadioTower, RotateCcw, Scale, Swords, Target, TrainFront, Trophy, Volume2, X, Zap } from "lucide-react";
 import { PhatAm } from "./NgheNoi.jsx";
 import { soCau } from "../../../supabase/functions/_shared/soCau.js";
 import ThamTu from "./thamTu/ThamTu.jsx";
@@ -23,8 +23,9 @@ import { MUC_CHOI, khopCap, docDanhTuGioi, docMuaChu, phuongAnNghia, docCauNghe,
 import { ngauNhien, datHat, boHat, hatMoi } from "../../shared/ngauNhien.js";
 import { dsDauTroChoi, taoDauTroChoi, nopDauTroChoi, loiDau } from "../../shared/troChoiDau.js";
 import { useGiuPhongThi } from "../exam/LuotThi.jsx";
-import { nhanChuoi, laHoaToc, diemGioiTinh, diemPhan, diemMuaChu, diemXepCau, diemGhepBang, diemKhoanh, DIEM_THAY, diemMatThu, thuongPin, diemSanKhau, chiaToa, phuongAnSua } from "../../shared/troChoiLuat.js";
-import { KhungCtx, useKhung, useKetQua, useSan, useDongHo, useHen, useDaTroi, useAmTam, ChiSo, DongHo, Diem, Mang, BaoKetQua, LoiGiai, ThanhChoi, TamChe, HoiThoat, HopLuat, ManKetQua } from "./khungTroChoi.jsx";
+import { nhanChuoi, laHoaToc, diemGioiTinh, diemPhan, diemMuaChu, diemXepCau, diemGhepBang, diemKhoanh, DIEM_THAY, diemMatThu, thuongPin, diemSanKhau, chiaToa, phuongAnSua, laThu, CACH_LAP, quyTacDuoi, chiaCuon, toaSai, tauDung, soLan, viTriNgang, chonLan } from "../../shared/troChoiLuat.js";
+import { KhungCtx, useKhung, useKetQua, useSan, useDongHo, useHen, useDaTroi, useAmTam, giamChuyenDong, ChiSo, DongHo, Diem, Mang, BaoKetQua, LoiGiai, ThanhChoi, TamChe, HoiThoat, HopLuat, ManKetQua } from "./khungTroChoi.jsx";
+import { DauTau, BanhToa, CuonBang, SongAm, HoaVuon, TiaVo } from "./hinhTroChoi.jsx";
 import { ChonCheDo, ChonKieu, ChonMuc, TheLoiThach, KetQuaDau, DauTruong } from "./DauTroChoi.jsx";
 /* Ba trò chơi nhanh (27/10, migration 168). /etudiant/tro-choi là sảnh, /etudiant/tro-choi/:ma
  * là một trò. Câu hỏi dựng từ kho có sẵn (xem shared/troChoiNhanh.js); điểm, kỷ lục và XP
@@ -399,6 +400,12 @@ const TrongKho = () => (
 );
 
 /* ─────────── 1. Le hay La ─────────── */
+const loiGiong = (w) => {
+  const q = quyTacDuoi(w.tu, w.mao);
+  if (!q) return null;
+  return q.ngoaiLe ? tr(`Đuôi -${q.duoi} thường là ${q.giong}, riêng « ${q.ngoaiLe} » là ngoại lệ.`, `Les noms en -${q.duoi} prennent souvent ${q.giong}, mais « ${q.ngoaiLe} » fait exception.`, `Nouns in -${q.duoi} usually take ${q.giong}, but “${q.ngoaiLe}” is an exception.`)
+    : tr(`Đuôi -${q.duoi}: thường là ${q.giong}.`, `Les noms en -${q.duoi} : souvent ${q.giong}.`, `Nouns in -${q.duoi}: usually ${q.giong}.`);
+};
 function GioiTinh({ cap, he, onXong }) {
   const GIAY = Math.round(60 * (he?.gio ?? 1));
   const ds = useKho(docDanhTuGioi, cap);
@@ -408,7 +415,9 @@ function GioiTinh({ cap, he, onXong }) {
   const [dung, setDung] = useState(0);
   const [tong, setTong] = useState(0);
   const [loe, setLoe] = useState(null);          // { ok, mao } hiệu ứng sau khi chọn
+  const [dau, setDau] = useState(null);          // con dấu bưu điện mỗi 5 lá liền: { n, id }
   const ref = useRef({ diem: 0, dung: 0, tong: 0 });
+  const chen = useRef({});                        // lá sai quay lại: { vị trí: từ } (ván Thách đấu: luôn rỗng)
   const { tam, khoa, laDau, bao, ghiSai } = useKhung();
   const hen = useHen();
   const xemGiai = !!loe && !loe.ok;
@@ -419,7 +428,7 @@ function GioiTinh({ cap, he, onXong }) {
 
   const chon = useCallback((mao) => {
     if (!ds?.length || het.current || loe || khoa) return;
-    const w = ds[i % ds.length];
+    const w = laThu(ds, i, chen.current);
     const ok = w.mao === mao;
     const c = ok ? chuoi + 1 : 0;
     const them = ok ? diemGioiTinh(c, i) : 0;
@@ -427,83 +436,111 @@ function GioiTinh({ cap, he, onXong }) {
     setChuoi(c); setDiem(ref.current.diem); setDung(ref.current.dung); setTong(ref.current.tong);
     phat(ok ? (c > 0 && c % 5 === 0 ? "combo" : "dung") : "sai");
     bao(ok, `${w.mao} ${w.tu}`);
-    if (!ok) ghiSai({ fr: `${w.mao} ${w.tu}`, nghia: w.vi, giai: w.mao === "le" ? tr("Danh từ giống đực", "Nom masculin", "Masculine noun") : tr("Danh từ giống cái", "Nom féminin", "Feminine noun") });
+    if (!ok) {
+      ghiSai({ fr: `${w.mao} ${w.tu}`, nghia: w.vi, giai: loiGiong(w) ?? (w.mao === "le" ? tr("Danh từ giống đực", "Nom masculin", "Masculine noun") : tr("Danh từ giống cái", "Nom féminin", "Feminine noun")) });
+      if (!laDau && !Object.values(chen.current).includes(w)) chen.current[i + CACH_LAP] = w;
+    }
+    if (ok && c % 5 === 0) { const id = i; setDau({ n: nhanChuoi(c), id }); hen(() => setDau((d) => (d?.id === id ? null : d)), 1100); }
     setLoe({ ok, mao: w.mao });
     if (ok) hen(sang, 280);
-  }, [ds, i, chuoi, loe, khoa, het, hen, sang, bao, ghiSai]);
+  }, [ds, i, chuoi, loe, khoa, laDau, het, hen, sang, bao, ghiSai]);
 
   useEffect(() => {
-    const k = (e) => { if (e.key === "ArrowLeft" || e.key === "1") chon("le"); if (e.key === "ArrowRight" || e.key === "2") chon("la"); };
+    const k = (e) => { if (e.repeat) return; if (e.key === "ArrowLeft" || e.key === "1") chon("le"); if (e.key === "ArrowRight" || e.key === "2") chon("la"); };
     window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
   }, [chon]);
 
   if (!ds || ds === HONG) return <Dang loi={ds === HONG} chu={tr("Đang chuẩn bị từ…", "Préparation…", "Preparing…")} />;
   if (ds.length < 10) return <TrongKho />;
-  const w = ds[i % ds.length];
-  const sau = ds[(i + 1) % ds.length];
-  const nhan = nhanChuoi(chuoi);
-  return <TheVuot sang={sang} w={w} sau={sau} loe={loe} chon={chon} con={con} GIAY={GIAY} diem={diem} nhan={nhan} dung={dung} tong={tong} chuoi={chuoi} hoaToc={laHoaToc(i)} />;
+  return <TheVuot sang={sang} i={i} w={laThu(ds, i, chen.current)} quayLai={!!chen.current[i]} loe={loe} dau={dau} chon={chon} con={con} GIAY={GIAY} diem={diem} nhan={nhanChuoi(chuoi)} dung={dung} tong={tong} chuoi={chuoi} hoaToc={laHoaToc(i)} />;
 }
 
 /* « Bưu điện Léon » (28/10): Léon là trưởng bưu cục, mỗi danh từ là một lá thư phải bỏ vào
-   đúng bao LE (trái) hoặc LA (phải). Cứ lá thứ 7 là THƯ HOẢ TỐC viền vàng, đúng thì ×2 điểm. */
-function TheVuot({ sang, w, sau, loe, chon, con, GIAY, diem, nhan, dung, tong, chuoi, hoaToc }) {
+   đúng bao LE (trái) hoặc LA (phải). Cứ lá thứ 7 là THƯ HOẢ TỐC viền vàng, đúng thì ×2 điểm.
+   23/12: trả lời xong thư bay vào ĐÚNG bao, kể cả khi chọn sai, để mắt nhớ hướng. */
+function Bao({ mao, oRef, keo, nhan, onBam }) {
+  const le = mao === "le";
+  return (
+    <button ref={oRef} type="button" onClick={onBam} style={{ transform: `scale(${1 + keo * 0.08})` }}
+      className={`relative min-h-[76px] cursor-pointer rounded-3xl border-2 border-dashed bg-transparent font-sans transition-transform duration-150 sm:h-full ${le ? "border-sky-500 text-sky-700 dark:text-sky-300" : "border-pink-500 text-pink-700 dark:text-pink-300"}`}>
+      <span aria-hidden className={`absolute inset-0 rounded-[1.35rem] ${le ? "bg-sky-500" : "bg-pink-500"}`} style={{ opacity: 0.1 + keo * 0.35 }} />
+      <span key={nhan ? "co" : "khong"} className={`relative flex items-center justify-center gap-2 sm:block ${nhan ? "mcf-nay" : ""}`}>
+        <Mailbox aria-hidden size={26} className="sm:mx-auto sm:block" /><span lang="fr" className="text-2xl font-extrabold sm:block">{mao}</span><span className="text-xs font-bold sm:block">{le ? tr("đực", "masc.", "masc.") : tr("cái", "fém.", "fem.")}</span>
+      </span>
+    </button>
+  );
+}
+function TheVuot({ sang, i, w, quayLai, loe, dau, chon, con, GIAY, diem, nhan, dung, tong, chuoi, hoaToc }) {
   const [dx, setDx] = useState(0);
-  const keo = useRef(null);
-  useEffect(() => { setDx(0); }, [w]);
+  const { laDau } = useKhung();
+  const [bay, setBay] = useState(null);           // đích bay: từ giữa bàn tới giữa bao đúng
+  const keo = useRef(null), oBan = useRef(null), oLe = useRef(null), oLa = useRef(null);
+  useEffect(() => { setDx(0); setBay(null); keo.current = null; }, [i]);
+  useLayoutEffect(() => {
+    if (!loe || giamChuyenDong()) return;
+    const a = oBan.current.getBoundingClientRect(), b = (loe.mao === "le" ? oLe : oLa).current.getBoundingClientRect();
+    setBay({ x: b.left + b.width / 2 - a.left - a.width / 2, y: b.top + b.height / 2 - a.top - a.height / 2 });
+  }, [loe]);
   const xuong = (e) => { if (loe) return; keo.current = e.clientX; e.currentTarget.setPointerCapture(e.pointerId); };
   const di = (e) => { if (keo.current != null) setDx(e.clientX - keo.current); };
   const len = () => { if (keo.current == null) return; keo.current = null; if (Math.abs(dx) > 80) chon(dx < 0 ? "le" : "la"); else setDx(0); };
-  const lech = loe ? (loe.mao === "le" ? -420 : 420) * (loe.ok ? 1 : 0) : dx;
+  const bo = () => { keo.current = null; setDx(0); };
+  const muc = loe ? 0 : Math.min(1, Math.abs(dx) / 80);
+  const saiRoi = !!loe && !loe.ok, giai = saiRoi ? loiGiong(w) : null;
+  const theThu = loe && bay ? { transform: `translate(${bay.x}px, ${bay.y}px) rotate(${loe.mao === "le" ? -10 : 10}deg) scale(.2)`, opacity: loe.ok ? 0 : 1, transition: loe.ok ? "transform .28s cubic-bezier(.4,0,.7,.4), opacity .1s .18s" : "transform .4s cubic-bezier(.4,0,.3,1) .25s" }
+    : { transform: `translateX(${dx}px) rotate(${dx / 18}deg)`, transition: keo.current != null ? "none" : "transform .2s ease-out" };
   return (
     <div className="mt-6 overflow-hidden rounded-[2rem] bg-gradient-to-r from-sky-500/15 via-transparent to-pink-500/15 p-4 sm:p-5">
       <ChiSo trai={<DongHo con={con} tong={GIAY} />}
         giua={<span className="inline-flex items-center gap-2 text-soft">{dung}/{tong}{nhan > 1 && <span key={nhan} className="mcf-nay rounded-full bg-warn-soft px-2 py-0.5 text-xs font-extrabold text-warn">COMBO ×{nhan}</span>}</span>}
         phai={<Diem so={diem} />} />
       <div className="mt-2 flex min-h-[56px] items-center gap-3">
-        <Leon key={loe ? (loe.ok ? "d" : "s") + tong : "n"} cam={loe ? (loe.ok ? "yeah" : "co-len") : hoaToc ? "quyet-tam" : "chao"} size={48} className="mcf-nay shrink-0" />
-        {loe && !loe.ok ? (
-          <LoiGiai ms={900} onTiep={sang} className="min-w-0 flex-1 rounded-2xl rounded-tl-md bg-surface px-3 py-2 text-ink shadow-sm">
-            <p className="m-0 flex items-center gap-1.5 text-sm font-bold"><X aria-hidden size={16} className="shrink-0 text-danger" /><span>{tr("Lá này vào bao", "Celle-ci va dans le sac", "This one goes in")} <strong lang="fr">{loe.mao.toUpperCase()}</strong>: <strong lang="fr">{loe.mao} {w.tu}</strong></span></p>
-          </LoiGiai>
-        ) : (
-          <p className="m-0 rounded-2xl rounded-tl-md bg-surface px-3 py-2 text-sm font-bold text-ink shadow-sm">
-            {loe ? <><Check aria-hidden size={15} className="mr-1 inline align-[-2px] text-ok" />{tr("Đúng bao rồi!", "Bon sac !", "Right bag!")}</>
+        <Leon key={loe ? (loe.ok ? "d" : "s") + tong : "n"} cam={loe ? (loe.ok ? "yeah" : "co-len") : hoaToc ? "quyet-tam" : quayLai ? "suy-nghi" : "chao"} size={48} className="mcf-nay shrink-0" />
+        <p className="m-0 rounded-2xl rounded-tl-md bg-surface px-3 py-2 text-sm font-bold text-ink shadow-sm">
+          {saiRoi ? <><X aria-hidden size={16} className="mr-1 inline align-[-3px] text-danger" />{tr("Lá này vào bao", "Celle-ci va dans le sac", "This one goes in")} <strong lang="fr">{loe.mao.toUpperCase()}</strong></>
+            : loe ? <><Check aria-hidden size={15} className="mr-1 inline align-[-2px] text-ok" />{tr("Đúng bao rồi!", "Bon sac !", "Right bag!")}</>
               : hoaToc ? tr("Thư hoả tốc! Bỏ đúng bao được gấp đôi điểm.", "Lettre express ! Points doublés.", "Express letter! Double points.")
-              : chuoi >= 10 ? tr(`${chuoi} lá liền không sót, bưu cục chạy như máy!`, `${chuoi} lettres sans faute, quel tri !`, `${chuoi} in a row, what sorting!`)
-              : tr("Giống đực vào bao LE, giống cái vào bao LA.", "Masculin dans LE, féminin dans LA.", "Masculine in LE, feminine in LA.")}
-          </p>
-        )}
+                : quayLai ? tr("Lá lúc nãy quay lại đây, nhớ bao chưa?", "La revoilà ! Quel sac déjà ?", "This one's back. Remember its bag?")
+                  : chuoi >= 10 ? tr(`${chuoi} lá liền không sót, bưu cục chạy như máy!`, `${chuoi} lettres sans faute, quel tri !`, `${chuoi} in a row, what sorting!`)
+                    : tr("Giống đực vào bao LE, giống cái vào bao LA.", "Masculin dans LE, féminin dans LA.", "Masculine in LE, feminine in LA.")}
+        </p>
       </div>
-      <div className="relative mt-3 grid h-[300px] grid-cols-[64px_1fr_64px] items-center gap-2 sm:grid-cols-[96px_1fr_96px]">
-        <button type="button" onClick={() => chon("le")} className={`h-full cursor-pointer rounded-3xl border-2 border-dashed border-sky-500 bg-sky-500/10 font-sans text-sky-600 transition-transform ${dx < -40 ? "scale-105 bg-sky-500/25" : ""}`}>
-          <Mailbox aria-hidden size={26} className="mx-auto block" /><span lang="fr" className="block text-2xl font-extrabold">le</span><span className="block text-[10px] font-bold uppercase">{tr("đực", "masc.", "masc.")}</span>
-        </button>
-        <div className="relative h-[260px] touch-none select-none">
-          <div className="absolute inset-x-4 top-3 bottom-0 rounded-3xl bg-surface opacity-60 shadow" aria-hidden>
-            <p lang="fr" className="m-0 mt-24 text-center text-2xl font-extrabold text-soft">{sau.tu}</p>
+      {/* Điện thoại: thẻ rộng hết khung ở trên, hai bao là hai nút lớn ở dưới. Từ sm: bao ở hai bên. */}
+      <div className="relative mt-3 grid grid-cols-2 items-center gap-3 sm:h-[300px] sm:grid-cols-[104px_1fr_104px] sm:gap-4">
+        <Bao mao="le" oRef={oLe} keo={dx < 0 ? muc : 0} nhan={loe?.mao === "le"} onBam={() => chon("le")} />
+        <div ref={oBan} className="relative z-10 order-first col-span-2 h-[250px] touch-none select-none sm:order-none sm:col-span-1 sm:h-[272px]">
+          {/* Lá phía sau để trống: không lộ từ tiếp theo. Trả lời sai thì lời giải hiện ở đây, chỗ lá thư vừa bay đi. */}
+          <div className={`absolute inset-0 rounded-3xl bg-surface ${saiRoi ? "shadow-sm" : "top-3 mx-4 opacity-60 shadow"}`} aria-hidden={!saiRoi}>
+            {saiRoi && (
+              <LoiGiai ms={giai && !laDau ? 2200 : 900} onTiep={sang} className="h-full !flex-col !flex-nowrap px-4 text-center [&>div]:!flex-none">
+                <p lang="fr" className="m-0 text-3xl font-extrabold text-ink sm:text-4xl"><span className={loe.mao === "le" ? "text-sky-700 dark:text-sky-300" : "text-pink-700 dark:text-pink-300"}>{loe.mao}</span> {w.tu}</p>
+                <p className="m-0 mt-1 text-sm text-soft">{w.vi}</p>
+                {giai && <p className="m-0 mt-2 text-sm font-bold text-ink">{giai}</p>}
+              </LoiGiai>
+            )}
           </div>
-          <div onPointerDown={xuong} onPointerMove={di} onPointerUp={len} onPointerCancel={len}
-            className={`absolute inset-0 flex cursor-grab flex-col items-center justify-center overflow-hidden rounded-3xl bg-surface shadow-[0_18px_40px_rgba(0,0,0,0.15)] active:cursor-grabbing ${loe && !loe.ok ? "mcf-rung ring-4 ring-danger" : hoaToc ? "ring-4 ring-amber-400" : ""}`}
-            style={{ transform: `translateX(${lech}px) rotate(${lech / 18}deg)`, transition: keo.current != null ? "none" : "transform .28s cubic-bezier(.22,1,.36,1)" }}>
+          <div key={i} className={`absolute inset-0 ${tong ? "mcf-nhac-thu" : ""} ${loe ? "pointer-events-none" : ""}`}>
+          <div onPointerDown={xuong} onPointerMove={di} onPointerUp={len} onPointerCancel={bo}
+            className={`absolute inset-0 flex cursor-grab flex-col items-center justify-center overflow-hidden rounded-3xl bg-surface shadow-[0_18px_40px_rgba(0,0,0,0.15)] active:cursor-grabbing ${saiRoi ? (bay ? "ring-4 ring-danger" : "invisible") : hoaToc ? "ring-4 ring-amber-400" : ""}`}
+            style={theThu}>
             {/* Viền phong bì kiểu thư máy bay + con tem góc phải */}
             <span aria-hidden className="absolute inset-x-0 top-0 h-2 bg-[repeating-linear-gradient(135deg,#ef4444_0_12px,transparent_12px_24px,#3b82f6_24px_36px,transparent_36px_48px)]" />
             <span aria-hidden className="absolute inset-x-0 bottom-0 h-2 bg-[repeating-linear-gradient(135deg,#ef4444_0_12px,transparent_12px_24px,#3b82f6_24px_36px,transparent_36px_48px)]" />
             <span aria-hidden className={`absolute bottom-5 right-5 grid h-12 w-10 place-items-center rounded-sm border-2 border-dashed text-lg ${hoaToc ? "border-amber-400 bg-amber-100" : "border-line bg-surface2"}`}>{hoaToc ? <Zap size={18} className="fill-amber-400 text-amber-500" /> : <Mail size={17} className="text-soft" />}</span>
             {hoaToc && <span className="absolute bottom-5 left-5 -rotate-6 rounded-md border-2 border-solid border-amber-500 px-2 text-xs font-extrabold uppercase text-amber-600">Express ×2</span>}
-            <span className={`absolute left-4 top-4 rounded-lg border-4 border-solid border-sky-500 px-2 text-xl font-extrabold text-sky-500 transition-opacity ${dx < -30 ? "opacity-100" : "opacity-0"}`} lang="fr">LE</span>
-            <span className={`absolute right-4 top-4 rounded-lg border-4 border-solid border-pink-500 px-2 text-xl font-extrabold text-pink-500 transition-opacity ${dx > 30 ? "opacity-100" : "opacity-0"}`} lang="fr">LA</span>
-            <p lang="fr" className="m-0 px-3 text-center text-4xl font-extrabold text-ink sm:text-5xl">
+            <span aria-hidden className={`absolute left-4 top-4 rounded-lg border-4 border-solid border-sky-500 px-2 text-xl font-extrabold text-sky-500 transition-opacity ${dx < -30 ? "opacity-100" : "opacity-0"}`} lang="fr">LE</span>
+            <span aria-hidden className={`absolute right-4 top-4 rounded-lg border-4 border-solid border-pink-500 px-2 text-xl font-extrabold text-pink-500 transition-opacity ${dx > 30 ? "opacity-100" : "opacity-0"}`} lang="fr">LA</span>
+            <p lang="fr" className="m-0 max-w-full break-words px-4 text-center text-4xl font-extrabold text-ink sm:text-5xl">
               {loe && <span className={loe.mao === "le" ? "text-sky-500" : "text-pink-500"}>{loe.mao} </span>}{w.tu}
             </p>
             <p className="m-0 mt-2 text-sm text-soft">{w.vi}</p>
           </div>
+          </div>
+          {dau && <span key={`dau${dau.id}`} aria-hidden className="pointer-events-none absolute right-3 top-4 z-10"><span className="mcf-dong grid h-[72px] w-[72px] -rotate-12 place-items-center rounded-full border-4 border-double border-red-600 text-center font-black leading-none text-red-600 dark:border-red-400 dark:text-red-400"><span><span className="block text-2xl">×{dau.n}</span><span className="mt-1 block text-[9px]">LA POSTE</span></span></span></span>}
         </div>
-        <button type="button" onClick={() => chon("la")} className={`h-full cursor-pointer rounded-3xl border-2 border-dashed border-pink-500 bg-pink-500/10 font-sans text-pink-600 transition-transform ${dx > 40 ? "scale-105 bg-pink-500/25" : ""}`}>
-          <Mailbox aria-hidden size={26} className="mx-auto block" /><span lang="fr" className="block text-2xl font-extrabold">la</span><span className="block text-[10px] font-bold uppercase">{tr("cái", "fém.", "fem.")}</span>
-        </button>
+        <Bao mao="la" oRef={oLa} keo={dx > 0 ? muc : 0} nhan={loe?.mao === "la"} onBam={() => chon("la")} />
       </div>
-      <p className="m-0 mt-4 text-center text-xs text-soft">{tr("Vuốt thẻ sang trái (le) hoặc phải (la). Phím ← →.", "Glissez la carte à gauche (le) ou à droite (la). Touches ← →.", "Swipe left (le) or right (la). Keys ← →.")}</p>
+      <p className="m-0 mt-3 text-center text-xs text-soft">{tr("Vuốt thẻ sang trái (le) hoặc phải (la). Phím ← →.", "Glissez la carte à gauche (le) ou à droite (la). Touches ← →.", "Swipe left (le) or right (la). Keys ← →.")}</p>
     </div>
   );
 }
@@ -511,70 +548,102 @@ function TheVuot({ sang, w, sau, loe, chon, con, GIAY, diem, nhan, dung, tong, c
 /* ─────────── 2. Radio Léon: « Cuộn băng bị đứt » ───────────
    Cách chơi riêng (28/10): KHÔNG chọn một câu. Léon là DJ, cuộn băng chương trình đêm nay bị
    đứt thành từng đoạn; mỗi vòng nghe liền một chuỗi câu (chữ KHÔNG hiện), rồi chạm các thẻ
-   theo đúng THỨ TỰ đã nghe để ghép lại băng. Mức Khó có thêm một đoạn « lạc sóng » không hề
+   theo đúng THỨ TỰ đã nghe rồi bấm « Ghép băng » (chạm lại để bỏ thẻ ra). Mức Khó có thêm một đoạn « lạc sóng » không hề
    phát, phải bỏ ra ngoài. Mỗi vòng được phát lại một lần (−30). */
 const SO_DOAN = { de: 3, vua: 4, kho: 4 };
 const DOAN_LAC = { de: 0, vua: 0, kho: 1 };
 function NgheChon({ cap, muc = "vua", onXong }) {
   const VONG = 4, n = SO_DOAN[muc] ?? 4, lac = DOAN_LAC[muc] ?? 0;
   const kho = useKho((c) => docCauNghe(c).then((d) => d && d.filter((x) => x.cau.length <= 75)), cap);
+  const cuonDs = React.useMemo(() => (kho && kho !== HONG ? chiaCuon(kho, n + lac) : []), [kho, n, lac]);
   const [v, setV] = useState(0);
-  const [buoc, setBuoc] = useState("mo");          // mo | phat | xep | xong
+  const [buoc, setBuoc] = useState("mo");          // mo | phat | hong | xep | xong
+  const [thay, setThay] = useState({});             // vòng → cuộn dự phòng, khi file nghe của cuộn gốc hỏng
+  const [vuaThay, setVuaThay] = useState(false);
   const [dangPhat, setDangPhat] = useState(-1);
+  const [keu, setKeu] = useState(false);           // loa đang có tiếng: băng quay, sóng chạy
+  const [ngheThe, setNgheThe] = useState(null);     // thẻ đang nghe lại sau khi chấm: { id, loi? }
   const [thuTu, setThuTu] = useState([]);          // id thẻ đã chạm, theo thứ tự
   const [daPhatLai, setDaPhatLai] = useState(false);
   const tong = useRef({ diem: 0, dung: 0 });
   const am = useRef(null);
   const huy = useRef(0);
-  const { bao, ghiSai } = useKhung();
+  const { laDau, bao, ghiSai } = useKhung();
   const hen = useHen();
   useAmTam(am);
   useSan(!!kho && kho !== HONG);
   useKetQua(() => ({ ...tong.current, tong: VONG, daLam: v > 0 || buoc === "xong" }));
 
   useEffect(() => () => { huy.current++; am.current?.pause(); }, []);
-  const can = VONG * (n + lac);
-  const vong = kho && kho.length >= can ? kho.slice(v * (n + lac), (v + 1) * (n + lac)) : [];
+  const soCuon = thay[v] ?? v;
+  const vong = cuonDs[soCuon] ?? [];
   const doan = vong.slice(0, n);                   // các đoạn THẬT, đúng thứ tự phát
-  const the = React.useMemo(() => tron(vong), [kho, v]); // eslint-disable-line react-hooks/exhaustive-deps
+  const the = React.useMemo(() => tron(vong), [cuonDs, soCuon]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const phatChuoi = useCallback(() => {
+  const moLoa = (url) => {
+    am.current?.pause();
+    const a = new Audio(url); am.current = a;
+    const la = (co) => () => { if (am.current === a) setKeu(co); };
+    a.onplaying = la(true); a.onpause = la(false); a.onwaiting = la(false);
+    return a;
+  };
+  /* File không phát được: thử lại một lần, vẫn hỏng thì thay cuộn khác. Ván Thách đấu không đổi cuộn (hai bên phải cùng đề), hết cuộn dự phòng cũng vậy: báo lỗi, cho tải lại. */
+  const bangHong = () => {
+    setDangPhat(-1); setKeu(false);
+    const duPhong = Math.max(VONG - 1, ...Object.values(thay)) + 1;
+    if (laDau || !cuonDs[duPhong]) { setBuoc("hong"); return; }
+    setThay({ ...thay, [v]: duPhong }); setVuaThay(true); setDaPhatLai(false); setBuoc("mo");
+  };
+  const phatChuoi = () => {
     const lan = ++huy.current;
-    setBuoc("phat"); setThuTu([]);
-    const mot = (k) => {
+    setBuoc("phat"); setThuTu([]); setVuaThay(false); setDangPhat(0);
+    const mot = (k, thu) => {
       if (lan !== huy.current) return;
       if (k >= doan.length) { setDangPhat(-1); setBuoc("xep"); return; }
       setDangPhat(k);
-      am.current?.pause();
-      const a = new Audio(doan[k].audio_url); am.current = a;
-      /* Một đoạn chỉ sang tiếp MỘT lần: onerror và play() hỏng có thể cùng bắn. Tạm dừng làm play() bị huỷ (AbortError) thì không tính là hỏng. */
+      const a = moLoa(doan[k].audio_url);
+      /* Mỗi đoạn chỉ kết thúc MỘT lần: onerror và play() hỏng có thể cùng bắn. Tạm dừng làm play() bị huỷ (AbortError) thì không tính là hỏng. */
       let da = false;
-      const sau = () => { if (da) return; da = true; hen(() => mot(k + 1), 700); };
-      a.onended = sau; a.onerror = sau;
-      a.play().catch((e) => { if (e?.name !== "AbortError") sau(); });
+      const mot1 = (fn) => () => { if (da || lan !== huy.current) return; da = true; fn(); };
+      const hong = mot1(() => (thu ? bangHong() : hen(() => mot(k, 1), 500)));
+      a.onended = mot1(() => { setKeu(false); hen(() => mot(k + 1, 0), 700); }); a.onerror = hong;
+      a.play().catch((e) => {
+        if (e?.name === "AbortError") return;
+        if (e?.name === "NotAllowedError") mot1(() => { setDangPhat(-1); setBuoc("hong"); })();   // trình duyệt chặn tự phát: file không hỏng, đừng thay cuộn
+        else hong();
+      });
     };
-    hen(() => mot(0), 400);
-  }, [doan, hen]);
+    hen(() => mot(0, 0), 400);
+  };
 
   if (!kho || kho === HONG) return <Dang loi={kho === HONG} chu={tr("Đang tải cuộn băng…", "Chargement de la bande…", "Loading the tape…")} />;
-  if (kho.length < can) return <TrongKho />;
+  if (cuonDs.length < VONG) return <TrongKho />;
 
+  const du = thuTu.length === n;
   const cham = (id) => {
-    if (buoc !== "xep" || thuTu.includes(id) || thuTu.length >= n) return;
-    phat("bam");
-    const moi = [...thuTu, id]; setThuTu(moi);
-    if (moi.length === n) {
-      const khop = moi.filter((x, k) => x === doan[k].id).length;
-      const tron_ = khop === n;
-      moi.forEach((x, k) => { const c = doan[k]; if (x !== c.id) ghiSai({ fr: c.cau, nghia: c.nghia, url: c.audio_url }); });
-      bao(tron_);
-      tong.current.diem += diemGhepBang(khop, n, daPhatLai); if (tron_) tong.current.dung++;
-      phat(tron_ ? "dung" : "sai"); setBuoc("xong");
-    }
+    if (buoc !== "xep") return;
+    if (thuTu.includes(id)) { phat("bam"); setThuTu(thuTu.filter((x) => x !== id)); return; }
+    if (!du) { phat("bam"); setThuTu([...thuTu, id]); }
+  };
+  const ghep = () => {
+    if (buoc !== "xep" || !du) return;
+    const khop = thuTu.filter((x, k) => x === doan[k].id).length;
+    const tron_ = khop === n;
+    thuTu.forEach((x, k) => { const c = doan[k]; if (x !== c.id) ghiSai({ fr: c.cau, nghia: c.nghia, url: c.audio_url }); });
+    bao(tron_);
+    tong.current.diem += diemGhepBang(khop, n, daPhatLai); if (tron_) tong.current.dung++;
+    phat(tron_ ? "dung" : "sai"); setBuoc("xong");
+  };
+  const ngheLai = (c) => {
+    const loi = () => setNgheThe({ id: c.id, loi: true });
+    setNgheThe({ id: c.id });
+    const a = moLoa(c.audio_url); a.onerror = loi; a.onended = () => { setKeu(false); setNgheThe(null); };
+    a.play().catch((e) => { if (e?.name !== "AbortError") loi(); });
   };
   const tiep = () => {
+    am.current?.pause();
     if (v + 1 >= VONG) { onXong({ diem: tong.current.diem, dung: tong.current.dung, tong: VONG }); return; }
-    setV(v + 1); setDaPhatLai(false); setThuTu([]); setBuoc("mo");
+    setV(v + 1); setDaPhatLai(false); setThuTu([]); setNgheThe(null); setVuaThay(false); setBuoc("mo");
   };
   const LOI_DJ = [
     tr("Bonsoir Paris! Đây là Radio Léon. Ối, cuộn băng đêm nay đứt mất rồi! Bạn nghe kỹ thứ tự các đoạn rồi ghép lại giúp ta nhé.", "Bonsoir Paris ! Ici Radio Léon. Oh non, la bande est coupée ! Écoute l'ordre des extraits et recolle-les.", "Bonsoir Paris! This is Radio Léon. Oh no, tonight's tape snapped! Listen to the order and splice it back."),
@@ -583,8 +652,13 @@ function NgheChon({ cap, muc = "vua", onXong }) {
     tr("Cuộn cuối cùng trước giờ lên sóng. Cố lên!", "Dernière bobine avant l'antenne. Courage !", "Last reel before we go on air. Go!"),
   ];
   const khopK = (k) => thuTu[k] === doan[k]?.id;
+  const xong = buoc === "xong";
+  /* Chấm xong thì các thẻ trượt về đúng thứ tự đã phát, thẻ lạc sóng xuống cuối. */
+  const theBay = xong ? [...doan, ...the.filter((c) => !doan.includes(c))] : the;
+  const NUT_VANG = "inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-[#ffb347] px-7 py-2.5 font-sans text-base font-extrabold text-[#2b1d14] active:scale-[0.97]";
+  const NUT_VIEN = "inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border-2 border-solid border-[#6b4a2f] bg-transparent px-4 font-sans text-sm font-bold text-[#d9b98a]";
   return (
-    <div className="mt-6 rounded-[2rem] bg-[#2b1d14] p-5 text-[#f6e7c8] shadow-[inset_0_2px_0_rgba(255,255,255,0.08),0_20px_40px_rgba(0,0,0,0.25)]">
+    <div className="mt-6 rounded-[2rem] bg-[#2b1d14] p-4 text-[#f6e7c8] shadow-[inset_0_2px_0_rgba(255,255,255,0.08),0_20px_40px_rgba(0,0,0,0.25)] sm:p-5">
       <ChiSo className="text-[#d9b98a]" trai={
         <span className="inline-flex items-center gap-2 text-xs">
           <span className={`h-2.5 w-2.5 rounded-full ${buoc === "phat" ? "animate-pulse bg-red-500" : "bg-[#5a3d27]"}`} />
@@ -594,58 +668,77 @@ function NgheChon({ cap, muc = "vua", onXong }) {
       {buoc === "mo" ? (
         <div className="mcf-cau-vao mt-5 grid gap-4">
           <div className="flex items-start gap-3">
-            <Leon cam={v === 0 ? "chao" : "nhay-mat"} size={64} className="shrink-0" />
-            <p className="m-0 rounded-3xl rounded-tl-md bg-[#3a281b] px-4 py-3 text-sm leading-relaxed">{LOI_DJ[v]}</p>
+            <Leon cam={vuaThay ? "xin-loi" : v === 0 ? "chao" : "nhay-mat"} size={64} className="shrink-0" />
+            <p role={vuaThay ? "status" : undefined} className="m-0 rounded-3xl rounded-tl-md bg-[#3a281b] px-4 py-3 text-sm leading-relaxed">{vuaThay ? tr("Cuộn vừa rồi hỏng tiếng, không phát được. Ta đã thay cuộn khác, bạn không mất điểm nào.", "Cette bobine était illisible. J'en ai mis une autre, tu ne perds aucun point.", "That reel wouldn't play. I've put in another one, and you lose no points.") : LOI_DJ[v]}</p>
           </div>
           <p className="m-0 text-center text-xs text-[#d9b98a]">{tr(`Sẽ phát liền ${n} đoạn, chữ không hiện.`, `${n} extraits à la suite, sans texte.`, `${n} clips in a row, no text shown.`)}{lac ? " " + tr("Có 1 thẻ lạc sóng không hề phát: đừng chọn nó.", "Une carte n'a jamais été diffusée : ignore-la.", "One card was never played: leave it out.") : ""}</p>
-          <button type="button" onClick={phatChuoi} className="mx-auto inline-flex cursor-pointer items-center gap-2 rounded-full border-0 bg-[#ffb347] px-7 py-3 text-sm font-extrabold uppercase tracking-widest text-[#2b1d14]">
+          <button type="button" onClick={phatChuoi} className={`mx-auto ${NUT_VANG}`}>
             <Play size={16} fill="currentColor" /> {tr("Phát băng", "Lancer la bande", "Play tape")}
           </button>
         </div>
       ) : (
         <>
-          {/* Hai cuộn băng + các rãnh đoạn: rãnh sáng lên khi đoạn đó đang phát, sau đó hiện số thẻ đã ghép */}
-          <div className="mt-4 flex items-center gap-3 rounded-2xl bg-[#1a120c] p-4">
-            <span aria-hidden className={`grid h-14 w-14 shrink-0 place-items-center rounded-full border-4 border-dotted border-[#ffb347] ${buoc === "phat" ? "mcf-spin" : ""}`}><span className="h-4 w-4 rounded-full bg-[#ffb347]" /></span>
+          {/* Hai cuộn băng + các rãnh đoạn: rãnh sáng lên và có sóng chạy khi đoạn đó đang phát, chấm xong thì hiện đúng / sai */}
+          <div className="mt-3 flex items-center gap-3 rounded-2xl bg-[#1a120c] p-3">
+            <CuonBang quay={keu} />
             <div className="flex flex-1 gap-1.5">
               {doan.map((_, k) => (
-                <span key={k} className={`grid h-10 flex-1 place-items-center rounded-md border-2 border-solid text-xs font-bold transition-colors ${dangPhat === k ? "border-[#ffd27a] bg-[#ffb347] text-[#2b1d14]" : buoc === "xong" ? (khopK(k) ? "border-[#7bd88f] bg-[#1f3a26] text-white" : "border-[#ff6b6b] bg-[#45201f] text-white") : thuTu[k] ? "border-[#ffb347] bg-[#3a281b]" : "border-[#5a3d27] bg-transparent text-[#8a6a4a]"}`}>
-                  <span className="inline-flex items-center gap-0.5">{buoc === "xong" && (khopK(k) ? <Check aria-hidden size={13} /> : <X aria-hidden size={13} />)}{k + 1}</span>
+                <span key={k} className={`grid h-10 flex-1 place-items-center rounded-md border-2 border-solid text-xs font-bold transition-colors ${dangPhat === k ? "border-[#ffd27a] bg-[#ffb347] text-[#2b1d14]" : xong ? (khopK(k) ? "border-[#7bd88f] bg-[#1f3a26] text-white" : "border-[#ff6b6b] bg-[#45201f] text-white") : thuTu[k] ? "border-[#ffb347] bg-[#3a281b]" : "border-[#5a3d27] bg-transparent text-[#b08d66]"}`}>
+                  {dangPhat === k && keu ? <SongAm /> : <span className="inline-flex items-center gap-0.5">{xong && (khopK(k) ? <Check aria-hidden size={13} /> : <X aria-hidden size={13} />)}{k + 1}</span>}
                 </span>
               ))}
             </div>
-            <span aria-hidden className={`grid h-14 w-14 shrink-0 place-items-center rounded-full border-4 border-dotted border-[#ffb347] ${buoc === "phat" ? "mcf-spin" : ""}`}><span className="h-4 w-4 rounded-full bg-[#ffb347]" /></span>
+            <CuonBang quay={keu} />
           </div>
 
           {buoc === "phat" ? (
-            <p className="m-0 mt-5 text-center text-sm uppercase tracking-widest text-[#ffd27a]">{tr("Đang phát đoạn", "Extrait", "Playing clip")} {dangPhat + 1}/{n}…</p>
+            <p className="m-0 mt-5 text-center text-sm font-bold text-[#ffd27a]">{tr("Đang phát đoạn", "Extrait", "Playing clip")} {Math.max(0, dangPhat) + 1}/{n}…</p>
+          ) : buoc === "hong" ? (
+            <div role="alert" className="mt-5 flex flex-col items-center gap-3 text-center">
+              <Leon cam="xin-loi" size={72} />
+              <p className="m-0 max-w-md text-sm leading-relaxed">{tr("Cuộn băng này chưa phát được. Kiểm tra mạng rồi tải lại nhé, bạn không mất điểm nào.", "Impossible de lire cette bobine. Vérifiez la connexion puis rechargez, sans perdre de points.", "This reel won't play. Check your connection and reload it, you lose no points.")}</p>
+              <button type="button" onClick={phatChuoi} className={NUT_VANG}><RotateCcw size={16} /> {tr("Tải lại cuộn băng", "Recharger la bobine", "Reload the reel")}</button>
+            </div>
           ) : (
             <>
-              <p className="m-0 mt-4 text-center text-xs text-[#d9b98a]">{buoc === "xep" ? tr(`Chạm thẻ theo thứ tự đã nghe (${thuTu.length}/${n})`, `Touchez dans l'ordre entendu (${thuTu.length}/${n})`, `Tap in the order heard (${thuTu.length}/${n})`) : null}</p>
-              <div className="mt-3 grid gap-2">
-                {the.map((c) => {
+              <p className="m-0 mt-3 min-h-[1.25rem] text-center text-sm text-[#d9b98a]">{xong ? (khopK(0) && doan.every((_, k) => khopK(k)) ? tr("Băng đã liền, đúng thứ tự!", "La bande est recollée, dans l'ordre !", "The tape is whole, in the right order!") : tr("Đây mới là thứ tự đúng.", "Voici le bon ordre.", "Here's the right order."))
+                : du ? tr("Đủ đoạn rồi. Chạm lại một thẻ nếu muốn bỏ ra.", "Tout y est. Touchez une carte pour la retirer.", "All set. Tap a card to take it out.")
+                  : tr(`Chạm thẻ theo thứ tự đã nghe (${thuTu.length}/${n})`, `Touchez dans l'ordre entendu (${thuTu.length}/${n})`, `Tap in the order heard (${thuTu.length}/${n})`)}</p>
+              <MotionConfig reducedMotion="user">
+              <ul className="m-0 mt-2 grid list-none gap-2 p-0">
+                {theBay.map((c) => {
                   const so = thuTu.indexOf(c.id);
-                  const laLac = !doan.some((d) => d.id === c.id);
-                  const dungCho = buoc === "xong" ? doan.findIndex((d) => d.id === c.id) : -1;
+                  const cho = doan.indexOf(c);      // -1: thẻ lạc sóng
+                  const dungCho = cho >= 0 && so === cho;
+                  const lop = "flex w-full items-center gap-3 rounded-xl border-2 border-solid px-3 py-2 text-left font-sans text-sm text-[#f6e7c8]";
+                  const oSo = (chu, l) => <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-bold ${l}`}>{chu}</span>;
                   return (
-                    <button key={c.id} type="button" onClick={() => cham(c.id)} disabled={buoc !== "xep"} lang="fr"
-                      className={`flex cursor-pointer items-start gap-3 rounded-xl border-2 border-solid px-3 py-2.5 text-left font-sans text-sm disabled:cursor-default ${so >= 0 ? "border-[#ffb347] bg-[#3a281b] text-[#f6e7c8]" : "border-[#6b4a2f] bg-[#241811] text-[#f6e7c8] hover:border-[#ffb347]"}`}>
-                      <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-bold ${so >= 0 ? "bg-[#ffb347] text-[#2b1d14]" : "bg-[#3a281b] text-[#8a6a4a]"}`}>{so >= 0 ? so + 1 : "·"}</span>
-                      <span className="flex-1">{c.cau}{buoc === "xong" && <span className="mt-0.5 block text-xs text-[#d9b98a]">{laLac ? <><RadioTower aria-hidden size={13} className="mr-1 inline align-[-2px]" />{tr("lạc sóng, không phát", "jamais diffusé", "never played")}</> : `${tr("Đúng vị trí", "Place", "Position")}: ${dungCho + 1} · ${c.nghia ?? ""}`}</span>}</span>
-                    </button>
+                    <motion.li key={c.id} layout transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}>
+                      {xong ? (
+                        <div className={`${lop} ${cho < 0 ? "border-[#6b4a2f] bg-transparent" : dungCho ? "border-[#7bd88f] bg-[#1f3a26]" : "border-[#ff6b6b] bg-[#45201f]"}`}>
+                          {oSo(cho < 0 ? <RadioTower aria-hidden size={14} /> : cho + 1, "bg-[#1a120c] text-[#ffd27a]")}
+                          <span className="min-w-0 flex-1"><span lang="fr" className="block">{c.cau}</span>
+                            <span className="mt-0.5 block text-xs text-[#e3c79b]">{cho < 0 ? tr("Lạc sóng, không phát", "Jamais diffusé", "Never played") : c.nghia}{so >= 0 && !dungCho && <> ({tr(`bạn xếp thứ ${so + 1}`, `vous : ${so + 1}`, `you put it at ${so + 1}`)})</>}{ngheThe?.id === c.id && ngheThe.loi && <span role="alert" className="block font-bold text-[#ffb3b3]">{tr("Không phát được đoạn này.", "Lecture impossible.", "Couldn't play this clip.")}</span>}</span></span>
+                          <button type="button" onClick={() => ngheLai(c)} aria-label={tr(`Nghe: ${c.cau}`, `Écouter : ${c.cau}`, `Listen: ${c.cau}`)} className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-[#1a120c] p-0 text-[#ffd27a]">{ngheThe?.id === c.id && keu ? <SongAm /> : <Volume2 size={18} />}</button>
+                        </div>
+                      ) : (
+                        <button type="button" lang="fr" aria-pressed={so >= 0} onClick={() => cham(c.id)}
+                          className={`${lop} min-h-[48px] cursor-pointer ${so >= 0 ? "border-[#ffb347] bg-[#3a281b]" : `border-[#6b4a2f] bg-[#241811] ${du ? "opacity-60" : "hover:border-[#ffb347]"}`}`}>
+                          {oSo(so >= 0 ? so + 1 : "·", so >= 0 ? "bg-[#ffb347] text-[#2b1d14]" : "bg-[#3a281b] text-[#b08d66]")}
+                          <span className="min-w-0 flex-1">{c.cau}</span>
+                        </button>
+                      )}
+                    </motion.li>
                   );
                 })}
-              </div>
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+              </ul>
+              </MotionConfig>
+              <div className="mt-3 flex min-h-[44px] flex-wrap items-center justify-center gap-3">
                 {buoc === "xep" && !daPhatLai && (
-                  <button type="button" onClick={() => { setDaPhatLai(true); phatChuoi(); }} className="inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-solid border-[#6b4a2f] bg-transparent px-4 py-2 text-xs font-bold uppercase text-[#d9b98a]"><RotateCcw size={14} /> {tr("Phát lại (−30)", "Rejouer (−30)", "Replay (−30)")}</button>
+                  <button type="button" onClick={() => { setDaPhatLai(true); phatChuoi(); }} className={NUT_VIEN}><RotateCcw size={14} /> {tr("Phát lại (−30)", "Rejouer (−30)", "Replay (−30)")}</button>
                 )}
-                {buoc === "xep" && thuTu.length > 0 && (
-                  <button type="button" onClick={() => setThuTu(thuTu.slice(0, -1))} className="cursor-pointer rounded-full border-2 border-solid border-[#6b4a2f] bg-transparent px-4 py-2 text-xs font-bold uppercase text-[#d9b98a]"><Undo2 aria-hidden size={14} className="mr-1 inline align-[-2px]" />{tr("Gỡ thẻ cuối", "Annuler", "Undo")}</button>
-                )}
-                {buoc === "xong" && (
-                  <button type="button" onClick={tiep} className="cursor-pointer rounded-full border-0 bg-[#ffb347] px-7 py-2.5 text-sm font-extrabold uppercase tracking-widest text-[#2b1d14]">{v + 1 >= VONG ? tr("Kết thúc", "Terminer", "Finish") : tr("Cuộn tiếp", "Bobine suivante", "Next reel")} →</button>
-                )}
+                {buoc === "xep" && du && <button type="button" onClick={ghep} className={`mcf-nay ${NUT_VANG}`}><Check aria-hidden size={18} /> {tr("Ghép băng", "Recoller", "Splice it")}</button>}
+                {xong && <button type="button" onClick={tiep} className={NUT_VANG}>{v + 1 >= VONG ? tr("Kết thúc", "Terminer", "Finish") : tr("Cuộn tiếp", "Bobine suivante", "Next reel")}</button>}
               </div>
             </>
           )}
@@ -663,17 +756,23 @@ function NgheChon({ cap, muc = "vua", onXong }) {
    · go:    NGHĨA rơi, GÕ từ tiếng Pháp; mạo từ không bắt buộc, dấu vẫn tính. */
 const boMao = (x) => String(x ?? "").toLowerCase().replace(/\(.*?\)/g, " ").replace(/\s+/g, " ").trim()
   .replace(/^(le|la|les|un|une|des|se|s')\s+/, "").replace(/^l['’]\s*/, "").replace(/^s['’]\s*/, "");
+/* 23/12: vị trí từng giọt ghi thẳng vào phần tử (transform), React chỉ dựng lại khi thêm hoặc bớt giọt.
+   `y` vẫn là thang cũ −6 → 92 (điểm tính theo nó), đổi ra px lúc vẽ. */
+const DINH = 110, DAT = 34, CHO_BAM = 250;        // mép dưới của giọt lúc sinh ra (chừa hàng tim), bề dày luống đất, mili giây bỏ qua cú bấm khi vừa đổi mục tiêu
+const MAU_GIOT = { nghia: "#67e8f9", bat: "#e879f9", go: "#6ee7b7" };
 function MuaChu({ cap, he, kieu = "nghia", onXong }) {
   const du = useKho(docMuaChu, cap);             // { kho, tatCa }
-  const [roi, setRoi] = useState([]);              // [{ id, tu, x, y }]
+  const [roi, setRoi] = useState([]);              // các giọt đang rơi (chỉ đổi khi thêm / bớt)
   const [mang, setMang] = useState(3);
   const [diem, setDiem] = useState(0);
   const [pa, setPa] = useState([]);
-  const [dich, setDich] = useState(null);          // id giọt cần bắt (kiểu bat)
+  const [dich, setDich] = useState(null);          // id giọt mục tiêu (nghia: giọt sáng; bat: giọt cần bắt)
   const [go, setGo] = useState("");
   const [nhay, setNhay] = useState(null);
-  const o = useRef(null);
-  const s = useRef({ roi: [], mang: 3, diem: 0, dung: 0, tong: 0, k: 0, sinh: 0, het: false, khoaPa: null, dich: null });
+  const [vo, setVo] = useState([]);                // giọt vừa vỡ: { id, loai: dung|sai|dat, x, y, chu? }
+  const [vuon, setVuon] = useState([]);            // { id, x (%), heo }
+  const o = useRef(null), oSan = useRef(null), oGiot = useRef(new Map());
+  const s = useRef({ roi: [], mang: 3, diem: 0, dung: 0, tong: 0, k: 0, sinh: 0, het: false, dich: null, moc: 0, lan: -1 });
   const toc = he?.toc ?? 1;
   const { tam, khoa, bao, ghiSai } = useKhung();
   const hen = useHen();
@@ -681,21 +780,52 @@ function MuaChu({ cap, he, kieu = "nghia", onXong }) {
   useKetQua(() => ({ diem: s.current.diem, dung: s.current.dung, tong: s.current.tong }));
 
   useEffect(() => { if (kieu === "go" && !khoa) o.current?.focus({ preventScroll: true }); }, [du, kieu, khoa]);
+  const phim = useRef(null);
+  useEffect(() => {
+    if (kieu !== "nghia") return undefined;
+    const k = (e) => phim.current?.(e);
+    window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
+  }, [kieu]);
 
-  const duoiCung = () => s.current.roi.reduce((a, b) => (!a || b.y > a.y ? b : a), null);
+  const khung = () => ({ W: oSan.current?.clientWidth || 600, H: oSan.current?.clientHeight || 400 });
+  const cho = (w, { W, H }) => ({ x: viTriNgang(w.lan, w.L, w.rong, W), y: DINH + ((w.y + 6) / 98) * (H - DAT - DINH) - w.cao });
+  const dat = (w, k) => { const c = cho(w, k); return `translate3d(${c.x.toFixed(1)}px, ${c.y.toFixed(1)}px, 0)`; };
+  const ve = () => {
+    const k = khung();
+    s.current.roi.forEach((w) => {
+      const el = oGiot.current.get(w.id); if (!el) return;
+      if (w.doi !== k.W) { w.doi = k.W; w.rong = el.offsetWidth; w.cao = el.offsetHeight; }
+      el.style.transform = dat(w, k);
+    });
+  };
+  const giua = (w) => { const k = khung(), c = cho(w, k); return { x: c.x + w.rong / 2, y: c.y + w.cao / 2, W: k.W, H: k.H }; };
+  const noVo = (w, loai, chu, heo) => {
+    const g = giua(w), e = { id: `${w.id}-${loai}`, loai, x: g.x, y: loai === "dat" ? g.H - DAT : g.y, chu, W: g.W };
+    setVo((x) => [...x, e]); hen(() => setVo((x) => x.filter((z) => z !== e)), loai === "dung" ? 550 : 800);
+    if (loai === "dung") setVuon((x) => [...x.slice(-23), { id: w.id, x: Math.max((70 / g.W) * 100, Math.min(97, (g.x / g.W) * 100)), heo: false }]);
+    if (heo) setVuon((x) => {
+      const p = (g.x / g.W) * 100, gan = x.filter((h) => !h.heo).sort((a, b) => Math.abs(a.x - p) - Math.abs(b.x - p))[0];
+      return gan ? x.map((h) => (h === gan ? { ...h, heo: true } : h)) : x;
+    });
+  };
+  const bot = (id) => { const st = s.current; st.roi = st.roi.filter((x) => x.id !== id); oGiot.current.delete(id); setRoi([...st.roi]); };
+
   const ketThuc = () => { const st = s.current; st.het = true; onXong({ diem: st.diem, dung: st.dung, tong: Math.max(1, st.tong) }); };
   const matMang = (tu) => { const st = s.current; if (tu) { ghiSai({ fr: tu.fr, nghia: tu.vi }); bao(false, `${tu.fr} : ${tu.vi}`); } st.mang--; setMang(st.mang); phat("sai"); if (st.mang <= 0) ketThuc(); };
+  /* Mục tiêu bị KHOÁ tới khi trả lời xong hoặc chạm đất: bốn đáp án không đổi giữa chừng. */
   const capNhat = () => {
     const st = s.current;
+    if (kieu === "go" || st.roi.some((w) => w.id === st.dich)) return;
+    let d = null;
     if (kieu === "nghia") {
-      const d = duoiCung();
-      if (d && d.id !== st.khoaPa) { st.khoaPa = d.id; setPa(phuongAnNghia(d.tu, du.tatCa)); }
-      if (!d) { st.khoaPa = null; setPa([]); }
-    } else if (kieu === "bat" && !st.roi.some((w) => w.id === st.dich)) {
+      d = st.roi.reduce((a, b) => (!a || b.y > a.y ? b : a), null);
+      setPa(d ? phuongAnNghia(d.tu, du.tatCa) : []);
+    } else {
       const ung = st.roi.filter((w) => w.y > 4);
-      st.dich = ung.length ? ung[Math.floor(ngauNhien() * ung.length)].id : null;
-      setDich(st.dich);
+      if (ung.length) d = ung[Math.floor(ngauNhien() * ung.length)];
     }
+    if ((d?.id ?? null) === st.dich) return;
+    st.dich = d?.id ?? null; st.moc = performance.now(); setDich(st.dich);
   };
 
   useEffect(() => {
@@ -708,21 +838,26 @@ function MuaChu({ cap, he, kieu = "nghia", onXong }) {
       const toiDa = kieu === "bat" ? 5 : 4;
       if (st.sinh <= 0 && st.roi.length < toiDa) {
         // Kiểu bat: không cho hai giọt cùng nghĩa rơi một lúc, kẻo bắt « đúng » mà bị chấm sai.
-        let tu = du.kho[st.k++ % du.kho.length];
-        for (let n = 0; n < 5 && st.roi.some((w) => w.tu.vi === tu.vi); n++) tu = du.kho[st.k++ % du.kho.length];
-        st.roi.push({ id: st.k, tu, x: 14 + ngauNhien() * 72, y: -6 });
-        st.sinh = Math.max(800, (kieu === "bat" ? 1900 : 2600) - st.dung * 60) / toc;
+        let tu = du.kho[st.k % du.kho.length], k = st.k + 1;
+        for (let n = 0; n < 5 && st.roi.some((w) => w.tu.vi === tu.vi); n++) tu = du.kho[k++ % du.kho.length];
+        const kh = khung(), L = soLan(kh.W), dai = (kieu === "go" ? tu.vi : tu.fr).length * 9.8 + 38, toiDaRong = Math.min(kh.W - 16, 260);
+        const w = { id: k, tu, L, y: -6, rong: Math.min(dai, toiDaRong), cao: dai > toiDaRong ? 62 : 42 };
+        w.lan = chonLan({ L, W: kh.W, rong: w.rong, day: DINH, truoc: st.lan, giot: st.roi.map((x) => { const c = cho(x, kh); return { trai: c.x, phai: c.x + x.rong, tren: c.y }; }) });
+        if (w.lan != null) {                        // chưa có chỗ thì đợi khung hình sau
+          st.k = k; st.lan = w.lan; w.dau = dat(w, kh);
+          st.roi.push(w); setRoi([...st.roi]);
+          st.sinh = Math.max(800, (kieu === "bat" ? 1900 : 2600) - st.dung * 60) / toc;
+        }
       }
       const tocDo = (kieu === "go" ? 0.032 : 0.045) * toc + st.dung * 0.0015;
-      let mat = null;
-      st.roi = st.roi.filter((w) => {
-        w.y += tocDo * dt / 10;
-        if (w.y < 92) return true;
-        if (kieu !== "bat" || w.id === st.dich) { mat = w.tu; st.tong++; }
-        return false;
-      });
-      setRoi(st.roi.map((w) => ({ ...w })));
-      if (mat) { matMang(mat); if (st.het) return; }
+      const roiDat = [];
+      st.roi.forEach((w) => { w.y += tocDo * dt / 10; if (w.y >= 92) roiDat.push(w); });
+      ve();
+      for (const w of roiDat) {
+        const mat = kieu !== "bat" || w.id === st.dich;
+        noVo(w, "dat", null, mat); bot(w.id);
+        if (mat) { st.tong++; matMang(w.tu); if (st.het) return; }
+      }
       capNhat();
       raf = requestAnimationFrame(vong);
     };
@@ -733,82 +868,90 @@ function MuaChu({ cap, he, kieu = "nghia", onXong }) {
   if (!du || du === HONG) return <Dang loi={du === HONG} chu={tr("Đang chuẩn bị từ…", "Préparation…", "Preparing…")} />;
   if (du.kho.length < 10) return <TrongKho />;
 
+  const nhayLen = (id, ok) => { setNhay({ id, ok }); hen(() => setNhay((x) => (x?.id === id ? null : x)), 300); };
+  const vuaDoi = () => performance.now() - s.current.moc < CHO_BAM;
   const trung = (w) => {
     const st = s.current;
     st.dung++; st.tong++; st.diem += diemMuaChu(w.y, kieu); bao(true);
-    st.roi = st.roi.filter((x) => x.id !== w.id);
-    setDiem(st.diem); setNhay({ id: w.id, ok: true }); phat("ghep");
-    st.khoaPa = null; capNhat();
-    hen(() => setNhay(null), 300);
+    noVo(w, "dung"); bot(w.id);
+    setDiem(st.diem); nhayLen(w.id, true); phat("ghep");
+    capNhat();
   };
   const tra = (vi) => {
-    const st = s.current; const d = duoiCung(); if (!d || st.het) return;
-    if (vi === d.tu.vi) return trung(d);
-    st.tong++; setNhay({ id: d.id, ok: false }); hen(() => setNhay(null), 300);
-    st.khoaPa = null; capNhat(); matMang(d.tu);
+    const st = s.current; const d = st.roi.find((w) => w.id === st.dich); if (!d || st.het || khoa || vuaDoi()) return;
+    if (vi === d.tu.vi) { trung(d); return; }
+    /* Sai: giọt vỡ ngay kèm nghĩa đúng, nên một từ chỉ ăn một mạng. */
+    st.tong++; nhayLen(d.id, false); noVo(d, "sai", `${d.tu.fr} : ${d.tu.vi}`); bot(d.id);
+    if (!st.roi.length) st.sinh = Math.min(st.sinh, 900);   // trời đang trống thì không bắt chờ hết nhịp
+    capNhat(); matMang(d.tu);
   };
+  phim.current = (e) => { const k = Number(e.key); if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || !(k >= 1 && k <= pa.length)) return; e.preventDefault(); tra(pa[k - 1]); };
   const bat = (w) => {
-    const st = s.current; if (st.het) return;
+    const st = s.current; if (st.het || khoa) return;
     const can = st.roi.find((x) => x.id === st.dich);
-    if (can && w.tu.vi === can.tu.vi) { st.dich = null; return trung(w); }
-    st.tong++; setNhay({ id: w.id, ok: false }); hen(() => setNhay(null), 300); matMang(can?.tu);
+    if (can && w.tu.vi === can.tu.vi) { trung(w); return; }
+    if (!can || vuaDoi()) return;
+    st.tong++; nhayLen(w.id, false); matMang(can.tu);
   };
   const goChu = (v) => {
     setGo(v);
-    const st = s.current; if (st.het) return;
+    const st = s.current; if (st.het || khoa) return;
     const g = boMao(v); if (!g) return;
     const w = st.roi.filter((x) => boMao(x.tu.fr) === g).sort((a, b) => b.y - a.y)[0];
     if (w) { trung(w); setGo(""); }
   };
 
-  const dichId = kieu === "nghia" ? duoiCung()?.id : kieu === "bat" ? dich : null;
   const can = kieu === "bat" ? roi.find((w) => w.id === dich) : null;
   const MAU = { nghia: "#0b1530", bat: "#2a0f2f", go: "#06251f" }[kieu];
   return (
     <div className="mt-6 overflow-hidden rounded-[2rem] shadow-[0_12px_28px_rgba(11,21,48,0.3)]" style={{ background: MAU }}>
-      <div className={`relative h-[clamp(240px,calc(100dvh-340px),520px)] overflow-hidden ${kieu === "bat" ? "bg-[radial-gradient(circle_at_50%_0,#86198f_0,transparent_55%)]" : kieu === "go" ? "bg-[radial-gradient(circle_at_30%_0,#047857_0,transparent_50%)]" : "bg-[radial-gradient(circle_at_20%_10%,#1e3a8a_0,transparent_45%),radial-gradient(circle_at_80%_0,#155e75_0,transparent_40%)]"}`}>
+      <div ref={oSan} className={`relative h-[clamp(240px,calc(100dvh-340px),520px)] overflow-hidden ${kieu === "bat" ? "bg-[radial-gradient(circle_at_50%_0,#86198f_0,transparent_55%)]" : kieu === "go" ? "bg-[radial-gradient(circle_at_30%_0,#047857_0,transparent_50%)]" : "bg-[radial-gradient(circle_at_20%_10%,#1e3a8a_0,transparent_45%),radial-gradient(circle_at_80%_0,#155e75_0,transparent_40%)]"}`}>
         <ChiSo className="pointer-events-none absolute inset-x-0 top-0 z-10 px-4 pt-2 text-white" trai={<Mang con={mang} Hinh={Heart} mau="text-rose-400" nhan={tr(`Còn ${mang} mạng`, `${mang} vies`, `${mang} lives`)} />} phai={<Diem so={diem} className="text-white" bay="text-emerald-300" />} />
+        {/* « Vườn chữ của Léon » (28/10): mỗi từ đúng nở một bông ngay chỗ giọt vỡ, để rơi thì một bông héo; Léon đổi nét mặt theo đúng / sai / sắp hết mạng. */}
+        <div aria-hidden className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#3f2a14] to-[#5b3d1e]" style={{ height: DAT }} />
+        {vuon.map((h, k) => <span key={h.id} aria-hidden className="absolute -ml-3" style={{ left: `${h.x}%`, bottom: DAT - 10 }}><HoaVuon k={k} heo={h.heo} /></span>)}
         {roi.map((w) => {
-          const sang = w.id === dichId, nham = nhay?.id === w.id && !nhay.ok;
+          const sang = w.id === dich, nham = nhay?.id === w.id && !nhay.ok;
           const chu = kieu === "go" ? w.tu.vi : w.tu.fr;
-          const lop = `absolute -translate-x-1/2 whitespace-nowrap rounded-2xl border border-solid px-4 py-2 font-sans text-base font-extrabold shadow-[0_8px_20px_rgba(0,0,0,0.25)] before:absolute before:-top-2 before:left-1/2 before:h-3 before:w-3 before:-translate-x-1/2 before:rotate-45 before:rounded-tl-full before:bg-inherit before:content-[''] ${nham ? "!border-rose-300 !bg-rose-500 text-white" : sang && kieu === "nghia" ? "border-cyan-100 bg-cyan-300 text-[#0b1530] shadow-[0_0_28px_rgba(103,232,249,0.8)]" : kieu === "go" ? "border-emerald-100/60 bg-emerald-300 text-[#06251f]" : kieu === "bat" ? "border-white/30 bg-[#4a1d55] text-white" : "border-white/30 bg-[#1e3a8a] text-white"}`;
-          return kieu === "bat"
-            ? <button key={w.id} type="button" lang="fr" onClick={() => bat(w)} className={`${lop} cursor-pointer hover:bg-fuchsia-300 hover:text-[#2a0f2f]`} style={{ left: `${w.x}%`, top: `${w.y}%` }}>{chu}</button>
-            : <span key={w.id} lang={kieu === "go" ? undefined : "fr"} className={lop} style={{ left: `${w.x}%`, top: `${w.y}%` }}>{chu}</span>;
+          const chung = { ref: (el) => { if (el) oGiot.current.set(w.id, el); }, style: { transform: w.dau, maxWidth: "min(260px, calc(100% - 16px))" },
+            className: `absolute left-0 top-0 z-[1] w-max rounded-2xl border border-solid px-4 py-2 text-center font-sans text-base font-extrabold leading-tight shadow-[0_8px_20px_rgba(0,0,0,0.25)] will-change-transform before:absolute before:-top-2 before:left-1/2 before:h-3 before:w-3 before:-translate-x-1/2 before:rotate-45 before:rounded-tl-full before:bg-inherit before:content-[''] ${nham ? "!border-rose-300 !bg-rose-600 text-white" : sang && kieu === "nghia" ? "border-cyan-100 bg-cyan-300 text-[#0b1530] shadow-[0_0_28px_rgba(103,232,249,0.8)]" : kieu === "go" ? "border-emerald-100/60 bg-emerald-300 text-[#06251f]" : kieu === "bat" ? "min-h-[44px] cursor-pointer border-white/30 bg-[#4a1d55] text-white hover:bg-fuchsia-300 hover:text-[#2a0f2f]" : "border-white/30 bg-[#1e3a8a] text-white"}` };
+          return kieu === "bat" ? <button key={w.id} {...chung} type="button" lang="fr" onClick={() => bat(w)}>{chu}</button> : <span key={w.id} {...chung} lang={kieu === "go" ? undefined : "fr"}>{chu}</span>;
         })}
-        {/* « Vườn chữ của Léon » (28/10): mỗi từ đúng nở một bông dưới đất, Léon cầm ô đứng
-            góc trái và đổi nét mặt theo đúng / sai / sắp hết mạng. */}
-        <div aria-hidden className="absolute inset-x-0 bottom-0 flex h-[8%] items-end gap-0.5 overflow-hidden bg-gradient-to-t from-[#3f2a14] to-[#5b3d1e] pl-16 pr-3">
-          {Array.from({ length: Math.min(24, s.current.dung) }, (_, k) => <span key={k} className="mcf-nay -mb-0.5 leading-none"><Flower2 size={18} className={["text-rose-400", "text-amber-200", "text-amber-400", "text-pink-300"][k % 4]} /></span>)}
-        </div>
-        <Leon key={nhay ? nhay.id + (nhay.ok ? "d" : "s") : "n" + mang} cam={nhay ? (nhay.ok ? "yeah" : "co-len") : mang <= 1 ? "quyet-tam" : "nhay-mat"} size={56} className="mcf-nay absolute bottom-1 left-1 z-10" />
-        {s.current.dung === 0 && <p className="absolute inset-x-0 bottom-[12%] m-0 px-20 text-center text-xs font-bold text-white/70">{tr("Léon đang trồng vườn chữ: mỗi từ đúng nở một bông hoa!", "Léon plante son jardin de mots : chaque bonne réponse fait une fleur !", "Léon is growing a word garden: every right answer blooms a flower!")}</p>}
+        {vo.map((e) => (
+          <div key={e.id} aria-hidden className="pointer-events-none absolute left-0 top-0 z-10" style={{ transform: `translate(${e.x}px, ${e.y}px)` }}>
+            <TiaVo dat={e.loai === "dat"} mau={e.loai === "sai" ? "#fb7185" : MAU_GIOT[kieu]} />
+            {e.loai === "sai" && <span className="absolute left-0 top-0 grid" style={{ transform: `translate(calc(-50% + ${Math.max(0, 134 - e.x) - Math.max(0, 134 - (e.W - e.x))}px), -50%)` }}><span className="mcf-nay w-max max-w-[260px] rounded-2xl border border-solid border-rose-200 bg-rose-700 px-4 py-2 text-center text-base font-extrabold leading-tight text-white"><X aria-hidden size={16} className="mr-1 inline align-[-3px]" />{e.chu}</span></span>}
+          </div>
+        ))}
+        <Leon key={nhay ? nhay.id + (nhay.ok ? "d" : "s") : "n" + mang} cam={nhay ? (nhay.ok ? "yeah" : "co-len") : mang <= 1 ? "quyet-tam" : "nhay-mat"} size={56} className="mcf-nay absolute bottom-1 left-1" />
+        {s.current.dung === 0 && <p className="absolute inset-x-0 bottom-[48px] m-0 px-20 text-center text-xs font-bold text-white/70">{tr("Léon đang trồng vườn chữ: mỗi từ đúng nở một bông hoa!", "Léon plante son jardin de mots : chaque bonne réponse fait une fleur !", "Léon is growing a word garden: every right answer blooms a flower!")}</p>}
       </div>
       {kieu === "nghia" && (
-        <div className="grid grid-cols-2 gap-2 bg-black/20 p-3">
-          {pa.map((vi) => (
-            <button key={vi} type="button" onClick={() => tra(vi)}
-              className="cursor-pointer rounded-xl border border-solid border-cyan-300/30 bg-white/5 px-3 py-3 font-sans text-sm font-bold text-white transition-colors duration-150 hover:bg-cyan-300/20 active:scale-[0.97]">
-              {vi}
+        <div className="grid min-h-[132px] grid-cols-2 gap-2 bg-black/20 p-3">
+          {pa.map((vi, k) => (
+            <button key={`${dich}-${vi}`} type="button" onClick={() => tra(vi)}
+              className="flex min-h-[50px] cursor-pointer items-center gap-2 rounded-xl border border-solid border-cyan-300/30 bg-white/5 px-3 py-2 font-sans text-sm font-bold leading-tight text-white transition-colors duration-150 hover:bg-cyan-300/20 active:scale-[0.97]">
+              <kbd aria-hidden className="hidden h-6 w-6 shrink-0 place-items-center rounded-md bg-white/15 font-sans text-xs sm:grid">{k + 1}</kbd><span className="min-w-0 flex-1">{vi}</span>
             </button>
           ))}
         </div>
       )}
       {kieu === "bat" && (
         <div className="bg-black/25 p-4 text-center">
-          <p className="m-0 text-[11px] font-bold uppercase tracking-[0.2em] text-fuchsia-200/80">{tr("Bắt giọt mang nghĩa", "Attrapez le mot qui veut dire", "Catch the word meaning")}</p>
+          <p className="m-0 text-xs font-bold text-fuchsia-200">{tr("Bắt giọt mang nghĩa", "Attrapez le mot qui veut dire", "Catch the word meaning")}</p>
           <p className="m-0 mt-1 min-h-[32px] text-2xl font-extrabold text-white">{can ? can.tu.vi : "…"}</p>
         </div>
       )}
       {kieu === "go" && (
         <div className="bg-black/25 p-3">
-          <input ref={o} lang="fr" value={go} onChange={(e) => goChu(e.target.value)} autoComplete="off" spellCheck={false}
+          <input ref={o} lang="fr" value={go} onChange={(e) => goChu(e.target.value)} autoComplete="off" autoCapitalize="off" spellCheck={false}
+            aria-label={tr("Gõ từ tiếng Pháp", "Tapez le mot français", "Type the French word")}
             placeholder={tr("Gõ từ tiếng Pháp (mạo từ không bắt buộc)…", "Tapez le mot français (article facultatif)…", "Type the French word (article optional)…")}
-            className="w-full rounded-xl border-2 border-solid border-emerald-300/40 bg-black/30 px-4 py-3 text-base text-white caret-emerald-300 outline-none placeholder:text-emerald-100/50 focus:border-emerald-300" />
+            className="w-full rounded-xl border-2 border-solid border-emerald-300/40 bg-black/30 px-4 py-3 text-base text-white caret-emerald-300 outline-none placeholder:text-emerald-100/60 focus:border-emerald-300" />
         </div>
       )}
-      <p className="m-0 bg-black/25 pb-3 text-center text-xs text-white/60">
-        {kieu === "nghia" ? tr("Chọn nghĩa của giọt đang sáng (thấp nhất) trước khi nó chạm đất.", "Choisissez le sens de la goutte lumineuse avant qu'elle tombe.", "Pick the glowing drop's meaning before it lands.")
+      <p className="m-0 bg-black/25 px-3 pb-3 text-center text-xs text-white/70">
+        {kieu === "nghia" ? tr("Chọn nghĩa của giọt đang sáng trước khi nó chạm đất.", "Choisissez le sens de la goutte lumineuse avant qu'elle tombe.", "Pick the glowing drop's meaning before it lands.")
           : kieu === "bat" ? tr("Chạm đúng giọt tiếng Pháp. Chạm nhầm hoặc để nó rơi mất là mất mạng.", "Touchez le bon mot. Erreur ou mot perdu : une vie en moins.", "Tap the right French drop. Wrong tap or missed drop costs a life.")
           : tr("Gõ đúng là giọt vỡ ngay, không cần Enter.", "Bien tapé, la goutte éclate, sans Entrée.", "Type it right and the drop pops, no Enter needed.")}
       </p>
@@ -818,14 +961,37 @@ function MuaChu({ cap, he, kieu = "nghia", onXong }) {
 
 /* ─────────── 4. « Chuyến tàu của Léon » (xếp câu) ───────────
    Léon là trưởng tàu tuyến Paris → Nice. Mỗi câu xếp đúng là đoàn tàu chạy tới GA kế tiếp trên
-   bản đồ tuyến. Mức Vừa / Khó có thêm một TOA LẠ (từ của câu khác) đậu lẫn trên sân ga: móc
-   nhầm nó vào là cả đoàn trật bánh. Đua giờ như cũ. */
+   bản đồ tuyến. Mức Vừa / Khó có thêm một TOA LẠ (từ của câu khác) đậu lẫn trên sân ga.
+   23/12: móc nhầm thì tháo ra được, chỉ chấm khi người chơi bấm « Khởi hành ». Đua giờ như cũ. */
 const GA = ["Paris", "Dijon", "Lyon", "Valence", "Avignon", "Marseille", "Toulon", "Cannes", "Nice"];
+const CUOI = GA.length - 1;
+function BanDoGa({ toi }) {
+  const cham = (k) => `h-5 w-5 rounded-full border-4 border-solid ${k <= toi ? "border-orange-500 bg-white" : "border-orange-200 bg-orange-50 dark:border-orange-900 dark:bg-orange-950"}`;
+  const ten = (k) => `text-xs font-bold ${k <= toi ? "text-ink" : "text-soft"}`;
+  const RAY = "absolute top-[9px] h-1 rounded";
+  return (
+    <div role="img" aria-label={toi < CUOI ? tr(`Đang ở ga ${GA[toi]}, ga kế ${GA[toi + 1]}`, `En gare de ${GA[toi]}, prochaine : ${GA[toi + 1]}`, `At ${GA[toi]}, next stop ${GA[toi + 1]}`) : tr("Đã tới Nice", "Arrivé à Nice", "Arrived in Nice")} className="relative mt-2 overflow-hidden py-1">
+      {/* Máy tính: cả tuyến. Tám đoạn ray đều nhau, chấm tròn trượt tới ga kế. */}
+      <div className="relative hidden grid-cols-9 sm:grid">
+        <span className={`${RAY} inset-x-[5.555%] bg-orange-200 dark:bg-orange-900`} />
+        <span className={`${RAY} inset-x-[5.555%] origin-left bg-orange-500 transition-transform duration-700`} style={{ transform: `scaleX(${toi / CUOI})` }} />
+        {GA.map((g, k) => <span key={g} className="relative flex flex-col items-center gap-1"><span className={cham(k)} /><span className={ten(k)}>{g}</span></span>)}
+        <span className="absolute inset-x-[5.555%] top-0 transition-transform duration-700" style={{ transform: `translateX(${(toi / CUOI) * 100}%)` }}><span className="-ml-2.5 block h-5 w-5 rounded-full bg-orange-600 ring-4 ring-orange-300" /></span>
+      </div>
+      {/* Điện thoại: ga vừa qua, ga hiện tại, ga kế. */}
+      <div key={toi} className={`relative grid grid-cols-3 sm:hidden ${toi ? "mcf-ga-truot" : ""}`}>
+        {toi > 0 && <span className={`${RAY} left-0 right-1/2 bg-orange-500`} />}
+        {toi < CUOI && <span className={`${RAY} left-1/2 right-0 bg-orange-200 dark:bg-orange-900`} />}
+        {[toi - 1, toi, toi + 1].map((k, j) => <span key={j} className="relative flex flex-col items-center gap-1">{GA[k] && <><span className={j === 1 ? "h-5 w-5 rounded-full bg-orange-600 ring-4 ring-orange-300" : cham(k)} /><span className={ten(k)}>{GA[k]}</span></>}</span>)}
+      </div>
+    </div>
+  );
+}
 function XepCau({ cap, he, muc = "vua", onXong }) {
   const GIAY = Math.round(90 * (he?.gio ?? 1));
   const ds = useKho(docXepCau, cap);
   const [i, setI] = useState(0);
-  const [chon, setChon] = useState([]);          // chỉ số mảnh đã chạm, theo thứ tự
+  const [chon, setChon] = useState([]);          // chỉ số mảnh đã móc, theo thứ tự
   const [loe, setLoe] = useState(null);          // "dung" | "sai"
   const kq = useRef({ diem: 0, dung: 0, tong: 0 });
   const [, ve] = useState(0);
@@ -837,87 +1003,94 @@ function XepCau({ cap, he, muc = "vua", onXong }) {
   const sang = useCallback(() => { setLoe(null); setChon([]); setI((x) => x + 1); }, []);
   const cau = ds?.[i % (ds?.length || 1)];
   const manh = React.useMemo(() => (cau ? chiaToa(ds, i, muc) : []), [cau]); // eslint-disable-line react-hooks/exhaustive-deps
+  const du = !!cau && !loe && chon.length === cau.tu.length;
+  const oDi = useRef(null);
+  useEffect(() => { if (du && !khoa) oDi.current?.focus({ preventScroll: true }); }, [du, khoa]);
+  useEffect(() => {
+    if (loe || khoa) return undefined;
+    const k = (e) => { if (e.key === "Backspace") { e.preventDefault(); setChon((x) => x.slice(0, -1)); } };
+    window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
+  }, [loe, khoa]);
 
   if (!ds || ds === HONG) return <Dang loi={ds === HONG} chu={tr("Đang chuẩn bị câu…", "Préparation…", "Preparing…")} />;
   if (ds.length < 5) return <TrongKho />;
 
-  const bam = (j) => {
-    if (loe || khoa || het.current || chon.includes(j)) return;
-    const moi = [...chon, j];
-    phat("bam");
-    setChon(moi);
-    const laLa = manh[j].k < 0;
-    if (laLa || moi.length === cau.tu.length) {
-      const ok = !laLa && moi.map((x) => manh[x].w).join(" ") === cau.tu.join(" ");
-      kq.current.tong++;
-      if (ok) { kq.current.dung++; kq.current.diem += diemXepCau(cau.tu.length, muc); }
-      else ghiSai({ fr: cau.tu.join(" "), nghia: cau.goiY, giai: cau.giai });
-      bao(ok, cau.tu.join(" "));
-      ve((x) => x + 1); setLoe(ok ? "dung" : "sai"); phat(ok ? "dung" : "sai");
-      if (ok) hen(sang, 700);
-    }
+  const moc = (j) => { if (loe || khoa || het.current || chon.includes(j) || du) return; phat("bam"); setChon([...chon, j]); };
+  const thao = (j) => { if (loe || khoa || het.current) return; phat("bam"); setChon(chon.filter((x) => x !== j)); };
+  const toa = chon.map((j) => manh[j].w);
+  const khoiHanh = () => {
+    if (!du || khoa || het.current) return;
+    const ok = tauDung(toa, cau.tu);
+    kq.current.tong++;
+    if (ok) { kq.current.dung++; kq.current.diem += diemXepCau(cau.tu.length, muc); }
+    else ghiSai({ fr: cau.tu.join(" "), nghia: cau.goiY, giai: cau.giai });
+    bao(ok, cau.tu.join(" "));
+    ve((x) => x + 1); setLoe(ok ? "dung" : "sai"); phat(ok ? "dung" : "sai");
+    if (ok) hen(sang, 700);
   };
-  const go = () => { if (!loe && chon.length) setChon(chon.slice(0, -1)); };
-  const daToi = Math.min(kq.current.dung, GA.length - 1);
+  const daToi = Math.min(kq.current.dung, CUOI);
   const loiLeon = loe === "dung" ? tr(`Tàu đã tới ga ${GA[daToi]}! Lên toa tiếp nào.`, `Arrivée en gare de ${GA[daToi]} !`, `Arrived at ${GA[daToi]}!`)
-    : loe === "sai" ? tr("Trật bánh rồi! Xem thứ tự đúng bên dưới nhé.", "Déraillement ! Voici le bon ordre.", "Derailed! Here's the right order.")
-      : kq.current.dung >= GA.length - 1 ? tr("Đã tới Nice! Chạy thêm vòng nữa lấy điểm nào.", "Nice atteinte ! Encore un tour ?", "Nice reached! One more lap?")
-        : muc === "de" ? tr("Ta là trưởng tàu Léon. Móc toa theo đúng thứ tự để câu chạy được nhé!", "Je suis Léon, chef de train. Accroche les wagons dans l'ordre !", "I'm Léon, the conductor. Hook the wagons in order!")
-          : tr("Cẩn thận: trên sân ga có một toa lạ không thuộc câu này!", "Attention : un wagon intrus est sur le quai !", "Careful: a stray wagon is on the platform!");
+    : loe === "sai" ? tr("Trật bánh rồi! Toa đỏ là toa đứng sai chỗ.", "Déraillement ! Les wagons rouges sont mal placés.", "Derailed! The red wagons are in the wrong place.")
+      : du ? tr("Đủ toa rồi. Kiểm lại lần cuối rồi khởi hành nhé!", "Le train est complet. Une dernière vérification, puis en route !", "The train is full. One last check, then off we go!")
+        : kq.current.dung >= CUOI ? tr("Đã tới Nice! Chạy thêm vòng nữa lấy điểm nào.", "Nice atteinte ! Encore un tour ?", "Nice reached! One more lap?")
+          : muc === "de" ? tr("Ta là trưởng tàu Léon. Móc toa theo đúng thứ tự để câu chạy được nhé!", "Je suis Léon, chef de train. Accroche les wagons dans l'ordre !", "I'm Léon, the conductor. Hook the wagons in order!")
+            : tr("Cẩn thận: trên sân ga có một toa lạ không thuộc câu này!", "Attention : un wagon intrus est sur le quai !", "Careful: a stray wagon is on the platform!");
+  const HANG = "flex flex-wrap items-start gap-x-1 [grid-area:1/1]";
+  const TOA = "relative mt-1.5 h-[52px] min-w-[60px] text-center rounded-md border-0 px-3.5 font-sans text-lg font-bold leading-[52px]";
   return (
-    <div className="mt-6 overflow-hidden rounded-[2rem] bg-gradient-to-b from-orange-100 to-amber-50 p-5 sm:p-7 dark:from-orange-950/40 dark:to-amber-950/20 [@media(max-height:900px)]:py-3">
+    <div className="mt-6 overflow-hidden rounded-[2rem] bg-gradient-to-b from-orange-100 to-amber-50 p-4 dark:from-orange-950/40 dark:to-amber-950/20 sm:p-6 [@media(max-height:900px)]:py-3">
       <ChiSo trai={<DongHo con={con} tong={GIAY} vong="stroke-orange-500" />}
         giua={<span className="inline-flex items-center gap-1.5 text-soft"><TrainFront aria-hidden size={16} />{kq.current.dung}/{kq.current.tong}</span>}
         phai={<Diem so={kq.current.diem} />} />
-      {/* Bản đồ tuyến: các ga, ga đã tới tô đậm */}
-      <div className="relative mt-2 overflow-x-auto no-scrollbar">
-        <div className="relative flex min-w-[560px] justify-between px-2">
-          <span aria-hidden className="absolute left-4 right-4 top-[9px] h-1 rounded bg-orange-200 dark:bg-orange-900" />
-          <span aria-hidden className="absolute left-4 top-[9px] h-1 rounded bg-orange-500 transition-[width] duration-700" style={{ width: `calc(${(daToi / (GA.length - 1)) * 100}% - ${daToi === GA.length - 1 ? 32 : 0}px)` }} />
-          {GA.map((g, k) => (
-            <span key={g} className="relative flex flex-col items-center gap-1">
-              <span className={`h-5 w-5 rounded-full border-4 border-solid ${k <= daToi ? "border-orange-500 bg-white" : "border-orange-200 bg-orange-50 dark:border-orange-900 dark:bg-orange-950"} ${k === daToi ? "ring-4 ring-orange-300" : ""}`} />
-              <span className={`text-[11px] font-bold ${k <= daToi ? "text-ink" : "text-soft"}`}>{g}</span>
-            </span>
-          ))}
-        </div>
-      </div>
+      <BanDoGa toi={daToi} />
       <div className="mt-2 flex items-center gap-3">
         <Leon key={`${loe}${kq.current.tong}`} cam={loe === "dung" ? "yeah" : loe === "sai" ? "co-len" : "lam-viec"} size={48} className="mcf-nay shrink-0" />
         <p className="m-0 rounded-3xl rounded-tl-md bg-surface px-4 py-2 text-sm font-semibold text-ink shadow-sm">{loiLeon}</p>
       </div>
       <p className="m-0 mt-3 text-center text-base font-bold text-ink"><Target aria-hidden size={17} className="mr-1.5 inline align-[-3px] text-orange-600 dark:text-orange-400" />{cau.goiY}</p>
-      <div className="mt-3 overflow-x-auto no-scrollbar">
-        <div className={`flex min-h-[80px] w-max min-w-full items-end gap-1 pb-3 ${loe === "dung" ? "mcf-tau-chay" : loe === "sai" ? "mcf-rung" : ""}`}>
-          <span className="grid h-16 w-20 shrink-0 place-items-center rounded-l-2xl rounded-tr-lg bg-rose-600 text-white" aria-hidden><TrainFront size={32} /></span>
-          {chon.map((j) => (
-            <span key={j} lang="fr" className={`mcf-toa-vao relative shrink-0 rounded-md px-4 py-3.5 text-lg font-bold text-white shadow ${loe === "sai" ? "bg-danger" : "bg-orange-500"}`}>
-              {manh[j].w}
-              <span aria-hidden className="absolute -bottom-2 left-2 h-3 w-3 rounded-full bg-[#1f2937]" /><span aria-hidden className="absolute -bottom-2 right-2 h-3 w-3 rounded-full bg-[#1f2937]" />
-            </span>
-          ))}
-          {chon.length === 0 && !loe && <span className="self-center pl-2 text-sm text-soft">{tr("← móc toa vào đầu máy", "← accrochez les wagons", "← hook the wagons")}</span>}
+      {/* Đoàn tàu: hàng cao đúng 72 px để đường ray vẽ bằng nền nằm dưới từng hàng. Bản vô hình của cả câu giữ sẵn chiều cao, nên móc thêm toa không đẩy sân ga xuống. */}
+      <div className="mt-3 overflow-hidden bg-[linear-gradient(180deg,transparent_67px,#78350f_67px_70px,transparent_70px)] bg-[length:100%_72px]">
+        <div key={i} className={`grid ${loe === "dung" ? "mcf-tau-roi" : loe === "sai" ? "mcf-rung" : ""}`}>
+          <div aria-hidden className={`${HANG} invisible`}><span className="h-[72px] w-[92px]" />{cau.tu.map((w, k) => <span key={k} className="h-[72px]"><span className={`${TOA} block`}>{w}</span></span>)}</div>
+          <div className={HANG}>
+            <span className="h-[72px] pt-0.5"><DauTau chay={loe === "dung"} /></span>
+            {chon.map((j, k) => {
+              const sai = loe === "sai" && toaSai(toa, cau.tu, k);
+              return (
+                <span key={j} className="mcf-toa-vao h-[72px]">
+                  {/* Màu toa viết thẳng: chữ trắng trên cam và đỏ đậm đạt 5:1 cả nền sáng lẫn tối. */}
+                  <button type="button" lang="fr" onClick={() => thao(j)} disabled={!!loe} aria-label={sai ? tr(`${manh[j].w}, sai chỗ`, `${manh[j].w}, mal placé`, `${manh[j].w}, wrong place`) : tr(`Tháo toa ${manh[j].w}`, `Décrocher ${manh[j].w}`, `Unhook ${manh[j].w}`)}
+                    className={`${TOA} cursor-pointer text-white shadow transition-transform active:translate-y-0.5 disabled:cursor-default ${sai ? "bg-[#b91c1c] underline decoration-wavy decoration-2 underline-offset-4" : "bg-[#c2410c]"}`}>
+                    {manh[j].w}<BanhToa chay={loe === "dung"} />
+                  </button>
+                </span>
+              );
+            })}
+            {chon.length === 0 && !loe && <span className="flex h-[60px] items-center pl-2 text-sm text-soft">{tr("Móc toa vào đầu máy", "Accrochez les wagons", "Hook the wagons on")}</span>}
+          </div>
         </div>
-        <div aria-hidden className="h-1.5 bg-[repeating-linear-gradient(90deg,#78350f_0_6px,transparent_6px_14px)]" />
       </div>
-      {loe === "sai" && (
-        <LoiGiai key={i} ms={1900} onTiep={sang} className="mt-2 rounded-2xl bg-surface px-4 py-2">
+      {loe === "sai" ? (
+        <LoiGiai key={i} ms={1900} onTiep={sang} className="mt-3 rounded-2xl bg-surface px-4 py-3">
           <p lang="fr" className="m-0 text-base font-bold text-ok"><Check aria-hidden size={17} className="mr-1 inline align-[-3px]" />{cau.tu.join(" ")}</p>
-          {cau.giai && <p className="m-0 text-sm text-ink">{cau.giai}</p>}
+          {cau.giai && <p className="m-0 mt-0.5 text-sm text-ink">{cau.giai}</p>}
         </LoiGiai>
+      ) : (
+        <>
+          <div className="mt-3 flex min-h-[48px] items-center justify-between gap-3">
+            <p className="m-0 text-xs font-bold text-soft">{chon.length ? tr("Chạm một toa đã móc để tháo ra.", "Touchez un wagon accroché pour le décrocher.", "Tap a hooked wagon to take it off.") : tr("Sân ga", "Quai", "Platform")}</p>
+            {du && <button ref={oDi} type="button" onClick={khoiHanh} className="mcf-nay inline-flex min-h-[48px] shrink-0 cursor-pointer items-center gap-2 rounded-xl border-0 bg-emerald-700 px-5 font-sans text-base font-extrabold text-white active:scale-[0.97]"><TrainFront aria-hidden size={18} /> {tr("Khởi hành", "Départ !", "All aboard!")}</button>}
+          </div>
+          <div className="mt-1.5 flex flex-wrap gap-2.5 pb-1">
+            {manh.map((m, j) => (
+              <button key={j} type="button" onClick={() => moc(j)} disabled={chon.includes(j)} lang="fr"
+                className="min-h-[44px] cursor-pointer rounded-md border-2 border-solid border-orange-500 bg-surface px-3.5 font-sans text-lg font-bold text-ink shadow-[0_4px_0_#c2410c] transition-[opacity,transform] duration-150 active:translate-y-1 active:shadow-none disabled:cursor-default disabled:opacity-20">
+                {m.w}
+              </button>
+            ))}
+          </div>
+        </>
       )}
-      <p className="m-0 mt-3 text-xs font-extrabold text-soft">{tr("Sân ga", "Quai", "Platform")}</p>
-      <div className="mt-2 flex flex-wrap gap-2.5">
-        {manh.map((m, j) => (
-          <button key={j} type="button" onClick={() => bam(j)} disabled={chon.includes(j)} lang="fr"
-            className={`cursor-pointer rounded-md border-2 border-solid px-4 py-2 font-sans text-lg font-bold shadow-[0_4px_0_#c2410c] transition-[opacity,transform] duration-150 active:translate-y-1 active:shadow-none disabled:cursor-default disabled:opacity-20 ${loe === "sai" && m.k < 0 ? "border-danger bg-danger-soft text-danger" : "border-orange-500 bg-surface text-ink"}`}>
-            {m.w}
-          </button>
-        ))}
-      </div>
-      <div className="mt-1 text-right">
-        <button type="button" onClick={go} className="cursor-pointer rounded-full border-0 bg-transparent px-3 py-1 font-sans text-xs font-bold text-soft underline">{tr("Tháo toa cuối", "Décrocher le dernier", "Unhook last")}</button>
-      </div>
     </div>
   );
 }

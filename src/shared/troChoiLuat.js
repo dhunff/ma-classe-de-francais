@@ -35,3 +35,57 @@ export function phuongAnSua(ds, cau) {
     .sort((a, b) => Math.abs(a.length - cau.sua.length) - Math.abs(b.length - cau.sua.length) + (ngauNhien() - 0.5) * 4);
   return tron([cau.sua, ...khac.slice(0, 2)]);
 }
+
+/* ─── Đợt 2 (23/12): sửa gameplay bốn trò. ─── */
+/* Le hay La: lá sai quay lại một lần sau `CACH_LAP` lá. `chen` = { vị trí: từ }, ván Thách đấu luôn rỗng nên đề y như cũ. */
+export const CACH_LAP = 6;
+export const laThu = (ds, i, chen) => chen[i] ?? ds[(i - Object.keys(chen).filter((k) => Number(k) < i).length) % ds.length];
+
+/* Đuôi danh từ báo giống. CHỈ đuôi gần như chắc chắn; -on, -eur, -in… bỏ vì đoán hay sai.
+   Từ ngược quy tắc mà không có trong danh sách ngoại lệ thì trả null: thà không nói còn hơn nói sai. */
+const DUOI = [
+  ["tion", "la", "bastion"], ["sion", "la", ""], ["ette", "la", "squelette"], ["elle", "la", "violoncelle vermicelle polichinelle"], ["esse", "la", ""],
+  ["ence", "la", "silence"], ["ance", "la", ""], ["ture", "la", ""], ["ade", "la", "stade grade jade camarade nomade malade"], ["ée", "la", "musée lycée trophée mausolée scarabée camée"],
+  ["té", "la", "côté comité comté traité pâté député karaté décolleté velouté"], ["age", "le", "plage page cage nage rage image"], ["ment", "le", "jument"],
+  ["isme", "le", ""], ["eau", "le", "peau eau"], ["oir", "le", ""], ["ier", "le", ""], ["et", "le", ""],
+].map(([d, m, n]) => [d, m, n.split(" ").filter(Boolean)]);
+/* Cụm « la carte de crédit », « la santé publique »: xét chữ đứng đầu, trừ khi đó là tính từ (« la nouvelle maison »). */
+const TINH_TU_DAU = new Set(["nouveau", "nouvelle", "beau", "belle", "premier", "dernier"]);
+export function quyTacDuoi(tu, mao) {
+  const [dau, noi] = String(tu).toLowerCase().split(/\s+/);
+  if (!dau || /[-'’(]/.test(dau) || (noi && TINH_TU_DAU.has(dau))) return null;
+  const q = DUOI.find(([d]) => dau.endsWith(d) && dau.length > d.length);
+  if (!q) return null;
+  const [duoi, giong, ngoai] = q, laNgoai = ngoai.includes(dau);
+  return laNgoai === (giong !== mao) ? { duoi, giong, ngoaiLe: laNgoai ? dau : null } : null;
+}
+
+/* Radio Léon: chia kho thành từng cuộn `k` thẻ, trong một cuộn không có hai thẻ trùng câu chữ. Kho không trùng thì ra đúng
+   các lát liền nhau như cũ. Cuộn thừa để thay khi file nghe hỏng. */
+export function chiaCuon(kho, k) {
+  const gon = (c) => String(c.cau).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const con = [...kho], ra = [];
+  for (;;) {
+    const cuon = [], co = new Set();
+    for (let j = 0; j < con.length && cuon.length < k;) { if (co.has(gon(con[j]))) j++; else { co.add(gon(con[j])); cuon.push(con.splice(j, 1)[0]); } }
+    if (cuon.length < k) return ra;
+    ra.push(cuon);
+  }
+}
+
+/* Chuyến tàu: toa ở vị trí k có đứng sai chỗ không (so theo chữ, hai toa cùng chữ đổi chỗ nhau vẫn đúng). */
+export const toaSai = (toa, tu, k) => toa[k] !== tu[k];
+export const tauDung = (toa, tu) => toa.length === tu.length && toa.every((w, k) => w === tu[k]);
+
+/* Mưa chữ: làn cho giọt mới. Mọi giọt rơi cùng tốc độ, nên lúc sinh ra không chạm nhau là không bao giờ chạm nhau.
+   giot: [{ trai, phai, tren }] (px) các giọt đang rơi; trả null = chưa có chỗ, đợi khung hình sau. */
+export const soLan = (rong) => (rong < 560 ? 3 : 5);
+export const viTriNgang = (lan, L, rong, W) => Math.max(8, Math.min(W - rong - 8, ((lan + 0.5) / L) * W - rong / 2));
+export function chonLan({ L, W, rong, day, truoc, giot }) {
+  const trong = [];
+  for (let l = 0; l < L; l++) {
+    const x = viTriNgang(l, L, rong, W);
+    if (l !== truoc && !giot.some((g) => g.tren < day + 6 && g.trai < x + rong + 6 && x < g.phai + 6)) trong.push(l);
+  }
+  return trong.length ? trong[Math.floor(ngauNhien() * trong.length)] : null;
+}

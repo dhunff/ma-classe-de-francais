@@ -50,7 +50,30 @@ const TM = "src/screens/student/";
 const thuMuc = (d) => readdirSync(new URL(`../${TM}${d}/`, import.meta.url)).filter((f) => /\.jsx?$/.test(f)).map((f) => `${TM}${d}/${f}`);
 const luat = ["src/shared/troChoiNhanh.js", "src/shared/troChoiLuat.js", `${TM}TroChoiNhanh.jsx`, ...["thamTu", "doVui", "phienToa", "paris"].flatMap(thuMuc)];
 for (const f of luat) if (!f.endsWith("doVui/Minette.jsx")) ca(`${f} không dùng Math.random()`, !/Math\s*\.\s*random/.test(boChuThich(doc(f))));
-for (const f of [`${TM}khungTroChoi.jsx`, `${TM}doVui/Minette.jsx`]) ca(`${f} (trang trí) không gọi ngauNhien()`, !/ngauNhien/.test(boChuThich(doc(f))));
+for (const f of [`${TM}khungTroChoi.jsx`, `${TM}hinhTroChoi.jsx`, `${TM}doVui/Minette.jsx`]) ca(`${f} (trang trí) không gọi ngauNhien()`, !/ngauNhien/.test(boChuThich(doc(f))));
+
+// 3b. Đợt 2: luật chơi mới của bốn trò
+const day = Array.from({ length: 12 }, (_, k) => ({ tu: `t${k}` }));
+ca("Le hay La: không có lá quay lại thì đề y như cũ", Array.from({ length: 30 }, (_, i) => L.laThu(day, i, {}) === day[i % 12]).every(Boolean));
+const vanLap = Array.from({ length: 12 }, (_, i) => L.laThu(day, i, { 8: day[2] }).tu);
+ca("Le hay La: lá sai quay lại sau 6 lá, không làm mất lá nào", L.CACH_LAP === 6 && giong(vanLap, ["t0", "t1", "t2", "t3", "t4", "t5", "t6", "t7", "t2", "t8", "t9", "t10"]), vanLap.join(" "));
+const duoi = [["plage", "le/plage", "la"], ["fromage", "le/", "le"], ["liberté", "la/", "la"], ["musée", "la/musée", "le"], ["page", "le/page", "la"], ["santé publique", "la/", "la"], ["nouvelle maison", "-", "la"], ["lave-vaisselle", "-", "le"], ["maison", "-", "la"], ["made in France", "-", "le"]];
+for (const [t, mong, mao] of duoi) { const q = L.quyTacDuoi(t, mao), co = q ? `${q.giong}/${q.ngoaiLe ?? ""}` : "-"; ca(`quy tắc đuôi « ${mao} ${t} »`, co === mong, `mong ${mong}, ra ${co}`); }
+const the = (id, cau) => ({ id, cau }), khoNghe = Array.from({ length: 20 }, (_, k) => the(k, `Câu ${k}`));
+ca("Radio Léon: kho không trùng thì cuộn là các lát liền nhau như cũ", giong(L.chiaCuon(khoNghe, 5).map((c) => c.map((x) => x.id)), [0, 1, 2, 3].map((v) => khoNghe.slice(v * 5, v * 5 + 5).map((x) => x.id))));
+const trungCau = L.chiaCuon([the(1, "Bonjour !"), the(2, "bonjour"), the(3, "Merci"), the(4, "Oui")], 2);
+ca("Radio Léon: một cuộn không có hai thẻ cùng câu chữ", giong(trungCau.map((c) => c.map((x) => x.id)), [[1, 3], [2, 4]]), JSON.stringify(trungCau));
+ca("Chuyến tàu: chỉ toa sai chỗ bị tô, hai toa cùng chữ đổi chỗ vẫn đúng", giong(["de", "la", "de"].map((_, k) => L.toaSai(["de", "la", "de"], ["la", "de", "de"], k)), [true, true, false]) && L.tauDung(["a", "de", "de"], ["a", "de", "de"]) && !L.tauDung(["a"], ["a", "b"]));
+{ // Mưa chữ: thả 400 giọt chữ dài ngắn khác nhau, không cặp nào được chạm nhau, không giọt nào ra ngoài mép.
+  let cham = 0, ngoai = 0, trungLan = 0, tha = 0; L.datHat(5);
+  for (const W of [326, 700]) { let ds = [], truoc = -1; for (let b = 0; b < 4000 && tha < 400 * (W > 400 ? 2 : 1); b++) {
+    ds.forEach((g) => { g.tren += 4; }); ds = ds.filter((g) => g.tren < 420);
+    const rong = 60 + ((b * 37) % 200), lan = b % 8 ? null : L.chonLan({ L: L.soLan(W), W, rong, day: 110, truoc, giot: ds });
+    if (lan == null) continue; if (lan === truoc) trungLan++; truoc = lan; tha++;
+    const x = L.viTriNgang(lan, L.soLan(W), rong, W), m = { trai: x, phai: x + rong, tren: 68, duoi: 110 }; if (x < 0 || x + rong > W) ngoai++;
+    if (ds.some((g) => g.trai < m.phai && m.trai < g.phai && g.tren < 110)) cham++; ds.push(m); } }
+  ca("Mưa chữ: giọt không đè nhau, không ra khỏi mép, không hai giọt liền cùng làn", tha > 200 && !cham && !ngoai && !trungLan, JSON.stringify({ tha, cham, ngoai, trungLan }));
+}
 
 // 4. Khung chung
 const nhanh = boChuThich(doc(`${TM}TroChoiNhanh.jsx`));
@@ -71,6 +94,12 @@ for (const g of cac) {
   ca(`${g}: đọc đúng / sai cho trình đọc màn hình`, /\b(bao|doc)\(/.test(s));
 }
 for (const g of cac.filter((x) => !tep[x])) ca(`${g}: báo dữ liệu đã về để đếm ngược và cuộn tới bàn chơi (useSan)`, /useSan\(/.test(ham(g)));
+ca("Le hay La: Thách đấu không lặp lại lá sai", /!laDau && !Object\.values\(chen/.test(ham("GioiTinh")));
+ca("Mưa chữ: trả lời sai thì giọt vỡ ngay (một từ chỉ mất một mạng)", /noVo\(d, "sai"[^\n]*bot\(d\.id\)/.test(ham("MuaChu")));
+ca("Mưa chữ: mục tiêu khoá tới khi giọt mất", /st\.roi\.some\(\(w\) => w\.id === st\.dich\)\) return/.test(ham("MuaChu")));
+ca("Mưa chữ: vừa đổi mục tiêu thì bỏ qua cú bấm", (ham("MuaChu").match(/vuaDoi\(\)\) return/g) ?? []).length === 2);
+ca("Radio Léon: Thách đấu không đổi cuộn băng", /if \(laDau \|\| /.test(ham("NgheChon")));
+for (const [g, nut] of [["NgheChon", "ghep"], ["XepCau", "khoiHanh"]]) ca(`${g}: chỉ chấm khi bấm nút, không tự chấm`, new RegExp(`onClick=\\{${nut}\\}`).test(ham(g)) && !new RegExp(`[^{]\\b${nut}\\(\\)`).test(ham(g)));
 for (const g of cac.filter((x) => !tep[x])) ca(`${g}: không hẹn giờ ngoài khung`, !/setTimeout\(/.test(ham(g)) && (!/set(Interval)\(|requestAnimationFrame\(/.test(ham(g)) || /\btam\b[^\n]*\) return/.test(ham(g))));
 for (const [g, f, n] of [["DoVui", tep.DoVui, 1], ["PhienToa", tep.PhienToa, 2], ["Tình huống khẩn của Thám tử", "thamTu/SuKien.jsx", 1]]) ca(`${g}: ${n} đồng hồ theo cờ tạm dừng`, (boChuThich(doc(TM + f)).match(/(\|\| |if \()tam\) return undefined/g) ?? []).length === n);
 const mc = ham("ManChoi");
