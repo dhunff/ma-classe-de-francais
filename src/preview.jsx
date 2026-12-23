@@ -45,12 +45,6 @@ const DAU_TC_MAU = [
   { id: "d4", tro_choi: "gioi_tinh", muc: "vua", toi_moi: true, xong: true, diem_moi: 720, dung_moi: 30, tong_moi: 34, diem_doi: 655, dung_doi: 28, tong_doi: 33, doi_phuong: { name: "Phạm Gia Huy", avatar: "" } },
   { id: "d5", tro_choi: "do_vui", muc: "vua", toi_moi: false, xong: true, diem_moi: 1500, dung_moi: 20, tong_moi: 25, diem_doi: 1320, dung_doi: 19, tong_doi: 25, doi_phuong: { name: "Đỗ Khánh Linh", avatar: "" } },
 ];
-/* Ba trạng thái của một ván trò chơi mà trang xem thử không tự đi tới được. */
-const VAN_TC_THU = {
-  nhan: { nhan: DAU_TC_MAU[0] },
-  xong: { kq: { diem: 1240, dung: 18, tong: 22 }, ghi: { ky_luc_moi: true, ky_luc_cu: 980, xp: 12 }, dauKq: { dang: "gui", kq: {} }, ban: { id: "b", name: "Hoàng Thu Trang", avatar: "" } },
-  thua: { nhan: DAU_TC_MAU[0], kq: { diem: 640, dung: 9, tong: 20 }, ghi: { ky_luc_moi: false, ky_luc_cu: 980, xp: 3 }, dauKq: { dang: "nop", kq: { diem_moi: 1240, dung_moi: 18 } } },
-};
 /* Giả máy chủ cho Thám tử (chỉ trang xem thử): ghi trong bộ nhớ, bảng hạng cố định. */
 const SV_TT = { vu: {}, chon: {} };
 /* Giả lập máy chủ của Một năm ở Paris: window.__motNam để đọc, đặt .hong = true để thử nhánh lỗi. */
@@ -80,7 +74,7 @@ const SUJET_B2_TP68 = TP68.map((x) => ({ ma: x.ma, html: `<p><strong>${x.titre}<
 import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/tailwind.css";
-import { MemoryRouter, Routes, Route, useNavigate, useLocation } from "react-router-dom";
+import { MemoryRouter, Routes, Route, Navigate, useNavigate, useLocation } from "react-router-dom";
 import AppLayout from "./layout/AppLayout.jsx";
 import { ROLE_HOME, TEACHER_NAV, STUDENT_NAV } from "./layout/navItems.js";
 
@@ -465,7 +459,7 @@ const DAU_MAU = { cau: [{ chieu: "nghia", de: "du coup", luaChon: ["thế là, v
 const THE_MAU = [["en raison de", "do, vì", "En raison de travaux, la ligne est fermée."], ["du coup", "thế là, vậy nên", "Il pleuvait, du coup je suis resté."], ["faire état de", "cho biết, nêu ra", "Le rapport fait état de retards."]].map(([a, b, c], i) => ({ card_id: "m" + i, matTruoc: a, matSau: b, viDu: c, due_at: "2026-10-15", interval_days: 1, ease: 2.5, reps: 0, lapses: 0 }));
 
 /* Màn « Flashcard » (thẻ của tôi) với thẻ giả: thêm, sửa, xoá chạy trên bộ nhớ, không gọi mạng. */
-function TheCuaToiThu() {
+function useTheCuaToiThu() {
   const ngay = (n) => { const d = new Date(Date.now() + n * 86400000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
   const [ds, setDs] = React.useState(() => [
     ["le billet", "tấm vé", "J'achète un billet de train.", "Du lịch", -1, 0, 0, 0],
@@ -476,25 +470,11 @@ function TheCuaToiThu() {
     ["en revanche", "ngược lại", "", "Đề B1 · Đề 2", 12, 3, 0, 15],
     ["le loyer", "tiền thuê nhà", "", "Thẻ tự tạo", 0, 0, 0, 0],
   ].map(([matTruoc, nghia, ghiChu, nhom, han, reps, lapses, iv], i) => ({ id: "t" + i, card_id: "t" + i, matTruoc, matSau: nghia, nghia, ghiChu, nhom, taoLuc: ngay(-i), due_at: ngay(han), reps, lapses, interval_days: iv, ease: 2.5 })));
-  return <ThuVienBoThe trang="cua-toi" ds={BO_THE_THU} soTu={ds} ten="Linh Nguyễn" onMo={() => {}} onOnSoTu={() => {}} onOnLoc={() => {}}
-    onThemThe={async (m) => { setDs((d) => [{ id: "m" + Date.now(), matTruoc: m.tu.trim(), matSau: m.nghia.trim(), nghia: m.nghia.trim(), ghiChu: m.viDu, nhom: m.nhom || "Thẻ tự tạo", taoLuc: "9999", due_at: ngay(0), reps: 0, lapses: 0, interval_days: 0 }, ...d]); return true; }}
-    onSuaThe={async (x, m) => { setDs((d) => d.map((y) => (y.id === x.id ? { ...y, matTruoc: m.tu, matSau: m.nghia, nghia: m.nghia, ghiChu: m.viDu, nhom: m.nhom } : y))); return true; }}
-    onXoaThe={(x) => setDs((d) => d.filter((y) => y.id !== x.id))} />;
+  return { soTu: ds, ten: "Linh Nguyễn", onOnLoc: () => {},
+    onThemThe: async (m) => { setDs((d) => [{ id: "m" + Date.now(), matTruoc: m.tu.trim(), matSau: m.nghia.trim(), nghia: m.nghia.trim(), ghiChu: m.viDu, nhom: m.nhom || "Thẻ tự tạo", taoLuc: "9999", due_at: ngay(0), reps: 0, lapses: 0, interval_days: 0 }, ...d]); return true; },
+    onSuaThe: async (x, m) => { setDs((d) => d.map((y) => (y.id === x.id ? { ...y, matTruoc: m.tu, matSau: m.nghia, nghia: m.nghia, ghiChu: m.viDu, nhom: m.nhom } : y))); return true; },
+    onXoaThe: (x) => setDs((d) => d.filter((y) => y.id !== x.id)) };
 }
-const BO_THE_THU = [
-  { id: "1", ten: "Nghe hiểu: thông báo nhà ga", kyNang: "CO", congKhai: true, soThe: 15,
-    moTa: "Các mẫu câu thông báo thường gặp ở sân bay và nhà ga.",
-    tacGia: { ten: "Đỗ Quốc Hùng", avatar: null } },
-  { id: "2", ten: "Số đếm và giờ giấc", kyNang: "CO", congKhai: true, soThe: 22,
-    moTa: null, tacGia: { ten: "Đỗ Quốc Hùng", avatar: null } },
-  /* Một bộ NHÁP để nhánh « học sinh chưa thấy » thật sự được dựng ra. Nhánh
-     nào không có dữ liệu chạm tới thì nó chưa được kiểm chứng lần nào. */
-  { id: "3", ten: "Bộ đang soạn dở", kyNang: "CO", congKhai: false, soThe: 3,
-    moTa: "Chưa công khai.", tacGia: { ten: "Đỗ Quốc Hùng", avatar: null } },
-  { id: "4", ten: "Đọc hiểu: quảng cáo rao vặt", kyNang: "CE", congKhai: true, soThe: 18,
-    moTa: "Từ vựng nhà ở, giá cả, diện tích.",
-    tacGia: { ten: "Đỗ Quốc Hùng", avatar: null } },
-];
 /* Thư viện + màn học nối với nhau (22/12), thẻ giả: chấm thẻ chỉ đổi trên bộ nhớ. */
 const BO_THE_THU2 = [["Khẩu ngữ khi nghe hội thoại", "CO", "truyen-thong", "Những tiếng đệm người Pháp hay nói."], ["Số, giờ và ngày tháng khi nghe", "CO", "di-lai-so", "Nghe là ghi lại được ngay."], ["Thông báo ở nhà ga", "CO", "di-lai-so", ""],
   ["Từ vựng Lộ trình: Môi trường và khí hậu", "CE", "moi-truong", "Khí hậu, ô nhiễm, tái chế."], ["Từ vựng Lộ trình: Giáo dục", "CE", "lt-giao-duc", "Trường lớp, thi cử, học phí."], ["Từ vựng Lộ trình: Du lịch và văn hoá", "CE", "lt-du-lich", ""], ["Từ vựng Lộ trình: Việc làm và làm việc từ xa", "CE", "lt-viec-lam", "Công sở, hợp đồng, phỏng vấn."],
@@ -505,10 +485,12 @@ const THE_THU2 = [["le quai", "sân ga", "Le train part du quai numéro trois."]
   ["composter", "dập vé", ""], ["voyager", "đi du lịch", "J'aime voyager en train."], ["la valise", "va li", "Ma valise est trop lourde."], ["l'horaire", "giờ tàu", "Vérifiez l'horaire sur l'écran."], ["Votre attention, s'il vous plaît.", "Xin quý khách chú ý.", "Votre attention, s'il vous plaît : le train arrive."], ["Il est interdit de…", "cấm (làm gì)", ""], ["annuler", "huỷ", "Ils ont dû annuler le départ."], ["le trajet", "chặng đường", "Le trajet dure deux heures."]]
   .map(([matTruoc, matSau, viDu], i) => ({ card_id: "m" + i, matTruoc, matSau, viDu, phienAm: i === 0 ? "[kɛ]" : null, due_at: i > 11 ? "2099-01-01" : "2026-01-01", interval_days: i > 11 ? 30 : i > 8 ? 6 : 1, ease: 2.5, lapses: i === 9 ? 3 : 0, reps: i > 11 ? 5 : i > 8 ? 2 : 0 }));
 function BoTheThu() {
+  const cua = useTheCuaToiThu();
   const [bo, setBo] = React.useState(() => (new URLSearchParams(window.location.search).has("hoc") ? BO_THE_THU2[2] : null));
   return bo ? <LuyenBoThe key={bo.id} bo={bo} theMau={THE_THU2} dsBo={BO_THE_THU2} onDoiBo={setBo} onThoat={() => setBo(null)} />
-    : <ThuVienBoThe apiDau={API_DAU_THU} ds={BO_THE_THU2} tuMau={TU_MAU_THU} daThuoc={new Map([["b2", 6], ["b3", 21]])} soTu={[{ id: 1, matTruoc: "le parapluie" }, { id: 2, matTruoc: "tout de suite" }, { id: 3, matTruoc: "se débrouiller" }]} onOnSoTu={() => setBo({ id: "so", ten: "Sổ từ của tôi", soTu: true })} onMo={(b) => (b.khoa ? alert("khoá") : setBo(b))} />;
+    : <><div className="px-4 pt-4"><HocTapTab /></div><ThuVienBoThe apiDau={API_DAU_THU} ds={BO_THE_THU2} tuMau={TU_MAU_THU} daThuoc={new Map([["b2", 6], ["b3", 21]])} {...cua} onOnSoTu={() => setBo({ id: "so", ten: "Sổ từ của tôi", soTu: true })} onMo={(b) => (b.khoa ? alert("khoá") : setBo(b))} /></>;
 }
+import HocTapTab from "./screens/student/HocTapTab.jsx";
 import NeoNguLieu from "./screens/student/NeoNguLieu.jsx";
 import ChonDoanVan from "./screens/teacher/ChonDoanVan.jsx";
 import TeamSection from "./screens/public/TeamSection.jsx";
@@ -1572,9 +1554,6 @@ function Preview() {
     ["/etudiant/phien-toa", "Phiên toà ngữ pháp"],
     ["/etudiant/tro-choi/dung_sai", "Màn chọn mức trò chơi"],
     ["/etudiant/sanh-tro-choi", "Sảnh trò chơi"],
-    ["/etudiant/tro-choi-nhan/mua_chu", "Trò chơi: nhận lời thách"],
-    ["/etudiant/tro-choi-xong/mua_chu", "Trò chơi: kết quả, đã gửi lời thách"],
-    ["/etudiant/tro-choi-thua/mua_chu", "Trò chơi: kết quả trận đấu"],
     ["/etudiant/tham-tu-mau", "Thám tử Léon (mức vừa)"],
     ["/etudiant/tham-tu-de", "Thám tử Léon (mức dễ)"],
     ["/etudiant/hoan-ho-so", "Hoàn thiện hồ sơ (mới đăng ký)"],
@@ -1825,7 +1804,7 @@ function Preview() {
           <Route path="/etudiant/xem-lai-dau" element={<><Controls /><XemLaiDau tranId="mau" doi="Minh Anh" duMau={DAU_MAU} onDong={() => {}} /></>} />
           <Route path="/etudiant/luyen-the" element={<><Controls /><LuyenBoThe bo={{ id: "mau", ten: "Bộ mẫu" }} theMau={THE_MAU} onThoat={() => {}} /></>} />
           <Route path="/etudiant/bo-the" element={<><Controls /><BoTheThu /></>} />
-          <Route path="/etudiant/the-cua-toi" element={<><Controls /><TheCuaToiThu /></>} />
+          <Route path="/etudiant/the-cua-toi" element={<><Controls /><Navigate to="/etudiant/bo-the?tab=cua-toi" replace /></>} />
           <Route path="/gioi-thieu/doi-ngu" element={<><Controls /><DoiNguThu /></>} />
           <Route path="/etudiant/danh-tinh" element={<><Controls /><DanhTinhThu /></>} />
           <Route path="/etudiant/thong-bao" element={<><Controls /><ThongBaoThu /></>} />
@@ -1845,9 +1824,6 @@ function Preview() {
           <Route path="/etudiant/tham-tu-de" element={<><Controls /><ThamTu muc="de" onXong={() => {}} /></>} />
           <Route path="/etudiant/tham-tu-mau" element={<><Controls /><ThamTu muc="vua" onXong={() => {}} /></>} />
           <Route path="/etudiant/sanh-tro-choi" element={<><Controls /><TroChoiNhanh dauMau={DAU_TC_MAU} /></>} />
-          <Route path="/etudiant/tro-choi-nhan/:ma" element={<><Controls /><TroChoiNhanh thu={VAN_TC_THU.nhan} /></>} />
-          <Route path="/etudiant/tro-choi-xong/:ma" element={<><Controls /><TroChoiNhanh thu={VAN_TC_THU.xong} /></>} />
-          <Route path="/etudiant/tro-choi-thua/:ma" element={<><Controls /><TroChoiNhanh thu={VAN_TC_THU.thua} /></>} />
           <Route path="/etudiant/tro-choi/:ma" element={<><Controls /><TroChoiNhanh banMau={BAN_TC_MAU} /></>} />
           <Route path="/etudiant/phien-toa" element={<><Controls /><div className="mx-auto max-w-5xl"><PhienToa muc={new URLSearchParams(window.location.search).get("muc") ?? "vua"} he={{ gio: 1 }} onXong={(r) => { window.__phienToa = r; }} /></div></>} />
           <Route path="/etudiant/do-vui" element={<><Controls /><div className="mx-auto max-w-5xl"><DoVui muc={new URLSearchParams(window.location.search).get("muc") ?? "de"} he={{ gio: 1 }} onXong={(r) => { window.__doVui = r; }} /></div></>} />

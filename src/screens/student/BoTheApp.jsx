@@ -12,8 +12,6 @@ import { Leon } from "../../shared/leon.jsx";
 import { phat } from "../../shared/amThanh.js";
 import { docTheSoTu, onTheSoTu, themTu, xoaTu, suaTu } from "../../shared/soTu.js";
 import { xepLichOn, ngayCong } from "../../shared/sm2.js";
-import { ArrowLeft } from "lucide-react";
-import { Link } from "react-router-dom";
 import HocTapTab from "./HocTapTab.jsx";
 
 const NGUON_SO_TU = { doc: docTheSoTu, cham: onTheSoTu };
@@ -59,8 +57,8 @@ const NGUON_SO_TU = { doc: docTheSoTu, cham: onTheSoTu };
 
 const NHIP = "transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none";
 
-/* 15/11: `trang` "choi" = trò Flashcard (Luyện thẻ + Thách đấu), "cua-toi" = mục « Flashcard của tôi ». */
-export default function BoTheApp({ name, trang = "choi" }) {
+/* 23/12 (chủ dự án): một màn duy nhất, tab « Flashcard » của Học tập; ba phần bên trong do ThuVienBoThe giữ. */
+export default function BoTheApp({ name }) {
   const [man, setMan] = useState("LIBRARY");   // 'LIBRARY' | 'GAME'
   const [bo, setBo] = useState(null);
   const [ds, setDs] = useState(undefined);
@@ -90,8 +88,8 @@ export default function BoTheApp({ name, trang = "choi" }) {
   /* 22/12: từ mẫu vẽ trên thẻ bộ, và số thẻ đã thuộc (đọc lại mỗi lần quay về thư viện). */
   const [tuMau, setTuMau] = useState(null);
   const [daThuoc, setDaThuoc] = useState(null);
-  useEffect(() => { if (trang === "choi") docTuMau().then(setTuMau).catch(() => {}); }, [trang]);
-  useEffect(() => { if (trang === "choi" && man === "LIBRARY") docDaThuoc().then(setDaThuoc).catch(() => setDaThuoc(null)); }, [trang, man]);
+  useEffect(() => { docTuMau().then(setTuMau).catch(() => {}); }, []);
+  useEffect(() => { if (man === "LIBRARY") docDaThuoc().then(setDaThuoc).catch(() => setDaThuoc(null)); }, [man]);
 
   /* Rời màn học thì GỠ hẳn màn đó sau khi trượt xong: để nó nằm lại thì phím 1 đến 4 bấm ở thư viện vẫn chấm thẻ. */
   useEffect(() => {
@@ -172,11 +170,9 @@ export default function BoTheApp({ name, trang = "choi" }) {
           ? "pointer-events-none absolute inset-x-0 top-0 h-0 -translate-x-full opacity-0"
           : "translate-x-0 opacity-100"}`}
       >
-        {trang === "choi" && <Link to="/etudiant/tro-choi" className="mx-4 mt-4 inline-flex items-center gap-1 text-sm font-bold text-soft no-underline hover:text-ink"><ArrowLeft size={16} /> {tr("Trò chơi", "Jeux", "Games")}</Link>}
         {/* 16/11: mục này là tab « Flashcard » của Học tập. */}
-        {trang === "cua-toi" && <div className="px-4 pt-4"><HocTapTab /></div>}
-        {/* 26/10: « Thẻ của tôi » và « Bộ thẻ có sẵn » là hai tab ngang trong ThuVienBoThe. */}
-        <ThuVienBoThe trang={trang} ds={ds} tuMau={tuMau} daThuoc={daThuoc} onMo={moBo} soTu={soTu} onOnSoTu={moSoTu} ten={name}
+        <div className="px-4 pt-4"><HocTapTab /></div>
+        <ThuVienBoThe ds={ds} tuMau={tuMau} daThuoc={daThuoc} onMo={moBo} soTu={soTu} onOnSoTu={moSoTu} ten={name}
           onThemThe={themThe} onSuaThe={suaThe} onOnLoc={moSoTuLoc} onXoaThe={xoaThe} />
       </div>
 

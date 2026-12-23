@@ -96,15 +96,15 @@ export const STUDENT_NAV = [
   /* 23/10 (theo chủ dự án): « Học tập » gộp Lộ trình + Học ngữ pháp thành MỘT
      mục, hai tab ở đầu màn (HocTapTab.jsx). Đường dẫn cũ giữ nguyên; `khop` để mục
      sáng lên ở cả hai. Tab Từ vựng bỏ 23/10 theo chủ dự án. */
-  { to: "/etudiant/ngu-phap", nhom: "hoc", labelKey: "nav.learn", Icon: GraduationCap, khop: ["/etudiant/ngu-phap", "/etudiant/tu-vung", "/etudiant/lo-trinh", "/etudiant/nghe-noi", "/etudiant/the-cua-toi"] },
+  { to: "/etudiant/ngu-phap", nhom: "hoc", labelKey: "nav.learn", Icon: GraduationCap, khop: ["/etudiant/ngu-phap", "/etudiant/tu-vung", "/etudiant/lo-trinh", "/etudiant/nghe-noi", "/etudiant/bo-the", "/etudiant/the-cua-toi", "/etudiant/thach-dau"] },
   /* Từ điển tra nhanh — nguồn là thẻ flashcard công khai (TuDien.jsx). */
   /* Thách đấu bạn bè — đứng ngay sau Lộ trình vì cùng là phần game. */
   /* « Ôn hôm nay » (06/12) RỜI thanh bên 10/12 (chủ dự án: « chỉ để ở trang chủ thôi »): vào bằng thẻ ở
      trang chủ; route /etudiant/on-hom-nay giữ nguyên (ngoại lệ khai ở check-nav.mjs). */
-  { to: "/etudiant/tro-choi", nhom: "hoc", labelKey: "nav.games", Icon: Gamepad2, khop: ["/etudiant/tro-choi", "/etudiant/thach-dau", "/etudiant/bo-the"] },
+  { to: "/etudiant/tro-choi", nhom: "hoc", labelKey: "nav.games", Icon: Gamepad2, khop: ["/etudiant/tro-choi"] },
   /* 15/11 (chủ dự án): « Flashcard của tôi » (tự tạo thẻ + Sổ từ, ôn SM-2) tách khỏi trò Flashcard thành mục riêng. */
   /* 16/11 (chủ dự án): mục này rút gọn thành « Flashcard » và vào làm một TAB của « Học tập »
-     (HocTapTab.jsx), rời thanh bên. Route /etudiant/the-cua-toi giữ nguyên. */
+     (HocTapTab.jsx), rời thanh bên. 23/12: tab này gồm cả bộ thẻ có sẵn và Thách đấu (/etudiant/bo-the), rời sảnh Trò chơi. */
   /* « Từ điển » GỠ 08/10 theo chủ dự án: nó chỉ tra lại đúng các thẻ Flashcard
      công khai (~130 mục), trùng với mục Flashcard. Lấy lại TuDien.jsx từ git. */
   { to: "/etudiant/entrainement", nhom: "hoc", labelKey: "nav.practice", Icon: Dumbbell, view: "practice" },

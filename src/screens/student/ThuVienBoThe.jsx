@@ -1,8 +1,8 @@
 import TheCuaToi from "./TheCuaToi.jsx";
 import React, { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { LayoutGroup, MotionConfig, motion } from "framer-motion";
-import { AlertTriangle, Layers, Lock, Plus, Swords, Play } from "lucide-react";
+import { AlertTriangle, Layers, Lock, Plus, Swords, Play, UserRound } from "lucide-react";
 import ThachDau from "./ThachDau.jsx";
 import TourGioiThieu from "../../shared/TourGioiThieu.jsx";
 import { useT, tr } from "../../shared/i18n.jsx";
@@ -14,7 +14,7 @@ import { HinhIcons8 } from "./hinhTuVung.jsx";
 import { phat } from "../../shared/amThanh.js";
 import NutTieng from "../../shared/NutTieng.jsx";
 
-/* Thư viện bộ thẻ: tab ngang ở trên (Luyện thẻ, Thách đấu), nội dung bên dưới.
+/* Tab « Flashcard » của Học tập: ba phần ngang ở trên (Luyện thẻ, Thách đấu, Thẻ của tôi), nội dung bên dưới.
  *
  * ══ VÌ SAO KHÔNG PHẢI `bg-gray-800/80` ══
  *
@@ -60,7 +60,7 @@ function TheBo({ b, viTri, onMo, dau = false, thuTu = 0, tu, thuoc }) {
 
 /* Bộ của chính học sinh: một dải riêng phía trên, xoè ba thẻ mang TỪ THẬT trong sổ của họ (chưa có từ thì thẻ trống). */
 const XOE = [["cam", "-rotate-12 group-hover:-rotate-[18deg]", "left-0"], ["la", "rotate-2 group-hover:-translate-y-2", "left-[4.75rem]"], ["tim", "rotate-12 group-hover:rotate-[18deg]", "left-[9.5rem]"]];
-function DaiCuaMinh({ soTu, onHoc }) {
+function DaiCuaMinh({ soTu, onHoc, onThem }) {
   const co = Array.isArray(soTu) && soTu.length > 0;
   return (
     <section className="mcf-cau-vao group mb-7 flex flex-wrap items-center gap-x-7 gap-y-4 rounded-[1.75rem] border border-solid border-line bg-surface px-6 py-5 shadow-sm max-sm:px-4">
@@ -76,7 +76,7 @@ function DaiCuaMinh({ soTu, onHoc }) {
         <p className="m-0 mt-1 text-sm text-soft">{tr("Từ bạn tự ghi, ôn theo lịch nhắc.", "Vos mots, révisés au bon moment.", "Words you saved, reviewed on time.")}{co && <> {soTu.length} {tr("thẻ", "cartes", "cards")}.</>}</p>
       </div>
       <div className="flex flex-wrap gap-2 max-sm:w-full">
-        <Link to="/etudiant/the-cua-toi" className="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl border border-solid border-line bg-surface px-4 py-2.5 text-sm font-bold text-ink no-underline transition-colors hover:bg-surface2"><Plus size={16} /> {tr("Thêm từ", "Ajouter", "Add words")}</Link>
+        <button type="button" onClick={onThem} className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl border border-solid border-line bg-surface px-4 py-2.5 font-sans text-sm font-bold text-ink transition-colors hover:bg-surface2"><Plus size={16} /> {tr("Thêm từ", "Ajouter", "Add words")}</button>
         {co && <button type="button" onClick={onHoc} className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-2xl border-0 bg-primary px-5 py-2.5 font-sans text-sm font-bold text-on-primary transition-transform active:scale-[0.98]"><Play size={14} fill="currentColor" /> {tr("Học ngay", "Étudier", "Study now")}</button>}
       </div>
     </section>
@@ -86,16 +86,17 @@ function DaiCuaMinh({ soTu, onHoc }) {
 const LO_XO = { type: "spring", stiffness: 420, damping: 34 };
 const LUOI = "grid grid-cols-2 gap-x-5 gap-y-6 max-sm:gap-x-3 max-sm:gap-y-4 lg:grid-cols-3 xl:grid-cols-4";
 
-/* 15/11 (chủ dự án): `trang` = "choi" (trò Flashcard ở sảnh: tab « Luyện thẻ » + « Thách đấu », gộp
-   trò Đấu Flashcard cũ vào) hoặc "cua-toi" (mục riêng « Flashcard của tôi » ở thanh bên: tạo và ôn thẻ). */
-export default function ThuVienBoThe({ ds, onMo, soTu, onOnSoTu, onThemThe, onSuaThe, onOnLoc, onXoaThe, ten, trang = "choi", tuMau, daThuoc, apiDau }) {
+/* 23/12 (chủ dự án): Flashcard rời sảnh Trò chơi, gộp với « Thẻ của tôi » thành một tab của Học tập. Phần đang xem
+   nằm ở ?tab= (dau, cua-toi, co-san); không có thì nhớ theo máy. Đường cũ /etudiant/thach-dau, /etudiant/the-cua-toi
+   chuyển về đây (App.jsx). */
+const PHAN = ["co-san", "dau", "cua-toi"];
+const phanDaNho = () => { try { const x = localStorage.getItem("mcf-fc-tab"); return PHAN.includes(x) ? x : "co-san"; } catch { return "co-san"; } };
+export default function ThuVienBoThe({ ds, onMo, soTu, onOnSoTu, onThemThe, onSuaThe, onOnLoc, onXoaThe, ten, tuMau, daThuoc, apiDau }) {
   const [kyNang, setKyNang] = useState("TAT");
-  /* Tab đang xem: ?tab=dau (liên kết cũ /etudiant/thach-dau) thắng; không thì nhớ trong trình duyệt. */
-  const [tab, setTab] = useState(() => {
-    if (new URLSearchParams(window.location.search).get("tab") === "dau") return "dau";
-    try { return localStorage.getItem("mcf-fc-tab") === "dau" ? "dau" : "co-san"; } catch { return "co-san"; }
-  });
-  const doiTab = (x) => { setTab(x); phat("tiep"); try { localStorage.setItem("mcf-fc-tab", x); } catch { /* bỏ qua */ } };
+  const [tham, datTham] = useSearchParams();
+  const [nho] = useState(phanDaNho);
+  const tab = PHAN.includes(tham.get("tab")) ? tham.get("tab") : nho;
+  const doiTab = (x) => { phat("tiep"); datTham({ tab: x }, { replace: true }); try { localStorage.setItem("mcf-fc-tab", x); } catch { /* bỏ qua */ } };
   const t = useT();
 
   const hien = useMemo(
@@ -109,31 +110,27 @@ export default function ThuVienBoThe({ ds, onMo, soTu, onOnSoTu, onThemThe, onSu
   const TAB = [
     ["co-san", tr("Luyện thẻ", "S'entraîner", "Practise"), Layers],
     ["dau", tr("Thách đấu", "Duel", "Duel"), Swords],
+    ["cua-toi", tr("Thẻ của tôi", "Mes cartes", "My cards"), UserRound],
   ];
-  const cuaToi = trang === "cua-toi";
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className={"mx-auto px-4 py-6 " + (trang === "cua-toi" ? "max-w-5xl" : "max-w-6xl")}>
-      <TourGioiThieu khoa="hasSeenFlashcardTour" choXong="hasSeenGiaoDienTour" sanSang={!cuaToi && tab === "co-san" &&Array.isArray(hien) && hien.length > 0} steps={[
+    <div className={"mx-auto max-w-6xl px-4 pb-6"}>
+      <TourGioiThieu khoa="hasSeenFlashcardTour" choXong="hasSeenGiaoDienTour" sanSang={tab === "co-san" && Array.isArray(hien) && hien.length > 0} steps={[
         { target: "#tour-fc-tabs", title: t("tour.fc1_title"), content: t("tour.fc1_body"), placement: "bottom" },
         { target: "#tour-fc-deck", title: t("tour.fc2_title"), content: t("tour.fc2_body") },
         { target: "#tour-fc-count", title: t("tour.fc3_title"), content: t("tour.fc3_body") },
       ]} />
-      <DaiDauTrang kieu={cuaToi ? "the_cua_toi" : "bo_the"} cam="hoc" phai={<NutTieng />} khongDe={cuaToi} gon={!cuaToi} tieuDe="Flashcard"
-        moTa={cuaToi
-          ? tr("Thẻ của riêng bạn: tự tạo, tự xếp nhóm, ôn theo lịch nhắc đúng lúc sắp quên.", "Vos cartes à vous : créez, classez, révisez au bon moment.", "Your own cards: make, group and review them at the right time.")
-          : tr("Luyện các bộ thẻ có sẵn hoặc thách đấu bạn bè.", "Révisez les paquets ou défiez vos amis.", "Practise ready-made decks or duel your friends.")} />
+      <DaiDauTrang kieu="bo_the" cam="hoc" phai={<NutTieng />} gon tieuDe="Flashcard"
+        moTa={tr("Luyện bộ thẻ có sẵn, thách đấu bạn bè, hoặc tự tạo thẻ của riêng bạn.", "Révisez les paquets, défiez vos amis ou créez vos propres cartes.", "Practise ready-made decks, duel your friends, or make your own cards.")} />
 
-      {/* Hai mục nằm ngang (26/10, theo chủ dự án). */}
-      {!cuaToi && (
         <LayoutGroup id="tab-flashcard">
-          <div role="tablist" className="grid grid-cols-2 gap-1 rounded-2xl border border-solid border-line bg-surface p-1 shadow-sm">
+          <div role="tablist" className="grid grid-cols-3 gap-1 rounded-2xl border border-solid border-line bg-surface p-1 shadow-sm">
             {TAB.map(([ma, ten, Icon]) => {
               const chon = tab === ma;
               return (
                 <button key={ma} type="button" role="tab" aria-selected={chon} onClick={() => doiTab(ma)}
-                  className={"relative inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border-0 bg-transparent px-3 py-2.5 font-sans text-sm font-bold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary " + (chon ? "" : "text-soft hover:bg-surface2 hover:text-ink")} style={chon ? { color: MUC_BO } : undefined}>
+                  className={"relative inline-flex cursor-pointer items-center justify-center gap-2 max-sm:flex-col max-sm:gap-1 rounded-xl border-0 bg-transparent px-3 max-sm:px-1 py-2.5 max-sm:text-xs font-sans text-sm font-bold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary " + (chon ? "" : "text-soft hover:bg-surface2 hover:text-ink")} style={chon ? { color: MUC_BO } : undefined}>
                   {chon && <motion.span layoutId="o-tab" aria-hidden className="absolute inset-0 rounded-xl" style={{ background: MAU_BO.xanh.nen }} transition={LO_XO} />}
                   <Icon size={17} className="relative" /><span className="relative">{ten}</span>
                 </button>
@@ -141,10 +138,9 @@ export default function ThuVienBoThe({ ds, onMo, soTu, onOnSoTu, onThemThe, onSu
             })}
           </div>
         </LayoutGroup>
-      )}
 
       <div className="mt-4">
-        {cuaToi ? (
+        {tab === "cua-toi" ? (
           <TheCuaToi soTu={soTu} ten={ten} onOn={onOnSoTu} onOnLoc={onOnLoc} onThem={onThemThe} onSua={onSuaThe} onXoa={onXoaThe} />
         ) : tab === "dau" ? (
           <ThachDau nhung api={apiDau} />
@@ -183,7 +179,7 @@ export default function ThuVienBoThe({ ds, onMo, soTu, onOnSoTu, onThemThe, onSu
               </div>
             ) : (
               <>
-                {kyNang === "TAT" && <DaiCuaMinh soTu={soTu} onHoc={onOnSoTu} />}
+                {kyNang === "TAT" && <DaiCuaMinh soTu={soTu} onHoc={onOnSoTu} onThem={() => doiTab("cua-toi")} />}
                 {nhom.map(({ ma, bo }) => (
                   <section key={kyNang + ma} className="mb-9">
                     {kyNang === "TAT" && <h2 className="m-0 mb-1 text-lg font-extrabold tracking-tight text-ink">{tenKyNang(ma)}</h2>}

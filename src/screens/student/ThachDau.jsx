@@ -111,7 +111,7 @@ export default function ThachDau({ nhung = false, api = API }) {
   return (
     <MotionConfig reducedMotion="user">
     <div className={nhung ? "pb-10" : "mx-auto max-w-6xl px-4 pb-24 pt-6"}>
-      {!nhung && <Link to="/etudiant/tro-choi" className="mb-3 inline-flex items-center gap-1 text-sm font-bold text-soft no-underline hover:text-ink"><ArrowLeft size={16} /> {tr("Trò chơi", "Jeux", "Games")}</Link>}
+      {!nhung && <Link to="/etudiant/bo-the" className="mb-3 inline-flex items-center gap-1 text-sm font-bold text-soft no-underline hover:text-ink"><ArrowLeft size={16} /> Flashcard</Link>}
       {/* 15/11 (chủ dự án): trong tab Thách đấu của Flashcard thì bỏ khối đầu trang này. */}
       {!nhung && <DaiDauTrang kieu="tro_choi" cam="gian" gon phai={<NutTieng />} tieuDe={t("nav.duel")} moTa={t("duel.subtitle")} />}
 

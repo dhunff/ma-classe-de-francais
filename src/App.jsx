@@ -1,6 +1,6 @@
 import './storageShim.js'
 import React, { useState, useEffect, useCallback } from "react";
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 
 import AppLayout from './layout/AppLayout.jsx'
 import RequireRole from './routes/RequireRole.jsx'
@@ -377,8 +377,8 @@ function AppInner() {
                   một route: đổi route thì React Router tháo màn cũ ngay khi
                   màn mới gắn vào, không còn gì để trượt. Xem BoTheApp.jsx. */}
               <Route path="/etudiant/bo-the" element={<BoTheApp name={session?.name} />} />
-              {/* 15/11 (chủ dự án): tạo và ôn thẻ tự tạo thành mục riêng ở thanh bên. */}
-              <Route path="/etudiant/the-cua-toi" element={<BoTheApp key="cua-toi" trang="cua-toi" name={session?.name} />} />
+              {/* 23/12 (chủ dự án): thẻ tự tạo là phần « Thẻ của tôi » trong tab Flashcard; giữ đường cũ. */}
+              <Route path="/etudiant/the-cua-toi" element={<ChuyenTheCuaToi />} />
               <Route path="/etudiant/nghe-noi" element={<NgheNoi />} />
               <Route path="/etudiant/ngu-phap" element={<NguPhap />} />
               {/* Từ vựng theo chủ đề (10/11): tab của mục Học tập. */}
@@ -531,6 +531,13 @@ class RootErrorBoundary extends React.Component {
     }
     return this.props.children;
   }
+}
+
+/* Đường cũ /etudiant/the-cua-toi (Sổ từ mới còn mở kèm ?so-tu=1): giữ nguyên tham số khi chuyển. */
+function ChuyenTheCuaToi() {
+  const q = new URLSearchParams(useLocation().search);
+  q.set("tab", "cua-toi");
+  return <Navigate to={`/etudiant/bo-the?${q}`} replace />;
 }
 
 export default function App() {

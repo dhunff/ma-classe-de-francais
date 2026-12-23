@@ -91,7 +91,7 @@ const CO_Y_KHONG_CO_MUC = {
   "/etudiant/kiem-tra":
     "Kiểm tra định kỳ (07/12, Phần D chặng 7): chỉ MỜI, vào từ thẻ TheKiemTra ở « Ôn hôm nay », không có mục menu riêng.",
   "/etudiant/the-cua-toi":
-    "Tab « Flashcard » của mục « Học tập » (16/11): vào bằng HocTapTab.jsx; `khop` của mục Học tập gồm đường này.",
+    "Đường cũ (23/12): chuyển về /etudiant/bo-the?tab=cua-toi, phần « Thẻ của tôi » trong tab Flashcard.",
   "/etudiant/tro-choi/:ma":
     "Một trò trong sảnh Trò chơi (27/10): vào từ thẻ ở /etudiant/tro-choi.",
   "/professeur/ngu-phap/:ma":
@@ -101,9 +101,9 @@ const CO_Y_KHONG_CO_MUC = {
   "/etudiant/lo-trinh":
     "Tab « Lộ trình » của mục « Học tập » (26/10: Ngữ pháp đứng đầu): vào bằng HocTapTab.jsx; mục menu trỏ /etudiant/ngu-phap, `khop` gồm đường này.",
   "/etudiant/bo-the":
-    "Flashcard (28/10): thẻ nhóm Ôn luyện trong sảnh Trò chơi; `khop` của mục Trò chơi gồm đường này.",
+    "Tab « Flashcard » của mục « Học tập » (23/12): vào bằng HocTapTab.jsx; `khop` của mục Học tập gồm đường này.",
   "/etudiant/thach-dau":
-    "Thách đấu PvP (28/10): thẻ trong sảnh Trò chơi, nhóm Từ vựng; `khop` của mục Trò chơi gồm đường này.",
+    "Đường cũ (23/12): chuyển về /etudiant/bo-the?tab=dau, phần « Thách đấu » trong tab Flashcard.",
   "/etudiant/nghe-noi":
     "Tab « Nghe & Nói » của mục « Học tập » (27/10): vào bằng HocTapTab.jsx; `khop` của mục Học tập gồm đường này.",
   "/etudiant/tu-vung":
