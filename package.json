@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "check:design": "node scripts/check-design.mjs",
     "check:imports": "node scripts/check-imports.mjs",
+    "check:timkiem": "node scripts/check-timkiem.mjs",
     "check:grading": "node scripts/check-grading.mjs",
     "check:hooks": "node scripts/check-hooks.mjs",
     "check:submissions": "node scripts/check-submissions.mjs",
