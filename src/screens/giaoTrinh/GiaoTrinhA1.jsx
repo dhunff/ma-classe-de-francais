@@ -833,8 +833,8 @@ function TrangBai({ o, hist, du, doiTuong, chuDe, soCd, luu, onBack, onMoBai, on
       nutPhai={nutTiep} deTrai={<>
         {laLuyenDe && <MetaLuyenDe ten={o.bai.ten} />}
         {coPhai
-          ? <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,65fr)_minmax(0,35fr)]">{trai}{phai}</div>
-          : <div className="max-w-4xl">{trai}</div>}
+          ? <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,65fr)_minmax(0,35fr)] 2xl:grid-cols-[minmax(0,1fr)_520px]">{trai}{phai}</div>
+          : trai}
       </>} />, document.body
   );
 }

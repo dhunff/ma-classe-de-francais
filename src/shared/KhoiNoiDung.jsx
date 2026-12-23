@@ -246,11 +246,13 @@ function BangTuongTac({ k, tuVung = false }) {
           onNhom={sangNhom}
           onCaBang={() => { luot.current++; dungDoc(); setChay(false); setDang(null); setChe(false); setMo(new Set()); setLamBai(false); setCaBang(true); }} />
       )}
-      {lamBai && tuBai.length >= 2 ? (
+      {/* Bài nhỏ phủ TOÀN MÀN HÌNH (23/12): bảng vẫn dựng bên dưới để đóng lại là về đúng chỗ đang cuộn. */}
+      {lamBai && tuBai.length >= 2 && (
         <BaiNho key={`${lamBai}-${nhom}`} nhom={tuBai} tatCa={tuTatCa} nhanCot={nhanCot} xep={xep} onThoat={() => setLamBai(false)}
           nhanTiep={lamBai !== "nhom" ? tr("Về bảng", "Retour au tableau", "Back to the table") : nhom >= soNhom - 1 ? tr("Ôn cả bảng", "Tout réviser", "Review all") : tr("Nhóm tiếp", "Groupe suivant", "Next group")}
           onXong={() => (lamBai !== "nhom" ? setLamBai(false) : nhom < soNhom - 1 ? sangNhom(nhom + 1) : (sangNhom(nhom), setCaBang(true)))} />
-      ) : <div key={caBang ? "ca" : `n${nhom}`} className="mcf-nhom-vao">
+      )}
+      <div key={caBang ? "ca" : `n${nhom}`} className="mcf-nhom-vao">
       <div className="mb-2.5 flex flex-wrap items-center justify-end gap-2">
         {dsDoc.length >= 2 && (
           <button type="button" onClick={ngheLanLuot} aria-pressed={chay}
@@ -372,7 +374,7 @@ function BangTuongTac({ k, tuVung = false }) {
           </button>
         </div>
       )}
-      </div>}
+      </div>
     </div>
   );
 }

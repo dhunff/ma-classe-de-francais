@@ -414,7 +414,7 @@ export default function ManDoc({
       className={(tab === "van" ? "flex" : "hidden") + " min-h-0 min-w-0 flex-1 flex-col lg:flex" + (thanhNghe ? " bg-surface2" : coTruoc)}>
       <div className={"mcf-scroll min-h-0 flex-1 overflow-y-auto" + (chiaTL ? " bg-surface2" : "")}
         onContextMenu={(e) => e.preventDefault()} onCopy={(e) => e.preventDefault()} onCut={(e) => e.preventDefault()} onDragStart={(e) => e.preventDefault()}>
-        <div className={"mx-auto px-5 py-6 sm:px-8 " + (motTrang ? "max-w-[1320px]" : "max-w-3xl")}>
+        <div className={"mx-auto px-5 py-6 sm:px-8 " + (motTrang ? "max-w-none" : "max-w-3xl")}>
           {ex.audioUrl && !thanhNghe && (
             <audio controls controlsList="nodownload noplaybackrate" onContextMenu={(e) => e.preventDefault()} src={ex.audioLuyen || ex.audioUrl} className="mb-4 w-full" />
           )}

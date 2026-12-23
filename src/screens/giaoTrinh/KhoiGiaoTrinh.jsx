@@ -77,7 +77,7 @@ function AudioGT({ k, daLam }) {
 function Hinh({ k }) {
   return (
     <figure className="mx-0 my-5 flex w-full flex-col items-center">
-      <img src={k.src} alt={k.alt || ""} loading="lazy" className="mx-auto block h-auto max-h-80 w-auto max-w-full rounded-2xl border border-solid border-line object-contain" />
+      <img src={k.src} alt={k.alt || ""} loading="lazy" className="mx-auto block h-auto max-h-[66vh] w-auto max-w-full rounded-2xl border border-solid border-line object-contain" />
       {k.chuThich && <figcaption className="mt-1 text-center text-xs text-soft">{k.chuThich}</figcaption>}
     </figure>
   );

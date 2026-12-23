@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { ArrowRight, X } from "lucide-react";
 import { supabase } from "../../storageShim.js";
 import { tr } from "../i18n.jsx";
@@ -40,6 +41,35 @@ async function ghiBaiNho(nhom, dung) {
 }
 
 const DANG = { noi: NoiCap, lat: LatThe, nghe: NgheChon, doc: NgheChon, xep: XepNhom, dien: DienCau, ghep: GhepChu, go: GoLai, noiTheo: NoiTheo };
+
+/* Khung toàn màn hình (23/12, chủ dự án: « phần làm bài làm full màn hình đi »). Portal ra body vì trang bài
+   (ManDoc) cuộn và phóng chữ riêng; z-[80] nằm trên ManDoc (z-50 đến z-[70]). Esc = nút đóng. */
+function KhungBaiNho({ phanTram, onThoat, children }) {
+  const dong = useRef(onThoat);
+  dong.current = onThoat;
+  useEffect(() => {
+    const truoc = document.activeElement;
+    const phim = (e) => { if (e.key === "Escape") dong.current?.(); };
+    window.addEventListener("keydown", phim);
+    return () => { window.removeEventListener("keydown", phim); if (truoc?.isConnected) truoc.focus?.({ preventScroll: true }); };
+  }, []);
+  return createPortal(
+    <div role="dialog" aria-modal="true" aria-label={tr("Bài nhỏ", "Mini-exercice", "Quick check")} className="fixed inset-0 z-[80] flex flex-col bg-bg font-sans text-ink">
+      <header className="flex shrink-0 items-center gap-3 border-0 border-b border-solid border-line bg-surface px-4 py-3 sm:px-6">
+        <button type="button" onClick={onThoat} aria-label={tr("Về bảng", "Retour au tableau", "Back to the table")} title={tr("Về bảng", "Retour au tableau", "Back to the table")}
+          className="inline-grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-surface2 text-ink hover:bg-primary-soft hover:text-primary">
+          <X size={20} />
+        </button>
+        <p className="m-0 shrink-0 text-sm font-extrabold text-ink">{tr("Bài nhỏ", "Mini-exercice", "Quick check")}</p>
+        <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-surface2" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(phanTram)} aria-label={tr("Tiến độ bài nhỏ", "Progression", "Progress")}>
+          <div className="h-full rounded-full bg-primary transition-[width] duration-500" style={{ width: `${phanTram}%` }} />
+        </div>
+      </header>
+      <div className="mcf-scroll flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-6 sm:px-8">
+        <div className="m-auto w-full max-w-5xl rounded-3xl border border-solid border-line bg-surface p-5 sm:p-8">{children}</div>
+      </div>
+    </div>, document.body);
+}
 
 export default function BaiNho({ nhom: nhomVao, tatCa: tatCaVao, nhanCot = { laNghia: true }, xep = null, onXong, nhanTiep, onThoat }) {
   const [lan, setLan] = useState(0);
@@ -98,7 +128,7 @@ export default function BaiNho({ nhom: nhomVao, tatCa: tatCaVao, nhanCot = { laN
   if (xong) {
     const dsSai = [...sai.values()].map((x) => x.t);
     return (
-      <div className="rounded-2xl border border-solid border-line bg-surface2 p-4 text-center">
+      <KhungBaiNho phanTram={100} onThoat={onThoat}><div className="text-center">
         <p className="m-0 text-base font-extrabold text-ink">{dsSai.length ? tr("Gần được rồi! Ôn thêm mấy từ này nhé:", "Presque ! Révisez encore ces mots :", "Almost! Review these words:") : tr("Tuyệt vời, nhóm này bạn nhớ hết rồi!", "Bravo, vous connaissez tout ce groupe !", "Great, you know this whole group!")}</p>
         {xp > 0 && <p className="m-0 mt-2 inline-flex items-center gap-1 rounded-full bg-warn-soft px-3 py-1 text-sm font-extrabold text-warn">+{xp} XP</p>}
         {dsSai.length > 0 && (
@@ -116,28 +146,16 @@ export default function BaiNho({ nhom: nhomVao, tatCa: tatCaVao, nhanCot = { laN
             {nhanTiep} <ArrowRight size={15} />
           </button>
         </div>
-      </div>
+      </div></KhungBaiNho>
     );
   }
   if (!h) return null;
   const Dang = DANG[h.dang];
   const tong = ds.length + (hoiLai ? 0 : 1);   // chưa biết phần hỏi lại thì chừa một đoạn để thanh không đầy sớm
   return (
-    <div className="rounded-2xl border border-solid border-line bg-surface2 p-4">
-      <div className="mb-3 flex items-center gap-3">
-        <p className="m-0 shrink-0 text-xs font-extrabold uppercase tracking-wide text-soft">{tr("Bài nhỏ", "Mini-exercice", "Quick check")}</p>
-        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-line" role="progressbar" aria-label={tr("Tiến độ bài nhỏ", "Progression", "Progress")}>
-          <div className="h-full rounded-full bg-primary transition-all duration-500" style={{ width: `${(idx / tong) * 100}%` }} />
-        </div>
-        {onThoat && (
-          <button type="button" onClick={onThoat} aria-label={tr("Về bảng", "Retour au tableau", "Back to the table")} title={tr("Về bảng", "Retour au tableau", "Back to the table")}
-            className="inline-grid h-7 w-7 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-soft hover:bg-surface hover:text-ink">
-            <X size={16} />
-          </button>
-        )}
-      </div>
+    <KhungBaiNho phanTram={(idx / tong) * 100} onThoat={onThoat}>
       <Dang key={`${lan}-${idx}`} tu={h.tu} o={h.o} nhom={nhom} tatCa={tatCaDu} nhanCot={nhanCot} hoiLai={h.hoiLai}
         kieu={h.dang === "doc" ? "doc" : "nghe"} onXong={xongHoatDong} />
-    </div>
+    </KhungBaiNho>
   );
 }
