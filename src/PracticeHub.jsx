@@ -33,7 +33,6 @@ import { TuVungBai, GiaiThichBai } from "./screens/practice/TaiLieuBai.jsx";
 import Builder from "./screens/teacher/Builder.jsx";
 import PaymentModal from "./screens/student/PaymentModal.jsx";
 import VipBanner from "./screens/practice/VipBanner.jsx";
-import TabLuyenTap from "./screens/practice/TabLuyenTap.jsx";
 import { VIP, goiVip, vipConHan } from "./shared/vip.js";
 import PremiumLockCard from "./screens/student/PremiumLockCard.jsx";
 import DoiXpModal from "./screens/practice/DoiXpModal.jsx";
@@ -1186,12 +1185,11 @@ ${r.error?.message ?? ""}`); return; }
       {!teacher && !kyThi ? (
         <ChonKyThi tour onChon={chonKyThi} lanTruoc={capChon === CAP_TCF ? "tcf" : CAP_DO.includes(capChon) ? "delf" : null} />
       ) : (<>
-      {!teacher && <TabLuyenTap tab={thuVien} onDoi={setThuVien} />}
       {!teacher && thuVien === true && (
         <p className="m-0 mb-5 text-sm text-soft">{tr("Bài tập bổ sung theo chủ đề: ngữ pháp, từ vựng, dịch. Làm tự do, không tính vào lộ trình theo trình độ.", "Exercices complémentaires par thème : grammaire, vocabulaire, traduction. Libres, ils ne comptent pas dans le parcours par niveau.", "Extra exercises by topic: grammar, vocabulary, translation. Do them freely, they don't count toward the level path.")}</p>
       )}
       {!teacher && thuVien === "thanhTuu" ? (
-        <ThanhTuu exercises={exercises} hist={hist} biKhoa={biKhoa} ten={name} />
+        <ThanhTuu exercises={exercises} hist={hist} biKhoa={biKhoa} ten={name} onVe={() => setThuVien(false)} />
       ) : !teacher && !thuVien ? (
         <LuyenTheoCap cap={capMacDinh(capChon, capHoSo, exercises, hist)} capHoSo={capHoSo} onDoiCap={doiCap} onDoiKyThi={() => { setKyThi(null); setThuVien(false); }}
           exercises={exercises} hist={hist} biKhoa={biKhoa} onMoKyNho={moKyNho} canhBao={canhBaoLt} laVip={fullAccess} onMuaVip={muaVip} giaVip={fmtPrice(VIP.gia)} onThanhTuu={() => setThuVien("thanhTuu")}

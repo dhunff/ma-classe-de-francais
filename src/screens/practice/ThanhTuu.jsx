@@ -1,14 +1,15 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { Award, Check, ChevronDown, Lock, Medal, Printer, X } from "lucide-react";
+import { Award, Check, ChevronDown, ChevronLeft, Lock, Medal, Printer, X } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { Leon } from "../../shared/leon.jsx";
 import { KY } from "./LuyenTheoCap.jsx";
 import HuyHieuHang from "./HuyHieuHang.jsx";
+import { khungCuon } from "../giaoTrinh/GiaoTrinhA1.jsx";
 import { ChanThe, DauThe, HinhChim, MAU_O, OCap, OMau, THE_BAM, THE_NEN } from "../../shared/TheNoiDung.jsx";
 import { THANG_HANG, tinhMoiCap } from "../../shared/hangLuyenTap.js";
 
-/* Tab Thành tựu của Luyện tập (01/11/2026): thang hạng và chứng nhận từng kỹ năng lớn, từng
+/* Trang Thành tựu của Luyện tập, mở bằng nút nhỏ ở đầu trang (23/12, trước là tab (01/11/2026): thang hạng và chứng nhận từng kỹ năng lớn, từng
  * trình độ. Mọi số tính từ `exercises` + `hist` qua shared/hangLuyenTap.js, không lưu riêng.
  * 22/12 (chủ dự án: « làm lại phần thành tựu luôn »): dựng bằng bộ thẻ TheNoiDung. Đầu trang là chứng nhận
  * gần nhất, rồi thang hạng, rồi mỗi trình độ một khối; trình độ chưa đạt kỹ năng nào thì thu gọn. */
@@ -129,7 +130,9 @@ function KhoiCap({ c, KYN, moTaKy, onMo, moSan }) {
   );
 }
 
-export default function ThanhTuu({ exercises, hist, biKhoa, ten }) {
+export default function ThanhTuu({ exercises, hist, biKhoa, ten, onVe }) {
+  /* Mở từ nút nhỏ ở đầu hoặc từ cuối thẻ kỹ năng: luôn hiện từ đầu trang. */
+  useEffect(() => { khungCuon().scrollTo({ top: 0 }); }, []);
   const moiCap = useMemo(() => tinhMoiCap(exercises, hist, biKhoa), [exercises, hist, biKhoa]);
   const [xem, setXem] = useState(null);
   const KYN = KY();
@@ -148,6 +151,12 @@ export default function ThanhTuu({ exercises, hist, biKhoa, ten }) {
   const coDat = moiCap.some((c) => c.kyLon.some((k) => k.dat > 0));
   return (
     <div className="grid gap-4">
+      {onVe && (
+        <button type="button" onClick={onVe}
+          className="group inline-flex cursor-pointer items-center gap-1 justify-self-start rounded-full border border-solid border-line bg-surface py-2 pl-2.5 pr-4 font-sans text-sm font-bold text-ink transition-colors hover:border-primary hover:text-primary">
+          <ChevronLeft size={17} className="transition-transform group-hover:-translate-x-0.5" /> {tr("Về bài luyện", "Retour aux exercices", "Back to practice")}
+        </button>
+      )}
       <section className={`${THE_NEN} mcf-cau-vao flex flex-wrap items-center gap-4 p-5`}>
         <Leon cam={soCn ? "yeah" : "quyet-tam"} size={84} className="shrink-0" />
         <div className="min-w-[13rem] flex-1">

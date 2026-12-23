@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Headphones, BookOpen, PenLine, Mic, Check, Lock, LockOpen, Play, Clock, ArrowRight, ChevronLeft, Sparkles, RotateCcw, Crown, Flag, ListChecks, AlertTriangle, XCircle, Lightbulb, Award } from "lucide-react";
+import { Headphones, BookOpen, PenLine, Mic, Check, Lock, LockOpen, Play, Clock, ArrowRight, ChevronLeft, Sparkles, RotateCcw, Crown, Flag, ListChecks, AlertTriangle, XCircle, Lightbulb, Award, Trophy } from "lucide-react";
 import { Link } from "react-router-dom";
 import { tr } from "../../shared/i18n.jsx";
 import { Leon } from "../../shared/leon.jsx";
@@ -192,7 +192,7 @@ export function LuyenTheoCap({ cap, capHoSo, onDoiCap, onDoiKyThi, exercises, hi
     <div>
       {/* 16/11 (chủ dự án): Luyện thi chia hai kỳ thi, chọn ở cửa vào (ChonKyThi). Ở đây chỉ còn
           nhãn kỳ thi đang luyện và lối quay lại cửa đó. */}
-      <div className="mcf-cau-vao mb-3 flex flex-wrap items-center gap-3">
+      <div className="mcf-cau-vao mb-3 flex flex-wrap items-center gap-2 sm:gap-3">
         {onDoiKyThi && (
           <button type="button" onClick={() => { phat("bam"); onDoiKyThi(); }}
             className="group inline-flex cursor-pointer items-center gap-1 rounded-full border border-solid border-line bg-surface py-2 pl-2.5 pr-4 font-sans text-sm font-bold text-ink transition-colors hover:border-primary hover:text-primary">
@@ -202,6 +202,14 @@ export function LuyenTheoCap({ cap, capHoSo, onDoiCap, onDoiKyThi, exercises, hi
         <span className="inline-flex items-center rounded-full px-4 py-2 text-sm font-extrabold text-white shadow-sm" style={{ background: laTcf ? "linear-gradient(135deg,#FB7185,#BE123C)" : "linear-gradient(135deg,#3B82F6,#1D4ED8)" }}>
           {laTcf ? "TCF" : "DELF · DALF"}
         </span>
+        {/* 23/12 (chủ dự án): thay thanh hai ô « Theo trình độ / Thành tựu » bằng một nút nhỏ. */}
+        {onThanhTuu && (
+          <button type="button" onClick={() => { phat("bam"); onThanhTuu(); }}
+            aria-label={tr("Thành tựu", "Réussites", "Achievements")}
+            className="ml-auto inline-flex min-h-[40px] min-w-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-full border-0 bg-surface font-sans sm:bg-transparent sm:px-3 text-sm font-bold text-soft transition-colors hover:bg-surface hover:text-ink">
+            <Trophy size={17} className="text-warn" /> <span className="hidden sm:inline">{tr("Thành tựu", "Réussites", "Achievements")}</span>
+          </button>
+        )}
       </div>
 
       {laTcf ? (
@@ -210,7 +218,7 @@ export function LuyenTheoCap({ cap, capHoSo, onDoiCap, onDoiKyThi, exercises, hi
           {" "}<Link to="/etudiant/tcf-canada" className="font-bold text-primary no-underline hover:underline">{tr("Vào thi thử TCF", "Passer un TCF blanc", "Take a mock TCF")}</Link>
         </p>
       ) : (
-      <div ref={dai} role="tablist" aria-label={tr("Trình độ", "Niveau", "Level")} className="no-scrollbar mb-4 flex gap-2 overflow-x-auto pb-1">
+      <div ref={dai} id={laGiaoTrinh ? "tour-xp-grid" : undefined} role="tablist" aria-label={tr("Trình độ", "Niveau", "Level")} className="no-scrollbar mb-4 flex gap-2 overflow-x-auto pb-1">
         {CAP_DO.map((c) => {
           const dang = c === cap;
           const x = moiCap[c];
