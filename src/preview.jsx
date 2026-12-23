@@ -545,11 +545,12 @@ import KetQuaKiemTraGV from "./screens/teacher/KetQuaKiemTraGV.jsx";
 import { TAT_CA as NP_TAT_CA, chiaPhan as npChiaPhan } from "./content/nguPhap/index.js";
 import { KhoiTroiChay } from "./screens/exam/GhiAmBaiNoi.jsx";
 import TienBoVip from "./screens/student/TienBoVip.jsx";
-/* Dữ liệu giả cho Tiến bộ VIP (06/11): ngày tính lùi từ hôm nay để lịch 12 tuần luôn có nội dung. */
+/* Dữ liệu giả cho Tiến độ học tập (06/11): ngày tính lùi từ hôm nay để lịch 12 tuần luôn có nội dung. */
 const tienBoThu = () => {
   const ngay = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return d.toLocaleDateString("en-CA"); };
   const lich = {};
   [0, 1, 2, 4, 5, 6, 9, 10, 12, 13, 16, 17, 18, 19, 20, 24, 26, 27, 31, 34, 38, 39, 44, 45, 48, 53, 55, 59, 62, 66, 67, 73, 76, 80].forEach((n, i) => { lich[ngay(n)] = (i * 7) % 6 + 1; });
+  [3, 11, 25].forEach((n) => { lich[ngay(n)] = 0; }); // có học mà không nộp bài
   return {
     ngay: lich,
     baoCao: { ok: true, tu: ngay(6), den: ngay(0), so_bai: 14, giay: 15840, ngay_hoc: 5,
@@ -565,7 +566,7 @@ const tienBoThu = () => {
       ],
       goi_y: [{ id: "g1", title: "Lire une petite annonce", level: "A2" }, { id: "g2", title: "Un courriel d'invitation", level: "A2" }, { id: "g3", title: "Le programme du musée", level: "B1" }] },
     cauSai: { ok: true, da_sua: 12, cau: [
-      { question_id: 1, prompt: "Le magasin ouvre à quelle heure le dimanche ?", title: "Horaires d'un magasin", level: "A1", store: "practice", exercise_id: "x3", so_lan_sai: 2, loi_giai: "Văn bản ghi « le dimanche : de 10 h à 13 h », nên giờ mở cửa là 10 h." },
+      { question_id: 1, prompt: "Le magasin ouvre à quelle heure le dimanche ?", title: "Horaires d'un magasin", level: "A1", store: "exam", exercise_id: "x3", so_lan_sai: 2, loi_giai: "Văn bản ghi « le dimanche : de 10 h à 13 h », nên giờ mở cửa là 10 h." },
       { question_id: 2, prompt: "Qu'est-ce que Julie propose à Marc ?", title: "Un message vocal", level: "A2", store: "practice", exercise_id: "x4", so_lan_sai: 1, loi_giai: null },
     ] },
     nguPhap: [],
@@ -673,7 +674,7 @@ const VI = {
       g_combo: "Chuỗi {n}",
     },
   nav: { dashboard: "Trang chủ", exercises: "Thư viện bài tập", students: "Theo dõi học sinh",
-    practice: "Luyện thi", speak: "Nghe & Nói", grammar: "Học ngữ pháp", progress: "Tiến bộ VIP", calendar: "Lịch", settings: "Cài đặt",
+    practice: "Luyện thi", speak: "Nghe & Nói", grammar: "Học ngữ pháp", progress: "Tiến độ học tập", calendar: "Lịch", settings: "Cài đặt",
     todo: "Cần làm", done: "Đã nộp", assigned: "Bài tập được giao", account: "Tài khoản", stats: "Thống kê", exam: "Thi thử", delf: "DELF-DALF", tcf: "TCF Canada", tcf_tp: "TCF Pháp", exams: "Đề thi thử", results: "Kết quả thi", decks: "Flashcard",
     explanations: "Câu cần lời giải",
     anchors: "Neo ngữ liệu",

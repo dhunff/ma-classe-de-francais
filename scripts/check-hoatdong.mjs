@@ -146,5 +146,15 @@ const grade = boChuThichJs(doc("../src/shared/gradeRemote.js"));
   t("không await lời gọi ghi hoạt động", /await ghiHoatDong/.test(grade), false);
 }
 
+/* 23/12: « Tiến độ học tập » từng chỉ đếm attempts, nên ngày chỉ ôn thẻ, học ngữ pháp hiện là không
+   học trong khi chuỗi ngày ở trang chủ (153) vẫn tính. Hai nơi phải cùng nguồn. */
+{
+  const td = readFileSync("src/screens/student/TienBoVip.jsx", "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const ham = td.slice(td.indexOf("function docNgayHoc"), td.indexOf("export default"));
+  t("ngày có học đọc cả attempts lẫn ngay_hoc", /from\("attempts"\)/.test(ham) && /from\("ngay_hoc"\)[^;]*\.eq\("user_id", uid\)/.test(ham), true);
+  t("ngày học không nộp bài vẫn được ghi vào lịch", /ngay_hoc[\s\S]*dem\[r\.ngay\] \?\?= 0/.test(ham), true);
+  t("0 bài không bị coi là không học", /coHoc = \(ngay, x\) => ngay\[x\] != null/.test(td) && !/ngay\[x\] \?\? 0/.test(td), true);
+}
+
 console.log(fail ? `\n${pass} đạt, ${fail} hỏng` : `\n${pass} đạt, 0 hỏng`);
 process.exit(fail ? 1 : 0);

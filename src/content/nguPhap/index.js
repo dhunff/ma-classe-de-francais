@@ -1,5 +1,5 @@
 /* Dữ liệu chung của « Học ngữ pháp » (16/10): danh sách bài, cách chia phần, và tra
- * một câu luyện theo (mã bài, đề câu). Dùng ở NguPhap.jsx, trang Tiến bộ VIP (ôn câu
+ * một câu luyện theo (mã bài, đề câu). Dùng ở NguPhap.jsx, trang Tiến độ học tập (ôn câu
  * sai) và trang chủ (đếm tiến độ). Không gọi tr() ở đây: chỉ dữ liệu. */
 import { BAI_NHAP_MON } from "./nhapMon.js";
 import { BAI_A0_THEM } from "./a0them.js";

@@ -8,7 +8,7 @@ import { TAT_CA } from "../../content/nguPhap/index.js";
 import { NHOM, tenLoai } from "../practice/LoiVietAI.jsx";
 import { LOAI_LOI } from "../../../supabase/functions/_shared/loiViet.js";
 
-/* « Lỗi bạn hay mắc » (09/11, giai đoạn 3 chấm AI chuyên sâu), tab trong Tiến bộ VIP.
+/* « Lỗi bạn hay mắc » (09/11, giai đoạn 3 chấm AI chuyên sâu), tab trong Tiến độ học tập.
  *
  * Cộng dồn lỗi AI tìm trong các bài viết đã chấm (pe_ai_goi_y, học sinh đọc được phiếu của mình),
  * so 30 ngày gần nhất với 30 ngày trước đó theo số lỗi MỖI BÀI (xem shared/hoSoLoi.js). Mỗi loại

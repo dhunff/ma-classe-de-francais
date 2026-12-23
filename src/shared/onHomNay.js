@@ -61,7 +61,7 @@ export async function chamThe(loai, ma, ketQua) {
 }
 
 /* Câu ngữ pháp: báo đúng/sai vào lịch chung (06/12, Phần D chặng 4). Dùng chung cho « Học ngữ pháp »,
- * tab « Ôn ngữ pháp » của Tiến bộ VIP và « Ôn hôm nay ». Từ chặng 4 KHÔNG ghi bảng cũ ngu_phap_cau_sai
+ * tab « Ngữ pháp cần ôn » của Tiến độ học tập và « Ôn hôm nay ». Từ chặng 4 KHÔNG ghi bảng cũ ngu_phap_cau_sai
  * nữa (ghi_cau_ngu_phap thôi dùng, chỉ còn cho tab mở từ trước khi deploy). Sai: ôn lại ngày mai (L4);
  * đúng một câu chưa có trong lịch: không tạo dòng. */
 export async function ghiCauNguPhapOn(ma, cauGoc, dung) {

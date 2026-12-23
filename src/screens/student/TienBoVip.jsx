@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { motion, animate, useReducedMotion, AnimatePresence, MotionConfig } from "framer-motion";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Crown, TrendingUp, TrendingDown, Minus, RotateCcw, CalendarDays, Clock, BookOpen, Loader2,
   Headphones, PenLine, Mic, Puzzle, BookA, Shapes, Flame, BarChart3, Target, ArrowRight,
@@ -20,11 +20,14 @@ import HoSoLoiViet from "./HoSoLoiViet.jsx";
 import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
 import { HinhChim, THE_NEN } from "../../shared/TheNoiDung.jsx";
 
-/* Tiến bộ VIP — 14/10 (migration 143), LÀM LẠI 06/11 theo chủ dự án (« sơ sài, không có gì nổi bật »).
+/* « Tiến độ học tập » (tên cũ « Tiến bộ VIP », đổi 23/12 theo chủ dự án; đường dẫn và tên tệp giữ nguyên).
+ * 14/10 (migration 143), LÀM LẠI 06/11 theo chủ dự án (« sơ sài, không có gì nổi bật »).
  *
- * Ba tab giữ nguyên dữ liệu: « Báo cáo tuần » (bao_cao_tuan), « Ôn câu sai » (cau_sai_cua_toi),
- * « Ôn ngữ pháp » (ngu_phap_cau_sai). Thêm « Nhịp học 12 tuần »: đếm lượt nộp bài mỗi ngày từ
- * `attempts` của chính người học (policy attempts_own), ngày theo giờ Việt Nam như bao_cao_tuan.
+ * Bốn tab: « Báo cáo tuần » (bao_cao_tuan), « Lỗi hay mắc » (HoSoLoiViet), « Câu cần sửa »
+ * (cau_sai_cua_toi), « Ngữ pháp cần ôn » (lich_on). NGÀY CÓ HỌC = lượt nộp bài (`attempts`) cộng
+ * bảng `ngay_hoc` (migration 153: thẻ, ngữ pháp, lộ trình, trò chơi…), cùng nguồn với « Chuỗi ngày
+ * học » ở trang chủ. Trước 23/12 chỉ đếm `attempts` nên ngày chỉ ôn thẻ hiện là không học.
+ * Trong `ngay`: có khoá = có học, giá trị = số bài đã nộp (0 = học mà không nộp bài).
  * Quyền VIP vẫn kiểm ở MÁY CHỦ: hàm trả { ok:false, ma:'CAN_VIP' } thì chỉ hiện lời mời nâng cấp
  * và không đọc lịch. Mọi con số đọc từ dữ liệu thật (quy tắc 1); chủ dự án đồng ý hiện đủ số ở màn này.
  *
@@ -40,6 +43,7 @@ const thoiGian = (giay) => {
 /* Ngày "YYYY-MM-DD" ± n ngày, tính theo UTC để không lệch múi giờ máy. */
 const congNgay = (d, n) => { const t = new Date(`${d}T00:00:00Z`); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
 const thuCua = (d) => (new Date(`${d}T00:00:00Z`).getUTCDay() + 6) % 7; // 0 = thứ Hai
+const coHoc = (ngay, x) => ngay[x] != null;
 const ngayVN = (iso) => new Date(iso).toLocaleDateString("en-CA", { timeZone: "Asia/Ho_Chi_Minh" });
 const dm = (d) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
 const THU = () => [tr("T2", "Lu", "Mo"), tr("T3", "Ma", "Tu"), tr("T4", "Me", "We"), tr("T5", "Je", "Th"), tr("T6", "Ve", "Fr"), tr("T7", "Sa", "Sa"), tr("CN", "Di", "Su")];
@@ -131,14 +135,18 @@ const THU_DAI = () => [tr("Thứ Hai", "Lundi", "Monday"), tr("Thứ Ba", "Mardi
  * chip trắng mờ. Dải 7 ngày cùng kiểu với thẻ « Chuỗi ngày học » (vòng tròn nối bằng vạch). */
 const leonTheoTuan = (n) => (n >= 5 ? "yeah" : n >= 3 ? "co-len" : n >= 1 ? "hoc" : "buon-ngu");
 
+const nhanNgay = (n) => (n == null ? tr("Không học", "Pas d'activité", "No activity")
+  : n > 0 ? tr(`${n} bài đã nộp`, `${n} exercice(s) rendu(s)`, `${n} exercise(s) submitted`)
+  : tr("Có học, không nộp bài", "Actif, sans exercice rendu", "Active, nothing submitted"));
+
 function TuanNay({ ngay, homNay }) {
   const tuan = Array.from({ length: 7 }, (_, i) => congNgay(homNay, i - 6));
-  const co = tuan.map((x) => (ngay[x] ?? 0) > 0);
+  const co = tuan.map((x) => coHoc(ngay, x));
   const thu = THU();
   return (
     <ol className="m-0 grid max-w-[22rem] list-none grid-cols-7 p-0" aria-label={tr("Ngày có học trong tuần", "Jours actifs de la semaine", "Active days this week")}>
       {tuan.map((x, i) => (
-        <li key={x} className="relative flex flex-col items-center gap-1.5" title={`${dm(x)}: ${ngay[x] ?? 0}`}>
+        <li key={x} className="relative flex flex-col items-center gap-1.5" title={`${dm(x)}: ${nhanNgay(ngay[x])}`}>
           {i < 6 && (
             <span aria-hidden className="absolute left-1/2 top-[17px] h-1 w-full -translate-y-1/2 overflow-hidden bg-white/20">
               {co[i] && co[i + 1] && (
@@ -172,14 +180,14 @@ const OSo = ({ Icon, mau, nhan, tre, children }) => (
 );
 
 function DauTrang({ d, ngay, homNay }) {
-  const soNgay = d.ngay_hoc ?? 0;
+  const soNgay = ngay ? Array.from({ length: 7 }, (_, i) => congNgay(homNay, -i)).filter((x) => coHoc(ngay, x)).length : (d.ngay_hoc ?? 0);
   return (
     <DaiDauTrang kieu="tien_bo" cam={leonTheoTuan(soNgay)} khongDe
       nhan={<span className="flex flex-wrap items-center gap-2 normal-case tracking-normal">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-3 py-1 text-xs font-extrabold text-amber-950 shadow-sm"><Crown size={13} /> VIP</span>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-black/20 px-3 py-1 text-xs font-bold"><CalendarDays size={13} /> {dm(d.tu)} → {dm(d.den)}</span>
       </span>}
-      tieuDe={tr("Tiến bộ của bạn", "Vos progrès", "Your progress")}
+      tieuDe={tr("Tiến độ học tập", "Ma progression", "Learning progress")}
       moTa={tr("Nhịp học, điểm theo kỹ năng và những câu cần sửa lại.", "Votre rythme, vos scores par compétence et les questions à revoir.", "Your rhythm, scores by skill and the questions to fix.")}
       duoi={<>
       {ngay && <div className="mb-5"><TuanNay ngay={ngay} homNay={homNay} /></div>}
@@ -200,7 +208,7 @@ function DauTrang({ d, ngay, homNay }) {
 
 /* ── Nhịp học 12 tuần ── */
 const MUC = ["bg-surface2", "bg-primary/25", "bg-primary/45", "bg-primary/70", "bg-primary"];
-const mucCua = (n) => (n <= 0 ? 0 : n === 1 ? 1 : n <= 3 ? 2 : n <= 5 ? 3 : 4);
+const mucCua = (n) => (n == null ? 0 : n <= 1 ? 1 : n <= 3 ? 2 : n <= 5 ? 3 : 4);
 
 /* Thẻ số liệu màu như thẻ « Chuỗi ngày học » / « Trò chơi » trang chủ: icon lớn mờ ở góc. */
 const TheSo = ({ Icon, nen, nhan, tre, children }) => (
@@ -218,7 +226,7 @@ function NhipHoc({ ngay, homNay }) {
     const cot = Array.from({ length: 12 }, (_, c) => Array.from({ length: 7 }, (_, r) => congNgay(dau, c * 7 + r)));
     let soNgay = 0, chuoi = 0, dainhat = 0;
     cot.flat().filter((x) => x <= homNay).forEach((x) => {
-      if ((ngay[x] ?? 0) > 0) { soNgay += 1; chuoi += 1; dainhat = Math.max(dainhat, chuoi); } else chuoi = 0;
+      if (coHoc(ngay, x)) { soNgay += 1; chuoi += 1; dainhat = Math.max(dainhat, chuoi); } else chuoi = 0;
     });
     const nhanThang = cot.map((c) => c.find((x) => x.slice(8) === "01") ?? null);
     /* Cột đầu mang tên tháng đang dở, trừ khi tháng sau bắt đầu quá gần (hai nhãn sẽ đè nhau). */
@@ -234,7 +242,7 @@ function NhipHoc({ ngay, homNay }) {
     const k = khung.current?.getBoundingClientRect();
     const o = e.currentTarget.getBoundingClientRect();
     /* Kẹp tâm thẻ để ô sát mép không đẩy thẻ tràn khỏi khung (gây cuộn ngang trên điện thoại). */
-    if (k) setTro({ x: Math.min(Math.max(o.left - k.left + o.width / 2, 76), k.width - 76), y: o.top - k.top, ngay: x, n: ngay[x] ?? 0 });
+    if (k) setTro({ x: Math.min(Math.max(o.left - k.left + o.width / 2, 76), k.width - 76), y: o.top - k.top, ngay: x, n: ngay[x] });
   };
   return (
     <motion.section initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.15, ease: EASE }}
@@ -244,7 +252,7 @@ function NhipHoc({ ngay, homNay }) {
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-[0_8px_16px_rgba(15,23,42,0.15)]"><CalendarDays size={19} /></span>
         <div className="min-w-0">
           <h2 className="m-0 text-lg font-extrabold text-ink">{tr("Nhịp học 12 tuần", "Rythme sur 12 semaines", "12-week rhythm")}</h2>
-          <p className="m-0 text-xs text-soft">{tr("Mỗi ô là một ngày, càng đậm càng nhiều bài", "Une case = un jour, plus foncé = plus d'exercices", "One square per day, darker = more exercises")}</p>
+          <p className="m-0 text-xs text-soft">{tr("Mỗi ô có màu là một ngày có học, càng đậm càng nhiều bài đã nộp", "Une case colorée = un jour actif, plus foncé = plus d'exercices", "Coloured square = active day, darker = more exercises")}</p>
         </div>
       </div>
       <div className="flex flex-wrap items-stretch gap-x-6 gap-y-5">
@@ -261,11 +269,11 @@ function NhipHoc({ ngay, homNay }) {
                   {c.map((x, r) => x > homNay
                     ? <span key={x} className="aspect-square" />
                     : (
-                      <motion.span key={x} aria-label={`${dm(x)}: ${ngay[x] ?? 0}`}
+                      <motion.span key={x} aria-label={`${dm(x)}: ${nhanNgay(ngay[x])}`}
                         initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: 1 }}
                         transition={{ duration: 0.35, delay: 0.3 + (i + r) * 0.022, ease: EASE }}
                         onMouseEnter={(e) => vao(e, x)}
-                        className={`aspect-square rounded-[6px] transition-transform duration-150 hover:scale-110 ${MUC[mucCua(ngay[x] ?? 0)]} ${x === homNay ? "ring-2 ring-primary ring-offset-2 ring-offset-surface" : ""}`} />
+                        className={`aspect-square rounded-[6px] transition-transform duration-150 hover:scale-110 ${MUC[mucCua(ngay[x])]} ${x === homNay ? "ring-2 ring-primary ring-offset-2 ring-offset-surface" : ""}`} />
                     ))}
                 </div>
               ))}
@@ -277,7 +285,7 @@ function NhipHoc({ ngay, homNay }) {
                   className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-xl bg-ink px-3 py-2 text-xs text-bg shadow-lg"
                   style={{ left: tro.x, top: tro.y - 8 }}>
                   <span className="block font-extrabold">{thuDai[thuCua(tro.ngay)]} {dm(tro.ngay)}</span>
-                  <span className="block opacity-80">{tro.n > 0 ? tr(`${tro.n} bài đã nộp`, `${tro.n} exercice(s) rendu(s)`, `${tro.n} exercise(s) submitted`) : tr("Không làm bài", "Pas d'exercice", "No exercise")}</span>
+                  <span className="block opacity-80">{nhanNgay(tro.n)}</span>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -300,7 +308,8 @@ function NhipHoc({ ngay, homNay }) {
 /* ── Báo cáo tuần ── */
 function BaoCao({ d }) {
   const ds = d.ky_nang ?? [];
-  const yeu = ds.filter((k) => k.tuan_nay != null).sort((a, b) => a.tuan_nay - b.tuan_nay)[0];
+  const coDiem = ds.filter((k) => k.tuan_nay != null).sort((a, b) => a.tuan_nay - b.tuan_nay);
+  const yeu = coDiem.length > 1 ? coDiem[0] : null; // một kỹ năng thì không có gì để so « thấp nhất »
   return (
     <div className="space-y-6">
       <section>
@@ -346,8 +355,10 @@ function BaoCao({ d }) {
           <div className="flex items-start gap-3">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-primary text-on-primary"><Sparkles size={18} /></span>
             <div className="min-w-0 flex-1">
-              <p className="m-0 text-base font-extrabold text-ink">{tr("Gợi ý cho tuần tới", "Pour la semaine prochaine", "For next week")}</p>
+              <p className="m-0 text-base font-extrabold text-ink">{tr("Nên luyện thêm", "À travailler", "Worth practising")}</p>
               {yeu && <p className="m-0 mt-1 text-sm text-soft">{tr("Kỹ năng điểm thấp nhất tuần này", "Compétence la plus faible cette semaine", "Weakest skill this week")}: <strong className="text-ink">{kyNang(yeu.sk).ten}</strong> ({yeu.tuan_nay}%).</p>}
+              {/* goi_y của máy chủ lấy theo điểm trung bình TẤT CẢ bài từng làm, không phải tuần này: nói đúng như vậy. */}
+              {d.goi_y?.length > 0 && <p className="m-0 mt-1 text-sm text-soft">{tr("Bài bạn chưa làm, thuộc kỹ năng có điểm trung bình thấp nhất từ trước tới nay:", "Exercices pas encore faits, dans votre compétence la plus faible depuis le début :", "Exercises you haven't done, in your lowest-scoring skill overall:")}</p>}
             </div>
           </div>
           {d.goi_y?.length > 0 && (
@@ -357,24 +368,8 @@ function BaoCao({ d }) {
           )}
         </section>
       )}
-
-      {d.sai_lap?.length > 0 && (
-        <section>
-          <TieuDe Icon={Repeat}>{tr("Câu bạn hay sai lặp lại", "Questions ratées plusieurs fois", "Questions you keep missing")}</TieuDe>
-          <ul className="m-0 grid list-none gap-2 p-0">
-            {d.sai_lap.map((s, i) => (
-              <li key={i} className="flex items-center gap-3 rounded-2xl border border-solid border-line bg-surface p-3">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-danger-soft text-sm font-extrabold tabular-nums text-danger" title={tr("số lần sai", "nombre d'erreurs", "times missed")}>×{s.so_lan}</span>
-                <div className="min-w-0 flex-1">
-                  <p lang="fr" className="m-0 line-clamp-2 text-sm text-ink">{boThe(s.prompt) || tr("(câu không có đề chữ)", "(question sans énoncé)", "(no text prompt)")}</p>
-                  <p className="m-0 mt-0.5 truncate text-xs text-soft">{s.title}</p>
-                </div>
-                {s.exercise_id && <NutLamLai id={s.exercise_id} nho />}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      {/* « Câu hay sai lặp lại » (d.sai_lap) bỏ 23/12: đếm từ trước tới nay, kể cả câu đã sửa đúng và câu đề thi
+          không mở lại được. Tab « Câu cần sửa » đã xếp câu sai nhiều lần lên đầu. */}
     </div>
   );
 }
@@ -420,6 +415,7 @@ function CauSai({ d }) {
                 {c.level && <span className="rounded-full bg-surface2 px-2 py-0.5 font-bold text-soft">{c.level}</span>}
                 <span className="rounded-full bg-danger-soft px-2 py-0.5 font-bold text-danger">{tr("sai", "raté", "missed")} {c.so_lan_sai} {tr("lần", "fois", "times")}</span>
                 {c.store === "practice" && <span className="ml-auto"><NutLamLai id={c.exercise_id} nho /></span>}
+                {c.store === "exam" && <Link to="/etudiant/resultats" className="ml-auto rounded-full bg-primary-soft px-3 py-1 text-xs font-bold text-primary no-underline hover:opacity-90">{tr("Xem lại bài thi", "Revoir l'examen", "Review the exam")}</Link>}
               </div>
               <p lang="fr" className="m-0 mt-2 text-sm text-ink">{boThe(c.prompt).slice(0, 240) || tr("(câu không có đề chữ)", "(question sans énoncé)", "(no text prompt)")}</p>
               {c.loi_giai && (
@@ -504,17 +500,22 @@ function OnNguPhap({ thu }) {
 }
 
 /* Đếm lượt nộp bài mỗi ngày (giờ VN) trong 12 tuần + 1 tuần dự phòng. Chỉ chạy khi đã biết là VIP. */
+/* Ngày có học (xem đầu tệp): đếm lượt nộp bài, rồi thêm khoá 0 cho ngày chỉ có trong `ngay_hoc`. */
 async function docNgayHoc() {
   const { data: u } = await supabase.auth.getUser();
   const uid = u?.user?.id;
   if (!uid) return null;
   const tu = new Date(Date.now() - 91 * 86400000).toISOString();
-  const { data, error } = await supabase.from("attempts").select("id, finished_at")
-    .eq("user_id", uid).not("finished_at", "is", null).gte("finished_at", tu)
-    .order("finished_at").order("id").limit(5000);
-  if (error) return null;
+  const [{ data, error }, hoc] = await Promise.all([
+    supabase.from("attempts").select("id, finished_at")
+      .eq("user_id", uid).not("finished_at", "is", null).gte("finished_at", tu)
+      .order("finished_at").order("id").limit(5000),
+    supabase.from("ngay_hoc").select("ngay").eq("user_id", uid).gte("ngay", tu.slice(0, 10)),
+  ]);
+  if (error || hoc.error) return null;
   const dem = {};
   (data ?? []).forEach((a) => { const k = ngayVN(a.finished_at); dem[k] = (dem[k] ?? 0) + 1; });
+  (hoc.data ?? []).forEach((r) => { dem[r.ngay] ??= 0; });
   return dem;
 }
 
@@ -546,10 +547,10 @@ export default function TienBoVip({ name, thu }) {
   const homNay = baoCao?.den ?? ngayHomNay();
   const TABS = [
     ["bao_cao", BarChart3, tr("Báo cáo tuần", "Bilan de la semaine", "Weekly report")],
-    ["cau_sai", Target, tr("Ôn câu sai", "Revoir mes erreurs", "Review mistakes")],
-    ["ngu_phap", Repeat, tr("Ôn ngữ pháp", "Réviser la grammaire", "Grammar review")],
     /* Giai đoạn 3 chấm AI (09/11): lỗi viết cộng dồn qua các phiếu AI chấm. */
     ["loi_viet", PenLine, tr("Lỗi hay mắc", "Erreurs fréquentes", "Frequent errors")],
+    ["cau_sai", Target, tr("Câu cần sửa", "À corriger", "To fix")],
+    ["ngu_phap", Repeat, tr("Ngữ pháp cần ôn", "Grammaire à revoir", "Grammar to review")],
   ];
   const d = tab === "bao_cao" ? baoCao : cauSai;
 
@@ -558,14 +559,14 @@ export default function TienBoVip({ name, thu }) {
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-6">
       {canVip ? (
         <>
-          <DaiDauTrang kieu="tien_bo" cam="yeah" khongDe tieuDe={tr("Tiến bộ VIP", "Progrès VIP", "VIP progress")}
+          <DaiDauTrang kieu="tien_bo" cam="yeah" khongDe tieuDe={tr("Tiến độ học tập", "Ma progression", "Learning progress")}
             moTa={tr("Nhịp học, điểm theo kỹ năng và những câu cần sửa lại.", "Votre rythme, vos scores par compétence et les questions à revoir.", "Your rhythm, scores by skill and the questions to fix.")} />
           <MoiVip onMua={() => setPayFor(goiVip(tr("Gói VIP 1 tháng", "Abonnement VIP 1 mois", "1-month VIP plan")))} />
         </>
-      ) : baoCao === undefined ? <DangTai /> : !baoCao?.ok ? <LoiDoc /> : (
+      ) : baoCao === undefined || (baoCao?.ok && ngay === undefined) ? <DangTai /> : !baoCao?.ok ? <LoiDoc /> : (
         <>
           <DauTrang d={baoCao} ngay={ngay} homNay={homNay} />
-          {ngay === null ? null : ngay ? <NhipHoc ngay={ngay} homNay={homNay} /> : <DangTai />}
+          {ngay && <NhipHoc ngay={ngay} homNay={homNay} />}
 
           <div role="tablist" className="flex gap-1 overflow-x-auto rounded-full bg-surface2 p-1 no-scrollbar">
             {TABS.map(([k, Icon, nhan]) => (

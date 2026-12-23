@@ -133,7 +133,7 @@ export const STUDENT_NAV = [
      /etudiant/progression VẪN sống trong App.jsx nên hành trình tới Paris và
      biểu đồ điểm không mất — chỉ là hiện không còn lối vào từ thanh bên.
      Muốn dựng lại thì thêm một dòng ở đây, không phải viết lại màn hình. */
-  /* « Tiến bộ VIP » (14/10, migration 143): báo cáo tuần + ôn câu sai. */
+  /* « Tiến độ học tập » (tên cũ « Tiến bộ VIP », đổi 23/12): báo cáo tuần, lỗi hay mắc, câu cần sửa. */
   { to: "/etudiant/tien-bo", nhom: "toi", labelKey: "nav.progress", Icon: ChartNoAxesCombined },
   { to: "/etudiant/calendrier", nhom: "toi", labelKey: "nav.calendar", Icon: CalendarDays },
   /* « Bài tập được giao » (08/10): gộp « Cần làm » + « Đã nộp » thành hai tab

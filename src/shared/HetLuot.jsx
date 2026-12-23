@@ -66,7 +66,7 @@ export default function CuaHetLuot({ session }) {
     tr("Mọi đề thi thử DELF A1 đến DALF C1", "Tous les examens blancs DELF A1 à DALF C1", "Every DELF A1 to DALF C1 mock exam"),
     tr("Tới 100 lượt AI mỗi ngày (chấm Viết, nhận xét Nói, hỏi Léon…)", "Jusqu'à 100 requêtes IA par jour", "Up to 100 AI requests per day"),
     tr("Bài viết mẫu từ chính bài của bạn", "Version modèle de votre propre texte", "Model version of your own text"),
-    tr("Báo cáo tiến bộ tuần và ôn lại câu sai", "Bilan hebdomadaire et révision des erreurs", "Weekly progress report and mistake review"),
+    tr("Tiến độ học tập: báo cáo tuần và câu cần sửa", "Ma progression : bilan hebdomadaire et erreurs à corriger", "Learning progress: weekly report and mistakes to fix"),
   ];
 
   return (

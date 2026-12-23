@@ -134,7 +134,7 @@ const ohn = boCT(fs.readFileSync("src/shared/onHomNay.js", "utf8"));
 la(/p_loai: "ngu_phap"/.test(ohn) && /p_ket_qua: dung \? "dung" : "sai"/.test(ohn), "câu ngữ pháp báo qua cham_muc_on('ngu_phap')");
 la(/ghiCauNguPhap\(/.test(boCT(fs.readFileSync("src/screens/student/NguPhap.jsx", "utf8"))), "« Học ngữ pháp » ghi qua ghiCauNguPhap");
 const tbv = boCT(fs.readFileSync("src/screens/student/TienBoVip.jsx", "utf8"));
-la(/from\("lich_on"\)[\s\S]{0,120}\.eq\("user_id"/.test(tbv) && !/from\("ngu_phap_cau_sai"\)/.test(tbv), "tab « Ôn ngữ pháp » đọc lich_on của chính mình (giáo viên đọc được mọi dòng)");
+la(/from\("lich_on"\)[\s\S]{0,120}\.eq\("user_id"/.test(tbv) && !/from\("ngu_phap_cau_sai"\)/.test(tbv), "tab « Ngữ pháp cần ôn » đọc lich_on của chính mình (giáo viên đọc được mọi dòng)");
 const m256 = fs.readFileSync("supabase/migrations/256_ngay_hoc_lich_on_insert.sql", "utf8").split(/\r?\n/).map((d) => d.replace(/--.*$/, "")).join("\n");
 la(/create trigger ngay_hoc after insert or update on public\.lich_on/.test(m256), "256: câu mới vào lịch cũng là ngày học");
 const p257 = ["supabase/cho-chay-sau/257_dong_lich_on_cu.sql", "supabase/migrations/257_dong_lich_on_cu.sql"].find((p) => fs.existsSync(p));
