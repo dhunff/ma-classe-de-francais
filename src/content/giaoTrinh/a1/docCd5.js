@@ -92,6 +92,7 @@ export const KHOI_CD5 = {
   }
  ],
  "a1-cd5-tv-noi-cong-cong": [
+  { "loai": "hinh", "src": "/images/gt-a1/tv-cd5-ville.webp", "alt": "En ville : la mairie, la poste, la banque, l'hôpital, la pharmacie, la gare, l'aéroport, l'arrêt de bus, le parc, la bibliothèque." },
   {
    "loai": "bang",
    "cot": [
@@ -229,6 +230,7 @@ export const KHOI_CD5 = {
   }
  ],
  "a1-cd5-tv-cua-hang": [
+  { "loai": "hinh", "src": "/images/gt-a1/tv-cd5-magasins-services.webp", "alt": "Magasins et services : le supermarché, le centre commercial, la librairie, le restaurant, le café, l'hôtel, le parking, la station-service, le distributeur, la laverie." },
   {
    "loai": "bang",
    "cot": [
@@ -420,6 +422,7 @@ export const KHOI_CD5 = {
   }
  ],
  "a1-cd5-tv-chi-duong": [
+  { "loai": "hinh", "src": "/images/gt-a1/tv-cd5-chemin.webp", "alt": "Demander son chemin : allez tout droit, tournez à droite, tournez à gauche, traversez la rue, le feu, le carrefour, le rond-point, le pont." },
   {
    "loai": "bang",
    "cot": [
@@ -522,6 +525,7 @@ export const KHOI_CD5 = {
   }
  ],
  "a1-cd5-tv-ve-tau": [
+  { "loai": "hinh", "src": "/images/gt-a1/tv-cd5-gare.webp", "alt": "À la gare : le billet, le guichet, le quai, la voie, un aller simple, un aller-retour, à l'heure, en retard." },
   {
    "loai": "bang",
    "cot": [
@@ -619,6 +623,7 @@ export const KHOI_CD5 = {
   }
  ],
  "a1-cd5-tv-bien-bao": [
+  { "loai": "hinh", "src": "/images/gt-a1/tv-cd5-panneaux.webp", "alt": "Les panneaux : entrée, sortie, poussez, tirez, interdit de fumer, accès interdit, toilettes, travaux." },
   {
    "loai": "bang",
    "cot": [
@@ -691,6 +696,7 @@ export const KHOI_CD5 = {
   }
  ],
  "a1-cd5-tv-quanh-truong": [
+  { "loai": "hinh", "src": "/images/gt-a1/tv-cd5-college.webp", "alt": "Autour du collège : le collège, la cour, le gymnase, le CDI, la cantine, le car scolaire, la papeterie, le skatepark." },
   {
    "loai": "bang",
    "cot": [
@@ -754,6 +760,7 @@ export const KHOI_CD5 = {
   }
  ],
  "a1-cd5-np-gioi-tu": [
+  { "loai": "hinh", "src": "/images/gt-a1/np-cd5-prepositions.webp", "alt": "La place du café : à côté de la banque, en face de la banque, devant l'immeuble, derrière l'immeuble, entre la banque et la poste, au coin de la rue, au bout de la rue, loin de la gare." },
   {
    "loai": "doan",
    "html": "<h3>a) Văn bản dẫn nhập: tin nhắn của Julie</h3><p><em>Salut Hoa ! Bienvenue dans mon quartier ! Voici où sont les lieux importants. Mon immeuble est au 8, rue des Lilas, entre la boulangerie et la pharmacie. En face de mon immeuble, il y a un joli parc. La poste est à côté de la banque, sur la place. Le supermarché est près de la place, derrière l'église. La gare n'est pas loin : elle est à dix minutes à pied, au bout de l'avenue. Devant la gare, il y a un arrêt de bus. Attention, l'hôpital est loin de chez moi : il faut prendre le bus. À bientôt ! Julie</em></p>"
@@ -872,6 +879,7 @@ export const KHOI_CD5 = {
   }
  ],
  "a1-cd5-np-au-du": [
+  { "loai": "hinh", "src": "/images/gt-a1/np-cd5-au-du.webp", "alt": "Au, du, aux, des. Je vais au parc, à la gare, à l'école, aux toilettes. Je viens du parc, de la gare, de l'école, des toilettes." },
   {
    "loai": "doan",
    "html": "<h3>a) Văn bản dẫn nhập: samedi en ville</h3><p><em>Le samedi, Thomas fait beaucoup de choses en ville ! Le matin, il va au marché, puis à la boulangerie et à l'office de tourisme pour son ami. À midi, il mange au restaurant à côté du musée. L'après-midi, il va aux Galeries Lafayette pour acheter un cadeau. Le soir, il revient du centre-ville à pied et il passe devant la mairie. Il rentre de la piscine vers 19 h. Sa sœur, elle, rentre des magasins très tard, avec beaucoup de sacs !</em></p>"
@@ -955,6 +963,7 @@ export const KHOI_CD5 = {
   }
  ],
  "a1-cd5-np-aller-venir": [
+  { "loai": "hinh", "src": "/images/gt-a1/np-cd5-aller-venir.webp", "alt": "Aller : je vais, tu vas, il va, nous allons, vous allez, ils vont. Venir : je viens, tu viens, il vient, nous venons, vous venez, ils viennent." },
   {
    "loai": "hoiThoai",
    "tieuDe": "a) Văn bản dẫn nhập: à l'auberge de jeunesse",
@@ -1118,6 +1127,7 @@ export const KHOI_CD5 = {
   }
  ],
  "a1-cd5-np-menh-lenh": [
+  { "loai": "hinh", "src": "/images/gt-a1/np-cd5-imperatif.webp", "alt": "L'impératif de tourner, traverser, aller, prendre et venir avec tu, nous, vous. Ne tournez pas à gauche !" },
   {
    "loai": "doan",
    "html": "<h3>a) Văn bản dẫn nhập: pour aller chez moi</h3><p><em>Salut Maxime ! Pour venir chez moi samedi, c'est facile. Prends le métro, ligne 3, et descends à la station République. Sors du métro et va tout droit dans l'avenue. Au feu, traverse et tourne à gauche, rue des Roses. Continue jusqu'à la boulangerie : j'habite au numéro 12, au troisième étage. Ne prends pas l'ascenseur, il est en panne ! Viens vers 19 h. Et n'oublie pas ta guitare ! Sarah</em></p><p><em>Message de la mairie : Visitez notre vieille ville ! Allez à l'office de tourisme, prenez un plan gratuit et suivez les flèches bleues. Venez nombreux !</em></p>"
@@ -1224,6 +1234,7 @@ export const KHOI_CD5 = {
   }
  ],
  "a1-cd5-np-il-y-a": [
+  { "loai": "hinh", "src": "/images/gt-a1/np-cd5-il-y-a.webp", "alt": "Il y a un parc. Il n'y a pas de piscine. Est-ce qu'il y a une banque ? Les étages : du rez-de-chaussée au cinquième étage." },
   {
    "loai": "doan",
    "html": "<h3>a) Văn bản dẫn nhập: le plan du centre commercial</h3><p><em>Bienvenue au centre commercial Les Arcades ! Au rez-de-chaussée, il y a un supermarché, une pharmacie et deux cafés. Au premier étage, il y a des magasins de vêtements et une librairie. Au deuxième étage, il y a un cinéma et des restaurants. Au troisième étage, il y a un parking. Attention : il n'y a pas de toilettes au rez-de-chaussée, elles sont au premier étage. Il n'y a pas de banque, mais il y a un distributeur à l'entrée. Est-ce qu'il y a un ascenseur ? Oui, il y a deux ascenseurs, à droite de l'entrée principale.</em></p>"
@@ -1372,6 +1383,7 @@ export const KHOI_CD5 = {
   }
  ],
  "a1-cd5-giao-tiep": [
+  { "loai": "hinh", "src": "/images/gt-a1/gt-cd5-chemin.webp", "alt": "Pour aller au musée ? Allez tout droit jusqu'au feu, puis tournez à gauche. C'est à cinq minutes à pied." },
   {
    "loai": "hoiThoai",
    "tieuDe": "Hỏi đường đến bảo tàng",
