@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import Sidebar from "./Sidebar.jsx";
 import Topbar from "./Topbar.jsx";
+import NenHoc from "./NenHoc.jsx";
 import { titleKeyFor } from "./navItems.js";
 import { LeonTheoTrang } from "../shared/leon.jsx";
 import CuaHetLuot from "../shared/HetLuot.jsx";
@@ -82,10 +83,10 @@ export default function AppLayout({
           cắt nó theo đúng khung bo góc, và nó trượt đè lên phần trắng mà
           không bao giờ liếm sang thanh bên xanh. */}
       <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-bg shadow-2xl md:rounded-l-[2.5rem]">
-        {/* 22/12: nền khu học sinh (lưới chấm + hai quầng màu, xem .mcf-nen-hoc). Đứng yên sau nội dung cuộn.
+        {/* 22/12: nền khu học sinh (lưới chấm + hai quầng màu, xem .mcf-nen-hoc). Không cuộn theo nội dung; 23/12 có chuyển động nhẹ (NenHoc.jsx).
             Lớp tự khoá tràn của nó; <main> phải `relative` thì mới vẽ lên trên lớp này. Cùng ngày khu giáo viên dùng chung nền này.
             KHÔNG dùng z âm + isolate: `fixed` trong màn (ManDoc…) sẽ bị nhốt dưới thanh bên. */}
-        <div aria-hidden className="mcf-nen-hoc pointer-events-none absolute inset-0 overflow-hidden" />
+        <div aria-hidden className="mcf-nen-hoc pointer-events-none absolute inset-0 overflow-hidden"><NenHoc /></div>
         <Topbar
           session={session}
           title={titleKey ? t(titleKey) : null}

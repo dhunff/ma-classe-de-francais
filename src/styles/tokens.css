@@ -54,6 +54,8 @@
   --mcf-nen-luoi: rgb(37 99 235 / .13);
   --mcf-quang-1: rgb(37 99 235 / .14);
   --mcf-quang-2: rgb(124 58 237 / .11);
+  --mcf-quang-3: rgb(14 165 233 / .12);
+  --mcf-nen-chu: rgb(37 99 235 / .10);
 }
 
 html.mcf-dark-root,
@@ -87,4 +89,6 @@ html.mcf-dark-root body,
   --mcf-nen-luoi: rgb(138 180 248 / .07);
   --mcf-quang-1: rgb(59 130 246 / .08);
   --mcf-quang-2: rgb(139 92 246 / .08);
+  --mcf-quang-3: rgb(14 165 233 / .06);
+  --mcf-nen-chu: rgb(138 180 248 / .08);
 }

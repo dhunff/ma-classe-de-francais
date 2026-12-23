@@ -663,6 +663,8 @@ t("đầu vào null không làm nổ", gomTheoKyNang(null).length, 0);
   const css = doc("styles/base.css"), tk = doc("styles/tokens.css");
   t("nền học sinh: ba biến khai ở cả bản sáng lẫn bản tối", ["nen-luoi", "quang-1", "quang-2"].every((v) => tk.split(`--mcf-${v}:`).length === 3), true);
   t("nền học sinh: không bắt chuột, tự khoá tràn", /mcf-nen-hoc[^"]*pointer-events-none[^"]*overflow-hidden/.test(al), true);
+  t("nền chuyển động: dừng khi máy giảm chuyển động và khi đang làm bài", /prefers-reduced-motion: reduce\) \{ \.mcf-nen-hoc \* \{ animation: none/.test(css) && /body:has\(\[data-che-do-thi\], \[data-man-doc\]\) \.mcf-nen-hoc \* \{ animation-play-state: paused/.test(css), true);
+  t("nền chuyển động: keyframes chỉ đổi transform, opacity", (css.match(/@keyframes mcf(?:QuangTroi\d|NenChu|NenMayBay).*/g) || []).length === 5 && !/@keyframes mcf(?:QuangTroi\d|NenChu|NenMayBay)[^\n]*(?:left|top|width|height|filter|background)\s*:/.test(css), true);
   t("nền học sinh: chỉ dựng ở vỏ app, không ở màn thi", /mcf-nen-hoc/.test(em) || /mcf-nen-hoc/.test(dd), false);
   t("phòng thi: lớp phủ có nền đặc", /id="mcf-phong-thi"[\s\S]{0,600}?overflow-y-auto bg-bg(?![\w/])/.test(em), true);
   t("dải đầu: chữ trôi đứng yên khi giảm chuyển động", /prefers-reduced-motion: reduce\) \{ \.mcf-chu-troi \{ animation: none/.test(css), true);
