@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, BookA, Check, XCircle, AlertTriangle, Lightbulb, RotateCcw, Dumbbell, CircleCheck, Lock, LogIn, Search, X, Compass, Sparkles, ChevronRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookA, Check, XCircle, AlertTriangle, Lightbulb, RotateCcw, Dumbbell, CircleCheck, Lock, LogIn, Search, X, Compass, Sparkles, ChevronRight, LayoutGrid } from "lucide-react";
 import { Khoi } from "../../shared/KhoiNoiDung.jsx";
 import { supabase } from "../../storageShim.js";
 import { tr } from "../../shared/i18n.jsx";
@@ -14,6 +14,7 @@ import SuaCauNguPhap from "../teacher/SuaCauNguPhap.jsx";
 import { ghiCauNguPhap } from "../../shared/onHomNay.js";
 import { useSeo } from "../../shared/seo.js";
 import HocTapTab from "./HocTapTab.jsx";
+import ThanhTrinhDo from "../../shared/ThanhTrinhDo.jsx";
 import { choTrong } from "../../shared/choTrong.jsx";
 import KhungCongKhai, { HienDan } from "../public/KhungCongKhai.jsx";
 import GiaiThichNguPhap from "./GiaiThichNguPhap.jsx";
@@ -28,6 +29,16 @@ import { boDau, chuanCham, khoangCach, tronPa, ghepSap, dungCauNguPhap } from ".
 
 const MAU_CAP = { A0: "from-emerald-500 to-teal-600", A1: "from-amber-500 to-orange-600", A2: "from-sky-500 to-blue-600", B1: "from-violet-500 to-indigo-600", B2: "from-rose-500 to-pink-600", C1: "from-slate-600 to-slate-800" };
 const tenCap = (c) => (c === "A0" ? tr("A0 · Nhập môn", "A0 · Débutant", "A0 · Beginner") : c);
+
+/* Mô tả ngắn trên thanh trình độ (Học tập), rút từ tên các bài của trình độ đó. */
+const MO_TA_CAP = () => ({
+  A0: tr("Chữ cái, phát âm, cách đọc", "Alphabet, sons, lecture", "Alphabet, sounds, reading"),
+  A1: tr("Être, avoir, mạo từ, câu hỏi", "Être, avoir, articles", "Être, avoir, articles"),
+  A2: tr("Thì quá khứ, so sánh, đại từ", "Passé, comparaison, pronoms", "Past tenses, comparison"),
+  B1: tr("Subjonctif, bị động, gián tiếp", "Subjonctif, passif, discours", "Subjonctif, passive"),
+  B2: tr("Giả thiết, quan hệ logic", "Hypothèse, liens logiques", "Hypotheses, logical links"),
+  C1: tr("Văn viết, danh từ hoá, văn phong", "Écrit soutenu, style", "Formal writing, style"),
+});
 
 /* Các khối lý thuyết: shared/KhoiNoiDung.jsx (dùng chung với Giáo trình). */
 /* Danh sách bài, chia phần: content/nguPhap/index.js. Luật chấm + xáo phương án: content/nguPhap/cham.js. */
@@ -658,10 +669,16 @@ function DanhMuc({ congKhai, goc, ketQua, moDuoc }) {
             <span className="inline-flex rounded-full bg-black/20 px-3 py-1 text-xs font-extrabold tabular-nums">{tr("Đã học", "Leçons faites", "Done")}: {daHoc}/{TAT_CA.length}</span>
           </DaiDauTrang>
         )}
-        {!congKhai && <div className="relative -mt-12 px-4 sm:px-8">{oTim}</div>}
+        {/* Trong app: thanh trình độ giống Học từ vựng (23/12, theo chủ dự án), ô tìm nằm dưới. */}
+        {!congKhai && <>
+          <ThanhTrinhDo id="np-cap" chon={cap} onChon={setCap}
+            ds={[{ ma: null, ten: tr("Tất cả", "Tous", "All"), mau: "from-blue-600 to-indigo-700", Icon: LayoutGrid },
+              ...CAP.map((c) => ({ ma: c, ten: c, mo: MO_TA_CAP()[c], mau: MAU_CAP[c] }))]} />
+          <div className="mt-4">{oTim}</div>
+        </>}
 
-        {/* Dải trình độ, dính dưới thanh trên khi cuộn */}
-        <div ref={dauDs} className={`sticky z-30 -mx-4 mt-4 scroll-mt-20 bg-bg/90 px-4 py-3 backdrop-blur-xl ${congKhai ? "top-16" : "top-0"}`}>
+        {/* Trang công khai: dải trình độ dính dưới thanh trên khi cuộn */}
+        {congKhai && <div ref={dauDs} className="sticky top-16 z-30 -mx-4 mt-4 scroll-mt-20 bg-bg/90 px-4 py-3 backdrop-blur-xl">
           <div className="no-scrollbar flex gap-2 overflow-x-auto" role="group" aria-label={tr("Lọc theo trình độ", "Filtrer par niveau", "Filter by level")}>
             {[null, ...CAP].map((c) => {
               const chon = cap === c;
@@ -675,7 +692,7 @@ function DanhMuc({ congKhai, goc, ketQua, moDuoc }) {
               );
             })}
           </div>
-        </div>
+        </div>}
 
         {/* Bài xếp trình độ: thẻ Bento nổi bật */}
         {!k && !cap && (

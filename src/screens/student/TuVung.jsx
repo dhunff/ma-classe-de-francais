@@ -9,6 +9,7 @@ import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
 import { ChanThe, HinhChim, THE_BAM } from "../../shared/TheNoiDung.jsx";
 import { phat } from "../../shared/amThanh.js";
 import HocTapTab from "./HocTapTab.jsx";
+import ThanhTrinhDo from "../../shared/ThanhTrinhDo.jsx";
 import { HinhTu } from "./hinhTuVung.jsx";
 import { PhaoGiayLon } from "../exam/KetQuaVisual.jsx";
 import { NoiTheo, coNhanGiong, docTatNoi, ghiTatNoi } from "./noiTuVung.jsx";
@@ -681,16 +682,8 @@ export default function TuVung({ thu }) {
           moTa={tr("Học từng từ có hình và câu ví dụ, rồi mới chơi ghép hình và luyện tập.", "Apprenez chaque mot en images, puis associez et entraînez-vous.", "Learn each word with pictures, then match and practise.")} />
 
         {/* Chọn trình độ: vệt sáng trượt theo trình độ đang chọn. */}
-        <div role="tablist" aria-label={tr("Trình độ", "Niveau", "Level")} className="relative -mt-12 mx-3 grid grid-cols-6 gap-1.5 rounded-3xl border border-solid border-line bg-surface p-1.5 shadow-sm sm:mx-8">
-          {CAP_TU_VUNG.map((c) => (
-            <button key={c} type="button" role="tab" aria-selected={cap === c} onClick={() => setCap(c)}
-              className={`relative flex cursor-pointer flex-col items-center rounded-2xl border-0 bg-transparent px-2 py-2.5 font-sans transition-colors lg:flex-row lg:justify-center lg:gap-2.5 ${cap === c ? "text-white" : "text-ink hover:bg-surface2"}`}>
-              {cap === c && <motion.span layoutId="tv-cap" transition={LO_XO} className={`absolute inset-0 rounded-2xl bg-gradient-to-br ${MAU_CAP[c] ?? MAU_CAP.A1} shadow-md`} />}
-              <span className="relative text-lg font-extrabold leading-none">{c}</span>
-              <span className={`relative mt-1 hidden text-xs font-semibold lg:mt-0 lg:inline ${cap === c ? "text-white/85" : "text-soft"}`}>{MO_TA_CAP()[c]}</span>
-            </button>
-          ))}
-        </div>
+        <ThanhTrinhDo id="tv-cap" chon={cap} onChon={setCap}
+          ds={CAP_TU_VUNG.map((c) => ({ ma: c, ten: c, mo: MO_TA_CAP()[c], mau: MAU_CAP[c] ?? MAU_CAP.A1 }))} />
 
         {/* key theo trình độ: đổi trình độ thì lưới dựng lại và thẻ mới bay vào so le. Cố ý KHÔNG có
             hiệu ứng thoát (AnimatePresence): thẻ cũ đang thoát dở có thể nằm lại khi trình duyệt
