@@ -161,6 +161,23 @@ export function tienTrinhGiaoTrinh(gt, ctx) {
 /* Một bài có mở được không (để chặn cả khi mở thẳng bằng đường dẫn). */
 export const moDuoc = (o) => !!o && (o.tt === "xong" || o.tt === "hienTai" || o.tt === "mo");
 
+/* « Học tiếp » / « Bài tiếp theo » (23/12, chủ dự án): luôn sang bài NGAY SAU bài vừa học theo thứ tự giáo trình,
+   hết chủ đề thì sang bài kiểm tra chặng hoặc chủ đề kế, kể cả khi học sinh đã nhảy cóc xa hơn (trước đây nhảy tới
+   `hienTai`, tức bài đang dở ở chủ đề khác). Bài đang soạn thì bỏ qua. Bài ngay sau còn khoá: ở lại bài này nếu
+   chưa xong, xong rồi thì về bài đang chờ. Hết Phần 0 thì vào `hienTai` (nơi bài xếp lớp đã chọn).
+   Trả null khi không còn gì để học. */
+export function baiKeSau(r, ma) {
+  const p0 = r.phan0.bai;
+  const trongP0 = p0.some((o) => o.bai.ma === ma);
+  const ds = trongP0 ? p0 : r.chang.flatMap((c) => [...c.chuDe.flatMap((x) => x.bai), ...(c.kiemTra ? [c.kiemTra] : [])]);
+  const i = ds.findIndex((o) => o.bai.ma === ma);
+  if (i < 0) return r.hienTai;
+  const sau = ds.slice(i + 1).find((o) => o.tt !== "sapCo");
+  if (moDuoc(sau)) return sau;
+  if (sau && ds[i].tt !== "xong") return ds[i];
+  return r.hienTai;
+}
+
 /* « Ôn theo kỹ năng » (cây kỹ năng nhỏ A1) chỉ hiện khi MỌI kỹ năng nhỏ có ít nhất `duKien` bài
    (quyết định chủ dự án 08/12). `soBai(kn)` do nơi gọi đếm (baiCuaKyNang). */
 export const duBaiOnKyNang = (cayCap, soBai) => Object.values(cayCap).flat().every((kn) => soBai(kn) >= (kn.duKien || 0));

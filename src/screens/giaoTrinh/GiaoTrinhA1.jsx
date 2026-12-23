@@ -10,7 +10,7 @@ import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
 import { DauThe, MAU_O, OMau, THE_BAM, THE_NEN } from "../../shared/TheNoiDung.jsx";
 import { NutNghe } from "../../shared/docCau.jsx";
 import { GIAO_TRINH_A1 } from "../../content/giaoTrinh/a1/index.js";
-import { tienTrinhGiaoTrinh, moDuoc, batDauTuDiem } from "../../shared/tienTrinhGiaoTrinh.js";
+import { tienTrinhGiaoTrinh, moDuoc, baiKeSau, batDauTuDiem } from "../../shared/tienTrinhGiaoTrinh.js";
 import { tiLe } from "../../shared/tienTrinhLuyenTap.js";
 import { docGiaoTrinh, datDoiTuong, datBatDau, danhDauDoc, luuTuDanhGia } from "../../shared/giaoTrinhDuLieu.js";
 import { NoiDungGT, luuYGT } from "./KhoiGiaoTrinh.jsx";
@@ -914,15 +914,10 @@ export default function GiaoTrinhA1({ gt = GIAO_TRINH_A1, exercises, hist, biKho
   const xl = r?.phan0.bai.find((o) => o.bai.loai === "xepLop");
   const canGhiBatDau = !!(xl?.xong && du?.hocVien && !du.hocVien.bat_dau_tu);
 
-  /* « Bài tiếp theo » từ màn kết quả (diTiepGiaoTrinh): phần mở được kế sau trong cùng chủ đề, không có
-     thì bài đang chờ, cuối cùng là chính bài vừa học. */
+  /* « Bài tiếp theo » từ màn kết quả (diTiepGiaoTrinh): bài ngay sau trong giáo trình (baiKeSau). */
   useEffect(() => {
     if (viTri.trang !== "tiep" || !r) return;
-    const o = r.timBai(viTri.tu);
-    const ds = o?.noi.chuDe ? (r.chang.flatMap((c) => c.chuDe).find((x) => x.cd.ma === o.noi.chuDe)?.bai || []) : r.phan0.bai;
-    const i = ds.findIndex((x) => x.bai.ma === viTri.tu);
-    const sau = i >= 0 ? ds.slice(i + 1).find((x) => moDuoc(x)) : null;
-    const dich = sau || (r.hienTai && moDuoc(r.hienTai) ? r.hienTai : null) || o;
+    const dich = baiKeSau(r, viTri.tu);
     di(dich ? { trang: "bai", ma: dich.bai.ma, tu: dich.noi.chuDe || null } : { trang: "banDo" });
     khungCuon().scrollTo(0, 0);
   }, [r, viTri.trang]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -992,7 +987,7 @@ export default function GiaoTrinhA1({ gt = GIAO_TRINH_A1, exercises, hist, biKho
     const ve = () => { nhoCuon(viTri.ma); di(viTri.tu ? { trang: "chuDe", ma: viTri.tu } : { trang: "banDo" }); };
     noiDung = moDuoc(o) || o.tt === "sapCo"
       ? <TrangBai o={o} hist={hist} du={du} doiTuong={doiTuong} chuDe={o.noi.chuDe ? timChuDe(o.noi.chuDe) : null} soCd={dsChuDe.findIndex((x) => x.cd.ma === o.noi.chuDe) + 1} luu={!duLieu} onBack={ve} onMoBai={(ex) => onMoBai?.(ex, o.bai.ma, o.baiTap.map((e) => e.id))} onDaDoc={daDoc} onLuuTuDanhGia={luuTdg}
-          onTiep={() => { const sau = tienTrinhGiaoTrinh(gt, { exercises, hist, daDoc: new Set([...du.daDoc, o.bai.ma]), doiTuong, batDauTu: du.hocVien?.bat_dau_tu, kiemTraThi, biKhoa, laVip }).hienTai; di(sau ? { trang: "bai", ma: sau.bai.ma, tu: sau.noi.chuDe || null } : { trang: "banDo" }); }} />
+          onTiep={() => { const sau = baiKeSau(tienTrinhGiaoTrinh(gt, { exercises, hist, daDoc: new Set([...du.daDoc, o.bai.ma]), doiTuong, batDauTu: du.hocVien?.bat_dau_tu, kiemTraThi, biKhoa, laVip }), o.bai.ma); di(sau ? { trang: "bai", ma: sau.bai.ma, tu: sau.noi.chuDe || null } : { trang: "banDo" }); }} />
       : <BanDo {...propBanDo} />;
   } else {
     noiDung = <BanDo {...propBanDo} />;

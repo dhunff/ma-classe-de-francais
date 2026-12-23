@@ -5,7 +5,7 @@ import fs from "node:fs";
 import { chuoiDoc } from "../src/shared/chuoiDoc.js";
 import { locKhoiTheoBan } from "../src/shared/locBan.js";
 import { GIAO_TRINH_A1, moiBai, MO_GIAO_TRINH_A1 } from "../src/content/giaoTrinh/a1/index.js";
-import { tienTrinhGiaoTrinh, batDauTuDiem, moDuoc, duBaiOnKyNang, idBaiTap } from "../src/shared/tienTrinhGiaoTrinh.js";
+import { tienTrinhGiaoTrinh, baiKeSau, batDauTuDiem, moDuoc, duBaiOnKyNang, idBaiTap } from "../src/shared/tienTrinhGiaoTrinh.js";
 
 let dau = 0, rot = 0;
 const ca = (ten, dung) => { if (dung) dau++; else { rot++; console.log("  RỚT:", ten); } };
@@ -154,6 +154,21 @@ ca("khung thật: đọc hết Phần 0 và Chủ đề 1 thì không còn ngõ 
   return x.timBai("a1-cd1-tong-ket")?.tt === "xong" && x.chang[0].chuDe[0].tt === "xong";
 })());
 
+const boCT = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").split(/\r?\n/).filter((l) => !/^\s*\/\//.test(l)).join("\n");
+/* ── « Học tiếp » sang bài NGAY SAU, không nhảy tới bài đang dở ở chủ đề khác (23/12) ── */
+{
+  const ks = (o, ma) => baiKeSau(chay(o), ma)?.bai.ma ?? null;
+  const coc = { hist: { ...XL, ...lam("e1"), ...lam("e2"), ...lam("k1") }, daDoc: ["p0-a", "1a", "1c", "4a"], batDauTu: "a1-cd5" };
+  ca("học tiếp: đã nhảy cóc tới chủ đề 5, quay lại chủ đề 1 vẫn sang bài ngay sau", chay(coc).hienTai?.bai.ma === "5a" && ks(coc, "1a") === "1b" && ks(coc, "1b") === "1c" && ks(coc, "1c") === "1kt");
+  ca("học tiếp: hết chủ đề thì sang chủ đề kế, hết chặng thì sang kiểm tra chặng", ks(coc, "1kt") === "2a" && ks(coc, "3b") === "c1kt" && ks(coc, "c1kt") === "4a");
+  ca("học tiếp: bỏ qua bài đang soạn", ks(coc, "2a") === "2tp");
+  const f = { hist: { ...XL, ...lam("e1", 2), ...lam("e2", 2) }, daDoc: ["p0-a", "1a"] };
+  ca("học tiếp: chưa qua mà bài sau còn khoá thì ở lại", ks(f, "1b") === "1b");
+  ca("học tiếp: xong bài xếp lớp thì vào nơi bắt đầu", ks({ hist: XL, daDoc: ["p0-a"], batDauTu: "a1-cd3" }, "p0-xl") === "3a");
+  const m = boCT(fs.readFileSync("src/screens/giaoTrinh/GiaoTrinhA1.jsx", "utf8"));
+  ca("học tiếp: cả hai nút đi qua baiKeSau", /onTiep=\{\(\) => \{ const sau = baiKeSau\(/.test(m) && /"tiep"[\s\S]{0,80}baiKeSau\(r, viTri\.tu\)/.test(m));
+}
+
 /* ── 3. Bảng quy đổi bài xếp lớp (Phần 0, mục 8.6, thang 40) ── */
 const q = (d) => batDauTuDiem(d / 40);
 ca("xếp lớp 0 đến 20 → chủ đề 1", q(0) === "a1-cd1" && q(20) === "a1-cd1");
@@ -168,7 +183,6 @@ ca("ôn theo kỹ năng: thiếu một kỹ năng thì ẩn", !duBaiOnKyNang(cay
 ca("ôn theo kỹ năng: đủ thì hiện", duBaiOnKyNang(cay, (k) => k.duKien));
 
 /* ── 5. Màn hình ── */
-const boCT = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").split(/\r?\n/).filter((l) => !/^\s*\/\//.test(l)).join("\n");
 const man = ["GiaoTrinhA1.jsx", "KhoiGiaoTrinh.jsx"].map((f) => `src/screens/giaoTrinh/${f}`);
 ca("có đủ file màn hình", man.every((f) => fs.existsSync(f)));
 const src = man.filter((f) => fs.existsSync(f)).map((f) => boCT(fs.readFileSync(f, "utf8"))).join("\n");
