@@ -34,7 +34,7 @@ import DanhSachDen from './screens/teacher/DanhSachDen.jsx'
 import TangTruong from './screens/teacher/TangTruong.jsx'
 import SoanBoThe from './screens/teacher/SoanBoThe.jsx'
 import TrangChu from './screens/public/TrangChu.jsx'
-import { KhungXuongCongKhai } from './screens/public/KhungCongKhai.jsx'
+import { KhungXuongCongKhai, PhienCongKhai } from './screens/public/KhungCongKhai.jsx'
 import { TrangFAQ, TrangDieuKhoan, TrangBaoMat } from './screens/public/TrangPhapLy.jsx'
 import HuyNhanMail from './screens/public/HuyNhanMail.jsx'
 const TraCuuChungNhan = React.lazy(() => import('./screens/public/TraCuuChungNhan.jsx'))
@@ -279,6 +279,7 @@ function AppInner() {
         <BanMoi />
         <LeonChucMung />
         <NhipTim bat={session?.role === "eleve"} />
+        <PhienCongKhai.Provider value={session}>
         <BrowserRouter>
           <Routes>
             {/* Bản thiết kế Soft UI — màn hình độc lập, tự dựng sidebar và
@@ -436,9 +437,11 @@ function AppInner() {
                 đăng nhập từ 24/09 (theo chủ dự án); /decouvrir vẫn mở được
                 bằng đường dẫn trực tiếp. */}
             {/* 21/12 (chủ dự án): trang chủ vào thẳng giao diện dùng được; trang giới
-                thiệu cũ bỏ hẳn, /gioi-thieu chuyển về /. Người đã đăng nhập vào /
-                vẫn về trang chủ của vai mình. */}
-            <Route path="/" element={session
+                thiệu cũ bỏ hẳn, /gioi-thieu chuyển về /. 23/12 (chủ dự án): người đã
+                đăng nhập CŨNG xem được trang này, nút Đăng nhập đổi thành « Vào học ».
+                Riêng ứng dụng cài trên máy (start_url « /?nguon=pwa ») vẫn vào thẳng
+                trang chủ của vai. */}
+            <Route path="/" element={session && new URLSearchParams(window.location.search).get("nguon") === "pwa"
               ? <Navigate to={ROLE_HOME[session.role] || "/login"} replace />
               : <TrangChu lang={lang} langs={LANGS} onLang={setLang} />} />
             <Route path="/gioi-thieu" element={<Navigate to="/" replace />} />
@@ -473,6 +476,7 @@ function AppInner() {
             />
           )}
         </BrowserRouter>
+        </PhienCongKhai.Provider>
       </div>
     </LangCtx.Provider>
   );

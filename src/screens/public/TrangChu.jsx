@@ -10,7 +10,7 @@ import { useSeo } from "../../shared/seo.js";
 import { Leon } from "../../shared/leon.jsx";
 import { TAT_CA, CAP, BAI_CONG_KHAI } from "../../content/nguPhap/index.js";
 import { TheNguoi } from "./TeamSection.jsx";
-import { ThanhTrenCongKhai, ChanTrangCongKhai, HienDan } from "./KhungCongKhai.jsx";
+import { ThanhTrenCongKhai, ChanTrangCongKhai, HienDan, useVaoHoc } from "./KhungCongKhai.jsx";
 import { DOI_NGU } from "./doiNgu.js";
 
 /* Trang chủ công khai (21/12/2026, theo chủ dự án): khách vào là DÙNG ĐƯỢC
@@ -125,6 +125,7 @@ function HuyHieuXoay() {
 }
 
 export default function TrangChu({ lang, langs, onLang }) {
+  const vao = useVaoHoc();
   const [q, setQ] = useState("");
   const [cap, setCap] = useState(null);
   const [tuXoay, setTuXoay] = useState(0);
@@ -198,7 +199,7 @@ export default function TrangChu({ lang, langs, onLang }) {
         <div className="relative mx-auto grid w-full max-w-7xl flex-1 items-center gap-8 px-5 pb-28 pt-28 sm:px-8 lg:grid-cols-[1.15fr_0.85fr] lg:pb-32 lg:pt-32">
           <div className="mcf-cau-vao min-w-0">
             <span className="inline-flex items-center gap-2 rounded-full border border-solid border-white/25 bg-white/15 px-3 py-1 text-xs font-extrabold text-white backdrop-blur">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-300" />{tr("Học thử ngay, không cần tài khoản", "Essai immédiat, sans compte", "Try now, no account needed")}
+              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-300" />{vao ? tr("Bạn đang đăng nhập", "Vous êtes connecté·e", "You are signed in") : tr("Học thử ngay, không cần tài khoản", "Essai immédiat, sans compte", "Try now, no account needed")}
             </span>
             <h1 className="m-0 mt-5">
               <span className="block text-2xl font-extrabold tracking-tight text-white/90 sm:text-4xl">{tr("Học tiếng Pháp mỗi ngày,", "Le français chaque jour,", "French every day,")}</span>
@@ -461,8 +462,14 @@ export default function TrangChu({ lang, langs, onLang }) {
           </div>
           <div className="relative mt-8 flex items-end justify-between gap-4 lg:flex-col lg:items-start lg:gap-8">
             <div className="flex flex-wrap gap-3">
-              <Link to="/login?dang-ky=1" className="inline-flex items-center gap-2 rounded-2xl bg-white px-6 py-3 text-sm font-extrabold text-primary no-underline shadow-lg transition-transform hover:-translate-y-0.5">{tr("Tạo tài khoản miễn phí", "Créer un compte gratuit", "Create a free account")} <ArrowRight size={16} /></Link>
-              <Link to="/login" className="inline-flex items-center gap-2 rounded-2xl border border-solid border-white/40 px-6 py-3 text-sm font-bold text-white no-underline transition-colors hover:bg-white/10">{tr("Đăng nhập", "Connexion", "Sign in")}</Link>
+              {vao ? (
+                <Link to={vao.nha} className="inline-flex items-center gap-2 rounded-2xl bg-white px-6 py-3 text-sm font-extrabold text-primary no-underline shadow-lg transition-transform hover:-translate-y-0.5">{vao.chu} <ArrowRight size={16} /></Link>
+              ) : (
+                <>
+                  <Link to="/login?dang-ky=1" className="inline-flex items-center gap-2 rounded-2xl bg-white px-6 py-3 text-sm font-extrabold text-primary no-underline shadow-lg transition-transform hover:-translate-y-0.5">{tr("Tạo tài khoản miễn phí", "Créer un compte gratuit", "Create a free account")} <ArrowRight size={16} /></Link>
+                  <Link to="/login" className="inline-flex items-center gap-2 rounded-2xl border border-solid border-white/40 px-6 py-3 text-sm font-bold text-white no-underline transition-colors hover:bg-white/10">{tr("Đăng nhập", "Connexion", "Sign in")}</Link>
+                </>
+              )}
             </div>
             <Leon cam="phap" size={120} className="mcf-leon-bay shrink-0 lg:order-first lg:!h-40 lg:!w-40 xl:!h-60 xl:!w-60 lg:self-center drop-shadow-[0_16px_24px_rgba(0,0,0,0.3)] max-sm:hidden" />
           </div>

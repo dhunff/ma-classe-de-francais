@@ -1,8 +1,21 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { LogIn } from "lucide-react";
+import { LogIn, ArrowRight } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { Leon } from "../../shared/leon.jsx";
+import { ROLE_HOME } from "../../layout/navItems.js";
+
+/* Phiên đăng nhập cho các trang công khai (23/12, chủ dự án: « đăng nhập rồi vẫn ở được giao diện này »).
+   App.jsx cấp giá trị; bản dựng sẵn lúc build không có Provider nên luôn là khách (null). */
+export const PhienCongKhai = createContext(null);
+
+/* null = khách. Đã đăng nhập: `nha` là trang chủ của vai, `chu` là chữ trên nút đưa vào đó. */
+export function useVaoHoc() {
+  const phien = useContext(PhienCongKhai);
+  const nha = phien && ROLE_HOME[phien.role];
+  if (!nha) return null;
+  return { nha, chu: phien.role === "prof" ? tr("Vào trang giáo viên", "Espace professeur", "Teacher area") : tr("Vào học", "Continuer à apprendre", "Go to my lessons") };
+}
 
 /* Khung trang công khai dùng chung (21/12): thanh trên cố định + chân trang, để
  * trang chủ, Ngữ pháp và các trang khác cùng một bộ mặt.
@@ -13,6 +26,7 @@ import { Leon } from "../../shared/leon.jsx";
 
 export function ThanhTrenCongKhai({ heroToi = false, lang, langs, onLang }) {
   const [daCuon, setDaCuon] = useState(!heroToi);
+  const vao = useVaoHoc();
   useEffect(() => {
     if (!heroToi) return undefined;
     const xem = () => setDaCuon(window.scrollY >= 24);
@@ -43,8 +57,14 @@ export function ThanhTrenCongKhai({ heroToi = false, lang, langs, onLang }) {
               ))}
             </div>
           )}
-          <Link to="/login" className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-bold no-underline transition-colors sm:px-4 ${daCuon ? "text-ink hover:bg-surface2" : "text-white/90 hover:bg-white/10 hover:text-white"}`}><LogIn size={15} />{tr("Đăng nhập", "Connexion", "Sign in")}</Link>
-          <Link to="/login?dang-ky=1" className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-sm font-extrabold no-underline transition-all hover:-translate-y-0.5 ${daCuon ? "bg-primary text-white shadow-md shadow-primary/30" : "bg-white text-primary shadow-lg"}`}>{tr("Đăng ký", "S'inscrire", "Sign up")}</Link>
+          {vao ? (
+            <Link to={vao.nha} className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-sm font-extrabold no-underline transition-all hover:-translate-y-0.5 ${daCuon ? "bg-primary text-white shadow-md shadow-primary/30" : "bg-white text-primary shadow-lg"}`}>{vao.chu}<ArrowRight size={15} /></Link>
+          ) : (
+            <>
+              <Link to="/login" className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-bold no-underline transition-colors sm:px-4 ${daCuon ? "text-ink hover:bg-surface2" : "text-white/90 hover:bg-white/10 hover:text-white"}`}><LogIn size={15} />{tr("Đăng nhập", "Connexion", "Sign in")}</Link>
+              <Link to="/login?dang-ky=1" className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-sm font-extrabold no-underline transition-all hover:-translate-y-0.5 ${daCuon ? "bg-primary text-white shadow-md shadow-primary/30" : "bg-white text-primary shadow-lg"}`}>{tr("Đăng ký", "S'inscrire", "Sign up")}</Link>
+            </>
+          )}
         </div>
       </div>
     </nav>
@@ -52,6 +72,7 @@ export function ThanhTrenCongKhai({ heroToi = false, lang, langs, onLang }) {
 }
 
 export function ChanTrangCongKhai() {
+  const vao = useVaoHoc();
   return (
     <>
       {/* Dải phân cách mềm phía trên chân trang */}
@@ -72,7 +93,7 @@ export function ChanTrangCongKhai() {
           </div>
           <div className="grid content-start gap-2 text-sm">
             <p className="m-0 text-xs font-extrabold uppercase tracking-wider text-blue-200">{tr("Hỗ trợ", "Aide", "Support")}</p>
-            {[["/faq", tr("Câu hỏi thường gặp", "Questions fréquentes", "FAQ")], ["/login", tr("Đăng nhập", "Connexion", "Sign in")], ["/dieu-khoan", tr("Điều khoản sử dụng", "Conditions d'utilisation", "Terms of use")], ["/bao-mat", tr("Chính sách bảo mật", "Politique de confidentialité", "Privacy policy")]].map(([to, ten]) => (
+            {[["/faq", tr("Câu hỏi thường gặp", "Questions fréquentes", "FAQ")], vao ? [vao.nha, vao.chu] : ["/login", tr("Đăng nhập", "Connexion", "Sign in")], ["/dieu-khoan", tr("Điều khoản sử dụng", "Conditions d'utilisation", "Terms of use")], ["/bao-mat", tr("Chính sách bảo mật", "Politique de confidentialité", "Privacy policy")]].map(([to, ten]) => (
               <Link key={to} to={to} className="text-white no-underline hover:text-blue-100">{ten}</Link>
             ))}
           </div>

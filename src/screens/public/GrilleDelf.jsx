@@ -6,7 +6,7 @@ import { useSeo } from "../../shared/seo.js";
 import { GRILLE, tongDiem } from "../exam/delfGrille.js";
 import { BAREME } from "../../shared/peBareme.js";
 import { GRILLE_PO, mucCuaTieuChi } from "../../../supabase/functions/_shared/grillePO.js";
-import KhungCongKhai, { HeroCongKhai, DaiChonTrenHero, HienDan } from "./KhungCongKhai.jsx";
+import KhungCongKhai, { useVaoHoc, HeroCongKhai, DaiChonTrenHero, HienDan } from "./KhungCongKhai.jsx";
 
 /* Trang công khai « Grille DELF giải thích » (18/10; làm lại dạng Bento 21/12).
  *
@@ -106,6 +106,7 @@ function CotKyNang({ Icon, tieuDe, tieuDeFr, tong, mau, ghiChu, canhBao, childre
 }
 
 export default function GrilleDelf({ lang, langs, onLang }) {
+  const vao = useVaoHoc();
   const [cap, setCap] = useState("B1");
   const pe = GRILLE[cap];
   const po = GRILLE_PO[cap];
@@ -199,7 +200,7 @@ export default function GrilleDelf({ lang, langs, onLang }) {
               <p className="m-0 mt-2 text-sm text-white/85">{tr("AI gợi ý điểm từng tiêu chí, bạn đối chiếu rồi tự chấm. Đề 1 mỗi trình độ miễn phí.", "L'IA propose une note par critère, vous validez. Sujet 1 gratuit.", "AI suggests a score per criterion, you confirm. Paper 1 is free.")}</p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Link to="/login?dang-ky=1" className="inline-flex items-center gap-2 rounded-2xl bg-white px-5 py-2.5 text-sm font-extrabold text-primary no-underline shadow-lg transition-transform hover:-translate-y-0.5"><Sparkles size={15} /> {tr("Làm thử miễn phí", "Essayer gratuitement", "Try for free")} <ArrowRight size={15} /></Link>
+              <Link to={vao ? "/etudiant/entrainement" : "/login?dang-ky=1"} className="inline-flex items-center gap-2 rounded-2xl bg-white px-5 py-2.5 text-sm font-extrabold text-primary no-underline shadow-lg transition-transform hover:-translate-y-0.5"><Sparkles size={15} /> {tr("Làm thử miễn phí", "Essayer gratuitement", "Try for free")} <ArrowRight size={15} /></Link>
               <Link to="/ngu-phap" className="inline-flex items-center gap-2 rounded-2xl border border-solid border-white/40 px-5 py-2.5 text-sm font-bold text-white no-underline transition-colors hover:bg-white/10"><BookA size={15} /> {tr("Học ngữ pháp", "Grammaire", "Grammar")}</Link>
             </div>
           </div>

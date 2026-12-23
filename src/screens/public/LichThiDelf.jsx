@@ -4,7 +4,7 @@ import { CalendarDays, CalendarCheck, CalendarClock, CalendarX, Clock, MapPin, M
 import { tr } from "../../shared/i18n.jsx";
 import { useSeo } from "../../shared/seo.js";
 import { DOT_THI, LE_PHI, TRUNG_TAM, NGUON, DOI_CHIEU } from "../../content/lichThi.js";
-import KhungCongKhai, { HeroCongKhai, DaiChonTrenHero, HienDan } from "./KhungCongKhai.jsx";
+import KhungCongKhai, { useVaoHoc, HeroCongKhai, DaiChonTrenHero, HienDan } from "./KhungCongKhai.jsx";
 
 /* Trang công khai « Lịch thi DELF » (18/10; làm lại dạng Bento 21/12).
  * Dữ liệu ở content/lichThi.js, chép nguyên văn từ ifv.vn. Đếm ngược tính theo
@@ -98,6 +98,7 @@ function TheTrangThai({ ke, homNay }) {
 }
 
 export default function LichThiDelf({ lang, langs, onLang }) {
+  const vao = useVaoHoc();
   const [loai, setLoai] = useState("tp");
   const [vung, setVung] = useState(null);
   const homNay = useMemo(() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; }, []);
@@ -225,7 +226,7 @@ export default function LichThiDelf({ lang, langs, onLang }) {
               <p className="m-0 mt-2 text-sm text-white/85">{tr("Đề DELF A1 đến DALF C1 đủ bốn kỹ năng, chấm theo thang và ngưỡng đạt chính thức. Đề 1 mỗi trình độ miễn phí.", "Sujets DELF A1 à DALF C1, notés comme à l'examen. Sujet 1 gratuit.", "DELF A1 to DALF C1 papers, scored like the real exam. Paper 1 is free.")}</p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Link to="/login?dang-ky=1" className="inline-flex items-center gap-2 rounded-2xl bg-white px-5 py-2.5 text-sm font-extrabold text-primary no-underline shadow-lg transition-transform hover:-translate-y-0.5"><Sparkles size={15} /> {tr("Thi thử miễn phí", "Essai gratuit", "Free mock exam")}</Link>
+              <Link to={vao ? "/etudiant/examen" : "/login?dang-ky=1"} className="inline-flex items-center gap-2 rounded-2xl bg-white px-5 py-2.5 text-sm font-extrabold text-primary no-underline shadow-lg transition-transform hover:-translate-y-0.5"><Sparkles size={15} /> {tr("Thi thử miễn phí", "Essai gratuit", "Free mock exam")}</Link>
               <Link to="/grille-delf" className="inline-flex items-center gap-2 rounded-2xl border border-solid border-white/40 px-5 py-2.5 text-sm font-bold text-white no-underline transition-colors hover:bg-white/10">Grille DELF <ArrowRight size={15} /></Link>
             </div>
           </div>

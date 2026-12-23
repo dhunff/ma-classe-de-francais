@@ -183,7 +183,8 @@ function Huy({ onBlue, size = "h-11 w-11" }) {
 function Brand({ expanded, onBlue = true }) {
   const tone = onBlue ? "text-white" : "text-ink";
   return (
-    <div aria-label="FRACILE" className={`group flex items-center overflow-hidden ${expanded ? "px-5" : "justify-center px-0"}`}>
+    /* 23/12: bấm logo về trang chủ công khai (người đã đăng nhập cũng xem được). */
+    <Link to="/" aria-label="FRACILE" className={`group flex items-center overflow-hidden no-underline ${expanded ? "px-5" : "justify-center px-0"}`}>
       {expanded ? (
         <span className="flex items-center gap-3">
           <Huy onBlue={onBlue} />
@@ -196,7 +197,7 @@ function Brand({ expanded, onBlue = true }) {
       ) : (
         <Huy onBlue={onBlue} />
       )}
-    </div>
+    </Link>
   );
 }
 
