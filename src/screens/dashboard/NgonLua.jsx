@@ -81,3 +81,13 @@ export default function NgonLua({ mau, id, so, dong = true, className = "h-full 
     </svg>
   );
 }
+
+/* Ngọn lửa bé đứng yên cho dải ngày trong tuần: cùng dáng với ngọn lớn, ba lớp màu phẳng, không bộ lọc nên rất nhẹ. */
+const DANG_NHO = hinhLua(1, null);
+export function LuaNho({ mau, className = "" }) {
+  return (
+    <svg viewBox="8 0 184 240" className={className} aria-hidden="true">
+      {[mau[1], mau[3], mau[2]].map((m, k) => <path key={k} d={DANG_NHO[k]} fill={m} />)}
+    </svg>
+  );
+}
