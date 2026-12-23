@@ -14,6 +14,7 @@ import { phat } from "../../../shared/amThanh.js";
 import { Leon } from "../../../shared/leon.jsx";
 import { tron } from "../../../shared/troChoiNhanh.js";
 import CauTracNghiem from "../CauTracNghiem.jsx";
+import { useKhung, useKetQua, useSan } from "../khungTroChoi.jsx";
 import { HIEU_UNG, batDau, chuanHoa, chonCanh, sauCau, sauNhanh, sauPhu, viecThang, hopGiong, THAN_MAX, cong, hetThang, hetNam, quaTuan, dungOm, tinhThang, sangThang, danhXung, noiSangDen, cauHay, anhDaCo, hocNgu, hoSoGop } from "./luat.js";
 
 import { ngauNhien } from "../../../shared/ngauNhien.js";
@@ -142,6 +143,10 @@ export default function MotNam({ onXong, kho: khoGoc, dau = false }) {
   const [xem, setXem] = useState(null);         // { tab, cu }: bản đồ, sổ tay, album đang mở
   const [hd, setHd] = useState(() => !daXemHd());   // cách chơi: tự mở lần đầu
   const dongHd = useCallback(() => { setHd(false); try { localStorage.setItem(KHOA_HD, "1"); } catch { /* bỏ qua */ } }, []);
+  const { bao, ghiSai } = useKhung();
+  useSan(san);
+  /* Ván đấu không tự lưu: đã chọn nhân vật là đã tốn lượt, nên thoát thì phải hỏi. */
+  useKetQua(() => ({ diem: s?.diem ?? 0, dung: s?.dung ?? 0, tong: s?.tong ?? 0, giu: true, daLam: !!s && (dau || s.tong > 0 || chon != null) }));
   const nhanhXao = useMemo(() => (nh ? tron(nh.lua) : []), [nh]);
   const thuong = useMemo(thuongCu, []);
   const uid = useRef(null), daGui = useRef(null), choGui = useRef(undefined), henGui = useRef(null);
@@ -274,7 +279,7 @@ export default function MotNam({ onXong, kho: khoGoc, dau = false }) {
 
   if (buoc === "nhanh") {
     const nv = nh.ai ? NHAN_VAT[nh.ai] : null, ten = nv?.ten ?? nh.nguoi;
-    const bam = (l) => { if (lc) return; setLc(l); phat(l.tot ? "dung" : "sai"); };
+    const bam = (l) => { if (lc) return; setLc(l); phat(l.tot ? "dung" : "sai"); bao(!!l.tot); if (!l.tot) { const hay = nh.lua.find((x) => x.tot); if (hay) ghiSai({ fr: hopGiong(hay.c, s.gioi), nghia: nh.tinh, giai: hay.ghi }); } };
     return khung(<>
       <p className="m-0 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-orange-600"><MapPin size={13} /><span lang="fr">{nh.noi}</span></p>
       <p className="m-0 mt-1 text-sm text-soft">{nh.tinh}</p>
@@ -317,7 +322,7 @@ export default function MotNam({ onXong, kho: khoGoc, dau = false }) {
 
   if (buoc === "canh") {
     const c = CANH[k];
-    const tra = (j) => { if (chon != null) return; setChon(j); phat(j === 0 ? "dung" : "sai"); };
+    const tra = (j) => { if (chon != null) return; setChon(j); phat(j === 0 ? "dung" : "sai"); bao(j === 0, c.pa[0]); if (j !== 0) ghiSai({ fr: c.pa[0], nghia: c.tinh, giai: c.gt }); };
     const nhac = () => { setBo(tron([1, 2, 3].filter((j) => j < c.pa.length)).slice(0, 2)); setS((x) => cong(x, { tt: -3 })); phat("bam"); };
     const tiep = () => { setChon(null); setBo(null); quaTuanMoi(sauCau(s, k, chon === 0)); };
     return khung(<>

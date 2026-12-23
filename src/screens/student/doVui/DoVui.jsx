@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Landmark, UtensilsCrossed, Mountain, ScrollText, Palette, Star, Stamp, MapPin, TrainFront, Ticket, Flag, Flame, Users, Phone, Hourglass, Scissors, Coins, LifeBuoy, Trophy, Lightbulb, Map as IconBanDo, ListOrdered, Headphones, Store, UserRound, BadgeAlert, BookMarked, CloudOff, Play } from "lucide-react";
 import CauTracNghiem from "../CauTracNghiem.jsx";
+import { useKhung, useKetQua, useHen } from "../khungTroChoi.jsx";
 import BanDoPhap from "./BanDoPhap.jsx";
 import { Minette, PhaoGiay } from "./Minette.jsx";
 import { NutNghe, XepMoc, useCoGiongPhap } from "./CauDacBiet.jsx";
@@ -125,6 +126,10 @@ export default function DoVui({ muc = "vua", he, onXong, kho, dau = false }) {
   const dung = useRef({ dung: 0 });               // số câu đúng ở điểm dừng hiện tại
   const daHoi = useRef([]);
   const batDau = useRef(Date.now());
+  const { tam, bao, ghiSai } = useKhung();
+  const hen = useHen();
+  /* Tạm dừng thì dời mốc giờ đi đúng bằng lúc nghỉ, để giờ còn lại của câu không đổi. */
+  useEffect(() => { if (!tam) return undefined; const luc = Date.now(); return () => { batDau.current += Date.now() - luc; }; }, [tam]);
 
   const moSet = useMemo(() => new Set(moO(muc).map((d) => d.id)), [muc]);
   const soDung = lo.length - 1;
@@ -156,12 +161,14 @@ export default function DoVui({ muc = "vua", he, onXong, kho, dau = false }) {
     setDs(ca); setI(0); moiCau(); dung.current = { dung: 0 };
     if (boSan) { setAn(boHai()); setBoSan(false); }
     const ms = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? 0 : GIAY_TAU;
-    window.setTimeout(() => setBuoc("hoi"), ms);
+    hen(() => setBuoc("hoi"), ms);
   }, [muc, luaCh, chu, lo, coGiong, boSan]);
 
   const tra = useCallback((k) => {
     if (chon != null || !noi) return;
     setChon(k); const ok = k === 0; phat(ok ? "dung" : "sai");
+    const c = ds[i]; bao(ok, c.su ? undefined : c.pa[0]);
+    if (!ok) ghiSai({ fr: c.q, nghia: c.su ? undefined : c.pa[0], giai: c.gt, nghe: false });
     kq.current.tong++;
     if (ok) {
       const moi = chuoi + 1;
@@ -191,15 +198,18 @@ export default function DoVui({ muc = "vua", he, onXong, kho, dau = false }) {
   };
 
   useEffect(() => {
-    if (buoc !== "hoi" || chon != null) return;
-    batDau.current = Date.now(); setCon(gioCau);
+    if (buoc === "hoi" && chon == null) { batDau.current = Date.now(); setCon(gioCau); }
+  }, [buoc, i, chon == null]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (buoc !== "hoi" || chon != null || tam) return undefined;
     const t = setInterval(() => {
       const c = Math.max(0, gioCau - Math.floor((Date.now() - batDau.current) / 1000));
       setCon(c);
       if (c === 0) { clearInterval(t); traMoi.current(-1); }
     }, 250);
     return () => clearInterval(t);
-  }, [buoc, i, chon == null]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [buoc, i, chon == null, tam]); // eslint-disable-line react-hooks/exhaustive-deps
+  useKetQua(() => ({ ...kq.current, diem: buoc === "ket" ? diemCuoi(kq.current.diem, ve, thangTour(coBan, coMn)) : kq.current.diem, giu: true }));
 
   /* Mở trò: lấy ván mới nhất giữa máy và máy chủ, gộp tem hai bên. Tem trên trình duyệt của tài khoản khác thì bỏ qua. */
   useEffect(() => {

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Flame, ShieldAlert, MessageSquareWarning, Drama, DoorClosed, Shuffle, Siren, Feather, Eye, Timer, ArrowRight, Check, X, Hourglass, FlaskConical } from "lucide-react";
+import { useKhung } from "../khungTroChoi.jsx";
 import { tr } from "../../../shared/i18n.jsx";
 import { phat } from "../../../shared/amThanh.js";
 import CauTracNghiem from "../CauTracNghiem.jsx";
@@ -139,18 +140,21 @@ export default function ManSuKien({ sk, vu, vatChung, onChot, onTiep }) {
 
 /* Đếm ngược cho tình huống khẩn. Tính theo mốc giờ nên tab nền không làm lệch. */
 export function DemNguoc({ giay, onHet }) {
+  const { tam } = useKhung();
   const [con, setCon] = useState(giay);
   const het = useRef(onHet); het.current = onHet;
+  const conMs = useRef(giay * 1000), daBao = useRef(false);
   useEffect(() => {
-    const moc = Date.now() + giay * 1000; let baoRoi = false;
+    if (tam) return undefined;
+    const moc = Date.now() + conMs.current;
     const t = setInterval(() => {
       const c = Math.max(0, Math.ceil((moc - Date.now()) / 1000));
       setCon(c);
-      if (c <= 15 && !baoRoi) { baoRoi = true; phat("sapHet"); }
+      if (c <= 15 && !daBao.current) { daBao.current = true; phat("sapHet"); }
       if (c <= 0) { clearInterval(t); het.current(); }
     }, 250);
-    return () => clearInterval(t);
-  }, [giay]);
+    return () => { clearInterval(t); conMs.current = Math.max(0, moc - Date.now()); };
+  }, [giay, tam]);
   const gap = con <= 15;
   return (
     <div className={`mt-3 flex items-center gap-3 rounded-2xl bg-black/35 px-4 py-2 ${gap ? "mcf-tt-gap" : ""}`} role="timer" aria-label={tr(`Còn ${con} giây`, `${con} secondes restantes`, `${con} seconds left`)}>

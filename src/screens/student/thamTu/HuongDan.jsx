@@ -106,7 +106,7 @@ export default function HuongDan({ onDong }) {
   }, [onDong, ds.length]);
   return createPortal(
     <div className="fixed inset-0 z-[80] grid place-items-center bg-black/70 p-3" onClick={onDong}>
-      <div role="dialog" aria-modal="true" aria-label={tr("Cách chơi", "Comment jouer", "How to play")} onClick={(e) => e.stopPropagation()}
+      <div role="dialog" data-huong-dan aria-modal="true" aria-label={tr("Cách chơi", "Comment jouer", "How to play")} onClick={(e) => e.stopPropagation()}
         className="flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-[1.75rem] bg-[#3f3a36] font-sans shadow-2xl">
         <div className="flex items-center gap-3 px-5 pt-4">
           <span className="text-xs font-extrabold uppercase tracking-widest text-[#e7dcc8]">{tr("Cách chơi", "Comment jouer", "How to play")} · {k + 1}/{ds.length}</span>

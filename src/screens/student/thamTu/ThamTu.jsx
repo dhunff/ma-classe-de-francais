@@ -14,6 +14,7 @@ import { tr } from "../../../shared/i18n.jsx";
 import { phat } from "../../../shared/amThanh.js";
 import { Leon, leonVai } from "../../../shared/leon.jsx";
 import CauTracNghiem from "../CauTracNghiem.jsx";
+import { useKhung, useKetQua } from "../khungTroChoi.jsx";
 import { UY_TIN_DAU, soMonMangTheo, lyDoKhongDung, batDauVu, sauCanh, sauBuocToiOan, lyDoThua, giuManhKhiSai, laMucDe, hangVu, suKienHopLe, tungSuKien, sauSuKien, doiNghi, ketBuocToi, hangBuocToi, GIAY_KHAN } from "./luat.js";
 
 import { ngauNhien } from "../../../shared/ngauNhien.js";
@@ -108,6 +109,10 @@ export default function ThamTu({ muc = "vua", onXong, kho, dau = null }) {
   const dangLuu = useRef(null);
   const [so, setSo] = useState([]);               // sổ manh mối: chuỗi, hoặc { t, loai: "gia" | "mat" }
   const kq = useRef({ diem: 0, dung: 0, sai: 0 });
+  const { bao, ghiSai } = useKhung();
+  /* Vụ đã thua thì 0 điểm, như nút « Kết thúc ván đấu ». */
+  useKetQua(() => ({ diem: buoc === "thua" ? 0 : kq.current.diem, dung: kq.current.dung, tong: vu ? vu.canh.length + 1 : 0, kieu: vu?.id, daLam: !!vu && (buoc === "thua" || kq.current.dung + kq.current.sai > 0) }));
+  const ghiNham = (c, ok) => { bao(ok, c.pa[0]); if (!ok) ghiSai({ fr: `${c.q} ${c.pa[0]}`, giai: c.gt }); };
   const [hud, setHud] = useState({ gio: 0, uy: UY_TIN_DAU, nghi: 0 });   // đồng hồ vụ án + uy tín
   const [tui, setTui] = useState([]);             // tối đa 3 món đang mang
   const [chonTui, setChonTui] = useState([]);     // món đang chọn ở màn mở hồ sơ
@@ -343,7 +348,7 @@ export default function ThamTu({ muc = "vua", onXong, kho, dau = null }) {
     const tg = c.tg ?? TRO_GIUP_VU[vu.id]?.[i];
     const tra = (k) => {
       if (chon != null) return;
-      setChon(k); const ok = k === 0; phat(ok ? "dung" : "sai");
+      setChon(k); const ok = k === 0; phat(ok ? "dung" : "sai"); ghiNham(c, ok);
       if (ok) { kq.current.dung++; kq.current.diem += 100; setVatChung((n) => n + 1); } else kq.current.sai++;
       /* Hai câu đúng liền nhau: nhận một món ngẫu nhiên nếu túi còn chỗ. */
       chuoiDung.current = ok ? chuoiDung.current + 1 : 0;
@@ -391,7 +396,7 @@ export default function ThamTu({ muc = "vua", onXong, kho, dau = null }) {
     const k_ = vu.ket;
     const tra = (k) => {
       if (chon != null) return;
-      setChon(k); const ok = k === 0; phat(ok ? "thang" : "sai");
+      setChon(k); const ok = k === 0; phat(ok ? "thang" : "sai"); ghiNham(k_, ok);
       if (ok) { kq.current.dung++; if (!vu.ban) kq.current.diem += 300; } else kq.current.sai++;
     };
     const chotBuocToi = (soNang) => {

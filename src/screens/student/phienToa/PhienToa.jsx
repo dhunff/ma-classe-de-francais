@@ -6,6 +6,7 @@ import { Leon } from "../../../shared/leon.jsx";
 import { LUAT, CHUONG, VU_TOA, BOI_THAM } from "../../../content/troChoi/phienToa.js";
 import { LUAT_DICH, THICH_DICH, VAI_DICH, VU_DICH } from "../../../content/troChoi/phienToaDich.js";
 import { PhaoGiay } from "../doVui/Minette.jsx";
+import { useKhung, useKetQua } from "../khungTroChoi.jsx";
 import BoLuat from "./BoLuat.jsx";
 import HuongDanToa from "./HuongDanToa.jsx";
 import { NhanChung, Corbeau, BoiThamMat } from "./NhanVat.jsx";
@@ -84,6 +85,9 @@ export default function PhienToa({ muc = "vua", he, onXong, kho, dau = null }) {
   const [go, setGo] = useState("");
   const [ketQua, setKetQua] = useState(null);   // { luat, sua } của lỗi vừa phá
   const kq = useRef({ diem: 0, dung: 0, tong: 0 });
+  const { tam, bao: doc, ghiSai } = useKhung();
+  /* Tạm dừng thì dời mốc giờ của Corbeau đi đúng bằng lúc nghỉ. */
+  useEffect(() => { if (!tam) return undefined; const luc = Date.now(); return () => { batDauC.current += Date.now() - luc; }; }, [tam]);
 
   const N = vu.nhanChung[nc], ds = useMemo(() => dongHien(N, daHoi[nc]), [N, daHoi, nc]);
   const dong = ds[d], khoa = `${nc}:${dong.id}`, daSua = !!dong.loi && !!daPha[khoa], daMau = !!dong.mau && !!daPha[khoa];
@@ -175,6 +179,7 @@ export default function PhienToa({ muc = "vua", he, onXong, kho, dau = null }) {
   const traCorbeau = (chapNhan) => {
     if (cKq != null) return;
     const ok = chapNhan != null && dapCorbeau(cauC, chapNhan);
+    doc(ok); if (!ok) ghiSai({ fr: cauC.cau, nghe: cauC.dung, nghia: cauC.dung ? tr("Câu này đúng", "Cette phrase est correcte", "This sentence is correct") : tr("Câu này sai", "Cette phrase est fautive", "This sentence is wrong"), giai: cauC.gt });
     kq.current.tong++;
     ghiLuat(cauC.luat, ok);
     if (ok) { kq.current.dung++; kq.current.diem += DIEM_NHAT; phat("dung"); su("doi"); if (Date.now() - batDauC.current < gioC * 500) su("nhanh"); } else { phat("sai"); su("doi_sai"); }
@@ -188,7 +193,7 @@ export default function PhienToa({ muc = "vua", he, onXong, kho, dau = null }) {
   };
   const chonBH = (c) => {
     if (bChon) return;
-    kq.current.tong++;
+    kq.current.tong++; doc(!c.sai); if (c.sai) ghiSai({ fr: c.van, nghe: false, nghia: tr("Câu này sai", "Cette phrase est fautive", "This sentence is wrong"), giai: c.sai });
     if (c.sai) { phat("sai"); su("sai_cau"); } else { kq.current.dung++; kq.current.diem += DIEM_NHAT; phat("dung"); su(c.tag); }
     setBChon(c); setBaiNoi([...baiNoi, c]);
   };
@@ -224,25 +229,31 @@ export default function PhienToa({ muc = "vua", he, onXong, kho, dau = null }) {
 
   // Đồng hồ của Corbeau: không đáp kịp thì tính như đáp sai.
   useEffect(() => {
-    if (buoc !== "corbeau" || cKq != null) return undefined;
-    const h = setTimeout(() => traCMoi.current(null), gioC * 1000);
+    if (buoc !== "corbeau" || cKq != null || tam) return undefined;
+    const h = setTimeout(() => traCMoi.current(null), Math.max(0, batDauC.current + gioC * 1000 - Date.now()));
     return () => clearTimeout(h);
-  }, [buoc, cI, cKq, gioC]);
+  }, [buoc, cI, cKq, gioC, tam]);
 
   // Mức Khó: lời khai tự chạy, lỡ là qua.
   const giay = giayDoc(daSua ? dongDaSua(dong) : dong.van, he?.gio ?? 1) + (hoiLuc ? 3 : 0);
   useEffect(() => {
-    if (buoc !== "khai" || muc !== "kho") return undefined;
+    if (buoc !== "khai" || muc !== "kho" || tam) return undefined;
     const k = `${nc}:${d}`;
     if (gioDong.current.k !== k) gioDong.current = { k, con: giay * 1000 };
     const luc = Date.now();
     const t = setTimeout(() => tiepMoi.current(), gioDong.current.con);
     return () => { clearTimeout(t); gioDong.current.con = gioConLai(gioDong.current.con, Date.now() - luc); };
-  }, [buoc, muc, nc, d]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [buoc, muc, nc, d, tam]); // eslint-disable-line react-hooks/exhaustive-deps
+  useKetQua(() => {
+    const cuoi = buoc === "ket", thang = uy > 0 && thangToa(phieu);
+    return { ...kq.current, diem: cuoi ? diemCuoi(kq.current.diem, uy, thang) : kq.current.diem, kieu: vu.id, giu: true, daLam: cuoi || kq.current.tong > 0 };
+  });
+  /* Ba nhát của một lần phản đối: sai nhát nào thì câu đã sửa vào « Cần ôn lại ». */
+  const nhat = (ok) => { doc(ok); if (!ok && dong.loi) ghiSai({ fr: dongDaSua(dong), giai: dong.loi.gt }); };
 
   const hoPhanDoi = () => { setBao(null); setNo(no + 1); setGo(""); phat("canhBao"); setBuoc("phan"); };
   const chamTu = (k) => {
-    kq.current.tong++;
+    kq.current.tong++; nhat(chamDung(dong, k));
     if (!chamDung(dong, k)) {
       setBuoc("khai");
       matUy(dong.loi ? tr("Dòng này có lỗi, nhưng không phải từ đó. Phản đối bị bác, mất 1 uy tín.", "Pas ce mot-là. Objection rejetée : -1 crédibilité.", "Not that word. Overruled: -1 credibility.") : tr("Dòng này không có lỗi. Phản đối bị bác, mất 1 uy tín.", "Cette phrase est correcte. Objection rejetée : -1 crédibilité.", "That line is correct. Overruled: -1 credibility."));
@@ -252,14 +263,14 @@ export default function PhienToa({ muc = "vua", he, onXong, kho, dau = null }) {
     setDsLuat(chonLuat(dong.loi.luat, muc)); setKetQua({}); setBuoc("luat");
   };
   const vien = (ma) => {
-    const ok = ma === dong.loi.luat;
+    const ok = ma === dong.loi.luat; nhat(ok);
     kq.current.tong++;
     if (ok) { kq.current.dung++; kq.current.diem += DIEM_NHAT; }
     phat(ok ? "dung" : "sai"); su(ok ? "luat" : "sai_luat"); ghiLuat(dong.loi.luat, ok);
     setKetQua({ luat: ok }); setDsSua(chonSua(dong.loi)); setBuoc("sua");
   };
   const sua = (dap) => {
-    const ok = khopSua(dap, dong.loi.dung);
+    const ok = khopSua(dap, dong.loi.dung); nhat(ok);
     kq.current.tong++;
     if (ok) { kq.current.dung++; kq.current.diem += DIEM_NHAT; }
     phat(ok && ketQua.luat ? "combo" : ok ? "dung" : "sai");
