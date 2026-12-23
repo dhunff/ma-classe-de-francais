@@ -277,7 +277,9 @@ export function HoiThoat({ kieu, dongHoChay, onChoiTiep, onThoat }) {
 export function HopLuat({ tc, luat, dongHoChay, onDong }) {
   return (
     <Hop cam="nhay-mat" tieuDe={tc.ten} onDong={onDong}>
-      <p className="m-0 mt-2 text-left text-base leading-relaxed">{luat ?? tc.mo}</p>
+      {Array.isArray(luat)
+        ? <ul className="m-0 mt-3 grid gap-2 pl-5 text-left text-base leading-relaxed">{luat.map((x) => <li key={x}>{x}</li>)}</ul>
+        : <p className="m-0 mt-2 text-left text-base leading-relaxed">{luat ?? tc.mo}</p>}
       {dongHoChay && <p className="m-0 mt-2 text-sm text-soft">{tr("Đồng hồ vẫn đang chạy.", "Le chrono continue.", "The clock is still running.")}</p>}
       <button type="button" autoFocus onClick={onDong} className={`mt-5 ${NUT_CHINH}`}>{tr("Chơi tiếp", "Continuer", "Keep playing")}</button>
     </Hop>

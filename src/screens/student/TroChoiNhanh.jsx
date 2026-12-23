@@ -253,7 +253,7 @@ function ManChoi({ tc, banMau }) {
   const tam = dem != null || cheVan, khoa = tam || !!hop;
   const [daVe, setDaVe] = useState(0);            // tăng khi dữ liệu của ván đã về
   const san = useCallback(() => { setDaVe((x) => x + 1); setDem((x) => (x === "cho" ? "dem" : x)); }, []);
-  const ghiKq = useCallback((ham) => { layKq.current = ham; const r = ham(); setCoLam(!!r && (r.daLam ?? r.tong > 0)); }, []);
+  const ghiKq = useCallback((ham) => { layKq.current = ham; const r = ham(); setCoLam(!!(r && (r.daLam ?? r.tong > 0))); }, []);
   const doc = useCallback((ok, dapAn) => setBao((x) => ({ n: (x?.n ?? 0) + 1, chu: ok ? tr("Đúng", "Juste", "Correct") : dapAn ? tr(`Sai, đáp án là ${dapAn}`, `Faux, la réponse est ${dapAn}`, `Wrong, the answer is ${dapAn}`) : tr("Sai", "Faux", "Wrong") })), []);
   const ghiSai = useCallback((x) => { if (x?.fr && !dsSai.current.some((y) => y.fr === x.fr)) dsSai.current.push(x); }, []);
   const khung = React.useMemo(() => ({ tam, khoa, laDau, san, ghi: ghiKq, bao: doc, ghiSai }), [tam, khoa, laDau, san, ghiKq, doc, ghiSai]);
@@ -281,7 +281,7 @@ function ManChoi({ tc, banMau }) {
     if (m) m.scrollTop += o.getBoundingClientRect().top - m.getBoundingClientRect().top; else o?.scrollIntoView({ block: "start" });
   }, [buoc, van, daVe]);
 
-  const luat = tc.kieu?.find((k) => k.ma === kieu)?.luat ?? tc.mo;
+  const luat = tc.kieu?.find((k) => k.ma === kieu)?.luat ?? tc.mo;   // câu ngắn ở màn chọn
   const Game = tc.ma === "dung_sai" && kieu === "phien" ? PhienToa : { gioi_tinh: GioiTinh, nghe_chon: NgheChon, mua_chu: MuaChu, xep_cau: XepCau, san_loi: SanLoi, dung_sai: DungSai,
     chep_nhanh: ChepNhanh, noi_mo_khoa: NoiMoKhoa, tham_tu: ThamTu, do_vui: DoVui, phieu_luu: MotNam }[tc.ma];
   return (
@@ -344,7 +344,7 @@ function ManChoi({ tc, banMau }) {
             </div>
             {(dem === "dem" || cheVan) && <TamChe tc={tc} dem={dem === "dem" && !hop && !dung} dung={dung && !hop} onDem={() => setDem(null)} onTiep={() => setDung(false)} />}
           </div>
-          {hop?.ma === "luat" && <HopLuat tc={tc} luat={luat} dongHoChay={laDau} onDong={() => setHop(null)} />}
+          {hop?.ma === "luat" && <HopLuat tc={tc} luat={tc.luat ?? luat} dongHoChay={laDau} onDong={() => setHop(null)} />}
           {hop?.ma === "thoat" && <HoiThoat kieu={hop.kieu} dongHoChay={laDau} onChoiTiep={() => setHop(null)} onThoat={hop.kieu === "thach" ? nopSom : thoatVan} />}
         </KhungCtx.Provider>
       )}

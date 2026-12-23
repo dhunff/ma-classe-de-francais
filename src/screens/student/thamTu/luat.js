@@ -27,6 +27,8 @@ export const lyDoThua = (h, vu, cuoi) => {
 export const hangVu = (sai) => (sai <= 0 ? "S" : sai === 1 ? "A" : "B");
 
 /* Giai đoạn 2: mức dễ mang 3 món, còn lại 2; nhận thêm khi đúng 2 câu liền, tối đa 3. */
+/* Ảnh nào được đóng dấu khi buộc tội đúng: người (hoặc nơi) có tên trong đáp án. Vụ hỏi động cơ thì không ai bị đóng dấu. */
+export const anhTrungDapAn = (vu) => vu.nghiPham.find((n) => vu.ket.pa[0].includes(n.ten) || (n.ten.split(" ")[0].length > 3 && vu.ket.pa[0].startsWith(n.ten.split(" ")[0])))?.ten ?? null;
 export const soMonMangTheo = (vu) => (laMucDe(vu) ? 3 : 2);
 
 /* Vì sao món này chưa dùng được, null = dùng được. Giá không bao giờ được làm người chơi thua

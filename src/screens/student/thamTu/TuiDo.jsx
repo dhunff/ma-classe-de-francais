@@ -24,11 +24,12 @@ export function LaMon({ m, onClick, chon, khoaLyDo, moi, nho }) {
       <span className="relative flex items-center gap-2">
         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/20"><m.Icon size={20} /></span>
         <span className="min-w-0">
-          <span className="block truncate text-[13px] font-extrabold leading-tight">{m.ten}</span>
-          <span className="block text-[11px] font-bold text-white/85">{m.gia}</span>
+          <span className={`block font-extrabold leading-tight ${nho ? "truncate text-[13px]" : "text-base"}`}>{m.ten}</span>
+          {nho && <span className="block text-[11px] font-bold text-white/85">{m.gia}</span>}
         </span>
       </span>
-      {!nho && <span className="relative mt-2 block text-xs leading-snug text-white/90">{m.mo}</span>}
+      {!nho && <span className="relative mt-2 block text-sm font-semibold leading-snug">{m.mo}</span>}
+      {!nho && <span className="relative mt-2 inline-block rounded-full bg-black/35 px-2 py-0.5 text-[11px] font-bold">{m.gia}</span>}
     </button>
   );
 }

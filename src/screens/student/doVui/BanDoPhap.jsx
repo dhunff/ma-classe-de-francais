@@ -11,13 +11,14 @@ const diem = (id) => { const d = diaDanh(id); return chieu(d.lon, d.lat); };
 
 /* moSet: id nơi có câu ở mức này · diDuoc: id đang được chọn · daDi: lộ trình đã qua, kể cả Paris đầu
    · dangO: vị trí hiện tại · dangToi: đích của chuyến đang chạy · dau: id đã có tem
-   · mnLo: lộ trình của Minette · chu: { id: "ban" | "minette" } nơi đã bị chiếm. */
-export default function BanDoPhap({ moSet, onChon, nhan, dangO, dangToi, diDuoc = [], daDi = [], dau = {}, mnLo = [], chu = {} }) {
+   · mnLo: lộ trình của Minette
+   · cao: lớp chiều cao của hình · rong: vùng chạm rộng (bản đồ thu nhỏ trên điện thoại) · chu: { id: "ban" | "minette" } nơi đã bị chiếm. */
+export default function BanDoPhap({ moSet, onChon, nhan, dangO, dangToi, diDuoc = [], daDi = [], dau = {}, mnLo = [], chu = {}, cao = "h-auto", rong }) {
   const lo = daDi.map(diem);
   const a = diem(dangO), b = dangToi ? diem(dangToi) : null;
   const mn = mnLo.map(diem), mnO = mn[mn.length - 1];
   return (
-    <svg viewBox="-3 -3 106 104" role="img" aria-label="Bản đồ nước Pháp" className="block h-auto w-full">
+    <svg viewBox="-3 -3 106 104" role="img" aria-label="Bản đồ nước Pháp" className={`block w-full ${cao}`}>
       <path d={duong(DAT_LIEN)} className="mcf-dv-dat" />
       <path d={duong(CORSE)} className="mcf-dv-dat" />
       {lo.length > 1 && <polyline points={lo.map((p) => `${p.x},${p.y}`).join(" ")} fill="none" stroke="#fbbf24" strokeWidth="0.7" strokeDasharray="1.6 1.2" strokeLinecap="round" />}
@@ -33,7 +34,7 @@ export default function BanDoPhap({ moSet, onChon, nhan, dangO, dangToi, diDuoc 
             onKeyDown={chonDuoc ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onChon(d.id); } } : undefined}
             className={chonDuoc ? "cursor-pointer outline-none" : undefined}>
             {chon && <circle r="3.2" className="mcf-dv-mach" />}
-            {chon && <circle r="4.5" fill="transparent" />}
+            {chon && <circle r={rong ? 7 : 4.5} fill="transparent" />}
             <circle r={chon ? 1.7 : d.id === GOC ? 1.4 : 0.95} fill={chon ? "#fbbf24" : qua || dau[d.id] != null ? "#f87171" : mo ? "#c4b5fd" : "#6d6a8a"} stroke="#140b33" strokeWidth="0.3" />
             {chu[d.id] && <path key={chu[d.id]} className="mcf-dv-co" d="M0 0V-4.4L2.8-3.4 0-2.4" fill={chu[d.id] === "ban" ? "#fbbf24" : "#f472b6"} stroke="#140b33" strokeWidth="0.3" strokeLinejoin="round" />}
             {nhan?.includes(d.id) && <text y={p.y < 12 ? 5 : -3} textAnchor="middle" className="mcf-dv-chu">{d.ten}</text>}

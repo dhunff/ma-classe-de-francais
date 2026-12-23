@@ -9,7 +9,7 @@ import { PhaoGiay } from "../doVui/Minette.jsx";
 import { useKhung, useKetQua } from "../khungTroChoi.jsx";
 import BoLuat from "./BoLuat.jsx";
 import HuongDanToa from "./HuongDanToa.jsx";
-import { NhanChung, Corbeau, BoiThamMat } from "./NhanVat.jsx";
+import { NhanChung, Corbeau, BoiThamMat, ThanhUyTin } from "./NhanVat.jsx";
 import { HO_TRONG, KHANG_CAO, capBac, capKe, soThang, vuMo, luatDaMo, gopHoSo, ghiTk, taoKhangCao, vanHopLe, vuCuaVan } from "./hoSo.js";
 import { UY_TIN_DAU, SO_BOI_THAM, PHIEU_THANG, DIEM_NHAT, DIEM_UY_TIN, THUONG_THANG, SO_HOI, DIEM_MAU, gioConLai, taoBoiTham, apSuKien, demPhieu, laThuan, laLoiHop, dapCorbeau, giayCorbeau, dongHien, trinhDung, chuongCo, tachDong, viTriLoi, dongDaSua, chamDung, chonTuDe, chonLuat, chonSua, khopSua, giayDoc, thangToa, diemCuoi } from "./luat.js";
 
@@ -39,12 +39,18 @@ const LoiLeon = ({ cam = "lam-viec", children }) => (
   </div>
 );
 
-/* Bảy ghế bồi thẩm: ghế vàng là người đang nghiêng về bạn. */
+/* Bảy bồi thẩm: ai đang tin bạn thì quay mặt về bạn, viền vàng. */
 const BoiTham = ({ bt }) => {
   const phieu = demPhieu(bt);
   return (
-    <div className="flex items-center gap-1.5" role="img" aria-label={tr(`${phieu}/${SO_BOI_THAM} bồi thẩm nghiêng về bạn`, `${phieu}/${SO_BOI_THAM} jurés pour vous`, `${phieu}/${SO_BOI_THAM} jurors for you`)}>
-      {BOI_THAM.map((b) => <span key={`${b.ma}-${laThuan(bt[b.ma])}`} title={b.ten} className={`mcf-nay h-5 w-3.5 rounded-t-full ${laThuan(bt[b.ma]) ? "bg-amber-400" : "bg-white/20"}`} />)}
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+      <div className="flex items-center gap-1.5" role="img" aria-label={tr(`${phieu}/${SO_BOI_THAM} bồi thẩm nghiêng về bạn`, `${phieu}/${SO_BOI_THAM} jurés pour vous`, `${phieu}/${SO_BOI_THAM} jurors for you`)}>
+        {BOI_THAM.map((b) => { const t = laThuan(bt[b.ma]); return <span key={b.ma} title={b.ten} className={`mcf-pt-ghe rounded-full p-[3px] ${t ? "bg-amber-400" : "bg-white/15"}`}><span className={t ? "" : "block opacity-60"}><BoiThamMat bt={b} thuan={t} size={30} /></span></span>; })}
+      </div>
+      <span className="flex items-center gap-3 text-[11px] font-semibold text-white/80" aria-hidden>
+        <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-amber-400" />{tr("Tin bạn", "Vous croit", "Believes you")}</span>
+        <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-white/30" />{tr("Chưa tin", "Pas convaincu", "Not convinced")}</span>
+      </span>
     </div>
   );
 };
@@ -285,20 +291,18 @@ export default function PhienToa({ muc = "vua", he, onXong, kho, dau = null }) {
   const moiNhanChung = () => { setNc(nc + 1); setD(0); setBao(null); setHoiLuc(null); setLuotHoi(SO_HOI); setCI(0); setCKq(null); setBuoc("khai"); };
 
   const dauToa = (
-    <div className="mb-3 flex flex-wrap items-center justify-between gap-3 text-xs font-bold">
+    <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 text-xs font-bold">
       <span lang="fr" className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-amber-300"><Scale size={14} />{vu.ten}</span>
-      <span className="flex items-center gap-3">
-        <span className="flex items-center gap-1" aria-label={tr(`Uy tín ${uy}/${UY_TIN_DAU}`, `Crédibilité ${uy}/${UY_TIN_DAU}`, `Credibility ${uy}/${UY_TIN_DAU}`)}>
-          {Array.from({ length: UY_TIN_DAU }, (_, k) => <Scale key={k} size={14} className={k < uy ? "text-amber-300" : "text-white/20"} />)}
-        </span>
-        <span className="tabular-nums">{kq.current.diem}</span>
+      <span className="flex grow items-center justify-between gap-3 sm:grow-0">
+        <ThanhUyTin uy={uy} tong={UY_TIN_DAU} nhan={tr("Uy tín", "Crédibilité", "Credibility")} moTa={tr(`Uy tín ${uy}/${UY_TIN_DAU}`, `Crédibilité ${uy}/${UY_TIN_DAU}`, `Credibility ${uy}/${UY_TIN_DAU}`)} />
+        <span className="tabular-nums">{kq.current.diem} {tr("điểm", "pts", "pts")}</span>
       </span>
       <div className="w-full"><BoiTham bt={bt} /></div>
     </div>
   );
   const nguoiKhai = (loi) => (
     <div className="flex items-center gap-3">
-      <NhanChung key={`${nc}-${loi}`} mau={N.mau} loi={loi} />
+      <NhanChung key={`${nc}-${loi}`} ten={N.ten} loi={loi} />
       <div className="min-w-0"><p lang="fr" className="m-0 text-sm font-extrabold">{N.ten}</p><p className="m-0 text-xs text-white/70">{dichVai(N.vai)} · {tr("dòng", "ligne", "line")} {d + 1}/{ds.length}</p></div>
     </div>
   );
@@ -388,23 +392,26 @@ export default function PhienToa({ muc = "vua", he, onXong, kho, dau = null }) {
       {dauToa}
       {nguoiKhai(daMau)}
       {hoiLuc && <p lang="fr" className="mcf-cau-vao m-0 mt-3 ml-auto w-fit rounded-2xl rounded-br-sm bg-amber-400/90 px-3 py-1.5 text-sm font-bold text-[#2a1020]">{hoiLuc}</p>}
+      {/* Hai nút lật dòng nằm hai bên lời khai, ngón cái với tới ngay trên điện thoại. */}
+      <div className="mt-3 flex items-center gap-2">
+        {muc !== "kho" && <button type="button" disabled={d === 0} onClick={() => { setBao(null); setD(d - 1); }} aria-label={tr("Dòng trước", "Ligne précédente", "Previous line")} className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border-0 bg-white/15 text-white ${d === 0 ? "cursor-not-allowed opacity-40" : "cursor-pointer"}`}><ChevronLeft size={20} /></button>}
       {toGiay(<>
         <p key={dong.id} lang="fr" className={`mcf-cau-vao m-0 text-lg font-semibold leading-snug ${daSua ? "text-emerald-800" : daMau ? "text-red-800 line-through" : ""}`}>{daSua ? dongDaSua(dong) : dong.van}</p>
         {muc === "de" && <p className="m-0 mt-2 text-sm text-[#6b5a45]">{dong.dich}</p>}
         {daMau && <span key={no} className="mcf-dong mt-2 inline-block rounded-md border-4 border-double border-red-700 px-2 py-0.5 text-xs font-black uppercase tracking-widest text-red-700">{tr("Mâu thuẫn", "Contradiction", "Contradiction")}</span>}
-      </>)}
+      </>, "!mt-0 min-w-0 flex-1")}
+        {muc !== "kho" && <button type="button" onClick={tiep} aria-label={tr("Dòng sau", "Ligne suivante", "Next line")} className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-white/15 text-white"><ChevronRight size={20} /></button>}
+      </div>
       {muc === "kho" && <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/15" aria-hidden><div key={`${nc}-${d}`} className="mcf-pt-gio h-full bg-amber-400" style={{ animationDuration: `${giay}s`, animationDelay: gioDong.current.k === `${nc}:${d}` ? `${(gioDong.current.con - giay * 1000) / 1000}s` : undefined }} /></div>}
       {bao && <LoiLeon cam={bao.cam}>{bao.chu}</LoiLeon>}
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
-        {muc !== "kho" && <button type="button" disabled={d === 0} onClick={() => { setBao(null); setD(d - 1); }} aria-label={tr("Dòng trước", "Ligne précédente", "Previous line")} className={`grid h-11 w-11 place-items-center rounded-full border-0 bg-white/15 text-white ${d === 0 ? "cursor-not-allowed opacity-40" : "cursor-pointer"}`}><ChevronLeft size={20} /></button>}
-        <button type="button" disabled={daSua} onClick={hoPhanDoi} className={`rounded-xl border-0 bg-red-600 px-7 py-3 font-sans text-lg font-black tracking-widest text-white shadow-[0_6px_0_#7f1d1d] active:translate-y-1 active:shadow-none ${daSua ? "cursor-not-allowed opacity-40" : "cursor-pointer"}`}>OBJECTION!</button>
-        {muc !== "kho" && <button type="button" onClick={tiep} aria-label={tr("Dòng sau", "Ligne suivante", "Next line")} className="grid h-11 w-11 cursor-pointer place-items-center rounded-full border-0 bg-white/15 text-white"><ChevronRight size={20} /></button>}
+      <div className="mt-4 text-center">
+        <button type="button" disabled={daSua} onClick={hoPhanDoi} className={`w-full rounded-xl sm:w-auto border-0 bg-red-600 px-7 py-3 font-sans text-lg font-black tracking-widest text-white shadow-[0_6px_0_#7f1d1d] active:translate-y-1 active:shadow-none ${daSua ? "cursor-not-allowed opacity-40" : "cursor-pointer"}`}>OBJECTION!</button>
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-        <button type="button" disabled={luotHoi < 1} onClick={hoiThem} className={`flex items-center gap-1.5 rounded-full border-0 px-3 py-2 font-sans text-xs font-extrabold ${luotHoi < 1 ? "cursor-not-allowed bg-white/5 text-white/30" : "cursor-pointer bg-sky-500/30 text-white hover:bg-sky-500/50"}`}><MessageCircleQuestion size={14} />{tr("Hỏi thêm", "Presser", "Press")} ({luotHoi})</button>
-        <button type="button" disabled={daMau} onClick={() => { setBao(null); setBuoc("tang"); }} className={`flex items-center gap-1.5 rounded-full border-0 px-3 py-2 font-sans text-xs font-extrabold ${daMau ? "cursor-not-allowed bg-white/5 text-white/30" : "cursor-pointer bg-white/15 text-white hover:bg-white/25"}`}><FileText size={14} />{tr("Tang vật", "Pièces", "Exhibits")} ({tang.length})</button>
-        {muc !== "kho" && <button type="button" onClick={() => { setBoLuatVe("khai"); setBuoc("boLuat"); }} className="flex cursor-pointer items-center gap-1.5 rounded-full border-0 bg-white/15 px-3 py-2 font-sans text-xs font-extrabold text-white hover:bg-white/25"><BookOpen size={14} />{tr("Bộ luật", "Le Code", "The Code")}</button>}
-        {!conLoi && <button type="button" onClick={ketThamVan} className="flex cursor-pointer items-center gap-1.5 rounded-full border-0 bg-amber-400 px-3 py-2 font-sans text-xs font-extrabold text-[#2a1020]"><Flag size={14} />{tr("Kết thúc thẩm vấn", "Fin de l'interrogatoire", "End questioning")}</button>}
+        <button type="button" disabled={luotHoi < 1} onClick={hoiThem} className={`flex items-center gap-1.5 rounded-full border-0 min-h-11 px-4 py-2 font-sans text-[13px] font-extrabold ${luotHoi < 1 ? "cursor-not-allowed bg-white/5 text-white/30" : "cursor-pointer bg-sky-500/30 text-white hover:bg-sky-500/50"}`}><MessageCircleQuestion size={14} />{tr("Hỏi thêm", "Presser", "Press")} ({luotHoi})</button>
+        <button type="button" disabled={daMau} onClick={() => { setBao(null); setBuoc("tang"); }} className={`flex items-center gap-1.5 rounded-full border-0 min-h-11 px-4 py-2 font-sans text-[13px] font-extrabold ${daMau ? "cursor-not-allowed bg-white/5 text-white/30" : "cursor-pointer bg-white/15 text-white hover:bg-white/25"}`}><FileText size={14} />{tr("Tang vật", "Pièces", "Exhibits")} ({tang.length})</button>
+        {muc !== "kho" && <button type="button" onClick={() => { setBoLuatVe("khai"); setBuoc("boLuat"); }} className="flex cursor-pointer items-center gap-1.5 rounded-full border-0 bg-white/15 min-h-11 px-4 py-2 font-sans text-[13px] font-extrabold text-white hover:bg-white/25"><BookOpen size={14} />{tr("Bộ luật", "Le Code", "The Code")}</button>}
+        {!conLoi && <button type="button" onClick={ketThamVan} className="flex cursor-pointer items-center gap-1.5 rounded-full border-0 bg-amber-400 min-h-11 px-4 py-2 font-sans text-[13px] font-extrabold text-[#2a1020]"><Flag size={14} />{tr("Kết thúc thẩm vấn", "Fin de l'interrogatoire", "End questioning")}</button>}
       </div>
     </div>
   );
@@ -559,7 +566,7 @@ export default function PhienToa({ muc = "vua", he, onXong, kho, dau = null }) {
       <div className={nen}>
         {dauToa}
         <LoiLeon cam="lam-viec">{tr(sau.gioiThieu, `Témoin suivant : ${sau.ten}.`, `Next witness: ${sau.ten}.`)}</LoiLeon>
-        <div className="mt-3 flex justify-center"><NhanChung mau={sau.mau} size={84} /></div>
+        <div className="mt-3 flex justify-center"><NhanChung ten={sau.ten} size={84} /></div>
         <div className="mt-4 text-right"><button type="button" onClick={moiNhanChung} className={nutChinh}>{tr("Mời nhân chứng", "Appeler le témoin", "Call the witness")} →</button></div>
       </div>
     );

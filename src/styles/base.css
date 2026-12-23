@@ -575,6 +575,7 @@ mark.de-dap.de-dap-nhay { background: #4ade80; outline: 2px solid #166534; }
 /* Đố vui (31/10): bản đồ Tour de France. Nền game luôn tối nên màu viết thẳng, không đảo theo chủ đề. */
 .mcf-dv-dat { fill: #2a1b66; stroke: #8b7bd8; stroke-width: .35; stroke-linejoin: round; }
 .mcf-dv-chu { fill: #fff; font-size: 2.7px; font-weight: 800; paint-order: stroke; stroke: #140b33; stroke-width: .7px; }
+@media (max-width: 767px) { .mcf-dv-chu { font-size: 4.6px; } }
 @keyframes mcfDvMach { from { transform: scale(.6); opacity: .9; } to { transform: scale(1.5); opacity: 0; } }
 .mcf-dv-mach { fill: #fbbf24; transform-box: fill-box; transform-origin: center; animation: mcfDvMach 1.4s ease-out infinite; }
 @keyframes mcfDvVe { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
@@ -773,6 +774,18 @@ mark.de-dap.de-dap-nhay { background: #4ade80; outline: 2px solid #166534; }
 .mcf-tt-nghi { animation: mcfTtNghi .5s ease-out; }
 @keyframes mcfTtRadar { to { transform: rotate(360deg); } }
 .mcf-tt-radar { background: conic-gradient(from 0deg, rgba(148,163,184,.55), transparent 28%); box-shadow: 0 0 0 1px rgba(148,163,184,.5), inset 0 0 0 54px rgba(15,23,42,.15); animation: mcfTtRadar 1s linear infinite; }
+/* Đợt 4 (23/12): dấu đóng lên chân dung, nấc uy tín nứt đôi, bồi thẩm quay mặt, số bay lên. */
+@keyframes mcfCdDau { 0% { opacity: 0; transform: translateY(-50%) rotate(-12deg) scale(2.4); } 60% { opacity: 1; transform: translateY(-50%) rotate(-12deg) scale(.92); } 100% { opacity: 1; transform: translateY(-50%) rotate(-12deg) scale(1); } }
+.mcf-cd-dau { transform: translateY(-50%) rotate(-12deg); animation: mcfCdDau .35s .15s cubic-bezier(.22,1,.36,1) both; }
+@keyframes mcfPtNutTrai { from { transform: none; } to { transform: translate(-1px,1px) rotate(-7deg); } }
+@keyframes mcfPtNutPhai { from { transform: none; } to { transform: translate(1px,-1px) rotate(7deg); } }
+.mcf-pt-nut { opacity: .75; }
+.mcf-pt-nut-trai { transform: translate(-1px,1px) rotate(-7deg); animation: mcfPtNutTrai .3s cubic-bezier(.34,1.56,.64,1) both; }
+.mcf-pt-nut-phai { transform: translate(1px,-1px) rotate(7deg); animation: mcfPtNutPhai .3s cubic-bezier(.34,1.56,.64,1) both; }
+.mcf-pt-quay { transition: transform .35s cubic-bezier(.22,1,.36,1); }
+@keyframes mcfPlBay { 0% { opacity: 0; transform: translateY(6px) scale(.7); } 20% { opacity: 1; transform: translateY(-2px) scale(1.1); } 70% { opacity: 1; transform: translateY(-8px); } 100% { opacity: 0; transform: translateY(-20px); } }
+.mcf-pl-bay { animation: mcfPlBay 1.4s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .mcf-cd-dau, .mcf-pt-nut { animation: none; } .mcf-pt-quay { transition: none; } .mcf-pl-bay { display: none; } }
 @keyframes mcfTtGap { 0%,100% { box-shadow: 0 0 0 0 rgba(248,113,113,.5); } 50% { box-shadow: 0 0 0 5px rgba(248,113,113,.35); } }
 .mcf-tt-gap { animation: mcfTtGap .9s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {

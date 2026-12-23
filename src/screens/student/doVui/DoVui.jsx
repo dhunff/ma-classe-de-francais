@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Landmark, UtensilsCrossed, Mountain, ScrollText, Palette, Star, Stamp, MapPin, TrainFront, Ticket, Flag, Flame, Users, Phone, Hourglass, Scissors, Coins, LifeBuoy, Trophy, Lightbulb, Map as IconBanDo, ListOrdered, Headphones, Store, UserRound, BadgeAlert, BookMarked, CloudOff, Play } from "lucide-react";
+import { Landmark, UtensilsCrossed, Mountain, ScrollText, Palette, Star, Stamp, MapPin, TrainFront, Ticket, Flag, Flame, Users, Phone, Hourglass, Scissors, Coins, Trophy, Lightbulb, Map as IconBanDo, ListOrdered, Headphones, Store, UserRound, BadgeAlert, BookMarked, CloudOff, Play } from "lucide-react";
 import CauTracNghiem from "../CauTracNghiem.jsx";
 import { useKhung, useKetQua, useHen } from "../khungTroChoi.jsx";
 import BanDoPhap from "./BanDoPhap.jsx";
@@ -312,15 +312,12 @@ export default function DoVui({ muc = "vua", he, onXong, kho, dau = false }) {
 
   if (buoc === "mo") return (
     <div className={nen}>
-      <LoiLeon cam="phap">{LOI_MUC[muc].mo}</LoiLeon>
-      <LoiMinette cam="tu-tin">{tr("Lần này ta không ngồi chờ đâu. Ta đi tuyến riêng, chiếm nơi nào thì nơi đó có cờ của ta.", "Cette fois, je voyage aussi. Chaque lieu conquis portera mon drapeau.", "This time I travel too. Every place I take flies my flag.")}</LoiMinette>
-      <div className="mt-4">{banDo({ nhan: [GOC] })}</div>
-      <ul className="m-0 mt-3 grid list-none gap-1.5 p-0 text-xs leading-snug text-white/85 sm:grid-cols-3">
-        <li className="flex gap-2 rounded-xl bg-white/10 p-2.5"><Flag size={15} className="mt-px shrink-0 text-amber-300" />{tr(`Đúng ít nhất 1 câu là chiếm được nơi đó, được số cờ bằng số sao. Về đích nhiều cờ hơn Minette thì thắng.`, `Une bonne réponse conquiert le lieu : autant de drapeaux que d'étoiles. Le plus de drapeaux gagne.`, `One right answer takes the place: flags equal its stars. Most flags wins.`)}</li>
-        <li className="flex gap-2 rounded-xl bg-white/10 p-2.5"><Ticket size={15} className="mt-px shrink-0 text-amber-300" />{tr(`Có ${VE_DAU} vé. Đi xa tốn nhiều vé, đúng một câu được một vé, và có thể cược vé vào câu chắc ăn.`, `${VE_DAU} billets au départ. Loin coûte plus, chaque bonne réponse en rapporte un, et vous pouvez miser.`, `${VE_DAU} tickets to start. Far costs more, right answers earn one, and you can bet them.`)}</li>
-        <li className="flex gap-2 rounded-xl bg-white/10 p-2.5"><LifeBuoy size={15} className="mt-px shrink-0 text-amber-300" />{tr("Bốn trợ giúp, mỗi loại dùng một lần. Đúng liên tiếp thì điểm nhân lên tới ×2.", "Quatre jokers, un usage chacun. Les séries multiplient les points jusqu'à ×2.", "Four lifelines, one use each. Streaks multiply points up to ×2.")}</li>
-      </ul>
-      <p className="m-0 mt-3 text-center text-xs text-white/70">{tr(`${moSet.size} địa danh đang chờ bạn. Mỗi Tour chỉ đi được ${SO_DUNG} nơi, nên hãy chọn khôn ngoan.`, `${moSet.size} lieux vous attendent. ${SO_DUNG} étapes par Tour : choisissez bien.`, `${moSet.size} places await. ${SO_DUNG} stops per Tour: choose wisely.`)}</p>
+      {/* Luật chơi ở nút « ? » của khung (danhMucTroChoi.js), để nút Lên tàu nằm ngay màn đầu. */}
+      <div className="grid gap-x-4 md:grid-cols-2">
+        <LoiLeon cam="phap">{LOI_MUC[muc].mo}</LoiLeon>
+        <div className="hidden md:block"><LoiMinette cam="tu-tin">{tr("Lần này ta không ngồi chờ đâu. Ta đi tuyến riêng, chiếm nơi nào thì nơi đó có cờ của ta.", "Cette fois, je voyage aussi. Chaque lieu conquis portera mon drapeau.", "This time I travel too. Every place I take flies my flag.")}</LoiMinette></div>
+      </div>
+      <div className="mt-4">{banDo({ nhan: [GOC], cao: "h-auto max-h-[320px]" })}</div>
       {canhBaoMay}
       {vanDo && vanDo.muc !== muc && <p className="m-0 mt-3 rounded-xl bg-white/10 px-3 py-2 text-center text-xs text-white/80">{tr("Bạn còn một Tour dở ở mức khác. Chọn lại mức đó để chơi tiếp, còn lên tàu ở đây sẽ xoá Tour đó.", "Un Tour est en cours à un autre niveau. Le départ ici l'effacera.", "A Tour is in progress at another level. Starting here erases it.")}</p>}
       <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
@@ -370,20 +367,20 @@ export default function DoVui({ muc = "vua", he, onXong, kho, dau = false }) {
       <div className={nen}>
         {thanhTour()}
         <div className="grid gap-4 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:items-center">
-          {banDo({ onChon: veDich, nhan: luaCh.map((d) => d.id) })}
-          <div className="grid gap-3">
+          {banDo({ onChon: veDich, rong: true, nhan: luaCh.map((d) => d.id), cao: "h-[200px] md:h-auto" })}
+          <div className="grid gap-2 md:gap-3">
             <p className="m-0 text-sm font-extrabold">{tr("Điểm dừng tiếp theo?", "Où va-t-on ?", "Where next?")}</p>
             {luaCh.map((d) => {
               const { Icon, ten } = LOAI[d.loai], heSo = heSoSao(d.sao), cuaBa = chu[d.id] === "minette";
               return (
                 <button key={d.id} type="button" disabled={!d.du} onClick={() => veDich(d.id)}
-                  className={`mcf-cau-vao flex gap-3 rounded-2xl border-2 border-solid ${cuaBa ? "border-pink-600" : "border-[#7c2d12]"} bg-[#fef3c7] p-3 text-left font-sans text-[#431407] shadow-[0_8px_18px_rgba(0,0,0,0.35)] transition-transform ${d.du ? "cursor-pointer hover:-translate-y-0.5" : "cursor-not-allowed opacity-55"}`}>
+                  className={`mcf-cau-vao flex items-center gap-3 rounded-2xl border-2 border-solid ${cuaBa ? "border-pink-600" : "border-[#7c2d12]"} bg-[#fef3c7] px-3 py-2 text-left md:items-start md:py-3 font-sans text-[#431407] shadow-[0_8px_18px_rgba(0,0,0,0.35)] transition-transform ${d.du ? "cursor-pointer hover:-translate-y-0.5" : "cursor-not-allowed opacity-55"}`}>
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#7c2d12] text-[#fef3c7]"><Icon size={20} /></span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center justify-between gap-2"><span lang="fr" className="text-base font-extrabold">{d.ten}</span>{tem[d.id] != null && <Stamp size={16} className="shrink-0 text-[#b91c1c]" aria-label={tr("Đã có tem", "Tampon obtenu", "Stamped")} />}</span>
-                    <span className="block text-xs leading-snug">{d.mo}</span>
-                    <span className="mt-1 flex items-center gap-2 text-[11px] font-bold text-[#9a3412]">{ten()}<span className="rounded-full bg-[#7c2d12] px-1.5 py-0.5"><Sao n={d.sao} /></span>{heSo > 1 && <span>{tr("điểm", "pts", "pts")} ×{String(heSo).replace(".", ",")}</span>}</span>
-                    <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] font-extrabold">
+                    <span className="hidden text-xs leading-snug md:block">{d.mo}</span>
+                    <span className="mt-0.5 flex items-center gap-2 text-[11px] font-bold text-[#9a3412]">{ten()}<span className="rounded-full bg-[#7c2d12] px-1.5 py-0.5"><Sao n={d.sao} /></span>{heSo > 1 && <span>{tr("điểm", "pts", "pts")} ×{String(heSo).replace(".", ",")}</span>}</span>
+                    <span className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] font-extrabold md:mt-1">
                       <span className="flex items-center gap-1"><Ticket size={13} />{d.diNho ? tr("Đi nhờ, miễn phí", "Stop gratuit", "Free ride") : d.du ? `${d.gia} ${tr("vé", "billet(s)", "ticket(s)")}` : tr(`Cần ${d.gia} vé`, `${d.gia} billets requis`, `Needs ${d.gia} tickets`)}</span>
                       <span className="flex items-center gap-1"><Flag size={13} />{d.sao}</span>
                       <span className="font-bold text-[#9a3412]">{tr("Đúng hết", "Sans faute", "Perfect")}: {loaiThuong(d) === "tro_giup" ? tr("hồi 1 trợ giúp", "1 joker rendu", "1 lifeline back") : tr("+1 vé", "+1 billet", "+1 ticket")}</span>

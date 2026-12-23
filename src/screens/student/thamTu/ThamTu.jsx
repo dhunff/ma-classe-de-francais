@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Lock, CircleCheck, Search, MapPin, NotebookPen, CircleHelp, UserRound, Languages, Lightbulb, Gift, Briefcase, ArrowRight, Eye, Flame } from "lucide-react";
+import { Lock, CircleCheck, Search, MapPin, NotebookPen, CircleHelp, Languages, Lightbulb, Gift, Briefcase, ArrowRight, ArrowLeft, Eye, Flame } from "lucide-react";
 import { VU_AN, vuTheoChon } from "../../../content/troChoi/thamTu.js";
 import { TRO_GIUP_VU, goiYCau } from "../../../content/troChoi/thamTuTroGiup.js";
 import { BRUNO, TIN_GIA, KHAI } from "../../../content/troChoi/thamTuSuKien.js";
@@ -10,12 +10,15 @@ import HoSoThamTu, { thanhTichMoi } from "./HoSoThamTu.jsx";
 import HuongDan from "./HuongDan.jsx";
 import ManHang from "./ManHang.jsx";
 import { BanDo, ThamVan, GhepThu, BangGhim, ChonBangChung, LuaChonSauKet } from "./BanDo.jsx";
+import ManhBay from "./ManhBay.jsx";
+import { AnhHoSo } from "../chanDung.jsx";
+import { hoSoMat } from "../../../content/troChoi/chanDung.js";
 import { tr } from "../../../shared/i18n.jsx";
 import { phat } from "../../../shared/amThanh.js";
 import { Leon, leonVai } from "../../../shared/leon.jsx";
 import CauTracNghiem from "../CauTracNghiem.jsx";
 import { useKhung, useKetQua } from "../khungTroChoi.jsx";
-import { UY_TIN_DAU, soMonMangTheo, lyDoKhongDung, batDauVu, sauCanh, sauBuocToiOan, lyDoThua, giuManhKhiSai, laMucDe, hangVu, suKienHopLe, tungSuKien, sauSuKien, doiNghi, ketBuocToi, hangBuocToi, GIAY_KHAN } from "./luat.js";
+import { UY_TIN_DAU, anhTrungDapAn, soMonMangTheo, lyDoKhongDung, batDauVu, sauCanh, sauBuocToiOan, lyDoThua, giuManhKhiSai, laMucDe, hangVu, suKienHopLe, tungSuKien, sauSuKien, doiNghi, ketBuocToi, hangBuocToi, GIAY_KHAN } from "./luat.js";
 
 import { ngauNhien } from "../../../shared/ngauNhien.js";
 /* ─────────── 9. Thám tử đọc: « Những vụ án của Thanh tra Léon » ───────────
@@ -92,7 +95,7 @@ export default function ThamTu({ muc = "vua", onXong, kho, dau = null }) {
     return () => { con = false; };
   }, [kho]);
   const [vu, setVu] = useState(null);             // vụ đang chơi
-  const [buoc, setBuoc] = useState("mo");         // mo | canh | ket | xong
+  const [buoc, setBuoc] = useState("mo");         // mo (câu chuyện) | mang (chọn đồ) | ban | hoi | ghep | ghim | canh | sukien | ket | thua
   const [i, setI] = useState(0);
   const [chon, setChon] = useState(null);
   const [lyDo, setLyDo] = useState(null);         // gio | uy_tin | thoat
@@ -120,6 +123,7 @@ export default function ThamTu({ muc = "vua", onXong, kho, dau = null }) {
   const [dungCanh, setDungCanh] = useState({ neo: false, tu: false, goiY: false, an: [], chay: false, khan: false });   // món đã bật ở cảnh này
   const [hieuUng, setHieuUng] = useState(null);
   const [moi, setMoi] = useState(null);           // vị trí món vừa nhận
+  const [bay, setBay] = useState(null);           // manh mối đang bay từ câu hỏi về sổ
   const chuoiDung = useRef(0);
   const [mua, setMua] = useState(1);
   const ds = VU_AN.filter((v) => v.muc === muc && (v.mua ?? 1) === mua);
@@ -131,7 +135,7 @@ export default function ThamTu({ muc = "vua", onXong, kho, dau = null }) {
   const moVu = (v, lai = false) => {
     const vuMoi = vuTheoChon(VU_AN.find((x) => x.id === v.id), docChon());
     phat("batDau"); setChoiLai(lai); setDaDen([]); setKhoa(null); setKetQua(null); setDaChonKet(false); setCongBo(null); setVu(vuMoi); setBuoc("mo"); setI(0); setChon(null); setSo([]); setHud(batDauVu(vuMoi));
-    setTui([]); setChonTui([]); setVatChung(0); setDungCanh(SACH); setMoi(null); setSk(null); setTrinh(null); daCo.current = []; chuoiDung.current = 0;
+    setTui([]); setChonTui([]); setVatChung(0); setDungCanh(SACH); setMoi(null); setSk(null); setTrinh(null); setBay(null); daCo.current = []; chuoiDung.current = 0;
     kq.current = { diem: 0, dung: 0, sai: 0 };
   };
   /* Ván đấu: đối thủ vào thẳng vụ của người thách, kể cả vụ mùa 2 họ chưa mở. */
@@ -291,7 +295,7 @@ export default function ThamTu({ muc = "vua", onXong, kho, dau = null }) {
     </div>
   );
   const SoManhMoi = () => so.length > 0 && (
-    <details className="mt-4 rounded-xl bg-black/25 px-4 py-2 text-sm text-[#fef3c7]" open={buoc === "ket"}>
+    <details data-tt-so className="mt-4 rounded-xl bg-black/25 px-4 py-2 text-sm text-[#fef3c7]" open={buoc === "ket"}>
       <summary className="cursor-pointer font-bold"><NotebookPen size={15} className="mr-1 inline align-[-3px]" />{tr("Sổ manh mối", "Carnet d'indices", "Clue notebook")} ({so.length})</summary>
       <ul className="m-0 mt-2 grid gap-1 pl-5">{so.map((m, k) => (typeof m === "string" ? <li key={k}>{m}</li>
         : m.loai === "mat" ? <li key={k} className="italic text-rose-300">{tr("Manh mối đã bị tráo", "Indice volé", "Clue stolen")}</li>
@@ -302,17 +306,23 @@ export default function ThamTu({ muc = "vua", onXong, kho, dau = null }) {
   if (buoc === "mo") return khung(null, <>
     <LoiLeon cam={choiLai && vu.moLai ? "quyet-tam" : "lam-viec"}>{choiLai && vu.moLai ? vu.moLai : vu.mo}</LoiLeon>
     <p className="m-0 mt-5 text-xs font-extrabold uppercase tracking-widest text-[#e7dcc8]">{vu.muc === "kho" && vu.so === 7 ? tr("Giả thuyết", "Hypothèses", "Hypotheses") : tr("Những người liên quan", "Personnes impliquées", "People involved")}</p>
-    <div className="mt-2 grid gap-3 sm:grid-cols-3">
+    <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
       {vu.nghiPham.map((n, k) => (
         <div key={n.ten} className="bg-[#fff] p-3 text-[#1f2937] shadow-md" style={{ rotate: `${[-2, 1.5, -1, 2][k % 4]}deg` }}>
-          <div className="grid h-16 place-items-center bg-[#e5e7eb] text-[#9ca3af]" aria-hidden><UserRound size={34} /></div>
+          <AnhHoSo ten={n.ten} cao={92} />
           <p lang="fr" className="m-0 mt-2 text-sm font-bold">{n.ten}</p>
           <p className="m-0 text-xs text-[#6b7280]">{n.vai}</p>
         </div>
       ))}
     </div>
-    <p className="m-0 mt-5 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-[#e7dcc8]"><Briefcase size={14} /> {tr(`Chọn ${soMonMangTheo(vu)} món mang theo`, `Choisissez ${soMonMangTheo(vu)} outils`, `Pick ${soMonMangTheo(vu)} tools`)} ({chonTui.length}/{soMonMangTheo(vu)})</p>
-    <div className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="mt-5 text-right">
+      <button type="button" onClick={() => { phat("lat"); setBuoc("mang"); }} className="cursor-pointer rounded-full border-0 bg-amber-400 px-6 py-2.5 font-sans text-sm font-extrabold text-[#2b2118]">{tr("Chọn đồ mang theo", "Préparer la sacoche", "Pack your bag")} <ArrowRight size={15} className="inline align-[-3px]" /></button>
+    </div>
+  </>);
+
+  if (buoc === "mang") return khung(null, <>
+    <p className="mcf-cau-vao m-0 mt-5 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-[#e7dcc8]"><Briefcase size={14} /> {tr(`Chọn ${soMonMangTheo(vu)} món mang theo`, `Choisissez ${soMonMangTheo(vu)} outils`, `Pick ${soMonMangTheo(vu)} tools`)} ({chonTui.length}/{soMonMangTheo(vu)})</p>
+    <div className="mcf-cau-vao mt-3 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3">
       {MON().filter((m) => !m.hiem).map((m) => {
         const co = chonTui.includes(m.ma);
         return <LaMon key={m.ma} m={m} chon={co} onClick={() => { phat("bam"); setChonTui((t) => (co ? t.filter((x) => x !== m.ma) : t.length < soMonMangTheo(vu) ? [...t, m.ma] : t)); }} />;
@@ -324,7 +334,8 @@ export default function ThamTu({ muc = "vua", onXong, kho, dau = null }) {
         {tr("Cho phép tình huống khẩn có đếm ngược", "Autoriser les urgences chronométrées", "Allow timed emergencies")}
       </label>
     )}
-    <div className="mt-5 text-right">
+    <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+      <button type="button" onClick={() => { phat("lat"); setBuoc("mo"); }} className="cursor-pointer rounded-full border-0 bg-white/15 px-5 py-2.5 font-sans text-sm font-bold text-white"><ArrowLeft size={15} className="mr-1 inline align-[-3px]" />{tr("Xem lại vụ án", "Revoir l'affaire", "Back to the case")}</button>
       <button type="button" disabled={chonTui.length < soMonMangTheo(vu)} onClick={() => { phat("bam"); setTui(chonTui); setBuoc(vu.ban ? "ban" : "canh"); }} className="cursor-pointer rounded-full border-0 bg-amber-400 px-6 py-2.5 font-sans text-sm font-extrabold text-[#2b2118] disabled:cursor-not-allowed disabled:opacity-50">{tr("Điều tra ngay", "Enquêter", "Investigate")} <ArrowRight size={15} className="inline align-[-3px]" /></button>
     </div>
   </>);
@@ -358,7 +369,7 @@ export default function ThamTu({ muc = "vua", onXong, kho, dau = null }) {
         const mon = nhat(MON().map((m) => m.ma).filter((m) => !tui.includes(m)));
         setTui((t) => [...t, mon]); setMoi(tui.length);
       }
-      if (ok || giuManhKhiSai(vu)) setSo((s) => [...s, c.manh]);
+      if (ok || giuManhKhiSai(vu)) { setSo((s) => [...s, c.manh]); setBay({ k: i, chu: c.manh }); }
       setHud((h) => sauCanh(h, ok, vu));
     };
     const tiep = () => {
@@ -375,7 +386,8 @@ export default function ThamTu({ muc = "vua", onXong, kho, dau = null }) {
       {dungCanh.chay && chon == null && (
         <button type="button" disabled={vatChung < 1} onClick={phucHoi} className="mt-3 flex cursor-pointer items-center gap-2 rounded-full border-0 bg-emerald-600 px-4 py-2 font-sans text-xs font-extrabold text-white disabled:cursor-not-allowed disabled:opacity-60"><Flame size={14} /> {vatChung < 1 ? tr("Chưa có vật chứng để Inès phục hồi", "Aucune preuve pour Inès", "No evidence for Inès yet") : tr("Nhờ Inès phục hồi (−1 vật chứng)", "Inès restaure (−1 preuve)", "Inès restores it (−1 evidence)")}</button>
       )}
-      <p lang="fr" className="m-0 mt-5 rounded-lg bg-black/30 px-4 py-2 text-base font-bold text-[#fef3c7]"><CircleHelp size={17} className="mr-1.5 inline align-[-3px] text-amber-300" />{c.q}</p>
+      {bay && <ManhBay key={`b${bay.k}`} chu={bay.chu} onXong={() => setBay(null)} />}
+      <p data-tt-hoi lang="fr" className="m-0 mt-5 rounded-lg bg-black/30 px-4 py-2 text-base font-bold text-[#fef3c7]"><CircleHelp size={17} className="mr-1.5 inline align-[-3px] text-amber-300" />{c.q}</p>
       {ketQuaTroGiup(c, tg)}
       <CauTracNghiem key={i} pa={c.pa} onTra={tra} daChon={chon} laPhap kieu="manh" an={dungCanh.an} />
       {chon == null && khayTui(c, tg)}
@@ -405,11 +417,20 @@ export default function ThamTu({ muc = "vua", onXong, kho, dau = null }) {
       phat("thang"); kq.current.diem += k === "du" ? 300 : 150; setKetQua(k);
     };
     const choBangChung = vu.ban && chon === 0 && !ketQua;
+    const lo = chon === 0 ? anhTrungDapAn(vu) : null, laNoi = lo && !["cho", undefined].includes(hoSoMat(lo).vat);
     const loiCuoi = ketQua === "thieu" ? vu.ketThieu : vu.loiKet;
     return khung(tr("Phá án", "Résolution", "Solving"), <>
       <SoManhMoi />
       <LoiLeon cam={k_.cam}>{k_.leon}</LoiLeon>
       <p lang="fr" className="m-0 mt-5 rounded-lg bg-red-900/60 px-4 py-3 text-center text-xl font-bold text-[#fef3c7]">{k_.q}</p>
+      <div className="mx-auto mt-4 grid max-w-xl gap-2 sm:gap-3" style={{ gridTemplateColumns: `repeat(${vu.nghiPham.length}, minmax(0, 1fr))` }}>
+        {vu.nghiPham.map((n, k) => (
+          <div key={n.ten} className={`mx-auto w-full max-w-[150px] bg-[#fff] p-1.5 text-center text-[#1f2937] shadow-md transition-opacity duration-300 ${lo && lo !== n.ten ? "opacity-45" : ""}`} style={{ rotate: `${[-2, 1.5, -1, 2][k % 4]}deg` }}>
+            <AnhHoSo ten={n.ten} cao={78} cam={lo === n.ten ? "gian" : "thuong"} dau={lo === n.ten ? (laNoi ? "Trouvé" : "Coupable") : null} />
+            <p lang="fr" className="m-0 mt-1 line-clamp-2 text-[11px] font-bold leading-tight">{n.ten}</p>
+          </div>
+        ))}
+      </div>
       {ketQuaTroGiup(k_, null)}
       <CauTracNghiem pa={k_.pa} onTra={tra} daChon={chon} laPhap kieu="manh" an={dungCanh.an} />
       {chon == null && khayTui(k_, null)}

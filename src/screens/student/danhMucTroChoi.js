@@ -51,7 +51,24 @@ export const TRO_CHOI = () => [
     mo: tr("Làm trợ lý cho Thanh tra Léon: 9 vụ án, đọc manh mối tiếng Pháp và lần ra kẻ bí ẩn P.G.", "Assistez l'inspecteur Léon : 9 affaires, des indices en français et le mystérieux P.G.", "Assist Inspector Léon: 9 cases, French clues and the mysterious P.G.") },
   { ma: "do_vui", nhom: "dv", Icon: Landmark, nen: "from-blue-600 to-red-500", leon: { src: "/leon/mc-lon.webp", lop: "mcf-leon-ro top-[2%] -right-[17%] h-[105%] max-w-none", chu: "max-w-[60%]" },
     ten: tr("Đố vui nước Pháp", "Quiz France", "France quiz"),
-    mo: tr("Gameshow vòng quanh nước Pháp do MC Léon dẫn: tự chọn từng địa danh trên bản đồ, đua cùng bà Minette, về Paris chung kết.", "Un jeu télé à travers la France : choisissez vos étapes sur la carte, puis finale à Paris.", "A TV quiz around France: pick your stops on the map, then the final in Paris.") },
+    mo: tr("Gameshow vòng quanh nước Pháp do MC Léon dẫn: tự chọn từng địa danh trên bản đồ, đua cùng bà Minette, về Paris chung kết.", "Un jeu télé à travers la France : choisissez vos étapes sur la carte, puis finale à Paris.", "A TV quiz around France: pick your stops on the map, then the final in Paris."),
+    /* Số vé, số điểm dừng phải bằng VE_DAU, SO_DUNG của doVui/luat.js (check:trochoi canh). */
+    luat: tr([
+      "Chọn điểm dừng trên bản đồ hoặc ở danh sách. Mỗi Tour đi 5 nơi rồi về Paris chung kết.",
+      "Đúng ít nhất một câu là chiếm được nơi đó, được số cờ bằng số sao. Về đích nhiều cờ hơn bà Minette thì thắng.",
+      "Bạn có 4 vé. Đi xa tốn nhiều vé hơn, đúng một câu được thêm một vé, và có thể cược vé vào câu chắc ăn.",
+      "Bốn trợ giúp, mỗi loại dùng một lần. Đúng liên tiếp thì điểm nhân lên tới ×2.",
+    ], [
+      "Choisissez une étape sur la carte ou dans la liste. Un Tour compte 5 étapes, puis la finale à Paris.",
+      "Une bonne réponse suffit pour conquérir le lieu : autant de drapeaux que d'étoiles. Plus de drapeaux que Minette, et vous gagnez.",
+      "Vous partez avec 4 billets. Aller loin coûte plus cher, chaque bonne réponse en rapporte un, et vous pouvez en miser.",
+      "Quatre jokers, un usage chacun. Les séries multiplient les points jusqu'à ×2.",
+    ], [
+      "Pick a stop on the map or in the list. A Tour has 5 stops, then the final in Paris.",
+      "One right answer takes the place: you get as many flags as it has stars. Finish with more flags than Minette to win.",
+      "You start with 4 tickets. Going far costs more, each right answer earns one, and you can bet them.",
+      "Four lifelines, one use each. Streaks multiply points up to ×2.",
+    ]) },
   { ma: "phieu_luu", nhom: "dv", Icon: MapPinned, nen: "from-amber-500 to-orange-600", leon: { src: "/leon/du-hoc-lon.webp", lop: "mcf-leon-ro top-[2%] -right-[37%] h-[105%] max-w-none", chu: "max-w-[60%]", kieu: { "--mcf-mat-a": "57%", "--mcf-mat-b": "77%" } },
     ten: tr("Một năm ở Paris", "Une année à Paris", "A year in Paris"),
     mo: tr("Sống 12 tháng du học cùng Léon: mỗi tuần tự chọn việc, giữ tiền, sức và tinh thần, đối đáp đúng sắc thái.", "12 mois de vie étudiante avec Léon : choisissez chaque semaine, gérez argent, énergie et moral.", "12 months of student life with Léon: choose each week, manage money, energy and mood.") },

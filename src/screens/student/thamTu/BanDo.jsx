@@ -1,9 +1,10 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Mail, ConciergeBell, Warehouse, BookOpenText, Palette, MessagesSquare, Phone, Lock, Check, ArrowRight, Hourglass, MoonStar, Gavel, Search, Link2, UserRound, MessageCircle, Pin, Scale, Puzzle, RotateCcw } from "lucide-react";
+import { Mail, ConciergeBell, Warehouse, BookOpenText, Palette, MessagesSquare, Phone, Lock, Check, ArrowRight, Hourglass, MoonStar, Gavel, Search, Link2, MessageCircle, Pin, Scale, Puzzle, RotateCcw } from "lucide-react";
 import { tr } from "../../../shared/i18n.jsx";
 import { phat } from "../../../shared/amThanh.js";
 import { Leon, leonVai } from "../../../shared/leon.jsx";
 import CauTracNghiem from "../CauTracNghiem.jsx";
+import { ChanDung, AnhHoSo } from "../chanDung.jsx";
 
 import { ngauNhien } from "../../../shared/ngauNhien.js";
 /* Vòng chơi theo sơ đồ (31/10, giai đoạn 4): BanDo → ThamVan → BangGhim → ChonBangChung.
@@ -116,7 +117,7 @@ export function ThamVan({ c, onXong }) {
       <div className="mcf-tt-phong relative mt-4 overflow-hidden rounded-2xl p-4">
         <span aria-hidden className="mcf-tt-den-ban absolute left-1/2 top-0 h-full w-3/4 -translate-x-1/2" />
         <div className="relative flex items-center gap-3">
-          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-[#fff] text-[#6b7280]"><UserRound size={30} /></span>
+          <span className={`grid h-[72px] w-[72px] shrink-0 place-items-end justify-center overflow-hidden rounded-full bg-[#dbe1e8] ${phan ? "mcf-rung" : ""}`} key={sai}><ChanDung ten={c.ai} cam={kn <= 0 ? "gian" : phan ? "lo" : "thuong"} size={66} /></span>
           <span className="min-w-0 flex-1 text-white">
             <span lang="fr" className="block text-base font-extrabold">{c.ai}</span>
             <span className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-[#e7dcc8]" role="img" aria-label={tr(`Kiên nhẫn ${kn}/${c.kienNhan}`, `Patience ${kn}/${c.kienNhan}`, `Patience ${kn}/${c.kienNhan}`)}>
@@ -218,7 +219,7 @@ export function BangGhim({ vu, so, onThay, onSai, onTiep, conDi, onVe }) {
         <div className="grid grid-cols-3 gap-3">
           {vu.nghiPham.map((n, k) => (
             <div key={n.ten} className="bg-[#fff] p-2 text-center text-[#1f2937] shadow-md" style={{ rotate: `${[-2, 1.5, -1][k % 3]}deg` }}>
-              <div className="grid h-12 place-items-center bg-[#e5e7eb] text-[#9ca3af]" aria-hidden><UserRound size={24} /></div>
+              <AnhHoSo ten={n.ten} cao={68} />
               <p lang="fr" className="m-0 mt-1 truncate text-xs font-bold">{n.ten}</p>
             </div>
           ))}

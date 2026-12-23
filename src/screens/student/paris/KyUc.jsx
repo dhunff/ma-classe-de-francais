@@ -102,10 +102,10 @@ const TAB = () => [["bando", IconBanDo, tr("Bản đồ", "Carte", "Map")], ["so
 
 export function NutKyUc({ moi, onMo }) {
   return (
-    <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+    <div className="mt-4 grid grid-cols-4 gap-2">
       {TAB().map(([ma, Icon, ten], j) => (
-        <button key={ma} type="button" onClick={() => onMo(ma)} className="relative flex cursor-pointer items-center justify-center gap-1.5 rounded-2xl border-0 bg-surface2 px-2 py-2.5 font-sans text-sm font-extrabold text-ink">
-          <Icon size={16} className="shrink-0 text-orange-600" /><span className="truncate">{ten}</span>
+        <button key={ma} type="button" onClick={() => onMo(ma)} className="relative flex min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-0 bg-surface2 px-1 py-2.5 font-sans text-xs font-extrabold text-ink sm:flex-row sm:gap-1.5 sm:px-2 sm:text-sm">
+          <Icon size={18} className="shrink-0 text-orange-600" /><span className="max-w-full truncate">{ten}</span>
           {moi[j] > 0 && <span className="mcf-pl-moi absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-orange-500 px-1 text-[11px] font-black tabular-nums text-white">{moi[j]}</span>}
         </button>
       ))}

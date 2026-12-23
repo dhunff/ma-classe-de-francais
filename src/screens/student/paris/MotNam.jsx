@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { GraduationCap, BriefcaseBusiness, Users, Compass, BedDouble, Wallet, BatteryMedium, Heart, Languages, MapPin, UserRound, Thermometer, ArrowRight, Sparkles, Save, CalendarDays, Contact, Snowflake, CircleHelp } from "lucide-react";
+import { GraduationCap, BriefcaseBusiness, Users, Compass, BedDouble, Wallet, BatteryMedium, Heart, Languages, MapPin, Thermometer, ArrowRight, Sparkles, Save, CalendarDays, Contact, Snowflake, CircleHelp } from "lucide-react";
 import { CHUONG } from "../../../content/troChoi/phieuLuu.js";
 import { NHAN_VAT, NHANH } from "../../../content/troChoi/parisNhanh.js";
 import { LICH_THANG } from "../../../content/troChoi/parisThang.js";
@@ -14,6 +14,7 @@ import { phat } from "../../../shared/amThanh.js";
 import { Leon } from "../../../shared/leon.jsx";
 import { tron } from "../../../shared/troChoiNhanh.js";
 import CauTracNghiem from "../CauTracNghiem.jsx";
+import { ChanDung } from "../chanDung.jsx";
 import { useKhung, useKetQua, useSan } from "../khungTroChoi.jsx";
 import { HIEU_UNG, batDau, chuanHoa, chonCanh, sauCau, sauNhanh, sauPhu, viecThang, hopGiong, THAN_MAX, cong, hetThang, hetNam, quaTuan, dungOm, tinhThang, sangThang, danhXung, noiSangDen, cauHay, anhDaCo, hocNgu, hoSoGop } from "./luat.js";
 
@@ -83,9 +84,9 @@ function NguoiQuen({ s }) {
   return (
     <div className="mt-5">
       <p className="m-0 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-soft"><Contact size={14} /> {tr("Người quen ở Paris", "Mes proches à Paris", "People you know")}</p>
-      <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-2 grid grid-cols-2 gap-2 lg:grid-cols-3">
         {ds.map((m) => <div key={m} className="flex items-center gap-2 rounded-2xl bg-surface2 p-2">
-          <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br ${NHAN_VAT[m].nen} text-white`}><UserRound size={18} /></span>
+          <Mat ten={NHAN_VAT[m].ten} nen={NHAN_VAT[m].nen} size={42} />
           <span className="min-w-0"><b lang="fr" className="block truncate text-sm text-ink">{NHAN_VAT[m].ten}</b><TimThan v={s.than[m]} /></span>
         </div>)}
       </div>
@@ -93,33 +94,55 @@ function NguoiQuen({ s }) {
   );
 }
 
-function DauMan({ s, onHd }) {
-  const T = THANG()[s.thang], C = CHI_SO();
-  const Thanh = ({ ma }) => {
-    const [Icon, ten] = C[ma], v = s[ma], thap = v <= 20;
-    return (
-      <div className="min-w-0">
-        <p className="m-0 flex items-center gap-1 text-[11px] font-bold text-white/90"><Icon size={13} /> {ten}<span className="ml-auto tabular-nums">{v}</span></p>
-        <span className="mt-1 block h-2 overflow-hidden rounded-full bg-black/25"><span className={`block h-full rounded-full transition-[width] duration-700 ${thap ? "bg-red-300" : "bg-white"}`} style={{ width: `${v}%` }} /></span>
-      </div>
-    );
-  };
+/* Mặt người đang nói: nhân vật quen có nền màu riêng, người qua đường nền xám. */
+const Mat = ({ ten, nen, size = 48 }) => (
+  <span className={`grid shrink-0 place-items-end justify-center overflow-hidden rounded-full ${nen ? `bg-gradient-to-br ${nen}` : "bg-[#cbd5e1]"}`} style={{ width: size, height: size }} aria-hidden>
+    {ten === "Léon" ? <Leon cam="mim-cuoi" size={size - 4} /> : <ChanDung ten={ten} size={size - 4} />}
+  </span>
+);
+
+/* Số vừa đổi bay lên cạnh chỉ số của nó. */
+const SoBay = ({ v, k, duoi = "" }) => (v ? <span key={k} aria-hidden className={`mcf-pl-bay pointer-events-none absolute -top-4 right-0 z-10 rounded-full px-1.5 text-xs font-black tabular-nums ${v > 0 ? "bg-emerald-700 text-white" : "bg-red-700 text-white"}`}>{v > 0 ? "+" : "−"}{Math.abs(v)}{duoi}</span> : null);
+
+const Thanh = ({ ma, v, doi, k }) => {
+  const [Icon, ten] = CHI_SO()[ma], thap = v <= 20;
   return (
-    <div key={s.thang} className={`mcf-pl-thang relative overflow-hidden bg-gradient-to-br ${T[2]} p-5 text-white`}>
+    <div className="relative min-w-0">
+      <p className="m-0 flex items-center gap-1 text-[11px] font-bold text-white/90"><Icon size={13} /> {ten}<span className="ml-auto tabular-nums">{v}</span></p>
+      <span className="mt-1 block h-2 overflow-hidden rounded-full bg-black/25"><span className={`block h-full w-full rounded-full transition-transform duration-500 motion-reduce:transition-none ${thap ? "bg-red-300" : "bg-white"}`} style={{ transform: `translateX(${Math.min(0, v - 100)}%)` }} /></span>
+      <SoBay v={doi} k={k} />
+    </div>
+  );
+};
+
+/* Khung DauMan sống suốt năm, nên thanh trượt được từ giá trị cũ sang giá trị mới. */
+function DauMan({ s, onHd }) {
+  const T = THANG()[s.thang];
+  const truoc = useRef(s), [doi, setDoi] = useState({ k: 0 });
+  useEffect(() => {
+    const t = truoc.current, d = {};
+    truoc.current = s;
+    for (const m of ["nl", "tt", "phap", "tien"]) if (s[m] !== t[m]) d[m] = s[m] - t[m];
+    if (Object.keys(d).length) setDoi((x) => ({ ...d, k: x.k + 1 }));
+  }, [s.nl, s.tt, s.phap, s.tien]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div className={`relative overflow-hidden bg-gradient-to-br ${T[2]} p-4 text-white sm:p-5`}>
       {LICH_THANG[s.thang]?.tuyet && [6, 17, 29, 41, 53, 64, 76, 88, 95].map((x, k) => <span key={x} aria-hidden style={{ left: `${x}%`, animationDelay: `${k * 0.7}s` }} className="mcf-pl-tuyet absolute -top-3 text-white/80"><Snowflake size={k % 2 ? 11 : 15} /></span>)}
-      <div className="flex items-center gap-4">
-        <div className="mcf-pl-to shrink-0 overflow-hidden rounded-xl bg-white text-center text-[#2b2118] shadow-lg">
+      <div className="flex items-center gap-3 sm:gap-4">
+        <div key={`${s.thang}-${s.tuan}`} className="mcf-pl-to shrink-0 overflow-hidden rounded-xl bg-white text-center text-[#2b2118] shadow-lg">
           <p className="m-0 bg-red-600 px-3 py-0.5 text-[10px] font-black uppercase text-white">{T[1]}</p>
           <p className="m-0 px-3 py-0.5 text-2xl font-black tabular-nums">{s.tuan + 1}</p>
         </div>
         <div className="min-w-0 flex-1">
-          <p lang="fr" className="m-0 text-xl font-black leading-tight">{T[0]}</p>
-          <p className="m-0 text-xs font-bold text-white/85">{tr(`Tuần ${s.tuan + 1}/4 · Tháng ${s.thang + 1}/12`, `Semaine ${s.tuan + 1}/4 · Mois ${s.thang + 1}/12`, `Week ${s.tuan + 1}/4 · Month ${s.thang + 1}/12`)} · {DANH()[danhXung(s.phap)]}</p>
+          <div className="flex items-center gap-2">
+            <p key={s.thang} lang="fr" className="mcf-pl-thang m-0 mr-auto text-lg font-black leading-tight sm:text-xl">{T[0]}</p>
+            <p className="relative m-0 flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-black/25 px-2.5 py-1 text-sm font-black tabular-nums sm:px-3"><Wallet size={15} /> {s.tien} €<SoBay v={doi.tien} k={doi.k} duoi=" €" /></p>
+            <button type="button" onClick={onHd} aria-label={tr("Cách chơi", "Comment jouer", "How to play")} title={tr("Cách chơi", "Comment jouer", "How to play")} className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-black/25 text-white"><CircleHelp size={16} /></button>
+          </div>
+          <p className="m-0 mt-1 text-xs font-bold text-white/90">{tr(`Tuần ${s.tuan + 1}/4 · Tháng ${s.thang + 1}/12`, `Semaine ${s.tuan + 1}/4 · Mois ${s.thang + 1}/12`, `Week ${s.tuan + 1}/4 · Month ${s.thang + 1}/12`)} · {DANH()[danhXung(s.phap)]}</p>
         </div>
-        <p className="m-0 flex items-center gap-1 rounded-full bg-black/25 px-3 py-1 text-sm font-black tabular-nums"><Wallet size={15} /> {s.tien} €</p>
-        <button type="button" onClick={onHd} aria-label={tr("Cách chơi", "Comment jouer", "How to play")} title={tr("Cách chơi", "Comment jouer", "How to play")} className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-black/25 text-white"><CircleHelp size={16} /></button>
       </div>
-      <div className="mt-3 grid grid-cols-3 gap-3"><Thanh ma="nl" /><Thanh ma="tt" /><Thanh ma="phap" /></div>
+      <div className="mt-3 grid grid-cols-3 gap-3">{["nl", "tt", "phap"].map((m) => <Thanh key={m} ma={m} v={s[m]} doi={doi[m]} k={doi.k} />)}</div>
     </div>
   );
 }
@@ -146,7 +169,7 @@ export default function MotNam({ onXong, kho: khoGoc, dau = false }) {
   const { bao, ghiSai } = useKhung();
   useSan(san);
   /* Ván đấu không tự lưu: đã chọn nhân vật là đã tốn lượt, nên thoát thì phải hỏi. */
-  useKetQua(() => ({ diem: s?.diem ?? 0, dung: s?.dung ?? 0, tong: s?.tong ?? 0, giu: true, daLam: !!s && (dau || s.tong > 0 || chon != null) }));
+  useKetQua(() => ({ diem: s?.diem ?? 0, dung: s?.dung ?? 0, tong: s?.tong ?? 0, giu: true, daLam: !!s && (!!dau || s.tong > 0 || chon != null) }));
   const nhanhXao = useMemo(() => (nh ? tron(nh.lua) : []), [nh]);
   const thuong = useMemo(thuongCu, []);
   const uid = useRef(null), daGui = useRef(null), choGui = useRef(undefined), henGui = useRef(null);
@@ -224,7 +247,7 @@ export default function MotNam({ onXong, kho: khoGoc, dau = false }) {
         <div className="mt-2 grid gap-3 sm:grid-cols-2">
           {[["nu", tr("Một bạn nữ", "Une étudiante", "A female student"), "from-pink-500 to-rose-600"], ["nam", tr("Một bạn nam", "Un étudiant", "A male student"), "from-sky-500 to-blue-600"]].map(([g, ten, nen]) => (
             <button key={g} type="button" onClick={() => { phat("batDau"); setS({ ...batDau(g, thuong), nam: `${Date.now().toString(36)}${ngauNhien().toString(36).slice(2, 6)}` }); setBuoc("lich"); }} className={`mcf-tt-la flex cursor-pointer items-center gap-3 rounded-2xl border-0 bg-gradient-to-br ${nen} p-4 text-left font-sans text-white`}>
-              <span className="grid h-11 w-11 place-items-center rounded-full bg-white/25"><UserRound size={24} /></span><span className="text-base font-extrabold">{ten}</span>
+              <span className="grid h-16 w-16 shrink-0 place-items-end justify-center overflow-hidden rounded-full bg-white/80"><ChanDung ten={`@${g}`} cam="vui" size={60} /></span><span className="text-base font-extrabold">{ten}</span>
             </button>
           ))}
         </div>
@@ -255,13 +278,15 @@ export default function MotNam({ onXong, kho: khoGoc, dau = false }) {
       {s.tuan === 0 && LICH_THANG[s.thang]?.mo && <div className="mb-4"><LoiLeon cam="nhay-mat">{LICH_THANG[s.thang].mo}</LoiLeon></div>}
       <p className="m-0 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-orange-600"><CalendarDays size={14} /> {tr("Tuần này bạn định làm gì?", "Que faire cette semaine ?", "What's the plan this week?")}</p>
       {s.buocLam && <p className="m-0 mt-2 rounded-2xl bg-orange-50 px-4 py-2 text-sm text-ink dark:bg-orange-950/40">{tr("Bạn đang nợ Léon tiền nhà, tuần này phải đi làm.", "Tu dois le loyer à Léon : cette semaine, au travail.", "You owe Léon the rent: work this week.")}</p>}
-      <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="mt-3 grid grid-cols-2 gap-2.5 lg:grid-cols-5 lg:gap-3">
         {HOAT().map((h, j) => {
           const khoa = s.buocLam && h.ma !== "lam";
           return (
-            <button key={h.ma} type="button" disabled={khoa} onClick={() => chonHoat(h.ma)} style={{ animationDelay: `${j * 0.06}s` }} className={`mcf-pl-the mcf-tt-la cursor-pointer rounded-2xl border-0 bg-gradient-to-br ${h.nen} p-3 text-left font-sans text-white disabled:cursor-not-allowed disabled:opacity-40`}>
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/20"><h.Icon size={21} /></span>
-              <span className="mt-2 block text-sm font-extrabold">{h.ten}</span>
+            <button key={h.ma} type="button" disabled={khoa} onClick={() => chonHoat(h.ma)} style={{ animationDelay: `${j * 0.06}s` }} className={`mcf-pl-the mcf-tt-la cursor-pointer last:col-span-2 lg:last:col-span-1 rounded-2xl border-0 bg-gradient-to-br ${h.nen} p-3 text-left font-sans text-white disabled:cursor-not-allowed disabled:opacity-40`}>
+              <span className="flex items-center gap-2 lg:block">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/20 lg:h-10 lg:w-10"><h.Icon size={20} /></span>
+                <span className="block text-sm font-extrabold leading-tight lg:mt-2">{h.ten}</span>
+              </span>
               <span className="mt-1.5 flex flex-wrap gap-1">{Object.entries(HIEU_UNG[h.ma]).map(([m, v]) => <Chip key={m} ma={m} v={v} />)}</span>
             </button>
           );
@@ -284,7 +309,7 @@ export default function MotNam({ onXong, kho: khoGoc, dau = false }) {
       <p className="m-0 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-orange-600"><MapPin size={13} /><span lang="fr">{nh.noi}</span></p>
       <p className="m-0 mt-1 text-sm text-soft">{nh.tinh}</p>
       <div className="mcf-cau-vao mt-4 flex items-start gap-3">
-        <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-full bg-gradient-to-br ${nv?.nen ?? "from-stone-400 to-stone-600"} text-white`} aria-hidden><UserRound size={24} /></span>
+        <Mat ten={ten} nen={nv?.nen} size={64} />
         <div>
           <p className="m-0 flex items-center gap-2 text-xs font-bold text-soft"><span lang="fr">{ten}</span>{nh.ai && <TimThan v={s.than[nh.ai] ?? 0} />}</p>
           <p lang="fr" className="m-0 mt-1 rounded-3xl rounded-tl-md bg-surface2 px-4 py-3 text-base text-ink">{nh.noi_}</p>
@@ -296,7 +321,7 @@ export default function MotNam({ onXong, kho: khoGoc, dau = false }) {
       {lc && <>
         <p lang="fr" className="mcf-cau-vao m-0 ml-auto mt-4 w-fit max-w-[90%] rounded-3xl rounded-br-md bg-orange-500 px-4 py-2.5 text-base text-white">{hopGiong(lc.c, s.gioi)}</p>
         <div className="mcf-cau-vao mt-3 flex items-start gap-3">
-          <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br ${nv?.nen ?? "from-stone-400 to-stone-600"} text-white`} aria-hidden><UserRound size={20} /></span>
+          <Mat ten={ten} nen={nv?.nen} />
           <p lang="fr" className="m-0 rounded-3xl rounded-tl-md bg-surface2 px-4 py-2.5 text-base text-ink">{hopGiong(lc.dap, s.gioi)}</p>
         </div>
         <LoiLeon cam={lc.tot ? "duoc-do" : "hum"}>{lc.ghi}</LoiLeon>
@@ -330,7 +355,7 @@ export default function MotNam({ onXong, kho: khoGoc, dau = false }) {
       <p className="m-0 mt-3 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-orange-600"><MapPin size={13} /><span lang="fr">{c.noi}</span></p>
       <p className="m-0 mt-1 text-sm text-soft">{c.tinh}</p>
       <div className="mcf-cau-vao mt-4 flex items-start gap-3">
-        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-surface2 text-soft" aria-hidden><UserRound size={24} /></span>
+        <Mat ten={c.ai} size={64} />
         <div>
           <p className="m-0 text-xs font-bold text-soft" lang="fr">{c.ai}</p>
           <p lang="fr" className="m-0 mt-1 rounded-3xl rounded-tl-md bg-surface2 px-4 py-3 text-base text-ink">{c.noi_}</p>
@@ -340,7 +365,7 @@ export default function MotNam({ onXong, kho: khoGoc, dau = false }) {
       {chon == null && !bo && <button type="button" onClick={nhac} className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-full border border-solid border-orange-300 bg-surface px-3 py-1.5 font-sans text-xs font-bold text-ink"><Leon cam="nhay-mat" size={22} /> {tr("Léon nhắc nhỏ (−3 tinh thần)", "Léon souffle (−3 moral)", "Léon whispers (−3 mood)")}</button>}
       {chon != null && <>
         <div className="mcf-cau-vao mt-4 flex items-start gap-3">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface2 text-soft" aria-hidden><UserRound size={20} /></span>
+          <Mat ten={c.ai} />
           <p lang="fr" className="m-0 rounded-3xl rounded-tl-md bg-surface2 px-4 py-2.5 text-base text-ink">{chon === 0 ? c.dap : "… Pardon ?"}</p>
         </div>
         <LoiLeon cam={chon === 0 ? "duoc-do" : "hum"}>{chon === 0 ? tr("Chuẩn luôn! ", "Parfait ! ", "Spot on! ") : <>{tr("Câu hợp hơn là: ", "Il valait mieux dire : ", "Better to say: ")}<strong lang="fr">{c.pa[0]}</strong>. </>}{c.gt}</LoiLeon>

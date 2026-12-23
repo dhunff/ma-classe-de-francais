@@ -50,7 +50,7 @@ const TM = "src/screens/student/";
 const thuMuc = (d) => readdirSync(new URL(`../${TM}${d}/`, import.meta.url)).filter((f) => /\.jsx?$/.test(f)).map((f) => `${TM}${d}/${f}`);
 const luat = ["src/shared/troChoiNhanh.js", "src/shared/troChoiLuat.js", `${TM}TroChoiNhanh.jsx`, ...["thamTu", "doVui", "phienToa", "paris"].flatMap(thuMuc)];
 for (const f of luat) if (!f.endsWith("doVui/Minette.jsx")) ca(`${f} không dùng Math.random()`, !/Math\s*\.\s*random/.test(boChuThich(doc(f))));
-for (const f of [`${TM}khungTroChoi.jsx`, `${TM}hinhTroChoi.jsx`, `${TM}doVui/Minette.jsx`]) ca(`${f} (trang trí) không gọi ngauNhien()`, !/ngauNhien/.test(boChuThich(doc(f))));
+for (const f of [`${TM}khungTroChoi.jsx`, `${TM}hinhTroChoi.jsx`, `${TM}chanDung.jsx`, `${TM}thamTu/ManhBay.jsx`, `${TM}doVui/Minette.jsx`]) ca(`${f} (trang trí) không gọi ngauNhien()`, !/ngauNhien/.test(boChuThich(doc(f))));
 
 // 3b. Đợt 2: luật chơi mới của bốn trò
 const day = Array.from({ length: 12 }, (_, k) => ({ tu: `t${k}` }));
@@ -90,6 +90,32 @@ ca("Sân khấu: màn khép dần, chỉ kín khi hết giờ, chưa hết giờ
 const hanMuc = doc("supabase/functions/cham-phat-am/index.ts").match(/const HAN_MUC = (\d+)/)?.[1];
 ca("Sân khấu: hạn mức báo sớm khớp với cham-phat-am", Number(hanMuc) === L.LUOT_PHAT_AM, `máy chủ ${hanMuc}, trình duyệt ${L.LUOT_PHAT_AM}`);
 
+// 3d. Đợt 4: chân dung dùng chung và bốn trò dài
+const C4 = await napLuat(`export { CHAN_DUNG, hoSoMat } from "./src/content/troChoi/chanDung.js"; export { VU_AN } from "./src/content/troChoi/thamTu.js"; export { VU_TOA } from "./src/content/troChoi/phienToa.js";
+  export { NHAN_VAT } from "./src/content/troChoi/parisNhanh.js"; export { VIEC } from "./src/content/troChoi/parisKyUc.js"; export { CHUONG as CHUONG_PARIS } from "./src/content/troChoi/phieuLuu.js";
+  export { anhTrungDapAn } from "./src/screens/student/thamTu/luat.js"; export { VE_DAU, SO_DUNG } from "./src/screens/student/doVui/luat.js";`);
+const nguoi = { "Thám tử": C4.VU_AN.flatMap((v) => [...v.nghiPham.map((n) => n.ten), ...v.canh.map((c) => c.ai)]), "Phiên toà": C4.VU_TOA.flatMap((v) => v.nhanChung.map((n) => n.ten)),
+  Paris: ["@nu", "@nam", ...Object.values(C4.NHAN_VAT).map((n) => n.ten), ...C4.VIEC.map((v) => v.nguoi), ...C4.CHUONG_PARIS.flatMap((c) => c.canh.map((x) => x.ai))] };
+for (const [tro, ds] of Object.entries(nguoi)) { const ten = [...new Set(ds.filter((t) => t && t !== "Léon"))], thieu = ten.filter((t) => !C4.CHAN_DUNG[t]); ca(`${tro}: ai cũng có chân dung riêng`, ten.length > 5 && !thieu.length, `${ten.length} người, thiếu ${thieu.join(", ")}`); }
+{ const gap = {}; for (const [t, m] of Object.entries(C4.CHAN_DUNG)) if (typeof m === "object" && !m.vat) (gap[JSON.stringify(m)] ??= []).push(t);
+  const trung = Object.values(gap).filter((x) => x.length > 1); ca("không hai người nào trùng hệt một khuôn mặt", !trung.length, trung.map((x) => x.join(" = ")).join("; ")); }
+ca("người lạ vẫn có mặt, và luôn là cùng một mặt", !!C4.hoSoMat("Người Chưa Có") && giong(C4.hoSoMat("Người Chưa Có"), C4.hoSoMat("Người Chưa Có")));
+ca("Phiên toà: áo trong chân dung đúng màu của nhân chứng", C4.VU_TOA.every((v) => v.nhanChung.every((n) => !n.mau || C4.hoSoMat(n.ten).mauAo === n.mau)));
+{ const khong = C4.VU_AN.filter((v) => !C4.anhTrungDapAn(v)).map((v) => v.id), la = C4.VU_AN.filter((v) => C4.anhTrungDapAn(v) && !v.nghiPham.some((n) => n.ten === C4.anhTrungDapAn(v)));
+  ca("Thám tử: dấu « Coupable » đóng đúng ảnh nghi phạm trong đáp án", !la.length && khong.length <= 3, `không khớp: ${khong.join(", ")}`); }
+const doc4 = (f) => boChuThich(doc(`${TM}${f}.jsx`)), T4 = Object.fromEntries([["tt", doc4("thamTu/ThamTu")], ["bd", doc4("thamTu/BanDo")], ["dv", doc4("doVui/DoVui")], ["pt", doc4("phienToa/PhienToa")], ["nv", doc4("phienToa/NhanVat")], ["mn", doc4("paris/MotNam")]]);
+ca("bốn trò dài không còn hình người trống", !["tt", "bd", "pt", "nv", "mn"].some((k) => /UserRound/.test(T4[k])));
+ca("Thám tử: ảnh chỉ mờ, chỉ đóng dấu SAU khi trả lời đúng", /const lo = [^;\n]*chon === 0[^;\n]*anhTrungDapAn\(vu\)/.test(T4.tt));
+ca("Thám tử: chọn đồ là một bước riêng, có đường quay lại vụ án", /buoc === "mang"\) return/.test(T4.tt) && /setBuoc\("mang"\)/.test(T4.tt) && /setBuoc\("mo"\)/.test(T4.tt));
+const dmDoVui = doc(`${TM}danhMucTroChoi.js`).match(/ma: "do_vui"[\s\S]*?\]\) \},/)?.[0] ?? "";
+ca("Đố vui: luật ở nút « ? » nói đúng số vé và số điểm dừng", [`Bạn có ${C4.VE_DAU} vé`, `avec ${C4.VE_DAU} billets`, `with ${C4.VE_DAU} tickets`, `đi ${C4.SO_DUNG} nơi`, `compte ${C4.SO_DUNG} étapes`, `has ${C4.SO_DUNG} stops`].every((x) => dmDoVui.includes(x)));
+ca("Đố vui: màn chọn mức vẫn in câu giới thiệu, luật dài chỉ ở hộp Luật chơi", !/const luat = [^;]*tc\.luat/.test(boChuThich(doc(`${TM}TroChoiNhanh.jsx`))) && /<HopLuat [^>]*luat=\{tc\.luat \?\? luat\}/.test(boChuThich(doc(`${TM}TroChoiNhanh.jsx`))));
+ca("Đố vui: bản đồ thu gọn vẫn chạm được để chọn điểm dừng", /banDo\(\{ onChon: veDich, rong: true/.test(T4.dv) && !/<BanDo\b(?!Phap)/.test(T4.dv));
+ca("Paris: tờ lịch lật theo tuần, khung đầu không dựng lại theo tháng (thanh mới trượt được)", /key=\{`\$\{s\.thang\}-\$\{s\.tuan\}`\} className="mcf-pl-to/.test(T4.mn) && !/<div key=\{s\.thang\} className=/.test(T4.mn));
+ca("Khung: cờ « đã làm » luôn là đúng / sai (đối tượng mới mỗi lần vẽ thì vẽ lại không dừng)", /setCoLam\(!!\(r && /.test(boChuThich(doc(`${TM}TroChoiNhanh.jsx`))));
+{ const css = doc("src/styles/base.css"), giam = [...css.matchAll(/@media \(prefers-reduced-motion: reduce\) \{((?:[^{}]*\{[^{}]*\})*)/g)].map((m) => m[1]).join(" ");
+  for (const l of ["mcf-cd-dau", "mcf-pt-nut", "mcf-pt-quay", "mcf-pl-bay"]) ca(`${l}: có kiểu và có bản giảm chuyển động`, css.includes(`.${l} {`) && giam.includes(`.${l}`)); }
+
 // 4. Khung chung
 const nhanh = boChuThich(doc(`${TM}TroChoiNhanh.jsx`));
 const ham = (ten) => { const i = nhanh.search(new RegExp(`function ${ten}\\(`)); if (i < 0) return ""; const j = nhanh.slice(i + 9).search(/\n(export )?(default )?function /); return nhanh.slice(i, j < 0 ? undefined : i + 9 + j); };
@@ -117,7 +143,7 @@ ca("Radio Léon: Thách đấu không đổi cuộn băng", /if \(laDau \|\| /.t
 ca("Toà soạn: không tự lật trang, phải bấm « Trang tiếp »", /onClick=\{tiep\}/.test(ham("SanLoi")) && !/useHen\(|\bhen\(/.test(ham("SanLoi")));
 ca("Toà soạn: lời nói và luật chơi không nhắc « giờ in » (không có đồng hồ)", !/giờ in|avant l'impression|before print/i.test(ham("SanLoi") + dm));
 ca("Phán nhanh: chơi một mình phán nhầm thì đồng hồ dừng, Thách đấu giữ nhịp", /!\(loe && !loe\.ok && !laDau\)/.test(ham("DungSai")));
-ca("Phán nhanh có luật riêng ở dải đầu và hộp Luật chơi", /ma: "nhanh"[\s\S]{0,400}\bluat: tr\(/.test(dm) && /<HopLuat [^>]*luat=\{luat\}/.test(ham("ManChoi")) && !/\{tc\.mo\}/.test(ham("ManChoi")));
+ca("Phán nhanh có luật riêng ở dải đầu và hộp Luật chơi", /ma: "nhanh"[\s\S]{0,400}\bluat: tr\(/.test(dm) && /<HopLuat [^>]*luat=\{(?:tc\.luat \?\? )?luat\}/.test(ham("ManChoi")) && !/\{tc\.mo\}/.test(ham("ManChoi")));
 { const c = ham("ChepNhanh");
   ca("Mật thư: chỉ trừ pin khi tiếng thật sự phát ra", (c.match(/setPin\(\(p\) => p - 1\)/g) ?? []).length === 1 && /onplaying = [^\n]*setPin\(\(p\) => p - 1\)/.test(c) && !/setPin\(pin/.test(c));
   ca("Mật thư: đứt giữa chừng thì trả lại pin, hỏng thì có đường đi tiếp", /if \(daTru\) setPin\(\(p\) => p \+ 1\)/.test(c) && /nop\(true\)/.test(c) && /pin <= 0 && !daNghe/.test(c)); }
