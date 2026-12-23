@@ -23,7 +23,7 @@ export default function NgonLua({ mau, id, so, dong = true, className = "h-full 
   const net = useRef([]), tia = useRef([]), tan = useRef([]), giay = useRef(0), truoc = useRef(0);
   const [bung, setBung] = useState(!dong);
   const thay = useInView(goc);
-  const [dau] = useState(() => hinhLua(dong ? 0.001 : 1, 0));
+  const [dau] = useState(() => hinhLua(dong ? 0.001 : 1, null));
 
   useAnimationFrame((luc) => {
     /* Theo giờ thật (delta của framer-motion bị kẹp ở 40 ms, máy vẽ chậm thì lửa mãi không bùng); dừng lâu thì không nhảy cóc. */
@@ -61,18 +61,17 @@ export default function NgonLua({ mau, id, so, dong = true, className = "h-full 
         <filter id={`${id}-q`} {...vung}><feGaussianBlur stdDeviation="14" /></filter>
         {[1, 2, 3, 4].map((k) => <filter key={k} id={`${id}-n${k}`} {...vung}><feGaussianBlur stdDeviation={NHOE_LUA[k]} /></filter>)}
         <clipPath id={`${id}-c0`}>{ve(0, 0)}</clipPath>
-        <clipPath id={`${id}-c1`}>{ve(1, 1)}</clipPath>
       </defs>
-      {ve(2, 0, { fill: mau[1], opacity: 0.7, filter: `url(#${id}-q)` })}
-      {to(3, 0)}
+      {ve(1, 0, { fill: mau[1], opacity: 0.7, filter: `url(#${id}-q)` })}
+      {to(2, 0)}
       <g clipPath={`url(#${id}-c0)`}>
-        {to(4, 3)}
-        {ve(5, 0, { fill: "none", stroke: mau[0], strokeWidth: 6, opacity: 0.5, filter: `url(#${id}-n3)` })}
+        {to(3, 3)}
+        {ve(4, 0, { fill: "none", stroke: mau[0], strokeWidth: 6, opacity: 0.5, filter: `url(#${id}-n3)` })}
+        {ve(6, 1, { fill: "none", stroke: mau[0], strokeWidth: 8, opacity: 0.5, filter: `url(#${id}-n3)` })}
       </g>
-      {to(6, 1)}
-      <g clipPath={`url(#${id}-c1)`}>{ve(7, 1, { fill: "none", stroke: mau[2], strokeWidth: 5, opacity: 0.4, filter: `url(#${id}-n3)` })}</g>
-      {to(8, 2)}
-      <g ref={giot} opacity={dong ? 0 : 1}>{to(9, 4)}</g>
+      {to(5, 1)}
+      {to(7, 2)}
+      <g ref={giot} opacity={dong ? 0 : 1}>{to(8, 4)}</g>
       {dong && TIA.map((_, k) => <circle key={k} ref={(e) => { tia.current[k] = e; }} r={k % 2 ? 2.4 : 3.4} fill={mau[k % 2 ? 2 : 3]} opacity="0" />)}
       {dong && TAN.map((_, k) => <circle key={k} ref={(e) => { tan.current[k] = e; }} r="0" fill={mau[k % 2 ? 0 : 3]} opacity="0" />)}
       {so != null && (
