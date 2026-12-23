@@ -7,7 +7,7 @@ import { phat } from "./amThanh.js";
 import { CHU_CAI, DAU, IPA } from "../content/nguPhap/nhapMon.js";
 import AM from "../content/nguPhap/amThanh.json";
 import { NutNghe, phatUrl, docVaCho, dungDoc } from "./docCau.jsx";
-import { cauPhap, chiaDoan, phanTichBang, tachGop } from "./baiNho/phanTichBang.js";
+import { cauPhap, chiaDoan, phanTichBang, tachDanhMuc, tachGop } from "./baiNho/phanTichBang.js";
 import BaiNho from "./baiNho/BaiNho.jsx";
 import { mauNhan } from "./baiNho/chung.jsx";
 import { NutLoa, ThanhNhom, TheSo, lopThe, treThe } from "./hocBang.jsx";
@@ -135,6 +135,45 @@ function TheTu({ h, i, x = 0, pt, dang, nghe1, che, onLat }) {
     </li>
   );
 }
+/* Thẻ MỘT NHÓM TỪ (23/12, chủ dự án: « nghĩa tiếng Việt cứ nối liền »): bảng có ô danh mục (tachDanhMuc).
+   Tên nhóm là tiêu đề, mỗi từ một dòng bấm nghe được, chữ Pháp và nghĩa ở HAI CỘT thẳng hàng, câu mẫu
+   nằm cuối thẻ. « Che nghĩa » che từng từ, bấm là mở. */
+function TheNhomTu({ h, i, x, jTu, muc, pt, dang, nghe1, che, mo, onLat }) {
+  const { cotChinh, jNghia, phap } = pt;
+  const cau = cotChinh !== jTu ? phap[i][cotChinh] : null;
+  return (
+    <li className={lopThe(dang?.startsWith(`${i}:`)) + " mb-3 break-inside-avoid overflow-hidden"} style={treThe(x)}>
+      <h4 className="m-0 px-4 pb-1.5 pt-3.5 text-base font-extrabold leading-snug text-ink">{String(h[jNghia] ?? "")}</h4>
+      <ul className="m-0 list-none px-2 pb-2">
+        {muc.map((m, z) => {
+          const khoa = `${i}:w${z}`, doc = dang === khoa, bi = che && !mo.has(khoa);
+          return (
+            <li key={z} className={"grid grid-cols-[1.2fr_1fr] items-center gap-x-2 rounded-xl transition-colors duration-200 " + (doc ? "bg-primary-soft" : "hover:bg-surface2")}>
+              <button type="button" onClick={() => nghe1(i, `w${z}`, m.am)} title={tr("Nghe", "Écouter", "Listen")}
+                className={"flex min-h-[2.5rem] min-w-0 sm:min-h-[2rem] cursor-pointer items-center gap-2 rounded-xl border-0 bg-transparent px-2 py-1 text-left font-sans text-[15px] font-bold leading-snug " + (doc ? "text-primary" : "text-ink hover:text-primary")}>
+                <Volume2 size={14} className="shrink-0 text-primary" /><span lang="fr" className="min-w-0">{m.phap}</span>
+              </button>
+              {bi ? (
+                <button type="button" onClick={() => onLat(khoa)} aria-label={tr("Lật xem nghĩa", "Voir le sens", "Reveal meaning")}
+                  className="mr-2 cursor-pointer rounded-lg border border-dashed border-line bg-surface2 px-2 py-1 text-left font-sans text-xs font-bold text-soft hover:border-primary hover:text-primary">
+                  {tr("Bấm để xem", "Toucher pour voir", "Tap to reveal")}
+                </button>
+              ) : (
+                <span className="min-w-0 py-1 pr-2 text-sm leading-snug text-soft">{m.nghia}{m.chuThich && <span className="block text-xs italic">{m.chuThich}</span>}</span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {cau && (
+        <div className="flex items-center gap-2.5 border-0 border-t border-solid border-line bg-surface2 px-4 py-3">
+          <NutLoa nho dang={dang === `${i}:${cotChinh}`} onClick={() => nghe1(i, cotChinh, cau)} nhan={tr("Nghe câu mẫu", "Écouter l'exemple", "Play the example")} />
+          <p lang="fr" className="m-0 min-w-0 text-sm font-semibold leading-snug text-ink">{cau}</p>
+        </div>
+      )}
+    </li>
+  );
+}
 /* Thẻ một từ (bảng hai nửa, bảng ô gộp): loa + từ + nghĩa (che được) + nhãn nhóm nếu có. */
 function TheMuc({ t, x, dang, onNghe, che, onLat }) {
   return (
@@ -203,8 +242,14 @@ function BangTuongTac({ k, tuVung = false }) {
   const mucTu = tuVung && (pt.haiNua || pt.gop) && nguonMuc.length ? nguonMuc.map((t, x) => ({ ...t, x })).filter((t) => trongNhom(t.dong)) : null;
   const dangThe = !mucTu && !pt.chiaDongTu && !pt.lich && pt.jNghia != null && cot.length >= 2 && cot.length <= 4
     && (tuVung ? pt.cotChinh >= 0 : pt.cotChinh === 0 && nhanCot.laNghia);   // bài ngữ pháp, khởi động: giữ khuôn cũ
-  const dsDoc = mucSo ? mucSo.map((t) => [t.dong, `s${t.x}`, t.am]) : mucTu ? mucTu.map((t) => [t.dong, `m${t.x}`, t.am]) : dsTatCa.filter(([i]) => trongNhom(i));
-  const coChe = (cotNghia.size > 0 || !!mucTu) && dsDoc.length >= 3;
+  // Cột danh mục: MỌI dòng đều là ô « từ = nghĩa • từ = nghĩa ».
+  const danhMuc = React.useMemo(() => {
+    const j = cot.findIndex((_, c) => hang.length > 0 && hang.every((h) => tachDanhMuc(h[c])));
+    return j < 0 ? null : { j, muc: hang.map((h) => tachDanhMuc(h[j])) };
+  }, [cot, hang]);
+  const docDanhMuc = () => danhMuc.muc.flatMap((ds, i) => (!trongNhom(i) ? [] : [...ds.map((m, z) => [i, `w${z}`, m.am]), ...dsTatCa.filter(([d, j]) => d === i && j !== danhMuc.j)]));
+  const dsDoc = danhMuc ? docDanhMuc() : mucSo ? mucSo.map((t) => [t.dong, `s${t.x}`, t.am]) : mucTu ? mucTu.map((t) => [t.dong, `m${t.x}`, t.am]) : dsTatCa.filter(([i]) => trongNhom(i));
+  const coChe = (cotNghia.size > 0 || !!mucTu || !!danhMuc) && dsDoc.length >= 3;
   const tuCua = (a, b) => tuGoc.filter((t) => t.dong >= a && t.dong < b);
   const tuTatCa = tuGoc;
   const tuNhom = chiaNhom && !caBang ? tuCua(dau, cuoi) : [];
@@ -267,7 +312,15 @@ function BangTuongTac({ k, tuVung = false }) {
           </button>
         )}
       </div>
-      {mucSo ? (
+      {danhMuc ? (
+        /* Cột báo: thẻ dài ngắn khác nhau xếp khít, không để khoảng trống dưới thẻ ngắn. */
+        <ul key={`${nhom}-${caBang}`} className="-mb-3 m-0 list-none gap-3 p-0" style={{ columns: "19rem" }}>
+          {hang.map((h, i) => trongNhom(i) && (
+            <TheNhomTu key={i} h={h} i={i} x={i - dau} jTu={danhMuc.j} muc={danhMuc.muc[i]} pt={pt} dang={dang} nghe1={nghe1}
+              che={che} mo={mo} onLat={(khoa) => setMo((s) => new Set(s).add(khoa))} />
+          ))}
+        </ul>
+      ) : mucSo ? (
         <ul key={`${nhom}-${caBang}`} className="m-0 grid list-none gap-2.5 p-0" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr))" }}>
           {mucSo.map((t, x) => (
             <TheSo key={t.x} so={t.nghia} chu={t.phap} x={x} dang={dang === `${t.dong}:s${t.x}`} onNghe={() => nghe1(t.dong, `s${t.x}`, t.am)} />
@@ -349,11 +402,11 @@ function BangTuongTac({ k, tuVung = false }) {
       )}
       {chiaNhom && !caBang && (
         <div className="mt-4 flex flex-wrap items-center justify-end gap-3 border-0 border-t border-solid border-line pt-3">
-          <p className="m-0 mr-auto min-w-0 text-xs font-semibold text-soft"><span className="mr-1.5 rounded-full bg-primary-soft px-2 py-0.5 font-extrabold text-primary">{tr(`Nhóm ${nhom + 1}`, `Groupe ${nhom + 1}`, `Group ${nhom + 1}`)}</span>{tuNhom.length >= 2 ? tr("Nghe, đọc theo, rồi làm bài nhỏ để nhớ nhóm này.", "Écoutez, répétez, puis faites le mini-exercice.", "Listen, repeat, then do the quick check.") : tr("Đọc kỹ nhóm này rồi sang nhóm sau.", "Lisez bien ce groupe avant de continuer.", "Read this group carefully before moving on.")}</p>
+          <p className="m-0 mr-auto min-w-0 text-xs font-semibold text-soft"><span className="mr-1.5 rounded-full bg-primary-soft px-2 py-0.5 font-extrabold text-primary">{tr(`Nhóm ${nhom + 1}`, `Groupe ${nhom + 1}`, `Group ${nhom + 1}`)}</span>{tuNhom.length >= 2 ? tr("Nghe, đọc theo, rồi luyện tập để nhớ nhóm này.", "Écoutez, répétez, puis entraînez-vous.", "Listen, repeat, then practise.") : tr("Đọc kỹ nhóm này rồi sang nhóm sau.", "Lisez bien ce groupe avant de continuer.", "Read this group carefully before moving on.")}</p>
           {tuNhom.length >= 2 ? (
             <button type="button" onClick={() => moBai("nhom")}
               className="group inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border-0 bg-primary px-5 py-2.5 font-sans text-sm font-extrabold text-on-primary shadow-sm transition-[box-shadow,transform] duration-200 hover:shadow-lg hover:shadow-primary/30 active:scale-[0.98]">
-              {tr("Làm bài nhỏ", "Mini-exercice", "Quick check")} <ArrowRight size={15} className="transition-transform duration-200 group-hover:translate-x-1" />
+              {tr("Luyện tập", "S'entraîner", "Practise")} <ArrowRight size={15} className="transition-transform duration-200 group-hover:translate-x-1" />
             </button>
           ) : (
             <button type="button" onClick={() => (nhom < soNhom - 1 ? sangNhom(nhom + 1) : (sangNhom(nhom), setCaBang(true)))}
@@ -366,11 +419,11 @@ function BangTuongTac({ k, tuVung = false }) {
       {((chiaNhom && caBang && tuTatCa.length >= 2) || coBaiNgan) && (
         <div className="mt-4 flex flex-wrap items-center justify-end gap-3 border-0 border-t border-solid border-line pt-3">
           <p className="m-0 mr-auto min-w-0 text-xs font-semibold text-soft">{chiaNhom
-            ? tr("Ôn lại từ của mọi nhóm trong một lượt bài nhỏ.", "Révisez les mots de tous les groupes en un mini-exercice.", "Review the words of every group in one quick check.")
-            : tr("Nghe, đọc theo, rồi làm bài nhỏ để nhớ bảng này.", "Écoutez, répétez, puis faites le mini-exercice.", "Listen, repeat, then do the quick check.")}</p>
+            ? tr("Ôn lại từ của mọi nhóm trong một lượt luyện tập.", "Révisez les mots de tous les groupes en un seul entraînement.", "Review the words of every group in one practice round.")
+            : tr("Nghe, đọc theo, rồi luyện tập để nhớ bảng này.", "Écoutez, répétez, puis entraînez-vous.", "Listen, repeat, then practise.")}</p>
           <button type="button" onClick={() => moBai(chiaNhom ? "tongHop" : "bang")}
             className="group inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border-0 bg-primary px-5 py-2.5 font-sans text-sm font-extrabold text-on-primary shadow-sm transition-[box-shadow,transform] duration-200 hover:shadow-lg hover:shadow-primary/30 active:scale-[0.98]">
-            {chiaNhom ? tr("Ôn tập tổng hợp", "Révision générale", "Mixed review") : tr("Làm bài nhỏ", "Mini-exercice", "Quick check")} <ArrowRight size={15} className="transition-transform duration-200 group-hover:translate-x-1" />
+            {chiaNhom ? tr("Ôn tập tổng hợp", "Révision générale", "Mixed review") : tr("Luyện tập", "S'entraîner", "Practise")} <ArrowRight size={15} className="transition-transform duration-200 group-hover:translate-x-1" />
           </button>
         </div>
       )}

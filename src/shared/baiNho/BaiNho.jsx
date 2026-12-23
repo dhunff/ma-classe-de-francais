@@ -56,14 +56,14 @@ function KhungBaiNho({ phanTram, onThoat, children }) {
     return () => { window.removeEventListener("keydown", phim); if (truoc?.isConnected) truoc.focus?.({ preventScroll: true }); };
   }, []);
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={tr("Bài nhỏ", "Mini-exercice", "Quick check")} className="fixed inset-0 z-[80] flex flex-col bg-bg font-sans text-ink">
+    <div role="dialog" aria-modal="true" aria-label={tr("Luyện tập", "Entraînement", "Practice")} className="fixed inset-0 z-[80] flex flex-col bg-bg font-sans text-ink">
       <header className="flex shrink-0 items-center gap-3 border-0 border-b border-solid border-line bg-surface px-4 py-3 sm:px-6">
         <button type="button" onClick={onThoat} aria-label={tr("Về bảng", "Retour au tableau", "Back to the table")} title={tr("Về bảng", "Retour au tableau", "Back to the table")}
           className="inline-grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-surface2 text-ink hover:bg-primary-soft hover:text-primary">
           <X size={20} />
         </button>
-        <p className="m-0 shrink-0 text-sm font-extrabold text-ink">{tr("Bài nhỏ", "Mini-exercice", "Quick check")}</p>
-        <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(phanTram)} aria-label={tr("Tiến độ bài nhỏ", "Progression", "Progress")}>
+        <p className="m-0 shrink-0 text-sm font-extrabold text-ink">{tr("Luyện tập", "Entraînement", "Practice")}</p>
+        <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(phanTram)} aria-label={tr("Tiến độ luyện tập", "Progression", "Progress")}>
           <div className="h-full rounded-full bg-primary transition-[width] duration-500" style={{ width: `${phanTram}%` }} />
         </div>
       </header>

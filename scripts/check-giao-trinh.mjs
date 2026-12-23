@@ -5,6 +5,7 @@ import fs from "node:fs";
 import { chuoiDoc } from "../src/shared/chuoiDoc.js";
 import { locKhoiTheoBan } from "../src/shared/locBan.js";
 import { GIAO_TRINH_A1, moiBai, MO_GIAO_TRINH_A1 } from "../src/content/giaoTrinh/a1/index.js";
+import { tachDanhMuc, laTiengViet } from "../src/shared/baiNho/phanTichBang.js";
 import { tienTrinhGiaoTrinh, baiKeSau, batDauTuDiem, moDuoc, duBaiOnKyNang, idBaiTap } from "../src/shared/tienTrinhGiaoTrinh.js";
 
 let dau = 0, rot = 0;
@@ -217,6 +218,20 @@ ca("mọi chỗ đọc bằng giọng trình duyệt đi qua chuoiDoc", (() => {
   ca("học nhanh: 8/10 đầu vào mở mọi bài, chỉ kiểm tra cuối chủ đề còn trên đường", idKd.length > 0 && c8.hocNhanh && c8.bai.every((o) => o.tt !== "khoa") && r8.hienTai?.bai.ma === "a1-cd1-kiem-tra");
   ca("học nhanh: chủ đề sau vẫn khoá tới khi qua kiểm tra cuối", r8.chang[0].chuDe[1].bai.some((o) => o.tt === "khoa"));
   ca("học nhanh: 7/10 giữ đường tuần tự", !c7.hocNhanh && c7.bai.some((o) => o.tt === "khoa"));
+}
+
+/* 23/12 (chủ dự án: « nghĩa tiếng Việt cứ nối liền »): ô « Từ vựng » nhiều mục phải ngăn từ và nghĩa bằng « = ». */
+{
+  const o = [];
+  const di = (x) => { if (Array.isArray(x)) x.forEach(di); else if (x && typeof x === "object") {
+    if (x.loai === "bang" && Array.isArray(x.hang)) (x.cot || []).forEach((c, j) => { if (/^từ( vựng)?$/i.test(String(c).trim())) x.hang.forEach((h) => { if (/ • /.test(h[j]) && laTiengViet(h[j])) o.push(h[j]); }); });
+    else Object.values(x).forEach(di); } };
+  di(GIAO_TRINH_A1);
+  const hong = o.filter((s) => !tachDanhMuc(s));
+  ca(`ô từ vựng nhiều mục: từ và nghĩa ngăn bằng « = »${hong.length ? " (hỏng: " + hong.map((s) => s.slice(0, 40)).join(" | ") + ")" : ""}`, o.length >= 6 && !hong.length);
+  const m = tachDanhMuc("grand(e) = cao • gros (grosse) = mập (tránh nói trực tiếp) • mince = thon thả");
+  ca("ô danh mục: tách từ, nghĩa, chú thích, đọc cả hai giống", m?.[0].am === "grand, grande" && m[1].am === "gros, grosse" && m[1].nghia === "mập" && m[1].chuThich === "tránh nói trực tiếp" && m[2].am === "mince");
+  ca("ô danh mục: viết liền không dấu thì không nhận", tachDanhMuc("grand(e) cao • petit(e) thấp • mince thon thả") === null);
 }
 
 console.log(`check:giaotrinh: ${dau} đạt, ${rot} rớt`);

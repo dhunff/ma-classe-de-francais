@@ -244,32 +244,32 @@ export const KHOI_CD2 = {
    "hang": [
     [
      "Vóc dáng",
-     "grand(e) cao • petit(e) thấp • de taille moyenne tầm thước • mince thon thả • gros (grosse) mập (tránh nói trực tiếp) • rond(e) tròn trịa • sportif (sportive) dáng thể thao • maigre gầy",
+     "grand(e) = cao • petit(e) = thấp • de taille moyenne = tầm thước • mince = thon thả • gros (grosse) = mập (tránh nói trực tiếp) • rond(e) = tròn trịa • sportif (sportive) = dáng thể thao • maigre = gầy",
      "Il est grand et mince."
     ],
     [
      "Tuổi",
-     "jeune trẻ • âgé(e) lớn tuổi • vieux (vieille) già • d'âge moyen trung niên • un bébé, un enfant, un adolescent (un ado), un adulte",
+     "jeune = trẻ • âgé(e) = lớn tuổi • vieux (vieille) = già • d'âge moyen = trung niên • un bébé = em bé • un enfant = trẻ em • un adolescent (un ado) = thiếu niên • un adulte = người lớn",
      "Elle est jeune. Il a environ 50 ans."
     ],
     [
      "Tóc (les cheveux)",
-     "courts ngắn • longs dài • mi-longs ngang vai • raides thẳng • frisés xoăn • bouclés gợn sóng • bruns nâu sẫm • blonds vàng • roux đỏ hung • noirs đen • gris xám • blancs bạc • châtains nâu hạt dẻ • chauve hói",
+     "courts = ngắn • longs = dài • mi-longs = ngang vai • raides = thẳng • frisés = xoăn • bouclés = gợn sóng • bruns = nâu sẫm • blonds = vàng • roux = đỏ hung • noirs = đen • gris = xám • blancs = bạc • châtains = nâu hạt dẻ • chauve = hói",
      "Elle a les cheveux longs et noirs. Il est chauve."
     ],
     [
      "Mắt (les yeux)",
-     "noirs đen • marron nâu (không đổi) • bleus xanh dương • verts xanh lá • gris xám • grands to • petits nhỏ",
+     "noirs = đen • marron = nâu (không đổi) • bleus = xanh dương • verts = xanh lá • gris = xám • grands = to • petits = nhỏ",
      "Il a les yeux marron."
     ],
     [
      "Đặc điểm",
-     "une barbe râu quai nón • une moustache ria mép • des lunettes kính • un grain de beauté nốt ruồi • des taches de rousseur tàn nhang • un tatouage hình xăm • un piercing",
+     "une barbe = râu quai nón • une moustache = ria mép • des lunettes = kính • un grain de beauté = nốt ruồi • des taches de rousseur = tàn nhang • un tatouage = hình xăm • un piercing = khuyên xỏ",
      "Il porte des lunettes. Il a une barbe."
     ],
     [
      "Đánh giá chung",
-     "beau (belle) đẹp • joli(e) xinh • mignon (mignonne) dễ thương • élégant(e) thanh lịch • laid(e) xấu (tránh dùng)",
+     "beau (belle) = đẹp • joli(e) = xinh • mignon (mignonne) = dễ thương • élégant(e) = thanh lịch • laid(e) = xấu (tránh dùng)",
      "Elle est très jolie."
     ]
    ]

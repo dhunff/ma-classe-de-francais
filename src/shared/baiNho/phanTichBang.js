@@ -39,6 +39,20 @@ export function tachGop(o) {
   return { phap, nghia };
 }
 
+/* Ô DANH MỤC (23/12): « grand(e) = cao • petit(e) = thấp • … », một ô chứa nhiều từ, mỗi từ kèm nghĩa sau
+   dấu « = ». Từ và nghĩa viết liền (« grand(e) cao ») thì không tách được, nên dữ liệu PHẢI có dấu này.
+   Trả [{ phap, nghia, chuThich, am }], hoặc null nếu có mục nào thiếu dấu. `am` đọc cả hai giống. */
+export function tachDanhMuc(o) {
+  if (typeof o !== "string") return null;
+  const muc = o.split(/\s+•\s+/).map((s) => /^(.+?)\s+=\s+(.+)$/.exec(s.trim()));
+  if (muc.length < 3 || muc.some((m) => !m)) return null;
+  return muc.map(([, phap, sau]) => {
+    const ct = /^(.+?)\s*\(([^()]+)\)$/.exec(sau);
+    return { phap, nghia: ct ? ct[1] : sau, chuThich: ct ? ct[2] : "", am: amHaiGiong(phap) };
+  });
+}
+const amHaiGiong = (s) => s.replace(/(\S+)\(e\)/g, "$1, $1e").replace(/\s*\(([^()]+)\)/g, ", $1");
+
 /* ─── Chuẩn hoá để so chữ ─── */
 export const boDau = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "");
 export const chuan = (s) => String(s ?? "").toLowerCase()

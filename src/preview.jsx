@@ -1537,7 +1537,7 @@ function BaiDocThu() {
     ["a1-cd2-tv-vat-nuoi", "TV vật nuôi"], ["a1-cd4-tv-rau-qua", "TV rau quả"],
     ["a1-cd4-tv-do-uong", "TV đồ uống"], ["a1-cd5-tv-phuong-tien", "TV phương tiện"],
     ["a1-cd1-tv-chao-hoi", "CĐ1 chào hỏi"], ["a1-cd1-np-dai-tu", "CĐ1 đại từ"], ["a1-cd1-giao-tiep", "CĐ1 giao tiếp"], ["a1-cd1-ngu-am", "CĐ1 ngữ âm"], ["a1-cd1-doc-hieu", "CĐ1 đọc hiểu"], ["a1-cd2-np-cest", "CĐ2 c'est"],
-    ["a1-cd1-tu-danh-gia", "CĐ1 tự đánh giá"], ["a1-cd1-tong-ket", "CĐ1 tổng kết"], ["a1-cd4-np-so-luong", "CĐ4 số lượng"], ["a1-cd3-tv-ngay", "CĐ3 trong ngày"],
+    ["a1-cd1-tu-danh-gia", "CĐ1 tự đánh giá"], ["a1-cd1-tong-ket", "CĐ1 tổng kết"], ["a1-cd4-np-so-luong", "CĐ4 số lượng"], ["a1-cd3-tv-ngay", "CĐ3 trong ngày"], ["a1-cd2-tv-ngoai-hinh", "CĐ2 ngoại hình"],
   ];
   return (
     <div className="mx-auto max-w-3xl p-4">
