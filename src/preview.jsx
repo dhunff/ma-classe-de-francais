@@ -386,6 +386,16 @@ function thongKeMau() {
 }
 import TcfCanada, { TcfPhap } from "./screens/exam/TcfCanada.jsx";
 import TuVung from "./screens/student/TuVung.jsx";
+import NgheNoi from "./screens/student/NgheNoi.jsx";
+import { soCau as soCauThu } from "../supabase/functions/_shared/soCau.js";
+import { CHINH_TA as CT_NN, PHAT_AM as PA_NN } from "../scripts/nghe-noi/cau.mjs";
+import { DIEN_TU as DT_NN } from "../scripts/nghe-noi/cau3.mjs";
+/* Nghe & Nói thử: câu thật từ scripts/nghe-noi (không có audio), điểm và kết quả phát âm thì giả. */
+const NGHE_NOI_THU = {
+  ds: [["chinh_ta", CT_NN], ["phat_am", PA_NN], ["dien_tu", DT_NN]].flatMap(([loai, ds]) => ds.map(([cap, cau, nghia, meo], i) => ({ id: `${loai}-${i}`, loai, cap, cau, nghia, meo, audio_url: null, ord: i }))),
+  diem: new Map([["chep:chinh_ta-0", 1], ["chep:chinh_ta-1", 0.93], ["chep:chinh_ta-2", 0.6], ["dien_tu:dien_tu-0", 1], ["dien_tu:dien_tu-1", 0.5], ["phat_am:phat_am-0", 0.86], ["phat_am:phat_am-1", 0.4]]),
+  kqPhatAm: (c) => { const chu = c.cau.split(" ").slice(0, -1).join(" "); return { ...soCauThu(c.cau, chu), chu, con_lai: 12 }; },
+};
 import LoTrinh from "./screens/student/LoTrinh.jsx";
 import { CHU_DE as CD_LT } from "../scripts/lo-trinh/chu-de.mjs";
 import { A1 as A1_LT } from "../scripts/lo-trinh/chuong1-a1.mjs";
@@ -571,7 +581,6 @@ const LOI_NGHE_THU = {
 };
 import { LuyenTheoCap, ChiTietKyNho, MeoKyNho, capDelfDaXem } from "./screens/practice/LuyenTheoCap.jsx";
 import { TrangFAQ as TrangFAQThu } from "./screens/public/TrangPhapLy.jsx";
-import NgheNoiThu from "./screens/student/NgheNoi.jsx";
 import ThachDauThu from "./screens/student/ThachDau.jsx";
 /* Máy chủ Thách đấu giả: gửi thì thêm một trận chờ mình chơi, chơi xong thì trận đổi trạng thái. Chỉ trên bộ nhớ. */
 const API_DAU_THU = (() => {
@@ -1852,6 +1861,7 @@ function Preview() {
           <Route path="/etudiant/tcf-canada" element={<><Controls /><TcfCanada name="Minh Anh" /></>} />
           <Route path="/etudiant/tcf-phap" element={<><Controls /><TcfPhap name="Minh Anh" /></>} />
           <Route path="/etudiant/tu-vung" element={<><Controls /><TuVung thu={{ ketQua: { "tv-do-an": { diem: 14, tong: 16 } } }} /></>} />
+          <Route path="/etudiant/nghe-noi" element={<><Controls /><NgheNoi thu={NGHE_NOI_THU} /></>} />
           <Route path="/etudiant/lo-trinh" element={<><Controls /><LoTrinh thu={LO_TRINH_THU} /></>} />
           <Route path="/etudiant/tu-vung/:ma" element={<TuVung thu={{ ketQua: {} }} />} />
           <Route path="/etudiant/examen" element={<><Controls /><ExamMode name="Minh Anh" /></>} />
@@ -1867,7 +1877,6 @@ function Preview() {
           <Route path="/etudiant/thong-bao" element={<><Controls /><ThongBaoThu /></>} />
           <Route path="/etudiant/phan-nghe" element={<><Controls /><PhanThi section={{ code: "CO", label: "Compréhension de l'oral", minutes: 25, points: 25, exercises: [1, 2].map((k) => ({ id: "co-" + k, level: "A2", title: "Écoute " + k, consigne: "<p>Exercice " + k + "</p>", audioUrl: "/am-thanh-mau-" + k + ".mp3", imageUrl: ANH_MAU, questions: k === 2 ? [{ id: "cq2", ord: 0, type: "qcm", prompt: "Question 1", options: ["a", "b", "c"], nhom: "Document 1", heSo: 4 }, { id: "cq2b", ord: 1, type: "qcm", prompt: "Question 2", options: ["a", "b", "c"], nhom: "Document 2", heSo: 3 }] : [{ id: "cq" + k, ord: 0, type: "qcm", prompt: "Question " + k, options: ["a", "b", "c"] }] })) }} attemptId="xem-thu" attemptTheoBai={{ "co-1": "a1", "co-2": "a2" }} answers={{}} setAnswers={() => {}} onDone={() => {}} onBlur={() => {}} examId="xem-thu" /></>} />
           <Route path="/etudiant/faq-thu" element={<><Controls /><TrangFAQThu trongApp /></>} />
-          <Route path="/etudiant/nghe-noi" element={<><Controls /><NgheNoiThu name="Linh" /></>} />
           <Route path="/etudiant/thach-dau" element={<><Controls /><ThachDauThu api={API_DAU_THU} /></>} />
           <Route path="/etudiant/tai-khoan-moi" element={<><Controls /><AccountPage name="Linh" role="eleve" email="linh@example.com" emailVerified onLogout={() => {}} changePw={() => {}} /></>} />
           <Route path="/etudiant/bao-cao-liem-chinh" element={<><Controls />
