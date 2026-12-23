@@ -215,6 +215,7 @@ export const KHOI_CD4 = {
   }
  ],
  "a1-cd4-tv-thit-ca": [
+  { "loai": "hinh", "src": "/images/gt-a1/tv-cd4-viandes.webp", "alt": "Viandes, poissons, œufs et produits laitiers : dix aliments avec leur nom en français" },
   {
    "loai": "bang",
    "cot": [
@@ -425,6 +426,7 @@ export const KHOI_CD4 = {
   }
  ],
  "a1-cd4-tv-nha-hang": [
+  { "loai": "hinh", "src": "/images/gt-a1/tv-cd4-restaurant.webp", "alt": "Au restaurant : la carte, l'entrée, le plat principal, le dessert, la boisson, le serveur, l'addition, le pourboire" },
   {
    "loai": "bang",
    "cot": [
@@ -517,6 +519,7 @@ export const KHOI_CD4 = {
   }
  ],
  "a1-cd4-tv-cua-hang": [
+  { "loai": "hinh", "src": "/images/gt-a1/tv-cd4-magasins.webp", "alt": "Les magasins : huit magasins avec leurs produits et leur nom en français" },
   {
    "loai": "bang",
    "cot": [
@@ -588,6 +591,7 @@ export const KHOI_CD4 = {
   }
  ],
  "a1-cd4-tv-don-vi": [
+  { "loai": "hinh", "src": "/images/gt-a1/tv-cd4-quantites.webp", "alt": "Les quantités : un kilo, un litre, une bouteille, un paquet, une boîte, un pot, une tranche, une part" },
   {
    "loai": "bang",
    "cot": [
@@ -667,6 +671,7 @@ export const KHOI_CD4 = {
   }
  ],
  "a1-cd4-tv-tien": [
+  { "loai": "hinh", "src": "/images/gt-a1/tv-cd4-argent.webp", "alt": "L'argent et les prix : billet, pièce, monnaie, prix, payer par carte, payer en espèces, cher, pas cher" },
   {
    "loai": "bang",
    "cot": [
@@ -741,6 +746,7 @@ export const KHOI_CD4 = {
   }
  ],
  "a1-cd4-tv-so-thich": [
+  { "loai": "hinh", "src": "/images/gt-a1/tv-cd4-gouts.webp", "alt": "Mes goûts : j'adore, j'aime, je n'aime pas, je déteste, et six adjectifs pour parler d'un plat" },
   {
    "loai": "bang",
    "cot": [
@@ -798,6 +804,7 @@ export const KHOI_CD4 = {
   }
  ],
  "a1-cd4-np-bo-phan": [
+  { "loai": "hinh", "src": "/images/gt-a1/np-cd4-partitifs.webp", "alt": "Les articles partitifs : du, de la, de l', des avec trois exemples chacun" },
   {
    "loai": "doan",
    "html": "<h3>a) Văn bản dẫn nhập: bữa sáng nhà Garnier</h3><p><em>Chez les Garnier, le petit-déjeuner, c'est sacré ! Monsieur Garnier boit du café et il mange du pain avec du beurre et de la confiture. Madame Garnier préfère le thé : elle boit du thé vert et elle mange des céréales avec du lait. Les enfants, Hugo et Zoé, boivent du chocolat chaud. Hugo adore les croissants, mais Zoé préfère le pain. Le dimanche, ils mangent des crêpes et ils boivent de l'eau ou du jus d'orange. Et vous, qu'est-ce que vous mangez le matin ?</em></p>"
@@ -881,6 +888,7 @@ export const KHOI_CD4 = {
   }
  ],
  "a1-cd4-np-pas-de": [
+  { "loai": "hinh", "src": "/images/gt-a1/np-cd4-pas-de.webp", "alt": "La négation avec pas de : du, de l', un deviennent de ou d' ; le ne change pas" },
   {
    "loai": "doan",
    "html": "<h3>a) Văn bản dẫn nhập: tủ lạnh trống của Thomas</h3><p><em>Thomas est étudiant. Ce soir, il a faim, mais son frigo est presque vide ! Il n'y a pas de viande, il n'y a pas de légumes et il n'y a plus de lait. Il y a encore du beurre et un peu de fromage, mais il n'y a pas de pain. « Bon, je ne mange pas de pâtes ce soir, je n'ai pas de sauce. » Thomas téléphone à son amie Inès : « Tu as des œufs ? On fait une omelette ? » Inès répond : « Désolée, je n'ai pas d'œufs. Mais ce n'est pas un problème : on va au restaurant ! »</em></p>"
@@ -979,6 +987,7 @@ export const KHOI_CD4 = {
   }
  ],
  "a1-cd4-np-so-luong": [
+  { "loai": "hinh", "src": "/images/gt-a1/np-cd4-quantite.webp", "alt": "Pas de, un peu de, assez de, beaucoup de, trop de sucre ; quelques pommes" },
   {
    "loai": "doan",
    "html": "<h3>a) Văn bản dẫn nhập: công thức crêpe</h3><p><em>Les crêpes de Mamie Jeanne (pour 4 personnes) : 250 grammes de farine, un demi-litre de lait, 3 œufs, un peu de sel, deux cuillères de sucre et un peu de beurre. Mélangez la farine, les œufs et le lait. Attention : pas trop de sucre ! Laissez reposer une heure. Faites cuire les crêpes dans une poêle chaude. Avec les crêpes, mangez de la confiture ou du chocolat. Vous n'avez pas assez de lait ? Ajoutez un peu d'eau. Avec cette recette, il y a beaucoup de crêpes : quinze ou seize !</em></p>"
@@ -1082,6 +1091,7 @@ export const KHOI_CD4 = {
   }
  ],
  "a1-cd4-np-vouloir": [
+  { "loai": "hinh", "src": "/images/gt-a1/np-cd4-verbes.webp", "alt": "Boire, vouloir, pouvoir au présent" },
   {
    "loai": "hoiThoai",
    "tieuDe": "a) Văn bản dẫn nhập: ở quán cà phê",
@@ -1216,6 +1226,7 @@ export const KHOI_CD4 = {
   }
  ],
  "a1-cd4-np-combien": [
+  { "loai": "hinh", "src": "/images/gt-a1/np-cd4-combien.webp", "alt": "Combien ? trois questions avec leur réponse et les nombres de 100 à 1 000" },
   {
    "loai": "hoiThoai",
    "tieuDe": "a) Văn bản dẫn nhập: bảng giá ở chợ",
@@ -1388,6 +1399,7 @@ export const KHOI_CD4 = {
   }
  ],
  "a1-cd4-giao-tiep": [
+  { "loai": "hinh", "src": "/images/gt-a1/gt-cd4-marche.webp", "alt": "Au marché : une conversation entre le vendeur et le client" },
   {
    "loai": "hoiThoai",
    "tieuDe": "Ở hàng rau quả ngoài chợ",
