@@ -1,10 +1,11 @@
 import React, { useMemo, useState } from "react";
-import { Check, Shuffle, Volume2 } from "lucide-react";
+import { Check, Shuffle, Volume2, Link2 } from "lucide-react";
 
 import { tr } from "../i18n.jsx";
 import { phat } from "../amThanh.js";
 import { docCau } from "../docCau.jsx";
-import { KhungDang, NutTiep, mauNhan } from "./chung.jsx";
+import { KhungDang, NutTiep, NutPhu, ChamTienDo, O_BAM, O_NGHI, mauNhan } from "./chung.jsx";
+import { MAU_O } from "../TheNoiDung.jsx";
 import { khoa, tron } from "./chonDang.js";
 
 /* Dạng 1, nối cặp: hai cột thẻ (tiếng Pháp | nghĩa), bấm một thẻ bên này rồi một thẻ bên kia.
@@ -49,21 +50,16 @@ export default function NoiCap({ tu, nhanCot, onXong, hoiLai }) {
   const xaoLai = () => { setLanXao((n) => n + 1); setXong(new Set()); setChonT(null); setChonP(null); setNhac(null); setVuaXong(null); };
   const het = xong.size === tu.length;
   const DauXong = () => <span aria-hidden="true" className="absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-ok text-white shadow-sm"><Check size={12} strokeWidth={3} /></span>;
-  // Trái (tiếng Pháp): nền đậm hơn, chữ to đậm, có loa. Phải (nghĩa): viền mảnh, nền thẻ, kèm nhãn ngữ cảnh.
-  const the = (ben, dangChon, daXong, dangRung, nhay) => "relative flex min-h-[60px] w-full cursor-pointer items-center gap-2.5 rounded-2xl border-2 border-solid px-3 py-2.5 text-left font-sans transition-[border-color,background-color,box-shadow] disabled:cursor-default "
-    + (daXong ? "border-ok/50 bg-ok-soft text-ok" : dangChon ? "border-primary bg-primary-soft text-primary ring-4 ring-primary/20" : ben === "trai" ? "border-transparent bg-surface2 text-ink hover:border-primary/60" : "border-line bg-surface text-ink hover:border-primary/60")
+  // Hai bên cùng một kiểu ô (23/12); trái có loa và chữ to hơn, phải kèm nhãn ngữ cảnh.
+  const the = (ben, dangChon, daXong, dangRung, nhay) => O_BAM + " relative flex min-h-[60px] w-full cursor-pointer items-center gap-2.5 px-3.5 py-2.5 text-left transition-[border-color,background-color,box-shadow] disabled:cursor-default "
+    + (daXong ? "border-ok/50 bg-ok-soft text-ok" : dangChon ? "border-primary bg-primary-soft text-primary ring-4 ring-primary/20" : O_NGHI)
     + (dangRung ? " mcf-rung !border-danger !bg-danger-soft" : "") + (nhay ? " mcf-nay" : "");
 
   return (
-    <KhungDang ten={tr("Nối cặp", "Associez", "Match the pairs")} hoiLai={hoiLai}
+    <KhungDang Icon={Link2} mau={MAU_O.xanh} ten={tr("Nối cặp", "Associez", "Match the pairs")} hoiLai={hoiLai}
       huongDan={tr("Bấm một thẻ bên trái rồi thẻ hợp với nó bên phải.", "Touchez une carte à gauche puis sa paire à droite.", "Tap a card on the left, then its match on the right.")}>
       {/* Số cặp: chủ dự án yêu cầu hiện (11/12). */}
-      <div className="mb-3 flex items-center gap-3">
-        <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface2">
-          <div className="h-full rounded-full bg-ok transition-[width] duration-500" style={{ width: `${(xong.size / tu.length) * 100}%` }} />
-        </div>
-        <span className="shrink-0 text-xs font-extrabold text-soft">{tr(`${xong.size}/${tu.length} cặp`, `${xong.size}/${tu.length} paires`, `${xong.size}/${tu.length} pairs`)}</span>
-      </div>
+      <ChamTienDo tong={tu.length} dang={xong.size} nhan={tr(`${xong.size}/${tu.length} cặp`, `${xong.size}/${tu.length} paires`, `${xong.size}/${tu.length} pairs`)} />
       <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 sm:gap-x-5">
         <div className="grid content-start gap-2.5">
           {nhanCot.phap && !nhanCot.laNghia && <p className="m-0 text-xs font-extrabold text-soft">{nhanCot.phap}</p>}
@@ -89,7 +85,7 @@ export default function NoiCap({ tu, nhanCot, onXong, hoiLai }) {
                 {xong.has(k) && <DauXong />}
                 <span className="grid min-w-0 gap-1">
                   <span className="break-words text-sm font-bold">{p.nghia}</span>
-                  {p.nguCanh && <span className={"w-fit rounded-full px-2 py-0.5 text-[11px] font-bold " + (xong.has(k) ? "bg-ok/15" : mauNhan(p.nguCanh))}>{p.nguCanh}</span>}
+                  {p.nguCanh && <span className={"w-fit rounded-full px-2 py-0.5 text-xs font-bold " + (xong.has(k) ? "bg-ok/15" : mauNhan(p.nguCanh))}>{p.nguCanh}</span>}
                 </span>
               </button>
             );
@@ -97,14 +93,14 @@ export default function NoiCap({ tu, nhanCot, onXong, hoiLai }) {
         </div>
       </div>
       {nhac && !het && (
-        <p role="status" className="m-0 mt-3 rounded-xl bg-danger-soft px-3 py-2 text-sm text-ink">
+        <p role="status" className="m-0 mt-3 rounded-2xl bg-danger-soft px-3.5 py-2.5 text-sm text-ink">
           <b lang="fr">{nhac.phap}</b>: {nhac.nghia}{nhac.nguCanh ? ` (${nhac.nguCanh.toLowerCase()})` : ""}. {tr("Thử lại nhé!", "Réessayez !", "Try again!")}
         </p>
       )}
       <div className="mt-3 flex items-center justify-between gap-2">
-        <button type="button" onClick={xaoLai} className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-solid border-line bg-surface px-3 py-1.5 font-sans text-xs font-bold text-soft hover:border-primary hover:text-primary">
-          <Shuffle size={13} /> {tr("Xáo lại", "Mélanger", "Shuffle")}
-        </button>
+        <NutPhu onClick={xaoLai}>
+          <Shuffle size={15} /> {tr("Xáo lại", "Mélanger", "Shuffle")}
+        </NutPhu>
         {het && <NutTiep onClick={() => onXong(sai)} />}
       </div>
     </KhungDang>

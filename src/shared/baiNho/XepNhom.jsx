@@ -1,9 +1,10 @@
 import React, { useMemo, useRef, useState } from "react";
-import { Check } from "lucide-react";
+import { Check, Shapes } from "lucide-react";
 import { tr } from "../i18n.jsx";
 import { phat } from "../amThanh.js";
 import { docCau } from "../docCau.jsx";
-import { KhungDang, NutTiep } from "./chung.jsx";
+import { KhungDang, NutTiep, O_BAM, O_NGHI } from "./chung.jsx";
+import { MAU_O } from "../TheNoiDung.jsx";
 import { khoa, tron } from "./chonDang.js";
 
 /* Dạng 5, xếp vào nhóm: chỉ có khi bảng có cách phân loại (phanTichBang: mạo từ le/la/les, cột có
@@ -56,9 +57,9 @@ export default function XepNhom({ tu, o, onXong, hoiLai }) {
 
   const conLai = the.filter((t) => !vao[khoa(t)]);
   return (
-    <KhungDang ten={tr("Xếp vào nhóm", "Classez", "Sort into groups")} hoiLai={hoiLai}
+    <KhungDang Icon={Shapes} mau={MAU_O.hong} ten={tr("Xếp vào nhóm", "Classez", "Sort into groups")} hoiLai={hoiLai}
       huongDan={tr("Kéo mỗi thẻ vào đúng ô, hoặc bấm thẻ rồi bấm ô.", "Glissez chaque carte dans la bonne case, ou touchez la carte puis la case.", "Drag each card into its box, or tap the card then the box.")}>
-      <div lang="fr" className="flex min-h-[64px] flex-wrap justify-center gap-2 rounded-2xl bg-surface2 p-3">
+      <div lang="fr" className="flex min-h-[140px] flex-wrap content-center items-center justify-center gap-2.5 rounded-3xl bg-primary-soft p-4">
         {conLai.map((t) => {
           const k = khoa(t);
           const dangKeo = keo?.k === k;
@@ -69,8 +70,8 @@ export default function XepNhom({ tu, o, onXong, hoiLai }) {
               onPointerDown={(e) => xuong(e, t)} onPointerMove={di} onPointerUp={len} onPointerCancel={() => { keoRef.current = null; setKeo(null); }}
               onClick={(e) => { if (e.detail === 0) bamThe(t); }}
               style={dangKeo ? { transform: `translate(${keo.dx}px, ${keo.dy}px)`, pointerEvents: "none", zIndex: 10, position: "relative" } : undefined}
-              className={"cursor-grab touch-none select-none rounded-2xl border-2 border-solid px-3.5 py-2.5 font-sans text-base font-bold transition-[border-color,box-shadow] "
-                + (dangKeo ? "border-primary bg-primary-soft text-primary shadow-lg " : chon === t ? "border-primary bg-primary-soft text-primary ring-4 ring-primary/20 " : "border-line bg-surface text-ink hover:border-primary/60 ")
+              className={O_BAM + " cursor-grab touch-none select-none px-3.5 py-2.5 text-base font-bold transition-[border-color,box-shadow] "
+                + (dangKeo ? "border-primary bg-primary-soft text-primary shadow-lg " : chon === t ? "border-primary bg-primary-soft text-primary ring-4 ring-primary/20 " : O_NGHI + " ")
                 + (rung === k ? "mcf-rung border-danger" : "")}>
               {t.the}
             </button>
@@ -78,7 +79,7 @@ export default function XepNhom({ tu, o, onXong, hoiLai }) {
         })}
         {!conLai.length && <span className="flex items-center gap-1.5 px-1 py-1.5 text-sm font-bold text-ok"><Check size={15} strokeWidth={3} /> {tr("Xếp xong!", "Terminé !", "All sorted!")}</span>}
       </div>
-      <div className={"mt-3 grid gap-2 " + (o.length === 3 ? "sm:grid-cols-3" : "grid-cols-2")}>
+      <div className={"mt-4 grid gap-2.5 " + (o.length === 3 ? "sm:grid-cols-3" : "grid-cols-2")}>
         {o.map((ten) => (
           <button key={ten} type="button" data-o-xep={ten} onClick={() => chon && tha(chon, ten)}
             className={"flex min-h-[120px] cursor-pointer flex-col items-stretch gap-1.5 rounded-2xl border-2 border-dashed p-3 text-left font-sans transition-colors "

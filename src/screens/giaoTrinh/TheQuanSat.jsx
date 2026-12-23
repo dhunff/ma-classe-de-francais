@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Eye, EyeOff, Search } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
+import { MucGT } from "./khungGT.jsx";
 import { tr } from "../../shared/i18n.jsx";
 
 /* Mục « b) Quan sát » của bài ngữ pháp (20/12, chủ dự án, file prompt Phần 2 Mẫu 3). Bản sách ghi chú
@@ -12,7 +13,7 @@ import { tr } from "../../shared/i18n.jsx";
 function Cau({ c, i }) {
   const [mo, setMo] = useState(false);
   return (
-    <li className="mcf-rise rounded-2xl border border-solid border-line bg-surface p-3.5" style={{ "--mcf-delay": `${i * 50}ms` }}>
+    <li className="mcf-rise rounded-2xl bg-surface2 p-3.5" style={{ "--mcf-delay": `${i * 50}ms` }}>
       <div className="flex gap-3">
         <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary-soft text-[13px] font-extrabold text-primary">{i + 1}</span>
         <div className="min-w-0 flex-1">
@@ -31,12 +32,10 @@ function Cau({ c, i }) {
 
 export function TheQuanSat({ k }) {
   return (
-    <section className="my-4">
-      <h3 className="m-0 mb-1 flex items-center gap-2 text-lg font-extrabold text-ink"><Search size={18} className="text-primary" />{k.tieuDe || "b) Quan sát"}</h3>
-      <p className="m-0 mb-3 text-sm text-soft">{tr("Tự trả lời trong đầu trước, rồi mở giải đáp để đối chiếu.", "Répondez d'abord seul, puis ouvrez la réponse pour vérifier.", "Answer on your own first, then open the answer to check.")}</p>
+    <MucGT vai="quanSat" tieuDe={k.tieuDe || "b) Quan sát"} moTa={tr("Tự trả lời trong đầu trước, rồi mở giải đáp để đối chiếu.", "Répondez d'abord seul, puis ouvrez la réponse pour vérifier.", "Answer on your own first, then open the answer to check.")}>
       <ol className="m-0 grid list-none gap-2.5 p-0">
         {(k.cau || []).map((c, i) => <Cau key={i} c={c} i={i} />)}
       </ol>
-    </section>
+    </MucGT>
   );
 }

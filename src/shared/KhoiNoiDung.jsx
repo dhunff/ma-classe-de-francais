@@ -352,12 +352,12 @@ function BangTuongTac({ k, tuVung = false }) {
           <p className="m-0 mr-auto min-w-0 text-xs font-semibold text-soft"><span className="mr-1.5 rounded-full bg-primary-soft px-2 py-0.5 font-extrabold text-primary">{tr(`Nhóm ${nhom + 1}`, `Groupe ${nhom + 1}`, `Group ${nhom + 1}`)}</span>{tuNhom.length >= 2 ? tr("Nghe, đọc theo, rồi làm bài nhỏ để nhớ nhóm này.", "Écoutez, répétez, puis faites le mini-exercice.", "Listen, repeat, then do the quick check.") : tr("Đọc kỹ nhóm này rồi sang nhóm sau.", "Lisez bien ce groupe avant de continuer.", "Read this group carefully before moving on.")}</p>
           {tuNhom.length >= 2 ? (
             <button type="button" onClick={() => moBai("nhom")}
-              className="group inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-0 bg-primary px-4 py-2.5 font-sans text-sm font-extrabold text-on-primary shadow-sm transition-[box-shadow,transform] duration-200 hover:shadow-lg hover:shadow-primary/30 active:scale-[0.98]">
+              className="group inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border-0 bg-primary px-5 py-2.5 font-sans text-sm font-extrabold text-on-primary shadow-sm transition-[box-shadow,transform] duration-200 hover:shadow-lg hover:shadow-primary/30 active:scale-[0.98]">
               {tr("Làm bài nhỏ", "Mini-exercice", "Quick check")} <ArrowRight size={15} className="transition-transform duration-200 group-hover:translate-x-1" />
             </button>
           ) : (
             <button type="button" onClick={() => (nhom < soNhom - 1 ? sangNhom(nhom + 1) : (sangNhom(nhom), setCaBang(true)))}
-              className="group inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-0 bg-primary px-4 py-2.5 font-sans text-sm font-extrabold text-on-primary shadow-sm transition-[box-shadow,transform] duration-200 hover:shadow-lg hover:shadow-primary/30 active:scale-[0.98]">
+              className="group inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border-0 bg-primary px-5 py-2.5 font-sans text-sm font-extrabold text-on-primary shadow-sm transition-[box-shadow,transform] duration-200 hover:shadow-lg hover:shadow-primary/30 active:scale-[0.98]">
               {nhom < soNhom - 1 ? tr("Nhóm tiếp", "Groupe suivant", "Next group") : tr("Ôn cả bảng", "Tout réviser", "Review all")} <ArrowRight size={15} className="transition-transform duration-200 group-hover:translate-x-1" />
             </button>
           )}
@@ -369,7 +369,7 @@ function BangTuongTac({ k, tuVung = false }) {
             ? tr("Ôn lại từ của mọi nhóm trong một lượt bài nhỏ.", "Révisez les mots de tous les groupes en un mini-exercice.", "Review the words of every group in one quick check.")
             : tr("Nghe, đọc theo, rồi làm bài nhỏ để nhớ bảng này.", "Écoutez, répétez, puis faites le mini-exercice.", "Listen, repeat, then do the quick check.")}</p>
           <button type="button" onClick={() => moBai(chiaNhom ? "tongHop" : "bang")}
-            className="group inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-0 bg-primary px-4 py-2.5 font-sans text-sm font-extrabold text-on-primary shadow-sm transition-[box-shadow,transform] duration-200 hover:shadow-lg hover:shadow-primary/30 active:scale-[0.98]">
+            className="group inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border-0 bg-primary px-5 py-2.5 font-sans text-sm font-extrabold text-on-primary shadow-sm transition-[box-shadow,transform] duration-200 hover:shadow-lg hover:shadow-primary/30 active:scale-[0.98]">
             {chiaNhom ? tr("Ôn tập tổng hợp", "Révision générale", "Mixed review") : tr("Làm bài nhỏ", "Mini-exercice", "Quick check")} <ArrowRight size={15} className="transition-transform duration-200 group-hover:translate-x-1" />
           </button>
         </div>

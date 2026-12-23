@@ -1,10 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowRight, X } from "lucide-react";
+import { ArrowRight, RotateCcw, Trophy, X } from "lucide-react";
 import { supabase } from "../../storageShim.js";
 import { tr } from "../i18n.jsx";
 import { baoXpDoi } from "../xp.js";
 import { NutNghe } from "../docCau.jsx";
+import { OMau, MAU_O, THE_NEN } from "../TheNoiDung.jsx";
+import { NutChinh, NutPhu } from "./chung.jsx";
 import { lapLuot, lapHoiLai, khoa, tron } from "./chonDang.js";
 import { chuGhep } from "./phanTichBang.js";
 import { coNhanGiong, docTatNoi } from "../../screens/student/noiTuVung.jsx";
@@ -61,12 +63,12 @@ function KhungBaiNho({ phanTram, onThoat, children }) {
           <X size={20} />
         </button>
         <p className="m-0 shrink-0 text-sm font-extrabold text-ink">{tr("Bài nhỏ", "Mini-exercice", "Quick check")}</p>
-        <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-surface2" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(phanTram)} aria-label={tr("Tiến độ bài nhỏ", "Progression", "Progress")}>
+        <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(phanTram)} aria-label={tr("Tiến độ bài nhỏ", "Progression", "Progress")}>
           <div className="h-full rounded-full bg-primary transition-[width] duration-500" style={{ width: `${phanTram}%` }} />
         </div>
       </header>
       <div className="mcf-scroll flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-6 sm:px-8">
-        <div className="m-auto w-full max-w-5xl rounded-3xl border border-solid border-line bg-surface p-5 sm:p-8">{children}</div>
+        <div className={`${THE_NEN} m-auto w-full max-w-4xl !rounded-3xl p-5 sm:p-8`}>{children}</div>
       </div>
     </div>, document.body);
 }
@@ -129,22 +131,23 @@ export default function BaiNho({ nhom: nhomVao, tatCa: tatCaVao, nhanCot = { laN
     const dsSai = [...sai.values()].map((x) => x.t);
     return (
       <KhungBaiNho phanTram={100} onThoat={onThoat}><div className="text-center">
-        <p className="m-0 text-base font-extrabold text-ink">{dsSai.length ? tr("Gần được rồi! Ôn thêm mấy từ này nhé:", "Presque ! Révisez encore ces mots :", "Almost! Review these words:") : tr("Tuyệt vời, nhóm này bạn nhớ hết rồi!", "Bravo, vous connaissez tout ce groupe !", "Great, you know this whole group!")}</p>
+        <OMau mau={dsSai.length ? MAU_O.cam : MAU_O.luc} Icon={dsSai.length ? RotateCcw : Trophy} className="mx-auto mb-3 h-14 w-14" />
+        <h2 className="m-0 text-xl font-extrabold text-ink">{dsSai.length ? tr("Gần được rồi! Ôn thêm mấy từ này nhé:", "Presque ! Révisez encore ces mots :", "Almost! Review these words:") : tr("Tuyệt vời, nhóm này bạn nhớ hết rồi!", "Bravo, vous connaissez tout ce groupe !", "Great, you know this whole group!")}</h2>
         {xp > 0 && <p className="m-0 mt-2 inline-flex items-center gap-1 rounded-full bg-warn-soft px-3 py-1 text-sm font-extrabold text-warn">+{xp} XP</p>}
         {dsSai.length > 0 && (
-          <ul className="m-0 mx-auto mt-3 grid max-w-md list-none gap-1.5 p-0 text-left">
+          <ul className="m-0 mx-auto mt-4 grid max-w-md list-none gap-2 p-0 text-left">
             {dsSai.map((t) => (
-              <li key={khoa(t)} className="flex items-center gap-2 rounded-xl bg-surface px-3 py-2 text-sm">
+              <li key={khoa(t)} className="flex items-center gap-2 rounded-2xl bg-surface2 px-3.5 py-2.5 text-[15px]">
                 <NutNghe cau={t.am} /><span lang="fr" className="font-bold text-ink">{t.phap}</span><span className="text-soft">: {t.nghia}</span>
               </li>
             ))}
           </ul>
         )}
-        <div className="mt-4 flex flex-wrap justify-center gap-2">
-          <button type="button" onClick={lamLai} className="cursor-pointer rounded-xl border border-solid border-line bg-surface px-4 py-2 font-sans text-sm font-extrabold text-ink hover:border-primary">{tr("Làm lại", "Recommencer", "Try again")}</button>
-          <button type="button" autoFocus onClick={onXong} className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-0 bg-primary px-4 py-2 font-sans text-sm font-extrabold text-on-primary hover:opacity-90">
+        <div className="mt-6 flex flex-wrap justify-center gap-2.5">
+          <NutPhu onClick={lamLai}><RotateCcw size={15} /> {tr("Làm lại", "Recommencer", "Try again")}</NutPhu>
+          <NutChinh autoFocus onClick={onXong}>
             {nhanTiep} <ArrowRight size={15} />
-          </button>
+          </NutChinh>
         </div>
       </div></KhungBaiNho>
     );

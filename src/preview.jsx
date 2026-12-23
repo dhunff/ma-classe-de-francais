@@ -617,7 +617,7 @@ const API_DAU_THU = (() => {
 import GiaoTrinhA1 from "./screens/giaoTrinh/GiaoTrinhA1.jsx";
 import { MungXongA1 } from "./screens/giaoTrinh/ChungNhanA1.jsx";
 import { GIAO_TRINH_A1 } from "./content/giaoTrinh/a1/index.js";
-import { KhoiGT } from "./screens/giaoTrinh/KhoiGiaoTrinh.jsx";
+import { NoiDungGT } from "./screens/giaoTrinh/KhoiGiaoTrinh.jsx";
 import { KHOI_CD1 } from "./content/giaoTrinh/a1/docCd1.js";
 import { KHOI_CD2 } from "./content/giaoTrinh/a1/docCd2.js";
 import { KHOI_CD3 } from "./content/giaoTrinh/a1/docCd3.js";
@@ -1530,14 +1530,15 @@ function BaiDocThu() {
   const ds = [
     ["a1-cd2-tv-vat-nuoi", "TV vật nuôi"], ["a1-cd4-tv-rau-qua", "TV rau quả"],
     ["a1-cd4-tv-do-uong", "TV đồ uống"], ["a1-cd5-tv-phuong-tien", "TV phương tiện"],
-    ["a1-cd1-tv-chao-hoi", "CĐ1 chào hỏi"], ["a1-cd1-np-dai-tu", "CĐ1 đại từ"], ["a1-cd1-giao-tiep", "CĐ1 giao tiếp"],
+    ["a1-cd1-tv-chao-hoi", "CĐ1 chào hỏi"], ["a1-cd1-np-dai-tu", "CĐ1 đại từ"], ["a1-cd1-giao-tiep", "CĐ1 giao tiếp"], ["a1-cd1-ngu-am", "CĐ1 ngữ âm"], ["a1-cd1-doc-hieu", "CĐ1 đọc hiểu"], ["a1-cd2-np-cest", "CĐ2 c'est"],
+    ["a1-cd1-tu-danh-gia", "CĐ1 tự đánh giá"], ["a1-cd1-tong-ket", "CĐ1 tổng kết"], ["a1-cd4-np-so-luong", "CĐ4 số lượng"],
   ];
   return (
     <div className="mx-auto max-w-3xl p-4">
       <div className="mb-3 flex flex-wrap gap-3 text-sm font-bold text-ink">
         {ds.map(([m, t]) => <label key={m} className="flex items-center gap-1.5"><input type="radio" checked={ma === m} onChange={() => setMa(m)} /> {t}</label>)}
       </div>
-      {khoi.map((k, i) => <KhoiGT key={ma + i} k={k} ma={ma} />)}
+      <div className="grid gap-4"><NoiDungGT khoi={khoi} ma={ma} tuVung={/-tv-/.test(ma)} /></div>
     </div>
   );
 }

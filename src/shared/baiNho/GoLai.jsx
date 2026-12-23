@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Lightbulb } from "lucide-react";
+import { Lightbulb, Keyboard } from "lucide-react";
 import { tr } from "../i18n.jsx";
 import { phat } from "../amThanh.js";
 import { docCau, NutNghe } from "../docCau.jsx";
 import { KhungDang, NutTiep, NutChinh, NutPhu, BaoKetQua, ChamTienDo, KhungDe, mauNhan } from "./chung.jsx";
+import { MAU_O } from "../TheNoiDung.jsx";
 import { bienThe, chamGo } from "./phanTichBang.js";
 
 /* Dạng 4, gõ lại từ: hiện nghĩa và phát âm, gõ từ tiếng Pháp.
@@ -41,17 +42,17 @@ export default function GoLai({ tu, nhanCot, onXong, hoiLai }) {
   };
   const loDan = m.v.slice(0, goiY) + (goiY < m.v.length ? "…" : "");
   return (
-    <KhungDang ten={tr("Gõ lại từ", "Écrivez le mot", "Type the word")} hoiLai={hoiLai} onPhim={onPhim}
+    <KhungDang Icon={Keyboard} mau={MAU_O.cam} ten={tr("Gõ lại từ", "Écrivez le mot", "Type the word")} hoiLai={hoiLai} onPhim={onPhim}
       huongDan={tr("Nghe, đọc nghĩa rồi gõ từ tiếng Pháp. Nhấn Enter để kiểm tra.", "Écoutez, lisez le sens, puis écrivez le mot. Entrée pour vérifier.", "Listen, read the meaning, type the French. Enter to check.")}>
       <ChamTienDo tong={muc.length} dang={k} />
       <KhungDe>
         {!nhanCot.laNghia && nhanCot.doi && <span className="text-xs font-bold text-soft">{nhanCot.doi}</span>}
         <span className="flex flex-wrap items-center justify-center gap-1 text-xl font-extrabold text-ink"><span lang={nhanCot.doiPhap ? "fr" : undefined}>{m.t.nghia}</span><NutNghe cau={m.t.am} lon /></span>
-        {m.t.nguCanh && <span className={"rounded-full px-2.5 py-0.5 text-[11px] font-bold " + mauNhan(m.t.nguCanh)}>{m.t.nguCanh}</span>}
+        {m.t.nguCanh && <span className={"rounded-full px-2.5 py-0.5 text-xs font-bold " + mauNhan(m.t.nguCanh)}>{m.t.nguCanh}</span>}
       </KhungDe>
       <input ref={o} lang="fr" value={go} onChange={(e) => setGo(e.target.value)} readOnly={!!kq} autoComplete="off" autoCapitalize="off" spellCheck={false}
         aria-label={tr("Từ tiếng Pháp", "Mot en français", "French word")} placeholder={tr("Gõ từ tiếng Pháp…", "Écrivez en français…", "Type in French…")}
-        className={"w-full rounded-2xl border-2 border-solid bg-surface px-4 py-3 text-center font-sans text-xl font-bold text-ink outline-none transition-[border-color,box-shadow] "
+        className={"w-full rounded-2xl border-2 border-solid bg-surface px-4 py-3.5 text-center font-sans text-xl font-bold text-ink outline-none transition-[border-color,box-shadow] "
           + (kq === "dung" || kq === "dau" || kq === "maoTu" ? "border-ok" : kq ? "border-danger" : "border-line focus:border-primary focus:ring-4 focus:ring-primary/15")} />
       {goiY > 0 && !kq && <p lang="fr" className="m-0 mt-2 text-sm font-bold tracking-wide text-primary">{loDan}</p>}
       {!kq && (

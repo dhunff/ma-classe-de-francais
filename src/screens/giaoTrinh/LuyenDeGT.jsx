@@ -2,6 +2,7 @@ import React from "react";
 import { Clock, UserRound, MessageCircleQuestion, Info, Lightbulb, Quote, Link2, LifeBuoy, Mic, PenLine, Headphones, BookOpen, FileText } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { NutNghe } from "../../shared/docCau.jsx";
+import { OMau, MAU_O } from "../../shared/TheNoiDung.jsx";
 
 /* Bài « Luyện đề » của Giáo trình (18/12/2026, chủ dự án gửi ảnh bài « Nói phần 1: Entretien dirigé »: « dày đặc
  * chữ, thiết kế lại cho phân tầng rõ, dễ quét mắt »). KHÔNG đổi dữ liệu: các khối `doan` của bài vẫn là HTML soạn từ
@@ -25,9 +26,9 @@ const tachChu = (t) => { const m = /^([a-h])\)\s*(.+)$/i.exec(t || ""); return m
 export function DauMuc({ tieuDe, phu }) {
   const [chu, ten] = tachChu(tieuDe);
   return (
-    <div className="mb-3 flex items-center gap-2.5">
-      {chu && <span aria-hidden className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-primary text-sm font-extrabold uppercase text-on-primary">{chu}</span>}
-      <h3 className="m-0 text-[17px] font-extrabold leading-tight text-ink">{ten}</h3>
+    <div className="mb-3.5 flex items-center gap-3">
+      <OMau mau={MAU_O.xanh} Icon={chu ? null : FileText} className="h-10 w-10 [&>svg]:h-5 [&>svg]:w-5">{chu && <span className="-mt-0.5 block text-base uppercase">{chu}</span>}</OMau>
+      <h3 className="m-0 min-w-0 text-base font-extrabold leading-snug text-ink">{ten}</h3>
       {phu && <span className="rounded-full bg-surface2 px-2.5 py-0.5 text-xs font-bold text-soft">{phu}</span>}
     </div>
   );
@@ -55,7 +56,7 @@ export function MetaLuyenDe({ ten }) {
   const Icon = ky[1];
   return (
     <div className="-mt-1 mb-5 flex flex-wrap items-center gap-2">
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-primary"><Icon size={13} />{ky[2]} · DELF A1</span>
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-xs font-extrabold text-primary"><Icon size={13} />{ky[2]} · DELF A1</span>
       {phan && <span className="inline-flex items-center rounded-full border border-solid border-line bg-surface px-3 py-1 text-xs font-extrabold text-ink">{tr(`Phần ${phan[1]}/3`, `Partie ${phan[1]}/3`, `Part ${phan[1]}/3`)}</span>}
     </div>
   );
@@ -80,8 +81,8 @@ function DeYeuCau({ tieuDe, con }) {
             const than = el.innerHTML.replace(/^\s*<strong>[^<]*<\/strong>\s*/, "");
             const fr = /<em>([\s\S]*?)<\/em>/.exec(than);
             return (
-              <div key={i} className="rounded-2xl border-0 border-l-4 border-solid border-warn bg-warn-soft px-4 py-3">
-                <p className="m-0 mb-1 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide text-ink"><Quote size={13} />{nhan}</p>
+              <div key={i} className="rounded-2xl bg-warn-soft px-4 py-3">
+                <p className="m-0 mb-1 flex items-center gap-1.5 text-xs font-extrabold text-ink"><Quote size={13} />{nhan}</p>
                 {fr ? (
                   <>
                     <p lang="fr" className="m-0 text-[15px] font-semibold italic leading-relaxed text-ink">{chuThuan(fr[1])}<NutNghe cau={chuThuan(fr[1])} /></p>
@@ -101,7 +102,7 @@ function DeYeuCau({ tieuDe, con }) {
                     <li key={j} className="rounded-2xl border border-solid border-line bg-surface2/60 p-3.5">
                       <span className="mb-2 flex items-center gap-2">
                         <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary"><Icon size={16} /></span>
-                        {nhan && <span className="text-xs font-extrabold uppercase tracking-wide text-soft">{nhan}</span>}
+                        {nhan && <span className="text-xs font-extrabold text-soft">{nhan}</span>}
                       </span>
                       {/* Nhãn thẻ đã nói « Câu hỏi thường gặp » thì bỏ chữ đó ở đầu nội dung cho khỏi lặp. */}
                       <span className="block text-sm leading-relaxed text-ink [&_strong]:font-extrabold" dangerouslySetInnerHTML={{ __html: nhan && x.innerHTML.toLowerCase().startsWith(nhan.toLowerCase() + ":") ? x.innerHTML.slice(nhan.length + 1).trim().replace(/^./, (c) => c.toUpperCase()) : x.innerHTML }} />
@@ -185,7 +186,7 @@ function CauNoi({ tieuDe, con }) {
       <div className="grid gap-4">
         {nhom.filter((n) => n[2].length).map(([Icon, nhan, ds, mau], i) => (
           <div key={i}>
-            {nhan && <p className="m-0 mb-2 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide text-soft"><Icon size={13} />{nhan}</p>}
+            {nhan && <p className="m-0 mb-2 flex items-center gap-1.5 text-xs font-extrabold text-soft"><Icon size={13} />{nhan}</p>}
             <div className="flex flex-wrap gap-2">
               {ds.map((c, j) => (
                 <span key={j} lang="fr" className={"inline-flex items-center rounded-full py-1 pl-3 pr-1 text-sm font-semibold " + mau}>
@@ -206,7 +207,7 @@ export function BangTieuChi({ k }) {
       <table className="w-full border-collapse text-sm">
         <thead>
           <tr className="bg-surface2">
-            {k.cot.map((c, i) => <th key={i} className="px-4 py-2.5 text-left text-xs font-extrabold uppercase tracking-wide text-soft">{c}</th>)}
+            {k.cot.map((c, i) => <th key={i} className="px-4 py-2.5 text-left text-xs font-extrabold text-soft">{c}</th>)}
           </tr>
         </thead>
         <tbody>
@@ -228,14 +229,14 @@ function DoanNhan({ nhan, than }) {
   if (fr && /lời dẫn|^đề$|thẻ thí sinh|consigne/i.test(nhan)) {
     const chu = chuThuan(fr[1]);
     return (
-      <div className="rounded-2xl border-0 border-l-4 border-solid border-warn bg-warn-soft px-4 py-3">
-        <p className="m-0 mb-1 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide text-ink"><Quote size={13} />{nhan}</p>
+      <div className="rounded-2xl bg-warn-soft px-4 py-3">
+        <p className="m-0 mb-1 flex items-center gap-1.5 text-xs font-extrabold text-ink"><Quote size={13} />{nhan}</p>
         <p lang="fr" className="m-0 text-[15px] font-semibold italic leading-relaxed text-ink">{chu}{chu.length < 600 && <NutNghe cau={chu} />}</p>
       </div>
     );
   }
   return (
-    <div className="flex gap-3 rounded-2xl border-0 border-l-4 border-solid border-warn bg-warn-soft px-4 py-3">
+    <div className="flex gap-3 rounded-2xl bg-warn-soft px-4 py-3">
       <Lightbulb size={18} className="mt-0.5 shrink-0 text-warn" />
       <p className="m-0 text-sm leading-relaxed text-ink"><strong className="font-extrabold">{nhan}:</strong> <DongPill html={than} /></p>
     </div>
@@ -246,7 +247,7 @@ function DoanNhan({ nhan, than }) {
 function LoiGiamKhao({ nhan, cau }) {
   return (
     <div className="rounded-2xl border border-solid border-line bg-surface">
-      <p className="m-0 flex items-center gap-2 border-0 border-b border-solid border-line px-4 py-2.5 text-xs font-extrabold uppercase tracking-wide text-soft"><UserRound size={14} />{nhan}</p>
+      <p className="m-0 flex items-center gap-2 border-0 border-b border-solid border-line px-4 py-2.5 text-xs font-extrabold text-soft"><UserRound size={14} />{nhan}</p>
       <ul className="m-0 grid list-none gap-0 p-2">
         {cau.map((c, j) => (
           <li key={j} className="flex items-center gap-2 rounded-xl px-2 py-1.5 hover:bg-surface2">
@@ -263,7 +264,7 @@ function LoiGiamKhao({ nhan, cau }) {
 function TaiLieu({ html, nhan, nghe = false }) {
   return (
     <div className="rounded-2xl border border-solid border-line bg-surface2/50 p-4">
-      <p className="m-0 mb-2 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide text-soft"><FileText size={13} />{nhan || tr("Tài liệu", "Document", "Document")}{nghe && <NutNghe cau={chuThuan(html)} />}</p>
+      <p className="m-0 mb-2 flex items-center gap-1.5 text-xs font-extrabold text-soft"><FileText size={13} />{nhan || tr("Tài liệu", "Document", "Document")}{nghe && <NutNghe cau={chuThuan(html)} />}</p>
       <div lang="fr" className="text-[15px] leading-[1.75] text-ink [&_p]:m-0 [&_p+p]:mt-2 [&_ul]:my-2 [&_ul]:pl-5" dangerouslySetInnerHTML={{ __html: html.replace(/<\/?em>/g, "") }} />
     </div>
   );
@@ -319,7 +320,7 @@ function DoanDe({ tieuDe, con, html }) {
       if (em) {
         const chu = chuThuan(em[1]);
         phan.push(chu.length < 240
-          ? <p key={i} lang="fr" className="m-0 rounded-2xl border-0 border-l-4 border-solid border-warn bg-warn-soft px-4 py-3 text-[15px] font-semibold italic leading-relaxed text-ink">{chu}<NutNghe cau={chu} /></p>
+          ? <p key={i} lang="fr" className="m-0 rounded-2xl bg-warn-soft px-4 py-3 text-[15px] font-semibold italic leading-relaxed text-ink">{chu}<NutNghe cau={chu} /></p>
           : /mẫu/i.test(tieuDe || "") ? <TaiLieu key={i} html={el.outerHTML} nhan={tr("Bài mẫu", "Modèle", "Model answer")} nghe /> : <TaiLieu key={i} html={el.outerHTML} />);
         continue;
       }

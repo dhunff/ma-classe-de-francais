@@ -202,15 +202,15 @@ export function GhiNhoNhanh({ html }) {
   }, [html]);
   if (!ds) return null;
   return (
-    <section className="my-4 rounded-2xl border border-solid border-primary/20 bg-primary-soft/50 p-4">
+    <section className="my-4 rounded-2xl bg-primary-soft p-4">
       <p className="m-0 mb-3 flex items-center gap-2 text-sm font-extrabold text-primary">
         <span className="grid h-7 w-7 place-items-center rounded-full bg-surface text-primary shadow-sm"><Lightbulb size={15} /></span>
         {tr("Ghi nhớ nhanh", "À retenir", "Quick recap")}
       </p>
       <ul className="m-0 grid list-none gap-2.5 p-0" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 15rem), 1fr))" }}>
         {ds.map((q, k) => (
-          <li key={k} className="mcf-rise flex gap-2.5 rounded-xl border border-solid border-line bg-surface p-3" style={treThe(k)}>
-            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-primary text-[11px] font-black text-on-primary">{k + 1}</span>
+          <li key={k} className="mcf-rise flex gap-2.5 rounded-2xl bg-surface p-3.5" style={treThe(k)}>
+            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-primary text-xs font-extrabold text-on-primary">{k + 1}</span>
             <div className="min-w-0 flex-1">
               {q.nhan && <p className="m-0 mb-1 text-[13px] font-extrabold text-ink">{q.nhan}</p>}
               <ThanQuyTac html={q.than} />

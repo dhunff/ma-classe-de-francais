@@ -1,7 +1,9 @@
 import React, { useState } from "react";
 import { tr } from "../i18n.jsx";
 import { NutNghe } from "../docCau.jsx";
+import { Mic } from "lucide-react";
 import { KhungDang, NutTiep, ChamTienDo, KhungDe } from "./chung.jsx";
+import { MAU_O } from "../TheNoiDung.jsx";
 import { bienThe } from "./phanTichBang.js";
 import { LuotNoi } from "../../screens/student/noiTuVung.jsx";
 
@@ -16,7 +18,7 @@ export default function NoiTheo({ tu, onXong, hoiLai }) {
   const t = tu[k];
   const tiep = () => { if (k + 1 >= tu.length) onXong([]); else { setXong(null); setK(k + 1); } };
   return (
-    <KhungDang ten={tr("Nói theo", "Répétez", "Say it")} hoiLai={hoiLai}
+    <KhungDang Icon={Mic} mau={MAU_O.cam} ten={tr("Nói theo", "Répétez", "Say it")} hoiLai={hoiLai}
       huongDan={tr("Nghe mẫu rồi đọc to từ này. Không tiện nói thì bấm « Bỏ qua ».", "Écoutez puis dites le mot à voix haute. Sinon, passez.", "Listen, then say the word aloud. Or skip.")}>
       <ChamTienDo tong={tu.length} dang={k} />
       <KhungDe><span className="flex items-center gap-1"><span lang="fr" className="text-2xl font-extrabold text-ink">{bienThe(t.phap)[0] || t.phap}</span><NutNghe cau={t.am} lon /></span><span className="text-sm text-soft">{t.nghia}</span></KhungDe>

@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from "react";
-import { Delete, RotateCcw } from "lucide-react";
+import { Delete, RotateCcw, Puzzle } from "lucide-react";
 import { tr } from "../i18n.jsx";
 import { phat } from "../amThanh.js";
 import { docCau } from "../docCau.jsx";
-import { KhungDang, NutTiep, NutChinh, NutPhu, BaoKetQua, ChamTienDo, KhungDe } from "./chung.jsx";
+import { O_BAM, O_NGHI, KhungDang, NutTiep, NutChinh, NutPhu, BaoKetQua, ChamTienDo, KhungDe } from "./chung.jsx";
+import { MAU_O } from "../TheNoiDung.jsx";
 import { tron } from "./chonDang.js";
 import { chuGhep } from "./phanTichBang.js";
 
@@ -91,7 +92,7 @@ export default function GhepChu({ tu, tatCa, nhanCot, onXong, hoiLai }) {
           const id = chon[n++];
           return (
             <span key={i} className={"grid h-9 w-6 place-items-center rounded-lg border-2 border-solid text-base font-extrabold sm:h-10 sm:w-8 sm:text-lg "
-              + (kq === "dung" ? "border-ok bg-ok-soft text-ok" : kq === "sai" ? "border-danger bg-danger-soft text-danger" : id != null ? "border-primary bg-primary-soft text-primary" : "border-dashed border-line bg-surface text-soft")}>
+              + (kq === "dung" ? "border-ok bg-ok-soft text-ok" : kq === "sai" ? "border-danger bg-danger-soft text-danger" : id != null ? "border-primary bg-primary-soft text-primary" : "border-dashed border-primary/40 bg-surface text-soft")}>
               {id != null ? oCua(id).chu : ""}
             </span>
           );
@@ -106,7 +107,7 @@ export default function GhepChu({ tu, tatCa, nhanCot, onXong, hoiLai }) {
   }
 
   return (
-    <KhungDang ten={tr("Ghép chữ", "Reconstituez le mot", "Build the word")} hoiLai={hoiLai} onPhim={onPhim}
+    <KhungDang Icon={Puzzle} mau={MAU_O.tim} ten={tr("Ghép chữ", "Reconstituez le mot", "Build the word")} hoiLai={hoiLai} onPhim={onPhim}
       huongDan={tr("Xếp các ô thành từ tiếng Pháp. Có ô thừa.", "Formez le mot en français. Attention, il y a des cases en trop.", "Build the French word. Some tiles are extra.")}>
       <ChamTienDo tong={muc.length} dang={k} />
       <KhungDe>
@@ -119,8 +120,8 @@ export default function GhepChu({ tu, tatCa, nhanCot, onXong, hoiLai }) {
           const da = chon.includes(x.id);
           return (
             <button key={x.id} type="button" onClick={() => dat(x)} disabled={da || !!kq}
-              className={"min-w-[44px] cursor-pointer rounded-xl border-2 border-b-4 border-solid px-3 py-2 font-sans text-lg font-extrabold transition-transform active:translate-y-0.5 disabled:cursor-default "
-                + (da ? "border-line bg-surface2 text-transparent" : "border-line bg-surface text-ink hover:border-primary hover:text-primary disabled:opacity-60")}>
+              className={O_BAM + " min-h-[48px] min-w-[48px] cursor-pointer px-3 py-2 text-lg font-extrabold transition-transform active:translate-y-0.5 disabled:cursor-default "
+                + (da ? "border-line bg-surface2 text-transparent" : O_NGHI + " disabled:opacity-60")}>
               {x.chu}
             </button>
           );

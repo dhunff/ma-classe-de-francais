@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Volume2 } from "lucide-react";
+import { Volume2, Headphones, BookOpen } from "lucide-react";
 import { tr } from "../i18n.jsx";
 import { phat } from "../amThanh.js";
 import { docCau, NutNghe } from "../docCau.jsx";
 import { KhungDang, NutTiep, BaoKetQua, ChamTienDo, PhuongAn, KhungDe } from "./chung.jsx";
+import { MAU_O } from "../TheNoiDung.jsx";
 import { nhieu, tron } from "./chonDang.js";
 
 /* Dạng 2, nghe và chọn (`kieu` "nghe"): chỉ phát âm, không hiện chữ; chọn trong 4 thẻ, xen kẽ thẻ
@@ -40,7 +41,7 @@ export default function NgheChon({ tu, nhom, tatCa, nhanCot, onXong, hoiLai, kie
   const laNghe = kieu === "nghe";
   const hoiNghia = !m.hienChu && !nhanCot.laNghia && nhanCot.doi ? `${nhanCot.doi}?` : tr("Nghĩa là gì?", "Quel sens ?", "What does it mean?");
   return (
-    <KhungDang ten={laNghe ? tr("Nghe và chọn", "Écoutez et choisissez", "Listen and choose") : tr("Đọc và chọn nghĩa", "Lisez et choisissez", "Read and choose")}
+    <KhungDang Icon={laNghe ? Headphones : BookOpen} mau={MAU_O.troi} ten={laNghe ? tr("Nghe và chọn", "Écoutez et choisissez", "Listen and choose") : tr("Đọc và chọn nghĩa", "Lisez et choisissez", "Read and choose")}
       hoiLai={hoiLai} onPhim={onPhim}
       huongDan={laNghe ? (m.hienChu ? tr("Bạn nghe thấy từ nào?", "Quel mot entendez-vous ?", "Which word do you hear?") : hoiNghia) : hoiNghia}>
       <ChamTienDo tong={muc.length} dang={k} />

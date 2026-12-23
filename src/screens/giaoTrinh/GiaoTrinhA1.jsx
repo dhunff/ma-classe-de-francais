@@ -7,13 +7,13 @@ import { tr } from "../../shared/i18n.jsx";
 import { phat } from "../../shared/amThanh.js";
 import { Leon } from "../../shared/leon.jsx";
 import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
-import { DauThe, MAU_O, OMau, THE_BAM } from "../../shared/TheNoiDung.jsx";
+import { DauThe, MAU_O, OMau, THE_BAM, THE_NEN } from "../../shared/TheNoiDung.jsx";
 import { NutNghe } from "../../shared/docCau.jsx";
 import { GIAO_TRINH_A1 } from "../../content/giaoTrinh/a1/index.js";
 import { tienTrinhGiaoTrinh, moDuoc, batDauTuDiem } from "../../shared/tienTrinhGiaoTrinh.js";
 import { tiLe } from "../../shared/tienTrinhLuyenTap.js";
 import { docGiaoTrinh, datDoiTuong, datBatDau, danhDauDoc, luuTuDanhGia } from "../../shared/giaoTrinhDuLieu.js";
-import { KhoiGT, luuYGT } from "./KhoiGiaoTrinh.jsx";
+import { NoiDungGT, luuYGT } from "./KhoiGiaoTrinh.jsx";
 import PhieuTongKet from "./PhieuTongKet.jsx";
 import { MungXongA1 } from "./ChungNhanA1.jsx";
 import { gomLuyenDe, MetaLuyenDe } from "./LuyenDeGT.jsx";
@@ -226,7 +226,6 @@ function ThongBaoMoKhoa({ ten, loai, onVao, onDong }) {
 }
 const nutPhu = "inline-flex cursor-pointer items-center gap-1 rounded-full border border-solid border-line bg-surface py-2 pl-2.5 pr-4 font-sans text-sm font-bold text-ink transition-colors hover:border-primary hover:text-primary";
 
-const VachXong = () => <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-ok" />;
 function DauBai({ tt }) {
   if (tt === "xong") return (
     <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-ok text-white shadow-[inset_0_-3px_0_rgba(0,0,0,0.18),0_4px_10px_-4px_rgba(0,0,0,0.35)]">
@@ -721,8 +720,9 @@ function TrangBai({ o, hist, du, doiTuong, chuDe, soCd, luu, onBack, onMoBai, on
   const laLuyenDe = o.bai.nhom === "luyenDe";
   const coPhai = khoiPhai.length > 0 || o.baiTap.length > 0 || !!o.bai.exam;
   // Bài luyện đề: mẹo chép lời thoại thành bong bóng, mẹo « 1. … 2. … » thành danh sách (luuYGT).
-  const dungKhoi = (k, i) => k.loai === "luuY" ? ((laLuyenDe && luuYGT(k)) ? <React.Fragment key={i}>{luuYGT(k)}</React.Fragment> : <MeoLeon key={i} k={k} />)
-    : <KhoiGT key={i} k={k} ma={o.bai.ma} tuVung={/-tv-/.test(o.bai.ma)} daLam={daLamHet} tuDanhGia={du.tuDanhGia[o.bai.ma]} onLuuTuDanhGia={(muc) => onLuuTuDanhGia(o.bai.ma, muc)} />;
+  const noiDung = (ds) => <NoiDungGT khoi={ds} ma={o.bai.ma} tuVung={/-tv-/.test(o.bai.ma)} daLam={daLamHet} tuDanhGia={du.tuDanhGia[o.bai.ma]}
+    onLuuTuDanhGia={(muc) => onLuuTuDanhGia(o.bai.ma, muc)}
+    dungRieng={(k) => (k.loai === "luuY" ? ((laLuyenDe && luuYGT(k)) || <MeoLeon k={k} />) : null)} />;
 
   /* Thanh dưới: vị trí bài trong chủ đề (« Phần 2/9 »), chủ dự án yêu cầu hiện 11/12. */
   const dsBai = chuDe?.bai ?? [];
@@ -739,8 +739,8 @@ function TrangBai({ o, hist, du, doiTuong, chuDe, soCd, luu, onBack, onMoBai, on
   );
 
   const theBaiTap = o.baiTap.length > 0 && (
-    <section className="rounded-3xl border border-solid border-line bg-surface p-4">
-      <h3 className="m-0 mb-3 flex items-center gap-2 text-base font-extrabold text-ink"><ClipboardCheck size={18} className="text-primary" /> {tr("Bài tập thực hành", "Exercices pratiques", "Practice")}</h3>
+    <section className={`${THE_NEN} min-w-0 !rounded-3xl p-4 sm:p-5`}>
+      <DauThe mau={MAU_O.xanh} Icon={ClipboardCheck} tieuDe={tr("Bài tập thực hành", "Exercices pratiques", "Practice")} className="mb-3.5" />
       <ol className="m-0 grid list-none gap-2.5 p-0">
         {o.baiTap.map((ex) => {
           const daLam = (hist[ex.id]?.tries ?? 0) > 0;
@@ -748,8 +748,7 @@ function TrangBai({ o, hist, du, doiTuong, chuDe, soCd, luu, onBack, onMoBai, on
           const xong = daLam && !kem;
           const soCau = ex.questions?.length || 0;
           return (
-            <li key={ex.id} className={"relative overflow-hidden rounded-2xl border border-solid p-3.5 " + (xong ? "border-ok/30 bg-ok-soft/50" : kem ? "border-danger/30 bg-danger-soft/40" : "border-line bg-surface2/60")}>
-              {xong && <VachXong />}
+            <li key={ex.id} className={"rounded-2xl p-3.5 " + (kem ? "bg-danger-soft" : "bg-surface2")}>
               <div className="flex items-start gap-3">
                 <DauBai tt={xong ? "xong" : "hienTai"} />
                 <div className="min-w-0 flex-1">
@@ -762,7 +761,7 @@ function TrangBai({ o, hist, du, doiTuong, chuDe, soCd, luu, onBack, onMoBai, on
                 </div>
               </div>
               <button type="button" onClick={() => onMoBai(ex)}
-                className={"mt-3 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl py-2.5 font-sans text-sm font-extrabold transition-colors " + (xong ? "border-0 bg-ok text-white hover:opacity-90" : kem ? "border-0 bg-danger text-white" : "border-0 bg-primary text-on-primary hover:opacity-90")}>
+                className={"mt-3 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-2xl py-2.5 font-sans text-sm font-extrabold transition-colors " + (xong ? "border border-solid border-line bg-surface text-ink hover:border-primary" : kem ? "border-0 bg-danger text-white" : "border-0 bg-primary text-on-primary hover:opacity-90")}>
                 {daLam ? <><RotateCcw size={15} strokeWidth={2.5} /> {tr("Làm lại", "Refaire", "Redo")}</> : <>{tr("Bắt đầu", "Commencer", "Start")} <ArrowRight size={15} /></>}
               </button>
             </li>
@@ -784,8 +783,8 @@ function TrangBai({ o, hist, du, doiTuong, chuDe, soCd, luu, onBack, onMoBai, on
       )}
       {khoiTrai.length > 0 && (laLuyenDe
         /* Bài luyện đề (18/12): khối nhận dạng được thành thẻ, mỗi mục cách nhau rõ (LuyenDeGT.jsx). */
-        ? <article className="grid gap-7 rounded-3xl border border-solid border-line bg-surface p-5 sm:p-6">{gomLuyenDe(khoiTrai).map((m, i) => m.dung ? <React.Fragment key={i}>{m.dung}</React.Fragment> : <div key={i} className="-my-4">{dungKhoi(m.k, i)}</div>)}</article>
-        : <article className="rounded-3xl border border-solid border-line bg-surface p-5">{khoiTrai.map(dungKhoi)}</article>)}
+        ? <article className="grid min-w-0 gap-4">{gomLuyenDe(khoiTrai).map((m, i) => m.dung ? <div key={i} className={`${THE_NEN} min-w-0 !rounded-3xl p-4 sm:p-5`}>{m.dung}</div> : <React.Fragment key={i}>{noiDung([m.k])}</React.Fragment>)}</article>
+        : <article className="grid min-w-0 gap-4">{noiDung(khoiTrai)}</article>)}
       {laPhieu && khoi.length > 0 && (
         <button type="button" onClick={() => { phat("bam"); setMoPhieu(true); }}
           className="group flex w-full cursor-pointer items-center gap-3 rounded-3xl border border-solid border-primary/30 bg-primary-soft p-4 text-left font-sans transition-colors hover:border-primary">
@@ -803,18 +802,7 @@ function TrangBai({ o, hist, du, doiTuong, chuDe, soCd, luu, onBack, onMoBai, on
   );
   const phai = coPhai && (
     <aside className="grid min-w-0 content-start gap-4 lg:sticky lg:top-0">
-      {khoiPhai.length > 0 && (
-        <section className="rounded-3xl border border-solid border-line bg-surface p-4">
-          <div className="flex items-center gap-2.5">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-warn-soft"><Leon cam="dau" size={30} /></span>
-            <div className="min-w-0">
-              <h3 className="m-0 text-base font-extrabold leading-tight text-ink">{tr("Góc ngữ cảnh", "Coin contexte", "Context corner")}</h3>
-              <p className="m-0 text-xs font-semibold text-soft">{tr("Văn hoá và mẹo dùng từ như người Pháp", "Culture et usages des Français", "Culture and real-life usage")}</p>
-            </div>
-          </div>
-          <div className="[&>*:last-child]:mb-0">{khoiPhai.map(dungKhoi)}</div>
-        </section>
-      )}
+      {khoiPhai.length > 0 && noiDung(khoiPhai)}
       {theBaiTap}
       {o.bai.exam && (
         <p className="m-0 rounded-2xl bg-warn-soft p-4 text-sm text-ink">
@@ -865,8 +853,8 @@ function DongMeo({ x, i }) {
   const manh = x.split(/«\s*([^»]+?)\s*»/);
   const nhan = nhanMeo(x);
   return (
-    <li className="mcf-rise list-none rounded-xl border border-solid border-warn/20 bg-surface/70 px-3 py-2.5 transition-[background-color,border-color] duration-150 hover:border-warn/50 hover:bg-surface" style={{ "--mcf-delay": `${i * 60}ms` }}>
-      {nhan && <span className={"mb-1.5 inline-block rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide " + nhan[1]}>{nhan[0]}</span>}
+    <li className="mcf-rise list-none rounded-2xl bg-warn-soft px-3.5 py-3" style={{ "--mcf-delay": `${i * 60}ms` }}>
+      {nhan && <span className={"mb-1.5 inline-block rounded-full px-2 py-0.5 text-xs font-extrabold " + nhan[1]}>{nhan[0]}</span>}
       <p className="m-0 flex gap-2 text-sm leading-[1.7] text-ink">
         <span aria-hidden className="mt-[0.55em] h-1.5 w-1.5 shrink-0 rounded-full bg-warn" />
         <span className="min-w-0">
@@ -880,13 +868,13 @@ function DongMeo({ x, i }) {
 }
 function MeoLeon({ k }) {
   return (
-    <div className="my-3 rounded-2xl border border-solid border-warn/30 bg-warn-soft p-3">
-      <div className="mb-2.5 flex items-center gap-2.5">
-        <Leon cam="nhay-mat" size={40} className="shrink-0" />
-        <p className="m-0 text-sm font-extrabold text-ink">{k.tieuDe ? k.tieuDe : tr("Mẹo của Léon", "L'astuce de Léon", "Léon's tip")}</p>
+    <section className={`${THE_NEN} min-w-0 !rounded-3xl p-4 sm:p-5`}>
+      <div className="mb-3.5 flex items-center gap-3">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-warn-soft"><Leon cam="dau" size={32} /></span>
+        <h2 className="m-0 text-base font-extrabold leading-snug text-ink">{k.tieuDe ? k.tieuDe : tr("Mẹo của Léon", "L'astuce de Léon", "Léon's tip")}</h2>
       </div>
-      <ul className="m-0 grid gap-2 p-0">{k.ds.map((x, i) => <DongMeo key={i} x={x} i={i} />)}</ul>
-    </div>
+      <ul className="m-0 grid gap-2.5 p-0">{k.ds.map((x, i) => <DongMeo key={i} x={x} i={i} />)}</ul>
+    </section>
   );
 }
 

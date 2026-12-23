@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { ArrowRight, Check, X, RotateCcw } from "lucide-react";
 import { tr } from "../i18n.jsx";
+import { OMau, MAU_O } from "../TheNoiDung.jsx";
 
 /* Phần giao diện chung của các dạng bài nhỏ (10/12). Mọi dạng nhận cùng một giao diện:
  *   ({ tu, tatCa, nhom, nhanCot, o, onXong(tuSai) })
@@ -8,8 +9,13 @@ import { tr } from "../i18n.jsx";
  * o: ô đích (chỉ « Xếp vào nhóm »); onXong nhận MẢNG từ đã sai (rỗng nếu đúng hết).
  * Tiến độ: thanh + « x/y » (11/12, chủ dự án yêu cầu cùng kiểu với « Nối cặp »). */
 
+/* Ô bấm chung của mọi dạng (23/12, chủ dự án: « làm lại thiết kế … làm bài ở giáo trình cho đồng bộ »): một bo góc, một
+   độ dày viền. Dạng chỉ thêm kích thước và màu trạng thái. */
+export const O_BAM = "rounded-2xl border-2 border-solid font-sans";
+export const O_NGHI = "border-line bg-surface text-ink hover:border-primary/60 hover:bg-primary-soft/40";
+
 /* Khung một hoạt động: tự lấy tiêu điểm để phím (Enter, 1 đến 4) chỉ tác động lên bài đang làm. */
-export function KhungDang({ ten, huongDan, hoiLai, onPhim, children }) {
+export function KhungDang({ ten, Icon, mau = MAU_O.xanh, huongDan, hoiLai, onPhim, children }) {
   const ref = useRef(null);
   useEffect(() => {
     const el = ref.current;
@@ -30,12 +36,17 @@ export function KhungDang({ ten, huongDan, hoiLai, onPhim, children }) {
   };
   return (
     <div ref={ref} tabIndex={-1} onKeyDown={phim} className="outline-none">
+      <div className="flex items-center gap-3">
+        <OMau mau={mau} Icon={Icon} className="h-11 w-11 [&>svg]:h-5 [&>svg]:w-5" />
+        <div className="min-w-0 flex-1">
       <div className="flex flex-wrap items-center gap-2">
-        <p className="m-0 text-base font-extrabold text-ink">{ten}</p>
+        <h2 className="m-0 text-lg font-extrabold leading-snug text-ink">{ten}</h2>
         {hoiLai && <span className="inline-flex items-center gap-1 rounded-full bg-warn-soft px-2.5 py-0.5 text-xs font-extrabold text-warn"><RotateCcw size={12} />{tr("Hỏi lại từ vừa sai", "Mot à revoir", "Second chance")}</span>}
       </div>
       {huongDan && <p className="m-0 mt-0.5 text-sm text-soft">{huongDan}</p>}
-      <div className="mt-3">{children}</div>
+        </div>
+      </div>
+      <div className="mt-5">{children}</div>
     </div>
   );
 }
@@ -71,21 +82,21 @@ export function BaoKetQua({ dung, children }) {
 }
 
 /* Tiến độ trong một hoạt động nhiều mục: thanh + « x/y » (mục đã xong / tổng). */
-export function ChamTienDo({ tong, dang }) {
+export function ChamTienDo({ tong, dang, nhan }) {
   if (tong <= 1) return null;
   return (
-    <div className="mb-3 flex items-center gap-3">
-      <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface2" aria-hidden="true">
+    <div className="mb-4 flex items-center gap-3">
+      <div className="h-2 flex-1 overflow-hidden rounded-full bg-line" aria-hidden="true">
         <div className="h-full rounded-full bg-ok transition-[width] duration-500" style={{ width: `${(dang / tong) * 100}%` }} />
       </div>
-      <span className="shrink-0 text-xs font-extrabold text-soft">{dang}/{tong}</span>
+      <span className="shrink-0 text-xs font-extrabold text-soft">{nhan ?? `${dang}/${tong}`}</span>
     </div>
   );
 }
 
-/* Khung đề (câu hỏi) của mọi dạng: nền đậm, bo lớn, nội dung giữa. */
+/* Khung đề (câu hỏi) của mọi dạng: nền xanh nhạt, bo lớn, nội dung giữa. */
 export function KhungDe({ children, className = "" }) {
-  return <div className={"mb-3 grid min-h-[96px] place-items-center gap-2 rounded-2xl bg-surface2 px-4 py-5 text-center " + className}>{children}</div>;
+  return <div className={"mb-4 grid min-h-[140px] place-items-center content-center gap-2.5 rounded-3xl bg-primary-soft px-4 py-6 text-center " + className}>{children}</div>;
 }
 
 /* Bốn phương án dạng thẻ (cùng kiểu thẻ « Nối cặp »): ô số phím tắt bên trái, đúng thì xanh + nháy,
@@ -95,11 +106,11 @@ export function PhuongAn({ pa, dung, chon, hien, lang, onChon }) {
     <div className="grid gap-2.5 sm:grid-cols-2">
       {pa.map((x, i) => {
         const laDung = x === dung;
-        const mau = !chon ? "border-line bg-surface text-ink hover:border-primary/60 hover:bg-primary-soft/30"
+        const mau = !chon ? O_NGHI
           : laDung ? "mcf-nay border-ok bg-ok-soft text-ok" : x === chon ? "mcf-rung border-danger bg-danger-soft text-danger" : "border-line bg-surface text-soft opacity-60";
         return (
           <button key={i} type="button" onClick={() => onChon(x)} disabled={!!chon} aria-keyshortcuts={String(i + 1)} lang={lang}
-            className={"relative flex min-h-[56px] cursor-pointer items-center gap-3 rounded-2xl border-2 border-solid px-3 py-2.5 text-left font-sans text-base font-bold transition-[border-color,background-color] disabled:cursor-default " + mau}>
+            className={O_BAM + " relative flex min-h-[60px] cursor-pointer items-center gap-3 px-3.5 py-3 text-left text-base font-bold transition-[border-color,background-color] disabled:cursor-default " + mau}>
             <span aria-hidden="true" className={"grid h-7 w-7 shrink-0 place-items-center rounded-lg text-xs font-extrabold " + (chon && laDung ? "bg-ok text-white" : chon && x === chon ? "bg-danger text-white" : "bg-surface2 text-soft")}>
               {chon && laDung ? <Check size={14} strokeWidth={3} /> : chon && x === chon ? <X size={14} strokeWidth={3} /> : i + 1}
             </span>

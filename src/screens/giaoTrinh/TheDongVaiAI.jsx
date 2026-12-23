@@ -20,7 +20,7 @@ export function TheDongVaiAI({ k }) {
     return () => { con = false; };
   }, []);
   return (
-    <section className="my-4 overflow-hidden rounded-2xl border border-solid border-line bg-surface">
+    <section className="overflow-hidden rounded-2xl border border-solid border-line bg-surface">
       <div className="flex flex-wrap items-center gap-2 border-0 border-b border-solid border-line bg-primary-soft px-4 py-3">
         <Drama size={18} className="text-primary" />
         <h4 className="m-0 flex-1 text-[15px] font-extrabold text-ink">{k.ten}</h4>
@@ -28,11 +28,11 @@ export function TheDongVaiAI({ k }) {
       </div>
       <div className="grid gap-3 p-4 sm:grid-cols-2">
         <div className="rounded-xl bg-bg p-3">
-          <p className="m-0 mb-1 flex items-center gap-1.5 text-xs font-bold uppercase text-soft"><User size={13} />{tr("Vai của bạn", "Votre rôle", "Your role")}</p>
+          <p className="m-0 mb-1 flex items-center gap-1.5 text-xs font-extrabold text-soft"><User size={13} />{tr("Vai của bạn", "Votre rôle", "Your role")}</p>
           <div className="text-sm leading-relaxed text-ink [&_p]:m-0" dangerouslySetInnerHTML={{ __html: k.vai }} />
         </div>
         <div className="rounded-xl bg-bg p-3">
-          <p className="m-0 mb-1 flex items-center gap-1.5 text-xs font-bold uppercase text-soft"><Bot size={13} />{tr("AI đóng vai", "L'IA joue", "The AI plays")}</p>
+          <p className="m-0 mb-1 flex items-center gap-1.5 text-xs font-extrabold text-soft"><Bot size={13} />{tr("AI đóng vai", "L'IA joue", "The AI plays")}</p>
           <div className="text-sm leading-relaxed text-ink [&_p]:m-0" dangerouslySetInnerHTML={{ __html: k.ai }} />
         </div>
         {k.them && <div className="text-sm leading-relaxed text-ink sm:col-span-2 [&_p]:m-0" dangerouslySetInnerHTML={{ __html: k.them }} />}
@@ -40,7 +40,7 @@ export function TheDongVaiAI({ k }) {
       <div className="px-4 pb-4">
         {!mo ? (
           <button type="button" onClick={() => setMo(true)}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-xl border-0 bg-primary px-4 py-2.5 font-sans text-sm font-bold text-white hover:opacity-90">
+            className="inline-flex cursor-pointer items-center gap-2 rounded-xl border-0 bg-primary px-4 py-2.5 font-sans text-sm font-extrabold text-on-primary hover:opacity-90">
             <Play size={15} /> {tr("Bắt đầu đóng vai với AI", "Commencer le jeu de rôle avec l'IA", "Start the role-play with the AI")}
           </button>
         ) : (

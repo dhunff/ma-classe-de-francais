@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { School, Coffee, UtensilsCrossed, Croissant, Sunrise, Sun, Moon, DoorOpen, Check, X, Eye, Volume2 } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { docCau } from "../../shared/docCau.jsx";
+import { MucGT } from "./khungGT.jsx";
 
 /* Thẻ tình huống (19/12, chủ dự án: mục « Quan sát tranh » của Se présenter Phần 1 không có hình).
  * Không dùng ảnh tv-cd1-saluer.webp vì ảnh đó ghi sẵn câu chào trên từng cảnh, tức là lộ đáp án.
@@ -76,12 +77,10 @@ function Canh({ c, luaChon, i }) {
 export function TheTinhHuong({ k }) {
   const luaChon = k.luaChon || [];
   return (
-    <section className="my-4">
-      {k.tieuDe && <h3 className="m-0 mb-1 text-lg font-extrabold text-ink">{k.tieuDe}</h3>}
-      {k.cauHoi && <p className="m-0 mb-3 text-sm text-soft">{k.cauHoi}</p>}
+    <MucGT vai="quanSat" tieuDe={k.tieuDe} moTa={k.cauHoi}>
       <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2">
         {(k.canh || []).map((c, i) => <Canh key={i} c={c} i={i} luaChon={luaChon} />)}
       </ul>
-    </section>
+    </MucGT>
   );
 }

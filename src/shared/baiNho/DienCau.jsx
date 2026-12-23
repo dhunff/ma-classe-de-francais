@@ -2,7 +2,9 @@ import React, { useMemo, useState } from "react";
 import { tr } from "../i18n.jsx";
 import { phat } from "../amThanh.js";
 import { docCau } from "../docCau.jsx";
+import { PenLine } from "lucide-react";
 import { KhungDang, NutTiep, BaoKetQua, ChamTienDo, PhuongAn, KhungDe } from "./chung.jsx";
+import { MAU_O } from "../TheNoiDung.jsx";
 import { nhieu, tron, dienDuoc } from "./chonDang.js";
 import { bienThe } from "./phanTichBang.js";
 
@@ -39,7 +41,7 @@ export default function DienCau({ tu, nhom, tatCa, onXong, hoiLai }) {
   };
   const v = m.t.viDu;
   return (
-    <KhungDang ten={tr("Điền vào câu", "Complétez la phrase", "Fill the gap")} hoiLai={hoiLai} onPhim={onPhim}
+    <KhungDang Icon={PenLine} mau={MAU_O.luc} ten={tr("Điền vào câu", "Complétez la phrase", "Fill the gap")} hoiLai={hoiLai} onPhim={onPhim}
       huongDan={tr("Chọn từ còn thiếu trong câu.", "Choisissez le mot qui manque.", "Choose the missing word.")}>
       <ChamTienDo tong={muc.length} dang={k} />
       <KhungDe><p lang="fr" className="m-0 text-xl font-bold leading-relaxed text-ink">
@@ -49,7 +51,7 @@ export default function DienCau({ tu, nhom, tatCa, onXong, hoiLai }) {
         </span>
         {v.sau}
       </p>
-      {m.t.nghia && <span className="rounded-full bg-primary-soft px-3 py-1 text-xs font-bold text-primary">{tr("Gợi ý nghĩa", "Sens", "Meaning")}: {m.t.nghia}</span>}
+      {m.t.nghia && <span className="rounded-full bg-surface px-3 py-1 text-xs font-bold text-primary">{tr("Gợi ý nghĩa", "Sens", "Meaning")}: {m.t.nghia}</span>}
       </KhungDe>
       <PhuongAn pa={m.pa} dung={m.t} chon={chon} hien={m.hien} lang="fr" onChon={traLoi} />
       {chon && chon !== m.t && <BaoKetQua dung={false}><span lang="fr">{v.khop}</span>: {m.t.nghia}</BaoKetQua>}
