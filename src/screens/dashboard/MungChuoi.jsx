@@ -10,7 +10,7 @@ import NgonLua from "./NgonLua.jsx";
 
 /* Ăn mừng mốc chuỗi ngày học (14/11, chủ dự án): 3, 10, 30, 100 rồi mỗi 100 ngày (200, 300…).
  * 23/12 làm lại cho đồng bộ với trang chủ (chủ dự án): nền xanh có lưới, dấu tiếng Pháp mờ, sóng ở chân,
- * ngọn lửa sticker viền trắng (NgonLua.jsx) mang số ngày đếm lên, Léon đứng cạnh, pháo giấy.
+ * ngọn lửa ba lớp mềm (NgonLua.jsx) mang số ngày đếm lên, Léon đứng cạnh, pháo giấy.
  * Nút lưu / chia sẻ ẢNH STORY (anhChuoi.js, 1080 × 1920) vẽ cùng ngọn lửa đó.
  *
  * Mỗi mốc chỉ mừng MỘT lần trong một chuỗi, trên mỗi máy (localStorage `mcf-mung-chuoi`): lưu mốc và
@@ -127,7 +127,7 @@ export default function MungChuoi({ moc, ten = "", onDong }) {
 
       <div className="relative z-10 flex min-h-full flex-col items-center justify-center px-5 py-8 text-center text-white">
         <div className="relative w-[min(250px,64vw)]">
-          <motion.div className="[filter:drop-shadow(0_18px_28px_rgba(9,20,70,0.45))]" style={{ transformOrigin: "50% 95%" }}
+          <motion.div style={{ transformOrigin: "50% 95%" }}
             initial={giam ? false : { scale: 0.2, y: 60, opacity: 0 }} animate={{ scale: 1, y: 0, opacity: 1 }}
             transition={{ type: "spring", stiffness: 190, damping: 12, delay: 0.3 }}>
             <NgonLua mau={mau} id={`mc${moc}`} so={so} dong={!giam} className="block h-auto w-full" />
