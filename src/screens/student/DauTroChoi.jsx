@@ -262,14 +262,46 @@ export function KetQuaDau({ dang, kq, ban, diemToi, dungToi, d }) {
   );
 }
 
+/* Trận không cần làm gì nữa (đang chờ, đã xong) thì chỉ một dòng mỗi trận, ba dòng đầu, còn lại bấm mới mở
+   (23/12, chủ dự án: « làm gọn lại »). Trận đến lượt mình vẫn là thẻ to vì đó là việc cần làm. */
+const SO_DONG_GON = 3;
+function NhomGon({ Icon, mau, ten, ds, rong }) {
+  const [mo, setMo] = useState(false);
+  return (
+    <section className={`min-w-0 self-start rounded-2xl bg-surface px-4 py-3 shadow-sm ${rong ? "md:col-span-2" : ""}`}>
+      <div className="flex min-h-7 items-center gap-1.5">
+        <Icon size={14} className={`shrink-0 ${mau}`} />
+        <h3 className="m-0 min-w-0 flex-1 truncate text-sm font-extrabold text-ink">{ten}</h3>
+        {ds.length > SO_DONG_GON && (
+          <button type="button" aria-expanded={mo} onClick={() => setMo(!mo)}
+            className="cursor-pointer rounded-lg border-0 bg-transparent px-2 py-1 font-sans text-xs font-bold text-primary outline-none hover:bg-primary-soft focus-visible:ring-2 focus-visible:ring-primary">
+            {mo ? tr("Thu gọn", "Réduire", "Show less") : tr("Xem thêm", "Voir plus", "Show more")}
+          </button>
+        )}
+      </div>
+      <div className="mt-1">{mo ? ds : ds.slice(0, SO_DONG_GON)}</div>
+    </section>
+  );
+}
+function DongGon({ d, g, children }) {
+  return (
+    <Link to={`/etudiant/tro-choi/${d.tro_choi}`} title={`${g.ten}, ${tenMuc(d.muc)}`}
+      className="-mx-2 flex min-w-0 items-center gap-2.5 rounded-xl px-2 py-1.5 text-xs text-soft no-underline outline-none hover:bg-surface2 focus-visible:ring-2 focus-visible:ring-primary">
+      <Avatar khoa={d.doi_phuong?.avatar || ""} ten={tenNguoi(d)} size={26} dungYen />
+      <span className="min-w-0 flex-1 truncate"><b className="text-ink">{tenNguoi(d)}</b><span className="ml-2">{g.ten}</span></span>
+      <span className="flex shrink-0 items-center gap-2">{children}</span>
+    </Link>
+  );
+}
+
 /* Đấu trường ở sảnh: lời thách đến lượt mình, lời thách đang chờ, kết quả gần đây. */
 export function DauTruong({ ds, troChoi }) {
   if (ds === undefined) return <div className="mt-4 grid place-items-center rounded-3xl bg-surface p-6 text-soft"><Loader2 size={18} className="mcf-spin" /></div>;
   if (ds === null) return <p className="m-0 mt-4 rounded-2xl bg-surface p-4 text-sm text-danger">{tr("Không tải được các trận đấu.", "Impossible de charger les duels.", "Couldn't load duels.")}</p>;
   const tc = (ma) => troChoi.find((x) => x.ma === ma);
   const denLuot = ds.filter((d) => !d.toi_moi && !d.xong);
-  const cho = ds.filter((d) => d.toi_moi && !d.xong);
-  const xong = ds.filter((d) => d.xong).slice(0, 6);
+  const cho = ds.filter((d) => d.toi_moi && !d.xong && tc(d.tro_choi));
+  const xong = ds.filter((d) => d.xong && tc(d.tro_choi)).slice(0, 6);
   if (!ds.length) return (
     <div className="mt-4 flex items-center gap-4 rounded-3xl bg-surface p-5 shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
       <Leon cam="gian" size={72} className="shrink-0" />
@@ -310,29 +342,16 @@ export function DauTruong({ ds, troChoi }) {
         </div>
       )}
       {cho.length > 0 && (
-        <div>
-          <p className="m-0 mb-2 flex items-center gap-1.5 text-sm font-extrabold text-ink"><Hourglass size={15} className="text-warn" /> {tr("Đang chờ bạn bè", "En attente", "Waiting for friends")}</p>
-          <div className="grid gap-2">
-            {cho.map((d) => <Dong key={d.id} d={d} den={`/etudiant/tro-choi/${d.tro_choi}`}
-              chu={<>{tenMuc(d.muc)} · {tr("điểm của bạn", "votre score", "your score")} <b className="tabular-nums text-ink">{d.diem_moi}</b></>}
-              nut={<span className="shrink-0 rounded-full bg-warn-soft px-2.5 py-1 text-xs font-bold text-warn">{tr("Chờ", "En attente", "Waiting")}</span>} />)}
-          </div>
-        </div>
+        <NhomGon Icon={Hourglass} mau="text-warn" ten={tr("Đang chờ bạn bè", "En attente", "Waiting for friends")} rong={!xong.length}
+          ds={cho.map((d) => <DongGon key={d.id} d={d} g={tc(d.tro_choi)}><b className="tabular-nums text-ink">{d.diem_moi}</b></DongGon>)} />
       )}
       {xong.length > 0 && (
-        <div>
-          <p className="m-0 mb-2 flex items-center gap-1.5 text-sm font-extrabold text-ink"><Trophy size={15} className="text-ok" /> {tr("Kết quả gần đây", "Résultats récents", "Recent results")}</p>
-          <div className="grid gap-2">
-            {xong.map((d) => {
-              const k = ketCucDau(d);
-              const toi = d.toi_moi ? d.diem_moi : d.diem_doi, ho = d.toi_moi ? d.diem_doi : d.diem_moi;
-              const pill = { thang: ["bg-ok-soft text-ok", tr("Thắng", "Gagné", "Won")], thua: ["bg-danger-soft text-danger", tr("Thua", "Perdu", "Lost")], hoa: ["bg-surface2 text-soft", tr("Hoà", "Nul", "Draw")] }[k] ?? ["bg-surface2 text-soft", "–"];
-              return <Dong key={d.id} d={d} den={`/etudiant/tro-choi/${d.tro_choi}`}
-                chu={<><b className="tabular-nums text-ink">{toi}</b> – <span className="tabular-nums">{ho}</span></>}
-                nut={<span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-extrabold ${pill[0]}`}>{pill[1]}</span>} />;
-            })}
-          </div>
-        </div>
+        <NhomGon Icon={Trophy} mau="text-ok" ten={tr("Kết quả gần đây", "Résultats récents", "Recent results")} rong={!cho.length}
+          ds={xong.map((d) => {
+            const [toi, ho] = d.toi_moi ? [d.diem_moi, d.diem_doi] : [d.diem_doi, d.diem_moi];
+            const [mau, chu] = { thang: ["text-ok", tr("Thắng", "Gagné", "Won")], thua: ["text-danger", tr("Thua", "Perdu", "Lost")], hoa: ["text-soft", tr("Hoà", "Nul", "Draw")] }[ketCucDau(d)] ?? ["text-soft", "–"];
+            return <DongGon key={d.id} d={d} g={tc(d.tro_choi)}><span className="tabular-nums"><b className="text-ink">{toi}</b> – {ho}</span><b className={`w-11 text-right ${mau}`}>{chu}</b></DongGon>;
+          })} />
       )}
     </div>
   );

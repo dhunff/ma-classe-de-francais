@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Volume2, Check, X, Delete, Ear, TicketCheck } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
-import { phat } from "../../shared/amThanh.js";
 import { docCau } from "../../shared/docCau.jsx";
 import { haNhac } from "../../shared/nhacNen.js";
 import { MAU_BO, MUC_BO } from "../../shared/mauBo.js";
@@ -126,7 +125,7 @@ function XepToa({ cau, khoa, onSai, onXong }) {
   const len = (g) => {
     if (khoa || !x) return;
     const sai = g !== x.giong;
-    if (sai) { setRung(g); setTimeout(() => setRung(null), 450); phat("sai"); onSai(x); } else phat("ghep");
+    if (sai) { setRung(g); setTimeout(() => setRung(null), 450); onSai(x); }
     setDa((d) => [...d, { ...x, sai }]);
     setI(i + 1);
     if (i + 1 >= cau.tu.length) setTimeout(onXong, 350);
@@ -175,16 +174,15 @@ function NoiGa({ cau, khoa, onSai, onXong }) {
   const bam = (ben, x) => {
     if (khoa || xong.includes(x.id)) return;
     if (ben === "trai") docCau(x.matTruoc);
-    if (!chon || chon.ben === ben) { phat("bam"); setChon({ ben, x }); return; }
+    if (!chon || chon.ben === ben) { setChon({ ben, x }); return; }
     const trai = ben === "trai" ? x : chon.x, phai = ben === "trai" ? chon.x : x;
     setChon(null);
     if (trai.id === phai.id) {
-      phat("ghep");
       const moi = [...xong, x.id];
       setXong(moi);
       if (moi.length === cau.trai.length) setTimeout(onXong, 350);
     } else {
-      phat("sai"); setLoi([trai.id, phai.id]); setTimeout(() => setLoi(null), 500); onSai(trai);
+      setLoi([trai.id, phai.id]); setTimeout(() => setLoi(null), 500); onSai(trai);
     }
   };
   const the = (ben, x) => {
@@ -231,7 +229,7 @@ const boDau = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerC
 
 function XepChu({ cau, tra, khoa, onTra }) {
   const [xep, setXep] = useState([]);              // chỉ số mảnh, theo thứ tự đã bấm
-  const them = (k) => { if (khoa || xep.includes(k) || xep.length >= cau.manh.length) return; phat("bam"); setXep([...xep, k]); };
+  const them = (k) => { if (khoa || xep.includes(k) || xep.length >= cau.manh.length) return; setXep([...xep, k]); };
   const bot = () => { if (!khoa) setXep(xep.slice(0, -1)); };
   const kiem = () => { if (!khoa && xep.length === cau.manh.length) onTra(xep.map((k) => cau.manh[k]).join("") === cau.dung); };
   usePhim(khoa, (e) => {
@@ -266,7 +264,7 @@ function GoTu({ cau, tra, khoa, onTra }) {
   const kiem = () => {
     if (khoa || !go.trim()) return;
     const kq = soGo(go, cau.dung);
-    if (kq === "dau" && !nhac) { phat("canhBao"); setNhac(true); o.current?.focus(); return; }
+    if (kq === "dau" && !nhac) { setNhac(true); o.current?.focus(); return; }
     onTra(kq === "dung" || kq === "thieu_mao");
   };
   const chen = (c) => {
@@ -299,8 +297,8 @@ function GoTu({ cau, tra, khoa, onTra }) {
 /* ── Nối toa: xếp các tiếng thành cụm từ ── */
 function XepCum({ cau, mau, tra, khoa, onTra }) {
   const [xep, setXep] = useState([]);
-  const them = (k) => { if (!khoa && !xep.includes(k)) { phat("bam"); setXep([...xep, k]); } };
-  const go = (k) => { if (!khoa) { phat("bam"); setXep(xep.filter((n) => n !== k)); } };
+  const them = (k) => { if (!khoa && !xep.includes(k)) setXep([...xep, k]); };
+  const go = (k) => { if (!khoa) setXep(xep.filter((n) => n !== k)); };
   const du = xep.length === cau.manh.length;
   const kiem = () => { if (!khoa && du) onTra(xep.map((k) => cau.manh[k]).join(" ") === cau.dung); };
   usePhim(khoa, (e) => {

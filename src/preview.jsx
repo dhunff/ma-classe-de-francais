@@ -44,6 +44,8 @@ const DAU_TC_MAU = [
   { id: "d3", tro_choi: "xep_cau", muc: "de", toi_moi: true, xong: false, diem_moi: 540, dung_moi: 9, tong_moi: 10, doi_phuong: { name: "Lê Thu Hà", avatar: "" } },
   { id: "d4", tro_choi: "gioi_tinh", muc: "vua", toi_moi: true, xong: true, diem_moi: 720, dung_moi: 30, tong_moi: 34, diem_doi: 655, dung_doi: 28, tong_doi: 33, doi_phuong: { name: "Phạm Gia Huy", avatar: "" } },
   { id: "d5", tro_choi: "do_vui", muc: "vua", toi_moi: false, xong: true, diem_moi: 1500, dung_moi: 20, tong_moi: 25, diem_doi: 1320, dung_doi: 19, tong_doi: 25, doi_phuong: { name: "Đỗ Khánh Linh", avatar: "" } },
+  ...["Vũ Hoàng Nam", "Bùi Ngọc Phương Thảo", "Ngô Gia Bảo"].map((name, i) => ({ id: "c" + i, tro_choi: ["mua_chu", "gioi_tinh", "do_vui"][i], muc: "vua", toi_moi: true, xong: false, diem_moi: 610 + i * 85, dung_moi: 12, tong_moi: 15, doi_phuong: { name, avatar: "" } })),
+  ...[["Mai Anh Thư", 480, 910], ["Hồ Đức Trí", 700, 700], ["Lý Bảo Châu", 1130, 990]].map(([name, a, b], i) => ({ id: "x" + i, tro_choi: ["xep_cau", "mua_chu", "tham_tu"][i], muc: "de", toi_moi: true, xong: true, diem_moi: a, dung_moi: 10, tong_moi: 14, diem_doi: b, dung_doi: 10, tong_doi: 14, doi_phuong: { name, avatar: "" } })),
 ];
 /* Giả máy chủ cho Thám tử (chỉ trang xem thử): ghi trong bộ nhớ, bảng hạng cố định. */
 const SV_TT = { vu: {}, chon: {} };

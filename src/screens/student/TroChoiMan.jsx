@@ -3,7 +3,7 @@ import { X, Heart, Star, Flame, RotateCcw, Check, Volume2, VolumeX, ArrowRight }
 import { sinhLuot, tinhSao, SO_TIM } from "../../shared/troChoiThe.js";
 import { tr } from "../../shared/i18n.jsx";
 import { Leon } from "../../shared/leon.jsx";
-import { phat, amThanhBat, datAmThanh } from "../../shared/amThanh.js";
+import { amThanhBat, datAmThanh } from "../../shared/amThanh.js";
 import { docCau, coGiongPhap, NutNghe } from "../../shared/docCau.jsx";
 import { MAU_BO, MUC_BO } from "../../shared/mauBo.js";
 import { MEN, SoTuyen, dam } from "../../shared/tuyenMetro.jsx";
@@ -18,6 +18,8 @@ import { TRO, loiDan } from "./aiLoTrinh.jsx";
  * giữ nguyên: 3 tim, không sai = 3 sao, máy chủ cộng XP một lần cho mỗi ải.
  *
  * Không import storageShim: nhận thẻ và hàm `onXong` từ cha, nên xem thử được ở /preview.html với thẻ giả.
+ * KHÔNG có hiệu ứng âm thanh (23/12, chủ dự án: « tắt luôn cả các tiếng báo cũ »): đừng gọi phat() ở đây và ở
+ * aiLoTrinh.jsx. Nút loa chỉ còn bật tắt giọng đọc từ, nhạc nền và câu nghe.
  * `luotThu`: dãy câu dựng sẵn, chỉ trang xem thử dùng.
  * `onXong(sao)` phải trả Promise<{sao}|{loi}>: màn kết quả chờ biên nhận của máy chủ rồi mới nói « đã lưu ». */
 
@@ -64,7 +66,6 @@ export default function TroChoiMan({ tieuDe, the, kho, soCau = 9, mau = "#2563EB
   };
   const xong = (sao) => {
     setKetThuc({ sao });
-    phat(sao > 0 ? "thang" : "thua");
     if (sao > 0) {
       setLuu("dang");
       Promise.resolve(onXong(sao)).then(setLuu, (e) => setLuu({ loi: String(e?.message || e) }));
@@ -72,16 +73,14 @@ export default function TroChoiMan({ tieuDe, the, kho, soCau = 9, mau = "#2563EB
   };
   const tru = (x) => {
     setTuSai((d) => [...d, x]); setChuoi(0);
-    setTimeout(() => phat("timMat"), 180);
     setTim((n) => n - 1);
   };
   /* Câu một đáp án. Trả lời xong thì đọc từ tiếng Pháp lên: học bằng cả tai. */
   const onTra = (dung) => {
     if (nay.current.tra) return;
     if (dung) {
-      phat("dung"); if (chuoi + 1 >= 3) setTimeout(() => phat("combo"), 260);
       setChuoi((n) => n + 1);
-    } else { phat("sai"); tru(cau.x); }
+    } else tru(cau.x);
     setTra({ dung, leon: chonNgauNhien(dung ? LOI_DUNG() : LOI_SAI()) });
     if (amThanhBat()) setTimeout(() => docCau(cau.x.matTruoc), dung ? 420 : 620);
   };
@@ -90,11 +89,11 @@ export default function TroChoiMan({ tieuDe, the, kho, soCau = 9, mau = "#2563EB
   const onXongCau = () => {
     if (nay.current.tim <= 0 || nay.current.tra) return;
     const dung = saiCau.current === 0;
-    phat("dung"); if (dung) setChuoi((n) => n + 1);
+    if (dung) setChuoi((n) => n + 1);
     setTra({ dung: true, leon: dung ? chonNgauNhien(LOI_DUNG()) : ["ok", tr("Xong! Xem lại mấy từ vừa nhầm nhé.", "Terminé ! Revoyez les mots ratés.", "Done! Have another look at the ones you missed.")] });
   };
   const tiep = () => {
-    phat("tiep"); setTra(null); saiCau.current = 0;
+    setTra(null); saiCau.current = 0;
     if (tim <= 0) return xong(0);
     if (i + 1 >= luot.length) return xong(tinhSao(sai, tim));
     setI(i + 1);
@@ -125,7 +124,7 @@ export default function TroChoiMan({ tieuDe, the, kho, soCau = 9, mau = "#2563EB
             {so != null && <SoTuyen so={so} mau={mau} className="h-9 w-9 text-base max-sm:h-8 max-sm:w-8 max-sm:text-sm" />}
             <p className="m-0 min-w-0 flex-1 truncate text-sm font-extrabold">{tieuDe}</p>
             <button type="button" aria-label={nhanTieng} title={nhanTieng} className={nutTron}
-              onClick={() => { const m = !tieng; datAmThanh(m); setTieng(m); if (m) phat("bam"); }}>{tieng ? <Volume2 size={18} /> : <VolumeX size={18} />}</button>
+              onClick={() => { const m = !tieng; datAmThanh(m); setTieng(m); }}>{tieng ? <Volume2 size={18} /> : <VolumeX size={18} />}</button>
             <div className="flex items-center gap-1 text-danger max-sm:gap-0.5" role="img" aria-label={tr(`Còn ${Math.max(tim, 0)} tim`, `${Math.max(tim, 0)} cœurs restants`, `${Math.max(tim, 0)} hearts left`)}>
               {Array.from({ length: SO_TIM }, (_, k) => (
                 <Heart key={`${k}-${k === tim ? sai : 0}`} size={21} fill={k < tim ? "currentColor" : "none"} className={k < tim ? "" : k === tim && sai ? "mcf-tim-mat" : "opacity-30"} />
@@ -237,10 +236,6 @@ function PhanHoi({ dung, leon, cau, cuoi, onTiep, t }) {
 
 /* Tới ga: bảng tên ga, sao, biên nhận của máy chủ, rồi những từ vừa nhầm để xem lại. */
 function KetQua({ sao, luu, tuSai, tieuDe, so, mau, laTrum, onLai, onDong, t }) {
-  useEffect(() => {
-    const h = Array.from({ length: sao }, (_, k) => setTimeout(() => phat("sao"), 700 + (k + 1) * 180));
-    return () => h.forEach(clearTimeout);
-  }, [sao]);
   const onLaiTu = [...new Map(tuSai.map((x) => [x.id, x])).values()];
   return (
     <div className="mcf-cau-vao m-auto flex w-full max-w-lg flex-col items-center text-center">

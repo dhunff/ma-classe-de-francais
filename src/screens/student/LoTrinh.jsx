@@ -117,7 +117,6 @@ export default function LoTrinh({ thu }) {
 
   const mo = (m, laTrum, c) => {
     if (m.trangThai === "khoa") { phat("sai"); return; }
-    phat("batDau");
     setDangChoi({
       maMan: m.maMan,
       tieuDe: laTrum ? t("path.boss_of", { ky: c.ten }) : m.tieuDe,
