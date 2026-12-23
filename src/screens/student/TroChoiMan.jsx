@@ -64,7 +64,7 @@ export default function TroChoiMan({ tieuDe, the, kho, soCau = 9, mau = "#2563EB
   };
   const xong = (sao) => {
     setKetThuc({ sao });
-    phat(sao > 0 ? "gaToiGa" : "gaHetTim");
+    phat(sao > 0 ? "thang" : "thua");
     if (sao > 0) {
       setLuu("dang");
       Promise.resolve(onXong(sao)).then(setLuu, (e) => setLuu({ loi: String(e?.message || e) }));
@@ -72,30 +72,29 @@ export default function TroChoiMan({ tieuDe, the, kho, soCau = 9, mau = "#2563EB
   };
   const tru = (x) => {
     setTuSai((d) => [...d, x]); setChuoi(0);
-    setTimeout(() => phat("gaTimVo"), 200);
+    setTimeout(() => phat("timMat"), 180);
     setTim((n) => n - 1);
   };
   /* Câu một đáp án. Trả lời xong thì đọc từ tiếng Pháp lên: học bằng cả tai. */
   const onTra = (dung) => {
     if (nay.current.tra) return;
     if (dung) {
-      phat("gaDung", { bac: chuoi });
+      phat("dung"); if (chuoi + 1 >= 3) setTimeout(() => phat("combo"), 260);
       setChuoi((n) => n + 1);
-    } else { phat("gaSai"); tru(cau.x); }
+    } else { phat("sai"); tru(cau.x); }
     setTra({ dung, leon: chonNgauNhien(dung ? LOI_DUNG() : LOI_SAI()) });
-    if (amThanhBat()) setTimeout(() => docCau(cau.x.matTruoc), dung ? 520 : 760);
+    if (amThanhBat()) setTimeout(() => docCau(cau.x.matTruoc), dung ? 420 : 620);
   };
   /* Câu nhiều bước (toa, nối cặp): mỗi lần sai mất một tim, xong hết mới qua ga. */
   const onSai = (x) => { saiCau.current += 1; tru(x); };
   const onXongCau = () => {
     if (nay.current.tim <= 0 || nay.current.tra) return;
     const dung = saiCau.current === 0;
-    phat("gaDung", { bac: dung ? chuoi : 0 }); if (dung) setChuoi((n) => n + 1);
+    phat("dung"); if (dung) setChuoi((n) => n + 1);
     setTra({ dung: true, leon: dung ? chonNgauNhien(LOI_DUNG()) : ["ok", tr("Xong! Xem lại mấy từ vừa nhầm nhé.", "Terminé ! Revoyez les mots ratés.", "Done! Have another look at the ones you missed.")] });
   };
   const tiep = () => {
-    if (tim > 0 && i + 1 < luot.length) phat("gaTauChay");
-    setTra(null); saiCau.current = 0;
+    phat("tiep"); setTra(null); saiCau.current = 0;
     if (tim <= 0) return xong(0);
     if (i + 1 >= luot.length) return xong(tinhSao(sai, tim));
     setI(i + 1);
@@ -239,7 +238,7 @@ function PhanHoi({ dung, leon, cau, cuoi, onTiep, t }) {
 /* Tới ga: bảng tên ga, sao, biên nhận của máy chủ, rồi những từ vừa nhầm để xem lại. */
 function KetQua({ sao, luu, tuSai, tieuDe, so, mau, laTrum, onLai, onDong, t }) {
   useEffect(() => {
-    const h = Array.from({ length: sao }, (_, k) => setTimeout(() => phat("gaSao", { bac: k }), 1250 + k * 260));
+    const h = Array.from({ length: sao }, (_, k) => setTimeout(() => phat("sao"), 700 + (k + 1) * 180));
     return () => h.forEach(clearTimeout);
   }, [sao]);
   const onLaiTu = [...new Map(tuSai.map((x) => [x.id, x])).values()];
@@ -252,7 +251,7 @@ function KetQua({ sao, luu, tuSai, tieuDe, so, mau, laTrum, onLai, onDong, t }) 
           <p className="m-0 mt-2 inline-flex items-center gap-2 text-[15px] font-semibold text-white/90">{so != null && <SoTuyen so={so} mau={mau} nguoc className="h-6 w-6 text-xs" />}{tieuDe}</p>
           {sao > 0 ? (
             <div className="mt-4 flex items-end justify-center gap-2" role="img" aria-label={tr(`${sao} trên 3 sao`, `${sao} étoiles sur 3`, `${sao} of 3 stars`)}>
-              {[1, 2, 3].map((k) => <Star key={k} size={k === 2 ? 64 : 50} strokeWidth={1.5} fill="currentColor" className={(k <= sao ? "text-[#FFC83D]" : "text-white/20") + " mcf-sao-no"} style={{ animationDelay: `${990 + k * 260}ms` }} />)}
+              {[1, 2, 3].map((k) => <Star key={k} size={k === 2 ? 64 : 50} strokeWidth={1.5} fill="currentColor" className={(k <= sao ? "text-[#FFC83D]" : "text-white/20") + " mcf-sao-no"} style={{ animationDelay: `${200 + k * 180}ms` }} />)}
             </div>
           ) : <p className="m-0 mt-3 text-sm leading-relaxed text-white/85">{tr("Chơi lại để qua ải: câu hỏi và trò chơi sẽ được xáo mới.", "Rejouez pour passer : les questions et les jeux changeront.", "Play again to pass: the questions and games will change.")}</p>}
           {sao > 0 && (

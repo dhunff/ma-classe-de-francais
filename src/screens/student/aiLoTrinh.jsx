@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Volume2, Check, X, Delete, Ear, TicketCheck } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { phat } from "../../shared/amThanh.js";
-import { DAN_LOA } from "../../shared/amGa.js";
 import { docCau } from "../../shared/docCau.jsx";
 import { haNhac } from "../../shared/nhacNen.js";
 import { MAU_BO, MUC_BO } from "../../shared/mauBo.js";
@@ -71,7 +70,7 @@ function NgheLoa(p) {
   const [chu, setChu] = useState(false);
   const [lan, setLan] = useState(0);
   const nghe = () => { docCau(cau.x.matTruoc); setLan((n) => n + 1); };
-  useEffect(() => { haNhac(true); const d = setTimeout(() => phat("gaLoa"), 250), h = setTimeout(nghe, 250 + DAN_LOA); return () => { clearTimeout(d); clearTimeout(h); haNhac(false); }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { haNhac(true); const h = setTimeout(nghe, 450); return () => { clearTimeout(h); haNhac(false); }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <ChonMot {...p} lang="vi">
       <BangGa>
@@ -91,7 +90,7 @@ function NgheLoa(p) {
 /* ── Soát vé: từ và nghĩa trên vé có khớp nhau không ── */
 const KHOET = ["0", "100%"].map((x) => `radial-gradient(circle 13px at ${x} 50%, transparent 97%, #000)`).join(", ");
 function SoatVe({ cau, mau, tra, khoa, onTra }) {
-  const tra1 = (co) => { if (khoa) return; phat("gaBamVe"); onTra(co === cau.khop); };
+  const tra1 = (co) => { if (!khoa) onTra(co === cau.khop); };
   usePhim(khoa, (e) => { if (e.key === "1" || e.key === "ArrowLeft") { e.preventDefault(); tra1(true); } else if (e.key === "2" || e.key === "ArrowRight") { e.preventDefault(); tra1(false); } });
   const mauDau = cau.khop ? MAU_BO.la.dam : "#B91C1C";
   const nut = "inline-flex cursor-pointer items-center justify-center gap-2.5 rounded-2xl border-0 px-4 py-5 font-sans text-lg font-extrabold text-white outline-none transition-transform hover:brightness-110 focus-visible:ring-4 focus-visible:ring-primary/50 active:scale-[0.97] disabled:cursor-default disabled:opacity-50 motion-reduce:transition-none max-sm:text-base ";
@@ -127,7 +126,7 @@ function XepToa({ cau, khoa, onSai, onXong }) {
   const len = (g) => {
     if (khoa || !x) return;
     const sai = g !== x.giong;
-    if (sai) { setRung(g); setTimeout(() => setRung(null), 450); phat("gaSai"); onSai(x); } else phat("gaMocToa");
+    if (sai) { setRung(g); setTimeout(() => setRung(null), 450); phat("sai"); onSai(x); } else phat("ghep");
     setDa((d) => [...d, { ...x, sai }]);
     setI(i + 1);
     if (i + 1 >= cau.tu.length) setTimeout(onXong, 350);
@@ -176,16 +175,16 @@ function NoiGa({ cau, khoa, onSai, onXong }) {
   const bam = (ben, x) => {
     if (khoa || xong.includes(x.id)) return;
     if (ben === "trai") docCau(x.matTruoc);
-    if (!chon || chon.ben === ben) { phat("gaNhat"); setChon({ ben, x }); return; }
+    if (!chon || chon.ben === ben) { phat("bam"); setChon({ ben, x }); return; }
     const trai = ben === "trai" ? x : chon.x, phai = ben === "trai" ? chon.x : x;
     setChon(null);
     if (trai.id === phai.id) {
-      phat("gaMocToa");
+      phat("ghep");
       const moi = [...xong, x.id];
       setXong(moi);
       if (moi.length === cau.trai.length) setTimeout(onXong, 350);
     } else {
-      phat("gaSai"); setLoi([trai.id, phai.id]); setTimeout(() => setLoi(null), 500); onSai(trai);
+      phat("sai"); setLoi([trai.id, phai.id]); setTimeout(() => setLoi(null), 500); onSai(trai);
     }
   };
   const the = (ben, x) => {
@@ -232,8 +231,8 @@ const boDau = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerC
 
 function XepChu({ cau, tra, khoa, onTra }) {
   const [xep, setXep] = useState([]);              // chỉ số mảnh, theo thứ tự đã bấm
-  const them = (k) => { if (khoa || xep.includes(k) || xep.length >= cau.manh.length) return; phat("gaLatChu"); setXep([...xep, k]); };
-  const bot = () => { if (!khoa && xep.length) { phat("gaLatChu"); setXep(xep.slice(0, -1)); } };
+  const them = (k) => { if (khoa || xep.includes(k) || xep.length >= cau.manh.length) return; phat("bam"); setXep([...xep, k]); };
+  const bot = () => { if (!khoa) setXep(xep.slice(0, -1)); };
   const kiem = () => { if (!khoa && xep.length === cau.manh.length) onTra(xep.map((k) => cau.manh[k]).join("") === cau.dung); };
   usePhim(khoa, (e) => {
     if (e.key === "Backspace") { e.preventDefault(); bot(); return; }
@@ -267,7 +266,7 @@ function GoTu({ cau, tra, khoa, onTra }) {
   const kiem = () => {
     if (khoa || !go.trim()) return;
     const kq = soGo(go, cau.dung);
-    if (kq === "dau" && !nhac) { phat("gaNhacDau"); setNhac(true); o.current?.focus(); return; }
+    if (kq === "dau" && !nhac) { phat("canhBao"); setNhac(true); o.current?.focus(); return; }
     onTra(kq === "dung" || kq === "thieu_mao");
   };
   const chen = (c) => {
@@ -300,8 +299,8 @@ function GoTu({ cau, tra, khoa, onTra }) {
 /* ── Nối toa: xếp các tiếng thành cụm từ ── */
 function XepCum({ cau, mau, tra, khoa, onTra }) {
   const [xep, setXep] = useState([]);
-  const them = (k) => { if (!khoa && !xep.includes(k)) { phat("gaMocToa"); setXep([...xep, k]); } };
-  const go = (k) => { if (!khoa) { phat("gaGoToa"); setXep(xep.filter((n) => n !== k)); } };
+  const them = (k) => { if (!khoa && !xep.includes(k)) { phat("bam"); setXep([...xep, k]); } };
+  const go = (k) => { if (!khoa) { phat("bam"); setXep(xep.filter((n) => n !== k)); } };
   const du = xep.length === cau.manh.length;
   const kiem = () => { if (!khoa && du) onTra(xep.map((k) => cau.manh[k]).join(" ") === cau.dung); };
   usePhim(khoa, (e) => {
