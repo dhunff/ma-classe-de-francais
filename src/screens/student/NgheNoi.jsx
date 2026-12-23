@@ -1,13 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Mic, Square, Play, Turtle, RotateCcw, ArrowRight, ArrowLeft, Check, Lightbulb, Loader2, PenLine, TextCursorInput } from "lucide-react";
+import { Headphones, Mic, Square, Play, Turtle, RotateCcw, ArrowRight, ArrowLeft, Check, Lightbulb, Loader2, PenLine, TextCursorInput } from "lucide-react";
 import { supabase } from "../../storageShim.js";
 import { tr } from "../../shared/i18n.jsx";
 import { Leon } from "../../shared/leon.jsx";
 import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
+import { HinhChim, THE_BAM, MAU_CAP } from "../../shared/TheNoiDung.jsx";
 import ThanhTrinhDo from "../../shared/ThanhTrinhDo.jsx";
-import { MAU_CAP } from "../../shared/TheNoiDung.jsx";
-import { MAU_BO, MUC_BO } from "../../shared/mauBo.js";
-import { KhungDau, NUT_CHINH, NUT_PHU } from "./matDau.jsx";
 import { phat } from "../../shared/amThanh.js";
 import NutTieng from "../../shared/NutTieng.jsx";
 import { loiTranVip } from "../../shared/loiTranVip.js";
@@ -22,10 +20,7 @@ import HocTapTab from "./HocTapTab.jsx";
  * rõ điều đó. Chép chính tả chấm ngay trong trình duyệt bằng soCau (tính dấu)
  * rồi ghi qua RPC ghi_chinh_ta. Phát âm gửi bản ghi âm cho Edge Function
  * cham-phat-am: AI chép lại, so từng từ; điểm là « máy nghe ra đúng bao nhiêu
- * từ », không phải một con số phát âm bịa ra. Bản ghi âm không được lưu.
- *
- * 23/12 (chủ dự án: « đồng bộ lại thiết kế »): cùng kiểu thẻ màu với Flashcard. Mỗi câu là một DẢI SÓNG dựng từ chính các từ
- * của câu (từ dài thì cụm dài), nên thấy được nhịp câu mà không lộ chữ. Màu theo cách luyện (MAU_KIEU), thẻ nhạt là chưa làm. */
+ * từ », không phải một con số phát âm bịa ra. Bản ghi âm không được lưu. */
 
 const CAP = ["A1", "A2", "B1", "B2", "C1"];
 const DAU = ["é", "è", "ê", "à", "â", "ç", "î", "ï", "ô", "û", "ù", "ë", "œ"];
@@ -33,8 +28,7 @@ const DAU = ["é", "è", "ê", "à", "â", "ç", "î", "ï", "ô", "û", "ù", "
    chấm phát âm đã so gần đúng theo âm từng từ). Mốc giữa: 60 % / 50 %. */
 const nguongDat = (kieu) => (kieu === "phat_am" ? 0.7 : 0.9);
 const nguongGiua = (kieu) => (kieu === "phat_am" ? 0.5 : 0.6);
-const MAU_KIEU = { chep: MAU_BO.xanh, dien_tu: MAU_BO.vang, phat_am: MAU_BO.hong };
-const NAY = " ease-[cubic-bezier(.34,1.56,.64,1)] motion-reduce:transition-none ";
+const mauDiem = (d, kieu) => (d == null ? "bg-surface2 text-soft" : d >= nguongDat(kieu) ? "bg-ok text-white" : d >= nguongGiua(kieu) ? "bg-amber-400 text-amber-950" : "bg-danger text-white");
 
 function TuDaSo({ kq }) {
   return (
@@ -73,81 +67,6 @@ function NutNghe({ src }) {
   );
 }
 
-/* Dải sóng của một câu: mỗi từ một cụm vạch, hai chữ cái một vạch, nguyên âm cao hơn phụ âm. Câu điền từ thì từ bị ẩn là
-   khung nét đứt. `phan` 0 đến 1: đã nghe tới đâu; null thì cả dải một màu. */
-function DaiSong({ cau, dien = false, toiDa = 99, phan = null, dam, className = "" }) {
-  const cum = useMemo(() => {
-    const tu = dien ? tachTrong(cau.cau, cau.cap).filter((x) => typeof x === "object" || x.trim()) : cau.cau.split(/\s+/);
-    return tu.map((x) => ({ an: typeof x === "object", chu: (typeof x === "object" ? x.tu : x).replace(/[^A-Za-zÀ-ÿœŒ]/g, "") })).filter((x) => x.chu).slice(0, toiDa)
-      .map(({ an, chu }) => ({ an, cot: [...chu].filter((_, i) => i % 2 === 0).map((ch, i) => (/[aeiouyà-æè-ïò-öù-üœ]/i.test(ch) ? 58 : 26) + (bam(chu + i) % 42)) }));
-  }, [cau, dien, toiDa]);
-  const tong = cum.reduce((n, x) => n + x.cot.length, 0);
-  let k = 0;
-  return (
-    <span aria-hidden className={`flex w-full items-center justify-center gap-1.5 ${className}`}>
-      {cum.map((x, i) => (
-        <span key={i} className={`flex h-full min-w-0 items-center gap-[2px] ${x.an ? "rounded-lg border-2 border-dashed px-1" : ""}`} style={{ flex: `${x.cot.length} 1 0`, maxWidth: x.cot.length * 8 + (x.an ? 12 : 0), borderColor: dam }}>
-          {x.cot.map((cao, j) => {
-            const qua = phan == null || k++ / tong < phan;
-            return <span key={j} className="min-w-0 flex-1 rounded-full transition-opacity duration-200" style={{ height: `${cao}%`, background: dam, opacity: x.an ? 0 : qua ? 1 : 0.35 }} />;
-          })}
-        </span>
-      ))}
-    </span>
-  );
-}
-
-/* Tấm thẻ phát câu mẫu: sóng đậm dần theo tiếng đang phát. */
-function TheNghe({ cau, mau, dien, children }) {
-  const ref = useRef(null);
-  const [dem, setDem] = useState(0);
-  const [phan, setPhan] = useState(0);
-  const nghe = (cham) => {
-    const a = ref.current; if (!a) return;
-    a.pause(); a.currentTime = 0; a.playbackRate = cham ? 0.7 : 1; setPhan(0); a.play().catch(() => {}); setDem((n) => n + 1);
-  };
-  return (
-    <div className="mcf-cau-vao flex flex-col items-center gap-5 rounded-[1.75rem] px-8 py-7 text-center shadow-[0_14px_30px_rgba(27,32,51,0.20)] max-sm:px-5 max-sm:py-5" style={{ background: mau.nen, color: MUC_BO }}>
-      <audio ref={ref} src={cau.audio_url || undefined} preload="auto" onEnded={() => setPhan(1)}
-        onTimeUpdate={(e) => { const a = e.currentTarget; if (a.duration > 0) setPhan(a.currentTime / a.duration); }} />
-      {children}
-      <DaiSong cau={cau} dien={dien} phan={phan} dam={mau.dam} className="h-16 max-w-xl max-sm:h-12" />
-      <div className="flex flex-wrap items-center justify-center gap-2.5">
-        <button type="button" onClick={() => nghe(false)}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-full border-0 px-7 py-3.5 font-sans text-base font-extrabold text-white outline-none transition-transform hover:brightness-110 focus-visible:ring-4 focus-visible:ring-white active:scale-[0.97] motion-reduce:transition-none" style={{ background: mau.dam }}>
-          <Play size={18} fill="currentColor" /> {tr("Nghe", "Écouter", "Listen")}
-        </button>
-        <button type="button" onClick={() => nghe(true)}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-full border-0 bg-white/60 px-5 py-3.5 font-sans text-sm font-bold text-current outline-none transition-colors hover:bg-white focus-visible:ring-4 focus-visible:ring-white">
-          <Turtle size={18} /> {tr("Nghe chậm", "Plus lent", "Slower")}
-        </button>
-        {dem > 0 && <span className="text-[13px] font-semibold max-sm:w-full">{tr(`Đã nghe ${dem} lần`, `Écouté ${dem} fois`, `Played ${dem}×`)}</span>}
-      </div>
-    </div>
-  );
-}
-
-const KHUNG = "rounded-[1.75rem] border border-solid border-line bg-surface p-5 shadow-sm max-sm:p-4";
-/* Khung kết quả chung của ba cách luyện. */
-function KetQua({ cam, so, nhan, phu, onLai, children }) {
-  return (
-    <div className={`${KHUNG} mcf-cau-vao grid gap-3.5`} role="status">
-      <div className="flex items-center gap-4">
-        <Leon cam={cam} size={76} className="mcf-nay shrink-0" />
-        <div className="min-w-0">
-          <p className="m-0 text-3xl font-extrabold tabular-nums tracking-tight text-ink">{so} {nhan && <span className="text-base font-bold tracking-normal text-soft">{nhan}</span>}</p>
-          {phu && <p className="m-0 mt-0.5 text-[13px] leading-snug text-soft">{phu}</p>}
-        </div>
-      </div>
-      {children}
-      {onLai && (
-        <button type="button" onClick={onLai}
-          className="inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-xl border-0 bg-transparent px-0 font-sans text-sm font-bold text-primary"><RotateCcw size={14} /> {tr("Làm lại câu này", "Refaire", "Try again")}</button>
-      )}
-    </div>
-  );
-}
-
 function ChepChinhTa({ cau, onXong }) {
   const [go, setGo] = useState("");
   const [kq, setKq] = useState(null);
@@ -168,31 +87,39 @@ function ChepChinhTa({ cau, onXong }) {
   };
   return (
     <div className="grid gap-4">
-      <TheNghe cau={cau} mau={MAU_KIEU.chep} />
+      <NutNghe src={cau.audio_url} />
       <textarea data-khong-bang-dau ref={oNhap} value={go} onChange={(e) => setGo(e.target.value)} rows={3} disabled={!!kq}
         onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); kq ? null : kiem(); } }}
         placeholder={tr("Gõ lại câu bạn nghe được…", "Écrivez la phrase entendue…", "Type the sentence you hear…")} lang="fr" spellCheck={false}
-        className="box-border w-full resize-none rounded-[1.75rem] border-2 border-solid border-line bg-surface px-5 py-4 font-sans text-xl font-semibold leading-relaxed text-ink shadow-sm outline-none placeholder:font-medium placeholder:text-soft focus:border-primary disabled:opacity-80 max-sm:text-lg" />
+        className="w-full resize-none rounded-2xl border-2 border-solid border-line bg-surface px-4 py-3 font-sans text-lg text-ink outline-none focus:border-primary disabled:opacity-80" />
       {!kq && (
-        <div className="flex flex-wrap justify-center gap-1.5">
+        <div className="flex flex-wrap gap-1.5">
           {DAU.map((c) => (
             <button key={c} type="button" onClick={() => chen(c)}
-              className="h-10 w-10 cursor-pointer rounded-xl border border-solid border-line bg-surface font-sans text-base font-bold text-ink transition-colors hover:border-primary hover:text-primary">{c}</button>
+              className="h-9 w-9 cursor-pointer rounded-xl border border-solid border-line bg-surface font-sans text-base font-bold text-ink hover:border-primary hover:text-primary">{c}</button>
           ))}
         </div>
       )}
       {!kq ? (
         <button type="button" onClick={kiem} disabled={!go.trim()}
-          className={`${NUT_CHINH} w-full`}>
+          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border-0 bg-ok px-5 py-3 font-sans text-sm font-extrabold text-white disabled:opacity-40 sm:w-auto">
           <Check size={16} strokeWidth={3} /> {tr("Kiểm tra", "Vérifier", "Check")}
         </button>
       ) : (
-        <KetQua cam={kq.diem >= 0.9 ? "tuyet-voi" : kq.diem >= 0.6 ? "duoc-do" : "co-len"} so={`${Math.round(kq.diem * 100)}%`} onLai={() => { setKq(null); setGo(""); }}
-          phu={tr(`Đúng ${kq.dung}/${kq.tong} từ. Từ vàng: sai dấu (tính nửa điểm), từ đỏ: thiếu hoặc sai.`, `${kq.dung}/${kq.tong} mots justes. Jaune : accent, rouge : manquant ou faux.`, `${kq.dung}/${kq.tong} words right. Yellow: accent, red: missing or wrong.`)}>
+        <div className="mcf-cau-vao grid gap-3 rounded-2xl border border-solid border-line bg-surface2 p-4">
+          <div className="flex items-center gap-3">
+            <Leon cam={kq.diem >= 0.9 ? "tuyet-voi" : kq.diem >= 0.6 ? "duoc-do" : "co-len"} size={64} className="mcf-nay shrink-0" />
+            <div>
+              <p className="m-0 text-2xl font-extrabold tabular-nums text-ink">{Math.round(kq.diem * 100)}%</p>
+              <p className="m-0 text-xs text-soft">{tr(`Đúng ${kq.dung}/${kq.tong} từ. Từ vàng: sai dấu (tính nửa điểm), từ đỏ: thiếu hoặc sai.`, `${kq.dung}/${kq.tong} mots justes. Jaune : accent, rouge : manquant ou faux.`, `${kq.dung}/${kq.tong} words right. Yellow: accent, red: missing or wrong.`)}</p>
+            </div>
+          </div>
           <TuDaSo kq={kq} />
-          <p lang="fr" className="m-0 text-base font-bold text-ink">{choTrong(cau.cau)}</p>
-          {cau.nghia && <p className="m-0 -mt-2 text-sm text-soft">{cau.nghia}</p>}
-        </KetQua>
+          <p className="m-0 text-sm text-ink"><strong lang="fr">{choTrong(cau.cau)}</strong></p>
+          {cau.nghia && <p className="m-0 text-sm text-soft">{cau.nghia}</p>}
+          <button type="button" onClick={() => { setKq(null); setGo(""); }}
+            className="inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-xl border-0 bg-transparent px-0 font-sans text-sm font-bold text-primary"><RotateCcw size={14} /> {tr("Làm lại câu này", "Refaire", "Try again")}</button>
+        </div>
       )}
     </div>
   );
@@ -242,8 +169,8 @@ function DienTu({ cau, onXong }) {
   let soO = 0;
   return (
     <div className="grid gap-4">
-      <TheNghe cau={cau} mau={MAU_KIEU.dien_tu} dien />
-      <p className="m-0 flex flex-wrap items-baseline gap-x-1 gap-y-2 rounded-[1.75rem] border border-solid border-line bg-surface px-6 py-5 text-xl font-semibold leading-loose text-ink shadow-sm max-sm:px-4 max-sm:text-lg" lang="fr">
+      <NutNghe src={cau.audio_url} />
+      <p className="m-0 flex flex-wrap items-baseline gap-x-1 gap-y-2 text-xl font-semibold leading-loose text-ink" lang="fr">
         {phan.map((p, i) => {
           if (typeof p === "string") return <span key={i}>{p}</span>;
           const khop = kq?.chi[p.i];
@@ -270,28 +197,28 @@ function DienTu({ cau, onXong }) {
       </p>
       {!kq ? (
         <button type="button" onClick={kiem}
-          className={`${NUT_CHINH} w-full`}>
+          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border-0 bg-ok px-5 py-3 font-sans text-sm font-extrabold text-white sm:w-auto">
           <Check size={16} strokeWidth={3} /> {tr("Kiểm tra", "Vérifier", "Check")}
         </button>
       ) : (
-        <KetQua cam={kq.diem >= 0.99 ? "tuyet-voi" : kq.diem >= 0.5 ? "duoc-do" : "co-len"} so={`${kq.dung}/${kq.tong}`} nhan={tr("chỗ trống đúng", "réponses justes", "blanks right")} onLai={() => { setKq(null); setDien({}); }}
-          phu={tr("Xanh: đúng, vàng: sai dấu (nửa điểm), đỏ: sai.", "Vert : juste, jaune : accent, rouge : faux.", "Green: right, yellow: accent, red: wrong.")}>
-          {/* Trước chỉ hiện khi rê chuột: trên điện thoại không xem được. */}
-          {trong.some((x) => kq.chi[x.i] !== "dung") && (
-            <ul className="m-0 grid list-none gap-1 p-0 text-sm text-ink">
-              {trong.filter((x) => kq.chi[x.i] !== "dung").map((x) => <li key={x.i} lang="fr"><strong>{x.tu}</strong> <span lang="vi" className="text-soft">{tr("bạn điền:", "votre réponse :", "you wrote:")}</span> {dien[x.i]?.trim() || "…"}</li>)}
-            </ul>
-          )}
+        <div className="mcf-cau-vao grid gap-3 rounded-2xl border border-solid border-line bg-surface2 p-4">
+          <div className="flex items-center gap-3">
+            <Leon cam={kq.diem >= 0.99 ? "tuyet-voi" : kq.diem >= 0.5 ? "duoc-do" : "co-len"} size={64} className="mcf-nay shrink-0" />
+            <div>
+              <p className="m-0 text-2xl font-extrabold tabular-nums text-ink">{kq.dung}/{kq.tong} <span className="text-sm font-bold text-soft">{tr("chỗ trống đúng", "réponses justes", "blanks right")}</span></p>
+              <p className="m-0 text-xs text-soft">{tr("Xanh: đúng · vàng: sai dấu (nửa điểm) · đỏ: sai. Rê chuột lên từ để xem bạn đã điền gì.", "Vert : juste · jaune : accent · rouge : faux.", "Green: right · yellow: accent · red: wrong.")}</p>
+            </div>
+          </div>
           {cau.nghia && <p className="m-0 text-sm text-soft">{cau.nghia}</p>}
-        </KetQua>
+          <button type="button" onClick={() => { setKq(null); setDien({}); }}
+            className="inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-xl border-0 bg-transparent px-0 font-sans text-sm font-bold text-primary"><RotateCcw size={14} /> {tr("Làm lại câu này", "Refaire", "Try again")}</button>
+        </div>
       )}
     </div>
   );
 }
 
-/* `lon`: dáng của màn Nghe & Nói (thẻ nghe do nơi gọi dựng, micro tròn to). Trò chơi và Giáo trình dùng dáng gọn.
-   `thuKq`: kết quả giả cho /preview.html, không mở micro. */
-export function PhatAm({ cau, onXong, anNghe = false, lon = false, thuKq }) {
+export function PhatAm({ cau, onXong, anNghe = false }) {
   const [trangThai, setTT] = useState("cho");   // cho | ghi | gui | xong
   const [giay, setGiay] = useState(0);
   const [kq, setKq] = useState(null);
@@ -336,7 +263,6 @@ export function PhatAm({ cau, onXong, anNghe = false, lon = false, thuKq }) {
 
   const batDau = async () => {
     setLoi("");
-    if (thuKq) { setKq(thuKq(cau)); setTT("xong"); onXong(thuKq(cau).diem); return; }
     try {
       const st = await navigator.mediaDevices.getUserMedia({ audio: true });
       const loai = ["audio/webm", "audio/mp4", "audio/ogg"].find((x) => window.MediaRecorder?.isTypeSupported?.(x)) || "";
@@ -373,23 +299,12 @@ export function PhatAm({ cau, onXong, anNghe = false, lon = false, thuKq }) {
 
   return (
     <div className="grid gap-4">
-      {!anNghe && !lon && <NutNghe src={cau.audio_url} />}
+      {!anNghe && <NutNghe src={cau.audio_url} />}
       {cau.meo && (
         <p className="m-0 flex items-start gap-2 rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">
           <Lightbulb size={16} className="mt-0.5 shrink-0" /> {cau.meo}
         </p>
       )}
-      {lon ? (
-        <div className="flex flex-col items-center gap-3 py-2">
-          <button type="button" onClick={trangThai === "ghi" ? dung : batDau} disabled={trangThai === "gui"} aria-label={trangThai === "ghi" ? tr("Dừng", "Arrêter", "Stop") : tr("Bấm và đọc câu", "Lire la phrase", "Tap and read")}
-            className="relative grid h-24 w-24 cursor-pointer place-items-center rounded-full border-0 text-white shadow-[0_10px_22px_rgba(27,32,51,0.25)] outline-none transition-transform hover:scale-105 focus-visible:ring-4 focus-visible:ring-primary/50 active:scale-95 disabled:opacity-70 motion-reduce:transition-none" style={{ background: MAU_KIEU.phat_am.dam }}>
-            {/* Vòng quanh micro nở theo tiếng nói thật. */}
-            {trangThai === "ghi" && <span aria-hidden className="absolute inset-0 rounded-full transition-transform duration-100" style={{ background: MAU_KIEU.phat_am.dam, opacity: 0.25, transform: `scale(${1.12 + mucAm * 0.5})` }} />}
-            <span className="relative">{trangThai === "gui" ? <Loader2 size={36} className="animate-spin" /> : trangThai === "ghi" ? <Square size={30} fill="currentColor" /> : <Mic size={38} />}</span>
-          </button>
-          <p className="m-0 text-sm font-bold tabular-nums text-ink" aria-live="polite">{trangThai === "gui" ? tr("Léon đang nghe…", "Léon écoute…", "Léon is listening…") : trangThai === "ghi" ? tr(`Đang ghi, ${giay} giây. Đọc xong máy tự dừng.`, `Enregistrement, ${giay} s. Arrêt automatique.`, `Recording, ${giay}s. Stops by itself.`) : kq ? tr("Đọc lại", "Relire", "Read again") : tr("Bấm và đọc câu", "Lire la phrase", "Tap and read")}</p>
-        </div>
-      ) : (
       <div className="flex flex-wrap items-center gap-3">
         {trangThai === "ghi" ? (
           <button type="button" onClick={dung}
@@ -405,77 +320,26 @@ export function PhatAm({ cau, onXong, anNghe = false, lon = false, thuKq }) {
           </button>
         )}
       </div>
-      )}
-      {loi && <p role="alert" className={`mcf-rung m-0 text-sm font-semibold text-danger ${lon ? "text-center" : ""}`}>{loi}</p>}
+      {loi && <p className="mcf-rung m-0 text-sm font-semibold text-danger">{loi}</p>}
       {kq && (
-        <KetQua cam={kq.diem >= nguongDat("phat_am") ? "yeah" : kq.diem >= nguongGiua("phat_am") ? "duoc-do" : "co-len"} so={`${kq.dung}/${kq.tong}`} nhan={tr("từ máy nghe ra đúng", "mots reconnus", "words recognised")}
-          phu={kq.con_lai != null && tr(`Còn ${kq.con_lai} lượt hôm nay`, `Encore ${kq.con_lai} essai(s) aujourd'hui`, `${kq.con_lai} tries left today`)}>
+        <div className="mcf-cau-vao grid gap-3 rounded-2xl border border-solid border-line bg-surface2 p-4">
+          <div className="flex items-center gap-3">
+            <Leon cam={kq.diem >= nguongDat("phat_am") ? "yeah" : kq.diem >= nguongGiua("phat_am") ? "duoc-do" : "co-len"} size={64} className="mcf-nay shrink-0" />
+            <div>
+              <p className="m-0 text-2xl font-extrabold tabular-nums text-ink">{kq.dung}/{kq.tong} <span className="text-sm font-bold text-soft">{tr("từ máy nghe ra đúng", "mots reconnus", "words recognised")}</span></p>
+              {kq.con_lai != null && <p className="m-0 text-xs text-soft">{tr(`Còn ${kq.con_lai} lượt hôm nay`, `Encore ${kq.con_lai} essai(s) aujourd'hui`, `${kq.con_lai} tries left today`)}</p>}
+            </div>
+          </div>
           <TuDaSo kq={kq} />
           <p className="m-0 text-sm text-soft">{tr("Máy nghe ra:", "Transcription :", "Heard as:")} <em lang="fr" className="text-ink">« {kq.chu || "…"} »</em></p>
-          <p className="m-0 text-[13px] text-soft">{tr("Từ đỏ là từ máy không nghe ra đúng: hãy nghe lại câu mẫu và chú ý âm đó.", "Les mots en rouge n'ont pas été reconnus : réécoutez le modèle.", "Red words weren't recognised: listen to the model again.")}</p>
-        </KetQua>
+          <p className="m-0 text-[11px] text-soft">{tr("Từ đỏ là từ máy không nghe ra đúng: hãy nghe lại câu mẫu và chú ý âm đó.", "Les mots en rouge n'ont pas été reconnus : réécoutez le modèle.", "Red words weren't recognised: listen to the model again.")}</p>
+        </div>
       )}
     </div>
   );
 }
 
-const KIEU = () => [
-  ["chinh_ta", "chep", PenLine, tr("Chép chính tả", "Dictée", "Dictation"), tr("Nghe rồi gõ lại cả câu", "Écoutez puis écrivez la phrase", "Listen, then type the sentence")],
-  ["dien_tu", "dien_tu", TextCursorInput, tr("Nghe điền từ", "Texte à trous", "Fill the gaps"), tr("Nghe rồi điền từ còn thiếu", "Écoutez et complétez", "Listen and fill in the words")],
-  ["phat_am", "phat_am", Mic, tr("Phát âm", "Prononciation", "Pronunciation"), tr("Đọc to cho máy nghe ra đúng", "Lisez à voix haute", "Read aloud and be understood")],
-];
-const MO_CAP = () => ({ A1: tr("Nhập môn", "Débutant", "Beginner"), A2: tr("Sơ cấp", "Élémentaire", "Elementary"), B1: tr("Trung cấp", "Intermédiaire", "Intermediate"), B2: tr("Trung cao", "Avancé", "Upper-int."), C1: tr("Cao cấp", "Autonome", "Advanced") });
-
-/* Ba cách luyện: ba tấm thẻ, tấm đang chọn nhấc lên và đủ màu. */
-function ChonKieu({ loai, onChon }) {
-  return (
-    <div role="tablist" aria-label={tr("Cách luyện", "Type d'exercice", "Practice type")} className="mt-7 grid grid-cols-3 gap-4 max-sm:mt-5 max-sm:gap-2.5">
-      {KIEU().map(([ma, kieu, Icon, ten, mo]) => {
-        const dang = loai === ma, { nen, dam } = MAU_KIEU[kieu];
-        return (
-          <button key={ma} type="button" role="tab" aria-selected={dang} onClick={() => onChon(ma)} style={{ color: MUC_BO }}
-            className="group relative block cursor-pointer border-0 bg-transparent p-0 pb-2 text-left font-sans outline-none">
-            <span aria-hidden className={`absolute inset-x-3 bottom-0 top-8 rounded-3xl transition-opacity ${dang ? "" : "opacity-0"}`} style={{ background: `color-mix(in srgb, ${nen} 72%, ${dam})` }} />
-            <span className={"relative flex h-full items-center gap-4 rounded-3xl px-5 py-4 transition-transform duration-300 group-focus-visible:ring-4 group-focus-visible:ring-primary max-sm:flex-col max-sm:justify-center max-sm:gap-2 max-sm:px-1.5 max-sm:py-3 max-sm:text-center " + NAY + (dang ? "shadow-[0_10px_22px_rgba(27,32,51,0.16)]" : "group-hover:-translate-y-1")}
-              style={{ background: dang ? nen : `color-mix(in srgb, ${nen} 32%, #FFFFFF)` }}>
-              <span aria-hidden className={"grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-white transition-transform duration-300 group-hover:-rotate-6 max-sm:h-10 max-sm:w-10 " + NAY} style={{ background: dam }}><Icon size={22} /></span>
-              <span className="min-w-0">
-                <span className="block text-lg font-extrabold leading-tight tracking-tight max-sm:text-[13px]">{ten}</span>
-                <span className="mt-0.5 block text-[13px] font-medium leading-snug max-lg:hidden">{mo}</span>
-              </span>
-            </span>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-/* Một câu trong lưới. Chưa làm: thẻ nhạt, chỉ thấy sóng (phát âm thì thấy câu). Đã làm: thẻ đủ màu, hiện câu và điểm. */
-function TheCau({ c, i, kieu, d, onMo }) {
-  const { nen, dam } = MAU_KIEU[kieu];
-  const lam = d != null, dat = lam && d >= nguongDat(kieu), hienChu = lam || kieu === "phat_am";
-  return (
-    <li className="mcf-cau-vao" style={{ animationDelay: `${Math.min(i, 14) * 30}ms` }}>
-      <button type="button" onClick={onMo} style={{ color: MUC_BO }} className="group relative block w-full cursor-pointer border-0 bg-transparent p-0 pb-1.5 pt-5 text-left font-sans outline-none">
-        <span aria-hidden className={"absolute inset-x-3 top-0 h-20 -rotate-1 rounded-2xl shadow-[0_3px_9px_rgba(27,32,51,0.13)] transition-transform duration-300 group-hover:-translate-y-1.5 group-hover:-rotate-2" + NAY} style={{ background: `color-mix(in srgb, ${nen} 7%, #FFFFFF)` }} />
-        <span aria-hidden className="absolute inset-x-3 bottom-0 top-12 rounded-2xl" style={{ background: `color-mix(in srgb, ${nen} ${lam ? 72 : 88}%, ${dam})` }} />
-        <span className="relative flex h-36 flex-col justify-between rounded-2xl p-3.5 shadow-[0_6px_16px_rgba(27,32,51,0.13)] transition-transform duration-200 group-focus-visible:ring-4 group-focus-visible:ring-primary group-active:scale-[0.98] motion-reduce:transition-none" style={{ background: lam ? nen : `color-mix(in srgb, ${nen} 38%, #FFFFFF)` }}>
-          <span className="flex min-h-7 items-center justify-between gap-2 text-[13px] font-bold">
-            <span>{tr("Câu", "Phrase", "Sentence")} {i + 1}</span>
-            {lam && <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-extrabold tabular-nums text-white" style={{ background: dam }}>{dat && <Check size={12} strokeWidth={4} />}{Math.round(d * 100)}%</span>}
-          </span>
-          {hienChu ? <span lang="fr" className="line-clamp-3 text-[15px] font-bold leading-snug">{choTrong(c.cau)}</span>
-            : <DaiSong cau={c} dien={kieu === "dien_tu"} toiDa={8} dam={dam} className="h-12 !justify-start" />}
-          <span className="line-clamp-1 text-[13px] font-medium">{hienChu ? c.nghia : tr("Nghe và làm", "Écouter", "Listen")}</span>
-        </span>
-      </button>
-    </li>
-  );
-}
-const LUOI = "m-0 mt-5 grid list-none grid-cols-2 gap-x-4 gap-y-4 p-0 max-sm:gap-x-3 md:grid-cols-3 xl:grid-cols-4";
-
-/* `thu` = { ds, diem, kqPhatAm } chỉ dành cho /preview.html. */
+/* `thu` = { ds, diem } chỉ dành cho /preview.html. */
 export default function NgheNoi({ thu }) {
   const [loai, setLoai] = useState("chinh_ta");
   const [cap, setCap] = useState("A1");
@@ -509,70 +373,79 @@ export default function NgheNoi({ thu }) {
   const dCau = (id) => diem.get(`${kieu}:${id}`);
   const cau = dang != null ? loc[dang] : null;
   const xongCap = loc.filter((c) => (dCau(c.id) ?? 0) >= nguongDat(kieu)).length;
+  const nguongPt = Math.round(nguongDat(kieu) * 100);
   const ghiDiem = (d) => setDiem((m) => { const k = `${kieu}:${cau.id}`; return new Map(m).set(k, Math.max(m.get(k) ?? 0, d)); });
 
-  const mau = MAU_KIEU[kieu];
-  const tenKieu = KIEU().find((x) => x[0] === loai)[3];
-  const chuaDat = loc.findIndex((c) => (dCau(c.id) ?? 0) < nguongDat(kieu));
-  const nguongPt = Math.round(nguongDat(kieu) * 100);
-  const laCuoi = dang != null && dang >= loc.length - 1;
-
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-24 pt-6">
+    <div className="mx-auto max-w-3xl px-4 pb-24 pt-6">
       <HocTapTab />
       <DaiDauTrang kieu="nghe_noi" cam={loai === "phat_am" ? "chao" : "lam-viec"} phai={<NutTieng />}
         tieuDe={tr("Nghe & Nói", "Écoute & Oral", "Listen & Speak")}
-        moTa={tr("Chép chính tả, nghe điền từ và luyện đọc cho máy nghe ra đúng.", "Dictées, textes à trous et lecture à voix haute reconnue par la machine.", "Dictations, gap fills and read-aloud practice checked by speech recognition.")} />
+        moTa={tr("Chép chính tả, nghe điền từ và luyện đọc cho máy nghe ra đúng.", "Dictées, textes à trous et lecture à voix haute reconnue par la machine.", "Dictations, gap fills and read-aloud practice checked by speech recognition.")}
+        duoi={
+          <div className="inline-flex max-w-full gap-1 overflow-x-auto rounded-2xl bg-black/20 p-1.5 no-scrollbar">
+            {[["chinh_ta", PenLine, tr("Chép chính tả", "Dictée", "Dictation")], ["dien_tu", TextCursorInput, tr("Nghe điền từ", "Texte à trous", "Fill the gaps")], ["phat_am", Mic, tr("Phát âm", "Prononciation", "Pronunciation")]].map(([k, Icon, nhan]) => (
+              <button key={k} type="button" onClick={() => { if (k !== loai) phat("tiep"); setLoai(k); setDang(null); }}
+                className={`inline-flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl border-0 px-2 py-2 font-sans text-xs font-extrabold transition-all sm:px-4 sm:text-sm ${loai === k ? "bg-white text-fuchsia-700 shadow" : "bg-transparent text-white hover:bg-white/15"}`}>
+                <Icon size={15} className="max-sm:hidden" /> {nhan}
+              </button>
+            ))}
+          </div>
+        } />
+
+      {/* 23/12 (chủ dự án): thanh trình độ dùng chung với Từ vựng, Ngữ pháp; thẻ câu và màn làm bài giữ thiết kế cũ. */}
       <ThanhTrinhDo id="nn-cap" chon={cap} onChon={(c) => { setCap(c); setDang(null); phat("bam"); }}
-        ds={CAP.map((c) => ({ ma: c, ten: c, mo: MO_CAP()[c], mau: MAU_CAP[c] ?? MAU_CAP.A1 }))} />
-      <ChonKieu loai={loai} onChon={(k) => { if (k !== loai) phat("tiep"); setLoai(k); setDang(null); }} />
+        ds={CAP.map((c) => ({ ma: c, ten: c, mau: MAU_CAP[c] ?? MAU_CAP.A1 }))} />
+      {loc.length > 0 && <p className="m-0 mt-4 text-right text-xs font-bold text-soft">{tr(`Hoàn thành ${xongCap}/${loc.length} câu (từ ${nguongPt}%)`, `${xongCap}/${loc.length} réussies (≥ ${nguongPt} %)`, `${xongCap}/${loc.length} done (≥ ${nguongPt}%)`)}</p>}
 
       {ds === undefined ? (
-        <div role="status" aria-label={tr("Đang tải…", "Chargement…", "Loading…")} className={LUOI}>{[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <span key={i} className="mt-5 block h-36 animate-pulse rounded-2xl bg-surface2 motion-reduce:animate-none" />)}</div>
+        <p className="mt-8 text-center text-sm text-soft">{tr("Đang tải…", "Chargement…", "Loading…")}</p>
       ) : ds === null ? (
-        <p role="alert" className="mt-8 text-center text-sm text-danger">{tr("Không tải được kho câu. Kiểm tra mạng rồi thử lại.", "Impossible de charger les phrases.", "Couldn't load sentences.")}</p>
-      ) : !loc.length ? (
-        <p className="mt-8 text-center text-sm text-soft">{tr("Trình độ này chưa có câu nào.", "Pas encore de phrases à ce niveau.", "No sentences at this level yet.")}</p>
-      ) : (
-        <>
-          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-            <div className="min-w-[14rem] flex-1">
-              <p className="m-0 text-sm font-bold text-ink">{tr(`Hoàn thành ${xongCap}/${loc.length} câu (từ ${nguongPt}%)`, `${xongCap}/${loc.length} réussies (à partir de ${nguongPt} %)`, `${xongCap}/${loc.length} done (${nguongPt}% or more)`)}</p>
-              <span className="mt-2 block h-2.5 overflow-hidden rounded-full bg-surface2"><span className="block h-full rounded-full transition-[width] duration-700 motion-reduce:transition-none" style={{ width: `${(xongCap / loc.length) * 100}%`, background: mau.nen }} /></span>
+        <p className="mt-8 text-center text-sm text-danger">{tr("Không tải được kho câu. Kiểm tra mạng rồi thử lại.", "Impossible de charger les phrases.", "Couldn't load sentences.")}</p>
+      ) : cau ? (
+        <section className="mcf-cau-vao mt-5 rounded-2xl border border-solid border-line bg-surface p-5 shadow-sm" key={cau.id}>
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <button type="button" onClick={() => setDang(null)} className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-0 bg-surface2 px-3 py-1.5 font-sans text-xs font-bold text-ink"><ArrowLeft size={13} /> {tr("Danh sách", "Liste", "List")}</button>
+            <span className="text-xs font-bold uppercase tracking-[0.14em] text-soft">{cap} · {tr("Câu", "Phrase", "Sentence")} {dang + 1}/{loc.length}</span>
+          </div>
+          {loai === "phat_am" && (
+            <div className="mb-4">
+              <p className="m-0 text-2xl font-extrabold leading-snug text-ink" lang="fr">{choTrong(cau.cau)}</p>
+              {cau.nghia && <p className="m-0 mt-1 text-sm text-soft">{cau.nghia}</p>}
             </div>
-            {chuaDat >= 0 && (
-              <button type="button" onClick={() => { phat("batDau"); setDang(chuaDat); }} className={`${NUT_CHINH} max-sm:w-full`}>
-                <Play size={15} fill="currentColor" /> {loc.some((c) => dCau(c.id) != null) ? tr("Luyện tiếp", "Continuer", "Continue") : tr("Bắt đầu", "Commencer", "Start")}
-              </button>
-            )}
+          )}
+          {loai === "chinh_ta" ? <ChepChinhTa cau={cau} onXong={ghiDiem} /> : loai === "dien_tu" ? <DienTu cau={cau} onXong={ghiDiem} /> : <PhatAm cau={cau} onXong={ghiDiem} />}
+          <div className="mt-5 flex justify-between gap-2 border-0 border-t border-solid border-line pt-4">
+            <button type="button" disabled={dang === 0} onClick={() => setDang(dang - 1)}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-0 bg-surface2 px-4 py-2 font-sans text-sm font-bold text-ink disabled:opacity-40"><ArrowLeft size={14} /> {tr("Câu trước", "Précédente", "Previous")}</button>
+            <button type="button" disabled={dang >= loc.length - 1} onClick={() => { phat("tiep"); setDang(dang + 1); }}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-0 bg-primary px-4 py-2 font-sans text-sm font-bold text-on-primary disabled:opacity-40">{tr("Câu tiếp", "Suivante", "Next")} <ArrowRight size={14} /></button>
           </div>
-          <ul key={`${loai}-${cap}`} className={LUOI}>
-            {loc.map((c, i) => <TheCau key={c.id} c={c} i={i} kieu={kieu} d={dCau(c.id)} onMo={() => { phat("lat"); setDang(i); }} />)}
-          </ul>
-        </>
-      )}
-
-      {cau && (
-        <KhungDau nen={mau.nen} onDong={() => setDang(null)} phan={(dang + 1) / loc.length}
-          dau={<span className="min-w-0 truncate">{tenKieu} {cap}</span>} cuoi={<span className="text-sm font-extrabold tabular-nums text-soft">{dang + 1}/{loc.length}</span>}>
-          <div key={`${kieu}-${cau.id}`} className="grid gap-4">
-            {loai === "chinh_ta" ? <ChepChinhTa cau={cau} onXong={ghiDiem} /> : loai === "dien_tu" ? <DienTu cau={cau} onXong={ghiDiem} /> : (
-              <>
-                <TheNghe cau={cau} mau={mau}>
-                  <div>
-                    <p className="m-0 text-3xl font-extrabold leading-tight tracking-tight [text-wrap:balance] max-sm:text-2xl" lang="fr">{choTrong(cau.cau)}</p>
-                    {cau.nghia && <p className="m-0 mt-2 text-base font-medium">{cau.nghia}</p>}
-                  </div>
-                </TheNghe>
-                <PhatAm cau={cau} onXong={ghiDiem} lon thuKq={thu?.kqPhatAm} />
-              </>
-            )}
-          </div>
-          <div className="mt-auto flex justify-between gap-3 pt-6">
-            <button type="button" disabled={dang === 0} onClick={() => setDang(dang - 1)} className={`${NUT_PHU} disabled:cursor-default disabled:opacity-40`}><ArrowLeft size={16} /> {tr("Câu trước", "Précédente", "Previous")}</button>
-            <button type="button" onClick={() => { phat("tiep"); setDang(laCuoi ? null : dang + 1); }} className={NUT_PHU}>{laCuoi ? tr("Về danh sách", "Retour à la liste", "Back to list") : tr("Câu tiếp", "Suivante", "Next")} <ArrowRight size={16} /></button>
-          </div>
-        </KhungDau>
+        </section>
+      ) : (
+        <ul className="m-0 mt-5 grid list-none gap-3 p-0 sm:grid-cols-2">
+          {loc.map((c, i) => {
+            const d = dCau(c.id);
+            return (
+              <li key={c.id} className="mcf-cau-vao" style={{ animationDelay: `${i * 40}ms` }}>
+                <button type="button" onClick={() => { phat("bam"); setDang(i); }}
+                  className={`${THE_BAM} flex w-full cursor-pointer items-center gap-3.5 p-4 text-left font-sans`}>
+                  <HinhChim Icon={loai === "phat_am" ? Mic : Headphones} size={72} />
+                  <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-lg font-extrabold tabular-nums shadow-md ${d == null ? "bg-gradient-to-br from-fuchsia-600 to-purple-600 text-white" : mauDiem(d, kieu)}`}>
+                    {d != null ? `${Math.round(d * 100)}` : i + 1}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-bold text-ink" lang="fr">
+                      {loai === "chinh_ta" ? (d != null ? choTrong(c.cau) : tr("Câu chép chính tả", "Dictée", "Dictation") + ` ${i + 1}`) : loai === "dien_tu" ? (d != null ? choTrong(c.cau) : tr("Câu điền từ", "Texte à trous", "Gap fill") + ` ${i + 1}`) : c.cau}
+                    </span>
+                    <span className="block truncate text-xs text-soft">{loai === "chinh_ta" && d == null ? tr("Nghe rồi gõ lại", "Écoutez puis écrivez", "Listen then type") : loai === "dien_tu" && d == null ? tr("Nghe rồi điền từ còn thiếu", "Écoutez et complétez", "Listen and fill in") : c.nghia}</span>
+                  </span>
+                  <ArrowRight size={16} className="shrink-0 text-primary transition-transform group-hover:translate-x-1" />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
       )}
     </div>
   );

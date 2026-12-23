@@ -387,14 +387,12 @@ function thongKeMau() {
 import TcfCanada, { TcfPhap } from "./screens/exam/TcfCanada.jsx";
 import TuVung from "./screens/student/TuVung.jsx";
 import NgheNoi from "./screens/student/NgheNoi.jsx";
-import { soCau as soCauThu } from "../supabase/functions/_shared/soCau.js";
 import { CHINH_TA as CT_NN, PHAT_AM as PA_NN } from "../scripts/nghe-noi/cau.mjs";
 import { DIEN_TU as DT_NN } from "../scripts/nghe-noi/cau3.mjs";
-/* Nghe & Nói thử: câu thật từ scripts/nghe-noi (không có audio), điểm và kết quả phát âm thì giả. */
+/* Nghe & Nói thử: câu thật từ scripts/nghe-noi (không có audio), điểm thì giả. */
 const NGHE_NOI_THU = {
   ds: [["chinh_ta", CT_NN], ["phat_am", PA_NN], ["dien_tu", DT_NN]].flatMap(([loai, ds]) => ds.map(([cap, cau, nghia, meo], i) => ({ id: `${loai}-${i}`, loai, cap, cau, nghia, meo, audio_url: null, ord: i }))),
   diem: new Map([["chep:chinh_ta-0", 1], ["chep:chinh_ta-1", 0.93], ["chep:chinh_ta-2", 0.6], ["dien_tu:dien_tu-0", 1], ["dien_tu:dien_tu-1", 0.5], ["phat_am:phat_am-0", 0.86], ["phat_am:phat_am-1", 0.4]]),
-  kqPhatAm: (c) => { const chu = c.cau.split(" ").slice(0, -1).join(" "); return { ...soCauThu(c.cau, chu), chu, con_lai: 12 }; },
 };
 import LoTrinh from "./screens/student/LoTrinh.jsx";
 import { CHU_DE as CD_LT } from "../scripts/lo-trinh/chu-de.mjs";
