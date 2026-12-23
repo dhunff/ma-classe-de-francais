@@ -3,6 +3,8 @@
  * Tắt/bật lưu ở localStorage "fracile-am-thanh" (mặc định bật). Trình duyệt
  * chỉ cho phát sau một lần người dùng tương tác, nên AudioContext tạo lười
  * ở lần phát đầu tiên (luôn là sau một cú bấm / phím). */
+import { AM_GA } from "./amGa.js";
+
 const KHOA = "fracile-am-thanh";
 let ctx = null;
 
@@ -106,6 +108,7 @@ function mungChuoi(c) {
 }
 
 const BO = {
+  ...AM_GA,          // bộ « nhà ga » của màn chơi Lộ trình
   mungChuoi,
   bam: (c) => not(c, 520, 0, 0.06, "triangle", 0.08),
   dung: (c) => { not(c, 784, 0, 0.14, "triangle", 0.2); not(c, 1175, 0.09, 0.26, "triangle", 0.2); },
@@ -131,13 +134,14 @@ const BO = {
 };
 
 /* Chỉ để thử (render âm vào OfflineAudioContext, phát hiện lỗi mà phat() nuốt im). */
-export const _amThu = (ten, c) => BO[ten]?.(c);
+export const _amThu = (ten, c, o) => BO[ten]?.(c, o);
 
-export function phat(ten) {
+/* `o`: tuỳ chọn của riêng vài tiếng, ví dụ bậc cao dần theo chuỗi đúng ({ bac }). */
+export function phat(ten, o) {
   // Báo cho Léon bình luận viên ở màn trò chơi (chạy cả khi tắt tiếng).
   try { window.dispatchEvent(new CustomEvent("mcf-am", { detail: ten })); } catch { /* ngoài trình duyệt */ }
   if (!amThanhBat()) return;
   const c = lay();
   if (!c || !BO[ten]) return;
-  try { BO[ten](c); } catch { /* âm thanh hỏng thì im lặng, không làm vỡ màn chơi */ }
+  try { BO[ten](c, o); } catch { /* âm thanh hỏng thì im lặng, không làm vỡ màn chơi */ }
 }

@@ -8,6 +8,7 @@ import { CHUONG2_A } from "./lo-trinh/chuong2-a.mjs";
 import { CHUONG2_B } from "./lo-trinh/chuong2-b.mjs";
 import { CHUONG2_C } from "./lo-trinh/chuong2-c.mjs";
 import { CHUONG2_D } from "./lo-trinh/chuong2-d.mjs";
+import { AM_GA } from "../src/shared/amGa.js";
 import { readFileSync } from "node:fs";
 
 let dat = 0, hong = 0;
@@ -64,5 +65,10 @@ t("sao", [tinhSao(0, 3), tinhSao(1, 2), tinhSao(2, 1), tinhSao(3, 0)], [3, 2, 1,
 /* Màn chơi có đủ khung cho từng dạng, không dạng nào rơi vào chỗ trống. */
 const man = readFileSync("src/screens/student/aiLoTrinh.jsx", "utf8");
 t("mỗi dạng có một trò trên màn hình", [...new Set(CHANG.flat())].filter((k) => !new RegExp(`\\b${k}: [A-Z]`).test(man.slice(man.indexOf("export const TRO")))), []);
+/* Tên âm sai thì phat() im lặng, không báo lỗi: đối chiếu mọi phat("ga…") của màn chơi với bộ âm, cả hai chiều. */
+const maMan = ["TroChoiMan", "aiLoTrinh", "LoTrinh"].map((f) => readFileSync(`src/screens/student/${f}.jsx`, "utf8")).join("\n");
+const goi = new Set([...maMan.matchAll(/phat\(([^;]*?)\)/g)].flatMap((m) => [...m[1].matchAll(/"(ga\w+)"/g)].map((x) => x[1])));
+t("âm nhà ga: tiếng được gọi đều có thật", [...goi].filter((k) => !AM_GA[k]), []);
+t("âm nhà ga: không tiếng nào bỏ không", Object.keys(AM_GA).filter((k) => !goi.has(k)), []);
 console.log(`\n${dat} đạt, ${hong} hỏng`);
 process.exit(hong ? 1 : 0);
