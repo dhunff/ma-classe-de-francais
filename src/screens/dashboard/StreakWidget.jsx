@@ -63,7 +63,7 @@ export default function StreakWidget({ t, fixture, ten = "" }) {
       <div className={`relative overflow-hidden p-5 ${chuoi ? "bg-gradient-to-br from-[#17359E] via-[#2563EB] to-[#4338CA] text-white dark:from-[#0B132B] dark:via-[#1E3A8A] dark:to-[#312E81]" : "bg-surface2 text-ink"}`}>
         {chuoi > 0 && <span aria-hidden className="pointer-events-none absolute inset-0 [background-image:linear-gradient(rgba(255,255,255,0.08)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.08)_1px,transparent_1px)] [background-size:24px_24px]" />}
         <span aria-hidden className="pointer-events-none absolute right-4 top-4 w-[92px]">
-          <NgonLua mau={chuoi ? mauCua(chuoi) : MAU_TAT} id="o-chuoi" dong={chuoi > 0 && !giam} className="block h-auto w-full" />
+          <NgonLua key={chuoi ? "chay" : "tat"} mau={chuoi ? mauCua(chuoi) : MAU_TAT} id="o-chuoi" dong={chuoi > 0 && !giam} className="block h-auto w-full" />
         </span>
         <p className={`relative m-0 text-sm font-bold ${chuoi ? "text-white/90" : "text-soft"}`}>{t("dash.streak")}</p>
         {d === undefined ? (

@@ -6,50 +6,56 @@ import { tr } from "./i18n.jsx";
  * Chia sẻ: Web Share API kèm tệp (điện thoại mở bảng chia sẻ, có Instagram, Facebook…); máy không hỗ
  * trợ thì tải ảnh về để tự đăng. */
 
-/* Ngọn lửa BA LỚP mềm của bản 14/11 (23/12: đã thử kiểu sticker viền trắng rồi TRẢ LẠI theo chủ dự án: không viền
-   trắng). viewBox 200 × 240; mỗi lớp có BA DÁNG cùng số lệnh vẽ (đứng, nghiêng phải, nghiêng trái) để biến hình.
-   Số ngày nằm trong bụng lửa. `lopLua` là nguồn DUY NHẤT cho màn mừng, ô chuỗi (NgonLua.jsx) và ảnh story. */
-const LUA_NGOAI_DANG = [
-  "M100 4 C116 34 150 52 156 90 C160 112 152 124 146 132 C164 124 178 106 180 88 C194 112 198 140 190 168 C178 210 142 236 100 236 C58 236 22 210 12 170 C4 140 14 108 30 88 C32 106 42 120 56 128 C48 104 52 80 66 60 C78 42 92 26 100 4 Z",
-  "M108 2 C120 36 152 56 158 92 C162 114 154 126 148 134 C168 126 182 104 186 84 C198 112 200 142 190 170 C178 210 142 236 100 236 C58 236 22 210 12 170 C6 142 16 112 28 94 C32 110 42 122 56 130 C46 106 50 80 64 60 C80 40 98 24 108 2 Z",
-  "M92 6 C110 34 146 50 152 88 C156 110 150 122 144 130 C160 122 172 108 176 92 C192 114 196 140 188 168 C176 210 142 236 100 236 C58 236 24 210 14 170 C6 140 12 106 26 84 C30 102 40 118 54 126 C48 102 52 78 64 58 C74 40 86 24 92 6 Z",
+/* Ngọn lửa uốn lượn (23/12 lần 3, chủ dự án: « mềm mại hơn, nhiều đường cong uốn lượn »; KHÔNG viền trắng).
+   Mỗi lớp là một vòng ĐIỂM nối bằng đường cong trơn (viewBox 200 × 240, gốc lửa ở y = 236), nên chỗ nào cũng cong
+   và dáng nào cũng TÍNH được: `hinhLua(cao, pha)` cho dáng ở độ lớn `cao` (0 = chưa cháy, 1 = đủ lửa) và nhịp sóng
+   `pha`. Nguồn DUY NHẤT cho màn mừng, ô chuỗi (NgonLua.jsx) và ảnh story. */
+const DIEM_LUA = [
+  [[100, 236], [60, 227], [30, 201], [18, 164], [24, 130], [39, 103], [42, 78], [28, 61], [27, 56], [32, 54], [56, 62], [69, 84], [76, 96], [83, 82], [80, 56], [90, 28], [116, 8], [145, 4], [151, 7], [149, 12], [132, 22], [122, 42], [130, 64], [148, 82], [159, 103], [168, 101], [169, 84], [161, 71], [161, 66], [166, 65], [183, 80], [191, 108], [185, 130], [186, 162], [172, 200], [142, 227]],
+  [[101, 229], [68, 219], [47, 192], [48, 160], [63, 136], [66, 116], [60, 103], [65, 100], [78, 110], [85, 122], [92, 108], [92, 88], [104, 70], [120, 64], [123, 68], [114, 80], [113, 96], [126, 114], [143, 130], [153, 160], [150, 194], [132, 219]],
+  [[101, 223], [79, 214], [67, 193], [72, 170], [87, 153], [93, 136], [104, 122], [109, 125], [108, 140], [118, 154], [132, 171], [135, 194], [122, 214]],
 ];
-const LUA_GIUA_DANG = [
-  "M100 56 C110 84 136 100 140 132 C144 160 136 184 126 198 C116 214 108 222 100 222 C80 222 62 206 58 180 C54 154 64 132 78 116 C84 132 92 138 96 136 C90 112 92 82 100 56 Z",
-  "M106 54 C116 84 140 102 142 134 C146 162 136 186 126 200 C116 214 108 222 100 222 C80 222 62 206 58 180 C54 156 62 134 76 118 C84 134 92 140 98 138 C92 112 96 80 106 54 Z",
-  "M94 58 C106 84 132 100 136 130 C140 158 134 184 124 198 C114 214 106 222 100 222 C80 222 64 206 60 180 C56 152 66 130 80 114 C86 130 92 136 96 134 C88 110 88 82 94 58 Z",
-];
-const LUA_LOI_DANG = [
-  "M100 120 C112 146 128 162 126 190 C124 210 112 222 100 222 C88 222 76 210 74 190 C72 162 88 146 100 120 Z",
-  "M104 118 C116 146 130 164 127 191 C124 210 112 222 100 222 C88 222 76 210 75 190 C74 162 92 146 104 118 Z",
-  "M97 122 C108 146 126 162 125 190 C123 210 112 222 100 222 C88 222 77 210 74 190 C71 160 86 146 97 122 Z",
-];
-export const LUA_KHUNG = [-20, -20, 240, 280];   // chừa chỗ cho quầng sáng
-export const LUA_SO_Y = 170;                     // tâm số ngày
-export const coSoLua = (so) => [90, 90, 78, 60, 46][Math.min(4, String(so).length)];
-
-/* `diem`: [vị trí, màu, độ đục]. `quang`: lớp có quầng sáng toả quanh. */
-export const lopLua = (mau, id) => ({
-  chuyenSac: [
-    { id: `${id}-n`, loai: "linearGradient", hinh: { x1: 0, y1: 0, x2: 0, y2: 1 }, diem: [[0, mau[0], 1], [0.55, mau[1], 1], [1, mau[4], 1]] },
-    { id: `${id}-g`, loai: "linearGradient", hinh: { x1: 0, y1: 0.15, x2: 0, y2: 1 }, diem: [[0, mau[2], 0.95], [1, mau[3], 0.85]] },
-    { id: `${id}-l`, loai: "radialGradient", hinh: { cx: 0.5, cy: 0.74, r: 0.45 }, diem: [[0, "#ffffff", 1], [0.6, mau[2], 0.85], [1, mau[2], 0.1]] },
-  ],
-  lop: [
-    { dang: LUA_NGOAI_DANG, fill: `url(#${id}-n)`, dai: 3.2, tre: 0, quang: true },
-    { dang: LUA_GIUA_DANG, fill: `url(#${id}-g)`, dai: 2.4, tre: 0.3 },
-    { dang: LUA_LOI_DANG, fill: `url(#${id}-l)`, dai: 1.7, tre: 0.15 },
-  ],
+const so1 = (x) => Math.round(x * 10) / 10;
+function duongTron(P) {
+  const n = P.length;
+  const tay = (p, q, dai) => { const x = q[0] - p[0], y = q[1] - p[1], l = Math.hypot(x, y) || 1; return [(x / l) * dai * 0.36, (y / l) * dai * 0.36]; };
+  let d = `M${so1(P[0][0])} ${so1(P[0][1])}`;
+  for (let i = 0; i < n; i++) {
+    const a = P[(i - 1 + n) % n], b = P[i], c = P[(i + 1) % n], e = P[(i + 2) % n], dai = Math.hypot(c[0] - b[0], c[1] - b[1]);
+    const u = tay(a, c, dai), v = tay(b, e, dai);
+    d += `C${so1(b[0] + u[0])} ${so1(b[1] + u[1])} ${so1(c[0] - v[0])} ${so1(c[1] - v[1])} ${so1(c[0])} ${so1(c[1])}`;
+  }
+  return `${d}Z`;
+}
+/* Sóng chạy từ gốc lên ngọn: gốc đứng yên, càng lên cao càng lượn; các lớp lệch pha nhau. */
+export const hinhLua = (cao = 1, pha = 0) => DIEM_LUA.map((P, lop) => {
+  const f = pha - lop * 0.5, rong = Math.pow(cao, 0.75);
+  return duongTron(P.map(([x, y]) => {
+    const h = (236 - y) / 236;
+    const lac = 9 * Math.pow(h, 1.5) * Math.sin(f - h * 3.4) + 2.2 * h * Math.sin(f * 2 - h * 7 + x * 0.05);
+    return [100 + (x - 100) * rong + lac * Math.min(1, cao * 1.4), 236 - (236 - y) * cao * (1 + 0.035 * h * Math.sin(f * 2 + 1))];
+  }));
 });
+export const LUA_KHUNG = [-24, -24, 248, 284];   // chừa chỗ cho quầng sáng
+export const LUA_SO_Y = 180;                     // tâm số ngày
+export const coSoLua = (so) => [84, 84, 76, 60, 46][Math.min(4, String(so).length)];
+/* Chuyển sắc từng lớp: [y trên, y dưới, các chặng [vị trí, màu, độ đục]]. */
+export const sacLua = (mau) => [
+  [0, 236, [[0, mau[4], 1], [0.45, mau[1], 1], [1, mau[0], 1]]],
+  [60, 230, [[0, mau[0], 0.9], [1, mau[3], 1]]],
+  [126, 224, [[0, mau[2], 0.7], [1, mau[2], 1]]],
+];
+export const NHOE_LUA = [0, 2.6, 4];             // độ nhoè mép từng lớp
 
 /* Bản đứng yên thành chuỗi SVG, để vẽ lên canvas (không có số: phông web không vào được ảnh SVG; quầng sáng do
-   canvas vẽ bằng bóng đổ, vì bộ lọc SVG trong ảnh không chắc chạy trên mọi máy). */
+   canvas vẽ bằng bóng đổ). Máy nào bỏ qua bộ lọc nhoè trong ảnh SVG thì mép lõi chỉ sắc hơn, hình vẫn đúng. */
 function svgLua(mau, rong) {
-  const { chuyenSac, lop } = lopLua(mau, "s");
-  const [x, y, w, h] = LUA_KHUNG;
+  const [x, y, w, h] = LUA_KHUNG, d = hinhLua(1, 0);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${rong}" height="${Math.round(rong * h / w)}" viewBox="${x} ${y} ${w} ${h}"><defs>${
-    chuyenSac.map((s) => `<${s.loai} id="${s.id}" ${Object.entries(s.hinh).map(([k, v]) => `${k}="${v}"`).join(" ")}>${s.diem.map(([o, m, d]) => `<stop offset="${o}" stop-color="${m}" stop-opacity="${d}"/>`).join("")}</${s.loai}>`).join("")
-  }</defs>${lop.map((l) => `<path d="${l.dang[0]}" fill="${l.fill}"/>`).join("")}</svg>`;
+    sacLua(mau).map(([y1, y2, ch], k) => `<linearGradient id="s${k}" gradientUnits="userSpaceOnUse" x1="0" y1="${y1}" x2="0" y2="${y2}">${ch.map(([o, m, a]) => `<stop offset="${o}" stop-color="${m}" stop-opacity="${a}"/>`).join("")}</linearGradient><filter id="n${k}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${NHOE_LUA[k]}"/></filter>`).join("")
+  }<clipPath id="c"><path d="${d[0]}"/></clipPath></defs>${
+    d.map((p, k) => `<path d="${p}" fill="url(#s${k})"${k ? ` filter="url(#n${k})"` : ""}/>${k ? "" : `<g clip-path="url(#c)"><path d="${p}" fill="none" stroke="${mau[3]}" stroke-width="7" opacity="0.55" filter="url(#n1)"/></g>`}`).join("")
+  }</svg>`;
 }
 
 /* Mốc mừng: 3, 10, 30, 100 rồi mỗi 100 ngày. */
@@ -60,12 +66,12 @@ export const mocKeTiep = (n) => (n < 3 ? 3 : n < 10 ? 10 : n < 30 ? 30 : n < 100
 /* Bảng màu theo mốc: [sáng, thân, lõi, phụ, đậm]. Màu cố định có chủ đích: ngọn lửa là hình minh hoạ
    riêng, không đổi theo sáng / tối như token. */
 const BANG_MAU = {
-  3: ["#ffc46b", "#ff7a1a", "#fff4cc", "#ffa04d", "#e35d00"],
-  10: ["#ff9aa2", "#f43f5e", "#ffe3e8", "#fb7185", "#be123c"],
-  30: ["#8ee0ff", "#0ea5e9", "#e3f8ff", "#38bdf8", "#0369a1"],
-  100: ["#efb6ff", "#a855f7", "#f8eaff", "#c084fc", "#7e22ce"],
-  200: ["#fff0a6", "#f59e0b", "#fffbe8", "#fbbf24", "#b45309"],
-  300: ["#fbb6dc", "#d946ef", "#ffe8f7", "#f0abfc", "#a21caf"],
+  3: ["#ffb13b", "#ff7a1a", "#fff3c4", "#ffc84a", "#f0431c"],
+  10: ["#ff9fb0", "#fb4d7a", "#fff0f4", "#ffc2cf", "#c9184a"],
+  30: ["#8ee0ff", "#22b8f5", "#f3fdff", "#b5efff", "#1279d8"],
+  100: ["#dcaaff", "#a855f7", "#fbf2ff", "#ecccff", "#6d28d9"],
+  200: ["#ffd95a", "#fbad17", "#fffbe0", "#ffeb94", "#d9650c"],
+  300: ["#f9a8d8", "#e04bea", "#ffeef9", "#fccdec", "#a21caf"],
 };
 /* Chưa có chuỗi: lửa tắt. */
 export const MAU_TAT = ["#e2e8f0", "#b6c2d2", "#f8fafc", "#cbd5e1", "#8a9ab0"];

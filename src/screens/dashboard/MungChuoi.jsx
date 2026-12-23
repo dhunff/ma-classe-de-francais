@@ -6,11 +6,11 @@ import { tr } from "../../shared/i18n.jsx";
 import { phat } from "../../shared/amThanh.js";
 import { mocGanNhat, mauCua, loiMung, taoAnhChuoi, luuAnh, chiaSeAnh } from "../../shared/anhChuoi.js";
 import { Leon } from "../../shared/leon.jsx";
-import NgonLua from "./NgonLua.jsx";
+import NgonLua, { LUA_BUNG } from "./NgonLua.jsx";
 
 /* Ăn mừng mốc chuỗi ngày học (14/11, chủ dự án): 3, 10, 30, 100 rồi mỗi 100 ngày (200, 300…).
  * 23/12 làm lại cho đồng bộ với trang chủ (chủ dự án): nền xanh có lưới, dấu tiếng Pháp mờ, sóng ở chân,
- * ngọn lửa ba lớp mềm (NgonLua.jsx) mang số ngày đếm lên, Léon đứng cạnh, pháo giấy.
+ * ngọn lửa uốn lượn, nhóm lên từ tia lửa nhỏ (NgonLua.jsx), mang số ngày đếm lên, Léon đứng cạnh, pháo giấy.
  * Nút lưu / chia sẻ ẢNH STORY (anhChuoi.js, 1080 × 1920) vẽ cùng ngọn lửa đó.
  *
  * Mỗi mốc chỉ mừng MỘT lần trong một chuỗi, trên mỗi máy (localStorage `mcf-mung-chuoi`): lưu mốc và
@@ -92,7 +92,7 @@ export default function MungChuoi({ moc, ten = "", onDong }) {
   useEffect(() => {
     phat("mungChuoi");
     if (giam) return undefined;
-    const ctl = animate(0, moc, { duration: Math.min(1.6, 0.6 + moc / 400), delay: 0.5, ease: "easeOut", onUpdate: (v) => setSo(Math.round(v)) });
+    const ctl = animate(0, moc, { duration: Math.min(1.6, 0.6 + moc / 400), delay: LUA_BUNG, ease: "easeOut", onUpdate: (v) => setSo(Math.round(v)) });
     return () => ctl.stop();
   }, [moc, giam]);
   useEffect(() => {
@@ -127,19 +127,15 @@ export default function MungChuoi({ moc, ten = "", onDong }) {
 
       <div className="relative z-10 flex min-h-full flex-col items-center justify-center px-5 py-8 text-center text-white">
         <div className="relative w-[min(250px,64vw)]">
-          <motion.div style={{ transformOrigin: "50% 95%" }}
-            initial={giam ? false : { scale: 0.2, y: 60, opacity: 0 }} animate={{ scale: 1, y: 0, opacity: 1 }}
-            transition={{ type: "spring", stiffness: 190, damping: 12, delay: 0.3 }}>
-            <NgonLua mau={mau} id={`mc${moc}`} so={so} dong={!giam} className="block h-auto w-full" />
-          </motion.div>
+          <NgonLua mau={mau} id={`mc${moc}`} so={so} dong={!giam} className="block h-auto w-full" />
           <motion.div className="absolute -bottom-3 -right-[25%] w-[54%]"
             initial={giam ? false : { x: 50, opacity: 0, rotate: 14 }} animate={{ x: 0, opacity: 1, rotate: 0 }}
-            transition={{ type: "spring", stiffness: 200, damping: 14, delay: 0.85 }}>
+            transition={{ type: "spring", stiffness: 200, damping: 14, delay: LUA_BUNG + 0.25 }}>
             <Leon cam="yeah" size={135} className="!h-auto !w-full drop-shadow-[0_12px_18px_rgba(9,20,70,0.4)]" />
           </motion.div>
         </div>
 
-        <motion.div initial={giam ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1, duration: 0.4 }}>
+        <motion.div initial={giam ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: LUA_BUNG, duration: 0.4 }}>
           <p className="m-0 mt-7 text-4xl font-extrabold tracking-tight sm:text-5xl">{tr(`Chuỗi ${moc} ngày học!`, `${moc} jours d'affilée !`, `${moc}-day streak!`)}</p>
           <p className="m-0 mx-auto mt-2 max-w-md text-base text-white/90">{loiMung(moc)}</p>
           {/* Chữ xanh cố định trên nút trắng: token primary ở bản tối là xanh nhạt, đọc không rõ trên nền trắng. */}
