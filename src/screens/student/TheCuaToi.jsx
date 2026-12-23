@@ -1,10 +1,11 @@
 import { trangThaiThe } from "../../shared/hocThe.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { motion, MotionConfig } from "framer-motion";
-import { Plus, Search, Volume2, Pencil, Trash2, Check, X, Eye, EyeOff, Layers, ChevronDown, Loader2, Sparkles, FolderOpen } from "lucide-react";
+import { Plus, Search, Volume2, Pencil, Trash2, Check, X, Eye, EyeOff, Layers, ChevronDown, Loader2, Sparkles, Play } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { Leon } from "../../shared/leon.jsx";
 import { phat } from "../../shared/amThanh.js";
+import { MAU_BO, MUC_BO } from "../../shared/mauBo.js";
 
 /* Tab « Flashcard » của Học tập: thẻ của CHÍNH học sinh (bảng so_tu, RLS chỉ chủ dòng).
  * Làm lại 17/11 (chủ dự án: « dễ dùng hơn và cá nhân hoá hơn »), KHÔNG đổi lược đồ:
@@ -17,7 +18,11 @@ import { phat } from "../../shared/amThanh.js";
  *               ôn riêng đúng các thẻ đang lọc; « Che nghĩa » và cách sắp xếp nhớ theo máy.
  *
  * Không thêm số đếm mới: hai con số có từ trước (tổng thẻ, cần ôn hôm nay) giữ nguyên, phần còn
- * lại là dải tỉ lệ và nhãn. */
+ * lại là dải tỉ lệ và nhãn.
+ *
+ * 23/12 (chủ dự án: « đồng bộ lại thiết kế »): cùng dáng với Luyện thẻ và Thách đấu. Mỗi thẻ là một chồng thẻ màu,
+ * tấm trắng phía sau ghi tên nhóm; MÀU là mức nhớ (MAU_TT), nên nhìn lưới là biết từ nào còn yếu. Ô thêm thẻ là hai
+ * mặt của một tấm thẻ trống. Màu thẻ là màu nhận dạng (shared/mauBo.js), không đảo sáng tối, chữ trên đó luôn MUC_BO. */
 
 const LO_XO = { type: "spring", stiffness: 420, damping: 32 };
 const homNay = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
@@ -26,11 +31,18 @@ const boDau = (x) => String(x ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").re
 /* Trạng thái nhớ của một thẻ, suy từ lịch ôn. Thứ tự xét: hay quên thắng đã thuộc. */
 export { trangThaiThe };
 const TT = () => ({
-  moi: [tr("Mới", "Nouvelle", "New"), "bg-primary-soft text-primary", "bg-primary"],
-  hoc: [tr("Đang học", "En cours", "Learning"), "bg-warn-soft text-warn", "bg-warn"],
-  quen: [tr("Hay quên", "Souvent oubliée", "Often forgotten"), "bg-danger-soft text-danger", "bg-danger"],
-  thuoc: [tr("Đã thuộc", "Acquise", "Mastered"), "bg-ok-soft text-ok", "bg-ok"],
+  moi: tr("Mới", "Nouvelle", "New"),
+  hoc: tr("Đang học", "En cours", "Learning"),
+  quen: tr("Hay quên", "Souvent oubliée", "Often forgotten"),
+  thuoc: tr("Đã thuộc", "Acquise", "Mastered"),
 });
+const MAU_TT = { moi: MAU_BO.xanh, hoc: MAU_BO.vang, quen: MAU_BO.hong, thuoc: MAU_BO.la };
+const NAY = "ease-[cubic-bezier(.34,1.56,.64,1)] motion-reduce:transition-none";
+const LUOI = "m-0 grid list-none grid-cols-2 gap-x-5 gap-y-5 p-0 max-sm:gap-x-3 max-sm:gap-y-3 lg:grid-cols-3 xl:grid-cols-4";
+const KHUNG = "rounded-[1.75rem] border border-solid border-line bg-surface p-5 shadow-sm max-sm:p-4";
+const NUT_CHINH = "inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-2xl border-0 bg-primary px-5 py-2.5 font-sans text-sm font-extrabold text-on-primary outline-none transition-transform active:scale-[0.98] focus-visible:ring-4 focus-visible:ring-primary/40 disabled:opacity-60 motion-reduce:transition-none";
+const NUT_PHU = "inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-2xl border border-solid border-line bg-surface px-4 py-2.5 font-sans text-sm font-bold text-ink outline-none transition-colors hover:bg-surface2 focus-visible:ring-4 focus-visible:ring-primary/40";
+const ngayNgan = (d) => String(d).split("-").reverse().slice(0, 2).join("/");
 
 const doc = (chu) => {
   try {
@@ -42,7 +54,17 @@ const doc = (chu) => {
 };
 const nho = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { /* bỏ qua */ } return null; };
 
+const O_CHON = "min-w-0 max-w-[13rem] cursor-pointer truncate rounded-2xl border border-solid border-line bg-surface px-3 py-2.5 font-sans text-sm font-bold text-ink outline-none focus:border-primary max-sm:order-1 max-sm:max-w-none max-sm:flex-1 max-sm:basis-[45%]";
 const O_NHAP = "min-w-0 rounded-xl border-2 border-solid border-line bg-surface2 px-3 py-2.5 font-sans text-[15px] text-ink outline-none transition-colors placeholder:text-soft focus:border-primary";
+
+/* Một mặt thẻ để viết: cả tấm là nhãn của ô, bấm đâu cũng vào ô. */
+const O_THE = "w-full min-w-0 border-0 bg-transparent p-0 text-center font-sans text-xl font-extrabold tracking-tight text-current outline-none placeholder:font-bold placeholder:text-current placeholder:opacity-60 max-sm:text-lg";
+const MatViet = ({ mat, nhan, children }) => (
+  <label className="flex h-28 cursor-text flex-col rounded-3xl px-4 pb-6 pt-3 shadow-[0_6px_14px_rgba(27,32,51,0.12)] transition-shadow focus-within:ring-4 focus-within:ring-primary/50 max-sm:h-24 max-sm:pb-4" style={{ background: mat, color: MUC_BO }}>
+    <span className="text-[13px] font-bold opacity-80">{nhan}</span>
+    <span className="my-auto block">{children}</span>
+  </label>
+);
 
 /* Thêm thẻ ngay trên trang. Lưu xong xoá ô, con trỏ về ô đầu: thêm mười từ không rời bàn phím. */
 function ThemNhanh({ onThem, nhom }) {
@@ -62,20 +84,21 @@ function ThemNhanh({ onThem, nhom }) {
     oDau.current?.focus();
   };
   return (
-    <form onSubmit={luu} className="rounded-3xl border border-solid border-line bg-surface p-4 shadow-sm">
-      <p className="m-0 mb-2.5 flex items-center gap-2 text-sm font-extrabold text-ink"><span className="grid h-7 w-7 place-items-center rounded-lg bg-ok-soft text-ok"><Plus size={16} strokeWidth={3} /></span>{tr("Thêm thẻ mới", "Nouvelle carte", "New card")}</p>
-      <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
-        <input ref={oDau} lang="fr" maxLength={120} value={tu} onChange={(e) => { setTu(e.target.value); setTT(null); }} className={`${O_NHAP} font-semibold`}
-          placeholder={tr("Từ hoặc câu tiếng Pháp", "Mot ou phrase en français", "French word or phrase")} aria-label={tr("Mặt trước: tiếng Pháp", "Recto : français", "Front: French")} />
-        <input maxLength={300} value={nghia} onChange={(e) => { setNghia(e.target.value); setTT(null); }} className={O_NHAP}
-          placeholder={tr("Nghĩa", "Sens", "Meaning")} aria-label={tr("Mặt sau: nghĩa", "Verso : sens", "Back: meaning")} />
-        <motion.button type="submit" disabled={tt === "dang"} whileTap={{ scale: 0.96 }}
-          className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border-0 bg-primary px-5 py-2.5 font-sans text-sm font-extrabold text-on-primary shadow-md disabled:opacity-60">
-          {tt === "dang" ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} strokeWidth={3} />} {tr("Thêm", "Ajouter", "Add")}
-        </motion.button>
+    <form onSubmit={luu} className={KHUNG}>
+      <h2 className="m-0 mb-3 text-xl font-extrabold tracking-tight text-ink">{tr("Thêm thẻ mới", "Nouvelle carte", "New card")}</h2>
+      {/* Hai mặt của một tấm thẻ trống: viết thẳng lên thẻ. */}
+      <div className="grid gap-3 sm:grid-cols-2">
+        <MatViet mat={MAU_BO.xanh.nen} nhan={tr("Mặt trước: tiếng Pháp", "Recto : français", "Front: French")}>
+          <input ref={oDau} lang="fr" maxLength={120} value={tu} onChange={(e) => { setTu(e.target.value); setTT(null); }} className={O_THE}
+            placeholder={tr("Từ hoặc câu", "Mot ou phrase", "Word or phrase")} />
+        </MatViet>
+        <MatViet mat={`color-mix(in srgb, ${MAU_BO.xanh.nen} 28%, #FFFFFF)`} nhan={tr("Mặt sau: nghĩa", "Verso : sens", "Back: meaning")}>
+          <input maxLength={300} value={nghia} onChange={(e) => { setNghia(e.target.value); setTT(null); }} className={O_THE}
+            placeholder={tr("Nghĩa", "Sens", "Meaning")} />
+        </MatViet>
       </div>
       {mo && (
-        <div className="mcf-cau-vao mt-2 grid gap-2 sm:grid-cols-2">
+        <div className="mcf-cau-vao mt-3 grid gap-3 sm:grid-cols-2">
           <input lang="fr" maxLength={300} value={viDu} onChange={(e) => setViDu(e.target.value)} className={`${O_NHAP} text-sm`}
             placeholder={tr("Câu ví dụ (không bắt buộc)", "Exemple (facultatif)", "Example (optional)")} aria-label={tr("Câu ví dụ", "Exemple", "Example")} />
           <input list="mcf-fc-ds-nhom" maxLength={60} value={nh} onChange={(e) => setNh(e.target.value)} className={`${O_NHAP} text-sm`}
@@ -83,14 +106,17 @@ function ThemNhanh({ onThem, nhom }) {
           <datalist id="mcf-fc-ds-nhom">{nhom.map((n) => <option key={n} value={n} />)}</datalist>
         </div>
       )}
-      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
         <button type="button" onClick={() => setMo((v) => !v)} aria-expanded={mo}
-          className="inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 font-sans text-xs font-bold text-soft hover:text-primary">
+          className="inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 font-sans text-sm font-bold text-soft hover:text-primary">
           <ChevronDown size={14} className={`transition-transform duration-200 ${mo ? "rotate-180" : ""}`} /> {tr("Thêm ví dụ, xếp vào nhóm", "Exemple et groupe", "Example and group")}
         </button>
         {tt?.loi && <span className="mcf-rung text-xs font-bold text-danger">{tt.loi}</span>}
         {tt?.ok && <span className="text-xs font-bold text-ok">{tr(`Đã thêm « ${tt.ok} ». Gõ tiếp thẻ sau nhé.`, `« ${tt.ok} » ajoutée. Continuez.`, `Added « ${tt.ok} ». Keep going.`)}</span>}
         {!tt && <span className="text-xs text-soft">{tr("Nhấn Enter để lưu.", "Entrée pour enregistrer.", "Press Enter to save.")}</span>}
+        <button type="submit" disabled={tt === "dang"} className={`${NUT_CHINH} ml-auto max-sm:w-full`}>
+          {tt === "dang" ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} strokeWidth={3} />} {tr("Thêm thẻ", "Ajouter", "Add card")}
+        </button>
       </div>
     </form>
   );
@@ -112,7 +138,7 @@ function MotThe({ x, i, che, nhom, onSua, onXoa }) {
     if (ok) { phat("dung"); setSua(null); } else setSua((s) => ({ ...s, dang: false, loi: true }));
   };
   if (sua) return (
-    <li className="rounded-2xl border-2 border-solid border-primary/50 bg-surface p-3 shadow-md">
+    <li className="mb-2 mt-9 rounded-3xl border-2 border-solid border-primary/50 bg-surface p-3 shadow-md max-sm:col-span-2">
       <form onSubmit={luu} className="grid gap-2">
         <input lang="fr" autoFocus maxLength={120} value={sua.tu} onChange={(e) => setSua({ ...sua, tu: e.target.value })} className={`${O_NHAP} py-2 font-semibold`} aria-label={tr("Tiếng Pháp", "Français", "French")} />
         <input maxLength={300} value={sua.nghia} onChange={(e) => setSua({ ...sua, nghia: e.target.value })} className={`${O_NHAP} py-2`} aria-label={tr("Nghĩa", "Sens", "Meaning")} />
@@ -127,38 +153,58 @@ function MotThe({ x, i, che, nhom, onSua, onXoa }) {
     </li>
   );
   const giau = che && !hien;
+  const { nen, dam } = MAU_TT[tt];
+  const chu = String(x.matTruoc ?? "");
+  /* Cỡ chữ theo cả độ dài lẫn TỪ dài nhất: « correspondance » cỡ lớn bị bẻ giữa từ trên điện thoại. */
+  const dai = Math.max(...chu.split(/\s+/).map((t) => t.length));
+  const nutNho = "grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-white/60 text-current outline-none transition-colors hover:bg-white focus-visible:ring-2 focus-visible:ring-current";
   return (
-    <li style={{ animationDelay: `${Math.min(i, 12) * 35}ms` }}
-      className={`mcf-cau-vao group relative flex flex-col overflow-hidden rounded-2xl border border-solid bg-surface p-3.5 shadow-sm transition-[transform,box-shadow,border-color] duration-300 ease-out hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(0,0,0,0.08)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${denHan ? "border-warn/50" : "border-line"}`}>
-      <span aria-hidden className={`absolute inset-y-0 left-0 w-1 ${ds[tt][2]}`} />
-      <div className="flex items-start gap-2">
-        <div className="min-w-0 flex-1">
-          <p lang="fr" className="m-0 break-words text-base font-extrabold leading-snug text-ink">{x.matTruoc}</p>
+    <li className="mcf-cau-vao group relative flex flex-col pb-2 pt-9" style={{ animationDelay: `${Math.min(i, 12) * 35}ms`, color: MUC_BO }}>
+      <span aria-hidden className="absolute inset-x-4 bottom-0 top-16 rounded-3xl" style={{ background: `color-mix(in srgb, ${nen} 72%, ${dam})` }} />
+      <span title={x.nhom || undefined} className={"absolute inset-x-3 top-1 block h-24 -rotate-1 truncate rounded-3xl px-4 pt-2 text-center text-[13px] font-bold shadow-[0_4px_12px_rgba(27,32,51,0.14)] transition-transform duration-300 group-hover:-translate-y-1.5 group-hover:-rotate-2 " + NAY} style={{ background: `color-mix(in srgb, ${nen} 7%, #FFFFFF)` }}>{x.nhom}</span>
+      <div className="relative flex min-h-[11.5rem] flex-1 flex-col rounded-3xl p-4 text-center shadow-[0_10px_22px_rgba(27,32,51,0.16)] max-sm:min-h-[10.5rem] max-sm:p-3" style={{ background: nen }}>
+        <div className="flex items-center justify-between gap-2">
+          <span className="rounded-full px-2.5 py-1 text-xs font-extrabold text-white" style={{ background: dam }}>{ds[tt]}</span>
+          <button type="button" onClick={() => doc(x.matTruoc)} title={tr("Nghe", "Écouter", "Listen")} aria-label={tr("Nghe từ này", "Écouter ce mot", "Listen to this word")} className={nutNho}><Volume2 size={16} /></button>
+        </div>
+        <div className="my-auto py-3">
+          <p lang="fr" className={`m-0 break-words font-extrabold leading-tight tracking-tight [hyphens:auto] [text-wrap:balance] ${chu.length > 40 || dai > 18 ? "text-base max-sm:text-sm" : chu.length > 18 || dai > 11 ? "text-lg max-sm:text-[15px]" : "text-xl max-sm:text-lg"}`}>{x.matTruoc}</p>
           {giau ? (
             <button type="button" onClick={() => { phat("lat"); setHien(true); }}
-              className="mt-1 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-dashed border-line-strong bg-surface2 px-2.5 py-1 font-sans text-xs font-bold text-soft hover:border-primary hover:text-primary">
-              <Eye size={13} /> {tr("Bấm để xem nghĩa", "Voir le sens", "Show meaning")}
+              className="mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-full border-0 bg-white/60 px-3 py-1.5 font-sans text-xs font-bold text-current outline-none transition-colors hover:bg-white focus-visible:ring-2 focus-visible:ring-current">
+              <Eye size={14} /> {tr("Xem nghĩa", "Voir le sens", "Show meaning")}
             </button>
-          ) : <p className={`m-0 mt-0.5 break-words text-sm text-soft ${che ? "mcf-cau-vao" : ""}`}>{x.matSau}</p>}
-          {x.ghiChu && !giau && <p lang="fr" className="m-0 mt-1 break-words text-xs italic text-soft">{x.ghiChu}</p>}
+          ) : <p className={`m-0 mt-1.5 break-words text-sm font-semibold leading-snug ${che ? "mcf-cau-vao" : ""}`}>{x.matSau}</p>}
+          {x.ghiChu && !giau && <p lang="fr" className="m-0 mt-1.5 line-clamp-2 break-words text-[13px] italic leading-snug opacity-80" title={x.ghiChu}>{x.ghiChu}</p>}
         </div>
-        <button type="button" onClick={() => doc(x.matTruoc)} title={tr("Nghe", "Écouter", "Listen")} aria-label={tr("Nghe từ này", "Écouter ce mot", "Listen to this word")}
-          className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-primary-soft text-primary transition-transform hover:scale-110 active:scale-95"><Volume2 size={15} /></button>
-      </div>
-      <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-3">
-        <span className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold ${ds[tt][1]}`}>{ds[tt][0]}</span>
-        <span className={`text-[11px] font-bold ${denHan ? "text-warn" : "text-soft"}`}>
-          {denHan ? tr("Cần ôn hôm nay", "À réviser aujourd'hui", "Due today") : tr(`Ôn lại ${String(x.due_at).split("-").reverse().slice(0, 2).join("/")}`, `Révision le ${String(x.due_at).split("-").reverse().slice(0, 2).join("/")}`, `Next ${String(x.due_at).split("-").reverse().slice(0, 2).join("/")}`)}
-        </span>
-        {x.nhom && <span className="inline-flex min-w-0 max-w-[9rem] items-center gap-1 truncate rounded-full bg-surface2 px-2 py-0.5 text-[11px] font-bold text-soft" title={x.nhom}><FolderOpen size={11} className="shrink-0" /><span className="truncate">{x.nhom}</span></span>}
-        <span className="ml-auto flex gap-1 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
-          <button type="button" onClick={() => setSua({ tu: x.matTruoc, nghia: x.nghia ?? "", viDu: x.ghiChu ?? "", nhom: x.nhom ?? "" })} title={tr("Sửa thẻ", "Modifier", "Edit")} aria-label={tr("Sửa thẻ", "Modifier la carte", "Edit card")}
-            className="grid h-7 w-7 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-soft hover:bg-primary-soft hover:text-primary"><Pencil size={13} /></button>
-          <button type="button" onClick={() => onXoa(x)} title={tr("Xoá thẻ", "Supprimer", "Delete")} aria-label={tr("Xoá thẻ", "Supprimer la carte", "Delete card")}
-            className="grid h-7 w-7 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-soft hover:bg-danger-soft hover:text-danger"><Trash2 size={13} /></button>
-        </span>
+        <div className="flex items-center gap-1.5">
+          <span className={`mr-auto text-left text-xs leading-tight ${denHan ? "font-extrabold" : "font-semibold opacity-80"}`}>
+            {denHan ? tr("Cần ôn hôm nay", "À réviser aujourd'hui", "Due today") : tr(`Ôn lại ${ngayNgan(x.due_at)}`, `Révision le ${ngayNgan(x.due_at)}`, `Next ${ngayNgan(x.due_at)}`)}
+          </span>
+          <button type="button" onClick={() => setSua({ tu: x.matTruoc, nghia: x.nghia ?? "", viDu: x.ghiChu ?? "", nhom: x.nhom ?? "" })} title={tr("Sửa thẻ", "Modifier", "Edit")} aria-label={tr("Sửa thẻ", "Modifier la carte", "Edit card")} className={nutNho}><Pencil size={14} /></button>
+          <button type="button" onClick={() => onXoa(x)} title={tr("Xoá thẻ", "Supprimer", "Delete")} aria-label={tr("Xoá thẻ", "Supprimer la carte", "Delete card")} className={nutNho}><Trash2 size={14} /></button>
+        </div>
       </div>
     </li>
+  );
+}
+
+/* Tối đa ba thẻ THẬT của học sinh xoè như bài cầm tay, chỉ tấm trên cùng ghi từ (tấm dưới bị che, đọc ra chữ cụt);
+   chưa có thẻ nào thì là ba tấm trống. */
+function QuatThe({ ds }) {
+  const la = ds.length ? ds.slice(0, 3).reverse().map((x) => [x.matTruoc, MAU_TT[trangThaiThe(x)].nen]) : ["cam", "la", "tim"].map((m) => ["", MAU_BO[m].nen]);
+  return (
+    <div aria-hidden className="relative h-28 w-40 shrink-0 max-sm:hidden">
+      {la.map(([chu, nen], i) => {
+        const o = i - (la.length - 1) / 2;
+        return (
+          <motion.span key={i} initial={{ x: 0, rotate: 0, opacity: 0 }} animate={{ x: o * 42, rotate: o * 13, y: Math.abs(o) * 7, opacity: 1 }} transition={{ ...LO_XO, delay: i * 0.06 }}
+            className="absolute left-10 top-2 grid h-[5.75rem] w-20 place-items-center overflow-hidden rounded-xl p-1.5 text-center text-xs font-extrabold leading-tight shadow-md" style={{ background: nen, color: MUC_BO }}>
+            <span lang="fr" className="line-clamp-4 max-w-full break-words">{i === la.length - 1 ? chu : ""}</span>
+          </motion.span>
+        );
+      })}
+    </div>
   );
 }
 
@@ -182,7 +228,7 @@ export default function TheCuaToi({ soTu, ten, onOn, onOnLoc, onThem, onSua, onX
     return r;
   }, [ds, tim, loc, nhomChon, sap, nay]);
 
-  if (soTu === undefined) return <p className="m-0 flex items-center justify-center gap-2 py-10 text-sm text-soft"><Loader2 size={16} className="animate-spin" /> {tr("Đang tải thẻ của bạn…", "Chargement de vos cartes…", "Loading your cards…")}</p>;
+  if (soTu === undefined) return <div role="status" aria-label={tr("Đang tải thẻ của bạn…", "Chargement de vos cartes…", "Loading your cards…")} className={LUOI}>{[0, 1, 2, 3].map((i) => <span key={i} className="mt-9 block h-44 animate-pulse rounded-3xl bg-surface2 motion-reduce:animate-none" />)}</div>;
   if (soTu === null) return <p className="m-0 rounded-2xl bg-danger-soft p-5 text-center text-sm font-semibold text-danger">{tr("Không đọc được thẻ của bạn. Tải lại trang thử nhé.", "Chargement impossible.", "Couldn't load your cards.")}</p>;
 
   const denHan = ds.filter((x) => String(x.due_at) <= nay).length;
@@ -191,100 +237,96 @@ export default function TheCuaToi({ soTu, ten, onOn, onOnLoc, onThem, onSua, onX
   const tiLe = ["moi", "hoc", "quen", "thuoc"].map((k) => [k, ds.filter((x) => trangThaiThe(x) === k).length]).filter((p) => p[1]);
   const goi = ten ? String(ten).trim().split(/\s+/)[0] : "";
   const dangLoc = loc !== "tat" || !!nhomChon || !!tim.trim();
-  const LOC = [["tat", tr("Tất cả", "Toutes", "All")], ["han", tr("Cần ôn hôm nay", "À réviser", "Due today")], ["moi", TTs.moi[0]], ["hoc", TTs.hoc[0]], ["quen", TTs.quen[0]], ["thuoc", TTs.thuoc[0]]];
+  const LOC = [["tat", tr("Tất cả", "Toutes", "All")], ["han", tr("Cần ôn hôm nay", "À réviser", "Due today")], ...Object.entries(TTs)];
 
   return (
     <MotionConfig reducedMotion="user">
       <div className="grid gap-4">
+        <div className="grid items-stretch gap-4 lg:grid-cols-[5fr_6fr]">
         {/* Việc của hôm nay, nói với đúng người đang học. */}
-        <motion.section initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={LO_XO}
-          className="flex flex-wrap items-center gap-4 rounded-3xl border border-solid border-line bg-surface p-4 shadow-sm">
-          <Leon cam={!ds.length ? "chao" : denHan ? "quyet-tam" : "yeah"} size={72} className="shrink-0" />
-          <div className="min-w-[12rem] flex-1">
-            <p className="m-0 text-lg font-extrabold leading-snug text-ink">
+        <section className={`${KHUNG} flex flex-col gap-4 ${ds.length ? "justify-between" : "justify-center"}`}>
+          <div className="flex items-center gap-5">
+          <QuatThe ds={denHan ? ds.filter((x) => String(x.due_at) <= nay) : ds} />
+          <div className="min-w-0 flex-1">
+            <h2 className="m-0 text-xl font-extrabold leading-snug tracking-tight text-ink">
               {!ds.length ? tr(`${goi ? goi + " ơi, " : ""}tạo thẻ đầu tiên của bạn nhé`, `${goi ? goi + ", " : ""}créez votre première carte`, `${goi ? goi + ", " : ""}make your first card`)
                 : denHan ? tr(`${goi ? goi + " ơi, " : ""}hôm nay có ${denHan} thẻ đến lúc ôn`, `${goi ? goi + ", " : ""}${denHan} carte(s) à réviser aujourd'hui`, `${goi ? goi + ", " : ""}${denHan} card(s) to review today`)
                   : tr(`${goi ? goi + " ơi, " : ""}hôm nay bạn đã ôn đủ rồi`, `${goi ? goi + ", " : ""}rien à réviser aujourd'hui`, `${goi ? goi + ", " : ""}nothing left to review today`)}
-            </p>
-            <p className="m-0 mt-0.5 text-sm text-soft">
-              {!ds.length ? tr("Gõ một từ ở ô bên dưới, hoặc bôi đen một từ khi làm bài rồi chọn « Ghi vào sổ từ ».", "Tapez un mot ci-dessous, ou sélectionnez un mot pendant un exercice.", "Type a word below, or select a word while doing an exercise.")
+            </h2>
+            <p className="m-0 mt-1 text-sm text-soft">
+              {!ds.length ? tr("Viết một từ vào ô « Thêm thẻ mới », hoặc bôi đen một từ khi làm bài rồi chọn « Ghi vào sổ từ ».", "Écrivez un mot dans « Nouvelle carte », ou sélectionnez un mot pendant un exercice.", "Write a word under “New card”, or select a word while doing an exercise.")
                 : denHan ? tr("Ôn đúng lúc sắp quên thì nhớ lâu nhất. Mất vài phút thôi.", "Réviser juste avant d'oublier, c'est ce qui fixe le mieux.", "Reviewing just before you forget is what sticks best.")
                   : quen ? tr("Còn vài thẻ bạn hay quên: luyện thêm riêng các thẻ đó cho chắc.", "Quelques cartes vous échappent encore : travaillez-les à part.", "A few cards keep slipping: practise just those.")
                     : tr("Thêm từ mới gặp hôm nay, hoặc luyện thêm cho chắc.", "Ajoutez les mots du jour, ou entraînez-vous encore.", "Add today's new words, or practise some more.")}
             </p>
+          </div>
+          </div>
             {tiLe.length > 0 && (
-              <div className="mt-3">
+              <div>
                 <div className="flex h-2.5 overflow-hidden rounded-full bg-surface2" role="img" aria-label={tr("Tỉ lệ thẻ theo mức nhớ", "Répartition des cartes par niveau de mémoire", "Cards by memory level")}>
-                  {tiLe.map(([k, n], j) => <motion.span key={k} initial={{ flexGrow: 0 }} animate={{ flexGrow: n }} transition={{ ...LO_XO, delay: 0.15 + j * 0.08 }} className={`h-full ${TTs[k][2]}`} style={{ flexBasis: 0 }} />)}
+                  {tiLe.map(([k, n], j) => <motion.span key={k} initial={{ flexGrow: 0 }} animate={{ flexGrow: n }} transition={{ ...LO_XO, delay: 0.15 + j * 0.08 }} className="h-full" style={{ flexBasis: 0, background: MAU_TT[k].nen }} />)}
                 </div>
-                <p className="m-0 mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[11px] font-bold text-soft">
-                  {tiLe.map(([k]) => <span key={k} className="inline-flex items-center gap-1"><span aria-hidden className={`h-2 w-2 rounded-full ${TTs[k][2]}`} />{TTs[k][0]}</span>)}
+                <p className="m-0 mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs font-bold text-soft">
+                  {tiLe.map(([k]) => <span key={k} className="inline-flex items-center gap-1"><span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: MAU_TT[k].nen }} />{TTs[k]}</span>)}
                 </p>
               </div>
             )}
-          </div>
           {ds.length > 0 && (
             <div className="flex flex-wrap gap-2">
-              <motion.button type="button" onClick={onOn} whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }}
-                className={`inline-flex cursor-pointer items-center gap-2 rounded-2xl border-0 px-5 py-3 font-sans text-sm font-extrabold shadow-md ${denHan ? "mcf-lt-nhip bg-primary text-on-primary" : "bg-surface2 text-ink"}`}>
-                <Layers size={17} /> {denHan ? tr("Ôn ngay", "Réviser", "Review now") : tr("Luyện thêm", "S'entraîner", "Practise")}
-              </motion.button>
+              <button type="button" onClick={onOn} className={`${denHan ? NUT_CHINH : NUT_PHU} flex-1`}>
+                {denHan ? <Play size={14} fill="currentColor" /> : <Layers size={16} />} {denHan ? tr("Ôn ngay", "Réviser", "Review now") : tr("Luyện thêm", "S'entraîner", "Practise")}
+              </button>
               {quen && (
-                <motion.button type="button" onClick={() => onOnLoc(ds.filter((x) => trangThaiThe(x) === "quen").map((x) => x.id), TTs.quen[0])} whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border-0 bg-danger-soft px-5 py-3 font-sans text-sm font-extrabold text-danger">
+                <button type="button" onClick={() => onOnLoc(ds.filter((x) => trangThaiThe(x) === "quen").map((x) => x.id), TTs.quen)} className={`${NUT_PHU} flex-1`}>
                   <Sparkles size={16} /> {tr("Luyện thẻ hay quên", "Cartes difficiles", "Tricky cards")}
-                </motion.button>
+                </button>
               )}
             </div>
           )}
-        </motion.section>
+        </section>
 
         <ThemNhanh onThem={onThem} nhom={nhom} />
+        </div>
 
         {ds.length > 0 && (
-          <section className="grid gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <label className="flex min-w-[12rem] flex-1 items-center gap-2 rounded-2xl border border-solid border-line bg-surface px-3 py-2 shadow-sm transition-colors focus-within:border-primary">
-                <Search size={15} className="shrink-0 text-soft" />
-                <input type="search" value={tim} onChange={(e) => setTim(e.target.value)} placeholder={tr("Tìm trong thẻ của bạn", "Chercher dans vos cartes", "Search your cards")}
-                  aria-label={tr("Tìm trong thẻ của bạn", "Chercher dans vos cartes", "Search your cards")} className="min-w-0 flex-1 border-0 bg-transparent font-sans text-sm text-ink outline-none placeholder:text-soft" />
-              </label>
-              <select value={sap} onChange={(e) => { setSap(e.target.value); nho("mcf-fc-sap", e.target.value); }} aria-label={tr("Sắp xếp", "Trier", "Sort")}
-                className="cursor-pointer rounded-2xl border border-solid border-line bg-surface px-3 py-2.5 font-sans text-sm font-bold text-ink shadow-sm outline-none focus:border-primary">
-                <option value="moi">{tr("Mới thêm trước", "Les plus récentes", "Newest first")}</option>
-                <option value="han">{tr("Sắp đến hạn ôn trước", "À réviser d'abord", "Due soonest first")}</option>
-                <option value="az">{tr("Theo chữ cái", "Ordre alphabétique", "Alphabetical")}</option>
-              </select>
-              <button type="button" onClick={() => { const v = !che; setChe(v); nho("mcf-fc-che", v ? "1" : "0"); phat("bam"); }} aria-pressed={che}
-                title={tr("Che nghĩa để tự kiểm tra", "Masquer le sens pour se tester", "Hide meanings to test yourself")}
-                className={`inline-flex cursor-pointer items-center gap-2 rounded-2xl border border-solid px-3.5 py-2.5 font-sans text-sm font-bold shadow-sm transition-colors ${che ? "border-primary bg-primary text-on-primary" : "border-line bg-surface text-ink hover:border-primary"}`}>
-                {che ? <EyeOff size={15} /> : <Eye size={15} />} {tr("Che nghĩa", "Masquer le sens", "Hide meanings")}
-              </button>
-            </div>
-            <div role="tablist" aria-label={tr("Lọc theo mức nhớ", "Filtrer par mémoire", "Filter by memory")} className="no-scrollbar flex max-w-full gap-1 overflow-x-auto rounded-2xl bg-surface p-1 shadow-sm">
+          <section className="mt-2 grid gap-3">
+            <div role="tablist" aria-label={tr("Lọc theo mức nhớ", "Filtrer par mémoire", "Filter by memory")} className="no-scrollbar flex max-w-full gap-1 overflow-x-auto">
               {LOC.map(([k, nhan]) => {
                 const chon = loc === k;
                 return (
                   <button key={k} type="button" role="tab" aria-selected={chon} onClick={() => { if (!chon) phat("bam"); setLoc(k); }}
-                    className={`relative shrink-0 cursor-pointer rounded-xl border-0 bg-transparent px-3.5 py-2 font-sans text-sm font-bold transition-colors ${chon ? "text-on-primary" : "text-soft hover:text-ink"}`}>
-                    {chon && <motion.span layoutId="fc-loc" aria-hidden transition={LO_XO} className="absolute inset-0 rounded-xl bg-primary shadow-sm" />}
+                    className={`relative inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full border-0 bg-transparent px-4 py-2 font-sans text-sm font-bold transition-colors ${chon ? "text-on-primary" : "text-soft hover:text-ink"}`}>
+                    {chon && <motion.span layoutId="fc-loc" aria-hidden transition={LO_XO} className="absolute inset-0 rounded-full bg-primary" />}
+                    {MAU_TT[k] && <span aria-hidden className="relative h-2.5 w-2.5 rounded-full" style={{ background: MAU_TT[k].nen }} />}
                     <span className="relative">{nhan}</span>
                   </button>
                 );
               })}
             </div>
-            {nhom.length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="inline-flex items-center gap-1 text-xs font-extrabold uppercase tracking-wide text-soft"><FolderOpen size={13} /> {tr("Nhóm của bạn", "Vos groupes", "Your groups")}</span>
-                {nhom.map((n) => {
-                  const chon = nhomChon === n;
-                  return (
-                    <button key={n} type="button" aria-pressed={chon} onClick={() => { phat("bam"); setNhomChon(chon ? "" : n); }} title={n}
-                      className={`max-w-[12rem] cursor-pointer truncate rounded-full border border-solid px-3 py-1 font-sans text-xs font-bold transition-colors ${chon ? "border-primary bg-primary-soft text-primary" : "border-line bg-surface text-soft hover:border-primary hover:text-ink"}`}>{n}</button>
-                  );
-                })}
-              </div>
-            )}
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="flex min-w-[9rem] flex-1 items-center gap-2 rounded-2xl border border-solid border-line bg-surface px-3.5 py-2.5 transition-colors focus-within:border-primary">
+                <Search size={15} className="shrink-0 text-soft" />
+                <input type="search" value={tim} onChange={(e) => setTim(e.target.value)} placeholder={tr("Tìm trong thẻ của bạn", "Chercher dans vos cartes", "Search your cards")}
+                  aria-label={tr("Tìm trong thẻ của bạn", "Chercher dans vos cartes", "Search your cards")} className="min-w-0 flex-1 border-0 bg-transparent font-sans text-sm text-ink outline-none placeholder:text-soft" />
+              </label>
+              <select value={sap} onChange={(e) => { setSap(e.target.value); nho("mcf-fc-sap", e.target.value); }} aria-label={tr("Sắp xếp", "Trier", "Sort")}
+                className={O_CHON}>
+                <option value="moi">{tr("Mới thêm trước", "Les plus récentes", "Newest first")}</option>
+                <option value="han">{tr("Sắp đến hạn ôn trước", "À réviser d'abord", "Due soonest first")}</option>
+                <option value="az">{tr("Theo chữ cái", "Ordre alphabétique", "Alphabetical")}</option>
+              </select>
+              {nhom.length > 0 && (
+                <select value={nhomChon} onChange={(e) => { phat("bam"); setNhomChon(e.target.value); }} aria-label={tr("Nhóm của bạn", "Vos groupes", "Your groups")} className={O_CHON}>
+                  <option value="">{tr("Mọi nhóm", "Tous les groupes", "All groups")}</option>
+                  {nhom.map((n) => <option key={n} value={n}>{n}</option>)}
+                </select>
+              )}
+              <button type="button" onClick={() => { const v = !che; setChe(v); nho("mcf-fc-che", v ? "1" : "0"); phat("bam"); }} aria-pressed={che}
+                title={tr("Che nghĩa để tự kiểm tra", "Masquer le sens pour se tester", "Hide meanings to test yourself")}
+                className={`inline-flex cursor-pointer items-center gap-2 rounded-2xl border border-solid px-3.5 py-2.5 font-sans text-sm font-bold transition-colors ${che ? "border-primary bg-primary text-on-primary" : "border-line bg-surface text-ink hover:border-primary"}`}>
+                {che ? <EyeOff size={15} /> : <Eye size={15} />} {tr("Che nghĩa", "Masquer le sens", "Hide meanings")}
+              </button>
+            </div>
             {!hien.length ? (
               <div className="flex items-center gap-3 rounded-2xl border border-solid border-line bg-surface p-4">
                 <Leon cam="hum" size={56} className="shrink-0" />
@@ -294,11 +336,11 @@ export default function TheCuaToi({ soTu, ten, onOn, onOnLoc, onThem, onSua, onX
               <>
                 {dangLoc && (
                   <button type="button" onClick={() => onOnLoc(hien.map((x) => x.id), nhomChon || LOC.find((l) => l[0] === loc)?.[1] || "")}
-                    className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-xl border border-solid border-line bg-surface px-4 py-2 font-sans text-sm font-extrabold text-primary shadow-sm transition-colors hover:border-primary">
+                    className={`${NUT_PHU} w-fit`}>
                     <Layers size={15} /> {tr("Luyện riêng các thẻ đang lọc", "S'entraîner sur ces cartes", "Practise just these cards")}
                   </button>
                 )}
-                <ul key={`${loc}|${nhomChon}|${sap}`} className="m-0 grid list-none gap-2.5 p-0 sm:grid-cols-2 lg:grid-cols-3">
+                <ul key={`${loc}|${nhomChon}|${sap}`} className={LUOI}>
                   {hien.map((x, i) => <MotThe key={x.id} x={x} i={i} che={che} nhom={nhom} onSua={onSua} onXoa={onXoa} />)}
                 </ul>
               </>
