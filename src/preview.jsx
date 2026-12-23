@@ -637,6 +637,7 @@ import PaymentModal from "./screens/student/PaymentModal.jsx";
 import HoiLeon from "./shared/HoiLeon.jsx";
 import { goiVip } from "./shared/vip.js";
 import MungChuoi from "./screens/dashboard/MungChuoi.jsx";
+import { taoAnhChuoi } from "./shared/anhChuoi.js";
 
 const VI = {
   /* Phải khớp đủ các khoá mà navItems.js dùng. Thiếu khoá nào thì t() trả về
@@ -1125,12 +1126,20 @@ function TheLatThu() {
 
 function MungChuoiThu() {
   const [moc, setMoc] = useState(0);
+  const [anh, setAnh] = useState([]);
+  const veAnh = async () => {
+    const ds = [];
+    for (const m of [3, 10, 30, 100, 200, 300]) ds.push(URL.createObjectURL(await taoAnhChuoi(m, "Nguyễn Thu Hà")));
+    setAnh(ds);
+  };
   return (
     <div className="mx-auto flex max-w-xl flex-wrap gap-2 py-6">
       {[3, 10, 30, 100, 200, 300, 400].map((m) => (
         <button key={m} type="button" onClick={() => setMoc(m)}
           className="cursor-pointer rounded-full border-0 bg-primary px-4 py-2 font-sans text-sm font-bold text-on-primary">{m} ngày</button>
       ))}
+      <button type="button" onClick={veAnh} className="cursor-pointer rounded-full border border-solid border-line bg-surface px-4 py-2 font-sans text-sm font-bold text-ink">Xem ảnh story</button>
+      <div className="grid w-full grid-cols-3 gap-2">{anh.map((u) => <img key={u} src={u} alt="" className="w-full rounded-xl" />)}</div>
       {moc > 0 && <MungChuoi moc={moc} onDong={() => setMoc(0)} />}
     </div>
   );

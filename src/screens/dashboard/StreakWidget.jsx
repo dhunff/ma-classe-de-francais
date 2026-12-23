@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from "react";
-import { Flame, Snowflake } from "lucide-react";
+import { useReducedMotion } from "framer-motion";
+import { Snowflake, Check } from "lucide-react";
 import { docChuoiTuan } from "../../shared/hoatDong.js";
 import { tr } from "../../shared/i18n.jsx";
 import { LeonNoi } from "../../shared/leon.jsx";
 import MungChuoi, { mocCanMung, ghiDaMung, NutChiaSeChuoi } from "./MungChuoi.jsx";
-import { mocGanNhat, mocKeTiep } from "../../shared/anhChuoi.js";
+import { mocGanNhat, mocKeTiep, mauCua, MAU_TAT } from "../../shared/anhChuoi.js";
+import NgonLua from "./NgonLua.jsx";
 
 /* Widget chuỗi ngày học — trang chủ học sinh (25/09).
  *
@@ -26,6 +28,7 @@ export default function StreakWidget({ t, fixture, ten = "" }) {
   /* 14/11: mừng mốc chuỗi 3, 10, 30, 100, 200… (MungChuoi.jsx). Chỉ với số THẬT từ máy chủ,
      không với dữ liệu giả của preview (preview có màn riêng để xem hiệu ứng). */
   const [mung, setMung] = useState(0);
+  const giam = useReducedMotion();
   useEffect(() => {
     if (fixture !== undefined || !d?.chuoi) return;
     const moc = mocCanMung(d.chuoi);
@@ -55,11 +58,14 @@ export default function StreakWidget({ t, fixture, ten = "" }) {
     <>
     {mung > 0 && <MungChuoi moc={mung} ten={ten} onDong={() => { ghiDaMung(mung); setMung(0); }} />}
     <section className="isolate w-full overflow-hidden rounded-2xl border border-solid border-line bg-surface font-sans shadow-sm transition-colors duration-300">
-      {/* Mảng đầu: màu cam-đỏ khi chuỗi đang cháy, xám khi chưa có chuỗi. Không có token cam (xem trên). */}
-      <div className={`relative overflow-hidden p-5 ${chuoi ? "bg-gradient-to-br from-orange-600 to-rose-600 text-white" : "bg-surface2 text-ink"}`}>
-        <Flame size={132} strokeWidth={1.5} aria-hidden
-          className={`pointer-events-none absolute -bottom-7 -right-5 ${chuoi ? "mcf-lua fill-white/20 text-white/25" : "fill-orange-500/10 text-orange-500/20"}`} />
-        <p className={`relative m-0 text-xs font-bold uppercase tracking-[0.14em] ${chuoi ? "text-white" : "text-soft"}`}>{t("dash.streak")}</p>
+      {/* Mảng đầu (23/12): nền xanh có lưới như dải đầu các trang, ngọn lửa sticker bên phải; chưa có chuỗi thì
+          nền nhạt và lửa tắt. Nền xanh, chữ trắng cố định là ngoại lệ màu có chủ ý như sân khấu trang chủ. */}
+      <div className={`relative overflow-hidden p-5 ${chuoi ? "bg-gradient-to-br from-[#17359E] via-[#2563EB] to-[#4338CA] text-white dark:from-[#0B132B] dark:via-[#1E3A8A] dark:to-[#312E81]" : "bg-surface2 text-ink"}`}>
+        {chuoi > 0 && <span aria-hidden className="pointer-events-none absolute inset-0 [background-image:linear-gradient(rgba(255,255,255,0.08)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.08)_1px,transparent_1px)] [background-size:24px_24px]" />}
+        <span aria-hidden className="pointer-events-none absolute right-4 top-4 w-[92px] [filter:drop-shadow(0_8px_12px_rgba(9,20,70,0.35))]">
+          <NgonLua mau={chuoi ? mauCua(chuoi) : MAU_TAT} id="o-chuoi" dong={chuoi > 0 && !giam} className="block h-auto w-full" />
+        </span>
+        <p className={`relative m-0 text-sm font-bold ${chuoi ? "text-white/90" : "text-soft"}`}>{t("dash.streak")}</p>
         {d === undefined ? (
           <p className="relative m-0 mt-2 text-sm text-soft">{t("dash.streak_loading")}</p>
         ) : d === null ? (
@@ -68,21 +74,21 @@ export default function StreakWidget({ t, fixture, ten = "" }) {
           <>
             <p className="relative m-0 mt-1 flex items-baseline gap-2">
               <span className="text-6xl font-extrabold leading-none tabular-nums">{d.chuoi}</span>
-              <span className="text-sm font-bold uppercase tracking-wide">{t("dash.streak_days")}</span>
+              <span className="text-base font-bold">{t("dash.streak_days")}</span>
             </p>
-            {d.chuoi > 0 && (
-              <div className="relative mt-3 [&_button]:border-white/40 [&_button]:bg-white/15 [&_button]:text-white">
-                <NutChiaSeChuoi so={d.chuoi} ten={ten} toi gon trai />
-              </div>
-            )}
             {mocToi && (
-              <div className="relative mt-4 max-w-[78%]">
+              <div className="relative mt-5">
                 <div className={`h-2 overflow-hidden rounded-full ${chuoi ? "bg-white/25" : "bg-line"}`}>
                   <div className={`h-full rounded-full transition-[width] duration-700 ${chuoi ? "bg-white" : "bg-orange-500"}`} style={{ width: `${phanTram}%` }} />
                 </div>
                 <p className="m-0 mt-1.5 text-xs font-bold">
                   {tr(`Còn ${mocToi - d.chuoi} ngày tới mốc ${mocToi} ngày`, `Encore ${mocToi - d.chuoi} j avant le palier de ${mocToi} jours`, `${mocToi - d.chuoi} days to the ${mocToi}-day milestone`)}
                 </p>
+              </div>
+            )}
+            {d.chuoi > 0 && (
+              <div className="relative mt-4">
+                <NutChiaSeChuoi so={d.chuoi} ten={ten} toi gon trai />
               </div>
             )}
           </>
@@ -115,8 +121,8 @@ export default function StreakWidget({ t, fixture, ten = "" }) {
                     ].join(" ")}
                   >
                     {bang ? <Snowflake size={16} strokeWidth={2.5} aria-label={tr("Ngày đóng băng", "Jour gelé", "Frozen day")} />
-                      : xong ? <Flame size={16} strokeWidth={2.5} className="fill-white" />
-                      : homNay ? <Flame size={16} strokeWidth={2.5} /> : null}
+                      : xong ? <Check size={17} strokeWidth={3.5} />
+                      : homNay ? <span className="h-2 w-2 rounded-full bg-orange-500" /> : null}
                   </span>
                 </span>
                 <span className={`text-xs ${homNay ? "font-bold text-ink" : "text-soft"}`}>{ten}</span>

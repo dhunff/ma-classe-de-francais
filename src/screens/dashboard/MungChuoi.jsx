@@ -4,13 +4,14 @@ import { motion, useReducedMotion, animate } from "framer-motion";
 import { Download, Share2, Loader2 } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { phat } from "../../shared/amThanh.js";
-import { LUA_NGOAI_DANG, LUA_GIUA_DANG, LUA_LOI_DANG, BANG_DUOI_TRAI, BANG_DUOI_PHAI, BANG_THAN, mocGanNhat, mauCua, loiMung, taoAnhChuoi, luuAnh, chiaSeAnh } from "../../shared/anhChuoi.js";
+import { mocGanNhat, mauCua, loiMung, taoAnhChuoi, luuAnh, chiaSeAnh } from "../../shared/anhChuoi.js";
+import { Leon } from "../../shared/leon.jsx";
+import NgonLua from "./NgonLua.jsx";
 
 /* Ăn mừng mốc chuỗi ngày học (14/11, chủ dự án): 3, 10, 30, 100 rồi mỗi 100 ngày (200, 300…).
- * Lớp phủ tối kín màn hình: tia sáng xoay chậm, quầng sáng thở, ngọn lửa BA LỚP (ngoài, giữa, lõi) mỗi
- * lớp lay động lệch nhịp như lửa thật, tàn lửa bay lên, dải băng số ngày đếm lên, lấp lánh, pháo giấy
- * rơi, âm « mungChuoi » nhiều lớp. Nút lưu / chia sẻ ẢNH STORY (anhChuoi.js, 1080 × 1920).
- * Hình vẽ tự dựng bằng SVG (không dùng tài sản của ứng dụng khác).
+ * 23/12 làm lại cho đồng bộ với trang chủ (chủ dự án): nền xanh có lưới, dấu tiếng Pháp mờ, sóng ở chân,
+ * ngọn lửa sticker viền trắng (NgonLua.jsx) mang số ngày đếm lên, Léon đứng cạnh, pháo giấy.
+ * Nút lưu / chia sẻ ẢNH STORY (anhChuoi.js, 1080 × 1920) vẽ cùng ngọn lửa đó.
  *
  * Mỗi mốc chỉ mừng MỘT lần trong một chuỗi, trên mỗi máy (localStorage `mcf-mung-chuoi`): lưu mốc và
  * ngày đã mừng. Chuỗi đứt rồi lên lại mốc cũ thì mừng lại. Chỉ mừng khi vừa qua mốc tối đa 3 ngày. Đây là
@@ -35,55 +36,6 @@ export function ghiDaMung(moc) {
   try { localStorage.setItem(KHOA, JSON.stringify({ moc, ngay: homNay() })); } catch { /* bỏ qua */ }
 }
 
-/* Ngọn lửa ba lớp, BIẾN HÌNH mềm (14/11 lần 3): mỗi lớp uốn qua lại giữa ba dáng (đứng → nghiêng phải →
-   đứng → nghiêng trái) bằng cách nội suy đường vẽ `d`, nhịp mỗi lớp lẻ nhau (3,2 / 2,4 / 1,7 giây) nên
-   không bao giờ trùng pha. Thêm nhịp « thở » rất nhẹ theo chiều cao ở cả khối. Giảm chuyển động: đứng yên. */
-export function NgonLua({ mau, id, dong = true }) {
-  const uon = (dang, dai, tre = 0) => (dong
-    ? { initial: { d: dang[0] }, animate: { d: [dang[0], dang[1], dang[0], dang[2], dang[0]] }, transition: { duration: dai, delay: tre, repeat: Infinity, ease: "easeInOut" } }
-    : { d: dang[0] });
-  return (
-    <svg viewBox="-20 -20 240 280" className="h-full w-full overflow-visible" aria-hidden="true">
-      <defs>
-        <linearGradient id={`${id}-n`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={mau[0]} /><stop offset="0.55" stopColor={mau[1]} /><stop offset="1" stopColor={mau[4]} /></linearGradient>
-        <linearGradient id={`${id}-g`} x1="0" y1="0.15" x2="0" y2="1"><stop offset="0" stopColor={mau[2]} stopOpacity="0.95" /><stop offset="1" stopColor={mau[3]} stopOpacity="0.85" /></linearGradient>
-        <radialGradient id={`${id}-l`} cx="0.5" cy="0.74" r="0.45"><stop offset="0" stopColor="#ffffff" /><stop offset="0.6" stopColor={mau[2]} stopOpacity="0.85" /><stop offset="1" stopColor={mau[2]} stopOpacity="0.1" /></radialGradient>
-        {/* Mép lửa hơi nhoè + quầng sáng: mềm hơn viền cắt sắc. */}
-        <filter id={`${id}-sang`} x="-40%" y="-40%" width="180%" height="180%">
-          <feGaussianBlur in="SourceGraphic" stdDeviation="10" result="quang" />
-          <feGaussianBlur in="SourceGraphic" stdDeviation="1.2" result="mem" />
-          <feMerge><feMergeNode in="quang" /><feMergeNode in="mem" /></feMerge>
-        </filter>
-        <filter id={`${id}-mem`} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.4" /></filter>
-      </defs>
-      <motion.g style={{ transformOrigin: "100px 236px" }}
-        animate={dong ? { scaleY: [1, 1.035, 1], scaleX: [1, 0.985, 1] } : undefined}
-        transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}>
-        <g filter={`url(#${id}-sang)`}><motion.path fill={`url(#${id}-n)`} {...uon(LUA_NGOAI_DANG, 3.2)} /></g>
-        <g filter={`url(#${id}-mem)`}><motion.path fill={`url(#${id}-g)`} {...uon(LUA_GIUA_DANG, 2.4, 0.3)} /></g>
-        <g filter={`url(#${id}-mem)`}><motion.path fill={`url(#${id}-l)`} {...uon(LUA_LOI_DANG, 1.7, 0.15)} /></g>
-      </motion.g>
-    </svg>
-  );
-}
-
-function DaiBang({ mau, so, id }) {
-  return (
-    <div className="relative mx-auto -mt-16 w-[300px] max-w-[86vw]">
-      <svg viewBox="0 0 300 90" className="w-full" aria-hidden="true">
-        <defs><linearGradient id={`${id}-b`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={mau[0]} /><stop offset="1" stopColor={mau[4]} /></linearGradient></defs>
-        <path d={BANG_DUOI_TRAI} fill={mau[4]} opacity="0.9" />
-        <path d={BANG_DUOI_PHAI} fill={mau[4]} opacity="0.9" />
-        <path d={BANG_THAN} fill={`url(#${id}-b)`} />
-      </svg>
-      <span className="absolute inset-0 grid place-items-center pb-2 text-[64px] font-black leading-none tabular-nums text-white"
-        style={{ WebkitTextStroke: `5px ${mau[4]}`, paintOrder: "stroke fill", textShadow: `0 4px 0 ${mau[4]}, 0 0 24px rgba(255,255,255,0.45)` }}>
-        {so}
-      </span>
-    </div>
-  );
-}
-
 /* Hai nút lưu / chia sẻ ảnh story. Dùng ở lớp phủ và ở ô chuỗi (StreakWidget). `toi`: nền tối. */
 export function NutChiaSeChuoi({ so, ten = "", toi = false, gon = false, trai = false }) {
   const [dang, setDang] = useState("");
@@ -104,17 +56,17 @@ export function NutChiaSeChuoi({ so, ten = "", toi = false, gon = false, trai = 
     setDang("");
   };
   const nut = toi
-    ? "border-white/30 bg-white/10 text-white hover:bg-white/20"
+    ? "border-white/40 bg-white/10 text-white hover:bg-white/20"
     : "border-line bg-surface text-ink hover:border-primary hover:text-primary";
   return (
     <div className={gon ? "" : "mt-4"} onClick={(e) => e.stopPropagation()}>
       <div className={`flex flex-wrap gap-2 ${trai ? "justify-start" : "justify-center"}`}>
         <button type="button" onClick={(e) => lam("chia_se", e)} disabled={!!dang}
-          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-solid px-4 py-2 font-sans text-xs font-bold transition-colors disabled:cursor-wait ${nut}`}>
+          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-solid px-3.5 py-2 font-sans text-xs font-bold transition-colors disabled:cursor-wait ${nut}`}>
           {dang === "chia_se" ? <Loader2 size={14} className="animate-spin" /> : <Share2 size={14} />} {tr("Chia sẻ story", "Partager en story", "Share to story")}
         </button>
         <button type="button" onClick={(e) => lam("luu", e)} disabled={!!dang}
-          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-solid px-4 py-2 font-sans text-xs font-bold transition-colors disabled:cursor-wait ${nut}`}>
+          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-solid px-3.5 py-2 font-sans text-xs font-bold transition-colors disabled:cursor-wait ${nut}`}>
           {dang === "luu" ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />} {tr("Lưu ảnh", "Enregistrer l'image", "Save image")}
         </button>
       </div>
@@ -123,20 +75,19 @@ export function NutChiaSeChuoi({ so, ten = "", toi = false, gon = false, trai = 
   );
 }
 
+/* Dấu tiếng Pháp mờ, cùng kiểu với sân khấu trang chủ. */
+const DAU = [["é", "9%", "22%", 64, -10], ["ç", "86%", "17%", 60, 12], ["à", "7%", "66%", 54, 10], ["ê", "90%", "60%", 52, -8], ["«", "24%", "9%", 46, 0], ["»", "73%", "8%", 46, 0]];
+
+/* Nền xanh, chữ trắng: NGOẠI LỆ màu có chủ ý, cùng dải với sân khấu trang chủ (chữ luôn trắng ở cả hai bản). */
 export default function MungChuoi({ moc, ten = "", onDong }) {
   const giam = useReducedMotion();
   const mau = mauCua(moc);
-  const id = `mc${moc}`;
   const [so, setSo] = useState(giam ? moc : 0);
-  const manh = useMemo(() => Array.from({ length: 46 }, (_, k) => ({
-    k, trai: Math.random() * 100, tre: Math.random() * 1.6, lau: 2.6 + Math.random() * 2.4,
-    rong: 6 + Math.random() * 8, xoay: Math.random() * 360, lech: (Math.random() - 0.5) * 120,
-    mau: [mau[0], mau[1], mau[3], "#ffffff", mau[2]][k % 5],
+  const manh = useMemo(() => Array.from({ length: 34 }, (_, k) => ({
+    k, trai: Math.random() * 100, tre: Math.random() * 1.6, lau: 3 + Math.random() * 2.6,
+    rong: 6 + Math.random() * 7, xoay: Math.random() * 360, lech: (Math.random() - 0.5) * 120, tron: k % 4 === 0,
+    mau: ["#ffffff", mau[0], "#93c5fd", mau[1], "#fda4af"][k % 5],
   })), [moc]); // eslint-disable-line react-hooks/exhaustive-deps
-  /* Tàn lửa bay lên từ ngọn lửa. */
-  const tan = useMemo(() => Array.from({ length: 16 }, (_, k) => ({
-    k, x: 30 + Math.random() * 160, tre: Math.random() * 2.4, lau: 1.8 + Math.random() * 1.6, r: 3 + Math.random() * 4, lech: (Math.random() - 0.5) * 70,
-  })), [moc]);
 
   useEffect(() => {
     phat("mungChuoi");
@@ -153,50 +104,50 @@ export default function MungChuoi({ moc, ten = "", onDong }) {
   return createPortal(
     <motion.div role="dialog" aria-modal="true" aria-label={tr(`Chuỗi ${moc} ngày học`, `Série de ${moc} jours`, `${moc}-day streak`)}
       onClick={onDong} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }}
-      className="fixed inset-0 z-[400] grid cursor-pointer place-items-center overflow-y-auto overflow-x-hidden bg-[#0b0712]/85 backdrop-blur-sm">
-      <div aria-hidden className={`pointer-events-none absolute left-1/2 top-[40%] h-[140vmax] w-[140vmax] -translate-x-1/2 -translate-y-1/2 opacity-45 ${giam ? "" : "mcf-tia-xoay"}`}
-        style={{ background: `repeating-conic-gradient(from 0deg, ${mau[3]}66 0deg 6deg, transparent 6deg 18deg)`, maskImage: "radial-gradient(circle, black 0%, transparent 55%)", WebkitMaskImage: "radial-gradient(circle, black 0%, transparent 55%)" }} />
-      <motion.div aria-hidden className="pointer-events-none absolute left-1/2 top-[40%] h-[70vmin] w-[70vmin] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
-        style={{ background: `radial-gradient(circle, ${mau[1]}cc, ${mau[4]}55 45%, transparent 70%)` }}
-        animate={giam ? undefined : { scale: [1, 1.12, 1], opacity: [0.85, 1, 0.85] }} transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }} />
+      className="fixed inset-0 z-[400] cursor-pointer overflow-y-auto overflow-x-hidden bg-gradient-to-br from-[#17359E] via-[#2563EB] to-[#4338CA] font-sans dark:from-[#0B132B] dark:via-[#1E3A8A] dark:to-[#312E81]">
+      <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden">
+        <span className="absolute inset-0 [background-image:linear-gradient(rgba(255,255,255,0.09)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.09)_1px,transparent_1px)] [background-size:32px_32px] [mask-image:radial-gradient(ellipse_at_center,black_35%,transparent_80%)]" />
+        <span className="absolute left-1/2 top-[38%] h-[80vmin] w-[80vmin] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: "radial-gradient(circle, rgba(255,255,255,0.38), transparent 68%)" }} />
+        {DAU.map(([chu, x, y, co, xoay]) => (
+          <span key={chu} className="absolute select-none font-extrabold text-white opacity-[0.14]" style={{ left: x, top: y, fontSize: co, transform: `rotate(${xoay}deg)` }}>{chu}</span>
+        ))}
+        <span className="absolute inset-x-0 bottom-0 h-24 sm:h-32">
+          <svg className="mcf-song-troi-cham absolute bottom-0 left-0 h-full w-[200%] fill-white/10" viewBox="0 0 2880 120" preserveAspectRatio="none">
+            <path d="M0 70 C240 20 480 20 720 60 C960 100 1200 100 1440 60 C1680 20 1920 20 2160 60 C2400 100 2640 100 2880 60 V120 H0 Z" />
+          </svg>
+          <svg className="mcf-song-troi absolute bottom-0 left-0 h-[70%] w-[200%] fill-white/15" viewBox="0 0 2880 120" preserveAspectRatio="none">
+            <path d="M0 60 C200 100 520 10 720 50 C920 90 1240 20 1440 60 C1640 100 1960 10 2160 50 C2360 90 2680 20 2880 60 V120 H0 Z" />
+          </svg>
+        </span>
+        {!giam && manh.map((m) => (
+          <span key={m.k} className="mcf-giay-roi absolute -top-8"
+            style={{ left: `${m.trai}%`, width: m.rong, height: m.tron ? m.rong : m.rong * 1.6, borderRadius: m.tron ? 99 : 2, background: m.mau, animationDelay: `${m.tre}s`, animationDuration: `${m.lau}s`, "--xoay": `${m.xoay}deg`, "--lech": `${m.lech}px` }} />
+        ))}
+      </div>
 
-      {!giam && manh.map((m) => (
-        <span key={m.k} aria-hidden className="mcf-giay-roi pointer-events-none absolute -top-8 rounded-[2px]"
-          style={{ left: `${m.trai}%`, width: m.rong, height: m.rong * 1.6, background: m.mau, animationDelay: `${m.tre}s`, animationDuration: `${m.lau}s`, "--xoay": `${m.xoay}deg`, "--lech": `${m.lech}px` }} />
-      ))}
+      <div className="relative z-10 flex min-h-full flex-col items-center justify-center px-5 py-8 text-center text-white">
+        <div className="relative w-[min(250px,64vw)]">
+          <motion.div className="[filter:drop-shadow(0_18px_28px_rgba(9,20,70,0.45))]" style={{ transformOrigin: "50% 95%" }}
+            initial={giam ? false : { scale: 0.2, y: 60, opacity: 0 }} animate={{ scale: 1, y: 0, opacity: 1 }}
+            transition={{ type: "spring", stiffness: 190, damping: 12, delay: 0.3 }}>
+            <NgonLua mau={mau} id={`mc${moc}`} so={so} dong={!giam} className="block h-auto w-full" />
+          </motion.div>
+          <motion.div className="absolute -bottom-3 -right-[25%] w-[54%]"
+            initial={giam ? false : { x: 50, opacity: 0, rotate: 14 }} animate={{ x: 0, opacity: 1, rotate: 0 }}
+            transition={{ type: "spring", stiffness: 200, damping: 14, delay: 0.85 }}>
+            <Leon cam="yeah" size={135} className="!h-auto !w-full drop-shadow-[0_12px_18px_rgba(9,20,70,0.4)]" />
+          </motion.div>
+        </div>
 
-      <div className="relative z-10 flex flex-col items-center px-4 py-8 text-center">
-        <motion.div className="relative h-[270px] w-[230px]"
-          initial={giam ? false : { scale: 0.15, y: 80, opacity: 0 }} animate={{ scale: 1, y: 0, opacity: 1 }}
-          transition={{ type: "spring", stiffness: 170, damping: 11, delay: 0.45 }}>
-          <NgonLua mau={mau} id={id} dong={!giam} />
-          {!giam && tan.map((t) => (
-            <span key={t.k} aria-hidden className="mcf-tan-lua pointer-events-none absolute rounded-full"
-              style={{ left: t.x, top: 70, width: t.r, height: t.r, background: t.k % 3 ? mau[0] : "#ffffff", boxShadow: `0 0 10px ${mau[0]}`, animationDelay: `${t.tre}s`, animationDuration: `${t.lau}s`, "--lech": `${t.lech}px` }} />
-          ))}
-          {[[-34, 70, 24], [222, 118, 18], [204, 24, 12], [-14, 196, 14]].map(([x, y, c], k) => (
-            <motion.svg key={k} viewBox="0 0 24 24" width={c} height={c} aria-hidden className="absolute" style={{ left: x, top: y }}
-              initial={{ scale: 0, opacity: 0 }} animate={giam ? { scale: 1, opacity: 1 } : { scale: [0, 1.2, 0.9, 1.1], opacity: [0, 1, 0.7, 1] }}
-              transition={{ duration: 1.8, delay: 0.9 + k * 0.2, repeat: giam ? 0 : Infinity, repeatType: "reverse" }}>
-              <path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z" fill={k % 2 ? "#ffffff" : mau[0]} />
-            </motion.svg>
-          ))}
-        </motion.div>
-
-        <motion.div initial={giam ? false : { scale: 0.6, opacity: 0, y: 10 }} animate={{ scale: 1, opacity: 1, y: 0 }}
-          transition={{ type: "spring", stiffness: 220, damping: 14, delay: 0.7 }}>
-          <DaiBang mau={mau} so={so} id={id} />
-        </motion.div>
-
-        <motion.div initial={giam ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.2, duration: 0.4 }}>
-          <p className="m-0 mt-4 text-2xl font-extrabold text-white">{tr(`Chuỗi ${moc} ngày học!`, `${moc} jours d'affilée !`, `${moc}-day streak!`)}</p>
-          <p className="m-0 mt-1 max-w-sm text-sm text-white/80">{loiMung(moc)}</p>
-          <NutChiaSeChuoi so={moc} ten={ten} toi />
+        <motion.div initial={giam ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1, duration: 0.4 }}>
+          <p className="m-0 mt-7 text-4xl font-extrabold tracking-tight sm:text-5xl">{tr(`Chuỗi ${moc} ngày học!`, `${moc} jours d'affilée !`, `${moc}-day streak!`)}</p>
+          <p className="m-0 mx-auto mt-2 max-w-md text-base text-white/90">{loiMung(moc)}</p>
+          {/* Chữ xanh cố định trên nút trắng: token primary ở bản tối là xanh nhạt, đọc không rõ trên nền trắng. */}
           <button type="button" onClick={(e) => { e.stopPropagation(); onDong(); }}
-            className="mt-5 cursor-pointer rounded-full border-0 px-8 py-3 font-sans text-sm font-extrabold text-white shadow-lg transition-transform hover:scale-105"
-            style={{ background: `linear-gradient(135deg, ${mau[1]}, ${mau[4]})` }}>
+            className="mt-6 cursor-pointer rounded-2xl border-0 bg-white px-8 py-3.5 font-sans text-base font-extrabold text-[#1D4ED8] shadow-lg transition-transform hover:-translate-y-0.5">
             {tr("Tiếp tục giữ lửa", "Garder la flamme", "Keep the flame going")}
           </button>
+          <NutChiaSeChuoi so={moc} ten={ten} toi />
         </motion.div>
       </div>
     </motion.div>,
