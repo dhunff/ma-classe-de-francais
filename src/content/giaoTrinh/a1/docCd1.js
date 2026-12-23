@@ -2522,7 +2522,7 @@ export const KHOI_CD1 = {
  "a1-cd1-kiem-tra": [
   {
    "loai": "doan",
-   "html": "<p>Đây là chủ đề đầu tiên nên chưa có phần ôn kiến thức cũ. Trước khi làm bài kiểm tra, bạn <strong>làm lại bài Kiểm tra đầu vào</strong> ở phần Khởi động mà không xem đáp án, rồi so với lần đầu. Câu nào vẫn sai thì đọc lại bài học tương ứng.</p>"
+   "html": "<p>Đây là chủ đề đầu tiên nên chưa có phần ôn kiến thức cũ. Trước khi làm bài kiểm tra, bạn <strong>đọc lại những bài học còn chưa chắc</strong>. Câu nào sai trong bài kiểm tra thì đọc lại bài học tương ứng.</p>"
   }
  ],
  "a1-cd1-tu-danh-gia": [

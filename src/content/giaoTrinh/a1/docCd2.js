@@ -1720,7 +1720,7 @@ export const KHOI_CD2 = {
  "a1-cd2-kiem-tra": [
   {
    "loai": "doan",
-   "html": "<p>Bài kiểm tra làm trong <strong>25 phút</strong>, 25 điểm, gồm bốn phần như các chủ đề sau: <strong>Nghe</strong> (6 điểm), <strong>Từ vựng và ngữ pháp</strong> (9 điểm), <strong>Đọc hiểu</strong> (5 điểm), <strong>Viết</strong> (5 điểm). Làm một mạch, không xem lại bài học. Đạt từ 50 % thì sang Chủ đề 3.</p><p>Trước khi làm, bạn nên làm bài <strong>Ôn lại</strong> của chủ đề này và làm lại bài Kiểm tra đầu vào để so sánh.</p><p>Phần Nghe (CD2-TEST-01) sẽ vào bài kiểm tra khi thu âm xong.</p>"
+   "html": "<p>Bài kiểm tra làm trong <strong>25 phút</strong>, 25 điểm, gồm bốn phần như các chủ đề sau: <strong>Nghe</strong> (6 điểm), <strong>Từ vựng và ngữ pháp</strong> (9 điểm), <strong>Đọc hiểu</strong> (5 điểm), <strong>Viết</strong> (5 điểm). Làm một mạch, không xem lại bài học. Đạt từ 50 % thì sang Chủ đề 3.</p><p>Trước khi làm, bạn nên làm bài <strong>Ôn lại</strong> của chủ đề này.</p><p>Phần Nghe (CD2-TEST-01) sẽ vào bài kiểm tra khi thu âm xong.</p>"
   },
   {
    "loai": "doan",

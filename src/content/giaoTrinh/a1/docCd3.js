@@ -1708,7 +1708,7 @@ export const KHOI_CD3 = {
  "a1-cd3-kiem-tra": [
   {
    "loai": "doan",
-   "html": "<p>Bài kiểm tra làm trong <strong>25 phút</strong>, gồm bốn phần: Nghe, Từ vựng và ngữ pháp, Đọc, Viết. Làm một mạch, không xem lại bài học. Đạt từ 50 % thì sang bài Kiểm tra giữa chặng 1.</p><p>Trước khi làm, bạn nên làm bài <strong>Ôn lại</strong> của chủ đề này và làm lại bài Kiểm tra đầu vào để so sánh.</p>"
+   "html": "<p>Bài kiểm tra làm trong <strong>25 phút</strong>, gồm bốn phần: Nghe, Từ vựng và ngữ pháp, Đọc, Viết. Làm một mạch, không xem lại bài học. Đạt từ 50 % thì sang bài Kiểm tra giữa chặng 1.</p><p>Trước khi làm, bạn nên làm bài <strong>Ôn lại</strong> của chủ đề này.</p>"
   }
  ],
  "a1-cd3-tu-danh-gia": [

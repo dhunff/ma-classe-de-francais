@@ -1522,17 +1522,16 @@ function gtThu() {
   (cd1.find((b) => /-kiem-tra$/.test(b.ma)) || cd1[cd1.length - 3]).baiTap = ["gt-kt1"];   // 17/12: thứ tự bài đổi, tìm theo mã
   return gt;
 }
-/* Bài khởi động: tổng quan chủ đề + thẻ văn hoá (15/12), xem thẳng không qua khoá tiến trình. */
-function KhoiDongThu() {
-  // Ngoài bài khởi động: các bài từ vựng có tranh Gemini (17/12) để xem tranh trong bài.
-  const [ma, setMa] = useState("a1-cd2-khoi-dong");
+/* Xem thẳng phần đọc của một bài, không qua khoá tiến trình (bài từ vựng có tranh Gemini 17/12). */
+function BaiDocThu() {
+  const [ma, setMa] = useState("a1-cd2-tv-vat-nuoi");
   const cd = Number(ma.slice(5, 6));
   const khoi = ({ 1: KHOI_CD1, 2: KHOI_CD2, 3: KHOI_CD3, 4: KHOI_CD4, 5: KHOI_CD5 })[cd][ma] || [];
-  const ds = [1, 2, 3, 5].map((n) => [`a1-cd${n}-khoi-dong`, `CĐ${n}`]).concat([
+  const ds = [
     ["a1-cd2-tv-vat-nuoi", "TV vật nuôi"], ["a1-cd4-tv-rau-qua", "TV rau quả"],
     ["a1-cd4-tv-do-uong", "TV đồ uống"], ["a1-cd5-tv-phuong-tien", "TV phương tiện"],
     ["a1-cd1-tv-chao-hoi", "CĐ1 chào hỏi"], ["a1-cd1-np-dai-tu", "CĐ1 đại từ"], ["a1-cd1-giao-tiep", "CĐ1 giao tiếp"],
-  ]);
+  ];
   return (
     <div className="mx-auto max-w-3xl p-4">
       <div className="mb-3 flex flex-wrap gap-3 text-sm font-bold text-ink">
@@ -1683,7 +1682,7 @@ function Preview() {
     ["/etudiant/ngu-phap", "Học ngữ pháp"],
     ["/etudiant/luyen-cap", "Luyện tập theo trình độ"],
     ["/etudiant/giao-trinh-a1", "Giáo trình DELF A1"],
-    ["/etudiant/gt-khoi-dong", "Giáo trình: bài khởi động"],
+    ["/etudiant/gt-bai-doc", "Giáo trình: phần đọc của bài"],
     ["/professeur/theo-doi-thu", "Giáo viên: theo dõi học sinh (31 HS)"],
     ["/professeur/soan-bai-thu", "Giáo viên: soạn bài (Builder)"],
     ["/professeur/xem-de-thu", "Giáo viên: xem đề như học sinh"],
@@ -1871,7 +1870,7 @@ function Preview() {
           <Route path="/etudiant/neo" element={<><Controls /><NeoThu /></>} />
           <Route path="/etudiant/luyen-cap" element={<><Controls /><LuyenCapThu /></>} />
           <Route path="/etudiant/giao-trinh-a1" element={<><Controls /><GiaoTrinhThu /></>} />
-          <Route path="/etudiant/gt-khoi-dong" element={<><Controls /><KhoiDongThu /></>} />
+          <Route path="/etudiant/gt-bai-doc" element={<><Controls /><BaiDocThu /></>} />
           <Route path="/professeur/chon-doan" element={<><Controls /><ChonDoanThu /></>} />
           <Route path="/etudiant/ngu-phap" element={<><Controls /><NguPhap /></>} />
           <Route path="/etudiant/tien-bo" element={<><Controls /><TienBoVip name="Minh Anh" thu={tienBoThu()} /></>} />

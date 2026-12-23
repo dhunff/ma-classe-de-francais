@@ -6,7 +6,7 @@
  *
  * Bài học: { ma, nhom, ten, tenVi?, loai?, khoi: [khối đọc], baiTap: [id] | { TP: [id], JR: [id] },
  *            doiTuong: null | "TP" | "JR", nguongDat?, exam? }
- *   nhom: "khoiDong" | "hoc" | "luyenDe" | "tongKet" (bốn nhóm trên trang chủ đề)
+ *   nhom: "hoc" | "luyenDe" | "tongKet" (ba nhóm trên trang chủ đề)
  *   loai: "kiemTra" | "xepLop" (cổng: VIP cũng không được vượt), bỏ trống là bài học thường
  * `ma` là khoá lưu tiến độ đã đọc: KHÔNG đổi `ma` sau khi phát hành.
  * Bài chưa có khối đọc lẫn bài tập là « Đang soạn » và không chặn đường đi.
@@ -41,12 +41,15 @@ const KHOI = { ...KHOI_P0, ...KHOI_CD1, ...KHOI_CD2, ...KHOI_CD3, ...KHOI_CD4, .
 /* Id bài tập sinh bởi scripts/nhap/gt_a1.mjs --ids (baiTapA1.js). */
 const b = (ma, nhom, ten, them = {}) => ({ ma, nhom, ten, khoi: [...(KHOI[ma] || []), ...(HOI_NGU_PHAP[ma] ? [HOI_NGU_PHAP[ma]] : []), ...(BO_SUNG[ma] || [])], baiTap: BAI_TAP_A1[ma] || [], doiTuong: null, ...them });
 
+/* 23/12 (chủ dự án): bỏ bài « Khởi động, kiểm tra đầu vào » ở mọi chủ đề. Nội dung cũ vẫn ở docCdN.js và bài tập
+   vẫn ở database. `dauVao` giữ id các bài đó để ai từng đạt từ 80 % không bị khoá lại (tienTrinhGiaoTrinh.js). */
+const dauVao = (ma) => BAI_TAP_A1[`${ma}-khoi-dong`] || [];
+
 /* Bài học chuẩn của một chủ đề đã có dàn ý (mục 1 đến 11 của file Word; mục 12 đáp án thành lời giải,
    mục 13 phụ lục giáo viên không lên web). */
 const CD1 = {
-  ma: "a1-cd1", ten: "Se présenter", tenVi: "Giới thiệu bản thân",
+  ma: "a1-cd1", dauVao: dauVao("a1-cd1"), ten: "Se présenter", tenVi: "Giới thiệu bản thân",
   bai: [
-    b("a1-cd1-khoi-dong", "khoiDong", "Khởi động, kiểm tra đầu vào"),
     b("a1-cd1-tv-chao-hoi", "hoc", "Chào hỏi và tạm biệt"),
     b("a1-cd1-tv-lich-su", "hoc", "Lịch sự và phép tắc"),
     b("a1-cd1-tv-chu-cai", "hoc", "Bảng chữ cái, dấu và ký hiệu"),
@@ -74,9 +77,8 @@ const CD1 = {
 
 /* Từ Chủ đề 2: mục 7 luyện hai dạng đề (trọng tâm + kỹ năng phụ), mục 8 « Ôn lại » chủ đề trước. */
 const CD2 = {
-  ma: "a1-cd2", ten: "Famille", tenVi: "Gia đình",
+  ma: "a1-cd2", dauVao: dauVao("a1-cd2"), ten: "Famille", tenVi: "Gia đình",
   bai: [
-    b("a1-cd2-khoi-dong", "khoiDong", "Khởi động, kiểm tra đầu vào"),
     b("a1-cd2-tv-gia-dinh", "hoc", "Các thành viên trong gia đình"),
     b("a1-cd2-tv-hon-nhan", "hoc", "Tình trạng hôn nhân"),
     b("a1-cd2-tv-ngoai-hinh", "hoc", "Ngoại hình"),
@@ -102,9 +104,8 @@ const CD2 = {
 };
 
 const CD3 = {
-  ma: "a1-cd3", ten: "Vie quotidienne", tenVi: "Cuộc sống hằng ngày",
+  ma: "a1-cd3", dauVao: dauVao("a1-cd3"), ten: "Vie quotidienne", tenVi: "Cuộc sống hằng ngày",
   bai: [
-    b("a1-cd3-khoi-dong", "khoiDong", "Khởi động, kiểm tra đầu vào"),
     b("a1-cd3-tv-gio", "hoc", "Giờ"),
     b("a1-cd3-tv-ngay", "hoc", "Buổi trong ngày và ngày trong tuần"),
     b("a1-cd3-tv-hoat-dong", "hoc", "Hoạt động hằng ngày"),
@@ -129,9 +130,8 @@ const CD3 = {
 };
 
 const CD4 = {
-  ma: "a1-cd4", ten: "Nourriture", tenVi: "Ăn uống, mua sắm",
+  ma: "a1-cd4", dauVao: dauVao("a1-cd4"), ten: "Nourriture", tenVi: "Ăn uống, mua sắm",
   bai: [
-    b("a1-cd4-khoi-dong", "khoiDong", "Khởi động, kiểm tra đầu vào"),
     b("a1-cd4-tv-rau-qua", "hoc", "Rau và quả"),
     b("a1-cd4-tv-thit-ca", "hoc", "Thịt, cá, trứng, sữa và đồ khô"),
     b("a1-cd4-tv-do-uong", "hoc", "Đồ uống và đồ ngọt"),
@@ -158,9 +158,8 @@ const CD4 = {
 };
 
 const CD5 = {
-  ma: "a1-cd5", ten: "Ville", tenVi: "Thành phố và địa điểm",
+  ma: "a1-cd5", dauVao: dauVao("a1-cd5"), ten: "Ville", tenVi: "Thành phố và địa điểm",
   bai: [
-    b("a1-cd5-khoi-dong", "khoiDong", "Khởi động, kiểm tra đầu vào"),
     b("a1-cd5-tv-noi-cong-cong", "hoc", "Nơi công cộng"),
     b("a1-cd5-tv-cua-hang", "hoc", "Cửa hàng và dịch vụ"),
     b("a1-cd5-tv-phuong-tien", "hoc", "Phương tiện giao thông"),

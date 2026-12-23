@@ -13,8 +13,10 @@
 import { tiLe, biF } from "./tienTrinhLuyenTap.js";
 
 export const NGUONG_KIEM_TRA = 0.5;
-/* Học nhanh (file prompt Phần 7, 20/12): bài « Khởi động, kiểm tra đầu vào » của chủ đề đạt từ 80 % thì mọi bài
-   của chủ đề đó mở (không chặn), chỉ còn bài kiểm tra cuối chủ đề nằm trên đường đi: qua nó là sang chủ đề sau. */
+/* Học nhanh (file prompt Phần 7, 20/12): kiểm tra đầu vào của chủ đề đạt từ 80 % thì mọi bài của chủ đề đó mở
+   (không chặn), chỉ còn bài kiểm tra cuối chủ đề nằm trên đường đi: qua nó là sang chủ đề sau.
+   23/12: bài đầu vào đã bỏ khỏi giáo trình nên không ai mới được học nhanh; luật chỉ còn để giữ quyền cho
+   người đã đạt từ trước (`cd.dauVao` = id bài cũ). */
 export const NGUONG_HOC_NHANH = 0.8;
 const daLam = (h) => !!h && (h.tries ?? 0) > 0;
 
@@ -99,7 +101,7 @@ export function tienTrinhGiaoTrinh(gt, ctx) {
     const chuDe = ch.chuDe.map((cd) => {
       const boQua = maChuDe.indexOf(cd.ma) < viTriBatDau;
       const bai = loc(cd.bai).map((b) => them(b, { phan: "chuDe", chuDe: cd.ma, chang: ch.ma, boQua }));
-      const kd = bai.find((o) => o.bai.nhom === "khoiDong" && o.baiTap.length);
+      const kd = cd.dauVao?.length ? tinhBai({ ma: `${cd.ma}-dau-vao`, baiTap: cd.dauVao }, c) : null;
       const hocNhanh = !boQua && !!kd?.xong && kd.tl !== null && kd.tl + 1e-9 >= NGUONG_HOC_NHANH;
       if (hocNhanh) for (const o of bai) if (o.bai.loai !== "kiemTra") o.noi.hocNhanh = true;
       return { cd, boQua, hocNhanh, bai };

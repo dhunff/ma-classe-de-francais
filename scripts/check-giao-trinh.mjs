@@ -14,7 +14,8 @@ const ca = (ten, dung) => { if (dung) dau++; else { rot++; console.log("  RỚT:
 const tat = moiBai();
 ca("mã bài không trùng", new Set(tat.map((x) => x.ma)).size === tat.length);
 ca("mã bài bắt đầu bằng a1-", tat.every((x) => /^a1-[a-z0-9-]+$/.test(x.ma)));
-ca("nhóm bài hợp lệ", tat.every((x) => ["khoiDong", "hoc", "luyenDe", "tongKet"].includes(x.nhom)));
+ca("nhóm bài hợp lệ", tat.every((x) => ["hoc", "luyenDe", "tongKet"].includes(x.nhom)));
+ca("không còn bài khởi động, không câu nào nhắc tới bài kiểm tra đầu vào", tat.every((x) => !/khoi-dong/.test(x.ma) && !/[Kk]hởi động|đầu vào/.test(x.ten + JSON.stringify(x.khoi))));
 ca("loại bài hợp lệ", tat.every((x) => !x.loai || ["kiemTra", "xepLop"].includes(x.loai)));
 ca("đối tượng hợp lệ", tat.every((x) => [null, undefined, "TP", "JR"].includes(x.doiTuong)));
 ca("baiTap là mảng hoặc { TP, JR }", tat.every((x) => Array.isArray(x.baiTap) || (x.baiTap && Object.keys(x.baiTap).every((k) => ["TP", "JR"].includes(k)))));
@@ -145,7 +146,7 @@ ca("không ngõ cụt: mọi bài đã đọc thì không còn bài khoá", (() 
 ca("khung thật: Phần 0 mở hết, học sinh mới không bị Phần 0 chặn (bắt đầu ở bài xếp lớp, hoặc Chủ đề 1 khi bài đó chưa có), JR không thấy bài nghề nghiệp", (() => {
   const x = tienTrinhGiaoTrinh(GIAO_TRINH_A1, { exercises: [], hist: {}, doiTuong: "JR" });
   const p0Mo = x.phan0.bai.every((o) => o.bai.loai === "xepLop" || o.tt === "mo" || o.tt === "sapCo");
-  return p0Mo && (x.hienTai?.bai.loai === "xepLop" || x.hienTai?.bai.ma === "a1-cd1-khoi-dong") && x.timBai("a1-cd1-tv-nghe-nghiep") === null;
+  return p0Mo && (x.hienTai?.bai.loai === "xepLop" || x.hienTai?.bai.ma === "a1-cd1-tv-chao-hoi") && x.timBai("a1-cd1-tv-nghe-nghiep") === null;
 })());
 ca("khung thật: đọc hết Phần 0 và Chủ đề 1 thì không còn ngõ cụt trước Chủ đề 2", (() => {
   const doc = moiBai().map((b) => b.ma);
@@ -184,7 +185,7 @@ ca("giữ chữ số không phải bản lặp (20 euros, 3 juin)", chuoiDoc("20
 ca("bỏ phiên âm và chú thích tiếng Việt", chuoiDoc("six livres [si]") === "six livres" && chuoiDoc("le vent (gió)") === "le vent");
 ca("mọi chỗ đọc bằng giọng trình duyệt đi qua chuoiDoc", (() => { const d = boCT(fs.readFileSync("src/shared/docCau.jsx", "utf8")); return (d.match(/new window\.SpeechSynthesisUtterance\((\w+)\)/g) || []).every((x) => /\((cau|doc)\)/.test(x)) && /docBangTrinhDuyet\(chuoiDoc\(cau\)\)/.test(d) && /const doc = chuoiDoc\(cau\)/.test(d); })());
 
-/* ── Phần 7 (20/12): lọc bản TP/JR bên trong khối + học nhanh khi đầu vào từ 80 % ── */
+/* ── Phần 7 (20/12): lọc bản TP/JR bên trong khối + học nhanh cho người đã đạt đầu vào từ 80 % trước 23/12 ── */
 {
   const k = [{ loai: "bang", cot: ["a"], hang: [["le vin [TP]"], ["la cantine [JR]"], ["le pain"]] },
     { loai: "doan", html: "<h3>X</h3><p><strong>[TP]</strong> <em>Camille</em></p><p>suite TP</p><p><strong>[JR]</strong> <em>Théo</em></p><h3>Y</h3><p>chung</p>" }];
@@ -193,8 +194,8 @@ ca("mọi chỗ đọc bằng giọng trình duyệt đi qua chuoiDoc", (() => {
   ca("lọc bản: nhánh HTML theo nhãn tới tiêu đề kế", /Camille/.test(tp.khoi[1].html) && /suite TP/.test(tp.khoi[1].html) && !/Théo/.test(tp.khoi[1].html) && !/Camille|suite TP/.test(jr.khoi[1].html) && /chung/.test(jr.khoi[1].html) && tp.daLoc);
   ca("lọc bản: « a / [JR] b »", locKhoiTheoBan([{ html: "<h3>Ở sân bay / [JR] Trong ga</h3>" }], "JR").khoi[0].html === "<h3>Trong ga</h3>");
   ca("lọc bản: không còn nhãn [TP]/[JR] nào sau khi lọc nội dung thật", Object.values(GIAO_TRINH_A1).length > 0 && moiBai(GIAO_TRINH_A1).filter((b) => !b.ma.startsWith("a1-p0")).every((b) => ["TP", "JR"].every((dt) => !/\[(TP|JR)\]/.test(JSON.stringify(locKhoiTheoBan(b.khoi || [], dt).khoi)))));
-  const G = GIAO_TRINH_A1, kd = G.chang[0].chuDe[0].bai.find((b) => b.nhom === "khoiDong");
-  const idKd = idBaiTap(kd, "TP"), xl = idBaiTap(G.phan0.bai.find((b) => b.loai === "xepLop"), "TP");
+  const G = GIAO_TRINH_A1;
+  const idKd = G.chang[0].chuDe[0].dauVao, xl = idBaiTap(G.phan0.bai.find((b) => b.loai === "xepLop"), "TP");
   const exG = [...idKd, ...xl].map((id) => ({ id, questions: [{}] }));
   const r = (d) => tienTrinhGiaoTrinh(G, { exercises: exG, doiTuong: "TP", batDauTu: "a1-cd1", daDoc: new Set(G.phan0.bai.map((b) => b.ma)),
     hist: Object.fromEntries([...idKd.map((id) => [id, { tries: 1, best: d, max: 10, lastScore: d, lastMax: 10 }]), ...xl.map((id) => [id, { tries: 1, best: 5, max: 10 }])]) });

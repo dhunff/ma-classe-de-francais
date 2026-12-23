@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
 import { motion, MotionConfig, useReducedMotion } from "framer-motion";
-import { ArrowRight, ChevronLeft, Check, Lock, LockOpen, Play, Flag, BookOpen, PenLine, GraduationCap, Users, Trophy, Layers, ClipboardCheck, X, RotateCcw, Download, ChevronRight, Flame, Headphones, Mic, MessagesSquare, Languages, Puzzle, FileText, Target } from "lucide-react";
+import { ArrowRight, ChevronLeft, Check, Lock, LockOpen, Play, Flag, BookOpen, PenLine, GraduationCap, Users, Trophy, Layers, ClipboardCheck, X, RotateCcw, Download, ChevronRight, Headphones, Mic, MessagesSquare, Languages, Puzzle, FileText, Target } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { phat } from "../../shared/amThanh.js";
 import { Leon } from "../../shared/leon.jsx";
@@ -67,7 +67,6 @@ export function diTiepGiaoTrinh(maBai) {
 }
 const tenVi = (x) => x.tenVi || x.ten;
 const NHOM = () => [
-  ["khoiDong", tr("Khởi động", "Échauffement", "Warm-up"), Flame, MAU_O.cam],
   ["hoc", tr("Học", "Apprendre", "Learn"), BookOpen, MAU_O.xanh],
   ["luyenDe", tr("Luyện đề DELF", "Entraînement DELF", "DELF practice"), Target, MAU_O.do],
   ["tongKet", tr("Tổng kết", "Bilan", "Wrap-up"), Trophy, MAU_O.luc],
@@ -588,7 +587,6 @@ function tagBai(b) {
   if (/de-viet/.test(b.ma)) return [tr("Viết", "Écrit", "Writing"), PenLine, MAU_O.cam];
   if (/de-nghe/.test(b.ma)) return [tr("Nghe", "Écoute", "Listening"), Headphones, MAU_O.xanh];
   if (/ngu-am/.test(b.ma)) return [tr("Phát âm", "Prononciation", "Pronunciation"), Mic, MAU_O.cam];
-  if (/khoi-dong/.test(b.ma)) return [tr("Khởi động", "Échauffement", "Warm-up"), Flame, MAU_O.cam];
   if (/tu-danh-gia/.test(b.ma)) return [tr("Tự đánh giá", "Auto-évaluation", "Self-assessment"), ClipboardCheck, MAU_O.xanh];
   if (/on-lai/.test(b.ma)) return [tr("Ôn lại", "Révision", "Review"), RotateCcw, MAU_O.troi];
   if (/tong-ket/.test(b.ma)) return [tr("Tổng kết", "Bilan", "Wrap-up"), Trophy, MAU_O.luc];
