@@ -16,6 +16,7 @@ import { ThucHanh } from "./NguPhap.jsx";
 import { timCau } from "../../content/nguPhap/index.js";
 import { ngayHomNay } from "../../shared/hoatDong.js";
 import { choTrong } from "../../shared/choTrong.jsx";
+import TienDoHoc from "./TienDoHoc.jsx";
 import HoSoLoiViet from "./HoSoLoiViet.jsx";
 import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
 import { HinhChim, THE_NEN } from "../../shared/TheNoiDung.jsx";
@@ -28,6 +29,7 @@ import { HinhChim, THE_NEN } from "../../shared/TheNoiDung.jsx";
  * bảng `ngay_hoc` (migration 153: thẻ, ngữ pháp, lộ trình, trò chơi…), cùng nguồn với « Chuỗi ngày
  * học » ở trang chủ. Trước 23/12 chỉ đếm `attempts` nên ngày chỉ ôn thẻ hiện là không học.
  * Trong `ngay`: có khoá = có học, giá trị = số bài đã nộp (0 = học mà không nộp bài).
+ * « Đã học tới đâu » (TienDoHoc.jsx, 23/12) đứng đầu trang và MIỄN PHÍ cho mọi học sinh; phần còn lại cần VIP.
  * Quyền VIP vẫn kiểm ở MÁY CHỦ: hàm trả { ok:false, ma:'CAN_VIP' } thì chỉ hiện lời mời nâng cấp
  * và không đọc lịch. Mọi con số đọc từ dữ liệu thật (quy tắc 1); chủ dự án đồng ý hiện đủ số ở màn này.
  *
@@ -560,12 +562,14 @@ export default function TienBoVip({ name, thu }) {
       {canVip ? (
         <>
           <DaiDauTrang kieu="tien_bo" cam="yeah" khongDe tieuDe={tr("Tiến độ học tập", "Ma progression", "Learning progress")}
-            moTa={tr("Nhịp học, điểm theo kỹ năng và những câu cần sửa lại.", "Votre rythme, vos scores par compétence et les questions à revoir.", "Your rhythm, scores by skill and the questions to fix.")} />
+            moTa={tr("Xem mình đã học tới đâu và nên học tiếp bài nào.", "Voyez où vous en êtes et quelle leçon suivre ensuite.", "See where you are and what to study next.")} />
+          <TienDoHoc name={name} thu={thu?.hoc} />
           <MoiVip onMua={() => setPayFor(goiVip(tr("Gói VIP 1 tháng", "Abonnement VIP 1 mois", "1-month VIP plan")))} />
         </>
       ) : baoCao === undefined || (baoCao?.ok && ngay === undefined) ? <DangTai /> : !baoCao?.ok ? <LoiDoc /> : (
         <>
           <DauTrang d={baoCao} ngay={ngay} homNay={homNay} />
+          <TienDoHoc name={name} thu={thu?.hoc} />
           {ngay && <NhipHoc ngay={ngay} homNay={homNay} />}
 
           <div role="tablist" className="flex gap-1 overflow-x-auto rounded-full bg-surface2 p-1 no-scrollbar">

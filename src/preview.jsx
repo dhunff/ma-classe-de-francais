@@ -546,12 +546,21 @@ import { TAT_CA as NP_TAT_CA, chiaPhan as npChiaPhan } from "./content/nguPhap/i
 import { KhoiTroiChay } from "./screens/exam/GhiAmBaiNoi.jsx";
 import TienBoVip from "./screens/student/TienBoVip.jsx";
 /* Dữ liệu giả cho Tiến độ học tập (06/11): ngày tính lùi từ hôm nay để lịch 12 tuần luôn có nội dung. */
+const hocThu = () => ({
+  capHoSo: "A2", baiHoc: [...NP_TAT_CA.filter((b) => b.cap === "A1"), ...NP_TAT_CA.filter((b) => b.cap === "A2").slice(0, 4)].map((b) => b.ma).concat("tv-do-an"),
+  man: Array.from({ length: 40 }, (_, i) => ({ id: "m" + i, cap: ["A1", "A2", "B1", "B2"][i % 4], bat: true })), sao: [1, 5, 9].map((i) => ({ ma_man: "man:m" + i, sao: 2 })),
+  bai: ["A2-CO-1", "A2-CO-1", "A2-CE-1", "TCF-CO-1", "TCF-CO-1"].map((kyNang, i) => ({ id: "bt" + i, title: "Bài " + i, level: "A2", kyNang, thuTu: i })),
+  hist: { bt0: { best: 8, max: 10, tries: 1 }, bt3: { best: 8, max: 10, tries: 1 } },
+});
 const tienBoThu = () => {
   const ngay = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return d.toLocaleDateString("en-CA"); };
   const lich = {};
   [0, 1, 2, 4, 5, 6, 9, 10, 12, 13, 16, 17, 18, 19, 20, 24, 26, 27, 31, 34, 38, 39, 44, 45, 48, 53, 55, 59, 62, 66, 67, 73, 76, 80].forEach((n, i) => { lich[ngay(n)] = (i * 7) % 6 + 1; });
   [3, 11, 25].forEach((n) => { lich[ngay(n)] = 0; }); // có học mà không nộp bài
+  const vip = !/[?&]vip=0/.test(window.location.search);   // &vip=0: xem như tài khoản thường
+  if (!vip) return { ngay: lich, baoCao: { ok: false, ma: "CAN_VIP" }, cauSai: { ok: false, ma: "CAN_VIP" }, hoc: hocThu() };
   return {
+    hoc: hocThu(),
     ngay: lich,
     baoCao: { ok: true, tu: ngay(6), den: ngay(0), so_bai: 14, giay: 15840, ngay_hoc: 5,
       ky_nang: [

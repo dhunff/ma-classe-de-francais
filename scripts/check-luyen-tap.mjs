@@ -5,6 +5,9 @@ import { KY_NANG } from "../src/content/luyenTap/kyNang.js";
 import { KY_NANG_TCF, GHI_CHU_TCF } from "../src/content/luyenTap/kyNangTCF.js";
 import { CAP_TCF, CAP_DO, KY_LON, tinhKyNho, duongKyLon, dsBaiKyNho, tongCap, capMacDinh, baiCuaKyNang, timKyNho, khoaThuTu, gopDiemNoi, baiTiepTheo, NGUONG_DAT } from "../src/shared/tienTrinhLuyenTap.js";
 import { chonDeXuat } from "../src/shared/deXuat.js";
+import { tinhMuc, mucTcf, capMoSan } from "../src/shared/tienDoHoc.js";
+import { TAT_CA } from "../src/content/nguPhap/index.js";
+import { readFileSync } from "node:fs";
 import { hangTuTiLe, hangBai, hangKyNho, hangSau, tinhKyLon, tinhCap, THANG_HANG } from "../src/shared/hangLuyenTap.js";
 
 let dau = 0, rot = 0;
@@ -165,6 +168,32 @@ ca("F: bài khoá phí không tính, bài F vẫn chặn sau nó", tt(xong("a", 
 ca("F: kỹ năng chưa đạt dù trung bình từ 70%", (() => { const bon = ["f1", "f2", "f3", "f4"].map((id) => ({ id, kyNang: ds[0].ma })); const h = { ...xong("f1", 4), ...xong("f2", 10), ...xong("f3", 10), ...xong("f4", 10) }; const o = tinhKyNho(ds[0], bon, h); return o.tb >= NGUONG_DAT && o.muc === "dang" && o.baiF.length === 1 && hangKyNho(o) === null; })());
 ca("F: không gợi ý bài tiếp theo, kể cả VIP", tiep("a", xong("a", 3)) === null && tiep("b", { ...xong("a"), ...xong("b", 3) }, undefined, true) === null);
 ca("F: mở thẳng từ Thư viện cũng bị chặn, kèm bài F", kt(tiepCay[1], xong("a", 3), undefined, true, tiepCay)?.doF?.id === "a");
+
+/* « Đã học tới đâu » ở trang Tiến độ học tập (23/12): số phải khớp từng mục, hỏng khác với 0. */
+{
+  const np = TAT_CA.filter((b) => b.cap === "A2");
+  const bt = ["A2-CO-1", "A2-CO-1", "TCF-CO-1"].map((kyNang, i) => ({ id: "td" + i, level: "A2", kyNang, thuTu: i }));
+  const d = {
+    baiHoc: [np[0].ma, "a1-khong-co-that"], bai: bt, hist: { td0: { best: 9, max: 10, tries: 1 } }, khoa: [],
+    man: [{ id: "x", cap: "A2", bat: true }, { id: "y", cap: "A2", bat: true }, { id: "z", cap: "A2", bat: false }],
+    sao: [{ ma_man: "man:x", sao: 2 }, { ma_man: "man:y", sao: 0 }, { ma_man: "trum:a", sao: 3 }],
+  };
+  const m = (x, cap = "A2") => Object.fromEntries(tinhMuc(x, cap).map((o) => [o.ma, o]));
+  const a = m(d);
+  ca("Đã học tới đâu: ngữ pháp đếm đúng bài và gợi ý bài kế", a.ngu_phap.xong === 1 && a.ngu_phap.tong === np.length && a.ngu_phap.tiep.den.endsWith("/" + np[1].ma));
+  ca("Đã học tới đâu: lộ trình bỏ màn tắt, màn 0 sao, thử thách", a.lo_trinh.xong === 1 && a.lo_trinh.tong === 2);
+  const tc = tongCap("A2", bt, d.hist, () => false);
+  ca("Đã học tới đâu: luyện thi khớp cây Luyện thi", a.luyen_thi.xong === tc.baiXong && a.luyen_thi.tong === tc.soBai && a.luyen_thi.tong === 2);
+  ca("Đã học tới đâu: bài khoá phí không thành việc kế tiếp", m({ ...d, khoa: ["td0", "td1"] }).luyen_thi.tiep === null);
+  ca("Đã học tới đâu: chưa có bài thì không hiện, không báo đã xong", !m(d, "C1").luyen_thi);
+  const h = m({ ...d, baiHoc: null, sao: null, hist: null });
+  ca("Đã học tới đâu: đọc hỏng là null, không phải 0", [h.ngu_phap, h.tu_vung, h.lo_trinh, h.luyen_thi].every((x) => x.xong === null));
+  ca("Đã học tới đâu: TCF chỉ hiện khi đã bắt đầu", mucTcf(d) === null && mucTcf({ ...d, hist: { td2: { best: 1, max: 2, tries: 1 } } })?.xong === 1);
+  ca("Đã học tới đâu: trình độ mở sẵn", capMoSan("B1", "A2") === "B1" && capMoSan("Débutant", "A2") === "A2" && capMoSan(null, null) === "A1");
+  const ma = readFileSync("src/screens/student/TienBoVip.jsx", "utf8");
+  ca("Đã học tới đâu: hiện cho cả tài khoản không VIP", (ma.match(/<TienDoHoc /g) ?? []).length === 2);
+  ca("Đã học tới đâu: chỉ đọc kết quả của chính mình", (readFileSync("src/shared/docTienDoHoc.js", "utf8").match(/\.eq\("user_id", uid\)/g) ?? []).length === 2);
+}
 
 console.log(`check:luyentap: ${dau} đạt, ${rot} rớt`);
 process.exit(rot ? 1 : 0);
