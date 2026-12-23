@@ -38,7 +38,7 @@ for (const f of readdirSync(thuMuc).filter((x) => /^doc.*\.js$/.test(x)).sort())
         const doan = chiaDoan(n, pt.tuGoc);   // như BangTuongTac: theo dòng, thêm nhóm khi quá TU_TOI_DA từ
         const chia = !!doan;
         let lyDo = "";
-        const rieng = pt.chiaDongTu || pt.gop || pt.bangSo || pt.haiNua;
+        const rieng = pt.chiaDongTu || pt.danhMuc || pt.gop || pt.bangSo || pt.haiNua;
         if (pt.lich) lyDo = "bảng lịch, thời khoá biểu hay thực đơn: tài liệu đọc hiểu, không phải bảng từ";
         else if (rieng) { if (pt.tuGoc.length < 2) lyDo = "dưới 2 từ tách được"; }
         else if (pt.jNghia == null) lyDo = "không có cột thứ hai để ghép (cột nghĩa hay cột có chữ ở ≥ 60 % dòng)";

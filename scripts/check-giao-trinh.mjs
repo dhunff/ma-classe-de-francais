@@ -5,7 +5,7 @@ import fs from "node:fs";
 import { chuoiDoc } from "../src/shared/chuoiDoc.js";
 import { locKhoiTheoBan } from "../src/shared/locBan.js";
 import { GIAO_TRINH_A1, moiBai, MO_GIAO_TRINH_A1 } from "../src/content/giaoTrinh/a1/index.js";
-import { tachDanhMuc, laTiengViet } from "../src/shared/baiNho/phanTichBang.js";
+import { tachDanhMuc, laTiengViet, phanTichBang, chiaDoan, chamGo, TU_TOI_DA } from "../src/shared/baiNho/phanTichBang.js";
 import { tienTrinhGiaoTrinh, baiKeSau, batDauTuDiem, moDuoc, duBaiOnKyNang, idBaiTap } from "../src/shared/tienTrinhGiaoTrinh.js";
 
 let dau = 0, rot = 0;
@@ -231,6 +231,16 @@ ca("mọi chỗ đọc bằng giọng trình duyệt đi qua chuoiDoc", (() => {
   ca(`ô từ vựng nhiều mục: từ và nghĩa ngăn bằng « = »${hong.length ? " (hỏng: " + hong.map((s) => s.slice(0, 40)).join(" | ") + ")" : ""}`, o.length >= 6 && !hong.length);
   const m = tachDanhMuc("grand(e) = cao • gros (grosse) = mập (tránh nói trực tiếp) • mince = thon thả");
   ca("ô danh mục: tách từ, nghĩa, chú thích, đọc cả hai giống", m?.[0].am === "grand, grande" && m[1].am === "gros, grosse" && m[1].nghia === "mập" && m[1].chuThich === "tránh nói trực tiếp" && m[2].am === "mince");
+  // Luyện tập hỏi TỪNG TỪ của ô danh mục, mỗi nhóm không quá TU_TOI_DA từ.
+  {
+    let bg; const tim = (x) => { if (Array.isArray(x)) x.forEach(tim); else if (x && typeof x === "object") { if (x.loai === "bang" && x.hang?.some((h) => h.some((c) => /^grand\(e\) = cao/.test(c)))) bg = x; else Object.values(x).forEach(tim); } };
+    tim(GIAO_TRINH_A1);
+    const pt = phanTichBang(bg), tu = pt.tuGoc, doan = chiaDoan(bg.hang.length, tu);
+    const co = (p) => tu.find((t) => t.phap === p);
+    ca("ô danh mục: luyện tập có đủ từng từ trong bảng", tu.length === bg.hang.reduce((s, h) => s + h[1].split(" • ").length, 0) && !!co("grand / grande") && !tu.some((t) => /[.]/.test(t.phap)));
+    ca("ô danh mục: nhóm nào cũng từ 2 tới TU_TOI_DA từ", doan?.every(([a, b]) => { const n = tu.filter((t) => t.dong >= a && t.dong < b).length; return n >= 2 && n <= TU_TOI_DA; }));
+    ca("ô danh mục: gõ giống nào cũng đúng, số nhiều có nhãn", !!co("grand / grande") && chamGo("grand", co("grand / grande")) === "dung" && chamGo("grande", co("grand / grande")) === "dung" && tu.filter((t) => t.phap === "noirs").map((t) => t.nguCanh).join() === "les cheveux,les yeux");
+  }
   ca("ô danh mục: viết liền không dấu thì không nhận", tachDanhMuc("grand(e) cao • petit(e) thấp • mince thon thả") === null);
 }
 

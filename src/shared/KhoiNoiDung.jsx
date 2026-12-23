@@ -7,7 +7,7 @@ import { phat } from "./amThanh.js";
 import { CHU_CAI, DAU, IPA } from "../content/nguPhap/nhapMon.js";
 import AM from "../content/nguPhap/amThanh.json";
 import { NutNghe, phatUrl, docVaCho, dungDoc } from "./docCau.jsx";
-import { cauPhap, chiaDoan, phanTichBang, tachDanhMuc, tachGop } from "./baiNho/phanTichBang.js";
+import { cauPhap, chiaDoan, phanTichBang, tachGop } from "./baiNho/phanTichBang.js";
 import BaiNho from "./baiNho/BaiNho.jsx";
 import { mauNhan } from "./baiNho/chung.jsx";
 import { NutLoa, ThanhNhom, TheSo, lopThe, treThe } from "./hocBang.jsx";
@@ -138,17 +138,17 @@ function TheTu({ h, i, x = 0, pt, dang, nghe1, che, onLat }) {
 /* Thẻ MỘT NHÓM TỪ (23/12, chủ dự án: « nghĩa tiếng Việt cứ nối liền »): bảng có ô danh mục (tachDanhMuc).
    Tên nhóm là tiêu đề, mỗi từ một dòng bấm nghe được, chữ Pháp và nghĩa ở HAI CỘT thẳng hàng, câu mẫu
    nằm cuối thẻ. « Che nghĩa » che từng từ, bấm là mở. */
-function TheNhomTu({ h, i, x, jTu, muc, pt, dang, nghe1, che, mo, onLat }) {
+function TheNhomTu({ h, i, x, rong = false, jTu, muc, pt, dang, nghe1, che, mo, onLat }) {
   const { cotChinh, jNghia, phap } = pt;
   const cau = cotChinh !== jTu ? phap[i][cotChinh] : null;
   return (
     <li className={lopThe(dang?.startsWith(`${i}:`)) + " mb-3 break-inside-avoid overflow-hidden"} style={treThe(x)}>
       <h4 className="m-0 px-4 pb-1.5 pt-3.5 text-base font-extrabold leading-snug text-ink">{String(h[jNghia] ?? "")}</h4>
-      <ul className="m-0 list-none px-2 pb-2">
+      <ul className={"m-0 list-none px-2 pb-2 " + (rong ? "gap-6 sm:columns-2" : "")}>
         {muc.map((m, z) => {
           const khoa = `${i}:w${z}`, doc = dang === khoa, bi = che && !mo.has(khoa);
           return (
-            <li key={z} className={"grid grid-cols-[1.2fr_1fr] items-center gap-x-2 rounded-xl transition-colors duration-200 " + (doc ? "bg-primary-soft" : "hover:bg-surface2")}>
+            <li key={z} className={"grid break-inside-avoid grid-cols-[1.2fr_1fr] items-center gap-x-2 rounded-xl transition-colors duration-200 " + (doc ? "bg-primary-soft" : "hover:bg-surface2")}>
               <button type="button" onClick={() => nghe1(i, `w${z}`, m.am)} title={tr("Nghe", "Écouter", "Listen")}
                 className={"flex min-h-[2.5rem] min-w-0 sm:min-h-[2rem] cursor-pointer items-center gap-2 rounded-xl border-0 bg-transparent px-2 py-1 text-left font-sans text-[15px] font-bold leading-snug " + (doc ? "text-primary" : "text-ink hover:text-primary")}>
                 <Volume2 size={14} className="shrink-0 text-primary" /><span lang="fr" className="min-w-0">{m.phap}</span>
@@ -242,16 +242,13 @@ function BangTuongTac({ k, tuVung = false }) {
   const mucTu = tuVung && (pt.haiNua || pt.gop) && nguonMuc.length ? nguonMuc.map((t, x) => ({ ...t, x })).filter((t) => trongNhom(t.dong)) : null;
   const dangThe = !mucTu && !pt.chiaDongTu && !pt.lich && pt.jNghia != null && cot.length >= 2 && cot.length <= 4
     && (tuVung ? pt.cotChinh >= 0 : pt.cotChinh === 0 && nhanCot.laNghia);   // bài ngữ pháp, khởi động: giữ khuôn cũ
-  // Cột danh mục: MỌI dòng đều là ô « từ = nghĩa • từ = nghĩa ».
-  const danhMuc = React.useMemo(() => {
-    const j = cot.findIndex((_, c) => hang.length > 0 && hang.every((h) => tachDanhMuc(h[c])));
-    return j < 0 ? null : { j, muc: hang.map((h) => tachDanhMuc(h[j])) };
-  }, [cot, hang]);
+  const danhMuc = pt.danhMuc || null;
   const docDanhMuc = () => danhMuc.muc.flatMap((ds, i) => (!trongNhom(i) ? [] : [...ds.map((m, z) => [i, `w${z}`, m.am]), ...dsTatCa.filter(([d, j]) => d === i && j !== danhMuc.j)]));
   const dsDoc = danhMuc ? docDanhMuc() : mucSo ? mucSo.map((t) => [t.dong, `s${t.x}`, t.am]) : mucTu ? mucTu.map((t) => [t.dong, `m${t.x}`, t.am]) : dsTatCa.filter(([i]) => trongNhom(i));
   const coChe = (cotNghia.size > 0 || !!mucTu || !!danhMuc) && dsDoc.length >= 3;
   const tuCua = (a, b) => tuGoc.filter((t) => t.dong >= a && t.dong < b);
-  const tuTatCa = tuGoc;
+  // Cùng từ cùng nghĩa ở hai nhóm (« noirs » của tóc và của mắt): ôn cả bảng chỉ hỏi một lần.
+  const tuTatCa = React.useMemo(() => { const co = new Set(); return tuGoc.filter((t) => { const k0 = `${t.phap}|${t.nghia}`; return !co.has(k0) && co.add(k0); }); }, [tuGoc]);
   const tuNhom = chiaNhom && !caBang ? tuCua(dau, cuoi) : [];
   /* Bài đang làm: "nhom" (sau mỗi nhóm), "tongHop" (Ôn cả bảng của bảng chia nhóm), "bang" (bảng ngắn). */
   const tuBai = lamBai === "nhom" ? tuNhom : lamBai ? tuTatCa : [];
@@ -314,9 +311,9 @@ function BangTuongTac({ k, tuVung = false }) {
       </div>
       {danhMuc ? (
         /* Cột báo: thẻ dài ngắn khác nhau xếp khít, không để khoảng trống dưới thẻ ngắn. */
-        <ul key={`${nhom}-${caBang}`} className="-mb-3 m-0 list-none gap-3 p-0" style={{ columns: "19rem" }}>
+        <ul key={`${nhom}-${caBang}`} className="-mb-3 m-0 list-none gap-3 p-0" style={cuoi - dau > 1 ? { columns: "19rem" } : undefined}>
           {hang.map((h, i) => trongNhom(i) && (
-            <TheNhomTu key={i} h={h} i={i} x={i - dau} jTu={danhMuc.j} muc={danhMuc.muc[i]} pt={pt} dang={dang} nghe1={nghe1}
+            <TheNhomTu key={i} h={h} i={i} x={i - dau} rong={cuoi - dau === 1} jTu={danhMuc.j} muc={danhMuc.muc[i]} pt={pt} dang={dang} nghe1={nghe1}
               che={che} mo={mo} onLat={(khoa) => setMo((s) => new Set(s).add(khoa))} />
           ))}
         </ul>

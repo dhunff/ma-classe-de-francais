@@ -253,9 +253,14 @@ export const KHOI_CD2 = {
      "Elle est jeune. Il a environ 50 ans."
     ],
     [
-     "Tóc (les cheveux)",
-     "courts = ngắn • longs = dài • mi-longs = ngang vai • raides = thẳng • frisés = xoăn • bouclés = gợn sóng • bruns = nâu sẫm • blonds = vàng • roux = đỏ hung • noirs = đen • gris = xám • blancs = bạc • châtains = nâu hạt dẻ • chauve = hói",
-     "Elle a les cheveux longs et noirs. Il est chauve."
+     "Kiểu tóc (les cheveux)",
+     "courts = ngắn • longs = dài • mi-longs = ngang vai • raides = thẳng • frisés = xoăn • bouclés = gợn sóng",
+     "Il a les cheveux courts et frisés."
+    ],
+    [
+     "Màu tóc (les cheveux)",
+     "bruns = nâu sẫm • blonds = vàng • roux = đỏ hung • noirs = đen • gris = xám • blancs = bạc • châtains = nâu hạt dẻ",
+     "Elle a les cheveux longs et noirs."
     ],
     [
      "Mắt (les yeux)",
@@ -264,8 +269,8 @@ export const KHOI_CD2 = {
     ],
     [
      "Đặc điểm",
-     "une barbe = râu quai nón • une moustache = ria mép • des lunettes = kính • un grain de beauté = nốt ruồi • des taches de rousseur = tàn nhang • un tatouage = hình xăm • un piercing = khuyên xỏ",
-     "Il porte des lunettes. Il a une barbe."
+     "une barbe = râu quai nón • une moustache = ria mép • des lunettes = kính • un grain de beauté = nốt ruồi • des taches de rousseur = tàn nhang • un tatouage = hình xăm • un piercing = khuyên xỏ • chauve = hói",
+     "Il porte des lunettes. Il a une barbe. Il est chauve."
     ],
     [
      "Đánh giá chung",

@@ -51,6 +51,7 @@ export function tachDanhMuc(o) {
     return { phap, nghia: ct ? ct[1] : sau, chuThich: ct ? ct[2] : "", am: amHaiGiong(phap) };
   });
 }
+const haiGiong = (s) => s.replace(/(\S+)\(e\)/g, "$1 / $1e").replace(/\s*\(([^()]+)\)/g, " / $1");
 const amHaiGiong = (s) => s.replace(/(\S+)\(e\)/g, "$1, $1e").replace(/\s*\(([^()]+)\)/g, ", $1");
 
 /* ─── Chuẩn hoá để so chữ ─── */
@@ -261,6 +262,24 @@ export function phanTichBang(k) {
      thực đơn căng tin là TÀI LIỆU ĐỌC HIỂU, không phải bảng từ. Ghép « Jour » ↔ « Matin » hay gõ lại
      « Travail 13 h 30 à 18 h » không dạy gì, nên không có bài nhỏ. */
   if (laBangLich(hang, cot)) return { ...coBan, nhanCot: khongNhan, tuGoc: [], xep: null, lich: true };
+
+  /* Bảng có cột danh mục (« grand(e) = cao • petit(e) = thấp ») (23/12, chủ dự án): luyện TỪNG TỪ trong ô, không
+     phải ghép câu mẫu với tên nhóm. Hai giống viết « grand / grande » để bienThe nhận cả hai khi gõ. Tính từ
+     đi với « les cheveux », « les yeux » (trong ngoặc ở tên nhóm) ở số nhiều: nhãn đó hiện cạnh nghĩa. */
+  const jDm = hang.length ? cot.findIndex((_, j) => hang.every((h) => tachDanhMuc(h[j]))) : -1;
+  if (jDm >= 0) {
+    const muc = hang.map((h) => tachDanhMuc(h[jDm]));
+    const tuGoc = muc.flatMap((ds, i) => {
+      const di = /\(([^()]+)\)/.exec(String(hang[i][jNghia] ?? ""))?.[1];
+      const cau = cotChinh !== jDm ? phap[i][cotChinh] : null;
+      return ds.map((m) => {
+        const t = { phap: haiGiong(m.phap), am: m.am, nghia: m.nghia, dong: i, ...(di ? { nguCanh: di } : {}) };
+        const viDu = cau && timTrongCau(cau, t);
+        return viDu ? { ...t, viDu } : t;
+      });
+    });
+    return { ...coBan, nhanCot: khongNhan, tuGoc, xep: null, danhMuc: { j: jDm, muc } };
+  }
 
   /* Bảng số viết gộp (« 0 zéro • 1 un • 2 deux », « 23 vingt-trois ... 29 vingt-neuf »): mỗi số một từ,
      chữ ↔ số; cột (« 0 à 16 », « 17 à 39 »…) là ô đích của « Xếp vào nhóm ». */
