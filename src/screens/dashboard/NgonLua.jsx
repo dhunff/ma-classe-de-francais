@@ -82,7 +82,7 @@ export default function NgonLua({ mau, id, so, dong = true, className = "h-full 
   );
 }
 
-/* Ngọn lửa bé đứng yên cho dải ngày trong tuần: cùng dáng với ngọn lớn, ba lớp màu phẳng, không bộ lọc nên rất nhẹ. */
+/* Ngọn lửa bé đứng yên cho dòng « đã học hôm nay » của ô Đang theo dõi: cùng dáng với ngọn lớn, ba lớp màu phẳng, không bộ lọc nên rất nhẹ. */
 const DANG_NHO = hinhLua(1, null);
 export function LuaNho({ mau, className = "" }) {
   return (

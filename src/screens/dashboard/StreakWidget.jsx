@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { useReducedMotion } from "framer-motion";
-import { Snowflake } from "lucide-react";
+import { Snowflake, Check } from "lucide-react";
 import { docChuoiTuan } from "../../shared/hoatDong.js";
 import { tr } from "../../shared/i18n.jsx";
 import { Leon } from "../../shared/leon.jsx";
 import MungChuoi, { mocCanMung, ghiDaMung, NutChiaSeChuoi } from "./MungChuoi.jsx";
 import { mocGanNhat, mocKeTiep, mauCua, MAU_TAT } from "../../shared/anhChuoi.js";
-import NgonLua, { LuaNho } from "./NgonLua.jsx";
+import NgonLua from "./NgonLua.jsx";
 
 /* Widget chuỗi ngày học — trang chủ học sinh (25/09).
  *
@@ -53,7 +53,6 @@ export default function StreakWidget({ t, fixture, ten = "" }) {
   const mocTruoc = mocGanNhat(chuoi);
   const phanTram = mocToi ? ((chuoi - mocTruoc) / (mocToi - mocTruoc)) * 100 : 100;
   const conLaiBang = d?.conLaiBang ?? 0;
-  const mau = chuoi ? mauCua(chuoi) : mauCua(3);
   const daHoc = d?.homNay != null && !!d.tuan?.[d.homNay];
   const coLeon = daHoc || (d?.homNay != null && chuoi > 0);
 
@@ -105,28 +104,37 @@ export default function StreakWidget({ t, fixture, ten = "" }) {
         )}
       </div>
 
-      <div className={`px-5 pb-5 ${chuoi ? "pt-3" : "pt-5"}`}>
-        {/* Mỗi ngày học là một ngọn lửa cùng dáng, cùng màu với ngọn lớn; ngày đóng băng là bông tuyết, ngày chưa
-            tới là lửa tắt. Những ngày giữ được chuỗi nằm chung một dải nền. */}
+      <div className={`px-5 pb-5 ${chuoi ? "pt-4" : "pt-5"}`}>
+        {/* Tuần là một SỢI XÍCH dấu tích (chủ dự án chọn giữ, đừng thay bằng hình lửa): ngày giữ được chuỗi nối liền nhau bằng đoạn cam. */}
         <div className="grid grid-cols-7">
           {THU.map((ten, i) => {
             const xong = !!d?.tuan?.[i];
             const bang = !xong && !!d?.bang?.[i];
             const homNay = d?.homNay === i;
-            const con = xong || bang;
+            const style = xong ? { "--tre": `${0.08 * tre++}s` } : undefined;
             return (
               <div key={i} className="relative flex flex-col items-center gap-1.5">
-                {i < 6 && giu(i) && giu(i + 1) && <span aria-hidden className="absolute left-1/2 top-0 h-11 w-full bg-primary-soft" />}
-                <span className={`relative grid h-11 w-11 max-w-full place-items-center rounded-2xl ${con ? "bg-primary-soft" : homNay ? "ring-2 ring-inset ring-primary" : ""}`}>
-                  {/* Ngày đóng băng là bông tuyết, không phải lửa: lửa mốc 30 cũng màu xanh nên dễ lẫn. */}
-                  {bang ? <Snowflake size={26} strokeWidth={2.25} className="text-sky-600 dark:text-sky-300" aria-hidden /> : (
-                    <span className={xong ? "mcf-tich block" : "block"} style={xong ? { "--tre": `${0.08 * tre++}s` } : undefined}>
-                      <LuaNho mau={xong ? mau : MAU_TAT} className={`block h-8 w-auto ${xong ? "" : homNay ? "opacity-80" : "opacity-45 dark:opacity-25"}`} />
-                    </span>
-                  )}
+                {i < 6 && (
+                  <span aria-hidden className={`absolute left-1/2 top-[17px] h-1 w-full -translate-y-1/2 ${giu(i) && giu(i + 1) ? "bg-orange-500" : "bg-line"}`} />
+                )}
+                {/* Vỏ ngoài cố định, ô trong lo hoạt ảnh: `mcf-tich` giữ `transform` ở khung cuối. */}
+                <span className="relative flex cursor-default justify-center">
+                  <span
+                    style={style}
+                    className={[
+                      "grid h-[34px] w-[34px] place-items-center rounded-full border-[3px] border-solid",
+                      xong ? "mcf-tich border-orange-500 bg-orange-500 text-white shadow-[0_4px_12px_rgba(249,115,22,0.4)]"
+                        : bang ? "border-sky-400 bg-sky-100 text-sky-600 dark:bg-sky-900 dark:text-sky-300"
+                        : homNay ? "border-orange-500 bg-surface text-orange-500 ring-4 ring-orange-500/20"
+                        : "border-line-strong bg-surface text-transparent",
+                    ].join(" ")}
+                  >
+                    {bang ? <Snowflake size={16} strokeWidth={2.5} aria-label={tr("Ngày đóng băng", "Jour gelé", "Frozen day")} />
+                      : xong ? <Check size={17} strokeWidth={3.5} />
+                      : homNay ? <span className="h-2 w-2 rounded-full bg-orange-500" /> : null}
+                  </span>
                 </span>
-                <span className={`text-xs ${homNay ? "font-extrabold text-primary" : con ? "font-bold text-ink" : "text-soft"}`}>{ten}</span>
-                {con && <span className="sr-only">{xong ? tr("đã học", "étudié", "studied") : tr("Ngày đóng băng", "Jour gelé", "Frozen day")}</span>}
+                <span className={`text-xs ${homNay ? "font-extrabold text-primary" : xong || bang ? "font-bold text-ink" : "text-soft"}`}>{ten}</span>
               </div>
             );
           })}

@@ -1,12 +1,15 @@
 import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { Flame, UserPlus, Users, UserMinus, Trophy, Star, Sparkles, ChevronDown, ChevronUp } from "lucide-react";
+import { CalendarCheck2, UserPlus, Users, UserMinus, Trophy, Star, ChevronDown } from "lucide-react";
 import { AvatarOnline, NhanOnline } from "./ChamOnline.jsx";
 import { Avatar } from "../../shared/avatars.jsx";
 import { docDangTheoDoi, docNguoiTheoDoiToi, boTheoDoi, docBangXepHang, goiYBan } from "../../shared/xp.js";
 import TimBan, { DongBan, LY_DO } from "./TimBan.jsx";
 import { tr } from "../../shared/i18n.jsx";
 import NetworkManager from "./NetworkManager.jsx";
+import { Leon } from "../../shared/leon.jsx";
+import { LuaNho } from "./NgonLua.jsx";
+import { mauCua, MAU_TAT } from "../../shared/anhChuoi.js";
 
 /* « Đang theo dõi » — trang chủ học sinh (26/09).
  *
@@ -15,8 +18,11 @@ import NetworkManager from "./NetworkManager.jsx";
  * chủ chỉ trả tên, @username, ảnh và một cờ true/false — không email, không
  * điểm của người khác.
  *
- * Thẻ theo kiểu các thẻ trang chủ (bg-surface/80, token màu) nên tự đổi
- * sáng/tối. `fixture` chỉ để preview.jsx bơm dữ liệu. */
+ * 23/12: cùng bộ mặt với ô chuỗi ngày học (StreakWidget): mảng đầu xanh có lưới và sóng, phần dưới trên bệ
+ * `primary-soft`. Nền xanh, chữ trắng cố định là ngoại lệ màu có chủ ý, còn lại đi qua token. `fixture` chỉ để preview.jsx bơm dữ liệu. */
+
+/* Nút kính trên nền xanh, như « Chia sẻ story » ở ô chuỗi. */
+const NUT_KINH = "inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-solid border-white/30 bg-white/10 px-3.5 py-2 font-sans text-xs font-bold text-white transition-colors hover:bg-white/20";
 
 export default function FollowingStreakWidget({ t, fixture, bxhFixture }) {
   const [ds, setDs] = useState(undefined);   // undefined = đang tải, null = lỗi
@@ -71,57 +77,69 @@ export default function FollowingStreakWidget({ t, fixture, bxhFixture }) {
     if (!(await boTheoDoi(id))) nap();
   };
 
+  const coBan = Array.isArray(ds) && ds.length > 0;
+  const daHoc = coBan ? ds.filter((n) => n.has_studied_today).length : 0;
+
   return (
-    <section className="isolate w-full rounded-2xl border border-solid border-line bg-surface p-5 font-sans shadow-sm transition-colors duration-300">
-      <div className="flex items-center justify-between gap-3">
-        <p className="m-0 text-xs font-bold uppercase tracking-[0.14em] text-soft">{t("follow.title")}</p>
-        <span className="flex-1" />
-        {fixture === undefined && (
-          <button type="button" onClick={() => setMoMang(true)} title={t("network.title")}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-0 bg-surface2 px-3 py-1.5 font-sans text-xs font-bold text-ink transition-colors hover:bg-primary-soft hover:text-primary">
-            <Users size={14} /> {t("network.open")}
-          </button>
-        )}
-        <button type="button" onClick={() => setMo(true)}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-0 bg-primary-soft px-3 py-1.5 font-sans text-xs font-bold text-primary transition-colors hover:bg-primary hover:text-white">
-          <UserPlus size={14} /> {tr("Tìm bạn", "Trouver", "Find")}
-        </button>
+    <section className="isolate w-full overflow-hidden rounded-[24px] border border-solid border-line bg-surface font-sans shadow-sm transition-colors duration-300">
+      <div className="relative overflow-hidden bg-gradient-to-br from-[#17359E] via-[#2563EB] to-[#4338CA] px-5 pb-10 pt-5 text-white dark:from-[#0B132B] dark:via-[#1E3A8A] dark:to-[#312E81]">
+        <span aria-hidden className="pointer-events-none absolute inset-0 [background-image:linear-gradient(rgba(255,255,255,0.08)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.08)_1px,transparent_1px)] [background-size:24px_24px]" />
+        <div className="relative flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="m-0 text-sm font-bold text-white/90">{t("follow.title")}</p>
+            {coBan ? (
+              <p className="m-0 mt-1 flex flex-wrap items-baseline gap-x-2">
+                <span className="text-4xl font-extrabold leading-none tabular-nums">{daHoc}/{ds.length}</span>
+                <span className="text-sm font-bold">{tr("bạn đã học hôm nay", "ont étudié aujourd'hui", "studied today")}</span>
+              </p>
+            ) : (
+              <p className="m-0 mt-1.5 text-sm font-medium leading-snug">
+                {ds === undefined ? t("loading") : ds === null ? t("follow.error") : t("follow.empty")}
+              </p>
+            )}
+          </div>
+          {coBan ? (
+            <span className="mr-1 flex shrink-0 -space-x-1.5">
+              {ds.slice(0, 3).map((n) => (
+                <span key={n.id} className="rounded-full ring-2 ring-white"><Avatar khoa={n.avatar || ""} ten={n.name} size={36} dungYen /></span>
+              ))}
+            </span>
+          ) : ds?.length === 0 && <Leon cam="chao" size={76} className="shrink-0" />}
+        </div>
+        <div className="relative mt-4 flex flex-wrap gap-2">
+          <button type="button" onClick={() => setMo(true)} className={NUT_KINH}><UserPlus size={14} /> {tr("Tìm bạn", "Trouver", "Find")}</button>
+          {fixture === undefined && (
+            <button type="button" onClick={() => setMoMang(true)} title={t("network.title")} className={NUT_KINH}><Users size={14} /> {t("network.open")}</button>
+          )}
+        </div>
+        <svg aria-hidden viewBox="0 0 400 28" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 -bottom-px block h-6 w-full">
+          <path d="M0 6 C60 20 120 22 190 12 C260 2 330 -4 400 12 V28 H0 Z" fill="#ffffff" opacity="0.25" />
+          <path d="M0 14 C50 24 110 28 180 18 C250 8 320 6 400 20 V28 H0 Z" className="fill-surface" />
+        </svg>
       </div>
 
-      {!moRong && (
-        <button type="button" onClick={() => setMoRong(true)} aria-expanded={false}
-          className="mt-3 flex w-full cursor-pointer items-center gap-3 rounded-2xl border-0 bg-surface2 px-3 py-2.5 text-left font-sans transition-colors hover:bg-primary-soft">
-          <span className="flex shrink-0 -space-x-2">
-            {(Array.isArray(ds) ? ds.slice(0, 4) : []).map((n) => (
-              <span key={n.id} className="rounded-full ring-2 ring-surface"><Avatar khoa={n.avatar || ""} ten={n.name} size={28} dungYen /></span>
-            ))}
-            {(!Array.isArray(ds) || !ds.length) && <span className="grid h-7 w-7 place-items-center rounded-full bg-surface text-soft"><Users size={14} /></span>}
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-sm font-bold text-ink">
-              {Array.isArray(ds) ? tr(`${ds.filter((n) => n.has_studied_today).length}/${ds.length} bạn đã học hôm nay`, `${ds.filter((n) => n.has_studied_today).length}/${ds.length} ont étudié aujourd'hui`, `${ds.filter((n) => n.has_studied_today).length}/${ds.length} studied today`) : t("loading")}
-            </span>
-            <span className="block text-xs text-soft">{tr(`${soNguoiTD ?? "–"} người theo dõi · bấm để xem`, `${soNguoiTD ?? "–"} abonnés · voir`, `${soNguoiTD ?? "–"} followers · tap to view`)}</span>
-          </span>
-          <ChevronDown size={18} className="shrink-0 text-soft" />
-        </button>
-      )}
+      <div className="px-5 pb-5 pt-3">
+      <button type="button" onClick={() => setMoRong((x) => !x)} aria-expanded={moRong}
+        className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border-0 bg-primary-soft px-4 py-3 text-left font-sans text-sm font-bold text-primary transition-shadow hover:ring-2 hover:ring-inset hover:ring-primary/30">
+        {moRong ? tr("Thu gọn", "Réduire", "Collapse") : tr("Bạn học và xếp hạng", "Amis et classement", "Friends and ranking")}
+        <ChevronDown size={18} className={`shrink-0 transition-transform ${moRong ? "rotate-180" : ""}`} />
+      </button>
       {moRong && (<>
       {/* Hai con số (16/10): bấm vào mở bảng Mạng lưới đúng tab. */}
       <div className="mt-3 grid grid-cols-2 gap-2">
         {[["followers", tr("Người theo dõi", "Abonnés", "Followers"), soNguoiTD], ["following", tr("Đang theo dõi", "Abonnements", "Following"), Array.isArray(ds) ? ds.length : null]].map(([k, l, so]) => (
           <button key={k} type="button" disabled={fixture !== undefined} onClick={() => setMoMang(k)}
-            className="flex cursor-pointer flex-col items-start rounded-2xl border-0 bg-surface2 px-3 py-2 text-left font-sans transition-colors hover:bg-primary-soft disabled:cursor-default">
+            className="flex cursor-pointer flex-col items-start rounded-2xl border border-solid border-line bg-surface px-3.5 py-2.5 text-left font-sans transition-colors hover:border-primary disabled:cursor-default">
             <span className="text-xl font-extrabold tabular-nums text-ink">{so == null ? "–" : so}</span>
             <span className="text-xs font-semibold text-soft">{l}</span>
           </button>
         ))}
       </div>
 
-      <div role="tablist" className="mt-3 flex gap-1 rounded-full bg-surface2 p-1">
-        {[["hom_nay", t("follow.tab_today"), Flame], ["xep_hang", t("follow.tab_rank"), Trophy]].map(([k, l, Icon]) => (
+      <div role="tablist" className="mt-3 flex gap-1 rounded-2xl bg-primary-soft p-1">
+        {[["hom_nay", t("follow.tab_today"), CalendarCheck2], ["xep_hang", t("follow.tab_rank"), Trophy]].map(([k, l, Icon]) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
-            className={`flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full border-0 px-3 py-1.5 font-sans text-xs font-bold transition-colors ${tab === k ? "bg-surface text-ink shadow-sm" : "bg-transparent text-soft hover:text-ink"}`}>
+            className={`flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border-0 px-3 py-2 font-sans text-xs font-bold transition-colors ${tab === k ? "bg-surface text-primary shadow-sm" : "bg-transparent text-soft hover:text-primary"}`}>
             <Icon size={13} /> {l}
           </button>
         ))}
@@ -135,7 +153,7 @@ export default function FollowingStreakWidget({ t, fixture, bxhFixture }) {
               <ol className="no-scrollbar m-0 flex max-h-[22rem] list-none flex-col gap-1 overflow-y-auto p-0">
                 {bxh.map((n) => (
                   <li key={n.id} className={`flex items-center gap-3 rounded-2xl px-2 py-2 ${n.la_toi ? "bg-primary-soft" : ""}`}>
-                    <span className={`w-6 text-center text-sm font-extrabold tabular-nums ${n.hang === 1 ? "text-amber-500" : "text-soft"}`}>{n.hang}</span>
+                    <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg text-sm font-extrabold tabular-nums ${n.hang === 1 ? "bg-amber-400 text-amber-950" : "text-soft"}`}>{n.hang}</span>
                     <Avatar khoa={n.avatar || ""} ten={n.name} size={32} dungYen />
                     <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">
                       {n.name}{n.la_toi && <span className="ml-1 text-xs font-bold text-primary">({t("follow.you")})</span>}
@@ -169,11 +187,8 @@ export default function FollowingStreakWidget({ t, fixture, bxhFixture }) {
                   <span className="block truncate text-sm font-semibold text-ink">{n.name}</span>
                   <NhanOnline n={n} />
                 </span>
-                <span className={`inline-flex shrink-0 items-center gap-1 text-xs font-semibold ${n.has_studied_today ? "text-orange-500" : "text-soft"}`}>
-                  <Flame size={18}
-                    className={n.has_studied_today
-                      ? "fill-orange-500 text-orange-500 drop-shadow-[0_0_6px_rgba(249,115,22,0.6)]"
-                      : "text-gray-300 dark:text-gray-600"} />
+                <span className={`inline-flex shrink-0 items-center gap-1.5 text-xs font-bold ${n.has_studied_today ? "text-ink" : "text-soft"}`}>
+                  <LuaNho mau={n.has_studied_today ? mauCua(3) : MAU_TAT} className={`block h-6 w-auto ${n.has_studied_today ? "" : "opacity-60 dark:opacity-30"}`} />
                   {n.has_studied_today ? t("follow.studied") : t("follow.not_yet")}
                 </span>
                 <button type="button" onClick={() => bo(n.id)} aria-label={t("follow.unfollow")} title={t("follow.unfollow")}
@@ -190,7 +205,7 @@ export default function FollowingStreakWidget({ t, fixture, bxhFixture }) {
       {fixture === undefined && Array.isArray(goiY) && goiY.length > 0 && (
         <div className="mt-4 border-0 border-t border-solid border-line pt-3">
           <div className="flex items-center justify-between gap-2">
-            <p className="m-0 flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-soft"><Sparkles size={13} />{tr("Gợi ý theo dõi", "Suggestions", "Suggested")}</p>
+            <p className="m-0 text-sm font-bold text-ink">{tr("Gợi ý theo dõi", "Suggestions", "Suggested")}</p>
             <button type="button" onClick={() => setMo(true)} className="cursor-pointer border-0 bg-transparent p-0 font-sans text-xs font-bold text-primary hover:underline">{tr("Xem thêm", "Voir plus", "See more")}</button>
           </div>
           <ul className="m-0 mt-1 flex list-none flex-col p-0">
@@ -200,12 +215,8 @@ export default function FollowingStreakWidget({ t, fixture, bxhFixture }) {
           </ul>
         </div>
       )}
-
-      <button type="button" onClick={() => setMoRong(false)} aria-expanded
-        className="mt-3 flex w-full cursor-pointer items-center justify-center gap-1 rounded-full border-0 bg-transparent py-1 font-sans text-xs font-bold text-soft hover:text-ink">
-        {tr("Thu gọn", "Réduire", "Collapse")} <ChevronUp size={14} />
-      </button>
       </>)}
+      </div>
 
       {moMang && <NetworkManager t={t} tabDau={typeof moMang === "string" ? moMang : undefined} dong={() => setMoMang(false)} onDoi={nap} />}
       {mo && <TimBan tuKhoaDau={tuKhoa} onDoi={nap} dong={() => { setMo(false); setTuKhoa(""); nap(); }} />}
