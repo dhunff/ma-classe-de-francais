@@ -97,7 +97,7 @@ function NguoiQuen({ s }) {
 /* Mặt người đang nói: nhân vật quen có nền màu riêng, người qua đường nền xám. */
 const Mat = ({ ten, nen, size = 48 }) => (
   <span className={`grid shrink-0 place-items-end justify-center overflow-hidden rounded-full ${nen ? `bg-gradient-to-br ${nen}` : "bg-[#cbd5e1]"}`} style={{ width: size, height: size }} aria-hidden>
-    {ten === "Léon" ? <Leon cam="mim-cuoi" size={size - 4} /> : <ChanDung ten={ten} size={size - 4} />}
+    {ten === "Léon" ? <Leon cam="dau" size={size - 4} /> : <ChanDung ten={ten} size={size - 4} />}
   </span>
 );
 
@@ -228,7 +228,7 @@ export default function MotNam({ onXong, kho: khoGoc, dau = false }) {
   }, [s, san]);
   useEffect(() => () => { clearTimeout(henGui.current); if (choGui.current !== undefined) kho?.luu(choGui.current); }, []);
 
-  if (!san) return <div className="mt-6 grid place-items-center rounded-[2rem] bg-surface p-10 shadow-[0_8px_30px_rgb(0,0,0,0.06)]"><Leon cam="chao" size={72} className="mcf-dong" /><p className="m-0 mt-2 text-sm font-bold text-soft">{tr("Léon đang tìm lại năm của bạn…", "Léon retrouve votre année…", "Léon is finding your year…")}</p></div>;
+  if (!san) return <div className="mt-6 grid place-items-center rounded-[2rem] bg-surface p-10 shadow-[0_8px_30px_rgb(0,0,0,0.06)]"><Leon cam="croissant" size={72} className="mcf-dong" /><p className="m-0 mt-2 text-sm font-bold text-soft">{tr("Léon đang tìm lại năm của bạn…", "Léon retrouve votre année…", "Léon is finding your year…")}</p></div>;
 
   const hopHd = hd && <HuongDanNam hoat={HOAT()} Chip={Chip} onDong={dongHd} />;
 
@@ -362,7 +362,7 @@ export default function MotNam({ onXong, kho: khoGoc, dau = false }) {
         </div>
       </div>
       <CauTracNghiem key={k} pa={c.pa} onTra={tra} daChon={chon} laPhap kieu="thoai" bo={bo} />
-      {chon == null && !bo && <button type="button" onClick={nhac} className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-full border border-solid border-orange-300 bg-surface px-3 py-1.5 font-sans text-xs font-bold text-ink"><Leon cam="nhay-mat" size={22} /> {tr("Léon nhắc nhỏ (−3 tinh thần)", "Léon souffle (−3 moral)", "Léon whispers (−3 mood)")}</button>}
+      {chon == null && !bo && <button type="button" onClick={nhac} className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-full border border-solid border-orange-300 bg-surface px-3 py-1.5 font-sans text-xs font-bold text-ink"><Leon cam="dau" size={22} /> {tr("Léon nhắc nhỏ (−3 tinh thần)", "Léon souffle (−3 moral)", "Léon whispers (−3 mood)")}</button>}
       {chon != null && <>
         <div className="mcf-cau-vao mt-4 flex items-start gap-3">
           <Mat ten={c.ai} />

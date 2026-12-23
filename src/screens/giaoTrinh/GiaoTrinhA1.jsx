@@ -808,7 +808,7 @@ function TrangBai({ o, hist, du, doiTuong, chuDe, soCd, luu, onBack, onMoBai, on
       {khoiPhai.length > 0 && (
         <section className="rounded-3xl border border-solid border-line bg-surface p-4">
           <div className="flex items-center gap-2.5">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-warn-soft"><Leon cam="hoc" size={30} /></span>
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-warn-soft"><Leon cam="dau" size={30} /></span>
             <div className="min-w-0">
               <h3 className="m-0 text-base font-extrabold leading-tight text-ink">{tr("Góc ngữ cảnh", "Coin contexte", "Context corner")}</h3>
               <p className="m-0 text-xs font-semibold text-soft">{tr("Văn hoá và mẹo dùng từ như người Pháp", "Culture et usages des Français", "Culture and real-life usage")}</p>

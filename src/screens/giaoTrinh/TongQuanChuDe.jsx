@@ -178,7 +178,7 @@ export function TheVanHoa({ k }) {
   return (
     <section className="mcf-rise my-4 overflow-hidden rounded-2xl border border-solid border-primary/25 bg-primary-soft p-4">
       <div className="mb-2 flex items-center gap-3">
-        <img src="/leon/mim-cuoi.webp" alt="" className="h-10 w-10 shrink-0" />
+        <img src="/leon/dau.webp" alt="" className="h-10 w-10 shrink-0" />
         <h3 className="m-0 text-base font-extrabold text-ink">{tieuDe}</h3>
       </div>
       <div className="text-sm leading-relaxed text-ink [&_p]:m-0 [&_p+p]:mt-2" dangerouslySetInnerHTML={{ __html: than }} />

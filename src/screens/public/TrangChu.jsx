@@ -278,11 +278,11 @@ export default function TrangChu({ lang, langs, onLang }) {
             <div data-lang={langNghe} onMouseEnter={() => setReLeon(true)} onMouseLeave={() => setReLeon(false)}
               className="mcf-leon-nghe absolute bottom-0 right-0">
               <img src="/leon/leon-lon.webp" alt={tr("Léon, linh vật của FRACILE, đang chào bạn", "Léon, la mascotte de FRACILE, vous accueille", "Léon, FRACILE's mascot, welcomes you")}
-                width={300} height={346} className="mcf-leon-tho block h-[340px] w-auto object-contain drop-shadow-[0_24px_30px_rgba(0,0,0,0.35)] sm:h-[430px] lg:h-[490px]" />
+                width={432} height={583} className="mcf-leon-tho block h-[270px] w-auto object-contain drop-shadow-[0_24px_30px_rgba(0,0,0,0.35)] sm:h-[370px] lg:h-[430px]" />
             </div>
             <Link to="/decouvrir/entrainement" data-lang={langNghe} onMouseEnter={() => setReLeon(true)} onMouseLeave={() => setReLeon(false)}
               onFocus={() => setReLeon(true)} onBlur={() => setReLeon(false)}
-              className="mcf-bong-vao-nhun group absolute bottom-[58%] left-0 z-10 max-w-[14rem] rounded-3xl rounded-br-md bg-white px-4 py-3 text-slate-900 no-underline shadow-[0_18px_40px_rgba(0,0,0,0.25)] sm:left-[4%]">
+              className="mcf-bong-vao-nhun group absolute left-0 top-0 z-10 max-w-[14rem] rounded-3xl rounded-br-md bg-white px-4 py-3 text-slate-900 no-underline shadow-[0_18px_40px_rgba(0,0,0,0.25)]">
               <span className="block text-base font-extrabold"><em>Bonjour !</em> 🐾</span>
               <span className="mt-0.5 block text-[13px] leading-snug text-slate-600">{tr("Mình là Léon. Làm thử 1 câu cùng mình nhé!", "Moi, c'est Léon. Fais un exercice avec moi !", "I'm Léon. Try a question with me!")}</span>
               <span className="mt-1.5 inline-flex items-center gap-1 text-sm font-bold text-primary">{tr("Vào luyện", "C'est parti", "Let's go")} <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" /></span>

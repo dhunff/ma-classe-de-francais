@@ -3,10 +3,12 @@ import { tr } from "./i18n.jsx";
 
 /* Léon (09/10): linh vật FRACILE, bulldog Pháp áo sọc, khăn đỏ.
  *
- * Ảnh ở public/leon/*.webp, cắt từ bảng sticker 6 × 4 của chủ dự án (bảng mới
- * 23/11, nền trong suốt, không chữ, nên nhãn đổi được theo 3 ngôn ngữ).
- * `leon` là dáng đứng (ảnh cũ), `dau` là phần đầu cắt từ `mim-cuoi`, dùng làm
- * ảnh đại diện trong khung chat. Logo + favicon là ảnh icon riêng (logo-fracile.webp).
+ * Ảnh ở public/leon/*.webp, cắt từ ba bảng sticker của chủ dự án (bảng mới 23/12:
+ * 26 dáng nguyên người, viền trắng, nền trong suốt, không chữ, nên nhãn đổi được
+ * theo 3 ngôn ngữ). `dau` là phần đầu cắt từ `leon`, dùng làm ảnh đại diện và chỗ
+ * nhỏ dưới 40 px.
+ * PHU: tên cũ không còn dáng riêng (bộ mới không có mặt khóc, mặt OK), mã nguồn và
+ * nhận xét đã lưu vẫn gọi được, ảnh là bản chép của dáng gần nhất. Logo + favicon là ảnh icon riêng (logo-fracile.webp).
  *
  * Nhãn sticker là HÀM: tr() đọc ngôn ngữ lúc gọi, không gọi ở cấp module. */
 export const STICKER = [
@@ -18,7 +20,6 @@ export const STICKER = [
   ["hum", () => tr("Hửm?", "Hein ?", "Huh?")],
   ["suy-nghi", () => tr("Suy nghĩ", "Je réfléchis", "Thinking")],
   ["gian", () => tr("Giận rồi!", "Fâché !", "Grumpy!")],
-  ["buon", () => tr("Buồn quá...", "Trop triste…", "So sad…")],
   ["ngac-nhien", () => tr("Ngạc nhiên!", "Surprise !", "Wow!")],
   ["haha", () => tr("Haha!", "Haha !", "Haha!")],
   ["buon-ngu", () => tr("Buồn ngủ", "Dodo", "Sleepy")],
@@ -28,13 +29,17 @@ export const STICKER = [
   ["tam-biet", () => tr("Tạm biệt!", "Au revoir !", "Bye!")],
   ["xin-loi", () => tr("Xin lỗi", "Pardon", "Sorry")],
   ["yeah", () => tr("Yeah!", "Youpi !", "Yay!")],
-  ["ok", () => tr("OK!", "D'accord !", "OK!")],
-  ["phap", () => tr("Học tiếng Pháp cùng Fracile!", "Le français avec Fracile !", "French with Fracile!")],
-  ["hoi", () => tr("Thắc mắc", "Une question ?", "A question?")],
+  ["phap", () => tr("Chạy đi mua bánh mì!", "Vite, la baguette !", "Baguette run!")],
   ["quyet-tam", () => tr("Quyết tâm!", "Déterminé !", "Determined!")],
   ["cuoi-lon", () => tr("Vui quá!", "Trop content !", "So happy!")],
   ["mim-cuoi", () => tr("Mỉm cười", "Sourire", "Smile")],
+  ["ca-phe", () => tr("Cà phê nhé?", "Un café ?", "Coffee?")],
+  ["croissant", () => tr("Ăn bánh sừng bò!", "Un croissant !", "Croissant time!")],
+  ["macaron", () => tr("Mời bạn macaron!", "Des macarons !", "Have a macaron!")],
+  ["am-nhac", () => tr("Nghe nhạc nào!", "En musique !", "Music time!")],
+  ["leon", () => tr("Léon đây!", "C'est Léon !", "It's Léon!")],
 ];
+const PHU = { buon: () => tr("Buồn quá...", "Trop triste…", "So sad…"), ok: () => tr("OK!", "D'accord !", "OK!"), hoi: () => tr("Thắc mắc", "Une question ?", "A question?") };
 /* Bộ biểu cảm theo VAI (28/10, cắt từ hai bảng sticker chủ dự án gửi): Léon MC (vest, micro)
    cho « Đố vui nước Pháp », Léon thám tử (mũ phớt, áo khoác) cho « Thám tử Léon ». Ảnh ở
    public/leon/<bộ>/<tên>.webp, gọi bằng cam="mc/vui". Ánh xạ từ biểu cảm thường sang bộ vai
@@ -48,8 +53,8 @@ const DOI_VAI = {
   "tham-tu": { chao: "chi", phap: "kinh-lup", "lam-viec": "ghi-chep", hoc: "ban-do", "nhay-mat": "chi", "tuyet-voi": "ngau", "duoc-do": "like", ok: "like", "yeu-qua": "ca-phe", hum: "suy-nghi", "suy-nghi": "suy-nghi", hoi: "suy-nghi", gian: "gian", buon: "nap", "xin-loi": "nap", "ngac-nhien": "ngac-nhien", haha: "vui", "cuoi-lon": "vui", yeah: "vui", "co-len": "lan-theo", "quyet-tam": "soi", "mim-cuoi": "suyt", "tam-biet": "ngau" },
 };
 export const leonVai = (bo, cam) => `${bo}/${BO_VAI[bo]?.includes(cam) ? cam : DOI_VAI[bo]?.[cam] ?? BO_VAI[bo][0]}`;
-const CO = new Set(STICKER.map((s) => s[0]).concat(["leon", "dau"], Object.entries(BO_VAI).flatMap(([bo, ds]) => ds.map((t) => `${bo}/${t}`))));
-export const nhanSticker = (id) => STICKER.find((s) => s[0] === id)?.[1]() ?? "Léon";
+const CO = new Set(STICKER.map((s) => s[0]).concat(["dau"], Object.keys(PHU), Object.entries(BO_VAI).flatMap(([bo, ds]) => ds.map((t) => `${bo}/${t}`))));
+export const nhanSticker = (id) => STICKER.find((s) => s[0] === id)?.[1]() ?? PHU[id]?.() ?? "Léon";
 
 export function Leon({ cam = "leon", size = 64, className = "", alt }) {
   const id = CO.has(cam) ? cam : "leon";
@@ -100,8 +105,8 @@ export function BangSticker({ onChon, className = "" }) {
     <div className={`grid grid-cols-6 gap-1 ${className}`}>
       {STICKER.map(([id, nhan]) => (
         <button key={id} type="button" onClick={() => onChon(id)} title={nhan()}
-          className="grid cursor-pointer place-items-center rounded-xl border-0 bg-transparent p-1 transition-transform hover:-translate-y-0.5 hover:bg-surface2">
-          <Leon cam={id} size={44} />
+          className="grid cursor-pointer place-items-center rounded-xl border-0 bg-transparent p-0.5 transition-transform hover:-translate-y-0.5 hover:bg-surface2">
+          <Leon cam={id} size={52} />
         </button>
       ))}
     </div>
