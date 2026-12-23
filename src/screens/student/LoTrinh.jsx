@@ -6,7 +6,7 @@ import { useT, tr } from "../../shared/i18n.jsx";
 import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
 import { MAU_BO, MUC_BO, TEN_MAU } from "../../shared/mauBo.js";
 import BanDoTuyen, { MEN, SoTuyen, dam } from "../../shared/tuyenMetro.jsx";
-import { phat, amThanhBat, datAmThanh } from "../../shared/amThanh.js";
+import { amThanhBat, datAmThanh } from "../../shared/amThanh.js";
 import TroChoiMan from "./TroChoiMan.jsx";
 import { coGiongPhap } from "../../shared/docCau.jsx";
 import HocTapTab from "./HocTapTab.jsx";
@@ -72,7 +72,7 @@ export default function LoTrinh({ thu }) {
     window.addEventListener("keydown", mo);
     return () => { window.removeEventListener("pointerdown", mo); window.removeEventListener("keydown", mo); tatNhac(); };
   }, [coNhac, thu]);
-  const doiNhac = () => { const moi = !coNhac; datAmThanh(moi); if (moi) phat("bam"); };
+  const doiNhac = () => { const moi = !coNhac; datAmThanh(moi); };
 
   /* Mỗi chủ đề: màn đang bật + trạng thái tuần tự riêng. */
   const chuongs = useMemo(() => {
@@ -116,7 +116,7 @@ export default function LoTrinh({ thu }) {
     || dangXem.cacChuong.find((x) => x.daMo && !(x.trum.sao > 0)) || dangXem.cacChuong[0]);
 
   const mo = (m, laTrum, c) => {
-    if (m.trangThai === "khoa") { phat("sai"); return; }
+    if (m.trangThai === "khoa") return;
     setDangChoi({
       maMan: m.maMan,
       tieuDe: laTrum ? t("path.boss_of", { ky: c.ten }) : m.tieuDe,
@@ -192,7 +192,7 @@ export default function LoTrinh({ thu }) {
             const xong = c.man.filter((m) => m.sao > 0).length;
             const dang = c.ma === dangXem.ma;
             return (
-              <button key={c.ma} type="button" onClick={() => { if (!dang) phat("tiep"); setChon(c.ma); }} aria-pressed={dang}
+              <button key={c.ma} type="button" onClick={() => setChon(c.ma)} aria-pressed={dang}
                 className={"flex shrink-0 cursor-pointer items-center gap-2.5 rounded-2xl border border-solid px-3 py-2.5 text-left font-sans outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary lg:w-full " + (dang ? "border-transparent text-white" : "border-line bg-surface text-ink hover:bg-surface2 lg:border-transparent")}
                 style={dang ? { backgroundColor: dam(c.mau) } : undefined}>
                 <SoTuyen so={c.so} mau={c.mau} nguoc={dang} />
@@ -213,7 +213,7 @@ export default function LoTrinh({ thu }) {
         <div key={dangXem.ma} className="grid min-w-0 gap-4">
           <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_19rem]">
             <BangTuyen c={dangXem} ch={chDangXem} t={t}
-              onChuong={(so) => { phat("tiep"); setChonCh((x) => ({ ...x, [dangXem.ma]: so })); }} />
+              onChuong={(so) => setChonCh((x) => ({ ...x, [dangXem.ma]: so }))} />
             <VeTau key={chDangXem.so} mau={dangXem.mau} so={dangXem.so} ch={chDangXem} onMo={(m, laTrum) => mo(m, laTrum, dangXem)} t={t} />
           </div>
           <BanDoTuyen key={dangXem.ma + ":" + chDangXem.so} man={chDangXem.man} trum={{ ...chDangXem.trum, tieuDe: t("path.boss") }} mau={dangXem.mau}
