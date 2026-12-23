@@ -62,45 +62,34 @@ const chuCaiDau = (ten) =>
     .join("")
     .toUpperCase() || "?";
 
-export function TheNguoi({ n, mot = false }) {
+/* 23/12 (chủ dự án: « ảnh to hơn và để ảnh dọc »): ảnh dọc 3:4 phủ kín bề ngang thẻ, tên và vai trò nằm trên
+   chân ảnh, lời giới thiệu ở dưới. Ảnh gốc vuông 512 px nên trình duyệt cắt hai bên; ảnh mới nên cao từ 900 px.
+   Chữ trắng trên vệt tối là NGOẠI LỆ có chủ ý với token màu: nền là ảnh, không đảo theo bản sáng / tối. */
+export function TheNguoi({ n }) {
   // Ảnh hỏng (chưa đặt file vào public/, sai đường dẫn) thì về chữ cái đầu,
   // không để lại biểu tượng ảnh vỡ trên trang bán hàng.
   const [anhHong, setAnhHong] = React.useState(false);
   return (
-    <div className={`group rounded-3xl border border-solid border-line bg-surface p-6
-      ${mot ? "flex flex-col gap-5 sm:flex-row sm:items-center" : ""}
-      transition-all duration-300 ease-out
-      hover:-translate-y-2 hover:shadow-2xl hover:shadow-primary/20
-      motion-reduce:transition-none motion-reduce:hover:translate-y-0`}>
-
-      {/* `overflow-hidden` ở vỏ để ảnh phóng to không tràn khỏi góc bo. Thiếu
-          nó thì lúc hover ảnh lấn ra ngoài viền và trông như lỗi dựng. */}
-      <div className={`overflow-hidden rounded-2xl ring-2 ring-primary/30 ${mot ? "h-32 w-32 shrink-0" : "h-24 w-24"}`}>
+    <article className="group flex h-full flex-col">
+      {/* `overflow-hidden` ở vỏ để ảnh phóng to không tràn khỏi góc bo. */}
+      <div className="relative aspect-[3/4] overflow-hidden rounded-3xl bg-surface2 shadow-lg shadow-primary/10">
         {n.anh && !anhHong ? (
-          <img src={n.anh} alt={n.ten} onError={() => setAnhHong(true)}
-            className="h-full w-full object-cover transition-transform duration-300 ease-out
-              group-hover:scale-105 motion-reduce:transition-none" />
+          <img src={n.anh} alt={n.ten} loading="lazy" onError={() => setAnhHong(true)}
+            className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
         ) : (
-          <div className={`grid h-full w-full place-items-center bg-gradient-to-br ${sacCua(n.ten)}
-            text-2xl font-extrabold text-white transition-transform duration-300 ease-out
-            group-hover:scale-105 motion-reduce:transition-none`}>
+          <div className={`absolute inset-0 grid place-items-center bg-gradient-to-br ${sacCua(n.ten)} pb-16 text-6xl font-extrabold text-white`}>
             {chuCaiDau(n.ten)}
           </div>
         )}
+        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/55 to-transparent px-5 pb-5 pt-20 text-white">
+          <h3 className="m-0 text-xl font-extrabold leading-tight tracking-tight">{n.ten}</h3>
+          <p className="m-0 mt-1.5 flex items-center gap-1.5 text-sm font-semibold text-white/90">
+            <BadgeCheck size={15} className="shrink-0" /> {n.chucDanh}
+          </p>
+        </div>
       </div>
-
-      <div>
-        <h3 className={`m-0 font-bold text-ink ${mot ? "text-2xl" : "mt-4 text-lg"}`}>{n.ten}</h3>
-
-        <p className="m-0 mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
-          <BadgeCheck size={14} /> {n.chucDanh}
-        </p>
-
-        {n.gioiThieu && (
-          <p className="m-0 mt-3 text-sm leading-relaxed text-soft">{n.gioiThieu}</p>
-        )}
-      </div>
-    </div>
+      {n.gioiThieu && <p className="m-0 mt-4 px-1 text-sm leading-relaxed text-soft">{n.gioiThieu}</p>}
+    </article>
   );
 }
 
@@ -126,8 +115,8 @@ export default function TeamSection({ ds = DOI_NGU }) {
 
       {/* Câu phụ dưới tiêu đề gỡ 25/09 theo yêu cầu chủ dự án. */}
 
-      <div className={`mt-8 grid gap-4 ${mot ? "max-w-2xl" : "md:grid-cols-2 lg:grid-cols-3"}`}>
-        {ds.map((n) => <TheNguoi key={n.ten} n={n} mot={mot} />)}
+      <div className={`mt-8 grid gap-6 ${mot ? "max-w-xs" : "md:grid-cols-2 lg:grid-cols-3"}`}>
+        {ds.map((n) => <TheNguoi key={n.ten} n={n} />)}
       </div>
     </section>
   );

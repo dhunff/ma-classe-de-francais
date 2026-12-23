@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import {
   Search, ArrowRight, Headphones, BookOpen, PenLine, Mic, BookA, Languages,
   CalendarCheck, Layers, Gamepad2, Timer, ClipboardList, CalendarDays, HelpCircle, LogIn, Lock, X,
-  Map, CheckCircle2, Swords, ArrowUpRight, Code2,
+  Map, CheckCircle2, Swords, ArrowUpRight,
 } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { useSeo } from "../../shared/seo.js";
@@ -441,12 +441,9 @@ export default function TrangChu({ lang, langs, onLang }) {
       {/* ── KHỐI KẾT: ĐỘI NGŨ + LỜI MỜI, cao bằng nhau ── */}
       <section ref={refKet} className="mx-auto mt-20 grid max-w-7xl grid-cols-1 items-stretch gap-6 px-5 sm:px-8 lg:grid-cols-12">
         {DOI_NGU.length > 0 && (
-          <HienDan className="flex flex-col justify-between rounded-[2rem] border border-solid border-line bg-surface p-8 lg:col-span-7">
-            <div>
-              <span className="inline-flex items-center gap-2 rounded-full bg-primary-soft px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-primary"><Code2 size={14} />{tr("Đội ngũ xây dựng", "L'équipe", "The team")}</span>
-              <h2 className="m-0 mt-4 text-3xl font-extrabold tracking-tight text-ink">{tr("Những người đứng sau FRACILE", "Les personnes derrière FRACILE", "The people behind FRACILE")}</h2>
-            </div>
-            <div className={`mt-8 grid gap-4 ${DOI_NGU.length > 1 ? "sm:grid-cols-2" : ""}`}>
+          <HienDan className="rounded-[2rem] border border-solid border-line bg-surface p-8 lg:col-span-7">
+            <h2 className="m-0 text-3xl font-extrabold tracking-tight text-ink">{tr("Đội ngũ xây dựng", "L'équipe derrière FRACILE", "The team behind FRACILE")}</h2>
+            <div className={`mt-6 grid gap-6 ${DOI_NGU.length > 1 ? "sm:grid-cols-2" : "max-w-xs"}`}>
               {DOI_NGU.map((n) => <TheNguoi key={n.ten} n={n} />)}
             </div>
           </HienDan>
@@ -462,12 +459,12 @@ export default function TrangChu({ lang, langs, onLang }) {
               ))}
             </ul>
           </div>
-          <div className="relative mt-8 flex items-end justify-between gap-4">
+          <div className="relative mt-8 flex items-end justify-between gap-4 lg:flex-col lg:items-start lg:gap-8">
             <div className="flex flex-wrap gap-3">
               <Link to="/login?dang-ky=1" className="inline-flex items-center gap-2 rounded-2xl bg-white px-6 py-3 text-sm font-extrabold text-primary no-underline shadow-lg transition-transform hover:-translate-y-0.5">{tr("Tạo tài khoản miễn phí", "Créer un compte gratuit", "Create a free account")} <ArrowRight size={16} /></Link>
               <Link to="/login" className="inline-flex items-center gap-2 rounded-2xl border border-solid border-white/40 px-6 py-3 text-sm font-bold text-white no-underline transition-colors hover:bg-white/10">{tr("Đăng nhập", "Connexion", "Sign in")}</Link>
             </div>
-            <Leon cam="phap" size={120} className="mcf-leon-bay shrink-0 drop-shadow-[0_16px_24px_rgba(0,0,0,0.3)] max-sm:hidden" />
+            <Leon cam="phap" size={120} className="mcf-leon-bay shrink-0 lg:order-first lg:!h-40 lg:!w-40 xl:!h-60 xl:!w-60 lg:self-center drop-shadow-[0_16px_24px_rgba(0,0,0,0.3)] max-sm:hidden" />
           </div>
         </HienDan>
       </section>
