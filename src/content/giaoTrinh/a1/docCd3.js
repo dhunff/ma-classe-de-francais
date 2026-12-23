@@ -87,6 +87,7 @@ export const KHOI_CD3 = {
   }
  ],
  "a1-cd3-tv-gio": [
+  { "loai": "hinh", "src": "/images/gt-a1/tv-cd3-heure.webp", "alt": "Quelle heure est-il ? huit horloges avec l'heure en français" },
   {
    "loai": "bang",
    "cot": [
@@ -158,6 +159,7 @@ export const KHOI_CD3 = {
   }
  ],
  "a1-cd3-tv-ngay": [
+  { "loai": "hinh", "src": "/images/gt-a1/tv-cd3-semaine.webp", "alt": "La semaine : les sept jours et les moments de la journée" },
   {
    "loai": "bang",
    "cot": [
@@ -227,6 +229,7 @@ export const KHOI_CD3 = {
   }
  ],
  "a1-cd3-tv-hoat-dong": [
+  { "loai": "hinh", "src": "/images/gt-a1/tv-cd3-journee.webp", "alt": "Ma journée : douze activités du matin, de la journée et du soir" },
   {
    "loai": "bang",
    "cot": [
@@ -293,6 +296,7 @@ export const KHOI_CD3 = {
   }
  ],
  "a1-cd3-tv-viec-nha": [
+  { "loai": "hinh", "src": "/images/gt-a1/tv-cd3-taches.webp", "alt": "Les tâches ménagères : douze activités avec leur nom en français" },
   {
    "loai": "bang",
    "cot": [
@@ -348,6 +352,7 @@ export const KHOI_CD3 = {
   }
  ],
  "a1-cd3-tv-thoi-gian-bieu": [
+  { "loai": "hinh", "src": "/images/gt-a1/tv-cd3-emploi.webp", "alt": "Mon emploi du temps : six mots au travail, six mots à l'école" },
   {
    "loai": "doan",
    "html": "<h3>Ở chỗ làm</h3>",
@@ -465,6 +470,7 @@ export const KHOI_CD3 = {
   }
  ],
  "a1-cd3-tv-tan-suat": [
+  { "loai": "hinh", "src": "/images/gt-a1/tv-cd3-frequence.webp", "alt": "Toujours ou jamais ? toujours, souvent, parfois, rarement, ne... jamais avec un exemple" },
   {
    "loai": "bang",
    "cot": [
@@ -512,6 +518,7 @@ export const KHOI_CD3 = {
   }
  ],
  "a1-cd3-np-er-doi": [
+  { "loai": "hinh", "src": "/images/gt-a1/np-cd3-er.webp", "alt": "Les verbes en -er : manger, commencer, acheter, préférer, appeler avec je et nous" },
   {
    "loai": "doan",
    "html": "<h3>a) Văn bản dẫn nhập: gia đình Moreau đi chợ</h3><p><em>Le samedi, nous commençons la journée tôt. Nous mangeons à 8 heures, puis nous achetons des fruits au marché. Mon père achète toujours des pommes, mais ma sœur préfère les fraises. Moi, je préfère les bananes ! Et vous, vous préférez quoi ? Le dimanche, nous ne commençons pas tôt : nous mangeons à 10 heures !</em></p>"
@@ -600,6 +607,7 @@ export const KHOI_CD3 = {
   }
  ],
  "a1-cd3-np-phan-than": [
+  { "loai": "hinh", "src": "/images/gt-a1/np-cd3-pronominaux.webp", "alt": "Les verbes pronominaux : se lever au présent, m' devant une voyelle, la négation" },
   {
    "loai": "doan",
    "html": "<h3>a) Văn bản dẫn nhập: buổi sáng của Emma</h3><p><em>Je me réveille à 6 h 30, mais je me lève à 6 h 45 ! Je me douche, je m'habille et je me brosse les dents. Mon frère, lui, se lève très tard. Mes parents se lèvent à 6 h. Le week-end, nous nous reposons. Et vous, vous vous levez à quelle heure ? Moi, le dimanche, je ne me lève pas avant 10 h !</em></p>"
@@ -700,6 +708,7 @@ export const KHOI_CD3 = {
   }
  ],
  "a1-cd3-np-faire-aller": [
+  { "loai": "hinh", "src": "/images/gt-a1/np-cd3-faire.webp", "alt": "Faire, aller, prendre au présent" },
   {
    "loai": "doan",
    "html": "<h3>a) Văn bản dẫn nhập: lịch tuần của Karim</h3><p><em>Le lundi, je vais au bureau en métro. Le mercredi, je prends le vélo. Le soir, je fais du sport : je vais à la piscine ou je fais du tennis. Ma femme fait les courses le samedi, et nous allons au marché ensemble. Nos enfants font leurs devoirs le soir. Ils prennent le bus pour aller à l'école. Et toi, tu vas au travail comment ?</em></p>"
@@ -805,6 +814,7 @@ export const KHOI_CD3 = {
   }
  ],
  "a1-cd3-np-hoi-gio": [
+  { "loai": "hinh", "src": "/images/gt-a1/np-cd3-questions.webp", "alt": "Poser des questions sur le temps : quatre questions avec leur réponse" },
   {
    "loai": "hoiThoai",
    "tieuDe": "a) Văn bản dẫn nhập: khảo sát trên đường phố",
@@ -975,6 +985,7 @@ export const KHOI_CD3 = {
   }
  ],
  "a1-cd3-np-gioi-tu": [
+  { "loai": "hinh", "src": "/images/gt-a1/np-cd3-prepositions.webp", "alt": "Les prépositions de temps : à, de... à, du... au, en, au, le" },
   {
    "loai": "doan",
    "html": "<h3>a) Văn bản dẫn nhập: thông tin câu lạc bộ thể thao</h3><p><em>Club Sport Plus : ouvert du lundi au samedi, de 7 h à 22 h. Fermé le dimanche. Cours de yoga le mardi et le jeudi à 18 h 30. Cours de natation pour enfants le mercredi après-midi. Attention : lundi 25 mai, le club est fermé. En été, en juillet et en août, le club ouvre à 8 h.</em></p>"
@@ -1079,6 +1090,7 @@ export const KHOI_CD3 = {
   }
  ],
  "a1-cd3-giao-tiep": [
+  { "loai": "hinh", "src": "/images/gt-a1/gt-cd3-rendez-vous.webp", "alt": "On se retrouve quand ? une conversation pour fixer un rendez-vous au cinéma" },
   {
    "loai": "hoiThoai",
    "tieuDe": "Hẹn lịch họp với đồng nghiệp",
