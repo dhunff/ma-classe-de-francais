@@ -46,7 +46,7 @@ export default function DienCau({ tu, nhom, tatCa, onXong, hoiLai }) {
       <ChamTienDo tong={muc.length} dang={k} />
       <KhungDe><p lang="fr" className="m-0 text-xl font-bold leading-relaxed text-ink">
         {v.truoc}
-        <span className={"mx-0.5 inline-block min-w-[4.5rem] rounded-md border-0 border-b-2 border-solid px-1 text-center " + (!chon ? "border-primary text-transparent" : chon === m.t ? "border-ok bg-ok-soft text-ok" : "border-danger bg-danger-soft text-danger")}>
+        <span className={"mx-0.5 inline-block min-w-[4.5rem] rounded-t-md border-0 border-b-2 border-solid px-1 text-center " + (!chon ? "border-primary text-transparent" : "border-ok bg-ok-soft text-ok")}>
           {chon ? v.khop : "…"}
         </span>
         {v.sau}
