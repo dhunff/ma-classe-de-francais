@@ -57,26 +57,104 @@ export function chonNhieu(dung, kho, mat, rand = Math.random) {
   return ra;
 }
 
-/* `the`: mục của màn (hoặc của cả chủ đề với thử thách).
-   `kho`: mọi mục có thể làm nhiễu (cả lộ trình). Thiếu `kho` thì dùng `the`. */
-export function sinhLuot(the, { soCau = 8, ghep = true, kho, rand = Math.random } = {}) {
+/* ══ CHÍN DẠNG CÂU ══ (23/12, chủ dự án: « ngoài trắc nghiệm ra còn những trò khác »)
+ *   dễ (nhận mặt)  nghia: chọn nghĩa · ve: soát vé (từ và nghĩa có khớp không) · nghe: nghe rồi chọn nghĩa
+ *   giữa           phap: chọn tiếng Pháp · toa: xếp danh từ vào toa « le » hoặc « la » · ghep: nối 4 cặp · cum: xếp cụm từ
+ *   khó (tự nhớ)   chu: xếp chữ cái · cum · go: gõ lại từ
+ * Một ải đi từ dễ tới khó, mỗi phần ba một chặng. Dạng nào từ của ải không đủ điều kiện thì không xuất hiện. */
+export const CHANG = [["nghia", "ve", "nghe"], ["phap", "toa", "ghep", "cum"], ["chu", "go", "cum"]];
+const MOT_LAN = new Set(["toa", "ghep"]);
+
+/* « la forêt » → ["la", "forêt"]; « l'eau » → ["l'", "eau"]; không có mạo từ thì ["", cả từ]. */
+export function tachMao(fr) {
+  const m = String(fr).trim().match(/^(les|le|la|une|un|des|se)\s+(.+)$/i) || String(fr).trim().match(/^([ls]['’])(.+)$/i);
+  return m ? [m[1], m[2]] : ["", String(fr).trim()];
+}
+export const cacMieng = (fr) => String(fr).trim().split(/\s+/);
+const loi = (x) => tachMao(x.matTruoc)[1];
+const DUOC = {
+  chu: (x) => /^[a-zà-öø-ÿœ]{4,11}$/i.test(loi(x)),
+  go: (x) => /^[a-zà-öø-ÿœ][a-zà-öø-ÿœ' -]{2,13}$/i.test(loi(x)),
+  cum: (x) => { const n = cacMieng(x.matTruoc).length; return n >= 3 && n <= 7 && !/[/()…]/.test(x.matTruoc); },
+};
+const giongTu = (x) => (x.loai && x.loai !== "n" ? null : /^le /i.test(x.matTruoc) ? "le" : /^la /i.test(x.matTruoc) ? "la" : null);
+const xaoKhac = (mang, rand) => {
+  const goc = mang.join("\u0001");
+  for (let k = 0; k < 12; k++) { const a = xao(mang, rand); if (a.join("\u0001") !== goc) return a; }
+  return [...mang].reverse();
+};
+
+/* `the`: mục của ải (hoặc của cả chương với thử thách). `kho`: mọi mục có thể làm nhiễu (cả lộ trình).
+   `coNghe`: máy có giọng đọc tiếng Pháp; không có thì không ra câu nghe. `soCau`: tổng số ga dừng. */
+export function sinhLuot(the, { soCau = 9, kho, coNghe = false, rand = Math.random } = {}) {
   const hopLe = the.filter((x) => chuan(x.matTruoc) && chuan(x.matSau));
   if (hopLe.length < 4) return [];
-  const nguon = (kho && kho.length ? kho : hopLe);
-  const thu = xao(hopLe, rand);
+  const nguon = kho?.length ? kho : hopLe;
+  const demTu = new Map(hopLe.map((x) => [x.id, 0]));
+  const demDang = {};
+  /* Từ được hỏi ít nhất đứng trước, hoà thì ngẫu nhiên: ải nào cũng đi hết các từ rồi mới lặp. */
+  const theoLuot = (ds) => xao(ds, rand).sort((a, b) => demTu.get(a.id) - demTu.get(b.id));
+  const dung = (ds) => ds.forEach((x) => demTu.set(x.id, demTu.get(x.id) + 1));
+
+  const tao = (kieu) => {
+    if (kieu === "ghep") {
+      const cap = [], fr = new Set(), vi = new Set();
+      for (const x of theoLuot(hopLe)) {
+        if (cap.length === 4) break;
+        if (fr.has(chuan(x.matTruoc)) || vi.has(chuan(x.matSau))) continue;   // hai nghĩa giống nhau thì nối kiểu nào cũng đúng
+        fr.add(chuan(x.matTruoc)); vi.add(chuan(x.matSau)); cap.push(x);
+      }
+      if (cap.length < 4) return null;
+      dung(cap);
+      return { kieu, trai: cap, phai: xaoKhac(cap.map((x) => x.id), rand).map((id) => cap.find((x) => x.id === id)) };
+    }
+    if (kieu === "toa") {
+      const lay = (g) => theoLuot(hopLe.filter((x) => giongTu(x) === g)).slice(0, 3);
+      const le = lay("le"), la = lay("la");
+      if (!le.length || !la.length || le.length + la.length < 4) return null;
+      dung([...le, ...la]);
+      return { kieu, tu: xao([...le, ...la], rand).map((x) => ({ ...x, giong: giongTu(x), loi: loi(x) })) };
+    }
+    for (const x of theoLuot(hopLe.filter((y) => !DUOC[kieu] || DUOC[kieu](y)))) {
+      let c = null;
+      if (kieu === "nghia" || kieu === "nghe" || kieu === "phap") {
+        const mat = kieu === "phap" ? "matTruoc" : "matSau";
+        const nhieu = chonNhieu(x, nguon, mat, rand);
+        if (nhieu.length < 3) continue;   // không đủ nhiễu cùng loại: bỏ từ này, KHÔNG chèn nhiễu khác loại
+        c = { dung: x[mat], luaChon: xao([x[mat], ...nhieu], rand) };
+      } else if (kieu === "ve") {
+        const nhieu = chonNhieu(x, nguon, "matSau", rand);
+        const khop = !nhieu.length || rand() < 0.5;
+        c = { khop, vi: khop ? x.matSau : nhieu[Math.floor(rand() * nhieu.length)] };
+      } else if (kieu === "chu") {
+        const [mao, tu] = tachMao(x.matTruoc);
+        c = { mao, dung: tu, manh: xaoKhac([...tu], rand) };
+      } else if (kieu === "cum") {
+        c = { dung: cacMieng(x.matTruoc).join(" "), manh: xaoKhac(cacMieng(x.matTruoc), rand) };
+      } else {
+        const [mao, tu] = tachMao(x.matTruoc);
+        c = { mao, dung: tu };
+      }
+      dung([x]);
+      return { kieu, x, ...c };
+    }
+    return null;
+  };
+
   const cau = [];
   for (let i = 0; i < soCau; i++) {
-    const x = thu[i % thu.length];
-    const kieu = (i + Math.floor(i / thu.length)) % 2 === 0 ? "nghia" : "phap";
-    const mat = kieu === "nghia" ? "matSau" : "matTruoc";
-    const nhieu = chonNhieu(x, nguon, mat, rand);
-    if (nhieu.length < 3) continue;   // không đủ nhiễu cùng loại: bỏ câu, KHÔNG chèn nhiễu khác loại
-    cau.push({ kieu, de: kieu === "nghia" ? x.matTruoc : x.matSau, viDu: x.viDu || null,
-      dung: x[mat], luaChon: xao([x[mat], ...nhieu], rand) });
-  }
-  if (ghep) {
-    const cap = xao(hopLe, rand).slice(0, 4);
-    cau.push({ kieu: "ghep", trai: cap.map((x) => ({ id: x.id, chu: x.matTruoc })), phai: xao(cap.map((x) => ({ id: x.id, chu: x.matSau })), rand) });
+    const chang = CHANG[Math.min(2, Math.floor((i * 3) / soCau))];
+    const truoc = cau[cau.length - 1]?.kieu;
+    const duoc = chang.filter((k) => (k !== "nghe" || coNghe) && !(MOT_LAN.has(k) && demDang[k]));
+    /* Dạng ít gặp trước; hết dạng của chặng thì lùi về trắc nghiệm; dạng của câu vừa rồi để sau cùng. */
+    const thu = [...xao(duoc, rand).sort((a, b) => (demDang[a] || 0) - (demDang[b] || 0)), ...xao(["nghia", "phap"], rand)];
+    for (const k of [...thu.filter((d) => d !== truoc), ...thu.filter((d) => d === truoc)]) {
+      const c = tao(k);
+      if (!c) continue;
+      demDang[k] = (demDang[k] || 0) + 1;
+      cau.push(c);
+      break;
+    }
   }
   return cau;
 }

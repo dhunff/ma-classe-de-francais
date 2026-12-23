@@ -31,6 +31,7 @@
     "check:hoatdong": "node scripts/check-hoatdong.mjs",
     "check:sm2": "node scripts/check-sm2.mjs",
     "check:hocthe": "node scripts/check-hocthe.mjs",
+    "check:lotrinh": "node scripts/check-lotrinh.mjs",
     "check:neo": "node scripts/check-neo.mjs",
     "check:champe": "node scripts/check-champe.mjs",
     "check:chamai": "node scripts/check-chamai.mjs",

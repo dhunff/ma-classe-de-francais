@@ -8,6 +8,7 @@ import { MAU_BO, MUC_BO, TEN_MAU } from "../../shared/mauBo.js";
 import BanDoTuyen, { MEN, SoTuyen, dam } from "../../shared/tuyenMetro.jsx";
 import { phat, amThanhBat, datAmThanh } from "../../shared/amThanh.js";
 import TroChoiMan from "./TroChoiMan.jsx";
+import { coGiongPhap } from "../../shared/docCau.jsx";
 import HocTapTab from "./HocTapTab.jsx";
 
 /* Lộ trình học tập — THEO CHỦ ĐỀ XÃ HỘI (06/10), không theo kỹ năng nữa.
@@ -17,7 +18,7 @@ import HocTapTab from "./HocTapTab.jsx";
  *   màn     ← 100 màn, mỗi màn 8 mục từ có LOẠI TỪ (lo_trinh_man, lo_trinh_tu)
  *   câu hỏi ← shared/troChoiThe.js: nhiễu CÙNG LOẠI TỪ, cùng chủ đề, độ dài gần
  *             đáp án, để không đoán được đáp án qua hình thức
- *   trùm    ← thử thách 12 câu trộn mọi mục của chủ đề
+ *   trùm    ← thử thách 12 câu trộn mọi mục của chương
  *   sao/XP  ← lo_trinh_ket_qua + ghi_ket_qua_man (5 XP màn, 15 XP thử thách,
  *             một lần mỗi màn, máy chủ cộng)
  *
@@ -51,6 +52,8 @@ export default function LoTrinh({ thu }) {
     });
     return () => { huy = true; };
   }, [thu]);
+
+  useEffect(() => { coGiongPhap(); }, []);     // gọi máy nạp danh sách giọng trước, để ải đầu tiên đã có câu nghe
 
   /* Nhạc nền phiêu lưu (15/10). Trình duyệt chặn phát khi chưa có cú bấm nào,
      nên thử ngay rồi thử lại ở cú bấm đầu tiên; rời trang thì tắt. */
@@ -119,8 +122,8 @@ export default function LoTrinh({ thu }) {
       maMan: m.maMan,
       tieuDe: laTrum ? t("path.boss_of", { ky: c.ten }) : m.tieuDe,
       the: m.the, kho: lt.kho,
-      soCau: laTrum ? 12 : (m.soCau || 8),
-      ghep: !laTrum,
+      soCau: laTrum ? 12 : (m.soCau || 8) + 1,
+      mau: c.mau, so: c.so, laTrum,
     });
   };
 

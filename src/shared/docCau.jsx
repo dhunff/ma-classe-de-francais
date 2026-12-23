@@ -24,6 +24,8 @@ function docBangTrinhDuyet(cau) {
 }
 /* Giọng chọn được (Flashcard, 22/12): "fr-FR" hoặc "fr-CA". Danh sách giọng nạp trễ nên hỏi lại mỗi lần. */
 const timGiong = (ma) => { try { return window.speechSynthesis?.getVoices().find((v) => v.lang.replace("_", "-").toLowerCase() === ma.toLowerCase()) ?? null; } catch { return null; } };
+/* Máy có giọng tiếng Pháp nào không (danh sách giọng nạp trễ: gọi sớm một lần rồi hỏi lại). */
+export const coGiongPhap = () => { try { return !!window.speechSynthesis?.getVoices().some((v) => /^fr/i.test(v.lang)); } catch { return false; } };
 export const coGiong = (ma) => !!timGiong(ma);
 export function docGiong(cau, ma = "fr-FR") {
   const giong = ma === "fr-FR" ? null : timGiong(ma);

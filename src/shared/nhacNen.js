@@ -183,3 +183,12 @@ export function tatNhac() {
 }
 
 export const dangPhatNhac = () => !!hen;
+
+/* Hạ nhạc xuống gần như im trong lúc học sinh phải NGHE một từ (câu nghe của Lộ trình), rồi trả lại. */
+export function haNhac(ha) {
+  if (!hen || !tong) return;
+  try {
+    tong.gain.cancelScheduledValues(ctx.currentTime);
+    tong.gain.setTargetAtTime(ha ? 0.012 : AM_LUONG, ctx.currentTime, 0.12);
+  } catch { /* bỏ qua */ }
+}

@@ -519,9 +519,16 @@ import NeoNguLieu from "./screens/student/NeoNguLieu.jsx";
 import ChonDoanVan from "./screens/teacher/ChonDoanVan.jsx";
 import TeamSection from "./screens/public/TeamSection.jsx";
 import TroChoiMan from "./screens/student/TroChoiMan.jsx";
+import { sinhLuot } from "./shared/troChoiThe.js";
 import Builder from "./screens/teacher/Builder.jsx";
 import XemDeThu from "./screens/teacher/XemDeThu.jsx";
-const THE_CHOI = [["le vent","gió"],["la pluie","mưa"],["l'arbre","cây"],["la montagne","núi"],["la mer","biển"],["le soleil","mặt trời"],["la neige","tuyết"],["le nuage","mây"]].map(([a,b],k)=>({id:"t"+k,matTruoc:a,matSau:b,loai:"n",chuDe:"thoi-tiet"}));
+/* Một ải có đủ chín trò, mỗi trò một câu, để xem hết trong một lượt (?tro=go: chỉ xem một trò). */
+const AI_THU = (() => {
+  const { chuDe, kho } = LO_TRINH_THU.lt, c = chuDe[0], the = c.man.flatMap((m) => m.tu), du = new Map();
+  for (let n = 0; n < 80 && du.size < 9; n++) for (const x of sinhLuot(the, { soCau: 12, kho, coNghe: true })) if (!du.has(x.kieu)) du.set(x.kieu, x);
+  const mot = new URLSearchParams(window.location.search).get("tro");
+  return { tieuDe: `${c.tenVi}: ${c.man[0].ten}`, mau: c.mau, so: 1, the, luotThu: mot ? [du.get(mot), du.get("nghia")] : ["nghia", "ve", "nghe", "phap", "toa", "ghep", "cum", "chu", "go"].map((k) => du.get(k)) };
+})();
 import LoiNgheBai from "./screens/practice/LoiNgheBai.jsx";
 import { NhanXetVietLuyen } from "./screens/practice/LoiVietAI.jsx";
 import XemKhieuNai from "./screens/teacher/XemKhieuNai.jsx";
@@ -1846,7 +1853,7 @@ function Preview() {
             { __po: true, __thu: true, attempt_id: "po1", trang_thai: "cho", ly_do: "Em đã nói đủ phần tranh luận ở cuối bản ghi.", tieu_chi: ["interaction"], tao_luc: new Date(Date.now() - 3600e3).toISOString(), cap: "B2", tieu_de: "DELF B2 · Đề 2", hoc_sinh: "Học sinh C", de_boc: [{ phan: "Monologue", ma: "S2", html: "<p>La photographie argentique fait son retour chez les jeunes.</p>" }], ai_goi_y: { diem: { monologue: 3, interaction: 1, lexique: 3, morpho: 3, phono: 3 }, ly_do: { interaction: "Bản ghi chỉ có phần độc thoại." }, tep: "x.m4a", chep_loi: "Je pense que les jeunes il cherche quelque chose de plus authentique.", loi: [{ trich: "les jeunes il cherche", sua: "les jeunes cherchent", loai: "accord", giai_thich: "Chủ ngữ số nhiều." }], cham_doi: { so_luot: 3, tong_cac_luot: [13, 9, 16], chua_chac: true }, troi_chay: { du_lieu: true, muc: { toc_do: "hoi_cham", ngap_ngung: "nhieu", tu_dem: "vua", lap_tu: "it" } } } },
           ]} /></>} />
           <Route path="/etudiant/nhan-xet-ai" element={<><Controls /><div className="mx-auto max-w-2xl py-6"><NhanXetAI level="A1" rubric={grilleToRubric("A1")} mau={NHAN_XET_MAU} baiLam={BAI_LAM_MAU} /><p className="m-0 mt-8 text-sm font-bold text-soft">Câu viết tự do ở màn Luyện tập:</p><NhanXetVietLuyen baiLam={BAI_LAM_MAU} level="A1" thu={NHAN_XET_LUYEN_MAU} thuLan={1} batBuoc onVietLai={() => {}} /><p className="m-0 mt-8 text-sm font-bold text-soft">Bản sửa (viết lại bắt buộc, lần 2):</p><NhanXetVietLuyen baiLam={BAI_LAM_MAU} level="A1" thu={NHAN_XET_LUYEN_MAU} thuLan={2} batBuoc onVietLai={() => {}} banTruoc={{ goiY: { tong: 10, tong_toi_da: 22, loi: [{ trich: "Nous visiter", sua: "Nous visitons" }, { trich: "c'est tres", sua: "c'est très" }, { trich: "on mange la glace", sua: "on mange une glace" }] } }} /><p className="m-0 mt-8 text-sm font-bold text-soft">Độ trôi chảy bài nói (dữ liệu giả):</p><div className="rounded-xl bg-surface2 p-4"><KhoiTroiChay tc={{ du_lieu: true, muc: { toc_do: "hoi_cham", ngap_ngung: "nhieu", tu_dem: "vua", lap_tu: "it" } }} nx="Bạn nói còn chậm và dừng khá nhiều để tìm từ. Hãy chuẩn bị sẵn vài cụm mở đầu như « Je pense que… », « Ce que j'aime, c'est… » rồi luyện nói liền một mạch." /></div></div></>} />
-          <Route path="/etudiant/tro-choi" element={<TroChoiMan tieuDe="Thời tiết · Màn 1" the={THE_CHOI} onXong={async (sao) => ({ sao, xp: 15 })} onDong={() => history.back()} t={t} />} />
+          <Route path="/etudiant/tro-choi" element={<TroChoiMan {...AI_THU} onXong={async (sao) => ({ sao, xp: 15 })} onDong={() => history.back()} t={t} />} />
           <Route path="/etudiant/the-lat" element={<><Controls /><TheLatThu /></>} />
           <Route path="/etudiant/the-bo" element={<><Controls /><TheBoThu /></>} />
           <Route path="/etudiant/neo" element={<><Controls /><NeoThu /></>} />
