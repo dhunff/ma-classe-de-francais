@@ -92,6 +92,8 @@ t("fillAccepted giữ nguyên chữ ký", fillAccepted({ accepted: "a|b" }), "a|
  * `tableauOk` vẫn giữ nghĩa cũ ("đúng hoàn toàn") và vẫn được dùng để tô màu
  * và ghi cột boolean `answers.correct`. Việc CHẤM thì đi qua `diemCau`. */
 const { diemCau, tableauDiem, tableauOk } = await import("../src/shared/questions.js");
+const { chonGhep, dapAnTrung } = await import("../src/shared/ghepCap.js");
+const { readFileSync } = await import("node:fs");
 
 const bang = {
   id: "t1", type: "tableau",
@@ -157,6 +159,17 @@ t("tableauOk vẫn false khi sai ô có đáp án",
 t("đáp án rỗng cũng không tính",
   tableauDiem({ type: "tableau", criteres: [{ id: "r" }], colonnes: [{ id: "c" }],
     answers: { r_c: "" } }, { r_c: "OUI" }).tong, 0);
+
+/* 23/12: ghép cặp, mỗi phương án chỉ dùng một lần (shared/ghepCap.js). */
+const gc = { items: [{ id: "i1" }, { id: "i2" }], choix: [{ id: "a" }, { id: "b" }, { id: "c" }] };
+const gon = (v) => Object.fromEntries(Object.entries(v).filter(([, x]) => x));
+t("ghép cặp: chọn phương án đã dùng thì nó chuyển sang mục mới", gon(chonGhep(gc, { i1: "a" }, "i2", "a")), { i2: "a" });
+t("ghép cặp: phương án khác thì giữ cả hai", gon(chonGhep(gc, { i1: "a" }, "i2", "b")), { i1: "a", i2: "b" });
+t("ghép cặp: bấm lại thì bỏ chọn", gon(chonGhep(gc, { i1: "a" }, "i1", "a")), {});
+t("ghép cặp: ít phương án hơn mục thì được dùng lại", gon(chonGhep({ ...gc, choix: [{ id: "a" }] }, { i1: "a" }, "i2", "a")), { i1: "a", i2: "a" });
+t("ghép cặp: Builder nhận ra hai mục chung đáp án", dapAnTrung({ ...gc, answers: { i1: "a", i2: "a" } }), true);
+t("ghép cặp: đáp án khác nhau thì không báo", dapAnTrung({ ...gc, answers: { i1: "a", i2: "b" } }), false);
+t("ghép cặp: ô chọn đi qua chonGhep", /onChange\?\.\(chonGhep\(/.test(readFileSync(new URL("../src/screens/student/dangMoi.jsx", import.meta.url), "utf8")), true);
 
 console.log(`\n${pass} đạt, ${fail} hỏng`);
 process.exit(fail ? 1 : 0);

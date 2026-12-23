@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo } from "react";
 import { C, S, QTYPES, VF_OPTS, LEVEL_COLORS } from "../../shared/tokens.js";
+import { dapAnTrung } from "../../shared/ghepCap.js";
 import { SoanGhepCap, SoanPhieu, AnhPhuongAn, moiGhepCap, moiPhieu } from "./SoanDangMoi.jsx";
 import { SKILLS, exSkills } from "../../shared/exercises.js";
 import { uid, stripHtml, autoQ, tableauCells, fillAccepted } from "../../shared/questions.js";
@@ -262,6 +263,8 @@ function Builder({ draft, setDraft, publish, cancel, accounts, classes = [] }) {
     if (q.type === "apparier" && ((q.choix || []).filter((c) => c.texte.trim()).length < 2
       || !(q.items || []).length || (q.items || []).some((it) => !q.answers?.[it.id])))
       missing.push(tr(`Câu ${n} : ghép cặp cần ≥ 2 phương án và đáp án cho mọi mục`, `Question ${n} : l'appariement exige ≥ 2 choix et une réponse par élément`, `Question ${n}: matching needs ≥ 2 options and an answer for every item`));
+    if (q.type === "apparier" && dapAnTrung(q))
+      missing.push(tr(`Câu ${n} : hai mục đang chung một đáp án, mỗi phương án chỉ dùng được một lần`, `Question ${n} : deux éléments ont la même réponse, chaque choix ne sert qu'une fois`, `Question ${n}: two items share the same answer, each option can be used only once`));
     if (q.type === "formulaire" && !(q.champs || []).some((c) => c.nhan.trim()))
       missing.push(tr(`Câu ${n} : phiếu cần ít nhất một ô`, `Question ${n} : le formulaire doit avoir au moins un champ`, `Question ${n}: the form needs at least one field`));
   });
