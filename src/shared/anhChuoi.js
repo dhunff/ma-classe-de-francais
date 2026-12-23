@@ -6,14 +6,22 @@ import { tr } from "./i18n.jsx";
  * Chia sẻ: Web Share API kèm tệp (điện thoại mở bảng chia sẻ, có Instagram, Facebook…); máy không hỗ
  * trợ thì tải ảnh về để tự đăng. */
 
-/* Ngọn lửa uốn lượn (23/12 lần 3, chủ dự án: « mềm mại hơn, nhiều đường cong uốn lượn »; KHÔNG viền trắng).
-   Mỗi lớp là một vòng ĐIỂM nối bằng đường cong trơn (viewBox 200 × 240, gốc lửa ở y = 236), nên chỗ nào cũng cong
-   và dáng nào cũng TÍNH được: `hinhLua(cao, pha)` cho dáng ở độ lớn `cao` (0 = chưa cháy, 1 = đủ lửa) và nhịp sóng
-   `pha`. Nguồn DUY NHẤT cho màn mừng, ô chuỗi (NgonLua.jsx) và ảnh story. */
-const DIEM_LUA = [
-  [[100, 236], [60, 227], [30, 201], [18, 164], [24, 130], [39, 103], [42, 78], [28, 61], [27, 56], [32, 54], [56, 62], [69, 84], [76, 96], [83, 82], [80, 56], [90, 28], [116, 8], [145, 4], [151, 7], [149, 12], [132, 22], [122, 42], [130, 64], [148, 82], [159, 103], [168, 101], [169, 84], [161, 71], [161, 66], [166, 65], [183, 80], [191, 108], [185, 130], [186, 162], [172, 200], [142, 227]],
-  [[101, 229], [68, 219], [47, 192], [48, 160], [63, 136], [66, 116], [60, 103], [65, 100], [78, 110], [85, 122], [92, 108], [92, 88], [104, 70], [120, 64], [123, 68], [114, 80], [113, 96], [126, 114], [143, 130], [153, 160], [150, 194], [132, 219]],
-  [[101, 223], [79, 214], [67, 193], [72, 170], [87, 153], [93, 136], [104, 122], [109, 125], [108, 140], [118, 154], [132, 171], [135, 194], [122, 214]],
+/* Ngọn lửa theo ẢNH MẪU chủ dự án gửi (23/12 lần 4), KHÔNG viền trắng: thân bốn lưỡi đầu nhọn, mảng tối ở khe, lớp
+   giữa ba ngọn, lõi kem, ba giọt lửa rời. Mỗi hình là một vòng ĐIỂM [x, y, 1 = đỉnh nhọn] nối bằng đường cong
+   (viewBox 200 × 240, gốc lửa ở y = 236), nên dáng nào cũng TÍNH được: `hinhLua(cao, pha)` cho dáng ở độ lớn `cao`
+   (0 = chưa cháy, 1 = đủ lửa) và nhịp sóng `pha`. Nguồn DUY NHẤT cho màn mừng, ô chuỗi (NgonLua.jsx) và ảnh story.
+   Thứ tự: thân, giữa, lõi, mảng tối (vẽ cắt theo thân), giọt lửa. `tre`: lệch nhịp so với thân. */
+const HINH_LUA = [
+  { tre: 0, vong: [[[103.9, 236], [78.2, 231.1], [52.4, 217.5], [32.7, 199.3], [19.8, 177.3], [15, 153.8], [16.3, 137.2], [20.9, 129.1, 1], [23.3, 138.7], [30.7, 150.8, 1], [29.7, 138.7], [31.9, 123.5], [39.5, 107.6], [47.8, 91.7], [50.9, 78], [50.6, 70.5], [47.4, 62.6, 1], [56.9, 65.9], [65.3, 76.5], [70.1, 97.4, 1], [75.1, 90.2], [76.4, 78], [73.6, 59.8], [74.4, 46.2], [81.2, 31], [94.8, 16.6], [110, 7.5], [119.1, 4.1, 1], [113.3, 14.4], [111.5, 28], [115.3, 43.2], [125.2, 58.3], [138.8, 74.2], [147.1, 88.6], [150.6, 105.3], [150.3, 117.8, 1], [157, 109.9], [159.3, 99.3], [159.6, 88.3, 1], [169.1, 96.2], [178.2, 111.4], [184, 131.1], [185, 153.8], [179.7, 179.6], [168.4, 202.3], [150.9, 220.5], [128.2, 231.9]]] },
+  { tre: 0.35, vong: [[[103.9, 232.7], [73.6, 225.1], [52.4, 208.4], [41.8, 187.2], [41, 170.5], [45.6, 153.8], [53.9, 135.6], [55.7, 128.1], [55.4, 120.8, 1], [63, 126.5], [67.6, 141.7, 1], [73.6, 129.6], [85.7, 118.2], [94.8, 106.1], [99.8, 91.7], [99.4, 82.6], [97, 73.2, 1], [110, 78.8], [122.1, 93.2], [129.7, 109.9], [131.2, 126.5], [133.5, 141.7], [138.8, 148.5], [146.4, 143.2], [150.9, 135.6, 1], [157.8, 149.3], [160.6, 167.5], [159.3, 185.7], [150.9, 205.4], [135.8, 222.1]]] },
+  { tre: 0.7, vong: [[[103.9, 231.5], [81.2, 225.1], [63, 211.4], [53.9, 196.3], [52.1, 182.6], [53.6, 175.1, 1], [61.5, 182.6], [69.1, 178.1], [75.1, 158.4], [88.8, 140.2], [102.4, 128.1], [106.7, 120.5], [107.7, 113.7, 1], [115.3, 125], [116.8, 137.2], [118.3, 153.8], [125.2, 172], [134.3, 179.6], [141.8, 169, 1], [144.4, 182.6], [141.8, 202.3], [131.2, 217.5], [119.1, 227.4]]] },
+  { tre: 0, vong: [[[119.1, 4.1, 1], [104.7, 18.2], [98.9, 37.1], [103.2, 53], [115.3, 68.2], [127.4, 81.1], [134.3, 97.7], [136.5, 117.4], [146.4, 129.6], [157, 122], [163.8, 105.3], [161.5, 90.2], [172.2, 68.9], [141.8, 38.6], [126.7, 11.3]],
+    [[53.9, 59.8], [58.5, 78], [59.2, 93.2], [63.8, 105.3], [71.3, 108.7], [81.2, 102.3], [87, 87.1], [84.2, 68.9], [81.7, 53.8], [72.1, 53.8], [69.1, 75], [63, 65.9]],
+    [[20.9, 126.5, 1], [20.6, 143.2], [26.6, 158.4], [36.5, 166], [43.3, 158.4], [41.8, 141.7], [39.5, 126.5], [28.1, 125]],
+    [[159.6, 85.6, 1], [166.4, 109.9], [164.6, 126.5], [157, 138.7], [160.8, 162.9], [159.3, 184.2], [149.4, 205.4], [170.6, 205.4], [187.3, 159.9], [185.8, 122], [170.6, 91.7]]] },
+  { tre: 1.1, vong: [[[135.3, 29.2, 1], [131.2, 37.1], [132, 47.7], [139.6, 55.3], [142.3, 60.8, 1], [145.2, 50.7], [142.6, 41.6], [137, 36.3]],
+    [[31.6, 89.9, 1], [29.4, 94.7], [24.4, 102.3], [24.5, 107.6], [27.4, 111.8, 1], [29.7, 105.3], [33.8, 97.7], [33.6, 93.2]],
+    [[160.9, 71.1], [158.8, 74.7], [160.9, 78.3], [163.1, 74.7]]] },
 ];
 const so1 = (x) => Math.round(x * 10) / 10;
 function duongTron(P) {
@@ -22,40 +30,45 @@ function duongTron(P) {
   let d = `M${so1(P[0][0])} ${so1(P[0][1])}`;
   for (let i = 0; i < n; i++) {
     const a = P[(i - 1 + n) % n], b = P[i], c = P[(i + 1) % n], e = P[(i + 2) % n], dai = Math.hypot(c[0] - b[0], c[1] - b[1]);
-    const u = tay(a, c, dai), v = tay(b, e, dai);
+    /* Đỉnh nhọn: tay nắm hướng vào tay nắm của điểm bên cạnh, nên hai cạnh cong đều và gặp nhau thành mũi. */
+    let u = b[2] ? null : tay(a, c, dai), v = c[2] ? null : tay(b, e, dai);
+    if (!u) u = tay(b, v ? [c[0] - v[0], c[1] - v[1]] : c, dai);
+    if (!v) v = tay([b[0] + u[0], b[1] + u[1]], c, dai);
     d += `C${so1(b[0] + u[0])} ${so1(b[1] + u[1])} ${so1(c[0] - v[0])} ${so1(c[1] - v[1])} ${so1(c[0])} ${so1(c[1])}`;
   }
   return `${d}Z`;
 }
 /* Sóng chạy từ gốc lên ngọn: gốc đứng yên, càng lên cao càng lượn; các lớp lệch pha nhau. */
-export const hinhLua = (cao = 1, pha = 0) => DIEM_LUA.map((P, lop) => {
-  const f = pha - lop * 0.5, rong = Math.pow(cao, 0.75);
-  return duongTron(P.map(([x, y]) => {
+export const hinhLua = (cao = 1, pha = 0) => HINH_LUA.map(({ tre, vong }) => vong.map((P) => {
+  const f = pha - tre, rong = Math.pow(cao, 0.75);
+  return duongTron(P.map(([x, y, nhon]) => {
     const h = (236 - y) / 236;
-    const lac = 9 * Math.pow(h, 1.5) * Math.sin(f - h * 3.4) + 2.2 * h * Math.sin(f * 2 - h * 7 + x * 0.05);
-    return [100 + (x - 100) * rong + lac * Math.min(1, cao * 1.4), 236 - (236 - y) * cao * (1 + 0.035 * h * Math.sin(f * 2 + 1))];
+    const lac = 8 * Math.pow(h, 1.5) * Math.sin(f - h * 3.2) + 2 * h * Math.sin(f * 2 - h * 6 + x * 0.04);
+    return [100 + (x - 100) * rong + lac * Math.min(1, cao * 1.4), 236 - (236 - y) * cao * (1 + 0.03 * h * Math.sin(f * 2 + 1)), nhon];
   }));
-});
+}).join(""));
 export const LUA_KHUNG = [-24, -24, 248, 284];   // chừa chỗ cho quầng sáng
 export const LUA_SO_Y = 180;                     // tâm số ngày
 export const coSoLua = (so) => [84, 84, 76, 60, 46][Math.min(4, String(so).length)];
 /* Chuyển sắc từng lớp: [y trên, y dưới, các chặng [vị trí, màu, độ đục]]. */
 export const sacLua = (mau) => [
-  [0, 236, [[0, mau[4], 1], [0.45, mau[1], 1], [1, mau[0], 1]]],
-  [60, 230, [[0, mau[0], 0.9], [1, mau[3], 1]]],
-  [126, 224, [[0, mau[2], 0.7], [1, mau[2], 1]]],
+  [4, 236, [[0, mau[1], 1], [0.62, mau[1], 1], [1, mau[0], 1]]],
+  [70, 232, [[0, mau[3], 0.8], [0.55, mau[3], 1], [1, mau[0], 1]]],
+  [112, 232, [[0, mau[0], 1], [0.5, mau[2], 0.85], [1, mau[2], 1]]],
+  [4, 236, [[0, mau[4], 0.62], [0.55, mau[4], 0.42], [1, mau[4], 0]]],
+  [30, 112, [[0, mau[1], 1], [1, mau[0], 1]]],
 ];
-export const NHOE_LUA = [0, 2.6, 4];             // độ nhoè mép từng lớp
+export const NHOE_LUA = [0, 0.7, 1.1, 1.8, 0.3];  // độ nhoè mép từng lớp
 
 /* Bản đứng yên thành chuỗi SVG, để vẽ lên canvas (không có số: phông web không vào được ảnh SVG; quầng sáng do
-   canvas vẽ bằng bóng đổ). Máy nào bỏ qua bộ lọc nhoè trong ảnh SVG thì mép lõi chỉ sắc hơn, hình vẫn đúng. */
+   canvas vẽ bằng bóng đổ). Máy nào bỏ qua bộ lọc nhoè trong ảnh SVG thì mép chỉ sắc hơn, hình vẫn đúng. */
 function svgLua(mau, rong) {
   const [x, y, w, h] = LUA_KHUNG, d = hinhLua(1, 0);
+  const to = (k) => `<path d="${d[k]}" fill="url(#s${k})" filter="url(#n${k})"/>`;
+  const vien = (k, sac, day, mo) => `<g clip-path="url(#c${k})"><path d="${d[k]}" fill="none" stroke="${sac}" stroke-width="${day}" opacity="${mo}" filter="url(#n3)"/></g>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${rong}" height="${Math.round(rong * h / w)}" viewBox="${x} ${y} ${w} ${h}"><defs>${
-    sacLua(mau).map(([y1, y2, ch], k) => `<linearGradient id="s${k}" gradientUnits="userSpaceOnUse" x1="0" y1="${y1}" x2="0" y2="${y2}">${ch.map(([o, m, a]) => `<stop offset="${o}" stop-color="${m}" stop-opacity="${a}"/>`).join("")}</linearGradient><filter id="n${k}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${NHOE_LUA[k]}"/></filter>`).join("")
-  }<clipPath id="c"><path d="${d[0]}"/></clipPath></defs>${
-    d.map((p, k) => `<path d="${p}" fill="url(#s${k})"${k ? ` filter="url(#n${k})"` : ""}/>${k ? "" : `<g clip-path="url(#c)"><path d="${p}" fill="none" stroke="${mau[3]}" stroke-width="7" opacity="0.55" filter="url(#n1)"/></g>`}`).join("")
-  }</svg>`;
+    sacLua(mau).map(([y1, y2, ch], k) => `<linearGradient id="s${k}" gradientUnits="userSpaceOnUse" x1="0" y1="${y1}" x2="0" y2="${y2}">${ch.map(([o, m, a]) => `<stop offset="${o}" stop-color="${m}" stop-opacity="${a}"/>`).join("")}</linearGradient><filter id="n${k}" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="${NHOE_LUA[k]}"/></filter>`).join("")
+  }<clipPath id="c0"><path d="${d[0]}"/></clipPath><clipPath id="c1"><path d="${d[1]}"/></clipPath></defs><path d="${d[0]}" fill="url(#s0)"/><g clip-path="url(#c0)">${to(3)}</g>${vien(0, mau[0], 6, 0.5)}${to(1)}${vien(1, mau[2], 5, 0.4)}${to(2)}${to(4)}</svg>`;
 }
 
 /* Mốc mừng: 3, 10, 30, 100 rồi mỗi 100 ngày. */
@@ -66,12 +79,12 @@ export const mocKeTiep = (n) => (n < 3 ? 3 : n < 10 ? 10 : n < 30 ? 30 : n < 100
 /* Bảng màu theo mốc: [sáng, thân, lõi, phụ, đậm]. Màu cố định có chủ đích: ngọn lửa là hình minh hoạ
    riêng, không đổi theo sáng / tối như token. */
 const BANG_MAU = {
-  3: ["#ffb13b", "#ff7a1a", "#fff3c4", "#ffc84a", "#f0431c"],
-  10: ["#ff9fb0", "#fb4d7a", "#fff0f4", "#ffc2cf", "#c9184a"],
-  30: ["#8ee0ff", "#22b8f5", "#f3fdff", "#b5efff", "#1279d8"],
-  100: ["#dcaaff", "#a855f7", "#fbf2ff", "#ecccff", "#6d28d9"],
-  200: ["#ffd95a", "#fbad17", "#fffbe0", "#ffeb94", "#d9650c"],
-  300: ["#f9a8d8", "#e04bea", "#ffeef9", "#fccdec", "#a21caf"],
+  3: ["#ffc65c", "#ff7a24", "#fff1c9", "#ffab45", "#e03a10"],
+  10: ["#ffb59c", "#fb5c72", "#ffeadb", "#ff9a94", "#c9184a"],
+  30: ["#9be7ff", "#27b0f5", "#f0fcff", "#7fdcff", "#0f69cf"],
+  100: ["#e6b8ff", "#a45cf5", "#faf0ff", "#cf9bff", "#6426cf"],
+  200: ["#ffe07a", "#fdae1e", "#fffbe2", "#ffd050", "#cf5f0a"],
+  300: ["#ffb8dc", "#e04fe0", "#fff0fa", "#f593e6", "#9c1aa6"],
 };
 /* Chưa có chuỗi: lửa tắt. */
 export const MAU_TAT = ["#e2e8f0", "#b6c2d2", "#f8fafc", "#cbd5e1", "#8a9ab0"];
@@ -99,7 +112,7 @@ export async function taoAnhChuoi(so, ten = "") {
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   const g = cv.getContext("2d");
   const PHONG = '"Plus Jakarta Sans", "Segoe UI", sans-serif';
-  const RONG_LUA = 760;
+  const RONG_LUA = 790;
   const [lua, leon, logo] = await Promise.all([
     taiAnh(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgLua(mau, RONG_LUA))}`),
     taiAnh("/leon/yeah.webp"), taiAnh("/logo-fracile.webp"),

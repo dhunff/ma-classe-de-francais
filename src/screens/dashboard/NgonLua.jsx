@@ -16,21 +16,23 @@ const doLon = (s) => {
   return x + (y - x) * (1 - Math.cos(p * Math.PI)) / 2;
 };
 const TIA = Array.from({ length: 9 }, (_, k) => ({ goc: Math.PI * (0.12 + 0.76 * (k / 8)), xa: 42 + (k * 29) % 38, tre: 0.08 + (k % 3) * 0.13 }));
-const TAN = [[46, 0], [150, 0.35], [98, 0.62], [28, 0.5], [174, 0.8], [126, 0.18]].map(([x, tre], k) => ({ x, tre, nhanh: 0.36 + (k % 3) * 0.07, r: 2.4 + (k % 3) * 0.8 }));
+const TAN = [[46, 0], [160, 0.35], [70, 0.62], [140, 0.8]].map(([x, tre], k) => ({ x, tre, nhanh: 0.36 + (k % 3) * 0.07, r: 2.4 + (k % 3) * 0.8 }));
 
 export default function NgonLua({ mau, id, so, dong = true, className = "h-full w-full" }) {
-  const goc = useRef(null), quang = useRef(null), vien = useRef(null), cat = useRef(null);
-  const lop = useRef([]), tia = useRef([]), tan = useRef([]), giay = useRef(0);
+  const goc = useRef(null), giot = useRef(null);
+  const net = useRef([]), tia = useRef([]), tan = useRef([]), giay = useRef(0), truoc = useRef(0);
   const [bung, setBung] = useState(!dong);
   const thay = useInView(goc);
   const [dau] = useState(() => hinhLua(dong ? 0.001 : 1, 0));
 
-  useAnimationFrame((_, delta) => {
-    if (!dong || !thay || !lop.current[0]) return;
-    const s = (giay.current += Math.min(delta, 60) / 1000);
+  useAnimationFrame((luc) => {
+    /* Theo giờ thật (delta của framer-motion bị kẹp ở 40 ms, máy vẽ chậm thì lửa mãi không bùng); dừng lâu thì không nhảy cóc. */
+    const qua = Math.min(luc - truoc.current, 250); truoc.current = luc;
+    if (!dong || !thay || !net.current[0]) return;
+    const s = (giay.current += qua / 1000);
     const g = doLon(s), d = hinhLua(Math.max(g, 0.001), s * 2.5);
-    d.forEach((p, k) => lop.current[k].setAttribute("d", p));
-    [quang, vien, cat].forEach((r) => r.current.setAttribute("d", d[0]));
+    net.current.forEach((e) => e?.setAttribute("d", d[e.dataset.k]));
+    giot.current.setAttribute("opacity", Math.max(0, Math.min(1, (g - 0.55) / 0.4)));
     if (!bung && s >= LUA_BUNG) setBung(true);
     TIA.forEach((h, k) => {
       const p = (s - h.tre) / 0.55, el = tia.current[k], con = p > 0 && p < 1;
@@ -44,6 +46,9 @@ export default function NgonLua({ mau, id, so, dong = true, className = "h-full 
     });
   });
 
+  /* Mọi đường vẽ lấy dáng số `k` của `hinhLua`; `n` là chỗ trong danh sách được cập nhật mỗi khung hình. */
+  const ve = (n, k, them) => <path ref={(e) => { net.current[n] = e; }} data-k={k} d={dau[k]} {...them} />;
+  const to = (n, k) => ve(n, k, { fill: `url(#${id}-s${k})`, filter: NHOE_LUA[k] ? `url(#${id}-n${k})` : undefined });
   const vung = { filterUnits: "userSpaceOnUse", x: -70, y: -70, width: 340, height: 370 };
   return (
     <svg ref={goc} viewBox={LUA_KHUNG.join(" ")} className={`overflow-visible ${className}`} aria-hidden="true">
@@ -54,13 +59,20 @@ export default function NgonLua({ mau, id, so, dong = true, className = "h-full 
           </linearGradient>
         ))}
         <filter id={`${id}-q`} {...vung}><feGaussianBlur stdDeviation="14" /></filter>
-        {[1, 2].map((k) => <filter key={k} id={`${id}-n${k}`} {...vung}><feGaussianBlur stdDeviation={NHOE_LUA[k]} /></filter>)}
-        <clipPath id={`${id}-c`}><path ref={cat} d={dau[0]} /></clipPath>
+        {[1, 2, 3, 4].map((k) => <filter key={k} id={`${id}-n${k}`} {...vung}><feGaussianBlur stdDeviation={NHOE_LUA[k]} /></filter>)}
+        <clipPath id={`${id}-c0`}>{ve(0, 0)}</clipPath>
+        <clipPath id={`${id}-c1`}>{ve(1, 1)}</clipPath>
       </defs>
-      <path ref={quang} d={dau[0]} fill={mau[1]} opacity="0.75" filter={`url(#${id}-q)`} />
-      <path ref={(e) => { lop.current[0] = e; }} d={dau[0]} fill={`url(#${id}-s0)`} />
-      <g clipPath={`url(#${id}-c)`}><path ref={vien} d={dau[0]} fill="none" stroke={mau[3]} strokeWidth="7" opacity="0.55" filter={`url(#${id}-n1)`} /></g>
-      {[1, 2].map((k) => <path key={k} ref={(e) => { lop.current[k] = e; }} d={dau[k]} fill={`url(#${id}-s${k})`} filter={`url(#${id}-n${k})`} />)}
+      {ve(2, 0, { fill: mau[1], opacity: 0.7, filter: `url(#${id}-q)` })}
+      {to(3, 0)}
+      <g clipPath={`url(#${id}-c0)`}>
+        {to(4, 3)}
+        {ve(5, 0, { fill: "none", stroke: mau[0], strokeWidth: 6, opacity: 0.5, filter: `url(#${id}-n3)` })}
+      </g>
+      {to(6, 1)}
+      <g clipPath={`url(#${id}-c1)`}>{ve(7, 1, { fill: "none", stroke: mau[2], strokeWidth: 5, opacity: 0.4, filter: `url(#${id}-n3)` })}</g>
+      {to(8, 2)}
+      <g ref={giot} opacity={dong ? 0 : 1}>{to(9, 4)}</g>
       {dong && TIA.map((_, k) => <circle key={k} ref={(e) => { tia.current[k] = e; }} r={k % 2 ? 2.4 : 3.4} fill={mau[k % 2 ? 2 : 3]} opacity="0" />)}
       {dong && TAN.map((_, k) => <circle key={k} ref={(e) => { tan.current[k] = e; }} r="0" fill={mau[k % 2 ? 0 : 3]} opacity="0" />)}
       {so != null && (
