@@ -157,13 +157,23 @@ body {
   50%      { transform: scale(1.1) rotate(2deg); filter: drop-shadow(0 0 20px rgb(249 115 22 / .85)); }
 }
 .mcf-lua { transform-origin: 50% 90%; animation: mcfLuaTho 2.4s ease-in-out infinite; }
-@keyframes mcfTichBat {
-  0% { transform: scale(0); opacity: 0; }
-  70% { transform: scale(1.15); opacity: 1; }
-  100% { transform: scale(1); opacity: 1; }
-}
-.mcf-tich { animation: mcfTichBat .45s cubic-bezier(.34,1.56,.64,1) both; animation-delay: var(--tre, 0s); }
-@media (prefers-reduced-motion: reduce) { .mcf-lua, .mcf-tich { animation: none; } }
+/* Dấu tích dải ngày (23/12): dây cam chảy tới, huy hiệu bật lên, nét tích tự vẽ, một vòng sáng toả ra; xong thì huy
+   hiệu hôm nay còn toả nhẹ. Chỉ chạy khi `.mcf-tuan` có `data-chay` (dải ngày đã vào khung nhìn). `--tre`: lượt của ngày. */
+@keyframes mcfTichBat { 0% { transform: scale(0) rotate(-40deg); } 65% { transform: scale(1.16) rotate(5deg); } 100% { transform: none; } }
+@keyframes mcfTichVe { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes mcfTichDay { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes mcfTichToa { 0% { transform: scale(.9); opacity: .75; } 100% { transform: scale(1.75); opacity: 0; } }
+@keyframes mcfTichTho { 0% { transform: scale(1); opacity: .45; } 70%, 100% { transform: scale(1.4); opacity: 0; } }
+@keyframes mcfTichBong { from { transform: translateX(-130%) skewX(-20deg); } to { transform: translateX(330%) skewX(-20deg); } }
+.mcf-tuan [class*="mcf-tich-"] { animation-delay: var(--tre, 0s); animation-fill-mode: both; animation-play-state: paused; }
+.mcf-tuan[data-chay] [class*="mcf-tich-"] { animation-play-state: running; }
+.mcf-tuan .mcf-tich-bat { animation-name: mcfTichBat; animation-duration: .5s; animation-timing-function: cubic-bezier(.34,1.4,.64,1); }
+.mcf-tuan .mcf-tich-ve { stroke-dasharray: 1; animation-name: mcfTichVe; animation-duration: .32s; animation-timing-function: ease-out; animation-delay: calc(var(--tre, 0s) + .26s); }
+.mcf-tuan .mcf-tich-day { transform-origin: 0 50%; animation-name: mcfTichDay; animation-duration: .24s; animation-timing-function: ease-in-out; animation-delay: calc(var(--tre, 0s) + .16s); }
+.mcf-tuan .mcf-tich-toa { opacity: 0; animation-fill-mode: none; animation-name: mcfTichToa; animation-duration: .6s; animation-timing-function: ease-out; animation-delay: calc(var(--tre, 0s) + .22s); }
+.mcf-tuan .mcf-tich-tho { opacity: 0; animation-fill-mode: none; animation-name: mcfTichTho; animation-duration: 2.4s; animation-timing-function: ease-out; animation-iteration-count: infinite; animation-delay: calc(var(--tre, 0s) + .9s); }
+.mcf-tuan .mcf-tich-bong { transform: translateX(-130%); animation-name: mcfTichBong; animation-duration: .7s; animation-timing-function: ease-in-out; animation-delay: calc(var(--tre, 0s) + .5s); }
+@media (prefers-reduced-motion: reduce) { .mcf-lua, .mcf-tuan [class*="mcf-tich-"] { animation: none; } }
 
 /* Văn bản đọc dạng HTML trong ReadingPanel (08/10). */
 .mcf-van-ban p { margin: 0 0 0.9em; }

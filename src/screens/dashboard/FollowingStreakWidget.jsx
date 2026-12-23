@@ -101,7 +101,7 @@ export default function FollowingStreakWidget({ t, fixture, bxhFixture }) {
           {coBan ? (
             <span className="mr-1 flex shrink-0 -space-x-1.5">
               {ds.slice(0, 3).map((n) => (
-                <span key={n.id} className="rounded-full ring-2 ring-white"><Avatar khoa={n.avatar || ""} ten={n.name} size={36} dungYen /></span>
+                <span key={n.id} className="flex h-9 w-9 overflow-hidden rounded-full ring-2 ring-white"><Avatar khoa={n.avatar || ""} ten={n.name} size={36} dungYen /></span>
               ))}
             </span>
           ) : ds?.length === 0 && <Leon cam="chao" size={76} className="shrink-0" />}

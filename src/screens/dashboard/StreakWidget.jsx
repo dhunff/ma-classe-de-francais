@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from "react";
-import { useReducedMotion } from "framer-motion";
-import { Snowflake, Check } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { useInView, useReducedMotion } from "framer-motion";
+import { Snowflake } from "lucide-react";
 import { docChuoiTuan } from "../../shared/hoatDong.js";
 import { tr } from "../../shared/i18n.jsx";
 import { Leon } from "../../shared/leon.jsx";
@@ -29,6 +29,8 @@ export default function StreakWidget({ t, fixture, ten = "" }) {
      không với dữ liệu giả của preview (preview có màn riêng để xem hiệu ứng). */
   const [mung, setMung] = useState(0);
   const giam = useReducedMotion();
+  const tuanRef = useRef(null);
+  const thayTuan = useInView(tuanRef, { once: true, amount: 0.6 });
   useEffect(() => {
     if (fixture !== undefined || !d?.chuoi) return;
     const moc = mocCanMung(d.chuoi);
@@ -105,36 +107,42 @@ export default function StreakWidget({ t, fixture, ten = "" }) {
       </div>
 
       <div className={`px-5 pb-5 ${chuoi ? "pt-4" : "pt-5"}`}>
-        {/* Tuần là một SỢI XÍCH dấu tích (chủ dự án chọn giữ, đừng thay bằng hình lửa): ngày giữ được chuỗi nối liền nhau bằng đoạn cam. */}
-        <div className="grid grid-cols-7">
+        {/* Tuần là một SỢI XÍCH dấu tích (chủ dự án chọn giữ, đừng thay bằng hình lửa): ngày giữ được chuỗi nối liền
+            nhau. Huy hiệu cùng màu ngọn lửa; nhịp hiệu ứng ở base.css (`mcf-tuan`). */}
+        <div ref={tuanRef} data-chay={thayTuan ? "" : undefined} className="mcf-tuan grid grid-cols-7">
           {THU.map((ten, i) => {
             const xong = !!d?.tuan?.[i];
             const bang = !xong && !!d?.bang?.[i];
             const homNay = d?.homNay === i;
-            const style = xong ? { "--tre": `${0.08 * tre++}s` } : undefined;
+            const con = xong || bang;
             return (
-              <div key={i} className="relative flex flex-col items-center gap-1.5">
-                {i < 6 && (
-                  <span aria-hidden className={`absolute left-1/2 top-[17px] h-1 w-full -translate-y-1/2 ${giu(i) && giu(i + 1) ? "bg-orange-500" : "bg-line"}`} />
-                )}
-                {/* Vỏ ngoài cố định, ô trong lo hoạt ảnh: `mcf-tich` giữ `transform` ở khung cuối. */}
-                <span className="relative flex cursor-default justify-center">
-                  <span
-                    style={style}
-                    className={[
-                      "grid h-[34px] w-[34px] place-items-center rounded-full border-[3px] border-solid",
-                      xong ? "mcf-tich border-orange-500 bg-orange-500 text-white shadow-[0_4px_12px_rgba(249,115,22,0.4)]"
-                        : bang ? "border-sky-400 bg-sky-100 text-sky-600 dark:bg-sky-900 dark:text-sky-300"
-                        : homNay ? "border-orange-500 bg-surface text-orange-500 ring-4 ring-orange-500/20"
-                        : "border-line-strong bg-surface text-transparent",
-                    ].join(" ")}
-                  >
-                    {bang ? <Snowflake size={16} strokeWidth={2.5} aria-label={tr("Ngày đóng băng", "Jour gelé", "Frozen day")} />
-                      : xong ? <Check size={17} strokeWidth={3.5} />
-                      : homNay ? <span className="h-2 w-2 rounded-full bg-orange-500" /> : null}
+              <div key={i} className="flex flex-col items-center gap-2" style={con ? { "--tre": `${0.2 * tre++}s` } : undefined}>
+                <span className="relative flex w-full justify-center">
+                  {i < 6 && <span aria-hidden className="absolute left-1/2 top-1/2 -mt-[3px] h-1.5 w-full bg-primary-soft" />}
+                  {i < 6 && giu(i) && giu(i + 1) && <span aria-hidden className="mcf-tich-day absolute left-1/2 top-1/2 -mt-[3px] h-1.5 w-full bg-gradient-to-r from-orange-500 to-amber-400" />}
+                  <span className="relative grid aspect-square w-9 max-w-[88%] place-items-center">
+                    {con && <span aria-hidden className={`mcf-tich-toa absolute inset-0 rounded-full ${xong ? "bg-orange-400" : "bg-sky-400"}`} />}
+                    {homNay && <span aria-hidden className={`mcf-tich-tho absolute inset-0 rounded-full ${xong ? "bg-orange-400" : "bg-primary"}`} />}
+                    {con ? (
+                      <span className={`mcf-tich-bat absolute inset-0 grid place-items-center overflow-hidden rounded-full text-white ${xong
+                        ? "bg-gradient-to-br from-amber-400 via-orange-500 to-red-500 shadow-[0_4px_12px_rgba(249,115,22,0.4),inset_0_0_0_2px_rgba(255,255,255,0.35)]"
+                        : "bg-gradient-to-br from-sky-400 to-blue-600 shadow-[0_4px_12px_rgba(37,99,235,0.3),inset_0_0_0_2px_rgba(255,255,255,0.35)]"}`}>
+                        {xong ? (
+                          <svg viewBox="0 0 24 24" className="block h-[58%] w-[58%]" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path className="mcf-tich-ve" pathLength="1" d="M4.5 12.8 L9.7 18 L19.5 7" />
+                          </svg>
+                        ) : <Snowflake size={18} strokeWidth={2.5} aria-hidden />}
+                        <span aria-hidden className="mcf-tich-bong absolute inset-y-0 left-0 w-2/5 bg-white/35" />
+                      </span>
+                    ) : homNay ? (
+                      <span className="absolute inset-0 grid place-items-center rounded-full border-[3px] border-solid border-primary bg-surface"><span className="h-2.5 w-2.5 rounded-full bg-primary" /></span>
+                    ) : (
+                      <span className="absolute inset-0 grid place-items-center rounded-full bg-primary-soft"><span className="h-2 w-2 rounded-full bg-primary/25" /></span>
+                    )}
                   </span>
                 </span>
-                <span className={`text-xs ${homNay ? "font-extrabold text-primary" : xong || bang ? "font-bold text-ink" : "text-soft"}`}>{ten}</span>
+                <span className={`text-xs ${homNay ? "font-extrabold text-primary" : con ? "font-bold text-ink" : "text-soft"}`}>{ten}</span>
+                {con && <span className="sr-only">{xong ? tr("đã học", "étudié", "studied") : tr("Ngày đóng băng", "Jour gelé", "Frozen day")}</span>}
               </div>
             );
           })}
