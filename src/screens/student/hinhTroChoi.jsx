@@ -1,6 +1,6 @@
-import React from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 
-/* Hình và hiệu ứng của các trò chơi nhanh (23/12, đợt 2). Chỉ để trang trí: KHÔNG gọi hàm ngẫu nhiên có hạt giống.
+/* Hình và hiệu ứng của các trò chơi nhanh (23/12, đợt 2 và 3). Chỉ để trang trí: KHÔNG gọi hàm ngẫu nhiên có hạt giống.
  * Màu viết thẳng vì là tranh của thế giới từng trò, không đảo theo sáng / tối. */
 
 const banhXe = (x, r, chay) => (
@@ -70,4 +70,56 @@ export function TiaVo({ dat, mau }) {
     const r = (dat ? 34 : 46) + (i % 3) * 9, a = (g * Math.PI) / 180;
     return <i key={g} aria-hidden className="mcf-tia-nuoc absolute left-0 top-0 h-2.5 w-2.5 rounded-full" style={{ background: dat ? "#7c5426" : mau, "--dx": `${Math.round(Math.cos(a) * r)}px`, "--dy": `${Math.round(Math.sin(a) * r)}px` }} />;
   });
+}
+
+/* Toà soạn: vòng bút đỏ vẽ dần quanh chữ. Đo chữ rồi mới vẽ, để nét đều dù chữ dài hay ngắn. */
+export function VongBut({ mau = "#dc2626" }) {
+  const o = useRef(null), [co, setCo] = useState(null);
+  useLayoutEffect(() => { const c = o.current?.parentElement; if (c) setCo([c.offsetWidth, c.offsetHeight]); }, []);
+  const [w, h] = co ?? [80, 44];
+  return (
+    <svg ref={o} aria-hidden width={w} height={h} viewBox={`0 0 ${w} ${h}`} className="pointer-events-none absolute left-0 top-0 overflow-visible">
+      <path pathLength="1" className="mcf-but-ve" fill="none" stroke={mau} strokeWidth="3" strokeLinecap="round"
+        d={`M${w * 0.62} 2C${w * 0.2} -2 1 ${h * 0.2} 2 ${h * 0.55}C3 ${h * 0.95} ${w * 0.3} ${h + 1} ${w * 0.6} ${h - 1}C${w * 0.95} ${h - 3} ${w + 2} ${h * 0.7} ${w - 2} ${h * 0.4}C${w - 5} ${h * 0.12} ${w * 0.7} 1 ${w * 0.42} 5`} />
+    </svg>
+  );
+}
+
+/* Mật thư: tín hiệu chạy khi đang nhận, phẳng lặng khi không có gì. */
+const SIN = `M0 14${Array.from({ length: 16 }, (_, k) => `q12.5 ${k % 2 ? (k % 4 === 1 ? 22 : 12) : (k % 4 ? -24 : -14)} 25 0`).join("")}`;
+export function SongTin({ chay }) {
+  return (
+    <span aria-hidden className="block h-7 min-w-0 flex-1 overflow-hidden">
+      <svg viewBox="0 0 400 28" preserveAspectRatio="none" className={`block h-7 w-[200%] ${chay ? "mcf-song-tin" : ""}`}>
+        <path d={chay ? SIN : "M0 14h400"} fill="none" stroke="currentColor" strokeWidth="2" opacity={chay ? 1 : 0.45} vectorEffect="non-scaling-stroke" />
+      </svg>
+    </span>
+  );
+}
+
+/* Phán nhanh: con dấu gỗ trên nút. */
+export function ConDau({ nen, chu }) {
+  return (
+    <span aria-hidden className="flex flex-col items-center">
+      <span className="h-6 w-7 rounded-t-xl bg-[#2b1a10]" />
+      <span className={`grid h-12 w-28 place-items-center rounded-lg ${nen} text-lg font-black tracking-widest text-white shadow-[0_5px_0_rgba(0,0,0,0.35)]`}>{chu}</span>
+    </span>
+  );
+}
+
+/* Sân khấu: hàng khán giả nhìn từ phía sau. Diễn đạt thì giơ tay vỗ. */
+export function KhanGia({ vo }) {
+  return (
+    <svg aria-hidden viewBox="0 0 1200 52" preserveAspectRatio="xMidYMax slice" className="pointer-events-none block h-12 w-full overflow-visible">
+      {Array.from({ length: 31 }, (_, k) => {
+        const x = k * 40, y = k % 2 ? 4 : 0, tre = { animationDelay: `${(k * 7 % 5) * 45}ms` };
+        return (
+          <g key={k} transform={`translate(${x} ${y})`} fill={k % 3 ? "#0d0202" : "#160505"}>
+            <circle cy="30" r="10" /><path d="M-17 56q0-17 17-17t17 17z" />
+            {vo && <><path className="mcf-vo-trai" style={tre} d="M-14 44l6-26 6-8 2 9-8 27z" /><path className="mcf-vo-phai" style={tre} d="M14 44l-6-26-6-8-2 9 8 27z" /></>}
+          </g>
+        );
+      })}
+    </svg>
+  );
 }

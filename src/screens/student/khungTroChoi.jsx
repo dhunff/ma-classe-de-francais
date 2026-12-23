@@ -274,10 +274,10 @@ export function HoiThoat({ kieu, dongHoChay, onChoiTiep, onThoat }) {
     </Hop>
   );
 }
-export function HopLuat({ tc, dongHoChay, onDong }) {
+export function HopLuat({ tc, luat, dongHoChay, onDong }) {
   return (
     <Hop cam="nhay-mat" tieuDe={tc.ten} onDong={onDong}>
-      <p className="m-0 mt-2 text-left text-base leading-relaxed">{tc.mo}</p>
+      <p className="m-0 mt-2 text-left text-base leading-relaxed">{luat ?? tc.mo}</p>
       {dongHoChay && <p className="m-0 mt-2 text-sm text-soft">{tr("Đồng hồ vẫn đang chạy.", "Le chrono continue.", "The clock is still running.")}</p>}
       <button type="button" autoFocus onClick={onDong} className={`mt-5 ${NUT_CHINH}`}>{tr("Chơi tiếp", "Continuer", "Keep playing")}</button>
     </Hop>
@@ -359,6 +359,7 @@ export function ManKetQua({ tc, kq, sai, ghi, tenMuc, khoiDau, nut }) {
       <NenKetQua ma={tc.ma} />
       <div className="p-6 pt-0">
         <Leon cam={tot ? "tuyet-voi" : "quyet-tam"} size={104} className="mcf-sao-no relative mx-auto -mt-12 block" />
+        {kq.khongCham ? <p className="m-0 mt-3 text-xl font-extrabold text-ink">{tr("Diễn xong cả buổi!", "Spectacle terminé !", "What a show!")}<span className="mt-1 block text-sm font-normal text-soft">{tr("Buổi này không chấm điểm nên không ghi kỷ lục.", "Cette séance n'est pas notée et ne compte pas pour le record.", "This run wasn't scored, so no record was saved.")}</span></p> : <>
         <div className="relative mx-auto w-fit">
           <p className="m-0 mt-1 text-sm font-bold text-soft">{tr("Điểm", "Score", "Score")}</p>
           <p className="m-0 text-5xl font-extrabold tabular-nums text-ink"><span className="sr-only">{kq.diem}</span><span aria-hidden>{diem}</span></p>
@@ -374,6 +375,7 @@ export function ManKetQua({ tc, kq, sai, ghi, tenMuc, khoiDau, nut }) {
                 <span className="rounded-full bg-primary-soft px-3 py-1 text-primary">+{ghi.xp} XP</span>
               </>}
         </div>
+        </>}
         <div className={hien(3)}>
           {khoiDau}
           <div className="mt-6 flex flex-wrap justify-center gap-3">{nut}</div>

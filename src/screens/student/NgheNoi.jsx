@@ -218,7 +218,8 @@ function DienTu({ cau, onXong }) {
   );
 }
 
-export function PhatAm({ cau, onXong, anNghe = false }) {
+/* `onLoi(ma)`: trò Sân khấu tự lo khi chưa chấm được (hết lượt, không có micro), nên không bật cửa sổ hết lượt chung. */
+export function PhatAm({ cau, onXong, anNghe = false, onLoi }) {
   const [trangThai, setTT] = useState("cho");   // cho | ghi | gui | xong
   const [giay, setGiay] = useState(0);
   const [kq, setKq] = useState(null);
@@ -273,6 +274,7 @@ export function PhatAm({ cau, onXong, anNghe = false }) {
       rec.current = r; r.start(); batDo(st); setGiay(0); setTT("ghi"); phat("bam");
     } catch {
       setLoi(tr("Không mở được micro. Hãy cho phép trình duyệt dùng micro rồi thử lại.", "Micro inaccessible. Autorisez le micro puis réessayez.", "Can't access the microphone. Allow it and try again."));
+      onLoi?.("MICRO");
     }
   };
   const dung = () => { if (rec.current?.state === "recording") rec.current.stop(); };
@@ -287,14 +289,15 @@ export function PhatAm({ cau, onXong, anNghe = false }) {
     if (error) { try { d = await error.context?.json?.(); } catch { d = null; } }
     if (!d?.ok) {
       setTT("cho"); phat("sai");
-      if (d?.ma === "HET_LUOT") baoHetLuot({ loai: "phat_am", hanMuc: d?.han_muc });
+      if (d?.ma === "HET_LUOT" && !onLoi) baoHetLuot({ loai: "phat_am", hanMuc: d?.han_muc });
       setLoi(d?.ma === "HET_LUOT_VIP" ? loiTranVip() : d?.ma === "HET_LUOT" ? tr(`Hôm nay bạn đã dùng hết ${d.han_muc} lượt chấm phát âm. Mai luyện tiếp nhé, VIP tới 100 lượt AI/ngày.`, `Vous avez utilisé vos ${d.han_muc} essais du jour. VIP : jusqu'à 100 requêtes IA/jour.`, `You've used today's ${d.han_muc} tries. VIP gets up to 100 AI requests a day.`)
         : d?.ma === "QUA_NGAN" ? tr("Bản ghi quá ngắn, hãy đọc cả câu.", "Enregistrement trop court.", "Recording too short.")
           : tr("Chưa chấm được lần này. Thử lại sau ít phút nhé.", "Échec de l'analyse, réessayez.", "Couldn't analyse it, try again."));
+      onLoi?.(d?.ma ?? "LOI");
       return;
     }
     setKq(d); setTT("xong"); phat(d.diem >= nguongDat("phat_am") ? "thang" : d.diem >= nguongGiua("phat_am") ? "dung" : "nop");
-    onXong(d.diem);
+    onXong(d.diem, d.con_lai);
   };
 
   return (

@@ -69,6 +69,24 @@ export async function docCauNghe(cap, loai = ["chinh_ta", "phat_am"]) {
   if (error) return null;
   return tron((data ?? []).filter((c) => c.audio_url && c.cau));
 }
+/* Sân khấu: hôm nay còn lượt chấm phát âm không. Đếm giống Edge Function cham-phat-am (giờ VN, VIP không vướng hạn mức này).
+   Không đọc được, hoặc chờ quá 4 giây, thì coi là còn: máy chủ vẫn là nơi quyết, trò chơi chỉ báo sớm. */
+export const LUOT_PHAT_AM = 20;
+export async function hetLuotPhatAm() {
+  const doc = async () => {
+    const { data: u } = await supabase.auth.getUser();
+    const uid = u?.user?.id; if (!uid) return false;
+    const vn = new Date(Date.now() + 7 * 3600_000);
+    const tu = new Date(Date.UTC(vn.getUTCFullYear(), vn.getUTCMonth(), vn.getUTCDate()) - 7 * 3600_000).toISOString();
+    const [{ data: hs }, { count, error }] = await Promise.all([
+      supabase.from("profiles").select("vip_den").eq("id", uid).maybeSingle(),
+      supabase.from("cau_luyen_ket_qua").select("id", { count: "exact", head: true }).eq("user_id", uid).eq("kieu", "phat_am").gte("created_at", tu),
+    ]);
+    if (hs?.vip_den && new Date(hs.vip_den).getTime() > Date.now()) return false;
+    return !error && (count ?? 0) >= LUOT_PHAT_AM;
+  };
+  return Promise.race([doc().catch(() => false), new Promise((r) => { setTimeout(() => r(false), 4000); })]);
+}
 export function phuongAnCau(cau, kho) {
   const khac = kho.filter((c) => c.id !== cau.id && c.cau !== cau.cau)
     .map((c) => ({ c, d: Math.abs(c.cau.length - cau.cau.length) + ngauNhien() * 6 }))
@@ -120,7 +138,7 @@ export async function docDungSai(cap) {
     if (c.loai === "vf") ra.push({ cau: c.de, dung: !!c.dung, giai: c.giai, kieu: "vf" });
     else if (c.loai === "sua" && c.dap?.[0]) {
       const laDung = ngauNhien() < 0.5;
-      ra.push({ cau: laDung ? c.dap[0] : c.de, dung: laDung, giai: laDung ? "" : `${c.dap[0]}. ${c.giai ?? ""}`, kieu: "sua" });
+      ra.push({ cau: laDung ? c.dap[0] : c.de, dung: laDung, giai: laDung ? "" : `${c.dap[0].replace(/\.$/, "")}${/[!?…]$/.test(c.dap[0]) ? "" : "."} ${c.giai ?? ""}`, kieu: "sua" });
     }
   }
   return tron(ra);

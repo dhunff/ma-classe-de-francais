@@ -543,6 +543,34 @@ mark.de-dap.de-dap-nhay { background: #4ade80; outline: 2px solid #166534; }
 @keyframes mcfNhacThu { from { transform: translateY(10px) scale(.95); } to { transform: none; } }
 .mcf-nhac-thu { animation: mcfNhacThu .2s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .mcf-tau-roi, .mcf-banh-xe, .mcf-cuon-bang, .mcf-khoi-tau, .mcf-ga-truot, .mcf-hoa-moc, .mcf-nhac-thu { animation: none; } .mcf-tia-nuoc { display: none; } .mcf-hoa-than { transition: none; } }
+/* Trò chơi, đợt 3 (23/12): bút đỏ khoanh chữ, lật trang, con dấu đập xuống hồ sơ, sóng tín hiệu, ô chữ lật, khán giả vỗ tay. */
+@keyframes mcfButVe { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.mcf-but-ve { stroke-dasharray: 1; animation: mcfButVe .35s ease-out both; }
+@keyframes mcfGach { from { transform: rotate(-4deg) scaleX(0); } to { transform: rotate(-4deg); } }
+.mcf-gach { transform: rotate(-4deg); transform-origin: 0 50%; animation: mcfGach .2s ease-out both; }
+@keyframes mcfChuViet { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.mcf-chu-viet { transform: translate(-50%, 0); animation: mcfChuViet .25s .15s ease-out both; }
+@keyframes mcfLatTrang { from { transform: perspective(1200px) rotateY(0); opacity: 1; } 70% { opacity: 1; } to { transform: perspective(1200px) rotateY(-105deg); opacity: 0; } }
+.mcf-lat-trang { transform-origin: 0 50%; animation: mcfLatTrang .4s cubic-bezier(.45,0,.6,1) both; }
+@keyframes mcfDauDap { 0% { transform: none; } 35%, 50% { transform: translate(var(--dx), var(--dy)); } 100% { transform: none; } }
+.mcf-dau-dap { position: relative; z-index: 20; animation: mcfDauDap .34s ease-in-out both; }
+@keyframes mcfMucDau { 0%, 34% { opacity: 0; } 35%, 100% { opacity: 1; } }
+.mcf-muc-dau { animation: mcfMucDau .34s linear both; }
+@keyframes mcfHoSoVao { from { transform: translate(10px, 12px) scale(.97) rotate(1.5deg); } to { transform: none; } }
+.mcf-ho-so-vao { animation: mcfHoSoVao .25s cubic-bezier(.22,1,.36,1) both; }
+@keyframes mcfHoSoBay { from { transform: none; opacity: 1; } 75% { opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(.16); opacity: 0; } }
+.mcf-ho-so-bay { animation: mcfHoSoBay .38s cubic-bezier(.45,0,.7,.4) both; }
+@keyframes mcfSongTin { to { transform: translateX(-50%); } }
+.mcf-song-tin { animation: mcfSongTin 1.6s linear infinite; }
+@keyframes mcfOLat { from { transform: perspective(400px) rotateX(90deg); } to { transform: none; } }
+.mcf-o-lat { animation: mcfOLat .28s ease-out both; }
+@keyframes mcfVoTrai { from { transform: translateX(-5px); } to { transform: translateX(3px); } }
+@keyframes mcfVoPhai { from { transform: translateX(5px); } to { transform: translateX(-3px); } }
+.mcf-vo-trai { animation: mcfVoTrai .16s ease-in-out 18 alternate both; }
+.mcf-vo-phai { animation: mcfVoPhai .16s ease-in-out 18 alternate both; }
+/* Hộp ghi âm nằm trong nhà hát tối: đè vài token lên bản tối (thẻ mang cả .mcf-root.mcf-dark). */
+.mcf-root.mcf-dark.mcf-san-khau { --mcf-surface-rgb: 58 18 18; --mcf-surface2-rgb: 36 9 9; --mcf-ink-rgb: 253 231 199; --mcf-soft-rgb: 222 184 150; --mcf-line-rgb: 110 48 40; --mcf-danger-rgb: 255 155 150; --mcf-ok-rgb: 120 214 160; --mcf-primary-rgb: 37 99 235; }
+@media (prefers-reduced-motion: reduce) { .mcf-but-ve, .mcf-gach, .mcf-chu-viet, .mcf-dau-dap, .mcf-muc-dau, .mcf-ho-so-vao, .mcf-song-tin, .mcf-o-lat, .mcf-vo-trai, .mcf-vo-phai { animation: none; } .mcf-lat-trang, .mcf-ho-so-bay { display: none; } }
 
 /* Đố vui (31/10): bản đồ Tour de France. Nền game luôn tối nên màu viết thẳng, không đảo theo chủ đề. */
 .mcf-dv-dat { fill: #2a1b66; stroke: #8b7bd8; stroke-width: .35; stroke-linejoin: round; }

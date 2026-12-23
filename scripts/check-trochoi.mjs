@@ -75,6 +75,21 @@ ca("Chuyến tàu: chỉ toa sai chỗ bị tô, hai toa cùng chữ đổi ch�
   ca("Mưa chữ: giọt không đè nhau, không ra khỏi mép, không hai giọt liền cùng làn", tha > 200 && !cham && !ngoai && !trungLan, JSON.stringify({ tha, cham, ngoai, trungLan }));
 }
 
+// 3c. Đợt 3: ô chữ của Mật thư, cảnh không chấm và màn nhung của Sân khấu
+const S = await napLuat(`export { soCau } from "./supabase/functions/_shared/soCau.js"; export * from "./src/shared/troChoiLuat.js";`);
+const oChu = (cau, go) => { const r = S.gopTheoO(cau, go, S.soCau(cau, go, { dau: true })); return `${r.o.map((x) => `${x.chu}:${x.khop}:${x.viet}`).join(" ")}|${r.thua.join(" ")}`; };
+for (const [cau, go, mong] of [
+  ["C'est l'été, Marie !", "c'est l'été marie", "C'est:dung:c'est l'été,:dung:l'été Marie:dung:marie !:dung:|"],
+  ["Je vais à la gare.", "je vai a la gare", "Je:dung:je vais:thieu:vai à:sai_dau:a la:dung:la gare.:dung:gare|"],
+  ["Elle part demain", "elle part vite demain", "Elle:dung:elle part:dung:part demain:dung:demain|vite"],
+  ["Elle part demain", "", "Elle:thieu: part:thieu: demain:thieu:|"],
+  ["Il a 9 ans", "il a neuf an", "Il:dung:il a:dung:a 9:dung:neuf ans:thieu:an|"],
+]) ca(`Mật thư: ô chữ « ${cau} » / « ${go} »`, oChu(cau, go) === mong, `mong ${mong}\n      ra   ${oChu(cau, go)}`);
+ca("Sân khấu: cảnh không chấm không vào điểm và không bị tính là sai", giong(S.tongSanKhau([0.9, null, 0.5], "de", 0, 3), { diem: 140, dung: 1, tong: 2 }) && S.tongSanKhau([null, null, null], "kho", 1, 3).tong === 0 && giong(S.tongSanKhau([1, 1, 1], "de", 0, 3), { diem: 300, dung: 3, tong: 3 }));
+ca("Sân khấu: màn khép dần, chỉ kín khi hết giờ, chưa hết giờ thì không quá lề", S.khepMan(6, 6) === 0 && S.khepMan(0, 6) === 1 && [5, 4, 3, 2, 1].every((c, k, a) => S.khepMan(c, 6) <= S.LE_MAN && (!k || S.khepMan(c, 6) > S.khepMan(a[k - 1], 6))));
+const hanMuc = doc("supabase/functions/cham-phat-am/index.ts").match(/const HAN_MUC = (\d+)/)?.[1];
+ca("Sân khấu: hạn mức báo sớm khớp với cham-phat-am", Number(hanMuc) === L.LUOT_PHAT_AM, `máy chủ ${hanMuc}, trình duyệt ${L.LUOT_PHAT_AM}`);
+
 // 4. Khung chung
 const nhanh = boChuThich(doc(`${TM}TroChoiNhanh.jsx`));
 const ham = (ten) => { const i = nhanh.search(new RegExp(`function ${ten}\\(`)); if (i < 0) return ""; const j = nhanh.slice(i + 9).search(/\n(export )?(default )?function /); return nhanh.slice(i, j < 0 ? undefined : i + 9 + j); };
@@ -99,6 +114,16 @@ ca("Mưa chữ: trả lời sai thì giọt vỡ ngay (một từ chỉ mất m�
 ca("Mưa chữ: mục tiêu khoá tới khi giọt mất", /st\.roi\.some\(\(w\) => w\.id === st\.dich\)\) return/.test(ham("MuaChu")));
 ca("Mưa chữ: vừa đổi mục tiêu thì bỏ qua cú bấm", (ham("MuaChu").match(/vuaDoi\(\)\) return/g) ?? []).length === 2);
 ca("Radio Léon: Thách đấu không đổi cuộn băng", /if \(laDau \|\| /.test(ham("NgheChon")));
+ca("Toà soạn: không tự lật trang, phải bấm « Trang tiếp »", /onClick=\{tiep\}/.test(ham("SanLoi")) && !/useHen\(|\bhen\(/.test(ham("SanLoi")));
+ca("Toà soạn: lời nói và luật chơi không nhắc « giờ in » (không có đồng hồ)", !/giờ in|avant l'impression|before print/i.test(ham("SanLoi") + dm));
+ca("Phán nhanh: chơi một mình phán nhầm thì đồng hồ dừng, Thách đấu giữ nhịp", /!\(loe && !loe\.ok && !laDau\)/.test(ham("DungSai")));
+ca("Phán nhanh có luật riêng ở dải đầu và hộp Luật chơi", /ma: "nhanh"[\s\S]{0,400}\bluat: tr\(/.test(dm) && /<HopLuat [^>]*luat=\{luat\}/.test(ham("ManChoi")) && !/\{tc\.mo\}/.test(ham("ManChoi")));
+{ const c = ham("ChepNhanh");
+  ca("Mật thư: chỉ trừ pin khi tiếng thật sự phát ra", (c.match(/setPin\(\(p\) => p - 1\)/g) ?? []).length === 1 && /onplaying = [^\n]*setPin\(\(p\) => p - 1\)/.test(c) && !/setPin\(pin/.test(c));
+  ca("Mật thư: đứt giữa chừng thì trả lại pin, hỏng thì có đường đi tiếp", /if \(daTru\) setPin\(\(p\) => p \+ 1\)/.test(c) && /nop\(true\)/.test(c) && /pin <= 0 && !daNghe/.test(c)); }
+{ const c = ham("NoiMoKhoa");
+  ca("Sân khấu: hỏi hạn mức trước khi mở màn, hết lượt vẫn diễn được", /hetLuotPhatAm\(\)/.test(c) && /if \(choMo\) return/.test(c) && /onLoi=\{setLoi\}/.test(c) && /xongCanh\(null\)/.test(c));
+  ca("Sân khấu: chưa đồng ý diễn không chấm thì đồng hồ kịch bản chưa chạy", /\|\| choMo \|\|[^\n]*\) return undefined/.test(c)); }
 for (const [g, nut] of [["NgheChon", "ghep"], ["XepCau", "khoiHanh"]]) ca(`${g}: chỉ chấm khi bấm nút, không tự chấm`, new RegExp(`onClick=\\{${nut}\\}`).test(ham(g)) && !new RegExp(`[^{]\\b${nut}\\(\\)`).test(ham(g)));
 for (const g of cac.filter((x) => !tep[x])) ca(`${g}: không hẹn giờ ngoài khung`, !/setTimeout\(/.test(ham(g)) && (!/set(Interval)\(|requestAnimationFrame\(/.test(ham(g)) || /\btam\b[^\n]*\) return/.test(ham(g))));
 for (const [g, f, n] of [["DoVui", tep.DoVui, 1], ["PhienToa", tep.PhienToa, 2], ["Tình huống khẩn của Thám tử", "thamTu/SuKien.jsx", 1]]) ca(`${g}: ${n} đồng hồ theo cờ tạm dừng`, (boChuThich(doc(TM + f)).match(/(\|\| |if \()tam\) return undefined/g) ?? []).length === n);

@@ -3,6 +3,7 @@
  * ngauNhien() ở đây là kỷ lục cũ và trận Thách đấu đang chờ hết so được với nhau. */
 import { ngauNhien } from "./ngauNhien.js";
 import { tron } from "./troChoiNhanh.js";
+import { soCau } from "../../supabase/functions/_shared/soCau.js";
 
 /* Đúng 5 câu liền thì nhân thêm một lần điểm (Le hay La, Phán nhanh). */
 export const nhanChuoi = (chuoi) => 1 + Math.floor(chuoi / 5);
@@ -13,7 +14,8 @@ export const diemPhan = (chuoi) => 10 * nhanChuoi(chuoi);
 export const diemMuaChu = (y, kieu) => 10 + Math.round(y / 4) + (kieu === "go" ? 10 : 0);
 export const diemXepCau = (soTu, muc) => 20 + soTu * 5 + (muc === "kho" ? 10 : 0);
 export const diemGhepBang = (khop, n, phatLai) => Math.max(0, khop * 50 + (khop === n ? 100 : 0) - (phatLai ? 30 : 0));
-export const diemKhoanh = (ms) => 30 + Math.max(0, Math.round(30 - ms / 200));
+export const DIEM_KHOANH = 30;                    // phần cố định, còn lại là thưởng khoanh nhanh
+export const diemKhoanh = (ms) => DIEM_KHOANH + Math.max(0, Math.round(30 - ms / 200));
 export const DIEM_THAY = 40;
 export const diemMatThu = (tiLe) => Math.round(tiLe * 100);
 export const thuongPin = (pin) => pin * 20;
@@ -89,3 +91,36 @@ export function chonLan({ L, W, rong, day, truoc, giot }) {
   }
   return trong.length ? trong[Math.floor(ngauNhien() * trong.length)] : null;
 }
+
+/* ─── Đợt 3 (23/12). ─── */
+/* Mật thư: gộp kết quả so từng mảnh (« c' », « est ») về từng ô chữ của bức điện (« C'est »), kèm đúng thứ người chơi đã gõ ở
+   chỗ đó. Từ gõ lạc giữa hai từ khớp được gán lần lượt cho các từ còn thiếu ở khoảng đó; dư ra thì vào `thua`. */
+export function gopTheoO(cau, go, kq) {
+  const manh = soCau(go, "").tu.map((t) => t.goc);
+  const ra = kq.tu.map((t) => ({ ...t })), thua = [];
+  let p = 0, trong = [];
+  const chot = (lac) => { trong.forEach((t, k) => { if (lac[k]) t.viet = lac[k]; }); thua.push(...lac.slice(trong.length)); trong = []; };
+  for (const t of ra) {
+    if (t.khop === "thieu") { trong.push(t); continue; }
+    const lac = []; while (p < manh.length && manh[p] !== t.viet) lac.push(manh[p++]);
+    p++; chot(lac);
+  }
+  chot(manh.slice(p));
+  let q = 0;
+  const o = String(cau).split(/\s+/).filter(Boolean).map((chu) => {
+    const n = soCau(chu, "").tong, ds = ra.slice(q, q + n); q += n;
+    const khop = ds.every((t) => t.khop === "dung") ? "dung" : ds.some((t) => t.khop === "thieu") ? "thieu" : "sai_dau";
+    return { chu, khop, viet: ds.map((t) => t.viet).filter(Boolean).join(" ").replace(/' /g, "'") };
+  });
+  return { o, thua };
+}
+
+/* Sân khấu: `kq` = điểm từng cảnh, null là cảnh diễn không chấm (hết lượt trong ngày, không có micro). Cảnh không chấm không
+   vào điểm, cũng không vào số câu: không ai chấm thì không được ghi là sai. */
+export function tongSanKhau(kq, muc, soNhac, so) {
+  const cham = kq.filter((d) => d != null);
+  return { diem: diemSanKhau(cham, muc, soNhac), dung: cham.filter((d) => d >= 0.7).length, tong: so - (kq.length - cham.length) };
+}
+/* Màn nhung khép dần: 0 = mở hẳn, 1 = kín. Trong lúc đọc, mỗi cánh chỉ đi tới lề của lời thoại nên không che mất chữ nào. */
+export const LE_MAN = 0.3;
+export const khepMan = (con, tong) => (con <= 0 ? 1 : LE_MAN * Math.min(1, Math.max(0, 1 - con / tong)));
