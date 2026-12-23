@@ -141,7 +141,7 @@ export function LuotNoi({ kieu, mau, xong, dangMo, onDat, onBoQua }) {
         <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full ${xong === "dat" ? "bg-ok text-white" : xong === "bo" ? "bg-surface text-soft" : "bg-primary-soft text-primary"}`}>
           {xong === "dat" ? <Check size={15} strokeWidth={3} /> : xong === "bo" ? <SkipForward size={13} /> : <Mic size={14} />}
         </span>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-[11rem] flex-1">
           <p className="m-0 text-[11px] font-extrabold uppercase tracking-[0.1em] text-soft">{nhan}</p>
           {toMau ? (
             <p lang="fr" aria-label={mau} className={`m-0 flex flex-wrap gap-x-1 gap-y-0.5 font-bold leading-snug ${kieu === "tu" ? "text-base" : "text-sm italic"}`}>
