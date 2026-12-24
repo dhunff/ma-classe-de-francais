@@ -39,6 +39,7 @@ const CD7 = docNguon("a1_cd7.cjs");
 const CD8 = docNguon("a1_cd8.cjs");
 const CD9 = docNguon("a1_cd9.cjs");
 const KT1 = docNguon("a1_kt1.cjs");
+const KT2 = docNguon("a1_kt2.cjs");
 
 /* ── Đọc nguồn ── */
 const tron = (s) => String(s ?? "").replace(/\*\*/g, "").replace(/(^|[\s(«])_(?!_)/g, "$1").replace(/(?<!_)_(?=$|[\s.,;:!?)»])/g, "").replace(/§U/g, "_").trim();
@@ -2028,6 +2029,80 @@ for (const [k, ma] of [["TV2", "CD9-VOC-01"], ["NA1", "CD9-PHON-01"], ["NA2", "C
     cau: () => [...boHoi(dt).map((x) => viet(`Phần 1. ${x}`)), ...[...THE[dt], ...theChung].map(([t, m]) => viet(`Phần 2. Posez une question à l'examinateur avec la carte : « ${t} »`, m))] });
 
   CHUA_AUDIO.push("KT1 Nghe (25 điểm): bài 1 đến 3 chờ audio KT1-CO-01..03 TP/JR, bài 4 chờ audio KT1-CO-04 và 6 hình");
+}
+
+/* ── Bài kiểm tra giữa chặng 2 (a1_kt2.cjs, 24/12) ──
+ * Khuôn như chặng 1 nhưng Nói đủ BA phần (phần 3 mua hàng học ở Chủ đề 4). Chỉ thì hiện tại và mệnh lệnh.
+ * Nghe chờ audio. Hình Icons8 bộ « color » đã dùng ở Chủ đề 4, 5. */
+{
+  NG = KT2; MA = "a1-c2"; CD = "Chặng 2";
+  const tim = (i0, k, re) => { const i = NG.findIndex((e, j) => j > i0 && e.k === k && re.test(e.x ?? "")); if (i < 0) throw new Error("KT2 không thấy " + re); return i; };
+  const exSauI = (i0) => NG.find((e, j) => j > i0 && e.k === "ex").items;
+  const bangSauI = (i0) => NG.find((e, j) => j > i0 && e.k === "table").rows;
+  const doan = (i0, dt) => { const j = tim(i0, "p", new RegExp(`^\\*\\*\\[${dt}\\]`)); return { s: tron(NG[j].x).replace(`[${dt}]`, "").trim(), sau: tron(NG[j + 1].x) }; };
+  const cauDt = (it, dt) => {
+    const s = tron(it).replace(/\s*\(\d+ points?\)\s*$/, "").replace(/^\[HÌNH:[^\]]*\]\s*/, "");
+    if (!s.includes("[JR]")) return s.trim();
+    const [tp, jr] = s.split(/\s*\/\s*\[JR\]\s*/);
+    return (dt === "TP" ? tp.replace(/^\[TP\]\s*/, "") : jr).trim();
+  };
+  const ceI = tim(-1, "h1", /^2\. Compréhension des écrits/);
+  const DOC = [1, 2, 3, 4].map((n) => tim(ceI, "h2", new RegExp(`^Bài ${n} `)));
+  const van = (dt) => DOC.map((i, k) => { const d = doan(i, dt); return `<p><strong>Document ${k + 1}.</strong> <em>${d.s}</em></p><p>${d.sau}</p>`; }).join("");
+  const gio = (h, m) => { const ra = m ? [`${h} h ${m}`, `${h}h${m}`, `${h} h${m}`, `${h}h ${m}`, `${h} heures ${m}`] : [`${h} h`, `${h}h`, `${h} heures`]; return [...ra, ...ra.map((x) => "à " + x)]; };
+  const tien = (e, c) => [`${e}${c ? "," + c : ""} €`, `${e}${c ? "," + c : ""}€`, `${e}${c ? "," + c : ""} euros`, ...(c ? [`${e} euros ${c}`, `${e},${c}`, `${e}.${c}`, `${e}.${c} €`] : [`${e}`])];
+  const tang = (so, chu) => [`Au ${chu} étage`, `${chu} étage`, `au ${so} étage`, `${so} étage`, chu, `au ${chu}`, so, `au ${so}`];
+  const B = { banhMi: ["la baguette", I8(36767)], phoMai: ["le fromage", I8(12888)], nuoc: ["la bouteille d'eau", I8(13322)], tao: ["les pommes", I8(13304)], trung: ["les œufs", I8(12882)], sua: ["le lait", I8(12874)],
+    caChua: ["les tomates", I8(18102)], ga: ["le poulet", I8(33471)], ca: ["le poisson", I8(12881)], thuVien: ["la bibliothèque", I8("fLcGCYSAd69t")], nganHang: ["la banque", I8("G28e4CrB8mr1")], baoTang: ["le musée", I8(17605)],
+    thuoc: ["la pharmacie", I8("3rJFC2vi1fHH")], congVien: ["le parc", I8("uKq70aYmEQbP")], thiChinh: ["la mairie", I8(11857)] };
+  // Mỗi hàng theo đúng thứ tự câu của nguồn: mảng = đáp án điền, { c } = chọn chữ, { h } = chọn hình (đáp án đúng đứng đầu).
+  const DAP = {
+    TP: [
+      [{ c: ["Pour inviter à dîner.", "Pour vendre son appartement.", "Pour demander une recette."] }, gio(20), { h: [B.banhMi, B.phoMai, B.nuoc] }, ["Son frère", "le frère de Nadia", "frère", "C'est son frère"], { c: ["À pied, par l'escalier.", "Par l'ascenseur.", "Elle habite au rez-de-chaussée."] }],
+      [["Le métro", "métro", "en métro", "la ligne A", "le métro ligne A", "le métro, ligne A"], ["Victor Hugo", "à Victor Hugo", "la station Victor Hugo", "à la station Victor Hugo"], { h: [B.thuVien, B.nganHang, B.baoTang] }, { c: ["La deuxième rue à droite.", "La deuxième rue à gauche.", "La première rue à droite."] }, ["15 minutes", "quinze minutes", "15 min", "15", "un quart d'heure"]],
+      [["Le lundi", "lundi"], gio(13, 30), { h: [B.trung, B.caChua, B.ga] }, { c: ["Derrière l'église.", "Devant l'accueil.", "À côté de la gare."] }, { c: ["Un cours de cuisine.", "Une baguette gratuite.", "Un repas au restaurant."] }],
+      [["Deux", "2", "deux chambres", "2 chambres"], tang("4e", "quatrième"), [...tien(720), "720 € par mois", "720 euros par mois"], { c: ["Un four et un réfrigérateur.", "Un canapé et une table.", "Un four et un canapé."] }, [...gio(18), "à partir de 18 h", "à partir de 18h"], ["Le samedi matin", "samedi matin", "le samedi", "samedi"], { c: ["Un parking.", "Un ascenseur.", "Un balcon."] }],
+    ],
+    JR: [
+      [{ c: ["Pour inviter à son anniversaire.", "Pour demander un gâteau.", "Pour présenter son chat."] }, gio(15), { h: [B.tao, B.trung, B.sua] }, ["Lucas", "C'est Lucas"], { c: ["Le chat de Malo n'aime pas les chiens.", "Le jardin est trop petit.", "Sa mère n'aime pas les animaux."] }],
+      [["Le bus 7", "bus 7", "le 7", "7", "le bus numéro 7", "le numéro 7"], ["Mairie", "à Mairie", "l'arrêt Mairie", "à l'arrêt Mairie", "la mairie", "à la mairie"], { h: [B.thuoc, B.congVien, B.thiChinh] }, { c: ["La première rue à gauche.", "La première rue à droite.", "La deuxième rue à gauche."] }, ["La carte du collège", "ma carte du collège", "votre carte du collège", "ta carte du collège", "sa carte du collège", "carte du collège", "la carte", "ma carte"]],
+      [["Le mercredi", "mercredi"], gio(13, 15), { h: [B.ca, B.ga, B.phoMai] }, tien(3, 80), ["Le téléphone", "les téléphones", "téléphone", "téléphones", "le portable", "les portables"]],
+      [["À la campagne", "la campagne", "campagne", "dans une maison à la campagne", "dans une petite maison à la campagne"], tang("1er", "premier"), ["Jaunes", "jaune", "Ils sont jaunes", "en jaune"], { c: ["Sous la fenêtre.", "À droite de la porte.", "Sous le lit."] }, ["Sa sœur", "sa soeur", "avec sa sœur", "avec sa soeur", "Louise", "avec Louise", "sa sœur Louise", "avec sa sœur Louise"], ["Le mercredi", "mercredi"], { c: ["Une photo de votre chambre.", "Un livre pour le CDI.", "Un dessin de votre maison."] }],
+    ],
+  };
+  const cauDoc = (dt) => DOC.flatMap((i, k) => {
+    const de = exSauI(i), d = DAP[dt][k];
+    if (de.length !== d.length) throw new Error(`KT2 Đọc ${dt} bài ${k + 1}: ${de.length} câu, ${d.length} đáp án`);
+    return de.map((it, n) => {
+      const p = `Document ${k + 1}. ${cauDt(it, dt)}`, x = d[n];
+      if (/^\[HÌNH/.test(it) !== !!x.h) throw new Error("KT2 lệch câu hình: " + p);
+      return Array.isArray(x) ? dien(p, x) : x.h ? qcmHinh(p, x.h, 0) : qcmXoay(p, x.c, 0);
+    });
+  });
+  const TEN_DT = { TP: "tout public", JR: "Junior" };
+  for (const dt of ["TP", "JR"]) them({ id: `gta1kt2doc${dt.toLowerCase()}`, bai: "a1-c2-kiem-tra", dt, ten: `${CD} · Kiểm tra giữa chặng: Đọc (${TEN_DT[dt]})`, timeLimit: 30,
+    consigne: "Répondez aux questions en cochant la bonne réponse ou en écrivant l'information demandée. Bốn tài liệu ở trên, 30 phút cho cả phần.", van: van(dt), cau: () => cauDoc(dt) });
+
+  const peI = tim(-1, "h1", /^3\. Production écrite/), v1 = tim(peI, "h2", /^Bài 1/), v2 = tim(peI, "h2", /^Bài 2/);
+  for (const [c, dt] of [[0, "TP"], [1, "JR"]]) them({ id: `gta1kt2viet${dt.toLowerCase()}`, bai: "a1-c2-kiem-tra", dt, ten: `${CD} · Kiểm tra giữa chặng: Viết (${TEN_DT[dt]})`, timeLimit: 30,
+    consigne: "Hai bài, 30 phút. Bài 1: điền phiếu (thông tin có thể tưởng tượng nhưng phải hợp lý). Bài 2: viết tin nhắn, ít nhất 40 từ.",
+    cau: () => [phieu(doan(v1, dt).s, bangSauI(v1).map((r) => tron(r[c]).replace(/\s*:\s*_*$/, ""))), viet(doan(v2, dt).s, tron(NG[tim(v2, "h3", new RegExp(`^Bài mẫu \\[${dt}\\]`)) + 1].x))] });
+
+  // Nói: 8 câu phần 1, 12 thẻ phần 2 (bốc 6), 6 lời giám khảo phần 3; câu mẫu ở answer_key, chỉ hiện sau khi nộp.
+  const poI = tim(-1, "h1", /^4\. Production orale/), n2 = tim(poI, "h2", /^4\.2/), n3 = tim(poI, "h2", /^4\.3/);
+  const P3 = {
+    TP: [["Bonjour, vous désirez ?", "Bonjour ! Je voudrais un billet pour Lyon, s'il vous plaît."], ["Vous partez quel jour ?", "Je pars samedi. Il y a un train à quelle heure ?"], ["Il y a un train à 9 h 10 et un train à 14 h 40.", "Je prends le train de 9 h 10, s'il vous plaît."], ["Un aller simple ou un aller-retour ?", "Un aller-retour, s'il vous plaît. C'est combien ?"], ["D'accord. L'aller simple est à 32 euros, l'aller-retour est à 58 euros. Vous payez comment ?", "Par carte, s'il vous plaît."], ["Voilà votre billet. Bon voyage !", "Merci beaucoup, au revoir !"]],
+    JR: [["Bonjour ! Qu'est-ce que tu veux ?", "Bonjour ! Je voudrais des croissants, s'il vous plaît."], ["Désolé, il n'y a plus de croissants. Tu prends autre chose ?", "Oui, je voudrais des pains au chocolat, s'il vous plaît."], ["D'accord ! C'est pour combien de personnes ?", "Pour quatre personnes : quatre pains au chocolat, s'il vous plaît."], ["Et comme boisson ?", "Je voudrais quatre jus d'orange."], ["C'est tout ?", "Oui, c'est tout. Ça fait combien ?"], ["Voilà ! Tu paies comment ?", "En espèces. Merci beaucoup, au revoir !"]],
+  };
+  for (const [c, dt] of [[0, "TP"], [1, "JR"]]) {
+    const hoi = exSauI(tim(poI, "h3", new RegExp(`\\[${dt}\\]`))).map(tron), the = bangSauI(n2);
+    if (hoi.length !== 8 || the.length !== 12) throw new Error("KT2 Nói lệch số câu");
+    them({ id: `gta1kt2noi${dt.toLowerCase()}`, bai: "a1-c2-kiem-tra", dt, ghiAm: true, bocThe: { tien: "Phần 2.", so: 6 }, ten: `${CD} · Kiểm tra giữa chặng: Nói (${TEN_DT[dt]})`,
+      consigne: "Phần 1 (Entretien dirigé): trả lời câu hỏi của giám khảo bằng câu trọn vẹn. Phần 2 (Échange d'informations): bạn bốc ngẫu nhiên 6 thẻ; với mỗi thẻ, đặt MỘT câu hỏi cho giám khảo (dùng vous, có động từ). Phần 3 (Dialogue simulé): đọc thẻ thí sinh và bảng giá ở trên, rồi ghi âm câu trả lời cho mỗi lời của giám khảo.",
+      van: `<p><strong>Partie 3. Carte du candidat.</strong> <em>${doan(n3, dt).s}</em></p><p><strong>${dt === "TP" ? "Horaires et prix" : "Prix"}</strong></p><ul>${bangSauI(n3).map((r) => `<li>${tron(r[c])}</li>`).join("")}</ul>`,
+      cau: () => [...hoi.map((x) => viet(`Phần 1. ${x}`)), ...the.map(([t, m]) => viet(`Phần 2. Posez une question à l'examinateur avec la carte : « ${t} »`, m)), ...P3[dt].map(([g, m]) => viet(`Phần 3. L'examinateur : ${g}`, m))] });
+  }
+  CHUA_AUDIO.push("KT2 Nghe (25 điểm): bài 1 đến 3 chờ audio KT2-CO-01..03 TP/JR, bài 4 chờ audio KT2-CO-04 và 6 hình");
 }
 
 /* ── Tự kiểm ── */

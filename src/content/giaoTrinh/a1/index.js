@@ -24,6 +24,7 @@ import { KHOI_CD7 } from "./docCd7.js";
 import { KHOI_CD8 } from "./docCd8.js";
 import { KHOI_CD9 } from "./docCd9.js";
 import { KHOI_KT1 } from "./docKt1.js";
+import { KHOI_KT2 } from "./docKt2.js";
 import { BO_SUNG_CD1 } from "./boSungCd1.js";
 import { BO_SUNG_CD2 } from "./boSungCd2.js";
 import { BO_SUNG_CD3 } from "./boSungCd3.js";
@@ -44,7 +45,7 @@ export const MO_GIAO_TRINH_A1 = true;
    chỉ hiện cho bản đó. */
 /* Hội thoại mẫu + mẹo soạn thêm 11/12, nối vào cuối khối của bài (boSungCdN.js). */
 const BO_SUNG = { ...BO_SUNG_CD1, ...BO_SUNG_CD2, ...BO_SUNG_CD3, ...BO_SUNG_CD4, ...BO_SUNG_CD5, ...BO_SUNG_CD6, ...BO_SUNG_CD7, ...BO_SUNG_CD8, ...BO_SUNG_CD9 };
-const KHOI = { ...KHOI_P0, ...KHOI_CD1, ...KHOI_CD2, ...KHOI_CD3, ...KHOI_CD4, ...KHOI_CD5, ...KHOI_CD6, ...KHOI_CD7, ...KHOI_CD8, ...KHOI_CD9, ...KHOI_KT1 };
+const KHOI = { ...KHOI_P0, ...KHOI_CD1, ...KHOI_CD2, ...KHOI_CD3, ...KHOI_CD4, ...KHOI_CD5, ...KHOI_CD6, ...KHOI_CD7, ...KHOI_CD8, ...KHOI_CD9, ...KHOI_KT1, ...KHOI_KT2 };
 
 /* Id bài tập sinh bởi scripts/nhap/gt_a1.mjs --ids (baiTapA1.js). */
 const b = (ma, nhom, ten, them = {}) => ({ ma, nhom, ten, khoi: [...(KHOI[ma] || []), ...(HOI_NGU_PHAP[ma] ? [HOI_NGU_PHAP[ma]] : []), ...(BO_SUNG[ma] || [])], baiTap: BAI_TAP_A1[ma] || [], doiTuong: null, ...them });
@@ -324,7 +325,7 @@ export const GIAO_TRINH_A1 = {
     { ma: "a1-c1", ten: "Chặng 1", chuDe: [CD1, CD2, CD3],
       kiemTra: b("a1-c1-kiem-tra", "tongKet", "Kiểm tra giữa chặng 1", { loai: "kiemTra", nguongDat: 0.5, nguongKyNang: 0.2, soKyNang: 4 }) },
     { ma: "a1-c2", ten: "Chặng 2", chuDe: [CD4, CD5, CD6],
-      kiemTra: b("a1-c2-kiem-tra", "tongKet", "Kiểm tra giữa chặng 2", { loai: "kiemTra", nguongDat: 0.5 }) },
+      kiemTra: b("a1-c2-kiem-tra", "tongKet", "Kiểm tra giữa chặng 2", { loai: "kiemTra", nguongDat: 0.5, nguongKyNang: 0.2, soKyNang: 4 }) },
     { ma: "a1-c3", ten: "Chặng 3", chuDe: [CD7, CD8, CD9],
       kiemTra: b("a1-c3-kiem-tra", "tongKet", "Kiểm tra giữa chặng 3", { loai: "kiemTra", nguongDat: 0.5 }) },
   ],

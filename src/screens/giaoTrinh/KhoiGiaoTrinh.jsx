@@ -216,7 +216,7 @@ export function KhoiGT({ k, ma, tuVung = false, daLam = false, tuDanhGia, onLuuT
   if (k.loai === "quanSat") return <TheQuanSat k={k} />;
   if (k.loai === "dongVaiAI") return <TheDongVaiAI k={k} />;
   if (k.loai === "mauCau") return <KhoiBang k={{ tieuDe: k.tieuDe, cot: [tr("Chức năng", "Fonction", "Function"), tr("Lịch sự (vous)", "Formel (vous)", "Formal (vous)"), tr("Thân mật (tu)", "Familier (tu)", "Informal (tu)")], hang: k.hang }} tuongTac />;
-  if (k.loai === "bang") return <KhoiBang k={k} tuongTac tuVung={tuVung} />;
+  if (k.loai === "bang") return <KhoiBang k={k} tuongTac={!k.traCuu} tuVung={tuVung && !k.traCuu} />;   // traCuu: bảng tra lỗi của bài kiểm tra chặng, không chia nhóm, không bài nhỏ
   if (k.loai === "tomTat") return <TomTat k={k} />;
   // Đoạn chỉ là một danh sách quy tắc (12/12): khung « Ghi nhớ nhanh » thay cho gạch đầu dòng thô.
   if (k.loai === "doan" && !k.coDau && coGhiNhoNhanh(k.html)) return <GhiNhoNhanh html={k.html} />;

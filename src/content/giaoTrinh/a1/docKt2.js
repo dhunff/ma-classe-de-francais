@@ -1,0 +1,40 @@
+/* Phần đọc bài Kiểm tra giữa chặng 2 (24/12), soạn tay theo khuôn docKt1.js. Đề ở máy dựng
+ * scripts/giao-trinh/nguon/a1_kt2.cjs. Phần Nghe chưa có (chờ audio KT2-CO-01..04) nên bảng chưa có dòng Nghe. */
+export const KHOI_KT2 = {
+ "a1-c2-kiem-tra": [
+  {
+   "loai": "doan",
+   "html": "<p>Bài kiểm tra này gom <strong>Chủ đề 4, 5, 6</strong> (ăn uống, thành phố, nhà ở) theo đúng format DELF A1, để bạn biết cần ôn lại gì trước khi sang Chủ đề 7.</p><p>Có ba phần, làm theo thứ tự: <strong>Đọc</strong> (30 phút, bốn tài liệu), <strong>Viết</strong> (30 phút: điền phiếu, rồi viết tin nhắn ít nhất 40 từ), <strong>Nói</strong> (ghi âm, lần này đủ ba phần như đề thật: trả lời về bản thân, đặt câu hỏi từ các thẻ, rồi đóng vai mua hàng).</p><p>Phần Đọc được chấm tự động, phần Nói được AI cho điểm từng câu; bài Viết là tự luận nên chưa có điểm máy chấm. <strong>Đạt khi mỗi phần có điểm đạt từ 5/25</strong>, như điều kiện từng kỹ năng của DELF. Khi đủ cả bốn phần có điểm, cần thêm tổng từ 50/100. Như bản chấm chính thức, chính tả không bị trừ nếu câu trả lời hiểu được.</p>"
+  },
+  {
+   "loai": "doan",
+   "html": "<p><strong>Sau khi làm xong</strong>, xem lại câu sai rồi tra bảng dưới đây để biết nên ôn bài học nào.</p>"
+  },
+  {
+   "loai": "bang", "traCuu": true,
+   "cot": ["Phần", "Kiến thức kiểm tra", "Ôn lại"],
+   "hang": [
+    ["Đọc: Document 1", "Lời mời, đồ ăn, ai mang gì", "Chủ đề 4: Thịt, cá, trứng, sữa và đồ khô, Đồ uống và đồ ngọt, Mạo từ bộ phận du, de la, de l', des"],
+    ["Đọc: Document 2", "Phương tiện, đường đi, vị trí", "Chủ đề 5: Phương tiện giao thông, Chỉ đường, Giới từ nơi chốn, Đọc: chỉ đường, bản đồ, sơ đồ"],
+    ["Đọc: Document 3", "Giờ mở cửa, giá, thực đơn", "Chủ đề 4: Tiền và giá, Rau và quả, Đọc hiểu theo chủ đề • Chủ đề 5: Biển báo"],
+    ["Đọc: Document 4", "Tả nhà, tả phòng, tin cho thuê", "Chủ đề 6: Các phòng trong nhà, Đồ đạc phòng khách, phòng ngủ, Giới từ vị trí, Đọc: rao vặt, quảng cáo"],
+    ["Viết: phiếu", "Thông tin cá nhân, nhà ở, món ăn", "Chủ đề 1: Thông tin cá nhân trên phiếu • Chủ đề 4: Sở thích ăn uống • Chủ đề 6: Loại nhà ở"],
+    ["Viết: tin nhắn, tả nơi ở", "Il y a, tính từ, màu sắc", "Chủ đề 6: Il y a + mạo từ, Tính từ màu sắc và hợp giống, Tính từ miêu tả nhà, Viết bài 2: tin nhắn tả nhà"],
+    ["Viết: tin nhắn, chỉ đường và mời", "Mệnh lệnh thức, au, du, mạo từ", "Chủ đề 5: Mệnh lệnh thức, à + le = au, de + le = du • Chủ đề 4: Mạo từ bộ phận du, de la, de l', des"],
+    ["Nói phần 1", "Nhà ở, khu phố, bữa ăn", "Chủ đề 4, 5, 6: Giao tiếp: hội thoại, mẫu câu, đóng vai"],
+    ["Nói phần 2", "Đặt câu hỏi", "Chủ đề 4: Combien và số 100 đến 1 000 • Chủ đề 6: Hỏi où, combien de và số tầng"],
+    ["Nói phần 3", "Mua hàng, mua vé, hỏi giá, trả tiền", "Chủ đề 4: Nói phần 3: dialogue simulé, Manger, boire, prendre, vouloir, pouvoir • Chủ đề 5: Ở nhà ga, sân bay: vé và giờ"]
+   ]
+  },
+  {
+   "loai": "bang", "traCuu": true,
+   "cot": ["Điểm", "Nhận định", "Việc nên làm"],
+   "hang": [
+    ["Dưới 40 %", "Chưa nắm chặng 2", "Học lại Phiếu tổng kết của 3 chủ đề, làm lại bài kiểm tra cuối mỗi chủ đề, rồi làm lại bài này sau 2 tuần"],
+    ["40 đến 49 %", "Gần đạt", "Ôn các bài học ứng với câu sai trong bảng trên (1 tuần), rồi làm lại bài này"],
+    ["50 đến 69 %", "Đạt", "Sang Chủ đề 7; ôn thêm kỹ năng có điểm thấp nhất"],
+    ["Từ 70 %", "Nắm chắc", "Sang Chủ đề 7, có thể học nhanh phần từ vựng"]
+   ]
+  }
+ ]
+};

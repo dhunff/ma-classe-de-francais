@@ -13,7 +13,7 @@ export const KHOI_KT1 = {
    "html": "<p><strong>Sau khi làm xong</strong>, xem lại câu sai rồi tra bảng dưới đây để biết nên ôn bài học nào.</p>"
   },
   {
-   "loai": "bang",
+   "loai": "bang", "traCuu": true,
    "cot": ["Phần", "Kiến thức kiểm tra", "Ôn lại"],
    "hang": [
     ["Đọc: Document 1", "Nghề, quốc tịch, gia đình, vật nuôi", "Chủ đề 1: Quốc gia, quốc tịch, ngôn ngữ, Nghề nghiệp • Chủ đề 2: Các thành viên trong gia đình, Vật nuôi"],
@@ -29,7 +29,7 @@ export const KHOI_KT1 = {
    ]
   },
   {
-   "loai": "bang",
+   "loai": "bang", "traCuu": true,
    "cot": ["Điểm", "Nhận định", "Việc nên làm"],
    "hang": [
     ["Dưới 40 %", "Chưa nắm chặng 1", "Học lại Phiếu tổng kết của 3 chủ đề, làm lại bài kiểm tra cuối mỗi chủ đề, rồi làm lại bài này sau 2 tuần"],

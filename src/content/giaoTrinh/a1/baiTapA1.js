@@ -896,5 +896,17 @@ export const BAI_TAP_A1 = {
       "gta1kt1vietjr",
       "gta1kt1noijr"
     ]
+  },
+  "a1-c2-kiem-tra": {
+    "TP": [
+      "gta1kt2doctp",
+      "gta1kt2viettp",
+      "gta1kt2noitp"
+    ],
+    "JR": [
+      "gta1kt2docjr",
+      "gta1kt2vietjr",
+      "gta1kt2noijr"
+    ]
   }
 };

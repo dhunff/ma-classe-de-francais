@@ -28,7 +28,7 @@ for (const f of readdirSync(thuMuc).filter((x) => /^doc.*\.js$/.test(x)).sort())
   for (const [ten, khoi] of Object.entries(mod)) {
     for (const [maBai, ds] of Object.entries(khoi)) {
       (Array.isArray(ds) ? ds : []).forEach((k, viTri) => {
-        if (k.loai !== "bang" && k.loai !== "mauCau") return;
+        if (k.traCuu || (k.loai !== "bang" && k.loai !== "mauCau")) return;
         const bang = k.loai === "mauCau" ? { ...k, cot: COT_MAU_CAU } : k;
         const n = (bang.hang || []).length;
         if (n < BANG_NGAN) return;

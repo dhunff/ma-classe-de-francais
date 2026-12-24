@@ -3,7 +3,7 @@
 Sinh bởi `node scripts/giao-trinh/ra-bai-nho.mjs` (dùng đúng phanTichBang + lapLuot của giao diện). Chỉ xét bảng từ 3 dòng.
 Chưa có giáo trình A2 trong `src/content/giaoTrinh/` nên chưa rà A2.
 
-Tổng: 228 bảng, 201 bảng có bài nhỏ, 27 bảng không có.
+Tổng: 226 bảng, 200 bảng có bài nhỏ, 26 bảng không có.
 
 | Bảng | Số dòng | Bài nhỏ | Chi tiết / lý do |
 |---|---|---|---|
@@ -215,8 +215,6 @@ Tổng: 228 bảng, 201 bảng có bài nhỏ, 27 bảng không có.
 | a1-cd9-de-viet-2 #5 (docCd9.js, KHOI_CD9) | 3 | có | bảng ngắn; ghép « Cách nói đơn giản hơn » ↔ « Muốn nói »; dạng: noi, nghe, ghep, go, lat |
 | a1-cd9-de-doc #3 (docCd9.js, KHOI_CD9) | 8 | có | bảng ngắn; ghép « Từ » ↔ « Nghĩa »; dạng: noi, nghe, ghep, go, lat |
 | a1-cd9-de-doc #5 (docCd9.js, KHOI_CD9) | 4 | có | bảng ngắn; ghép « Ví dụ » ↔ « Bẫy »; dạng: lat, noi, nghe, go |
-| a1-c1-kiem-tra #2 (docKt1.js, KHOI_KT1) | 10 | có | 1 nhóm + tổng hợp; ghép « Phần » ↔ « Kiến thức kiểm tra »; dạng: noi, nghe, ghep, go, lat |
-| a1-c1-kiem-tra #3 (docKt1.js, KHOI_KT1) | 4 | không | không có cột tiếng Pháp |
 | a1-p0-delf-la-gi #1 (docP0.js, KHOI_P0) | 6 | có | bảng ngắn; ghép « Bằng » ↔ « Trình độ CECRL »; dạng: noi, nghe, ghep, go, lat |
 | a1-p0-delf-la-gi #4 (docP0.js, KHOI_P0) | 4 | không | không có cột tiếng Pháp |
 | a1-p0-delf-la-gi #7 (docP0.js, KHOI_P0) | 5 | không | không có cột tiếng Pháp |
