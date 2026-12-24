@@ -581,6 +581,108 @@ export const BAI_TAP_A1 = {
   "a1-cd6-kiem-tra": [
     "gta1cd6kt"
   ],
+  "a1-cd7-tv-the-thao": [
+    "gta1cd7tv1"
+  ],
+  "a1-cd7-tv-nghe-thuat": [
+    "gta1cd7tv3"
+  ],
+  "a1-cd7-tv-giai-tri": [
+    "gta1cd7tv4",
+    "gta1cd7tv10"
+  ],
+  "a1-cd7-tv-so-thich": [
+    "gta1cd7tv5",
+    "gta1cd7tv11"
+  ],
+  "a1-cd7-tv-thoi-tiet": [
+    "gta1cd7tv6"
+  ],
+  "a1-cd7-tv-mua": [
+    "gta1cd7tv7"
+  ],
+  "a1-cd7-tv-dang-ky": [
+    "gta1cd7tv8"
+  ],
+  "a1-cd7-tv-cau-lac-bo": [
+    "gta1cd7tv9"
+  ],
+  "a1-cd7-np-jouer-faire": [
+    "gta1cd7np11",
+    "gta1cd7np12",
+    "gta1cd7np13",
+    "gta1cd7np14"
+  ],
+  "a1-cd7-np-aimer": [
+    "gta1cd7np21",
+    "gta1cd7np22",
+    "gta1cd7np23",
+    "gta1cd7np24"
+  ],
+  "a1-cd7-np-savoir-devoir": [
+    "gta1cd7np31",
+    "gta1cd7np32",
+    "gta1cd7np33",
+    "gta1cd7np34"
+  ],
+  "a1-cd7-np-thoi-tiet": [
+    "gta1cd7np41",
+    "gta1cd7np42",
+    "gta1cd7np43",
+    "gta1cd7np44"
+  ],
+  "a1-cd7-np-cau-hoi": [
+    "gta1cd7np51",
+    "gta1cd7np52",
+    "gta1cd7np53",
+    "gta1cd7np54"
+  ],
+  "a1-cd7-giao-tiep": {
+    "TP": [
+      "gta1cd7ht41",
+      "gta1cd7ht42"
+    ],
+    "JR": [
+      "gta1cd7ht43",
+      "gta1cd7ht44"
+    ]
+  },
+  "a1-cd7-doc-hieu": {
+    "TP": [
+      "gta1cd7dh61tp",
+      "gta1cd7dh62tp"
+    ],
+    "JR": [
+      "gta1cd7dh61jr",
+      "gta1cd7dh62jr"
+    ]
+  },
+  "a1-cd7-de-viet-2": {
+    "TP": [
+      "gta1cd7viettp1",
+      "gta1cd7viettp2",
+      "gta1cd7viettp3"
+    ],
+    "JR": [
+      "gta1cd7vietjr1",
+      "gta1cd7vietjr2",
+      "gta1cd7vietjr3"
+    ]
+  },
+  "a1-cd7-de-noi-2": {
+    "TP": [
+      "gta1cd7noi2tp"
+    ],
+    "JR": [
+      "gta1cd7noi2jr"
+    ]
+  },
+  "a1-cd7-on-lai": [
+    "gta1cd7ol1"
+  ],
+  "a1-cd7-kiem-tra": [
+    "gta1cd7kt"
+  ],
   "a1-c1-kiem-tra": {
     "TP": [
       "gta1kt1doctp",

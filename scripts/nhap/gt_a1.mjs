@@ -35,6 +35,7 @@ const CD3 = docNguon("a1_cd3.cjs");
 const CD4 = docNguon("a1_cd4.cjs");
 const CD5 = docNguon("a1_cd5.cjs");
 const CD6 = docNguon("a1_cd6.cjs");
+const CD7 = docNguon("a1_cd7.cjs");
 const KT1 = docNguon("a1_kt1.cjs");
 
 /* ── Đọc nguồn ── */
@@ -1344,6 +1345,197 @@ bt("ÔL1", "gta1cd6ol1", "a1-cd6-on-lai", "Ôn tổng hợp Chủ đề 1 đến
   CHUA_AUDIO.push("gta1cd6kt: phần A (nghe, 6 điểm) chờ audio CD6-TEST-01");
 }
 for (const [k, ma] of [["TV2", "CD6-VOC-01"], ["NA1", "CD6-PHON-01"], ["NA2", "CD6-PHON-02"], ["Dictée 5.3", "CD6-PHON-03"]]) CHUA_AUDIO.push(`CD6 ${k}: chờ audio ${ma}`);
+
+/* ===== CHỦ ĐỀ 7: Loisirs, goûts et météo ===== */
+NG = CD7; MA = "a1-cd7"; CD = "Loisirs";
+bt("TV1", "gta1cd7tv1", "a1-cd7-tv-the-thao", "Nhìn hình, chọn môn thể thao", (ex, dap) => {
+  // Hình Icons8 bộ « color », theo thứ tự đề.
+  const HINH = [16897, 16953, 12969, 33516, 16931, 16883, 16958, 16954, 16959, 16448];
+  return tuEx.abc(ex, dap).map((q, i) => ({ ...q, doc: `<img src="${I8(HINH[i])}" alt="hình ${i + 1}" width="96" height="96" />` }));
+}, { consigne: "Nhìn hình, chọn từ đúng (có mạo từ)." });
+bt("TV3", "gta1cd7tv3", "a1-cd7-tv-nghe-thuat", "Nghệ sĩ nào, việc gì?", "dien");
+bt("TV4", "gta1cd7tv4", "a1-cd7-tv-giai-tri", "Đi đâu, làm gì?", "abc");
+bt("TV10", "gta1cd7tv10", "a1-cd7-tv-giai-tri", "Tìm từ lạc nhóm", (ex, dap) => ex.items.map((it, i) => { const d = dapAn(dap)[i]; return qcm("Từ nào lạc nhóm?", tron(it).split(" • "), d.v, loiGiai(d.v, d.chu)); }),
+  { consigne: "Chọn từ lạc nhóm." });
+bt("TV5", "gta1cd7tv5", "a1-cd7-tv-so-thich", "Thích đến mức nào?", "abc");
+bt("TV11", "gta1cd7tv11", "a1-cd7-tv-so-thich", "Thời gian rảnh của em", (ex, dap) => [viet(tron(ex.instr), mauViet(dap))]);
+bt("TV6", "gta1cd7tv6", "a1-cd7-tv-thoi-tiet", "Trời thế nào?", (ex, dap) => {
+  const HINH = [15352, 15360, 15356, "pLiaaoa41R9n", 15346, 15341, "7q580FH1Tah7", "urESu1vxT0eG"];
+  return tuEx.abc(ex, dap).map((q, i) => ({ ...q, doc: `<img src="${I8(HINH[i])}" alt="hình ${i + 1}" width="96" height="96" />` }));
+}, { consigne: "Nhìn hình, chọn câu đúng." });
+bt("TV7", "gta1cd7tv7", "a1-cd7-tv-mua", "Mùa nào, tháng nào?", "dien");
+bt("TV8", "gta1cd7tv8", "a1-cd7-tv-dang-ky", "Ở quầy câu lạc bộ", "abc", { dt: "TP" });
+bt("TV9", "gta1cd7tv9", "a1-cd7-tv-cau-lac-bo", "Trại hè của Tom", "dien", { dt: "JR" });
+
+bt("NP1.1", "gta1cd7np11", "a1-cd7-np-jouer-faire", "Chọn giới từ đúng", chonXoay);
+bt("NP1.2", "gta1cd7np12", "a1-cd7-np-jouer-faire", "Điền giới từ và mạo từ", "dien");
+bt("NP1.3", "gta1cd7np13", "a1-cd7-np-jouer-faire", "Jouer hay faire?", "dien", { them: { 2: ["fais"], 9: ["faisons"] } });
+bt("NP1.4", "gta1cd7np14", "a1-cd7-np-jouer-faire", "Gia đình em chơi gì?", (ex, dap) => [viet(tron(ex.instr), mauViet(dap))]);
+
+bt("NP2.1", "gta1cd7np21", "a1-cd7-np-aimer", "Chọn từ đúng sau aimer", chonXoay);
+bt("NP2.2", "gta1cd7np22", "a1-cd7-np-aimer", "Moi aussi hay moi non plus?", "dien");
+bt("NP2.3", "gta1cd7np23", "a1-cd7-np-aimer", "Từ danh từ sang động từ", "dien", { consigne: "Thay danh từ bằng động từ nguyên mẫu." });
+bt("NP2.4", "gta1cd7np24", "a1-cd7-np-aimer", "Thích và ghét", (ex, dap) => [viet(tron(ex.instr), mauViet(dap))]);
+
+bt("NP3.1", "gta1cd7np31", "a1-cd7-np-savoir-devoir", "Chọn dạng đúng của động từ", chonXoay);
+bt("NP3.2", "gta1cd7np32", "a1-cd7-np-savoir-devoir", "Chia savoir, devoir, pouvoir", "dien");
+bt("NP3.3", "gta1cd7np33", "a1-cd7-np-savoir-devoir", "Savoir, pouvoir hay devoir?", "dien", { them: { 8: ["pouvez"] } });
+bt("NP3.4", "gta1cd7np34", "a1-cd7-np-savoir-devoir", "Biết, có thể, phải", (ex, dap) => [viet(tron(ex.instr), mauViet(dap))]);
+
+bt("NP4.1", "gta1cd7np41", "a1-cd7-np-thoi-tiet", "Il fait hay il y a?", chonXoay);
+bt("NP4.2", "gta1cd7np42", "a1-cd7-np-thoi-tiet", "Hoàn thành bản tin thời tiết", "dien");
+bt("NP4.3", "gta1cd7np43", "a1-cd7-np-thoi-tiet", "Viết ở phủ định", "dien");
+bt("NP4.4", "gta1cd7np44", "a1-cd7-np-thoi-tiet", "Thời tiết nơi em ở", (ex, dap) => [viet(tron(ex.instr), mauViet(dap))]);
+
+bt("NP5.1", "gta1cd7np51", "a1-cd7-np-cau-hoi", "Chọn từ để hỏi", chonXoay);
+bt("NP5.2", "gta1cd7np52", "a1-cd7-np-cau-hoi", "Quel, quelle, quels, quelles", "dien");
+bt("NP5.3", "gta1cd7np53", "a1-cd7-np-cau-hoi", "Tìm câu hỏi", "dien", { consigne: "Điền từ để hỏi. Phần được hỏi nằm trong « ».", them: { 1: ["Quel jour"] } });
+bt("NP5.4", "gta1cd7np54", "a1-cd7-np-cau-hoi", "Phỏng vấn một người bạn mới", (ex, dap) => [viet(tron(ex.instr), mauViet(dap))]);
+
+ht("HT 4.1", "gta1cd7ht41", /^4\.1/, "Hội thoại: rủ bạn đi xem ca nhạc", "TP", () => [
+  dien("Le concert est quel jour ?", ["Samedi soir", "samedi", "le samedi", "le samedi soir"]),
+  qcmXoay("C'est quelle musique ?", ["Du jazz.", "Du rock.", "De la musique classique."], 0),
+  dien("Le concert commence à quelle heure ?", ["À 20 h 30", "20 h 30", "20h30", "à 20h30"]),
+  qcmXoay("S'il pleut, le concert est où ?", ["Dans la salle des fêtes.", "Dans le parc.", "Chez Mathieu."], 0),
+  dien("De quel instrument joue la sœur de Hạnh ?", ["Du saxophone", "le saxophone", "saxophone", "elle joue du saxophone"])]);
+ht("HT 4.2", "gta1cd7ht42", /^4\.2/, "Hội thoại: đăng ký lớp bơi", "TP", () => [
+  dien("Dũng veut s'inscrire à quel cours ?", ["Un cours de natation", "natation", "la natation", "cours de natation", "au cours de natation"]),
+  qcmXoay("Pourquoi est-ce que Dũng ne peut pas venir le mardi ?", ["Il doit travailler.", "Le cours est complet.", "Il ne sait pas nager."], 0),
+  dien("Il choisit quel jour ?", ["Le samedi", "samedi"]),
+  dien("Quel est le tarif pour trois mois ?", ["120 euros", "120 €", "120€", "120", "cent vingt euros"]),
+  qcmXoay("Qu'est-ce que Dũng doit apporter ?", ["Un maillot de bain, une serviette et un bonnet.", "Un ballon et des chaussures de sport.", "Une bouteille d'eau et un parapluie."], 0)]);
+ht("HT 4.3", "gta1cd7ht43", /^4\.3/, "Hội thoại: sở thích của hai bạn mới quen", "JR", () => [
+  qcmXoay("Où sont Emma et Phong ?", ["En colonie de vacances.", "Au collège.", "À la piscine."], 0),
+  qcmXoay("Quels sports fait Phong ?", ["Du basket et du skate.", "Du foot et du judo.", "Du basket et de la natation."], 0),
+  dien("De quel instrument joue Emma ?", ["De la batterie", "la batterie", "batterie", "elle joue de la batterie"]),
+  qcm("Est-ce qu'Emma aime les jeux vidéo ?", ["Oui, beaucoup.", "Non, pas du tout.", "Oui, un peu."], 1),
+  dien("Qu'est-ce que Phong et Emma aiment tous les deux ?", ["Les mangas", "mangas", "lire des mangas", "des mangas"])]);
+ht("HT 4.4", "gta1cd7ht44", /^4\.4/, "Hội thoại: trời mưa thì làm gì?", "JR", () => [
+  qcmXoay("Quel temps fait-il aujourd'hui ?", ["Il pleut et il y a du vent.", "Il fait beau.", "Il neige et il fait froid."], 0),
+  qcmXoay("Pourquoi est-ce que Vy ne peut pas sortir demain ?", ["Elle doit aller chez sa tante.", "Elle doit faire ses devoirs.", "Elle est malade."], 0),
+  qcmXoay("Pourquoi est-ce que Vy ne veut pas aller à la patinoire ?", ["Elle n'aime pas le froid.", "C'est trop cher.", "La patinoire est fermée."], 0),
+  dien("Le film est à quelle heure ?", ["À 15 h 20", "15 h 20", "15h20", "à 15h20"]),
+  dien("Où est le rendez-vous ?", ["Devant le cinéma", "devant le ciné", "au cinéma"])]);
+
+dh("6.1 [TP]", "gta1cd7dh61tp", /^6\.1 \[TP\]/, "Đọc: chương trình nhà văn hoá", "TP", () => [
+  dien("Le film est quel jour ?", ["Le mercredi 4 mars", "mercredi 4 mars", "mercredi", "le 4 mars", "4 mars", "le mercredi"]),
+  dien("Un enfant paie combien pour le film ?", ["4 €", "4 euros", "4€", "4", "quatre euros"]),
+  qcmXoay("Qui joue Mozart ?", ["L'orchestre des jeunes.", "Claire Aubry.", "Marco."], 0),
+  qcmXoay("Qu'est-ce qu'il faut faire pour aller au concert ?", ["Réserver par téléphone.", "Payer 6 euros.", "Apporter des chaussures confortables."], 0),
+  qcm("Vrai ou faux : on peut voir l'exposition le lundi.", ["Vrai : « de 10 h à 18 h ».", "Faux : « tous les jours sauf le lundi »."], 1),
+  qcmXoay("Que montre l'exposition ?", ["Des photos.", "Des peintures.", "Des instruments de musique."], 0),
+  dien("Le cours de danse finit à quelle heure ?", ["À 20 h", "20 h", "20h", "à 20h", "vingt heures", "à vingt heures"]),
+  dien("Qu'est-ce qu'il faut apporter au cours de danse ?", ["Des chaussures confortables", "des chaussures", "chaussures confortables", "chaussures"])]);
+dh("6.1 [JR]", "gta1cd7dh61jr", /^6\.1 \[JR\]/, "Đọc: câu lạc bộ ở trường", "JR", () => [
+  dien("Le club théâtre est quel jour ?", ["Le lundi", "lundi"]),
+  dien("Le club échecs est où ?", ["Au CDI", "CDI", "le CDI"]),
+  dien("Il y a combien de places à l'atelier cuisine ?", ["12", "12 places", "douze", "douze places"]),
+  dien("Qu'est-ce qu'il faut apporter à l'atelier cuisine ?", ["Un tablier", "tablier"]),
+  qcmXoay("Où est-ce qu'on joue au ping-pong quand il pleut ?", ["Au gymnase.", "Dans la cour.", "À la cantine."], 0),
+  qcm("Vrai ou faux : il faut payer pour les clubs.", ["Vrai : « il y a seulement 12 places ».", "Faux : « Les clubs sont gratuits »."], 1),
+  dien("Il faut s'inscrire avant quelle date ?", ["Avant le 25 septembre", "le 25 septembre", "25 septembre"])]);
+dh("6.2 [TP]", "gta1cd7dh62tp", /^6\.2 \[TP\]/, "Đọc: bưu thiếp từ Bretagne", "TP", () => [
+  dien("Nathalie est en vacances dans quelle région ?", ["En Bretagne", "Bretagne", "la Bretagne"]),
+  qcmXoay("Quel temps fait-il le matin ?", ["Il y a du brouillard et il fait frais.", "Il fait beau et chaud.", "Il y a un orage."], 0),
+  dien("Quel sport fait Thomas ?", ["Du vélo", "vélo", "le vélo", "il fait du vélo"]),
+  dien("Quelle activité fait Nathalie ?", ["De la peinture", "la peinture", "peinture", "des cours de peinture", "elle fait de la peinture"]),
+  qcmXoay("Comment est l'eau ?", ["Froide.", "Chaude.", "Sale."], 0),
+  qcmXoay("Qu'est-ce qu'ils font quand il pleut ?", ["Ils visitent des musées ou ils mangent des crêpes.", "Ils font du vélo.", "Ils restent sur la plage."], 0),
+  qcmXoay("Qu'est-ce qu'ils font demain ?", ["Une excursion en bateau.", "Un pique-nique.", "Un concert."], 0),
+  dien("Ils rentrent quel jour ?", ["Le 22 août", "22 août", "le vingt-deux août"])]);
+dh("6.2 [JR]", "gta1cd7dh62jr", /^6\.2 \[JR\]/, "Đọc: thư từ trại hè", "JR", () => [
+  qcmXoay("Où est Jade ?", ["En colo, à la montagne.", "Chez Mai.", "À la mer, avec ses parents."], 0),
+  dien("Il y a combien d'animateurs ?", ["Quatre", "4", "quatre animateurs", "4 animateurs"]),
+  dien("Avec qui Jade dort sous la tente ?", ["Avec Zoé et Inaya", "Zoé et Inaya", "avec Inaya et Zoé", "Inaya et Zoé"]),
+  dien("Quel atelier fait Jade ?", ["Du théâtre", "théâtre", "le théâtre", "l'atelier théâtre"]),
+  qcmXoay("Quel temps fait-il la nuit ?", ["Il fait très froid.", "Il fait chaud.", "Il pleut toujours."], 0),
+  qcmXoay("Qu'est-ce que Jade n'aime pas trop ?", ["La cuisine de la cantine.", "L'accrobranche.", "Les ateliers."], 0),
+  dien("Jade rentre quel jour ?", ["Samedi", "le samedi"])]);
+
+/* Luyện đề Viết bài 2 (7.1): sáu đề tin nhắn, bưu thiếp, mỗi đề một câu tự luận kèm bài mẫu. */
+{
+  const deViet = (re, dt, id, ten) => {
+    const [de, mau] = vanSau(NG, re);
+    if (!/^Bài mẫu:/.test(mau || "")) throw new Error("Đề viết thiếu bài mẫu " + re);
+    const bai = mau.replace(/^Bài mẫu:\s*/, "");
+    const soTu = bai.split(/\s+/).filter((x) => /[a-zà-ÿœ0-9]/i.test(x)).length;
+    if (soTu < 40) throw new Error(`Bài mẫu ${id} chỉ có ${soTu} từ`);
+    them({ id, bai: "a1-cd7-de-viet-2", dt, ten: `${CD} · ${ten}`, cau: () => [viet(de, bai)],
+      consigne: "Viết ít nhất 40 từ: lời chào, trả lời đủ các ý của đề, lời kết và tên." });
+  };
+  deViet(/^Đề 1 \[TP\]/, "TP", "gta1cd7viettp1", "Viết bài 2: bưu thiếp từ bãi biển");
+  deViet(/^Đề 2 \[TP\]/, "TP", "gta1cd7viettp2", "Viết bài 2: rủ bạn đi xem ca nhạc");
+  deViet(/^Đề 3 \[TP\]/, "TP", "gta1cd7viettp3", "Viết bài 2: tìm bạn chơi thể thao");
+  deViet(/^Đề 1 \[JR\]/, "JR", "gta1cd7vietjr1", "Viết bài 2: bưu thiếp từ trại hè");
+  deViet(/^Đề 2 \[JR\]/, "JR", "gta1cd7vietjr2", "Viết bài 2: từ chối và đề nghị việc khác");
+  deViet(/^Đề 3 \[JR\]/, "JR", "gta1cd7vietjr3", "Viết bài 2: làm quen bạn thư");
+}
+
+/* Luyện đề Nói phần 2 (7.2): ghi âm, rút 6 trong 12 thẻ mỗi lượt. Thẻ KHÔNG trùng sáu thẻ mẫu ở trang bài học. */
+{
+  const noi2 = (id, dt, ten, the) => {
+    if (the.length !== 12) throw new Error(id + " phải đủ 12 thẻ");
+    them({ id, bai: "a1-cd7-de-noi-2", dt, ghiAm: true, bocThe: { tien: "Phần 2.", so: 6 }, ten: `${CD} · ${ten}`,
+      consigne: "Bạn rút 6 thẻ. Với mỗi thẻ, ghi âm một câu hỏi đầy đủ cho giám khảo: có động từ, dùng « vous », đổi từ để hỏi giữa các thẻ. Bấm Làm lại để rút thẻ khác.",
+      cau: () => the.map(([t, m]) => viet(`Phần 2. Posez une question à l'examinateur avec la carte : « ${t} »`, m)) });
+  };
+  noi2("gta1cd7noi2tp", "TP", "Nói phần 2: 12 thẻ người lớn", [
+    ["Musique ?", "Quelle musique est-ce que vous écoutez ?"],
+    ["Cinéma ?", "Combien de fois par mois est-ce que vous allez au cinéma ?"],
+    ["Vacances ?", "Où est-ce que vous partez en vacances ?"],
+    ["Restaurant ?", "Avec qui est-ce que vous allez au restaurant ?"],
+    ["Hiver ?", "Qu'est-ce que vous faites en hiver ?"],
+    ["Week-end ?", "Qu'est-ce que vous faites le week-end ?"],
+    ["Voyage ?", "Est-ce que vous aimez voyager en train ?"],
+    ["Cuisine ?", "Est-ce que vous savez cuisiner ?"],
+    ["Pluie ?", "Qu'est-ce que vous faites quand il pleut ?"],
+    ["Concert ?", "Quand est-ce que vous allez à un concert ?"],
+    ["Travail ?", "Comment est-ce que vous allez au travail ?"],
+    ["Internet ?", "Combien de temps par jour est-ce que vous surfez sur Internet ?"]]);
+  noi2("gta1cd7noi2jr", "JR", "Nói phần 2: 12 thẻ Junior", [
+    ["Jeux vidéo ?", "Est-ce que vous jouez aux jeux vidéo ?"],
+    ["Animal ?", "Quel est votre animal préféré ?"],
+    ["Vélo ?", "Quand est-ce que vous faites du vélo ?"],
+    ["Danse ?", "Est-ce que vous savez danser ?"],
+    ["Plage ?", "Avec qui est-ce que vous allez à la plage ?"],
+    ["Neige ?", "Est-ce que vous aimez la neige ?"],
+    ["Chanson ?", "Quelle est votre chanson préférée ?"],
+    ["Anniversaire ?", "Qu'est-ce que vous faites pour votre anniversaire ?"],
+    ["Photo ?", "Où est-ce que vous prenez des photos ?"],
+    ["Guitare ?", "Est-ce que vous jouez de la guitare ?"],
+    ["Samedi ?", "Qu'est-ce que vous faites le samedi ?"],
+    ["Bande dessinée ?", "Pourquoi est-ce que vous aimez les bandes dessinées ?"]]);
+}
+
+bt("ÔL1", "gta1cd7ol1", "a1-cd7-on-lai", "Ôn tổng hợp Chủ đề 1 đến 6", (ex, dap) => {
+  const d = dapAn(dap);
+  return ex.items.map((it, i) => {
+    const s = tron(it);
+    if ((s.match(/___/g) || []).length !== 1) throw new Error("ÔL1 CD7 câu nhiều ô: " + s);
+    return dienHoacChon(s, d[i].v);
+  });
+}, { consigne: "Complétez. Mỗi câu một chỗ trống." });
+
+/* Bài kiểm tra cuối chủ đề 7: B, C, D (25 phút). Phần A (nghe) chờ audio. */
+{
+  const B = exSau(/^B\. Từ vựng và ngữ pháp/);
+  const dB = ["au", "de la", "de", "nager", "sais", "pleut", "Il y a", "Quelle", "plus"];
+  if (B.items.length !== dB.length) throw new Error("KT CD7 phần B đổi số câu");
+  them({ id: "gta1cd7kt", bai: "a1-cd7-kiem-tra", ten: `${CD} · Bài kiểm tra cuối chủ đề`, timeLimit: 25,
+    consigne: "Ba phần: Từ vựng và ngữ pháp, Đọc (văn bản bên trên), Viết. Đạt từ 50% thì sang phần tiếp theo.",
+    van: `<p><strong>Phần C.</strong> ${vanSau(NG, /^C\. Đọc/)[0]}</p>`,
+    cau: () => [
+      ...B.items.map((it, i) => dienHoacChon(`Từ vựng và ngữ pháp. ${tron(it)}`, dB[i])),
+      dien("Đọc. Avec qui est Maxime ?", ["Avec son cousin", "son cousin", "cousin"]),
+      qcmXoay("Đọc. Quel temps fait-il ?", ["Il neige et il fait très froid.", "Il pleut et il y a du vent.", "Il fait beau et chaud."], 0),
+      dien("Đọc. Quel sport apprend Maxime ?", ["Le ski", "du ski", "ski"]),
+      qcmXoay("Đọc. Qu'est-ce qu'ils font le soir ?", ["Ils jouent aux échecs.", "Ils vont à la patinoire.", "Ils prennent un cours."], 0),
+      dien("Đọc. Maxime rentre quel jour ?", ["Le 3 janvier", "3 janvier", "le trois janvier"]),
+      viet("Viết. Vous écrivez un message à un(e) ami(e) pour proposer une activité ce week-end : quelle activité, quand, où, et pourquoi vous aimez cette activité. (40 mots minimum)"),
+    ] });
+  CHUA_AUDIO.push("gta1cd7kt: phần A (nghe, 6 điểm) chờ audio CD7-TEST-01");
+}
+for (const [k, ma] of [["TV2", "CD7-VOC-01"], ["NA1", "CD7-PHON-01"], ["NA2", "CD7-PHON-02"], ["Dictée 5.3", "CD7-PHON-03"]]) CHUA_AUDIO.push(`CD7 ${k}: chờ audio ${ma}`);
 
 /* ── Bài kiểm tra giữa chặng 1 (a1_kt1.cjs) ──
  * Ba bài mỗi phiên bản: Đọc (30 phút, 25 đơn vị như barème: câu 2 điểm có heSo 2), Viết (phiếu +

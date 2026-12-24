@@ -890,13 +890,13 @@ T(["Từ nối", "Nghĩa", "Ví dụ"], [
   ["parce que", "bởi vì", "J'aime ma chambre parce qu'elle est calme."],
 ], W3);
 H3("Lưới chấm (15 điểm)");
+P("Năm tiêu chí, mỗi tiêu chí 3 điểm, chấm theo bốn mức 0, 0,5, 2 hoặc 3 (xem Phần 0).");
 T(["Tiêu chí", "Điểm", "Áp dụng cho đề này"], [
-  ["Làm đúng yêu cầu", "0 đến 1", "Đúng dạng tin nhắn, đúng chủ đề, từ 40 từ"],
-  ["Lời chào, lời kết", "0 đến 1", "Có lời chào, lời kết, ký tên; dùng tu hoặc vous cho đúng"],
-  ["Kể và tả", "0 đến 4", "Đủ các ý đề hỏi: nhà ở đâu, có gì, thấy thế nào"],
-  ["Từ vựng và chính tả", "0 đến 3", "Tên phòng, đồ đạc, màu, tính từ"],
-  ["Ngữ pháp", "0 đến 4", "il y a, giới từ vị trí, hợp giống, chia động từ"],
-  ["Mạch lạc", "0 đến 2", "Có từ nối: et, mais, aussi, parce que"],
+  ["Làm đúng nhiệm vụ", "0 / 0,5 / 2 / 3", "Đủ các ý đề hỏi, đúng dạng tin nhắn, đủ độ dài"],
+  ["Mạch lạc, liên kết", "0 / 0,5 / 2 / 3", "Có từ nối: et, mais, aussi, parce que"],
+  ["Phù hợp giao tiếp", "0 / 0,5 / 2 / 3", "Có lời chào, lời kết, ký tên; dùng tu hoặc vous cho đúng"],
+  ["Từ vựng", "0 / 0,5 / 2 / 3", "Tên phòng, đồ đạc, màu, tính từ, viết đúng chính tả từ quen"],
+  ["Ngữ pháp", "0 / 0,5 / 2 / 3", "il y a, giới từ vị trí, hợp giống, chia động từ"],
 ], W3);
 H3("Đề 1 [TP]");
 P("_Vous avez un nouvel appartement. Vous écrivez un message à votre ami français, Paul. Vous décrivez l'appartement (les pièces, les meubles, le quartier) et vous invitez Paul à dîner. (40 mots minimum)_");

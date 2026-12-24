@@ -93,6 +93,18 @@ const CAU_HINH = {
       8: "a1-cd6-on-lai", 9: "a1-cd6-kiem-tra", 10: "a1-cd6-tu-danh-gia", 11: "a1-cd6-tong-ket", 12: null, 13: null,
     },
   },
+  cd7: {
+    nguon: "a1_cd7.cjs", ten: "KHOI_CD7",
+    ban: {
+      0: null,
+      "2.1": "a1-cd7-tv-the-thao", "2.2": "a1-cd7-tv-nghe-thuat", "2.3": "a1-cd7-tv-giai-tri", "2.4": "a1-cd7-tv-so-thich", "2.5": "a1-cd7-tv-thoi-tiet",
+      "2.6": "a1-cd7-tv-mua", "2.7": "a1-cd7-tv-dang-ky", "2.8": "a1-cd7-tv-cau-lac-bo", "2.9": null,
+      "3.1": "a1-cd7-np-jouer-faire", "3.2": "a1-cd7-np-aimer", "3.3": "a1-cd7-np-savoir-devoir", "3.4": "a1-cd7-np-thoi-tiet", "3.5": "a1-cd7-np-cau-hoi",
+      4: "a1-cd7-giao-tiep", 5: "a1-cd7-ngu-am", 6: "a1-cd7-doc-hieu",
+      "7.1": "a1-cd7-de-viet-2", "7.2": "a1-cd7-de-noi-2",
+      8: "a1-cd7-on-lai", 9: "a1-cd7-kiem-tra", 10: "a1-cd7-tu-danh-gia", 11: "a1-cd7-tong-ket", 12: null, 13: null,
+    },
+  },
 };
 
 const ma = process.argv[2];

@@ -152,4 +152,18 @@ export const HOI_NGU_PHAP = {
     ["Khoa", "Orange ! Avec deux coussins orange.", "Cam! Thêm hai cái gối cam nữa."],
     ["Lucie", "Ça va être très joli !", "Sẽ đẹp lắm đây!"],
   ]),
+  "a1-cd7-np-jouer-faire": hoi("Hội thoại mẫu: ai chơi gì?", [
+    ["Pauline", "Ton frère joue du violon ?", "Anh trai bạn chơi vi-ô-lông à?"],
+    ["Dương", "Non, il joue du piano. Et il joue aussi au tennis.", "Không, anh ấy chơi piano. Anh ấy còn chơi quần vợt nữa."],
+    ["Pauline", "Et toi, tu fais quoi ?", "Còn bạn, bạn chơi gì?"],
+    ["Dương", "Je fais du yoga et de la danse. Je ne fais pas de tennis.", "Mình tập yoga và nhảy. Mình không chơi quần vợt."],
+    ["Pauline", "Tu joues aux cartes ? On commence une partie !", "Bạn chơi bài không? Bọn mình bắt đầu một ván đây!"],
+  ]),
+  "a1-cd7-np-thoi-tiet": hoi("Hội thoại mẫu: đi biển hay ở nhà?", [
+    ["Simon", "Il fait quel temps ce matin ?", "Sáng nay trời thế nào?"],
+    ["Yến", "Il y a du soleil, mais il y a aussi beaucoup de vent.", "Có nắng, nhưng cũng nhiều gió."],
+    ["Simon", "Il fait combien ?", "Bao nhiêu độ?"],
+    ["Yến", "Il fait 19 degrés. Moi, j'ai un peu froid.", "19 độ. Mình thấy hơi lạnh."],
+    ["Simon", "Quand il y a du vent, on ne va pas à la plage. On va au musée ?", "Khi có gió thì đừng ra biển. Mình đi bảo tàng nhé?"],
+  ]),
 };

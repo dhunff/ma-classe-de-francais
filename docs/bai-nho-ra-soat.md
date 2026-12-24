@@ -3,7 +3,7 @@
 Sinh bởi `node scripts/giao-trinh/ra-bai-nho.mjs` (dùng đúng phanTichBang + lapLuot của giao diện). Chỉ xét bảng từ 3 dòng.
 Chưa có giáo trình A2 trong `src/content/giaoTrinh/` nên chưa rà A2.
 
-Tổng: 154 bảng, 130 bảng có bài nhỏ, 24 bảng không có.
+Tổng: 179 bảng, 153 bảng có bài nhỏ, 26 bảng không có.
 
 | Bảng | Số dòng | Bài nhỏ | Chi tiết / lý do |
 |---|---|---|---|
@@ -140,7 +140,32 @@ Tổng: 154 bảng, 130 bảng có bài nhỏ, 24 bảng không có.
 | a1-cd6-ngu-am #8 (docCd6.js, KHOI_CD6) | 10 | có | 3 nhóm + tổng hợp; ô gộp: từ ↔ nghĩa trong ô; dạng: noi, xep, nghe, ghep, go, lat; xếp theo cot |
 | a1-cd6-de-doc #3 (docCd6.js, KHOI_CD6) | 4 | có | bảng ngắn; ghép « Ví dụ » ↔ « Bẫy »; dạng: noi, nghe, ghep, go, lat |
 | a1-cd6-de-viet-2 #3 (docCd6.js, KHOI_CD6) | 4 | có | bảng ngắn; ghép « Từ nối » ↔ « Nghĩa »; dạng: noi, dien, nghe, ghep, go, lat; có câu ví dụ |
-| a1-cd6-de-viet-2 #5 (docCd6.js, KHOI_CD6) | 6 | không | dưới 2 dòng vừa có tiếng Pháp vừa có ô ghép |
+| a1-cd6-de-viet-2 #5 (docCd6.js, KHOI_CD6) | 5 | không | dưới 2 dòng vừa có tiếng Pháp vừa có ô ghép |
+| a1-cd7-tv-the-thao #1 (docCd7.js, KHOI_CD7) | 20 | có | 4 nhóm + tổng hợp; ghép « Từ » ↔ « Nghĩa »; dạng: noi, nghe, ghep, go, lat, xep, dien; xếp theo maoTu; có câu ví dụ |
+| a1-cd7-tv-nghe-thuat #1 (docCd7.js, KHOI_CD7) | 16 | có | 3 nhóm + tổng hợp; ghép « Từ » ↔ « Nghĩa »; dạng: noi, xep, nghe, ghep, go, lat, dien; xếp theo maoTu; có câu ví dụ |
+| a1-cd7-tv-giai-tri #1 (docCd7.js, KHOI_CD7) | 19 | có | 4 nhóm + tổng hợp; ghép « Từ » ↔ « Nghĩa »; dạng: noi, nghe, dien, ghep, go, lat; có câu ví dụ |
+| a1-cd7-tv-so-thich #1 (docCd7.js, KHOI_CD7) | 8 | có | bảng ngắn; ghép « Cách nói » ↔ « Mức độ »; dạng: noi, dien, nghe, ghep, go, lat; có câu ví dụ |
+| a1-cd7-tv-so-thich #3 (docCd7.js, KHOI_CD7) | 9 | có | 2 nhóm + tổng hợp; ghép « Từ » ↔ « Nghĩa »; dạng: noi, dien, nghe, ghep, go, lat; có câu ví dụ |
+| a1-cd7-tv-thoi-tiet #1 (docCd7.js, KHOI_CD7) | 18 | có | 3 nhóm + tổng hợp; ghép « Câu » ↔ « Nghĩa »; dạng: noi, dien, nghe, ghep, go, lat; có câu ví dụ |
+| a1-cd7-tv-mua #1 (docCd7.js, KHOI_CD7) | 4 | có | bảng ngắn; ghép « Mùa » ↔ « Nghĩa »; dạng: noi, nghe, xep, ghep, go, lat; xếp theo haiCot |
+| a1-cd7-tv-mua #2 (docCd7.js, KHOI_CD7) | 8 | có | bảng ngắn; ghép « Từ » ↔ « Nghĩa »; dạng: noi, dien, nghe, ghep, go, lat; có câu ví dụ |
+| a1-cd7-tv-dang-ky #1 (docCd7.js, KHOI_CD7) | 15 | có | 3 nhóm + tổng hợp; ghép « Từ » ↔ « Nghĩa »; dạng: noi, dien, nghe, ghep, go, lat; có câu ví dụ |
+| a1-cd7-tv-cau-lac-bo #1 (docCd7.js, KHOI_CD7) | 15 | có | 3 nhóm + tổng hợp; ghép « Từ » ↔ « Nghĩa »; dạng: noi, nghe, ghep, go, lat, dien; có câu ví dụ |
+| a1-cd7-np-jouer-faire #4 (docCd7.js, KHOI_CD7) | 3 | có | bảng ngắn; ghép « Mẫu » ↔ « Dùng với »; dạng: noi, nghe, ghep, go, lat |
+| a1-cd7-np-aimer #4 (docCd7.js, KHOI_CD7) | 4 | có | bảng ngắn; ghép « Ví dụ » ↔ « Mẫu »; dạng: noi, nghe, ghep, go, lat |
+| a1-cd7-np-savoir-devoir #4 (docCd7.js, KHOI_CD7) | 6 | có | 3 nhóm + tổng hợp; chia động từ: « động từ · chủ ngữ » ↔ dạng chia; dạng: noi, nghe, xep, ghep, go, lat; xếp theo cot |
+| a1-cd7-np-thoi-tiet #4 (docCd7.js, KHOI_CD7) | 3 | có | bảng ngắn; ghép « Mẫu » ↔ « Theo sau là »; dạng: noi, nghe, dien, ghep, go, lat; có câu ví dụ |
+| a1-cd7-np-cau-hoi #4 (docCd7.js, KHOI_CD7) | 9 | có | 2 nhóm + tổng hợp; ghép « Từ để hỏi » ↔ « Muốn hỏi »; dạng: noi, dien, nghe, ghep, go, lat; có câu ví dụ |
+| a1-cd7-giao-tiep #5 (docCd7.js, KHOI_CD7) | 16 | có | 3 nhóm + tổng hợp; ghép « Mẫu câu » ↔ « Chức năng »; dạng: noi, nghe, ghep, go, lat |
+| a1-cd7-ngu-am #1 (docCd7.js, KHOI_CD7) | 3 | có | bảng ngắn; ghép « Ví dụ » ↔ « Âm »; dạng: lat, noi, nghe, go |
+| a1-cd7-ngu-am #3 (docCd7.js, KHOI_CD7) | 8 | có | 2 nhóm + tổng hợp; ô gộp: từ ↔ nghĩa trong ô; dạng: noi, xep, nghe, ghep, go, lat; xếp theo cot |
+| a1-cd7-ngu-am #5 (docCd7.js, KHOI_CD7) | 6 | có | bảng ngắn; ghép « Ví dụ » ↔ « Cách viết »; dạng: noi, nghe, xep, ghep, go, lat; xếp theo maoTu |
+| a1-cd7-ngu-am #7 (docCd7.js, KHOI_CD7) | 6 | có | 2 nhóm + tổng hợp; ô gộp: từ ↔ nghĩa trong ô; dạng: noi, xep, nghe, ghep, go, lat; xếp theo cot |
+| a1-cd7-de-viet-2 #2 (docCd7.js, KHOI_CD7) | 3 | có | bảng ngắn; ghép « Câu mở » ↔ « Dạng »; dạng: noi, nghe, ghep, go, lat |
+| a1-cd7-de-viet-2 #5 (docCd7.js, KHOI_CD7) | 8 | có | bảng ngắn; ghép « Mẫu câu » ↔ « Nghĩa »; dạng: noi, nghe, ghep, go, lat |
+| a1-cd7-de-viet-2 #7 (docCd7.js, KHOI_CD7) | 5 | không | không có cột tiếng Pháp |
+| a1-cd7-de-noi-2 #3 (docCd7.js, KHOI_CD7) | 6 | có | bảng ngắn; ghép « Thẻ » ↔ « Câu hỏi được »; dạng: noi, xep, nghe, ghep, go, lat, dien; xếp theo haiCot; có câu ví dụ |
+| a1-cd7-de-noi-2 #5 (docCd7.js, KHOI_CD7) | 4 | không | dưới 2 dòng vừa có tiếng Pháp vừa có ô ghép |
 | a1-c1-kiem-tra #2 (docKt1.js, KHOI_KT1) | 10 | có | 1 nhóm + tổng hợp; ghép « Phần » ↔ « Kiến thức kiểm tra »; dạng: noi, nghe, ghep, go, lat |
 | a1-c1-kiem-tra #3 (docKt1.js, KHOI_KT1) | 4 | không | không có cột tiếng Pháp |
 | a1-p0-delf-la-gi #1 (docP0.js, KHOI_P0) | 6 | có | bảng ngắn; ghép « Bằng » ↔ « Trình độ CECRL »; dạng: noi, nghe, ghep, go, lat |

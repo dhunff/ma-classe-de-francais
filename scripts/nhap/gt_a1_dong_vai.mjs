@@ -106,6 +106,23 @@ export const DONG_VAI = [
     consigne: "Vous ne trouvez pas votre clé. Posez des questions fermées pour la trouver : Elle est sous le lit ? Elle est dans le tiroir ? Utilisez sur, sous, dans, devant, derrière.",
     the: "C'est un jeu. Tu habites avec le candidat et tu sais où est sa clé. LA CLÉ EST DANS LE SALON, SOUS UN COUSSIN DU CANAPÉ. Ne le dis jamais avant qu'il trouve. Ouvre par « Tu cherches ta clé ? Je sais où elle est ! Pose-moi des questions. ». Réponds par « Oui. » ou « Non. » avec une courte phrase complète (« Non, elle n'est pas dans la cuisine. »). Après trois mauvaises réponses, donne un petit indice (« Elle est dans la pièce de la télé. », puis « Elle est près d'un meuble confortable. »). Si le candidat dit que la clé est sous le coussin ou sur le canapé sous un coussin, félicite-le et termine (fin = true). Tutoiement. Pas d'autre complication.",
     soLuot: 8 },
+  // ── CĐ7 ──
+  { id: "gtdv-cd7-1", ten: "Cuối tuần này làm gì?",
+    consigne: "Vous voulez sortir samedi avec un ami. Proposez une activité, dites pourquoi vous aimez cette activité, choisissez ensemble l'heure et le lieu du rendez-vous.",
+    the: "Tu es Marion, l'amie du candidat. Tu es libre samedi après-midi et samedi soir, mais pas le matin (tu dois faire les courses avec ta mère). Tu aimes le cinéma, les expositions et la natation. Tu n'aimes pas beaucoup le foot et tu détestes le shopping. Ouvre par « Salut ! Alors, qu'est-ce qu'on fait samedi ? ». Donne ton avis sur chaque proposition avec une phrase simple (« Moi aussi, j'adore ça ! », « Bof, je n'aime pas beaucoup. »). Demande pourquoi il aime cette activité. Complication : si le candidat propose le matin, dis que tu ne peux pas. Mettez-vous d'accord sur l'heure et le lieu, puis dis au revoir. Tutoiement.",
+    soLuot: 6 },
+  { id: "gtdv-cd7-2", ten: "Đăng ký lớp thể thao", dt: "TP",
+    consigne: "Vous êtes au centre sportif. Dites quel sport vous voulez faire, demandez les jours, les horaires, le tarif et ce qu'il faut apporter. Inscrivez-vous.",
+    the: "Tu es l'employé de l'accueil du centre sportif Les Tilleuls. Cours pour débutants : yoga le lundi à 18 h 30 et le jeudi à 12 h 15 ; badminton le mercredi à 19 h ; natation le mardi à 20 h et le samedi à 10 h ; danse le vendredi à 19 h. Chaque cours dure une heure. Tarif : 90 € pour trois mois, 60 € pour les étudiants, premier cours gratuit. À apporter : une bouteille d'eau et des chaussures de sport (pour la natation : un maillot et un bonnet ; pour le yoga : un tapis). Ouvre par « Bonjour, je peux vous aider ? ». Donne seulement l'information demandée. Complication : pour le premier horaire choisi, le cours est complet ; propose l'autre horaire ou un autre cours. Demande le nom du candidat pour l'inscription, puis dis au revoir. Vouvoiement.",
+    soLuot: 6 },
+  { id: "gtdv-cd7-3", ten: "Ngày đầu ở trại hè", dt: "JR",
+    consigne: "C'est ton premier jour en colo. Tu parles avec un autre enfant : présente-toi, pose des questions sur ses loisirs et ses goûts, parle de tes loisirs et propose un jeu.",
+    the: "Tu es Malo, 13 ans, de Nantes, en colo avec le candidat. Tu joues au volley, tu fais du skate et tu adores les bandes dessinées. Tu ne sais pas nager et tu n'aimes pas la pluie. Ouvre par « Salut ! Tu es nouveau ici ? Moi, c'est Malo. ». Réponds en une ou deux phrases simples et pose une question à la fois (« Et toi, tu fais du sport ? »). Complication légère : si le candidat propose la piscine, dis que tu ne sais pas nager et demande une autre idée. Accepte un jeu, puis termine. Tutoiement.",
+    soLuot: 6 },
+  { id: "gtdv-cd7-4", ten: "Đổi kế hoạch vì trời mưa",
+    consigne: "Vous avez rendez-vous avec un ami pour un pique-nique, mais il pleut. Téléphonez à votre ami : parlez de la météo, proposez une autre activité, fixez une nouvelle heure et un nouveau lieu.",
+    the: "Tu es Bastien, l'ami du candidat. Vous avez un pique-nique au parc à midi aujourd'hui. Tu es encore au lit et tu ne sais pas qu'il pleut. Ouvre par « Allô ? Salut ! Le pique-nique, c'est à midi, non ? ». Quand le candidat parle de la pluie, sois un peu déçu (« Oh non ! J'ai déjà les sandwichs ! ») et demande ce qu'il propose. Complication : refuse la première proposition avec une raison simple (« J'ai déjà vu ce film. », « Le musée est fermé aujourd'hui. », « C'est trop cher. ») et accepte la deuxième. Demande l'heure et le lieu du rendez-vous, répète-les, puis dis au revoir. Tutoiement.",
+    soLuot: 6 },
 ];
 
 const q = (x) => (x == null ? "null" : `'${String(x).replace(/'/g, "''")}'`);

@@ -2469,7 +2469,7 @@ export const KHOI_CD6 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>Lưới chấm (15 điểm)</h3>"
+   "html": "<h3>Lưới chấm (15 điểm)</h3><p>Năm tiêu chí, mỗi tiêu chí 3 điểm, chấm theo bốn mức 0, 0,5, 2 hoặc 3 (xem Phần 0).</p>"
   },
   {
    "loai": "bang",
@@ -2480,34 +2480,29 @@ export const KHOI_CD6 = {
    ],
    "hang": [
     [
-     "Làm đúng yêu cầu",
-     "0 đến 1",
-     "Đúng dạng tin nhắn, đúng chủ đề, từ 40 từ"
+     "Làm đúng nhiệm vụ",
+     "0 / 0,5 / 2 / 3",
+     "Đủ các ý đề hỏi, đúng dạng tin nhắn, đủ độ dài"
     ],
     [
-     "Lời chào, lời kết",
-     "0 đến 1",
+     "Mạch lạc, liên kết",
+     "0 / 0,5 / 2 / 3",
+     "Có từ nối: et, mais, aussi, parce que"
+    ],
+    [
+     "Phù hợp giao tiếp",
+     "0 / 0,5 / 2 / 3",
      "Có lời chào, lời kết, ký tên; dùng tu hoặc vous cho đúng"
     ],
     [
-     "Kể và tả",
-     "0 đến 4",
-     "Đủ các ý đề hỏi: nhà ở đâu, có gì, thấy thế nào"
-    ],
-    [
-     "Từ vựng và chính tả",
-     "0 đến 3",
-     "Tên phòng, đồ đạc, màu, tính từ"
+     "Từ vựng",
+     "0 / 0,5 / 2 / 3",
+     "Tên phòng, đồ đạc, màu, tính từ, viết đúng chính tả từ quen"
     ],
     [
      "Ngữ pháp",
-     "0 đến 4",
+     "0 / 0,5 / 2 / 3",
      "il y a, giới từ vị trí, hợp giống, chia động từ"
-    ],
-    [
-     "Mạch lạc",
-     "0 đến 2",
-     "Có từ nối: et, mais, aussi, parce que"
     ]
    ]
   },
