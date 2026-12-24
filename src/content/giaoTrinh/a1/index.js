@@ -19,12 +19,14 @@ import { KHOI_CD2 } from "./docCd2.js";
 import { KHOI_CD3 } from "./docCd3.js";
 import { KHOI_CD4 } from "./docCd4.js";
 import { KHOI_CD5 } from "./docCd5.js";
+import { KHOI_CD6 } from "./docCd6.js";
 import { KHOI_KT1 } from "./docKt1.js";
 import { BO_SUNG_CD1 } from "./boSungCd1.js";
 import { BO_SUNG_CD2 } from "./boSungCd2.js";
 import { BO_SUNG_CD3 } from "./boSungCd3.js";
 import { BO_SUNG_CD4 } from "./boSungCd4.js";
 import { BO_SUNG_CD5 } from "./boSungCd5.js";
+import { BO_SUNG_CD6 } from "./boSungCd6.js";
 import { HOI_NGU_PHAP } from "./boSungHoiNguPhap.js";
 import { BAI_TAP_A1 } from "./baiTapA1.js";
 
@@ -35,8 +37,8 @@ export const MO_GIAO_TRINH_A1 = true;
 /* Phần đọc chuyển từ file Word (scripts/giao-trinh/chuyen-doc.cjs), theo mã bài. Khối có `doiTuong`
    chỉ hiện cho bản đó. */
 /* Hội thoại mẫu + mẹo soạn thêm 11/12, nối vào cuối khối của bài (boSungCdN.js). */
-const BO_SUNG = { ...BO_SUNG_CD1, ...BO_SUNG_CD2, ...BO_SUNG_CD3, ...BO_SUNG_CD4, ...BO_SUNG_CD5 };
-const KHOI = { ...KHOI_P0, ...KHOI_CD1, ...KHOI_CD2, ...KHOI_CD3, ...KHOI_CD4, ...KHOI_CD5, ...KHOI_KT1 };
+const BO_SUNG = { ...BO_SUNG_CD1, ...BO_SUNG_CD2, ...BO_SUNG_CD3, ...BO_SUNG_CD4, ...BO_SUNG_CD5, ...BO_SUNG_CD6 };
+const KHOI = { ...KHOI_P0, ...KHOI_CD1, ...KHOI_CD2, ...KHOI_CD3, ...KHOI_CD4, ...KHOI_CD5, ...KHOI_CD6, ...KHOI_KT1 };
 
 /* Id bài tập sinh bởi scripts/nhap/gt_a1.mjs --ids (baiTapA1.js). */
 const b = (ma, nhom, ten, them = {}) => ({ ma, nhom, ten, khoi: [...(KHOI[ma] || []), ...(HOI_NGU_PHAP[ma] ? [HOI_NGU_PHAP[ma]] : []), ...(BO_SUNG[ma] || [])], baiTap: BAI_TAP_A1[ma] || [], doiTuong: null, ...them });
@@ -184,6 +186,35 @@ const CD5 = {
   ],
 };
 
+const CD6 = {
+  ma: "a1-cd6", ten: "Logement", tenVi: "Nhà ở",
+  bai: [
+    b("a1-cd6-tv-nha-o", "hoc", "Loại nhà ở"),
+    b("a1-cd6-tv-phong", "hoc", "Các phòng trong nhà"),
+    b("a1-cd6-tv-do-dac", "hoc", "Đồ đạc phòng khách, phòng ngủ"),
+    b("a1-cd6-tv-bep", "hoc", "Đồ dùng bếp và phòng tắm"),
+    b("a1-cd6-tv-mau-sac", "hoc", "Màu sắc"),
+    b("a1-cd6-tv-mieu-ta", "hoc", "Tính từ miêu tả nhà"),
+    b("a1-cd6-tv-thue-nha", "hoc", "Thuê nhà", { doiTuong: "TP" }),
+    b("a1-cd6-tv-phong-ngu", "hoc", "Phòng ngủ của tôi", { doiTuong: "JR" }),
+    b("a1-cd6-tv-lop-hoc", "hoc", "Đồ vật trong lớp học"),
+    b("a1-cd6-np-gioi-tu", "hoc", "Giới từ vị trí"),
+    b("a1-cd6-np-il-y-a", "hoc", "Il y a + mạo từ"),
+    b("a1-cd6-np-mau-sac", "hoc", "Tính từ màu sắc và hợp giống"),
+    b("a1-cd6-np-chi-dinh", "hoc", "Tính từ chỉ định ce, cet, cette, ces"),
+    b("a1-cd6-np-hoi-nha", "hoc", "Hỏi où, combien de và số tầng"),
+    b("a1-cd6-giao-tiep", "hoc", "Giao tiếp: hội thoại, mẫu câu, đóng vai"),
+    b("a1-cd6-ngu-am", "hoc", "Ngữ âm và chính tả"),
+    b("a1-cd6-doc-hieu", "hoc", "Đọc hiểu theo chủ đề"),
+    b("a1-cd6-de-doc", "luyenDe", "Đọc: rao vặt, quảng cáo"),
+    b("a1-cd6-de-viet-2", "luyenDe", "Viết bài 2: tin nhắn tả nhà"),
+    b("a1-cd6-on-lai", "tongKet", "Ôn lại Chủ đề 1 đến 5"),
+    b("a1-cd6-kiem-tra", "tongKet", "Bài kiểm tra cuối chủ đề", { loai: "kiemTra", nguongDat: 0.5 }),
+    b("a1-cd6-tu-danh-gia", "tongKet", "Tự đánh giá"),
+    b("a1-cd6-tong-ket", "tongKet", "Phiếu tổng kết"),
+  ],
+};
+
 /* Chủ đề chưa soạn: chỉ có tên, trang chủ đề hiện « Đang soạn ». */
 const cdMoi = (so, ten, tenVi) => ({ ma: `a1-cd${so}`, ten, tenVi, bai: [] });
 
@@ -205,7 +236,7 @@ export const GIAO_TRINH_A1 = {
   chang: [
     { ma: "a1-c1", ten: "Chặng 1", chuDe: [CD1, CD2, CD3],
       kiemTra: b("a1-c1-kiem-tra", "tongKet", "Kiểm tra giữa chặng 1", { loai: "kiemTra", nguongDat: 0.5, nguongKyNang: 0.2, soKyNang: 4 }) },
-    { ma: "a1-c2", ten: "Chặng 2", chuDe: [CD4, CD5, cdMoi(6, "Logement", "Nhà ở")],
+    { ma: "a1-c2", ten: "Chặng 2", chuDe: [CD4, CD5, CD6],
       kiemTra: b("a1-c2-kiem-tra", "tongKet", "Kiểm tra giữa chặng 2", { loai: "kiemTra", nguongDat: 0.5 }) },
     { ma: "a1-c3", ten: "Chặng 3", chuDe: [cdMoi(7, "Loisirs", "Giải trí"), cdMoi(8, "Vêtements, santé", "Quần áo, sức khoẻ"), cdMoi(9, "Projets", "Dự định")],
       kiemTra: b("a1-c3-kiem-tra", "tongKet", "Kiểm tra giữa chặng 3", { loai: "kiemTra", nguongDat: 0.5 }) },

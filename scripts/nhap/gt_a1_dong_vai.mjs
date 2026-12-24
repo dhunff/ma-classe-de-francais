@@ -90,6 +90,22 @@ export const DONG_VAI = [
     consigne: "Votre ami et vous avez une journée en ville. Chacun propose 3 lieux. Choisissez ensemble l'ordre des visites, le transport et le lieu de rendez-vous.",
     the: "Tu es Lucas, l'ami du candidat. La ville : musée, parc, centre commercial, cinéma, tour panoramique ; métro ligne 1 (gare, musée, tour panoramique) et ligne 2 (parc, centre commercial, cinéma). Tes 3 propositions : le musée le matin, un pique-nique au parc à midi, la tour panoramique le soir. Tu n'aimes pas le centre commercial (dis-le si le candidat le propose). Mettez-vous d'accord sur l'ordre, le métro à prendre et le lieu du rendez-vous. Tutoiement.",
     soLuot: 6 },
+  // ── CĐ6 ──
+  { id: "gtdv-cd6-1", ten: "Khoe nhà mới",
+    consigne: "Vous avez un nouveau logement. Votre ami vous téléphone. Décrivez le logement : type, étage, pièces, meubles, couleurs. Invitez votre ami.",
+    the: "Tu es Camille, l'amie du candidat. Tu téléphones pour parler de son nouveau logement. Ouvre par « Allô ! Alors, ton nouveau logement, il est comment ? ». Pose une question simple à la fois : à quel étage, combien de pièces, de quelle couleur est la chambre, qu'est-ce qu'il y a dans le salon. Montre ton enthousiasme. Si le candidat t'invite, accepte et demande l'adresse, puis dis au revoir. Tutoiement. Pas de complication.",
+    soLuot: 6 },
+  { id: "gtdv-cd6-2", ten: "Hỏi thuê căn hộ", dt: "TP",
+    consigne: "Vous téléphonez pour une petite annonce. Demandez si l'appartement est libre, le nombre de pièces, l'étage, le loyer, s'il est meublé. Prenez rendez-vous pour une visite.",
+    the: "Tu es M. Garnier, le propriétaire d'un deux-pièces à louer, rue des Acacias. Informations : 45 m², un salon et une chambre, troisième étage sans ascenseur, non meublé, cuisine équipée (frigo, four), 620 € par mois charges comprises, libre le 1er du mois prochain. Ouvre par « Allô, Garnier, bonjour. ». Donne seulement l'information demandée. Complication : le premier jour de visite proposé par le candidat ne va pas, propose jeudi à 18 h ou samedi à 10 h. Confirme le rendez-vous et dis au revoir. Vouvoiement.",
+    soLuot: 6 },
+  { id: "gtdv-cd6-3", ten: "Ở nhà bạn thư", dt: "JR",
+    consigne: "Tu arrives chez ton correspondant français. Demande où sont ta chambre, les toilettes et la salle de bains, et où mettre tes affaires. Dis ce que tu aimes dans la maison.",
+    the: "Tu es Enzo, 14 ans, le correspondant français du candidat. Plan de la maison : au rez-de-chaussée, le salon, la cuisine et les toilettes (à droite de l'entrée) ; au premier étage, ta chambre avec deux lits (le lit du candidat est à côté de la fenêtre), la chambre de tes parents et la salle de bains au bout du couloir. Les affaires vont dans l'armoire blanche. Ouvre par « Salut ! Entre, bienvenue chez moi ! Tu as des questions ? ». Réponds en une ou deux phrases simples. Complication légère : ton chat dort sur le lit du candidat, demande-lui s'il aime les chats. Tutoiement." },
+  { id: "gtdv-cd6-4", ten: "Tìm chìa khoá",
+    consigne: "Vous ne trouvez pas votre clé. Posez des questions fermées pour la trouver : Elle est sous le lit ? Elle est dans le tiroir ? Utilisez sur, sous, dans, devant, derrière.",
+    the: "C'est un jeu. Tu habites avec le candidat et tu sais où est sa clé. LA CLÉ EST DANS LE SALON, SOUS UN COUSSIN DU CANAPÉ. Ne le dis jamais avant qu'il trouve. Ouvre par « Tu cherches ta clé ? Je sais où elle est ! Pose-moi des questions. ». Réponds par « Oui. » ou « Non. » avec une courte phrase complète (« Non, elle n'est pas dans la cuisine. »). Après trois mauvaises réponses, donne un petit indice (« Elle est dans la pièce de la télé. », puis « Elle est près d'un meuble confortable. »). Si le candidat dit que la clé est sous le coussin ou sur le canapé sous un coussin, félicite-le et termine (fin = true). Tutoiement. Pas d'autre complication.",
+    soLuot: 8 },
 ];
 
 const q = (x) => (x == null ? "null" : `'${String(x).replace(/'/g, "''")}'`);
@@ -102,7 +118,10 @@ if (process.argv[1]?.endsWith("gt_a1_dong_vai.mjs")) {
     "begin;",
   ];
   const moc = Date.UTC(2026, 11, 20);
+  // --chi=gtdv-cd6: chỉ in bài có id bắt đầu bằng tiền tố đó (bài cũ đã lên production).
+  const chi = process.argv.find((x) => x.startsWith("--chi="))?.slice(6);
   for (const [i, b] of DONG_VAI.entries()) {
+    if (chi && !b.id.startsWith(chi)) continue;
     if (/—/.test(JSON.stringify(b))) throw new Error(`${b.id}: có « — »`);
     const ex = {
       id: b.id, title: `Đóng vai: ${b.ten}`, level: "A1", skills: ["Production orale"],
@@ -119,5 +138,5 @@ if (process.argv[1]?.endsWith("gt_a1_dong_vai.mjs")) {
   }
   ra.push("commit;");
   process.stdout.write(ra.join("\n") + "\n");
-  console.error(`${DONG_VAI.length} bài đóng vai`);
+  console.error(`${DONG_VAI.filter((b) => !chi || b.id.startsWith(chi)).length} bài đóng vai`);
 }

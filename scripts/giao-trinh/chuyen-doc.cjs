@@ -81,6 +81,18 @@ const CAU_HINH = {
       8: "a1-cd5-on-lai", 9: "a1-cd5-kiem-tra", 10: "a1-cd5-tu-danh-gia", 11: "a1-cd5-tong-ket", 12: null, 13: null,
     },
   },
+  cd6: {
+    nguon: "a1_cd6.cjs", ten: "KHOI_CD6",
+    ban: {
+      0: "a1-cd6-khoi-dong", 1: "a1-cd6-khoi-dong",
+      "2.1": "a1-cd6-tv-nha-o", "2.2": "a1-cd6-tv-phong", "2.3": "a1-cd6-tv-do-dac", "2.4": "a1-cd6-tv-bep", "2.5": "a1-cd6-tv-mau-sac",
+      "2.6": "a1-cd6-tv-mieu-ta", "2.7": "a1-cd6-tv-thue-nha", "2.8": "a1-cd6-tv-phong-ngu", "2.9": "a1-cd6-tv-lop-hoc", "2.10": null,
+      "3.1": "a1-cd6-np-gioi-tu", "3.2": "a1-cd6-np-il-y-a", "3.3": "a1-cd6-np-mau-sac", "3.4": "a1-cd6-np-chi-dinh", "3.5": "a1-cd6-np-hoi-nha",
+      4: "a1-cd6-giao-tiep", 5: "a1-cd6-ngu-am", 6: "a1-cd6-doc-hieu",
+      "7.1": "a1-cd6-de-doc", "7.2": "a1-cd6-de-viet-2",
+      8: "a1-cd6-on-lai", 9: "a1-cd6-kiem-tra", 10: "a1-cd6-tu-danh-gia", 11: "a1-cd6-tong-ket", 12: null, 13: null,
+    },
+  },
 };
 
 const ma = process.argv[2];

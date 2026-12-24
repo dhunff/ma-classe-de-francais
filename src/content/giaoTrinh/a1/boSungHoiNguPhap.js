@@ -131,4 +131,25 @@ export const HOI_NGU_PHAP = {
     ["L'hôtesse", "Oui, au premier étage. Mais il n'y a pas de cinéma.", "Có, ở tầng một. Nhưng không có rạp chiếu phim."],
     ["Bình", "Merci beaucoup !", "Cảm ơn chị nhiều!"],
   ]),
+  "a1-cd6-np-gioi-tu": hoi("Hội thoại mẫu: cái điều khiển ở đâu?", [
+    ["Baptiste", "Tu cherches quoi ?", "Bạn tìm gì thế?"],
+    ["Ngân", "La télécommande. Elle n'est pas sur la table basse.", "Cái điều khiển. Nó không có trên bàn."],
+    ["Baptiste", "Regarde sous les coussins, ou derrière le canapé.", "Nhìn dưới mấy cái gối, hoặc sau sofa xem."],
+    ["Ngân", "Non... Ah, elle est dans le frigo !", "Không có... A, nó ở trong tủ lạnh!"],
+    ["Baptiste", "Dans le frigo ? À côté du lait ?", "Trong tủ lạnh á? Cạnh hộp sữa à?"],
+  ]),
+  "a1-cd6-np-il-y-a": hoi("Hội thoại mẫu: hỏi về nhà nghỉ", [
+    ["Sơn", "Bonjour, est-ce qu'il y a une cuisine dans le studio ?", "Xin chào, trong căn studio có bếp không ạ?"],
+    ["La propriétaire", "Oui, il y a un frigo, un four et des assiettes.", "Có, có tủ lạnh, lò nướng và bát đĩa."],
+    ["Sơn", "Et il y a une machine à laver ?", "Thế có máy giặt không ạ?"],
+    ["La propriétaire", "Non, il n'y a pas de machine à laver. Mais il y a une laverie dans la rue.", "Không, không có máy giặt. Nhưng ngoài phố có tiệm giặt."],
+    ["Sơn", "D'accord, merci !", "Vâng, cảm ơn chị!"],
+  ]),
+  "a1-cd6-np-mau-sac": hoi("Hội thoại mẫu: chọn đồ trang trí", [
+    ["Lucie", "Tu préfères les rideaux blancs ou les rideaux verts ?", "Bạn thích rèm trắng hay rèm xanh lá?"],
+    ["Khoa", "Les blancs. Et une couverture verte sur le lit.", "Rèm trắng. Và một tấm chăn xanh lá trên giường."],
+    ["Lucie", "Et la lampe ? Noire ou orange ?", "Còn đèn? Đen hay cam?"],
+    ["Khoa", "Orange ! Avec deux coussins orange.", "Cam! Thêm hai cái gối cam nữa."],
+    ["Lucie", "Ça va être très joli !", "Sẽ đẹp lắm đây!"],
+  ]),
 };
