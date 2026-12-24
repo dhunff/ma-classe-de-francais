@@ -180,4 +180,25 @@ export const HOI_NGU_PHAP = {
     ["Đạt", "Je sais, mais je travaille tard.", "Mình biết, nhưng mình làm việc muộn."],
     ["Coralie", "Repose-toi ce week-end et ne regarde pas tes mails !", "Cuối tuần này nghỉ đi và đừng xem email!"],
   ]),
+  "a1-cd9-np-futur-proche": hoi("Hội thoại mẫu: kế hoạch tối nay", [
+    ["Delphine", "Qu'est-ce que tu vas faire ce soir ?", "Tối nay bạn định làm gì?"],
+    ["Long", "Je vais regarder le match. Et toi ?", "Mình sẽ xem trận bóng. Còn bạn?"],
+    ["Delphine", "Je ne vais pas sortir, je suis fatiguée.", "Mình sẽ không ra ngoài đâu, mình mệt."],
+    ["Long", "Alors, viens chez moi ! On va commander des pizzas.", "Vậy sang nhà mình đi! Bọn mình sẽ gọi pizza."],
+    ["Delphine", "Des pizzas ? J'arrive !", "Pizza á? Mình đến ngay!"],
+  ]),
+  "a1-cd9-np-passe-avoir": hoi("Hội thoại mẫu: chìa khoá đâu rồi?", [
+    ["Joël", "J'ai perdu mes clés !", "Anh mất chìa khoá rồi!"],
+    ["Vy", "Tu as regardé dans ton manteau ?", "Anh đã tìm trong áo khoác chưa?"],
+    ["Joël", "Oui, et j'ai cherché dans le salon aussi.", "Rồi, anh tìm cả trong phòng khách nữa."],
+    ["Vy", "Qu'est-ce que tu as fait hier soir ?", "Tối qua anh đã làm gì?"],
+    ["Joël", "J'ai mis les courses au frigo... Les clés sont au frigo !", "Anh cất đồ ăn vào tủ lạnh... Chìa khoá ở trong tủ lạnh!"],
+  ]),
+  "a1-cd9-np-passe-etre": hoi("Hội thoại mẫu: đến muộn", [
+    ["La directrice", "Vous êtes arrivée à 10 h, Estelle !", "Chị đến lúc 10 giờ đấy, Estelle!"],
+    ["Estelle", "Pardon, madame. Je suis partie à 8 h, mais le train est resté en gare.", "Xin lỗi bà. Tôi đi từ 8 giờ, nhưng tàu nằm lại ở ga."],
+    ["La directrice", "Et Tân ? Il est venu avec vous ?", "Còn Tân? Anh ấy đi cùng chị à?"],
+    ["Estelle", "Non, il est allé chez le médecin.", "Không, anh ấy đi khám bác sĩ rồi."],
+    ["La directrice", "Bon. La réunion commence, entrez !", "Thôi được. Cuộc họp bắt đầu rồi, chị vào đi!"],
+  ]),
 };
