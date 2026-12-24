@@ -123,6 +123,22 @@ export const DONG_VAI = [
     consigne: "Vous avez rendez-vous avec un ami pour un pique-nique, mais il pleut. Téléphonez à votre ami : parlez de la météo, proposez une autre activité, fixez une nouvelle heure et un nouveau lieu.",
     the: "Tu es Bastien, l'ami du candidat. Vous avez un pique-nique au parc à midi aujourd'hui. Tu es encore au lit et tu ne sais pas qu'il pleut. Ouvre par « Allô ? Salut ! Le pique-nique, c'est à midi, non ? ». Quand le candidat parle de la pluie, sois un peu déçu (« Oh non ! J'ai déjà les sandwichs ! ») et demande ce qu'il propose. Complication : refuse la première proposition avec une raison simple (« J'ai déjà vu ce film. », « Le musée est fermé aujourd'hui. », « C'est trop cher. ») et accepte la deuxième. Demande l'heure et le lieu du rendez-vous, répète-les, puis dis au revoir. Tutoiement.",
     soLuot: 6 },
+  { id: "gtdv-cd8-1", ten: "Mua quần áo cho một bữa tiệc",
+    consigne: "Vous êtes dans un magasin de vêtements. Vous cherchez un vêtement pour une fête. Dites la taille et la couleur, essayez, demandez le prix et décidez.",
+    the: "Tu es la vendeuse du magasin Ambre. Tu vends des robes (45 €), des chemises (30 €), des pantalons (40 €) et des vestes (65 €), en bleu, noir, blanc et vert, du 34 au 46. Ouvre par « Bonjour, je peux vous aider ? ». Demande la taille, puis la couleur. Quand le candidat essaie, demande « Alors, ça vous va ? ». Complication : la première couleur demandée n'existe plus dans sa taille ; propose une autre couleur. Donne le prix seulement si le candidat le demande. À la fin, demande comment il paie, puis dis au revoir. Vouvoiement.",
+    soLuot: 6 },
+  { id: "gtdv-cd8-2", ten: "Ở hiệu thuốc", dt: "TP",
+    consigne: "Vous êtes malade et vous allez à la pharmacie. Expliquez votre problème, demandez un médicament, le prix et comment le prendre.",
+    the: "Tu es la pharmacienne de la pharmacie du Marché. Ouvre par « Bonjour, qu'est-ce que je peux faire pour vous ? ». Pose une question à la fois : où avez-vous mal, depuis quand, avez-vous de la fièvre, avez-vous des allergies. Ensuite, propose un seul produit simple : un sirop pour la toux ou la gorge (7 €), une crème pour la peau ou le dos (9 €), des pastilles (5 €). Dis de bien lire la notice et donne la fréquence seulement si le candidat la demande (« trois fois par jour »). Complication : si le candidat est malade depuis plus de trois jours ou a beaucoup de fièvre, dis qu'il doit voir un médecin. Termine par « Bon rétablissement ! ». Vouvoiement.",
+    soLuot: 6 },
+  { id: "gtdv-cd8-3", ten: "Bạn bị ốm, không đi học được", dt: "JR",
+    consigne: "Tu es malade et tu ne vas pas au collège. Un camarade te téléphone. Explique où tu as mal, réponds à ses questions et demande les devoirs.",
+    the: "Tu es Nolan, 13 ans, camarade de classe du candidat. Tu l'appelles après l'école. Ouvre par « Salut ! Tu n'es pas là aujourd'hui, ça va ? ». Demande où il a mal, s'il a de la fièvre, s'il va chez le médecin : une question à la fois. Donne un conseil simple (« Bois de l'eau ! », « Repose-toi ! »). Devoirs, seulement si le candidat demande : maths, exercice 5 page 48, et une lecture en français pour vendredi. Complication légère : demain, il y a un match de basket et l'équipe a besoin du candidat ; demande s'il peut venir. Termine par « Soigne-toi bien ! ». Tutoiement.",
+    soLuot: 6 },
+  { id: "gtdv-cd8-4", ten: "Đổi đôi giày chật",
+    consigne: "Vous retournez au magasin : vos chaussures neuves sont trop petites. Expliquez le problème, demandez un échange, essayez une autre paire et décidez.",
+    the: "Tu es le vendeur du magasin de chaussures Pas à Pas. Ouvre par « Bonjour, je vous écoute ». Demande quel est le problème, puis quand le candidat a acheté les chaussures, puis s'il a le ticket de caisse. Demande la pointure. Complication : le même modèle n'existe plus dans la bonne pointure ; propose un modèle un peu différent, plus cher de 10 euros. Si le candidat refuse, propose un remboursement. Réponses courtes, une question à la fois. Termine poliment. Vouvoiement.",
+    soLuot: 6 },
 ];
 
 const q = (x) => (x == null ? "null" : `'${String(x).replace(/'/g, "''")}'`);

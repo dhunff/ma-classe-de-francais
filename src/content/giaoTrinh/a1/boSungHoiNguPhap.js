@@ -166,4 +166,18 @@ export const HOI_NGU_PHAP = {
     ["Yến", "Il fait 19 degrés. Moi, j'ai un peu froid.", "19 độ. Mình thấy hơi lạnh."],
     ["Simon", "Quand il y a du vent, on ne va pas à la plage. On va au musée ?", "Khi có gió thì đừng ra biển. Mình đi bảo tàng nhé?"],
   ]),
+  "a1-cd8-np-mettre": hoi("Hội thoại mẫu: trước khi ra ngoài", [
+    ["Maman", "Les enfants, mettez vos manteaux !", "Các con, mặc áo khoác vào!"],
+    ["Théo", "Je mets aussi mes bottes ?", "Con đi cả bốt ạ?"],
+    ["Maman", "Oui, il pleut. Et ta sœur, qu'est-ce qu'elle met ?", "Ừ, trời mưa. Còn em con, em mặc gì?"],
+    ["Théo", "Elle essaie encore tes chaussures !", "Em vẫn đang thử giày của mẹ!"],
+    ["Maman", "Oh non ! Nous sommes en retard !", "Ôi không! Nhà mình muộn rồi!"],
+  ]),
+  "a1-cd8-np-loi-khuyen": hoi("Hội thoại mẫu: bạn mệt quá", [
+    ["Coralie", "Tu es fatigué, Đạt ?", "Bạn mệt à, Đạt?"],
+    ["Đạt", "Oui, je dors cinq heures par nuit.", "Ừ, mỗi đêm mình ngủ năm tiếng."],
+    ["Coralie", "Ce n'est pas assez ! Il faut dormir huit heures.", "Không đủ đâu! Phải ngủ tám tiếng."],
+    ["Đạt", "Je sais, mais je travaille tard.", "Mình biết, nhưng mình làm việc muộn."],
+    ["Coralie", "Repose-toi ce week-end et ne regarde pas tes mails !", "Cuối tuần này nghỉ đi và đừng xem email!"],
+  ]),
 };

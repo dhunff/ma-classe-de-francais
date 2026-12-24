@@ -21,6 +21,7 @@ import { KHOI_CD4 } from "./docCd4.js";
 import { KHOI_CD5 } from "./docCd5.js";
 import { KHOI_CD6 } from "./docCd6.js";
 import { KHOI_CD7 } from "./docCd7.js";
+import { KHOI_CD8 } from "./docCd8.js";
 import { KHOI_KT1 } from "./docKt1.js";
 import { BO_SUNG_CD1 } from "./boSungCd1.js";
 import { BO_SUNG_CD2 } from "./boSungCd2.js";
@@ -29,6 +30,7 @@ import { BO_SUNG_CD4 } from "./boSungCd4.js";
 import { BO_SUNG_CD5 } from "./boSungCd5.js";
 import { BO_SUNG_CD6 } from "./boSungCd6.js";
 import { BO_SUNG_CD7 } from "./boSungCd7.js";
+import { BO_SUNG_CD8 } from "./boSungCd8.js";
 import { HOI_NGU_PHAP } from "./boSungHoiNguPhap.js";
 import { BAI_TAP_A1 } from "./baiTapA1.js";
 
@@ -39,8 +41,8 @@ export const MO_GIAO_TRINH_A1 = true;
 /* Phần đọc chuyển từ file Word (scripts/giao-trinh/chuyen-doc.cjs), theo mã bài. Khối có `doiTuong`
    chỉ hiện cho bản đó. */
 /* Hội thoại mẫu + mẹo soạn thêm 11/12, nối vào cuối khối của bài (boSungCdN.js). */
-const BO_SUNG = { ...BO_SUNG_CD1, ...BO_SUNG_CD2, ...BO_SUNG_CD3, ...BO_SUNG_CD4, ...BO_SUNG_CD5, ...BO_SUNG_CD6, ...BO_SUNG_CD7 };
-const KHOI = { ...KHOI_P0, ...KHOI_CD1, ...KHOI_CD2, ...KHOI_CD3, ...KHOI_CD4, ...KHOI_CD5, ...KHOI_CD6, ...KHOI_CD7, ...KHOI_KT1 };
+const BO_SUNG = { ...BO_SUNG_CD1, ...BO_SUNG_CD2, ...BO_SUNG_CD3, ...BO_SUNG_CD4, ...BO_SUNG_CD5, ...BO_SUNG_CD6, ...BO_SUNG_CD7, ...BO_SUNG_CD8 };
+const KHOI = { ...KHOI_P0, ...KHOI_CD1, ...KHOI_CD2, ...KHOI_CD3, ...KHOI_CD4, ...KHOI_CD5, ...KHOI_CD6, ...KHOI_CD7, ...KHOI_CD8, ...KHOI_KT1 };
 
 /* Id bài tập sinh bởi scripts/nhap/gt_a1.mjs --ids (baiTapA1.js). */
 const b = (ma, nhom, ten, them = {}) => ({ ma, nhom, ten, khoi: [...(KHOI[ma] || []), ...(HOI_NGU_PHAP[ma] ? [HOI_NGU_PHAP[ma]] : []), ...(BO_SUNG[ma] || [])], baiTap: BAI_TAP_A1[ma] || [], doiTuong: null, ...them });
@@ -245,6 +247,34 @@ const CD7 = {
   ],
 };
 
+const CD8 = {
+  ma: "a1-cd8", ten: "Vêtements, santé", tenVi: "Quần áo, sức khoẻ",
+  bai: [
+    b("a1-cd8-tv-quan-ao", "hoc", "Quần áo"),
+    b("a1-cd8-tv-phu-kien", "hoc", "Giày dép và phụ kiện"),
+    b("a1-cd8-tv-ta-quan-ao", "hoc", "Tả quần áo: chất liệu, hoạ tiết"),
+    b("a1-cd8-tv-cua-hang", "hoc", "Ở cửa hàng quần áo"),
+    b("a1-cd8-tv-co-the", "hoc", "Cơ thể"),
+    b("a1-cd8-tv-om", "hoc", "Khi bị ốm"),
+    b("a1-cd8-tv-bac-si", "hoc", "Ở phòng khám và hiệu thuốc", { doiTuong: "TP" }),
+    b("a1-cd8-tv-phong-y-te", "hoc", "Phòng y tế và giữ sức khoẻ", { doiTuong: "JR" }),
+    b("a1-cd8-np-mettre", "hoc", "Mettre, porter, essayer"),
+    b("a1-cd8-np-avoir-mal", "hoc", "Avoir mal à, avoir froid, avoir besoin de"),
+    b("a1-cd8-np-so-sanh", "hoc", "Très, trop và so sánh plus... que"),
+    b("a1-cd8-np-loi-khuyen", "hoc", "Khuyên người khác: il faut, devoir"),
+    b("a1-cd8-np-dai-tu", "hoc", "Thay danh từ bằng le, la, les"),
+    b("a1-cd8-giao-tiep", "hoc", "Giao tiếp: hội thoại, mẫu câu, đóng vai"),
+    b("a1-cd8-ngu-am", "hoc", "Ngữ âm và chính tả"),
+    b("a1-cd8-doc-hieu", "hoc", "Đọc hiểu theo chủ đề"),
+    b("a1-cd8-de-nghe-4", "luyenDe", "Nghe bài 4: ghép tình huống với hình"),
+    b("a1-cd8-de-noi-3", "luyenDe", "Nói phần 3: mua quần áo, mua thuốc"),
+    b("a1-cd8-on-lai", "tongKet", "Ôn lại Chủ đề 1 đến 7"),
+    b("a1-cd8-kiem-tra", "tongKet", "Bài kiểm tra cuối chủ đề", { loai: "kiemTra", nguongDat: 0.5 }),
+    b("a1-cd8-tu-danh-gia", "tongKet", "Tự đánh giá"),
+    b("a1-cd8-tong-ket", "tongKet", "Phiếu tổng kết"),
+  ],
+};
+
 /* Chủ đề chưa soạn: chỉ có tên, trang chủ đề hiện « Đang soạn ». */
 const cdMoi = (so, ten, tenVi) => ({ ma: `a1-cd${so}`, ten, tenVi, bai: [] });
 
@@ -268,7 +298,7 @@ export const GIAO_TRINH_A1 = {
       kiemTra: b("a1-c1-kiem-tra", "tongKet", "Kiểm tra giữa chặng 1", { loai: "kiemTra", nguongDat: 0.5, nguongKyNang: 0.2, soKyNang: 4 }) },
     { ma: "a1-c2", ten: "Chặng 2", chuDe: [CD4, CD5, CD6],
       kiemTra: b("a1-c2-kiem-tra", "tongKet", "Kiểm tra giữa chặng 2", { loai: "kiemTra", nguongDat: 0.5 }) },
-    { ma: "a1-c3", ten: "Chặng 3", chuDe: [CD7, cdMoi(8, "Vêtements, santé", "Quần áo, sức khoẻ"), cdMoi(9, "Projets", "Dự định")],
+    { ma: "a1-c3", ten: "Chặng 3", chuDe: [CD7, CD8, cdMoi(9, "Projets", "Dự định")],
       kiemTra: b("a1-c3-kiem-tra", "tongKet", "Kiểm tra giữa chặng 3", { loai: "kiemTra", nguongDat: 0.5 }) },
   ],
   khoiB: { ma: "a1-kb", ten: "Khối B", tenVi: "Luyện sâu từng kỹ năng", bai: [] },

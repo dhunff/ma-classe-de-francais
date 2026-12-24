@@ -624,6 +624,7 @@ import { KHOI_CD4 } from "./content/giaoTrinh/a1/docCd4.js";
 import { KHOI_CD5 } from "./content/giaoTrinh/a1/docCd5.js";
 import { KHOI_CD6 } from "./content/giaoTrinh/a1/docCd6.js";
 import { KHOI_CD7 } from "./content/giaoTrinh/a1/docCd7.js";
+import { KHOI_CD8 } from "./content/giaoTrinh/a1/docCd8.js";
 import ChonKyThi from "./screens/practice/ChonKyThi.jsx";
 import ThanhTuu from "./screens/practice/ThanhTuu.jsx";
 import { KY_NANG } from "./content/luyenTap/kyNang.js";
@@ -1534,11 +1535,12 @@ function gtThu() {
 function BaiDocThu() {
   const [ma, setMa] = useState("a1-cd2-tv-vat-nuoi");
   const cd = Number(ma.slice(5, 6));
-  const khoi = ({ 1: KHOI_CD1, 2: KHOI_CD2, 3: KHOI_CD3, 4: KHOI_CD4, 5: KHOI_CD5, 6: KHOI_CD6, 7: KHOI_CD7 })[cd][ma] || [];
+  const khoi = ({ 1: KHOI_CD1, 2: KHOI_CD2, 3: KHOI_CD3, 4: KHOI_CD4, 5: KHOI_CD5, 6: KHOI_CD6, 7: KHOI_CD7, 8: KHOI_CD8 })[cd][ma] || [];
   const ds = [
     ["a1-cd2-tv-vat-nuoi", "TV vật nuôi"], ["a1-cd4-tv-rau-qua", "TV rau quả"],
     ["a1-cd4-tv-do-uong", "TV đồ uống"], ["a1-cd5-tv-phuong-tien", "TV phương tiện"],
     ["a1-cd7-tv-thoi-tiet", "CĐ7 thời tiết"], ["a1-cd7-np-cau-hoi", "CĐ7 câu hỏi"], ["a1-cd7-giao-tiep", "CĐ7 giao tiếp"], ["a1-cd7-de-viet-2", "CĐ7 viết"], ["a1-cd7-de-noi-2", "CĐ7 nói"], ["a1-cd7-tong-ket", "CĐ7 tổng kết"],
+    ["a1-cd8-tv-co-the", "CĐ8 cơ thể"], ["a1-cd8-np-dai-tu", "CĐ8 đại từ"], ["a1-cd8-giao-tiep", "CĐ8 giao tiếp"], ["a1-cd8-de-nghe-4", "CĐ8 nghe 4"], ["a1-cd8-de-noi-3", "CĐ8 nói"], ["a1-cd8-tong-ket", "CĐ8 tổng kết"],
     ["a1-cd6-tv-phong", "CĐ6 phòng"], ["a1-cd6-np-gioi-tu", "CĐ6 giới từ"], ["a1-cd6-giao-tiep", "CĐ6 giao tiếp"], ["a1-cd6-de-viet-2", "CĐ6 viết"], ["a1-cd6-tong-ket", "CĐ6 tổng kết"], ["a1-cd1-tv-chao-hoi", "CĐ1 chào hỏi"], ["a1-cd1-np-dai-tu", "CĐ1 đại từ"], ["a1-cd1-giao-tiep", "CĐ1 giao tiếp"], ["a1-cd1-ngu-am", "CĐ1 ngữ âm"], ["a1-cd1-doc-hieu", "CĐ1 đọc hiểu"], ["a1-cd2-np-cest", "CĐ2 c'est"],
     ["a1-cd1-tu-danh-gia", "CĐ1 tự đánh giá"], ["a1-cd1-tong-ket", "CĐ1 tổng kết"], ["a1-cd4-np-so-luong", "CĐ4 số lượng"], ["a1-cd3-tv-ngay", "CĐ3 trong ngày"], ["a1-cd2-tv-ngoai-hinh", "CĐ2 ngoại hình"],
   ];

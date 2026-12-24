@@ -36,6 +36,7 @@ const CD4 = docNguon("a1_cd4.cjs");
 const CD5 = docNguon("a1_cd5.cjs");
 const CD6 = docNguon("a1_cd6.cjs");
 const CD7 = docNguon("a1_cd7.cjs");
+const CD8 = docNguon("a1_cd8.cjs");
 const KT1 = docNguon("a1_kt1.cjs");
 
 /* ── Đọc nguồn ── */
@@ -1536,6 +1537,186 @@ bt("ÔL1", "gta1cd7ol1", "a1-cd7-on-lai", "Ôn tổng hợp Chủ đề 1 đến
   CHUA_AUDIO.push("gta1cd7kt: phần A (nghe, 6 điểm) chờ audio CD7-TEST-01");
 }
 for (const [k, ma] of [["TV2", "CD7-VOC-01"], ["NA1", "CD7-PHON-01"], ["NA2", "CD7-PHON-02"], ["Dictée 5.3", "CD7-PHON-03"]]) CHUA_AUDIO.push(`CD7 ${k}: chờ audio ${ma}`);
+
+/* ===== CHỦ ĐỀ 8: Vêtements et santé ===== */
+NG = CD8; MA = "a1-cd8"; CD = "Vêtements et santé";
+bt("TV1", "gta1cd8tv1", "a1-cd8-tv-quan-ao", "Nhìn hình, chọn quần áo", (ex, dap) => {
+  // Hình Icons8 bộ « color », theo thứ tự đề.
+  const HINH = [16595, 37742, 59495, 20816, 16579, 16586, 16582, 16606, 16587, 62031];
+  return tuEx.abc(ex, dap).map((q, i) => ({ ...q, doc: `<img src="${I8(HINH[i])}" alt="hình ${i + 1}" width="96" height="96" />` }));
+}, { consigne: "Nhìn hình, chọn từ đúng (có mạo từ)." });
+bt("TV3", "gta1cd8tv3", "a1-cd8-tv-phu-kien", "Mang gì, đeo gì?", "dien");
+bt("TV4", "gta1cd8tv4", "a1-cd8-tv-ta-quan-ao", "Tả quần áo", "abc");
+bt("TV11", "gta1cd8tv11", "a1-cd8-tv-ta-quan-ao", "Hôm nay em mặc gì?", (ex, dap) => [viet(tron(ex.instr), mauViet(dap))]);
+bt("TV5", "gta1cd8tv5", "a1-cd8-tv-cua-hang", "Ở cửa hàng quần áo", "dien");
+bt("TV6", "gta1cd8tv6", "a1-cd8-tv-co-the", "Bộ phận nào?", (ex, dap) => {
+  const HINH = [13758, 14818, "at9eDL1MNn5g", 15434, "1TZ8k82dTTXe", 14868, 123856, 16900];
+  return tuEx.abc(ex, dap).map((q, i) => ({ ...q, doc: `<img src="${I8(HINH[i])}" alt="hình ${i + 1}" width="96" height="96" />` }));
+}, { consigne: "Nhìn hình, chọn từ đúng (có mạo từ)." });
+bt("TV7", "gta1cd8tv7", "a1-cd8-tv-om", "Bị làm sao?", "abc");
+bt("TV10", "gta1cd8tv10", "a1-cd8-tv-om", "Tìm từ lạc nhóm", (ex, dap) => ex.items.map((it, i) => { const d = dapAn(dap)[i]; return qcm("Từ nào lạc nhóm?", tron(it).split(" • "), d.v, loiGiai(d.v, d.chu)); }),
+  { consigne: "Chọn từ lạc nhóm." });
+bt("TV8", "gta1cd8tv8", "a1-cd8-tv-bac-si", "Từ phòng khám đến hiệu thuốc", "dien", { dt: "TP" });
+bt("TV9", "gta1cd8tv9", "a1-cd8-tv-phong-y-te", "Sức khoẻ ở trường", "abc", { dt: "JR" });
+
+bt("NP1.1", "gta1cd8np11", "a1-cd8-np-mettre", "Chọn dạng đúng: mettre, porter, essayer", chonXoay);
+bt("NP1.2", "gta1cd8np12", "a1-cd8-np-mettre", "Chia mettre, porter, essayer", "dien", { them: { 6: ["essaye"], 8: ["essayent"] } });
+bt("NP1.3", "gta1cd8np13", "a1-cd8-np-mettre", "Đổi ngôi", "dien", { them: { 5: ["essayent"], 8: ["essaye"] } });
+bt("NP1.4", "gta1cd8np14", "a1-cd8-np-mettre", "Mặc gì, khi nào?", (ex, dap) => [viet(tron(ex.instr), mauViet(dap))]);
+
+bt("NP2.1", "gta1cd8np21", "a1-cd8-np-avoir-mal", "Chọn từ đúng: đau, đói, mệt", chonXoay);
+bt("NP2.2", "gta1cd8np22", "a1-cd8-np-avoir-mal", "Đau ở đâu?", "dien");
+bt("NP2.3", "gta1cd8np23", "a1-cd8-np-avoir-mal", "Thấy thế nào?", "dien");
+bt("NP2.4", "gta1cd8np24", "a1-cd8-np-avoir-mal", "Kể mình bị ốm", (ex, dap) => [viet(tron(ex.instr), mauViet(dap))]);
+
+bt("NP3.1", "gta1cd8np31", "a1-cd8-np-so-sanh", "Très, trop hay plus?", chonXoay);
+bt("NP3.2", "gta1cd8np32", "a1-cd8-np-so-sanh", "So sánh bằng con số", "dien");
+bt("NP3.3", "gta1cd8np33", "a1-cd8-np-so-sanh", "Hợp giống tính từ khi so sánh", "dien");
+bt("NP3.4", "gta1cd8np34", "a1-cd8-np-so-sanh", "So sánh hai người, hai món đồ", (ex, dap) => [viet(tron(ex.instr), mauViet(dap))]);
+
+bt("NP4.1", "gta1cd8np41", "a1-cd8-np-loi-khuyen", "Chọn dạng đúng của lời khuyên", chonXoay);
+bt("NP4.2", "gta1cd8np42", "a1-cd8-np-loi-khuyen", "Cho lời khuyên", "dien");
+bt("NP4.3", "gta1cd8np43", "a1-cd8-np-loi-khuyen", "Viết câu cấm", "dien");
+bt("NP4.4", "gta1cd8np44", "a1-cd8-np-loi-khuyen", "Lời khuyên cho bạn", (ex, dap) => [viet(tron(ex.instr), mauViet(dap))]);
+
+bt("NP5.1", "gta1cd8np51", "a1-cd8-np-dai-tu", "Chọn le, la, l', les", chonXoay);
+bt("NP5.2", "gta1cd8np52", "a1-cd8-np-dai-tu", "Điền le, la, l', les", "dien");
+bt("NP5.3", "gta1cd8np53", "a1-cd8-np-dai-tu", "Trả lời bằng đại từ", "dien", { consigne: "Trả lời bằng đại từ + động từ. Câu có « Non » thì dùng phủ định." });
+bt("NP5.4", "gta1cd8np54", "a1-cd8-np-dai-tu", "Viết hội thoại ở cửa hàng", (ex, dap) => [viet(tron(ex.instr), mauViet(dap))]);
+
+ht("HT 4.1", "gta1cd8ht41", /^4\.1/, "Hội thoại: mua áo khoác", "TP", () => [
+  dien("Qu'est-ce que Tuấn cherche ?", ["Un manteau", "manteau", "un manteau pour l'hiver", "il cherche un manteau"]),
+  dien("Le manteau est en quelle matière ?", ["En laine", "laine", "la laine", "il est en laine"]),
+  qcmXoay("Où est la cabine ?", ["Au fond, à droite.", "À gauche de la caisse.", "Au premier étage."], 0),
+  qcmXoay("Pourquoi est-ce que Tuấn demande un L ?", ["Le M est trop petit.", "Le M est trop cher.", "Il n'aime pas le gris."], 0),
+  dien("Combien paie Tuấn ?", ["70 euros", "70 €", "70€", "70", "soixante-dix euros"], "Đáp án: 70 euros. 90 euro, giảm 20 euro.")]);
+ht("HT 4.2", "gta1cd8ht42", /^4\.2/, "Hội thoại: khám bác sĩ", "TP", () => [
+  dien("Où est-ce que Ngọc a mal ?", ["À la gorge", "la gorge", "gorge", "elle a mal à la gorge"]),
+  dien("Elle est malade depuis combien de jours ?", ["Trois jours", "3 jours", "depuis trois jours", "depuis 3 jours", "3", "trois"]),
+  qcmXoay("Qu'est-ce qu'elle a ?", ["Une petite grippe.", "Une allergie.", "Un problème de dents."], 0),
+  dien("Combien de jours est-ce qu'elle doit rester au lit ?", ["Deux jours", "2 jours", "2", "deux"]),
+  qcmXoay("Quand est-ce qu'elle doit prendre le sirop ?", ["Matin et soir.", "À midi.", "Trois fois par jour."], 0)]);
+ht("HT 4.3", "gta1cd8ht43", /^4\.3/, "Hội thoại: ở phòng y tế của trường", "JR", () => [
+  dien("Où est-ce que Bảo a mal ?", ["Au genou", "le genou", "genou", "il a mal au genou"]),
+  dien("Quel sport fait Bảo ?", ["Du foot", "le foot", "foot", "du football", "football", "le football", "il joue au foot", "il fait du foot"]),
+  qcmXoay("Pourquoi est-ce que Bảo tombe souvent ?", ["Ses baskets sont trop grandes.", "La cour est mouillée.", "Il a mal à la tête."], 0),
+  dien("Qu'est-ce que l'infirmière met sur le genou ?", ["Un pansement", "pansement"]),
+  dien("Qui est-ce que l'infirmière appelle ?", ["La mère de Bảo", "sa mère", "la mère", "la mère de Bao", "la maman de Bảo", "sa maman"])]);
+ht("HT 4.4", "gta1cd8ht44", /^4\.4/, "Hội thoại: chuẩn bị va li", "JR", () => [
+  qcmXoay("Où va Vinh ?", ["Au ski, à la montagne.", "À la mer.", "Chez Manon."], 0),
+  qcmXoay("Quel temps fait-il là-bas ?", ["Il fait moins 5.", "Il fait 25 degrés.", "Il pleut."], 0),
+  dien("Qu'est-ce que Vinh n'a pas ?", ["Des gants", "de gants", "les gants", "gants", "il n'a pas de gants"]),
+  dien("Les chaussettes sont en quelle matière ?", ["En laine", "laine", "la laine"]),
+  qcmXoay("Pourquoi est-ce que Vinh doit prendre son maillot de bain ?", ["Il y a une piscine à l'hôtel.", "Il y a une plage.", "Il a un cours de natation."], 0)]);
+
+dh("6.1 [TP]", "gta1cd8dh61tp", /^6\.1 \[TP\]/, "Đọc: quảng cáo giảm giá", "TP", () => [
+  dien("Les soldes commencent quel jour ?", ["Le mercredi 8 janvier", "mercredi 8 janvier", "le 8 janvier", "8 janvier", "mercredi", "le mercredi"]),
+  dien("Quelle est la réduction sur les chemises ?", ["40 %", "40%", "40", "quarante pour cent"]),
+  dien("Combien coûte un manteau ?", ["60 euros", "60 €", "60€", "60", "soixante euros"]),
+  dien("Les chaussures sont à quel étage ?", ["Au premier étage", "premier étage", "le premier étage", "au premier", "au 1er étage", "1er étage", "premier"]),
+  dien("Du lundi au samedi, la boutique ferme à quelle heure ?", ["À 19 h 30", "19 h 30", "19h30", "à 19h30"]),
+  dien("On a combien de jours pour échanger un article ?", ["14 jours", "14", "quatorze jours", "quatorze"]),
+  qcmXoay("Qu'est-ce qu'il faut garder ?", ["Le ticket de caisse.", "Le sac de la boutique.", "La carte de fidélité."], 0),
+  qcm("Vrai ou faux : on peut échanger un maillot de bain.", ["Vrai : « Vous avez 14 jours ».", "Faux : « on ne peut pas échanger les maillots de bain »."], 1)]);
+dh("6.1 [JR]", "gta1cd8dh61jr", /^6\.1 \[JR\]/, "Đọc: thông báo của phòng y tế", "JR", () => [
+  dien("Comment s'appelle l'infirmière ?", ["Mme Carlier", "Madame Carlier", "Carlier", "elle s'appelle Mme Carlier"]),
+  qcmXoay("Quel jour est-ce que l'infirmière n'est pas là ?", ["Le mercredi.", "Le jeudi.", "Le lundi."], 0),
+  dien("L'infirmerie est à côté de quoi ?", ["Du CDI", "à côté du CDI", "le CDI", "CDI"]),
+  qcmXoay("Avec qui est-ce qu'il faut venir ?", ["Avec un camarade.", "Avec ses parents.", "Avec le professeur."], 0),
+  qcmXoay("Quel conseil est dans le texte ?", ["Il faut se laver les mains.", "Il faut manger des fruits.", "Il faut faire du sport."], 0),
+  dien("La sortie est à quelle date ?", ["Le 6 février", "6 février", "le six février"]),
+  qcm("Vrai ou faux : il faut payer pour l'atelier.", ["Vrai : « atelier Bien dormir en salle 9 ».", "Faux : « C'est gratuit »."], 1)]);
+dh("6.2 [TP]", "gta1cd8dh62tp", /^6\.2 \[TP\]/, "Đọc: email xin nghỉ ốm", "TP", () => [
+  qcmXoay("Pourquoi est-ce que Camille ne vient pas au bureau ?", ["Elle est malade.", "Elle est en vacances.", "Elle a une réunion chez un client."], 0),
+  qcmXoay("Où est-ce qu'elle a mal ?", ["Au dos et à la tête.", "Au ventre et aux jambes.", "À la gorge et aux oreilles."], 0),
+  dien("À quelle heure est son rendez-vous chez le médecin ?", ["À 11 h 15", "11 h 15", "11h15", "à 11h15"]),
+  dien("La réunion est à quelle heure ?", ["À 9 h", "9 h", "9h", "à 9h", "à neuf heures", "neuf heures", "demain à 9 h", "demain à 9h"]),
+  dien("Qui peut préparer la réunion ?", ["Sonia", "sa collègue Sonia", "sa collègue", "Sonia, sa collègue"]),
+  qcmXoay("Où sont les documents ?", ["Sur le bureau de Camille, dans un dossier vert.", "Chez Sonia, dans un sac.", "Chez le médecin."], 0),
+  dien("Qu'est-ce que Camille envoie cet après-midi ?", ["Son arrêt de travail", "un arrêt de travail", "l'arrêt de travail", "arrêt de travail"]),
+  dien("Elle pense revenir quel jour ?", ["Jeudi", "le jeudi"])]);
+dh("6.2 [JR]", "gta1cd8dh62jr", /^6\.2 \[JR\]/, "Đọc: buổi tiệc hoá trang", "JR", () => [
+  dien("La fête est quel jour ?", ["Samedi", "le samedi"]),
+  dien("Quel est le thème de la fête ?", ["Les couleurs", "couleurs", "la couleur"]),
+  dien("De quelle couleur est la robe de Clara ?", ["Jaune", "elle est jaune", "en jaune"]),
+  dien("Qui est en vert ?", ["Karim", "c'est Karim"]),
+  qcmXoay("Pourquoi est-ce qu'il faut mettre des chaussures confortables ?", ["Ils vont danser.", "Ils vont marcher en forêt.", "Ils vont jouer au foot."], 0),
+  qcmXoay("Pourquoi est-ce qu'il faut prendre un pull ?", ["Il fait froid le soir dans le jardin.", "Le thème, c'est la laine.", "Clara n'a pas de pull."], 0),
+  qcmXoay("Pourquoi est-ce que Hugo ne vient pas ?", ["Il a mal au pied.", "Il a de la fièvre.", "Il n'aime pas les fêtes."], 0)]);
+
+/* Luyện đề Nghe bài 4 (7.1): bản CHỮ của dạng ghép 5 tình huống với 6 hình, làm được khi chưa có audio.
+   Sáu hình giữ nguyên thứ tự A đến F ở mọi câu, một hình không dùng, như đề thật. Lời thoại KHÁC hai bài nghe CD8-CO-01, 02. */
+{
+  const ghepHinh = (id, ten, hinh, ds) => {
+    if (hinh.length !== 6 || ds.length !== 5 || new Set(ds.map((x) => x[1])).size !== 5) throw new Error(id + ": phải 6 hình, 5 tình huống, mỗi hình tối đa một lần");
+    them({ id, bai: "a1-cd8-de-nghe-4", ten: `${CD} · ${ten}`,
+      consigne: "Tập ghép hình bằng chữ trước khi nghe: 5 tình huống, 6 hình, một hình không dùng. Đọc từng hội thoại rồi chọn hình.",
+      cau: () => ds.map(([thoai, k], i) => ({
+        ...qcm(`Situation ${i + 1}. ${thoai}`, [..."ABCDEF"], k, `Đáp án: ${"ABCDEF"[k]} (${hinh[k][0]}).`), optionImages: hinh.map((h) => I8(h[1])), heSo: 2 })) });
+  };
+  ghepHinh("gta1cd8nghe4a", "Ghép hình: họ đang ở đâu?", [["la pharmacie", "LGEUYKE1dyZg"], ["le restaurant", 12040], ["la gare", 15189], ["la salle de classe", 13203], ["le cinéma", 12145], ["le magasin de vêtements", 16595]], [
+    ["« Bonjour, voici mon ordonnance. » « Merci. Vous prenez ces comprimés matin et soir. »", 0],
+    ["« La jupe te va très bien ! » « Tu trouves ? Je l'essaie aussi en noir. »", 5],
+    ["« Tu as mal au ventre ? » « Oui, le plat est trop épicé. L'addition, s'il vous plaît ! »", 1],
+    ["« Dépêche-toi, il part dans cinq minutes ! » « Attends, j'ai mal aux pieds et la valise est lourde ! »", 2],
+    ["« Madame, je peux aller à l'infirmerie ? » « Oui, Hugo. Les autres, ouvrez vos cahiers. »", 3]]);
+  ghepHinh("gta1cd8nghe4b", "Ghép hình: họ bị làm sao?", [["avoir de la fièvre", "zBKcaO2I943J"], ["avoir mal aux dents", "OH9Hr36W6Nxi"], ["avoir mal à l'oreille", "5ECwRcKINKVl"], ["avoir la jambe cassée", "orxwRoJLeoma"], ["avoir le nez qui coule", 65539], ["dormir", 13265]], [
+    ["« Tu ne manges pas ton gâteau ? » « Non, le sucre, ça me fait mal. J'ai rendez-vous chez le dentiste. »", 1],
+    ["« 39,2 ! Tu restes à la maison aujourd'hui. » « Oui, maman. J'ai très chaud. »", 0],
+    ["« Vous pouvez parler plus fort, docteur ? J'entends mal à droite. » « D'accord, je regarde. »", 2],
+    ["« Atchoum ! Tu as un mouchoir ? » « Oui, tiens, prends le paquet. »", 4],
+    ["« Tu ne joues pas au foot avec nous ? » « Impossible, je ne peux pas marcher pendant un mois ! »", 3]]);
+}
+
+/* Luyện đề Nói phần 3 (7.2): mỗi lời giám khảo một lượt ghi âm; bài nói mẫu nằm ở trang bài học. */
+{
+  const noi3 = (id, dt, ten, re, gia, gk) => {
+    const [de, mau] = vanSau(NG, re);
+    if (!/^Bài mẫu:/.test(mau || "")) throw new Error("Đề nói thiếu bài mẫu " + re);
+    them({ id, bai: "a1-cd8-de-noi-3", dt, ghiAm: true, ten: `${CD} · ${ten}`,
+      consigne: "Đọc thẻ thí sinh và bảng giá. Với mỗi lời của giám khảo, ghi âm câu trả lời: chào, nói cần gì, hỏi giá, trả tiền, cảm ơn.",
+      van: `<p><strong>Carte du candidat.</strong> <em>${de}</em></p><p><strong>Prix</strong></p><ul>${gia.map((x) => `<li>${x}</li>`).join("")}</ul>`,
+      cau: () => gk.map((x) => viet(`L'examinateur : ${x}`)) });
+  };
+  noi3("gta1cd8noi3tp1", "TP", "Nói phần 3: mua đồ dự đám cưới", /^Đề 1 \[TP\]/, ["le costume : 110 €", "la robe longue : 85 €", "la chemise : 30 €", "la cravate : 18 €"],
+    ["Bonjour, je peux vous aider ?", "Vous faites quelle taille ?", "Quelle couleur est-ce que vous préférez ?", "Alors, ça vous va ?", "Vous désirez autre chose ?", "Vous payez comment ?"]);
+  noi3("gta1cd8noi3tp2", "TP", "Nói phần 3: ở hiệu thuốc", /^Đề 2 \[TP\]/, ["le sirop : 7,50 €", "les comprimés : 4 €", "la crème : 9 €", "les mouchoirs : 2 €"],
+    ["Bonjour, qu'est-ce que je peux faire pour vous ?", "Vous êtes malade depuis quand ?", "Vous avez de la fièvre ?", "Vous préférez un sirop ou des comprimés ?", "Vous désirez autre chose ?", "Voilà. Ça fait 9 euros 50."]);
+  noi3("gta1cd8noi3jr1", "JR", "Nói phần 3: mua giày thể thao", /^Đề 1 \[JR\]/, ["les baskets blanches : 40 €", "les baskets rouges : 55 €", "les chaussettes : 5 €", "la casquette : 12 €"],
+    ["Bonjour ! Qu'est-ce que tu cherches ?", "Quelle est ta pointure ?", "Alors, elles te vont ?", "J'ai aussi ce modèle rouge. Il est à 55 euros. Tu le veux ?", "Tu veux autre chose ?", "Ça fait 45 euros, s'il te plaît."]);
+  noi3("gta1cd8noi3jr2", "JR", "Nói phần 3: mua quà cho anh em trai", /^Đề 2 \[JR\]/, ["la casquette : 22 €", "le tee-shirt : 15 €", "le bonnet : 10 €", "les gants : 8 €"],
+    ["Bonjour ! Je peux t'aider ?", "Il a quel âge, ton frère ?", "Cette casquette est très à la mode. Elle te plaît ?", "Quelle couleur est-ce qu'il aime ?", "C'est pour offrir ?", "Ça fait 15 euros. Tu as de la monnaie ?"]);
+}
+
+bt("ÔL1", "gta1cd8ol1", "a1-cd8-on-lai", "Ôn tổng hợp Chủ đề 1 đến 7", (ex, dap) => {
+  const d = dapAn(dap);
+  return ex.items.map((it, i) => {
+    const s = tron(it);
+    if ((s.match(/___/g) || []).length !== 1) throw new Error("ÔL1 CD8 câu nhiều ô: " + s);
+    return dienHoacChon(s, d[i].v);
+  });
+}, { consigne: "Complétez. Mỗi câu một chỗ trống." });
+
+/* Bài kiểm tra cuối chủ đề 8: B, C, D (25 phút). Phần A (nghe) chờ audio. */
+{
+  const B = exSau(/^B\. Từ vựng và ngữ pháp/);
+  const dB = ["mets", "au", "aux", "en", "que", "boire", "Repose-toi", "la", "pointure"];
+  if (B.items.length !== dB.length) throw new Error("KT CD8 phần B đổi số câu");
+  them({ id: "gta1cd8kt", bai: "a1-cd8-kiem-tra", ten: `${CD} · Bài kiểm tra cuối chủ đề`, timeLimit: 25,
+    consigne: "Ba phần: Từ vựng và ngữ pháp, Đọc (văn bản bên trên), Viết. Đạt từ 50% thì sang phần tiếp theo.",
+    van: `<p><strong>Phần C.</strong> ${vanSau(NG, /^C\. Đọc/)[0]}</p>`,
+    cau: () => [
+      ...B.items.map((it, i) => dienHoacChon(`Từ vựng và ngữ pháp. ${tron(it)}`, dB[i])),
+      qcmXoay("Đọc. Pourquoi est-ce qu'Élodie ne vient pas au cours ?", ["Elle est malade.", "Elle travaille ce soir.", "Elle est en vacances."], 0),
+      dien("Đọc. Où est-ce qu'elle a mal ?", ["Au ventre", "le ventre", "ventre", "elle a mal au ventre"]),
+      dien("Đọc. Elle doit rester à la maison jusqu'à quel jour ?", ["Samedi", "jusqu'à samedi", "le samedi"]),
+      qcmXoay("Đọc. Qu'est-ce que Đức doit faire ?", ["Prendre des notes pour Élodie.", "Appeler le médecin.", "Acheter une écharpe."], 0),
+      dien("Đọc. De quelle couleur est l'écharpe de Đức ?", ["Grise", "gris", "elle est grise"]),
+      viet("Viết. Vous êtes malade. Vous écrivez un message à un(e) ami(e) : vous ne pouvez pas aller à sa fête, vous expliquez votre problème de santé et vous proposez un autre jour pour vous voir. (40 mots minimum)"),
+    ] });
+  CHUA_AUDIO.push("gta1cd8kt: phần A (nghe, 6 điểm) chờ audio CD8-TEST-01");
+}
+for (const [k, ma] of [["TV2", "CD8-VOC-01"], ["NA1", "CD8-PHON-01"], ["NA2", "CD8-PHON-02"], ["Dictée 5.3", "CD8-PHON-03"], ["Bài nghe 1 (a1-cd8-de-nghe-4)", "CD8-CO-01"], ["Bài nghe 2 (a1-cd8-de-nghe-4)", "CD8-CO-02"]]) CHUA_AUDIO.push(`CD8 ${k}: chờ audio ${ma}`);
 
 /* ── Bài kiểm tra giữa chặng 1 (a1_kt1.cjs) ──
  * Ba bài mỗi phiên bản: Đọc (30 phút, 25 đơn vị như barème: câu 2 điểm có heSo 2), Viết (phiếu +
