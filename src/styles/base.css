@@ -460,8 +460,9 @@ html.mcf-dark-root .de-ban, .mcf-dark .de-ban {
 .de-thu { background: #b9d7ea; border: 1px solid #8db7d4; color: #111; }
 .de-thu, .de-thu * { font-family: "Courier New", Courier, monospace !important; }
 .de-thu-o { background: #fff; border: 1px solid #8db7d4; font-size: 13px; }
+/* Chấm nằm giữa ô 34px, tức cách đỉnh dòng 17 + 9 = 26px: ngay dưới chân chữ (chân chữ ở khoảng 23px). */
 .de-dong-cham { border: 0; color: #111; outline: none; line-height: 34px; padding: 0 4px; background-color: transparent;
-  background-image: radial-gradient(circle, #777 0.8px, transparent 1.1px); background-size: 6px 34px; background-position: 0 30px; background-attachment: local; }
+  background-image: radial-gradient(circle, #777 0.8px, transparent 1.1px); background-size: 6px 34px; background-position: 0 9px; background-attachment: local; }
 .de-dong-cham:focus { background-color: #f7f9ff; }
 
 /* Thanh cuộn mảnh (13/10): dải chủ đề Lộ trình cần thấy được là cuộn được. */
