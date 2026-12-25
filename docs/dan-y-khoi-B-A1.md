@@ -1,6 +1,6 @@
 # Dàn ý Khối B, Giáo trình DELF A1: luyện sâu từng kỹ năng
 
-Đã duyệt 25/12/2026. Kỹ năng Đọc đã soạn (docKhoiB.js, scripts/nhap/khoiB_doc.mjs, migration 318); Viết, Nói, Nghe chưa.
+Đã duyệt 25/12/2026. Đã soạn Đọc (docKhoiB.js, khoiB_doc.mjs, migration 318) và Viết (vietKhoiB.js, khoiB_viet.mjs, migration 319); Nói, Nghe chưa.
 
 ## 1. Vai trò
 

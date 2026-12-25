@@ -139,10 +139,10 @@ ca("khối B: mở thì bài mở, đọc xong là xong; hết khối thì khôn
   return tt(x, "kb1") === "mo" && tt(y, "kb1") === "xong" && baiKeSau(y, "kb1") === null;
 })());
 ca("khối B khoá thì bài trong khối không mở được bằng đường dẫn", !moDuoc(chay({ daDoc: ["p0-a"], hist: XL, batDauTu: "a1-cd1" }).timBai("kb1")));
-ca("khối B thật: kỹ năng Đọc có 4 bài học và 1 bài đo, TP và JR cùng số bài tập, học hết bài này sang bài kia", (() => {
-  const d = GIAO_TRINH_A1.khoiB.bai.filter((x) => x.ma.startsWith("a1-kb-doc-"));
+for (const ky of ["doc", "viet"]) ca(`khối B thật: kỹ năng « ${ky} » có 4 bài học và 1 bài đo, TP và JR cùng số bài tập`, (() => {
+  const d = GIAO_TRINH_A1.khoiB.bai.filter((x) => x.ma.startsWith(`a1-kb-${ky}-`));
   const x = tienTrinhGiaoTrinh(GIAO_TRINH_A1, { exercises: [], hist: {}, doiTuong: "TP", batDauTu: "khoi" });
-  return d.length === 5 && d.filter((b) => b.loai === "kiemTra").length === 1 && d.every((b) => b.khoi.length && idBaiTap(b, "TP").length === idBaiTap(b, "JR").length && idBaiTap(b, "TP").length > 0) && x.khoiB.bai.length === 5;
+  return d.length === 5 && d.filter((b) => b.loai === "kiemTra").length === 1 && d.every((b) => b.khoi.length && idBaiTap(b, "TP").length === idBaiTap(b, "JR").length && idBaiTap(b, "TP").length > 0) && x.khoiB.bai.length === GIAO_TRINH_A1.khoiB.bai.length;
 })());
 ca("bắt đầu « khoi »: khối B, C mở, chủ đề mở", r.khoiB.tt === "mo" && r.khoiC.tt === "mo" && tt(r, "1a") === "mo" && r.hienTai === null);
 ca("thanh tiến độ chủ đề trong [0, 1]", chay(quaCd1).chang.flatMap((c) => c.chuDe).every((c) => c.tienDo >= 0 && c.tienDo <= 1));

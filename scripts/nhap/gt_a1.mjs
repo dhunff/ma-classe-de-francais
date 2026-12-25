@@ -20,6 +20,7 @@ import { fileURLToPath } from "node:url";
 import { toRows } from "../../src/shared/exerciseMap.js";
 import { themBienThe, themBuoi } from "./bienTheGT.mjs";
 import { MAU_TIN, cauMauTin, DE_DO, cauDeDo } from "./khoiB_doc.mjs";
+import { TACH_Y, KE, SUA_LOI, DO_VIET } from "./khoiB_viet.mjs";
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "giao-trinh");
 const docNguon = (ten) => {
@@ -2154,6 +2155,22 @@ function kiemTraChang(n, nguon, dapCua, loiP3, bang) {
       cau: () => do_[dt].flatMap((ds, k) => ds.map(([p, x]) => cau(`Document ${k + 1}. ${p}`, x))) });
     const diem = BAI.at(-1).questions.reduce((n, q) => n + (q.heSo || 1), 0);
     if (diem !== 25) throw new Error(`Bài đo Đọc ${dt}: ${diem} điểm, phải đủ 25`);
+  }
+}
+
+/* ── Khối B, kỹ năng Viết (25/12): soạn ở khoiB_viet.mjs ── */
+{
+  const duTu = (m, toi = 40) => { const n = m.trim().split(/\s+/).filter((x) => /[\p{L}\d]/u.test(x)).length; if (n < toi) throw new Error(`Bài mẫu ${n} từ, cần ${toi}: ${m.slice(0, 40)}`); return m; };
+  them({ id: "gta1kbviet2y", bai: "a1-kb-viet-2", ten: "Khối B · Viết: đủ ý của đề chưa?", consigne: "Lisez les deux sujets et les deux messages, puis répondez. Mỗi bài làm còn thiếu một ý của đề.",
+    van: TACH_Y.van, cau: () => TACH_Y.cau.map(([p, c, giai]) => ({ ...qcmXoay(p, c, 0), explanation: giai })) });
+  them({ id: "gta1kbviet4loi", bai: "a1-kb-viet-4", ten: "Khối B · Viết: sửa bài trước khi nộp", consigne: "Mai est une fille. Elle écrit à son ami Paul. Corrigez les huit erreurs en gras. Chỉ viết từ đúng thay cho từ in đậm.",
+    van: SUA_LOI.van, cau: () => SUA_LOI.cau.map(([p, d, giai]) => dien(p, d, `Đáp án: ${d[0]}. ${giai}`)) });
+  for (const dt of ["TP", "JR"]) {
+    const d = dt.toLowerCase(), k = KE[dt], x = DO_VIET[dt];
+    if (x.phieu[1].length !== 10) throw new Error(`Phiếu đo ${dt} phải đủ 10 ô`);
+    them({ id: `gta1kbviet3${d}`, bai: "a1-kb-viet-3", dt, ten: `Khối B · Viết: ${k.ten}`, consigne: "Kể việc đã làm (passé composé) và việc sắp làm (futur proche).", cau: () => [viet(k.de, duTu(k.mau))] });
+    them({ id: `gta1kbvietdo${d}`, bai: "a1-kb-viet-do", dt, ten: `Khối B · Bài đo Viết (${dt === "TP" ? "tout public" : "Junior"})`, timeLimit: 30,
+      consigne: "Faites les deux exercices en 30 minutes. Phiếu 10 điểm, tin nhắn 15 điểm.", cau: () => [phieu(...x.phieu), viet(x.tin[0], duTu(x.tin[1]))] });
   }
 }
 

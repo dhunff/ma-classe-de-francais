@@ -586,7 +586,7 @@ function tagBai(b) {
   if (/de-noi/.test(b.ma)) return [tr("Nói", "Oral", "Speaking"), Mic, MAU_O.tim];
   if (/giao-tiep/.test(b.ma)) return [tr("Hội thoại", "Dialogue", "Conversation"), MessagesSquare, MAU_O.hong];
   if (/doc-hieu|de-doc|kb-doc/.test(b.ma)) return [tr("Đọc hiểu", "Lecture", "Reading"), BookOpen, MAU_O.troi];
-  if (/de-viet/.test(b.ma)) return [tr("Viết", "Écrit", "Writing"), PenLine, MAU_O.cam];
+  if (/de-viet|kb-viet/.test(b.ma)) return [tr("Viết", "Écrit", "Writing"), PenLine, MAU_O.cam];
   if (/de-nghe/.test(b.ma)) return [tr("Nghe", "Écoute", "Listening"), Headphones, MAU_O.xanh];
   if (/ngu-am/.test(b.ma)) return [tr("Phát âm", "Prononciation", "Pronunciation"), Mic, MAU_O.cam];
   if (/tu-danh-gia/.test(b.ma)) return [tr("Tự đánh giá", "Auto-évaluation", "Self-assessment"), ClipboardCheck, MAU_O.xanh];
