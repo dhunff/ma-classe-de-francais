@@ -28,6 +28,7 @@ import { KHOI_KT2 } from "./docKt2.js";
 import { KHOI_KT3 } from "./docKt3.js";
 import { KHOI_KB } from "./docKhoiB.js";
 import { KHOI_KB_VIET } from "./vietKhoiB.js";
+import { KHOI_KB_NOI } from "./noiKhoiB.js";
 import { BO_SUNG_CD1 } from "./boSungCd1.js";
 import { BO_SUNG_CD2 } from "./boSungCd2.js";
 import { BO_SUNG_CD3 } from "./boSungCd3.js";
@@ -48,7 +49,7 @@ export const MO_GIAO_TRINH_A1 = true;
    chỉ hiện cho bản đó. */
 /* Hội thoại mẫu + mẹo soạn thêm 11/12, nối vào cuối khối của bài (boSungCdN.js). */
 const BO_SUNG = { ...BO_SUNG_CD1, ...BO_SUNG_CD2, ...BO_SUNG_CD3, ...BO_SUNG_CD4, ...BO_SUNG_CD5, ...BO_SUNG_CD6, ...BO_SUNG_CD7, ...BO_SUNG_CD8, ...BO_SUNG_CD9 };
-const KHOI = { ...KHOI_P0, ...KHOI_CD1, ...KHOI_CD2, ...KHOI_CD3, ...KHOI_CD4, ...KHOI_CD5, ...KHOI_CD6, ...KHOI_CD7, ...KHOI_CD8, ...KHOI_CD9, ...KHOI_KT1, ...KHOI_KT2, ...KHOI_KT3, ...KHOI_KB, ...KHOI_KB_VIET };
+const KHOI = { ...KHOI_P0, ...KHOI_CD1, ...KHOI_CD2, ...KHOI_CD3, ...KHOI_CD4, ...KHOI_CD5, ...KHOI_CD6, ...KHOI_CD7, ...KHOI_CD8, ...KHOI_CD9, ...KHOI_KT1, ...KHOI_KT2, ...KHOI_KT3, ...KHOI_KB, ...KHOI_KB_VIET, ...KHOI_KB_NOI };
 
 /* Id bài tập sinh bởi scripts/nhap/gt_a1.mjs --ids (baiTapA1.js). */
 const b = (ma, nhom, ten, them = {}) => ({ ma, nhom, ten, khoi: [...(KHOI[ma] || []), ...(HOI_NGU_PHAP[ma] ? [HOI_NGU_PHAP[ma]] : []), ...(BO_SUNG[ma] || [])], baiTap: BAI_TAP_A1[ma] || [], doiTuong: null, ...them });
@@ -340,7 +341,7 @@ export const GIAO_TRINH_A1 = {
       kiemTra: b("a1-c3-kiem-tra", "tongKet", "Kiểm tra giữa chặng 3", { loai: "kiemTra", nguongDat: 0.5, nguongKyNang: 0.2, soKyNang: 4 }) },
   ],
   khoiB: { ma: "a1-kb", ten: "Khối B", tenVi: "Luyện sâu từng kỹ năng", bai: [
-    /* 25/12: Đọc, Viết đã có (docs/dan-y-khoi-B-A1.md); Nói, Nghe sau. `coSan` = bài MIỄN PHÍ có sẵn của cây kỹ năng
+    /* 25/12: Đọc, Viết, Nói đã có (docs/dan-y-khoi-B-A1.md); Nghe sau. `coSan` = bài MIỄN PHÍ có sẵn của cây kỹ năng
        (giáo trình A1 miễn phí toàn bộ nên không gắn bài VIP), đứng trước bài soạn riêng cho bài học. */
     bKb("a1-kb-doc-1", "Đọc bài 1: email, tin nhắn", ["a1ce0106z04j", "a1ce0207204k"]),
     bKb("a1-kb-doc-2", "Đọc bài 2: chỉ đường, bản đồ", ["a1ce0707204p", "a1ce0807204q"]),
@@ -352,6 +353,11 @@ export const GIAO_TRINH_A1 = {
     bKb("a1-kb-viet-3", "Viết bài 3: giới thiệu, tả, kể", ["a1pe06psf04z", "a1pe07psf050"]),
     bKb("a1-kb-viet-4", "Viết bài 4: sửa bài trước khi nộp", ["a1pe22psh05f"]),
     b("a1-kb-viet-do", "tongKet", "Bài đo Viết: 30 phút, 25 điểm", { loai: "kiemTra", nguongDat: 0.5 }),
+    bKb("a1-kb-noi-1", "Nói bài 1: trả lời về bản thân", ["a1po017km044", "a1po027ko045"]),
+    bKb("a1-kb-noi-2", "Nói bài 2: đặt câu hỏi từ thẻ", ["a1po077kp04a", "a1po087kp04b"]),
+    bKb("a1-kb-noi-3", "Nói bài 3: đóng vai mua bán", ["a1po187kq04l", "a1po127kp04f", "a1po137kp04g"]),
+    bKb("a1-kb-noi-4", "Nói bài 4: nói rõ để được hiểu", ["a1po227kq04p"]),
+    b("a1-kb-noi-do", "tongKet", "Bài đo Nói: ba phần, 25 điểm", { loai: "kiemTra", nguongDat: 0.5 }),
   ] },
   khoiC: { ma: "a1-kc", ten: "Khối C", tenVi: "Đề thi thử", bai: [] },
 };

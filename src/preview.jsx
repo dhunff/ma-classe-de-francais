@@ -1526,7 +1526,7 @@ function LuyenCapThu() {
 
 /* Giáo trình A1 (08/12): khung và phần đọc THẬT (GIAO_TRINH_A1, Phần 0 và Chủ đề 1 đã nhập), bài tập GIẢ
    gắn vào vài bài để xem luật khoá. Ô chọn: chưa chọn bản / chưa xếp lớp / đang học chủ đề 1, VIP, Junior. */
-const BT_KB = [["a1ce0106z04j", "Un message de Camille"], ["a1ce0207204k", "Peux-tu m'aider ?"], ["gta1kbdoc4tp", "Le marché de nuit"], ["gta1kbdocdotp", "Bài đo Đọc"], ["a1pe12psg055", "Je t'invite"], ["gta1kbviet2y", "Đủ ý của đề chưa?"], ["gta1kbvietdotp", "Bài đo Viết"]].map(([id, title]) => ({ id, level: "A1", title, questions: [{}, {}, {}] }));
+const BT_KB = [["a1ce0106z04j", "Un message de Camille"], ["a1ce0207204k", "Peux-tu m'aider ?"], ["gta1kbdoc4tp", "Le marché de nuit"], ["gta1kbdocdotp", "Bài đo Đọc"], ["a1pe12psg055", "Je t'invite"], ["gta1kbviet2y", "Đủ ý của đề chưa?"], ["gta1kbvietdotp", "Bài đo Viết"], ["a1po077kp04a", "Est-ce que ?"], ["gta1kbnoi2tp", "Sáu thẻ, sáu câu hỏi"], ["gta1kbnoidotp", "Bài đo Nói"]].map(([id, title]) => ({ id, level: "A1", title, questions: [{}, {}, {}] }));
 const BT_GT = ["gt-xl", "gt-chao-1", "gt-chao-2", "gt-kt1"].map((id) => ({ id, level: "A1", title: { "gt-xl": "Test de positionnement (40 questions)", "gt-chao-1": "Saluer et prendre congé : associer", "gt-chao-2": "Tu ou vous ? Choisir la bonne formule", "gt-kt1": "Évaluation du thème 1" }[id], questions: [{}, {}, {}] }));
 function gtThu() {
   const gt = structuredClone(GIAO_TRINH_A1);

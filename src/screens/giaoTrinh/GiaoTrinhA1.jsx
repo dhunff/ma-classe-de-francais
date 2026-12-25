@@ -583,11 +583,11 @@ function tagBai(b) {
   if (b.loai === "kiemTra" || b.loai === "xepLop") return [tr("Kiểm tra", "Évaluation", "Test"), Flag, MAU_O.do];
   if (/-tv-/.test(b.ma)) return [tr("Từ vựng", "Vocabulaire", "Vocabulary"), Languages, MAU_O.luc];
   if (/-np-/.test(b.ma)) return [tr("Ngữ pháp", "Grammaire", "Grammar"), Puzzle, MAU_O.tim];
-  if (/de-noi/.test(b.ma)) return [tr("Nói", "Oral", "Speaking"), Mic, MAU_O.tim];
+  if (/de-noi|kb-noi/.test(b.ma)) return [tr("Nói", "Oral", "Speaking"), Mic, MAU_O.tim];
   if (/giao-tiep/.test(b.ma)) return [tr("Hội thoại", "Dialogue", "Conversation"), MessagesSquare, MAU_O.hong];
   if (/doc-hieu|de-doc|kb-doc/.test(b.ma)) return [tr("Đọc hiểu", "Lecture", "Reading"), BookOpen, MAU_O.troi];
   if (/de-viet|kb-viet/.test(b.ma)) return [tr("Viết", "Écrit", "Writing"), PenLine, MAU_O.cam];
-  if (/de-nghe/.test(b.ma)) return [tr("Nghe", "Écoute", "Listening"), Headphones, MAU_O.xanh];
+  if (/de-nghe|kb-nghe/.test(b.ma)) return [tr("Nghe", "Écoute", "Listening"), Headphones, MAU_O.xanh];
   if (/ngu-am/.test(b.ma)) return [tr("Phát âm", "Prononciation", "Pronunciation"), Mic, MAU_O.cam];
   if (/tu-danh-gia/.test(b.ma)) return [tr("Tự đánh giá", "Auto-évaluation", "Self-assessment"), ClipboardCheck, MAU_O.xanh];
   if (/on-lai/.test(b.ma)) return [tr("Ôn lại", "Révision", "Review"), RotateCcw, MAU_O.troi];
@@ -901,6 +901,7 @@ function useManRong() {
 /* Nhãn cho một mẹo, suy từ chữ (chỉ để quét mắt; không khớp thì không gắn nhãn). */
 function nhanMeo(x) {
   const t = x.replace(/<[^>]+>/g, "").toLowerCase();
+  if (/^đây là (phần|bài)|được chấm/.test(t)) return null;   // lời tả dạng bài trong đề, không phải mẹo
   if (/không (dùng|nói)|đừng|dễ nhầm|chỉ (nói|dùng)[^.]*không/.test(t)) return [tr("Lưu ý dễ nhầm", "Piège", "Watch out"), "bg-danger-soft text-danger"];
   if (/người lạ|lịch sự|trang trọng|thân mật|bạn bè|giám khảo|vous|tu\b/.test(t)) return [tr("Mức độ trang trọng", "Registre", "Formality"), "bg-primary-soft text-primary"];
   if (/^ở pháp|khi |vào |lúc /.test(t)) return [tr("Tình huống", "Situation", "Situation"), "bg-ok-soft text-ok"];

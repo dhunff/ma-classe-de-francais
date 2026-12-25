@@ -21,6 +21,7 @@ import { toRows } from "../../src/shared/exerciseMap.js";
 import { themBienThe, themBuoi } from "./bienTheGT.mjs";
 import { MAU_TIN, cauMauTin, DE_DO, cauDeDo } from "./khoiB_doc.mjs";
 import { TACH_Y, KE, SUA_LOI, DO_VIET } from "./khoiB_viet.mjs";
+import { THE_BAI_2, DO_NOI } from "./khoiB_noi.mjs";
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "giao-trinh");
 const docNguon = (ten) => {
@@ -2171,6 +2172,22 @@ function kiemTraChang(n, nguon, dapCua, loiP3, bang) {
     them({ id: `gta1kbviet3${d}`, bai: "a1-kb-viet-3", dt, ten: `Khối B · Viết: ${k.ten}`, consigne: "Kể việc đã làm (passé composé) và việc sắp làm (futur proche).", cau: () => [viet(k.de, duTu(k.mau))] });
     them({ id: `gta1kbvietdo${d}`, bai: "a1-kb-viet-do", dt, ten: `Khối B · Bài đo Viết (${dt === "TP" ? "tout public" : "Junior"})`, timeLimit: 30,
       consigne: "Faites les deux exercices en 30 minutes. Phiếu 10 điểm, tin nhắn 15 điểm.", cau: () => [phieu(...x.phieu), viet(x.tin[0], duTu(x.tin[1]))] });
+  }
+}
+
+/* ── Khối B, kỹ năng Nói (25/12): soạn ở khoiB_noi.mjs ── */
+{
+  const cauThe = (ds, ma) => { if (ds.length !== 12 || new Set(ds.map((x) => x[0])).size !== 12) throw new Error(ma + ": phải đủ 12 thẻ khác nhau"); return ds.map(([t, m]) => viet(`Phần 2. Posez une question à l'examinateur avec la carte : « ${t} »`, m)); };
+  const bocThe = { tien: "Phần 2.", so: 6 };
+  for (const dt of ["TP", "JR"]) {
+    const d = dt.toLowerCase(), x = DO_NOI[dt], ten = dt === "TP" ? "tout public" : "Junior";
+    them({ id: `gta1kbnoi2${d}`, bai: "a1-kb-noi-2", dt, ghiAm: true, bocThe, ten: `Khối B · Nói: sáu thẻ, sáu câu hỏi (${ten})`,
+      consigne: "Bạn rút 6 thẻ. Với mỗi thẻ, ghi âm một câu hỏi đầy đủ cho giám khảo: có động từ, dùng « vous », đổi khung câu giữa các thẻ. Bấm Làm lại để rút thẻ khác.", cau: () => cauThe(THE_BAI_2[dt], "Nói 2 " + dt) });
+    if (x.hoi.length !== 6 || x.loi.length !== 6) throw new Error("Bài đo Nói lệch số câu");
+    them({ id: `gta1kbnoido${d}`, bai: "a1-kb-noi-do", dt, ghiAm: true, bocThe, ten: `Khối B · Bài đo Nói (${ten})`,
+      consigne: "Phần 1: trả lời câu hỏi của giám khảo bằng câu trọn vẹn. Phần 2: bạn rút 6 thẻ; với mỗi thẻ, đặt một câu hỏi cho giám khảo (dùng « vous »). Phần 3: đọc thẻ thí sinh và bảng giá, rồi đáp lại từng lời của giám khảo. Chuẩn bị phần 2 và 3 trong 10 phút trước khi ghi âm.",
+      van: `<p><strong>Partie 3. Carte du candidat.</strong> <em>${x.carte}</em></p><p><strong>Prix</strong></p><ul>${x.gia.map((v) => `<li>${v}</li>`).join("")}</ul>`,
+      cau: () => [...x.hoi.map(([h, m]) => viet(`Phần 1. ${h}`, m)), ...cauThe(x.the, "Đo Nói " + dt), ...x.loi.map(([l, m]) => viet(`Phần 3. L'examinateur : ${l}`, m))] });
   }
 }
 
