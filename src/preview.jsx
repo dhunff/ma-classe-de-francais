@@ -1587,10 +1587,12 @@ function BaiDocThu() {
   );
 }
 
+const KT_KY = ["gta1kt1doctp", "gta1kt1viettp", "gta1kt1noitp"].map((id) => ({ id, level: "A1", title: id, questions: [{}] }));
 function GiaoTrinhThu() {
   const [kieu, setKieu] = useState("dang");
   const [vip, setVip] = useState(false);
   const [toiKhoi, setToiKhoi] = useState(false);   // 25/12: bắt đầu ở « khoi » để xem Khối B đã mở
+  const [diemKy, setDiemKy] = useState(false);   // 25/12: có điểm kiểm tra chặng, Viết thấp nhất
   const [jr, setJr] = useState(false);
   const [moHet, setMoHet] = useState(false);
   const [xongHet, setXongHet] = useState(false);   // 17/12: thẻ chúc mừng + chứng nhận cả Giáo trình A1   // đọc xong cả Chủ đề 1: để thử bài nhỏ ở mọi bài (10/12)
@@ -1611,6 +1613,7 @@ function GiaoTrinhThu() {
         ))}
         <label className="flex items-center gap-1.5"><input type="checkbox" checked={vip} onChange={(e) => setVip(e.target.checked)} /> VIP</label>
         <label className="flex items-center gap-1.5"><input type="checkbox" checked={toiKhoi} onChange={(e) => setToiKhoi(e.target.checked)} /> Mở Khối B</label>
+        <label className="flex items-center gap-1.5"><input type="checkbox" checked={diemKy} onChange={(e) => setDiemKy(e.target.checked)} /> Có điểm kiểm tra chặng</label>
         <label className="flex items-center gap-1.5"><input type="checkbox" checked={jr} onChange={(e) => setJr(e.target.checked)} /> Junior</label>
         <label className="flex items-center gap-1.5"><input type="checkbox" checked={moHet} onChange={(e) => setMoHet(e.target.checked)} /> Đã đọc cả Chủ đề 1</label>
         <label className="flex items-center gap-1.5"><input type="checkbox" checked={xongHet} onChange={(e) => setXongHet(e.target.checked)} /> Xong cả giáo trình</label>
@@ -1621,7 +1624,7 @@ function GiaoTrinhThu() {
         }} className="cursor-pointer rounded-full border-0 bg-primary px-3 py-1 font-sans text-xs font-extrabold text-on-primary">Xem lại hiệu ứng mở khoá</button>
       </div>
       {xongHet && <div className="mb-5"><MungXongA1 thu={{ ma: "FR-A1-7K2M9Q", phut: 4110 }} chuDe={gt.chang.flatMap((ch) => ch.chuDe.map((x) => ({ ma: x.ma, ten: x.ten, tenVi: x.tenVi })))} /></div>}
-      <GiaoTrinhA1 key={kieu + dt + moHet + xongHet + toiKhoi} onOnKyNang={() => alert("Ôn theo kỹ năng")} gt={gt} exercises={[...BT_GT, ...BT_KB]} hist={hist} biKhoa={() => false} laVip={vip} duLieu={du} onMoBai={(ex) => alert("Mở bài: " + ex.title)} />
+      <GiaoTrinhA1 key={kieu + dt + moHet + xongHet + toiKhoi + diemKy} onOnKyNang={() => alert("Ôn theo kỹ năng")} gt={gt} exercises={[...BT_GT, ...BT_KB, ...(diemKy ? KT_KY : [])]} hist={diemKy ? { ...hist, gta1kt1doctp: { best: 16, max: 20, tries: 1 }, gta1kt1noitp: { best: 60, max: 100, tries: 1 } } : hist} biKhoa={() => false} laVip={vip} duLieu={diemKy ? { ...du, diemViet: { gta1kt1viettp: 0.4 } } : du} onMoBai={(ex) => alert("Mở bài: " + ex.title)} />
     </div>
   );
 }

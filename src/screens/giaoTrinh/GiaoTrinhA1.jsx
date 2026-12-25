@@ -10,9 +10,9 @@ import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
 import { DauThe, MAU_O, OMau, THE_BAM, THE_NEN } from "../../shared/TheNoiDung.jsx";
 import { NutNghe } from "../../shared/docCau.jsx";
 import { GIAO_TRINH_A1 } from "../../content/giaoTrinh/a1/index.js";
-import { tienTrinhGiaoTrinh, moDuoc, baiKeSau, batDauTuDiem } from "../../shared/tienTrinhGiaoTrinh.js";
+import { tienTrinhGiaoTrinh, moDuoc, baiKeSau, batDauTuDiem, goiYKyNang, kyKiemTra } from "../../shared/tienTrinhGiaoTrinh.js";
 import { tiLe } from "../../shared/tienTrinhLuyenTap.js";
-import { docGiaoTrinh, datDoiTuong, datBatDau, danhDauDoc, luuTuDanhGia } from "../../shared/giaoTrinhDuLieu.js";
+import { docGiaoTrinh, datDoiTuong, datBatDau, danhDauDoc, luuTuDanhGia, docDiemViet } from "../../shared/giaoTrinhDuLieu.js";
 import { NoiDungGT, luuYGT } from "./KhoiGiaoTrinh.jsx";
 import PhieuTongKet from "./PhieuTongKet.jsx";
 import { MungXongA1 } from "./ChungNhanA1.jsx";
@@ -685,7 +685,33 @@ const KY_KHOI = () => [
   ["viet", tr("Viết", "Production écrite", "Writing"), PenLine, MAU_O.cam],
   ["noi", tr("Nói", "Production orale", "Speaking"), Mic, MAU_O.tim],
 ];
-function TrangKhoi({ k, onBack, onMoBai, onOnKyNang }) {
+/* Thẻ gợi ý đầu Khối B (25/12): kỹ năng thấp điểm nhất ở các bài kiểm tra chặng (goiYKyNang). Không in điểm.
+   Đã học hết bài của mọi kỹ năng có điểm (« het ») thì không hiện gì. */
+function GoiYKyNang({ g, onMoBai }) {
+  if (!g || g.tt === "het") return null;
+  const ky = KY_KHOI(), ten = (ma) => ky.find((x) => x[0] === ma)[1];
+  const chua = g.chuaCo.map(ten).join(", ");
+  if (g.tt !== "goiY") return (
+    <p className="m-0 flex items-start gap-2.5 rounded-2xl bg-primary-soft p-4 text-sm text-ink"><Target size={17} className="mt-0.5 shrink-0 text-primary" />
+      <span>{g.tt === "deu"
+        ? tr("Các kỹ năng đã có điểm của bạn đang ngang nhau. Bạn bắt đầu từ kỹ năng nào cũng được.", "Vos compétences évaluées sont au même niveau. Commencez par celle de votre choix.", "Your scored skills are level. Start with any of them.")
+        : tr("Chưa đủ điểm để gợi ý kỹ năng nên luyện trước. Khi ít nhất hai kỹ năng có điểm ở các bài kiểm tra giữa chặng, gợi ý sẽ hiện ở đây.", "Pas encore assez de notes pour vous conseiller. Il faut au moins deux compétences notées dans les évaluations d'étape.", "Not enough scores for a suggestion yet. It appears once at least two skills are scored in the stage tests.")}</span></p>
+  );
+  const [, tenKy, Icon, mau] = ky.find((x) => x[0] === g.ky);
+  return (
+    <section className={`${THE_NEN} flex flex-wrap items-center gap-4 p-4`}>
+      <OMau mau={mau} Icon={Icon} className="h-12 w-12 shrink-0 [&>svg]:h-6 [&>svg]:w-6" />
+      <div className="min-w-0 flex-1 basis-56">
+        <h2 className="m-0 text-base font-extrabold text-ink">{tr(`Nên luyện trước: ${tenKy}`, `À travailler d'abord : ${tenKy}`, `Practise first: ${tenKy}`)}</h2>
+        <p className="m-0 mt-1 text-sm text-soft">{tr("Trong các bài kiểm tra giữa chặng, đây là kỹ năng điểm còn thấp mà bạn chưa học hết bài.", "Dans les évaluations d'étape, c'est la compétence la moins réussie dont il vous reste des leçons.", "In the stage tests, this is your lowest-scoring skill with lessons left.")}
+          {chua && <> {tr(`Chưa có điểm để so: ${chua}.`, `Pas encore de note : ${chua}.`, `Not scored yet: ${chua}.`)}</>}</p>
+      </div>
+      <button type="button" onClick={() => onMoBai(g.bai)} className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border-0 bg-primary px-4 py-2.5 font-sans text-sm font-extrabold text-on-primary">{tr("Học ngay", "Commencer", "Start")} <ArrowRight size={16} /></button>
+    </section>
+  );
+}
+
+function TrangKhoi({ k, goiY = null, onBack, onMoBai, onOnKyNang }) {
   const ky = KY_KHOI().map(([ma, ...x]) => [ma, ...x, k.bai.filter((o) => o.bai.ma.startsWith(`${k.ma}-${ma}-`))]);
   const co = ky.filter((x) => x[4].length), cho = ky.filter((x) => !x[4].length);
   return (
@@ -699,6 +725,7 @@ function TrangKhoi({ k, onBack, onMoBai, onOnKyNang }) {
         <p className="m-0 flex items-center gap-2.5 rounded-2xl bg-warn-soft p-4 text-sm text-ink"><Lock size={17} className="shrink-0 text-warn" />
           {tr("Các bài này mở khi bạn đạt Kiểm tra giữa chặng 3. Bây giờ bạn xem trước danh sách được.", "Ces leçons s'ouvrent après l'évaluation de l'étape 3.", "These lessons open once you pass the stage 3 test.")}</p>
       )}
+      {k.tt === "mo" && <GoiYKyNang g={goiY} onMoBai={onMoBai} />}
       {co.map(([ma, ten, Icon, mau, ds]) => (
         <section key={ma} className="mt-2">
           <DauThe mau={mau} Icon={Icon} tieuDe={ten} className="mb-3" />
@@ -966,6 +993,18 @@ export default function GiaoTrinhA1({ gt = GIAO_TRINH_A1, exercises, hist, biKho
   const r = useMemo(() => (du && doiTuong ? tienTrinhGiaoTrinh(gt, { exercises, hist, daDoc: du.daDoc, doiTuong, batDauTu: du.hocVien?.bat_dau_tu, kiemTraThi, biKhoa, laVip }) : null),
     [gt, exercises, hist, du, doiTuong, kiemTraThi, biKhoa, laVip]);
 
+  /* Gợi ý kỹ năng của Khối B: điểm Viết đọc riêng, chỉ khi mở trang khối. null = đang đọc, chưa hiện gì. */
+  const [diemViet, setDiemViet] = useState(duLieu ? duLieu.diemViet || {} : null);
+  const oKhoiB = viTri.trang === "khoi" && r?.khoiB?.tt === "mo";
+  useEffect(() => {
+    if (duLieu || !oKhoiB) return undefined;
+    let con = true;
+    docDiemViet(r.chang.flatMap((c) => c.kiemTra?.baiTap || []).map((e) => e.id).filter((id) => kyKiemTra(id) === "viet"))
+      .then((d) => { if (con) setDiemViet(d); });
+    return () => { con = false; };
+  }, [duLieu, oKhoiB]); // eslint-disable-line react-hooks/exhaustive-deps
+  const goiY = useMemo(() => (oKhoiB && diemViet ? goiYKyNang(r, hist, diemViet) : null), [oKhoiB, r, hist, diemViet]);
+
   /* Về lại danh sách (Thoát khỏi bài/chủ đề, hoặc quay lại Luyện thi): cuộn tới dòng vừa rời, khi danh sách đã dựng. */
   useCuonVeMuc(`${viTri.trang}:${viTri.ma || ""}:${r ? 1 : 0}`);
 
@@ -1042,7 +1081,7 @@ export default function GiaoTrinhA1({ gt = GIAO_TRINH_A1, exercises, hist, biKho
   if (viTri.trang === "chuDe" && timChuDe(viTri.ma)) {
     noiDung = <TrangChuDe x={timChuDe(viTri.ma)} onBack={() => { nhoCuon(viTri.ma); di({ trang: "banDo" }); }} onMoBai={moBai} />;
   } else if (viTri.trang === "khoi" && viTri.ma === r.khoiB?.ma && r.khoiB.bai.length) {
-    noiDung = <TrangKhoi k={r.khoiB} onBack={() => { nhoCuon(viTri.ma); di({ trang: "banDo" }); }} onMoBai={moBai} onOnKyNang={onOnKyNang} />;
+    noiDung = <TrangKhoi k={r.khoiB} goiY={goiY} onBack={() => { nhoCuon(viTri.ma); di({ trang: "banDo" }); }} onMoBai={moBai} onOnKyNang={onOnKyNang} />;
   } else if (viTri.trang === "bai" && r.timBai(viTri.ma)) {
     const o = r.timBai(viTri.ma);
     const ve = () => { nhoCuon(viTri.ma); di(o.noi.khoi ? { trang: "khoi", ma: o.noi.khoi } : viTri.tu ? { trang: "chuDe", ma: viTri.tu } : { trang: "banDo" }); };

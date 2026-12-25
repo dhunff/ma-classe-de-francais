@@ -7,7 +7,7 @@
 - Khối A dạy theo chủ đề. Khối B luyện theo **dạng bài thi**: mỗi bài học ứng với một phần của đề DELF A1.
 - Khối B không dạy từ vựng hay ngữ pháp mới. Chỗ nào yếu thì chỉ về bài học ở Chủ đề 1 đến 9.
 - Theo kế hoạch ở Phần 0: 12 buổi, tức 3 buổi mỗi kỹ năng.
-- Mở sau Kiểm tra giữa chặng 3. Học sinh chọn kỹ năng nào trước cũng được; trang gợi ý kỹ năng có điểm thấp nhất trong các bài kiểm tra chặng.
+- Mở sau Kiểm tra giữa chặng 3. Học sinh chọn kỹ năng nào trước cũng được; trang gợi ý kỹ năng có điểm thấp nhất trong các bài kiểm tra chặng (đã làm 25/12, `goiYKyNang`; cần ít nhất hai kỹ năng có điểm, Viết và Nói chỉ có điểm khi học sinh xin AI chấm).
 
 ## 2. Khuôn chung của một bài
 

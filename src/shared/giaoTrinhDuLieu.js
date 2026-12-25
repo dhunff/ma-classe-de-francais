@@ -23,6 +23,28 @@ export async function docGiaoTrinh(cap) {
   };
 }
 
+/* Điểm AI của phần Viết trong các bài kiểm tra giữa chặng: { exId: tỉ lệ cao nhất }. Bảng luyen_tap_luot không có
+   điểm viết tự do nên đọc thẳng phiếu chấm của chính mình (RLS pe_ai_goi_y_doc_cua_minh). Chỉ để gợi ý kỹ năng:
+   lỗi thì trả {}, trang vẫn chạy như chưa có điểm. */
+export async function docDiemViet(ids) {
+  if (!ids.length) return {};
+  try {
+    const { data: s } = await supabase.auth.getSession();
+    const uid = s?.session?.user?.id;
+    if (!uid) return {};
+    const { data, error } = await supabase.from("pe_ai_goi_y")
+      .select("tong:ket_qua->tong, toiDa:ket_qua->tong_toi_da, answers!inner(attempts!inner(exercise_id))")
+      .eq("user_id", uid).in("answers.attempts.exercise_id", ids).limit(200);
+    if (error) return {};
+    const kq = {};
+    for (const x of data || []) {
+      const id = x.answers?.attempts?.exercise_id, tl = Number(x.tong) / Number(x.toiDa);
+      if (id && x.tong != null && Number.isFinite(tl)) kq[id] = Math.max(kq[id] ?? 0, tl);
+    }
+    return kq;
+  } catch { return {}; }
+}
+
 const rpc = async (ten, thamSo) => {
   const { data, error } = await supabase.rpc(ten, thamSo);
   if (error) throw new Error(error.message);

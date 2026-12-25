@@ -6,7 +6,7 @@ import { chuoiDoc } from "../src/shared/chuoiDoc.js";
 import { locKhoiTheoBan } from "../src/shared/locBan.js";
 import { GIAO_TRINH_A1, moiBai, MO_GIAO_TRINH_A1 } from "../src/content/giaoTrinh/a1/index.js";
 import { tachDanhMuc, laTiengViet, phanTichBang, chiaDoan, chamGo, TU_TOI_DA } from "../src/shared/baiNho/phanTichBang.js";
-import { tienTrinhGiaoTrinh, baiKeSau, batDauTuDiem, moDuoc, duBaiOnKyNang, idBaiTap } from "../src/shared/tienTrinhGiaoTrinh.js";
+import { tienTrinhGiaoTrinh, baiKeSau, batDauTuDiem, moDuoc, duBaiOnKyNang, idBaiTap, goiYKyNang, kyKiemTra } from "../src/shared/tienTrinhGiaoTrinh.js";
 
 let dau = 0, rot = 0;
 const ca = (ten, dung) => { if (dung) dau++; else { rot++; console.log("  RỚT:", ten); } };
@@ -146,6 +146,22 @@ for (const ky of ["nghe", "doc", "viet", "noi"]) ca(`khối B thật: kỹ năng
   const x = tienTrinhGiaoTrinh(GIAO_TRINH_A1, { exercises: [], hist: {}, doiTuong: "TP", batDauTu: "khoi" });
   return d.length === 5 && d.filter((b) => b.loai === "kiemTra").length === 1 && d.every((b) => b.khoi.length && idBaiTap(b, "TP").length === idBaiTap(b, "JR").length && idBaiTap(b, "TP").length > 0) && x.khoiB.bai.length === GIAO_TRINH_A1.khoiB.bai.length;
 })());
+/* Gợi ý kỹ năng ở Khối B, chạy trên khung thật. */
+{
+  const idKt = GIAO_TRINH_A1.chang.flatMap((c) => idBaiTap(c.kiemTra, "TP"));
+  ca("bài tập kiểm tra chặng đều nhận ra kỹ năng, kể cả bản Junior", idKt.length > 0 && [...idKt, ...GIAO_TRINH_A1.chang.flatMap((c) => idBaiTap(c.kiemTra, "JR"))].every((id) => kyKiemTra(id)) && kyKiemTra("gta1cd1kt") === null);
+  const idXl = idBaiTap(GIAO_TRINH_A1.phan0.bai.find((b) => b.loai === "xepLop"), "TP");
+  const goi = (hist, viet = {}, daDoc = []) => goiYKyNang(tienTrinhGiaoTrinh(GIAO_TRINH_A1, { exercises: [...idXl, ...idKt].map((id) => ({ id })), hist: { ...hist, ...Object.fromEntries(idXl.map((id) => [id, { best: 40, max: 40, tries: 1 }])) }, daDoc: new Set(daDoc), doiTuong: "TP", batDauTu: "khoi" }), hist, viet);
+  const h = (best, max = 20) => ({ best, max, tries: 1 });
+  ca("gợi ý: chưa có điểm hoặc mới một kỹ năng thì không gọi tên kỹ năng yếu", goi({}).tt === "thieu" && goi({ gta1kt1doctp: h(4) }).tt === "thieu" && goi({ gta1kt1doctp: h(4), gta1kt1noitp: h(0, 0) }).tt === "thieu");
+  const a = goi({ gta1kt1doctp: h(16), gta1kt1noitp: h(10) });
+  ca("gợi ý: kỹ năng thấp điểm nhất, mở đúng bài đầu, kê kỹ năng chưa có điểm", a.tt === "goiY" && a.ky === "noi" && a.bai.bai.ma === "a1-kb-noi-1" && a.chuaCo.join() === "nghe,viet");
+  ca("gợi ý: điểm Viết lấy từ phiếu AI, không lấy từ hist", goi({ gta1kt1doctp: h(16), gta1kt1viettp: h(20) }, { gta1kt1viettp: 0.4 }).ky === "viet" && goi({ gta1kt1doctp: h(16), gta1kt1viettp: h(1) }).tt === "thieu");
+  ca("gợi ý: lấy trung bình các chặng", goi({ gta1kt1doctp: h(6), gta1kt2doctp: h(20), gta1kt1noitp: h(12) }).ky === "noi");
+  ca("gợi ý: điểm ngang nhau thì không gọi tên", goi({ gta1kt1doctp: h(16), gta1kt1noitp: h(16) }).tt === "deu");
+  const xongNoi = GIAO_TRINH_A1.khoiB.bai.map((b) => b.ma).filter((m) => /kb-noi/.test(m));
+  ca("gợi ý: học hết kỹ năng yếu nhất thì sang kỹ năng kế tiếp, hết cả thì thôi", goi({ gta1kt1doctp: h(16), gta1kt1noitp: h(10) }, {}, xongNoi).ky === "doc" && goi({ gta1kt1doctp: h(16), gta1kt1noitp: h(10) }, {}, GIAO_TRINH_A1.khoiB.bai.map((b) => b.ma)).tt === "het");
+}
 ca("bắt đầu « khoi »: khối B, C mở, chủ đề mở", r.khoiB.tt === "mo" && r.khoiC.tt === "mo" && tt(r, "1a") === "mo" && r.hienTai === null);
 ca("thanh tiến độ chủ đề trong [0, 1]", chay(quaCd1).chang.flatMap((c) => c.chuDe).every((c) => c.tienDo >= 0 && c.tienDo <= 1));
 ca("chủ đề qua kiểm tra là xong", chay(quaCd1).chang[0].chuDe[0].tt === "xong" && chay(quaCd1).chang[0].chuDe[1].tt === "dang");

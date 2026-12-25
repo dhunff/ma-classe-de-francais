@@ -189,6 +189,36 @@ export function baiKeSau(r, ma) {
   return r.hienTai;
 }
 
+/* Khối B: gợi ý kỹ năng nên luyện trước (25/12/2026), từ điểm các bài kiểm tra giữa chặng.
+   Kỹ năng đọc từ mã bài tập (gta1kt<chặng><kỹ năng><bản>). Đọc: máy chấm; Nói: điểm nhận xét AI, máy chủ đã
+   cộng vào `hist`; Viết: `diemViet` { exId: tỉ lệ } đọc riêng từ phiếu chấm AI, vì `hist` không có.
+   Mỗi kỹ năng lấy trung bình các chặng có điểm. Cần ít nhất hai kỹ năng có điểm mới so được; chênh dưới
+   `CHENH_KY_NANG` thì coi như ngang nhau, không gọi tên kỹ năng nào yếu. Kỹ năng đã học hết bài trong khối
+   thì nhường cho kỹ năng thấp điểm kế tiếp.
+   Trả { tt: "goiY" | "deu" | "thieu" | "het", ky, bai, chuaCo: [kỹ năng chưa có điểm] }. */
+export const KY_NANG_DELF = ["nghe", "doc", "viet", "noi"];
+export const CHENH_KY_NANG = 0.05;
+export const kyKiemTra = (id) => /^gta1kt\d(nghe|doc|viet|noi)/.exec(id)?.[1] || null;
+export function goiYKyNang(r, hist, diemViet = {}) {
+  const gom = Object.fromEntries(KY_NANG_DELF.map((k) => [k, []]));
+  for (const c of r.chang) for (const e of c.kiemTra?.baiTap || []) {
+    const ky = kyKiemTra(e.id);
+    if (!ky) continue;
+    const x = ky === "viet" ? diemViet[e.id] ?? null : tiLe(hist?.[e.id]);
+    if (Number.isFinite(x)) gom[ky].push(x);
+  }
+  const co = KY_NANG_DELF.filter((k) => gom[k].length)
+    .map((ky) => ({ ky, tl: gom[ky].reduce((a, b) => a + b, 0) / gom[ky].length })).sort((a, b) => a.tl - b.tl);
+  const chuaCo = KY_NANG_DELF.filter((k) => !gom[k].length);
+  if (co.length < 2) return { tt: "thieu", ky: null, bai: null, chuaCo };
+  if (co[co.length - 1].tl - co[0].tl + 1e-9 < CHENH_KY_NANG) return { tt: "deu", ky: null, bai: null, chuaCo };
+  for (const { ky } of co) {
+    const bai = r.khoiB?.bai.find((o) => o.bai.ma.startsWith(`${r.khoiB.ma}-${ky}-`) && o.tt === "mo");
+    if (bai) return { tt: "goiY", ky, bai, chuaCo };
+  }
+  return { tt: "het", ky: null, bai: null, chuaCo };
+}
+
 /* « Ôn theo kỹ năng » (cây kỹ năng nhỏ A1) chỉ hiện khi MỌI kỹ năng nhỏ có ít nhất `duKien` bài
    (quyết định chủ dự án 08/12). `soBai(kn)` do nơi gọi đếm (baiCuaKyNang). */
 export const duBaiOnKyNang = (cayCap, soBai) => Object.values(cayCap).flat().every((kn) => soBai(kn) >= (kn.duKien || 0));
