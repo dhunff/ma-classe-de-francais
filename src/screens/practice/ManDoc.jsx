@@ -10,6 +10,7 @@ import { baoLoiBai, LOAI_BAO_LOI } from "../../shared/baoLoiBai.js";
 import HoiLeon from "../../shared/HoiLeon.jsx";
 import { chiaTaiLieu, TaiLieuThe } from "./TaiLieuThe.jsx";
 import DichDe from "./DichDe.jsx";
+import { DAU_PHAP } from "./OTraLoi.jsx";
 import { useGiuPhongThi } from "../exam/LuotThi.jsx";
 
 /* Màn làm bài ĐỌC (và NGHE, 09/12 chiều) chia đôi (09/12, theo chủ dự án: lấy BỐ CỤC và TÍNH NĂNG của một màn luyện đọc mẫu,
@@ -467,12 +468,12 @@ export default function ManDoc({
             const nut = "inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border-0 px-4 font-sans text-sm font-bold disabled:cursor-default disabled:opacity-40";
             return (
               <section className="mb-6">
-                <div className="mb-3 flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-primary-soft px-3 py-1 text-sm font-extrabold text-primary">{tr(`Câu ${k + 1}`, `Question ${k + 1}`, `Question ${k + 1}`)}</span>
-                  {nhanLoai[c.loai] && <span className="text-sm font-semibold text-soft">{nhanLoai[c.loai]}</span>}
+                <div className="mb-2.5 flex flex-wrap items-baseline gap-x-3 gap-y-1 px-1">
+                  <h3 className="m-0 text-lg font-extrabold text-ink">{tr(`Câu ${k + 1}`, `Question ${k + 1}`, `Question ${k + 1}`)}</h3>
+                  {nhanLoai[c.loai] && <span className="text-[15px] text-soft">{nhanLoai[c.loai]}</span>}
                 </div>
                 {/* Giữ MỌI câu trong cây (chỉ ẩn), để bộ ghi âm đang ghi hay bản ghi vừa nạp không mất khi chuyển câu. */}
-                {cau.map((x) => <div key={x.id} id={`doc-cau-${x.id}`} hidden={x.id !== c.id}>{x.node}</div>)}
+                <div className={TO_GIAY}>{cau.map((x) => <div key={x.id} id={`doc-cau-${x.id}`} hidden={x.id !== c.id}>{x.node}</div>)}</div>
                 <div className="mt-4 flex items-center justify-between gap-2">
                   <button type="button" className={nut + " bg-surface text-ink"} disabled={k === 0} onClick={() => setCauDang(cau[k - 1].id)}>
                     <ChevronLeft size={16} />{tr("Câu trước", "Précédente", "Previous")}
@@ -487,15 +488,16 @@ export default function ManDoc({
             const a = g.cau[0].so, b = g.cau[g.cau.length - 1].so;
             return (
               <section key={`${g.loai}-${a}`} className="mb-6">
-                <div className="mb-3 flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-primary-soft px-3 py-1 text-sm font-extrabold text-primary">
-                    {b > a ? tr(`Câu ${a} - ${b}`, `Questions ${a} - ${b}`, `Questions ${a} - ${b}`) : tr(`Câu ${a}`, `Question ${a}`, `Question ${a}`)}
-                  </span>
-                  {nhanLoai[g.loai] && <span className="text-sm font-semibold text-soft">{nhanLoai[g.loai]}</span>}
+                <div className="mb-2.5 flex flex-wrap items-baseline gap-x-3 gap-y-1 px-1">
+                  <h3 className="m-0 text-lg font-extrabold text-ink">
+                    {b > a ? tr(`Câu ${a} đến ${b}`, `Questions ${a} à ${b}`, `Questions ${a} to ${b}`) : tr(`Câu ${a}`, `Question ${a}`, `Question ${a}`)}
+                  </h3>
+                  {nhanLoai[g.loai] && <span className="text-[15px] text-soft">{nhanLoai[g.loai]}</span>}
                 </div>
-                <div className="grid gap-4">
-                  {g.cau.map((c) => (
-                    <div key={c.id} id={`doc-cau-${c.id}`} data-doc-cau={c.id} className="scroll-mt-4"
+                {!daNop && g.cau.some((c) => c.dau) && <ThanhDau />}
+                <div className={TO_GIAY}>
+                  {g.cau.map((c, k) => (
+                    <div key={c.id} id={`doc-cau-${c.id}`} data-doc-cau={c.id} className={"scroll-mt-14 " + (k ? "border-0 border-t border-solid border-line" : "")}
                       onFocusCapture={() => setCauDang(c.id)} onPointerDown={() => setCauDang(c.id)}>
                       {c.node}
                     </div>
@@ -511,7 +513,7 @@ export default function ManDoc({
   );
 
   return (
-    <div data-man-doc className="fixed inset-0 z-50 flex flex-col bg-bg text-ink">
+    <div data-man-doc className="fixed inset-0 z-50 flex flex-col bg-bg text-ink" style={{ "--mau-kn": dam }}>
       <style>{MAU.map((m) => `::highlight(mcf-doc-${m}){background-color:${MAU_NEN[m]};color:inherit}`).join("")
         + "::highlight(mcf-doc-ghi){text-decoration:underline 2px dotted currentColor;text-underline-offset:4px}"
         + "::highlight(mcf-doc-tu){text-decoration:underline 2px rgb(14 165 233);text-underline-offset:3px}"}</style>
@@ -768,19 +770,58 @@ export default function ManDoc({
 }
 
 /* Một phương án dạng radio, có nền khi chọn (09/12). tt: null | 'dung' | 'sai' | 'dapAn' (sau khi chấm). */
+/* Tờ giấy chung cho các câu cùng dạng (25/12, chủ dự án: phần trả lời kiểu tờ đề). */
+const TO_GIAY = "rounded-2xl border border-solid border-line bg-surface shadow-sm";
+
+/* Một thanh ký tự có dấu cho cả nhóm câu điền (trước mỗi câu một thanh), dính ở đầu cột khi cuộn. Chèn đúng
+   chỗ con trỏ của ô đang gõ; chưa bấm vào ô nào thì vào ô trống đầu tiên. Gửi sự kiện input để React nhận. */
+function ThanhDau() {
+  const cuoi = useRef(null);
+  useEffect(() => {
+    const nho = (e) => { if (e.target.matches?.("input[data-o-tra-loi]")) cuoi.current = e.target; };
+    document.addEventListener("focusin", nho);
+    return () => document.removeEventListener("focusin", nho);
+  }, []);
+  const chen = (k) => {
+    const ds = [...document.querySelectorAll("[data-man-doc] input[data-o-tra-loi]")].filter((x) => !x.disabled);
+    const o = ds.includes(document.activeElement) ? document.activeElement : ds.includes(cuoi.current) ? cuoi.current : ds.find((x) => !x.value) || ds[0];
+    if (!o) return;
+    const v = o.value, a = o.selectionStart ?? v.length, b = o.selectionEnd ?? v.length;
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(o, v.slice(0, a) + k + v.slice(b));
+    o.dispatchEvent(new Event("input", { bubbles: true }));
+    requestAnimationFrame(() => { o.focus(); o.setSelectionRange(a + k.length, a + k.length); });
+  };
+  return (
+    <div role="group" aria-label={tr("Ký tự có dấu", "Caractères accentués", "Accented characters")}
+      className="sticky top-2 z-10 mb-2.5 flex gap-0.5 overflow-x-auto rounded-xl border border-solid border-line bg-surface p-1 shadow-sm [scrollbar-width:none]">
+      {DAU_PHAP.map((k) => (
+        <button key={k} type="button" lang="fr" onMouseDown={(e) => e.preventDefault()} onClick={() => chen(k)}
+          className="h-9 min-w-9 flex-1 cursor-pointer rounded-lg border-0 bg-transparent font-sans text-[17px] font-semibold text-ink transition-colors hover:bg-surface2 active:bg-primary-soft">{k}</button>
+      ))}
+    </div>
+  );
+}
+
+/* Phương án ngắn (tu / vous, le / la…) xếp hai cột như tờ đề; có ảnh hoặc dài thì mỗi phương án một dòng. */
+export const luoiChon = (q) => {
+  const dai = q.optionImages?.some(Boolean) ? 99 : Math.max(0, ...(q.options || []).map((o) => String(o).length));
+  return "grid gap-1.5 " + (dai <= 9 ? (q.options?.length === 3 ? "sm:grid-cols-3" : "grid-cols-2") : dai <= 22 ? "sm:grid-cols-2" : "");
+};
+
+/* Một phương án: chữ cái nằm trong vòng tròn như phiếu trả lời. `tt`: dung | sai | dapAn (đáp án của câu làm sai). */
 export function HangChon({ chon, tt = null, khoa = false, onChon, nhan = null, children }) {
   const xanh = tt === "dung" || tt === "dapAn";
-  const nen = xanh ? "bg-ok-soft" : tt === "sai" ? "bg-danger-soft" : chon ? "bg-primary-soft" : "bg-transparent" + (khoa ? "" : " hover:bg-surface2");
-  const vong = xanh ? "border-ok bg-ok" : tt === "sai" ? "border-danger bg-danger" : chon ? "border-primary bg-primary" : "border-line-strong bg-surface";
+  const vien = xanh ? "border-ok bg-ok-soft" : tt === "sai" ? "border-danger bg-danger-soft" : chon ? "border-[color:var(--mau-kn,var(--mcf-primary))] bg-surface2" : "border-transparent bg-transparent" + (khoa ? "" : " hover:bg-surface2");
+  const vong = tt === "dung" ? "border-ok bg-ok text-white" : tt === "dapAn" ? "border-ok bg-surface text-ok" : tt === "sai" ? "border-danger bg-danger text-white"
+    : chon ? "border-[color:var(--mau-kn,var(--mcf-primary))] bg-[color:var(--mau-kn,var(--mcf-primary))] text-white" : "border-line-strong bg-surface text-soft";
   return (
     <button type="button" role="radio" aria-checked={!!chon} disabled={khoa} onClick={onChon}
-      className={"flex w-full items-center gap-3 rounded-xl border-0 px-3 py-2.5 text-left font-sans text-[15px] leading-snug text-ink transition-colors " + nen + (khoa ? " cursor-default" : " cursor-pointer")}>
-      <span aria-hidden className={"grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full border-2 border-solid " + vong}>
-        {(chon || xanh) && <span className="block h-1.5 w-1.5 rounded-full bg-surface" />}
+      className={"flex w-full items-center gap-3 rounded-xl border border-solid px-2.5 py-2 text-left font-sans text-base leading-snug text-ink transition-colors " + vien + (khoa ? " cursor-default" : " cursor-pointer")}>
+      <span aria-hidden className={"grid h-7 w-7 shrink-0 place-items-center rounded-full border-[1.5px] border-solid text-[13px] font-bold transition-colors " + vong}>
+        {nhan ?? (chon ? <span className="block h-2 w-2 rounded-full bg-current" /> : null)}
       </span>
-      {nhan && <span className="w-4 shrink-0 text-xs font-extrabold text-soft">{nhan}</span>}
-      <span className={"min-w-0 flex-1 " + (chon ? "font-semibold" : "")}>{children}</span>
-      {xanh ? <CheckCircle2 size={17} className="shrink-0 text-ok" /> : tt === "sai" ? <XCircle size={17} className="shrink-0 text-danger" /> : null}
+      <span className={"min-w-0 flex-1 " + (chon || xanh ? "font-semibold" : "")}>{children}</span>
+      {xanh ? <CheckCircle2 size={18} aria-label={tr("Đáp án đúng", "Bonne réponse", "Correct answer")} className="shrink-0 text-ok" /> : tt === "sai" ? <XCircle size={18} aria-label={tr("Sai", "Faux", "Wrong")} className="shrink-0 text-danger" /> : null}
     </button>
   );
 }

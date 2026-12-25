@@ -16,14 +16,14 @@ import { PROFILE_FIELDS, LEVELS_PROFILE, GOALS_PROFILE, emptyProfile, calculateP
 import { OrdreChip, OrdreBlocks, TableauCompare, ConfirmSubmitModal } from "./answers.jsx";
 import { GhepCap, DienPhieu, AnhLuaChon } from "./dangMoi.jsx";
 import KhungViet from "../practice/KhungViet.jsx";
-import ManDoc, { DeBaiViet } from "../practice/ManDoc.jsx";
+import ManDoc, { DeBaiViet, HangChon, luoiChon } from "../practice/ManDoc.jsx";
 import AudioBar from "../practice/AudioBar.jsx";
 import RichTextEditor from "../../editor/RichTextEditor.jsx";
 import { BookOpen, GraduationCap, MoreVertical, Pencil, Copy, Trash2, RotateCcw, Image as ImageIcon, X, Phone, Calendar, Target, Briefcase, ChevronLeft, TrendingUp, Clock, CheckCircle, Volume2 } from "lucide-react";
 import { BarChart, Bar, LineChart, Line, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from "recharts";
 import { leonChucMung } from "../../shared/leon.jsx";
-import { choTrong } from "../../shared/choTrong.jsx";
 import OTraLoi from "../practice/OTraLoi.jsx";
+import DongCau, { DeDien, dienTrongCau } from "../practice/DongCau.jsx";
 
 
 /* ================= Taking (with auto-save) ================= */
@@ -163,26 +163,17 @@ function Taking({ ex, name, setSubmissions, done, apiGiamKhao = null }) {
     setAnswers((x) => (laBanGhi(x[id]) && x[id].diem !== d ? { ...x, [id]: { ...x[id], diem: Number.isInteger(d) ? d : undefined } } : x));
   }, []);
 
-  const questionCards = ex.questions.map((q, i) => (
-    <div key={q.id} className={"mcf-card rounded-3xl border border-solid bg-surface p-5 shadow-[0_6px_24px_rgba(15,23,42,0.05)] transition-colors " + (isQuestionAnswered(q, answers[q.id]) ? "border-primary/40" : "border-line")}>
-      <div className="mb-3.5 flex items-start gap-3">
-        <span className={"grid h-8 w-8 shrink-0 place-items-center rounded-xl text-sm font-extrabold tabular-nums " + (isQuestionAnswered(q, answers[q.id]) ? "bg-gradient-to-br from-primary to-indigo-600 text-white shadow-[0_4px_12px_rgba(37,99,235,0.3)]" : "bg-primary-soft text-primary")}>{i + 1}</span>
-        <div className="min-w-0 flex-1">
-          <span className="mb-1 inline-block rounded-full bg-surface2 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-soft">{laNoi && q.type === "open" ? tr("Nói", "À l'oral", "Speak") : QTYPES[q.type]}</span>
-          <p className="m-0 text-[15.5px] font-bold leading-snug text-ink">{choTrong(q.prompt)}</p>
-        </div>
-      </div>
+  const questionCards = ex.questions.map((q, i) => {
+    const oGo = { value: answers[q.id] || "", disabled: locked, kieuSo: cauKieuSo(q), onChange: (v) => setAnswers({ ...answers, [q.id]: v }),
+      nhan: tr(`Câu trả lời cho câu ${i + 1}`, `Réponse à la question ${i + 1}`, `Answer to question ${i + 1}`) };
+    return (
+    <DongCau key={q.id} so={i + 1} de={dienTrongCau(q) ? <DeDien q={q} {...oGo} /> : q.prompt} boc={(de) => <div className="mb-3 last:mb-0">{de}</div>}>
       {q.type === "qcm" ? (
-        <div style={{ display: "grid", gap: 8 }}>
+        <div role="radiogroup" className={luoiChon(q)}>
           {q.options.map((o, j) => (
-            <label key={j} className={locked ? "" : "transition-all duration-150 hover:-translate-y-px hover:shadow-[0_4px_14px_rgba(37,99,235,0.12)]"}
-              style={{ fontSize: 15, display: "flex", gap: 12, alignItems: "center", padding: "9px 12px", borderRadius: 14, cursor: "pointer",
-              border: `1.5px solid ${answers[q.id] === j ? C.primary : C.line}`,
-              background: answers[q.id] === j ? C.primarySoft : "var(--mcf-surface)",
-              color: answers[q.id] === j ? C.primary : C.ink }}>
-              <input type="radio" className="sr-only" name={q.id} disabled={locked} checked={answers[q.id] === j} onChange={() => setAnswers({ ...answers, [q.id]: j })} />
-              <span className={"grid h-7 w-7 shrink-0 place-items-center rounded-lg text-xs font-extrabold " + (answers[q.id] === j ? "bg-primary text-on-primary" : "bg-surface2 text-soft")}>{String.fromCharCode(65 + j)}</span> <AnhLuaChon q={q} j={j} /> {o}
-            </label>
+            <HangChon key={j} chon={answers[q.id] === j} khoa={locked} nhan={String.fromCharCode(65 + j)} onChon={() => setAnswers({ ...answers, [q.id]: j })}>
+              <AnhLuaChon q={q} j={j} /> {o}
+            </HangChon>
           ))}
         </div>
       ) : q.type === "ordre" ? (
@@ -197,19 +188,11 @@ function Taking({ ex, name, setSubmissions, done, apiGiamKhao = null }) {
           onChange={(v) => setAnswers({ ...answers, [q.id]: v })} />
       ) : q.type === "vf" ? (
         <div style={{ display: "grid", gap: 10 }}>
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-            {VF_OPTS.map((o, j) => {
-              const sel = answers[q.id]?.choice === j;
-              return (
-                <button key={j} disabled={locked}
-                  onClick={() => setAnswers({ ...answers, [q.id]: { choice: j, just: j === 2 ? "" : (answers[q.id]?.just || "") } })}
-                  style={{ padding: "10px 22px", borderRadius: 999, fontSize: 14.5, fontWeight: 700, cursor: locked ? "default" : "pointer",
-                    fontFamily: "inherit", border: `1.5px solid ${sel ? C.primary : C.line}`,
-                    background: sel ? C.primarySoft : "var(--mcf-surface)", color: sel ? C.primary : C.ink }}>
-                  {o}
-                </button>
-              );
-            })}
+          <div role="radiogroup" className="grid gap-1.5">
+            {VF_OPTS.map((o, j) => (
+              <HangChon key={j} chon={answers[q.id]?.choice === j} khoa={locked}
+                onChon={() => setAnswers({ ...answers, [q.id]: { choice: j, just: j === 2 ? "" : (answers[q.id]?.just || "") } })}>{o}</HangChon>
+            ))}
           </div>
           {(answers[q.id]?.choice === 0 || answers[q.id]?.choice === 1) && (
             <textarea lang="fr" disabled={locked} value={answers[q.id]?.just || ""}
@@ -232,11 +215,12 @@ function Taking({ ex, name, setSubmissions, done, apiGiamKhao = null }) {
         </div>
       ) : q.type === "open" ? (
         <KhungViet cao={vietChia} value={answers[q.id] || ""} readOnly={locked} onChange={(html) => setAnswers({ ...answers, [q.id]: html })} />
-      ) : (
-        <OTraLoi value={answers[q.id] || ""} disabled={locked} kieuSo={cauKieuSo(q)} onChange={(v) => setAnswers({ ...answers, [q.id]: v })} />
+      ) : dienTrongCau(q) ? null : (
+        <OTraLoi {...oGo} />
       )}
-    </div>
-  ));
+    </DongCau>
+    );
+  });
 
   /* 22/12 (chủ dự án): mọi bài còn lại (Ngữ pháp, Từ vựng, Dịch…) cũng vào khung chia đôi, đề bên trái. */
   const laDeChung = !ngheChia && !vietChia && !laNoi && !(ex.readingText && exSkills(ex).includes("Lecture"));
@@ -257,7 +241,7 @@ function Taking({ ex, name, setSubmissions, done, apiGiamKhao = null }) {
       vaoCauTruoc={laDeChung && !ex.imageUrl && !ex.readingText}
       tungCau={laNoi}
       deTrai={deBenTrai ? <DeBaiViet ex={ex} /> : null}
-      cau={dangGk ? [] : ex.questions.map((q, i) => ({ id: q.id, loai: laNoi && q.type === "open" ? "noi" : q.type, xong: isQuestionAnswered(q, answers), node: questionCards[i] }))}
+      cau={dangGk ? [] : ex.questions.map((q, i) => ({ id: q.id, loai: laNoi && q.type === "open" ? "noi" : q.type, xong: isQuestionAnswered(q, answers), dau: (q.type === "fill" || q.type === "conj") && !cauKieuSo(q), node: questionCards[i] }))}
       tenPhan={ex.title}
       dongDaLam={`${t("taking.answered")} ${answeredCount} / ${ex.questions.length}` + (savedAt ? ` · ${tr("đã lưu nháp", "brouillon enregistré", "draft saved")} ${savedAt.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}` : "")}
       dauCauHoi={<>

@@ -1456,8 +1456,22 @@ const BAI_NGU_PHAP_THU = {
   consigne: "<p>Choisissez « tu » ou « vous ».</p>",
   questions: [
     ...["Bạn hỏi tên một bạn mới trong lớp", "Bạn hỏi đường một bà cụ", "Bạn nói chuyện với giám khảo DELF", "Bạn nhắn tin cho anh trai"].map((p, i) => ({ id: `n${i}`, type: "qcm", prompt: p, options: ["tu", "vous"] })),
-    { id: "n4", type: "fill", prompt: "Vous ______ français ?", accepted: "êtes" },
+    { id: "n4", type: "fill", prompt: "Je (travailler) _____ dans un restaurant." },
+    { id: "n5", type: "fill", prompt: "Nous (étudier) _____ le français." },
+    { id: "n6", type: "fill", prompt: "Il est portugais et il est avocat. → Elle ___" },
+    { id: "n7", type: "fill", prompt: "Où est le rendez-vous ?" },
+    { id: "n8", type: "qcm", prompt: "Paul habite à Lyon.", options: ["Vrai", "Faux"] },
   ],
+};
+/* Đáp án mẫu của bài ngữ pháp thử: chấm theo chữ, câu sai trả kèm đáp án như máy chủ. */
+const DAP_AN_NP = { n0: "tu", n1: "vous", n2: "vous", n3: "tu", n4: "travaille", n5: "étudions", n6: "est portugaise et elle est avocate.", n7: "devant la gare|à la gare", n8: "Vrai" };
+const chamNpThu = async (tl) => {
+  const results = Object.fromEntries(BAI_NGU_PHAP_THU.questions.map((q) => {
+    const lam = q.options ? q.options[tl[q.id]] : tl[q.id];
+    const correct = DAP_AN_NP[q.id].split("|").includes(lam);
+    return [q.id, { correct, expected: correct ? null : DAP_AN_NP[q.id] }];
+  }));
+  return { score: Object.values(results).filter((r) => r.correct).length, max: 9, results };
 };
 const BAI_VIET_THU = {
   id: "thu-bai-viet", title: "Résilier un abonnement", level: "B2", skills: ["Production écrite"], skill: "Production écrite", timeLimit: 30,
@@ -1522,7 +1536,7 @@ function LuyenCapThu() {
       {baiGiaoNoi && <React.Suspense fallback={null}><TakingThu ex={{ ...BAI_NOI_THU, id: "giao-noi-thu" }} name="Linh" apiGiamKhao={apiGkThu} setSubmissions={() => {}} done={() => setBaiGiaoNoi(false)} /></React.Suspense>}
       <label className="mb-4 flex items-center gap-2 text-sm font-bold text-ink"><input type="checkbox" checked={loiNghe} onChange={(e) => setLoiNghe(e.target.checked)} /> Lời nghe và phân tích</label>
       {loiNghe && <LoiNgheBai key={String(vipThu)} exId="thu" onMuaVip={() => {}} thu={vipThu ? LOI_NGHE_THU : { khoa: "vip" }} cau={CAU_NGHE_THU} />}
-      {lamBai && <React.Suspense fallback={null}><PracticeWorkspaceThu key={`${baiDoc}${baiNoi}${baiTcf}${baiDocDai}${baiDocTL}${baiViet}${baiNp}`} ex={baiNp ? BAI_NGU_PHAP_THU : baiViet ? BAI_VIET_THU : baiDocTL ? BAI_DOC_TL : baiDocDai ? BAI_DOC_DAI : baiTcf ? BAI_TCF_THU : baiNoi ? BAI_NOI_THU : baiDoc ? BAI_DOC_THU : BAI_THU} back={() => setLamBai(false)} mungXong onFinish={() => {}} chamBang={baiDocDai ? chamDocThu : chamThu}
+      {lamBai && <React.Suspense fallback={null}><PracticeWorkspaceThu key={`${baiDoc}${baiNoi}${baiTcf}${baiDocDai}${baiDocTL}${baiViet}${baiNp}`} ex={baiNp ? BAI_NGU_PHAP_THU : baiViet ? BAI_VIET_THU : baiDocTL ? BAI_DOC_TL : baiDocDai ? BAI_DOC_DAI : baiTcf ? BAI_TCF_THU : baiNoi ? BAI_NOI_THU : baiDoc ? BAI_DOC_THU : BAI_THU} back={() => setLamBai(false)} mungXong onFinish={() => {}} chamBang={baiNp ? chamNpThu : baiDocDai ? chamDocThu : chamThu}
         apiBaoLoi={async () => ({ ok: true })}
         apiGiamKhao={apiGkThu}
         loiNgheThu={!baiNp && !baiViet && !baiDocDai && !baiTcf && !baiNoi && !baiDoc ? LOI_NGHE_THU : undefined} apiGoiY={API_GOI_Y_GIA} kyNho={baiNp ? null : "A1-CO-1"} baiTiep={{ title: "Bài thử tiếp theo", mo: () => setLamBai(false) }} /></React.Suspense>}

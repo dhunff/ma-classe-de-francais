@@ -25,7 +25,7 @@ export default function NutGoiY({ qid, tong, xem, khoa = false, mau, children, o
     else setLoi(tr("Chưa mở được gợi ý. Kiểm tra mạng rồi bấm lại.", "Indice indisponible. Vérifiez la connexion et réessayez.", "Couldn't open the hint. Check your connection and try again."));
   };
   if (children !== undefined) {
-    if (!tong) return <div className="mb-3">{children}</div>;
+    if (!tong) return <div className="mb-3 last:mb-0">{children}</div>;
     const coNut = buoc.length > 0 || !khoa;
     const bam = (e) => {
       e.preventDefault(); e.stopPropagation();
@@ -34,7 +34,7 @@ export default function NutGoiY({ qid, tong, xem, khoa = false, mau, children, o
       else mo();
     };
     return (
-      <div className="mb-3">
+      <div className="mb-3 last:mb-0">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">{children}</div>
           {coNut && (

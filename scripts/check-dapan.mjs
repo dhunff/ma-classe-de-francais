@@ -126,6 +126,14 @@ for (const [tep, phep] of Object.entries(DUOC_PHEP)) {
     /const dung = isGood\(q\);\s*const dapAn = remote\?\.\[q\.id\]\?\.expected;\s*if \(j === a\) tt = dung \? "dung" : "sai";/.test(ph)
       && !/j === q\.answer/.test(ph.replace(/\/\*[\s\S]*?\*\//g, "")), true);
 
+  /* 25/12: phần trả lời kiểu tờ đề. Ô gõ nằm trong câu; đáp án chỉ hiện ở câu LÀM SAI và phải qua dapAnFill. */
+  const dc = doc("src/screens/practice/DongCau.jsx"), ot = doc("src/screens/practice/OTraLoi.jsx"), tk = doc("src/screens/student/Taking.jsx");
+  t("tờ đề: đáp án câu điền chỉ hiện khi đã chấm và làm sai", /const dapAnDien = graded && good === false && /.test(ph) && /!dung && dapAn \?/.test(ot), true);
+  t("tờ đề: câu điền luôn có đúng một ô gõ (trong câu hoặc bên dưới), cả bài được giao",
+    [ph, tk].every((s) => /dienTrongCau\(q\) \? <DeDien q=\{q\} \{\.\.\.oGo\}/.test(s) && /!dienTrongCau\(q\) && <OTraLoi|dienTrongCau\(q\) \? null : \(\s*<OTraLoi/.test(s)), true);
+  t("tờ đề: chỉ gõ trong câu khi có đúng một chỗ trống", /match\(TRONG\) \|\| \[\]\)\.length === 1/.test(dc), true);
+  t("tờ đề: bài được giao không lộ đáp án", !/dapAn=/.test(tk), true);
+
   /* 09/10: học sinh cũng mở « Đề và đáp án », nhưng đáp án PHẢI đi qua RPC
      corrige_bai (126, chỉ trả sau khi đã nộp), không đọc q.answer trần. */
   t("Corrigé học sinh lấy đáp án qua corrige_bai",
