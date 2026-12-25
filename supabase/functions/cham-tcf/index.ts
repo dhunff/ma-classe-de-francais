@@ -23,6 +23,8 @@ import { loiNhacTcf, kiemPhieuTcf, diemKhopMuc, gopDiemTcf, capTuDiem, nclcTuDie
 // @ts-ignore — JS thuần
 import { locLoi, chuThuan } from "../_shared/loiViet.js";
 // @ts-ignore — JS thuần
+import { TIEN_TO_THI, tomPhienThi, vanPhienThi, loiThiSinh, noiMocTu } from "../_shared/phanThiNoi.js";
+// @ts-ignore — JS thuần
 import { doTroiChay, dongTroiChay, GOI_Y_CHEP_TU_DEM } from "../_shared/troiChay.js";
 
 const KHO = "bai-noi";
@@ -125,18 +127,25 @@ Deno.serve(async (req) => {
     vanDeLocLoi = tache.map((t: any) => t.bai).join("\n");
     phuLuc = { so_tu: theoSo(tache) };
   } else {
-    /* ── 3b. Nói: bản ghi mới nhất của phần này ── */
+    /* ── 3b. Nói: hội thoại với giám khảo AI của phòng thi (25/12, giam_khao_phien) nếu có, và bản ghi
+       mới nhất của phần này khi còn tâche không có hội thoại ── */
+    const { data: dongPhien } = await admin.from("giam_khao_phien").select("exercise_id, luot, trang_thai").eq("user_id", userId).like("exercise_id", `${TIEN_TO_THI}${attemptId}~%`);
+    const { phien, du: duPhien }: any = tomPhienThi(level, dongPhien);
+    const coPhien = phien.length > 0;
     if (!KHOA_STT) return json(503, { ok: false, ma: "CHUA_CAU_HINH_KHOA" });
     const thuMuc = `${userId}/${att.exam_id}`;
-    const { data: ds } = await admin.storage.from(KHO).list(thuMuc, { limit: 100 });
+    const { data: ds } = await admin.storage.from(KHO).list(thuMuc, { limit: 1000 });
     const tep = (ds ?? []).filter((f: any) => f.name.startsWith(`${att.exercise_id}-`)).sort((a: any, b: any) => (a.name < b.name ? 1 : -1))[0];
-    if (!tep) return json(404, { ok: false, ma: "CHUA_CO_BAN_GHI" });
-    if (!DUOI_NHAN.test(tep.name)) return json(400, { ok: false, ma: "DINH_DANG_KHONG_HO_TRO" });
-    const { data: file } = await admin.storage.from(KHO).download(`${thuMuc}/${tep.name}`);
-    if (!file) return json(404, { ok: false, ma: "KHONG_THAY_BAN_GHI" });
-    if (file.size > TRAN_BYTE) return json(413, { ok: false, ma: "BAN_GHI_QUA_LON" });
+    if (!tep && !coPhien) return json(404, { ok: false, ma: "CHUA_CO_BAN_GHI" });
+    if (tep && !coPhien && !DUOI_NHAN.test(tep.name)) return json(400, { ok: false, ma: "DINH_DANG_KHONG_HO_TRO" });
     const modelStt = Deno.env.get("PO_STT_MODEL") || "whisper-1";
     const doMoc = modelStt === "whisper-1";
+    let chepLoi = "", words: any[] | null = null;
+    if (tep && !duPhien && DUOI_NHAN.test(tep.name)) {
+    const { data: file } = await admin.storage.from(KHO).download(`${thuMuc}/${tep.name}`);
+    if (!file && !coPhien) return json(404, { ok: false, ma: "KHONG_THAY_BAN_GHI" });
+    if (file && file.size > TRAN_BYTE && !coPhien) return json(413, { ok: false, ma: "BAN_GHI_QUA_LON" });
+    if (file && file.size <= TRAN_BYTE) {
     const form = new FormData();
     form.append("file", file, tep.name);
     form.append("model", modelStt);
@@ -145,16 +154,23 @@ Deno.serve(async (req) => {
     const r1 = await fetch("https://api.openai.com/v1/audio/transcriptions", { method: "POST", headers: { authorization: `Bearer ${KHOA_STT}` }, body: form }).catch(() => null);
     if (!r1?.ok) return json(502, { ok: false, ma: "AI_TRA_LOI_LOI", buoc: "chep_loi" });
     const banChep: any = await r1.json().catch(() => null);
-    const chepLoi = String(banChep?.text ?? "").trim();
+    chepLoi = String(banChep?.text ?? "").trim();
+    words = Array.isArray(banChep?.words) ? banChep.words : null;
     const gonChu = (x: string) => x.toLowerCase().replace(/[^\p{L}]/gu, "");
-    if (chepLoi.length < 5 || (doMoc && gonChu(chepLoi).includes(gonChu(GOI_Y_CHEP_TU_DEM)))) return json(422, { ok: false, ma: "KHONG_NGHE_RO" });
+    if (chepLoi.length < 5 || (doMoc && gonChu(chepLoi).includes(gonChu(GOI_Y_CHEP_TU_DEM)))) {
+      if (!coPhien) return json(422, { ok: false, ma: "KHONG_NGHE_RO" });
+      chepLoi = ""; words = null;
+    }
+    }
+    }
+    const mocTu: any[] | null = coPhien ? noiMocTu(phien.flatMap((p: any) => p.luot)) : words;
     /* Ngưỡng trôi chảy: dùng mức B1 làm mốc chung (TCF không chia trình độ trước khi thi). */
-    const troiChay: any = doMoc ? doTroiChay(banChep?.words, "B1") : { du_lieu: false };
+    const troiChay: any = doMoc && (mocTu?.length ?? 0) > 0 ? doTroiChay(mocTu, "B1") : { du_lieu: false };
     const dongTC = dongTroiChay(troiChay);
     const deBoc = Array.isArray(cu?.de_boc) ? cu.de_boc.map((d: any) => `${d.phan} : ${html2txt(d.html)}`).join("\n") : "";
-    nguoiDung = `CONSIGNE DE L'ÉPREUVE :\n${html2txt(ex?.consigne ?? "").slice(0, 3000)}\n${deBoc ? `\nSUJETS TIRÉS PAR LE CANDIDAT :\n${deBoc.slice(0, 2000)}\n` : ""}\nTRANSCRIPTION (les trois tâches à la suite) :\n${chepLoi.slice(0, 12000)}${dongTC ? `\n\n${dongTC}` : ""}`;
-    vanDeLocLoi = chepLoi;
-    phuLuc = { chep_loi: chepLoi.slice(0, 12000), tep: tep.name, ...(troiChay.du_lieu ? { troi_chay: troiChay } : {}) };
+    nguoiDung = `CONSIGNE DE L'ÉPREUVE :\n${html2txt(ex?.consigne ?? "").slice(0, 3000)}\n${deBoc ? `\nSUJETS TIRÉS PAR LE CANDIDAT :\n${deBoc.slice(0, 2000)}\n` : ""}${coPhien ? `\nÉCHANGE AVEC L'EXAMINATEUR, tâche par tâche (transcription ; n'évaluer que les propos du CANDIDAT) :\n${vanPhienThi(level, phien).slice(0, 26000)}\n` : ""}${chepLoi ? `\nTRANSCRIPTION (${coPhien ? "enregistrement complet, répète les tâches déjà transcrites" : "les trois tâches à la suite"}) :\n${chepLoi.slice(0, 12000)}` : ""}${dongTC ? `\n\n${dongTC}` : ""}`;
+    vanDeLocLoi = coPhien ? `${loiThiSinh(phien).join("\n")}\n${chepLoi}` : chepLoi;
+    phuLuc = { chep_loi: (coPhien ? `${vanPhienThi(level, phien, ["Examinateur", "Vous"])}${chepLoi ? `\n\n${chepLoi}` : ""}` : chepLoi).slice(0, coPhien ? 24000 : 12000), tep: tep?.name ?? null, ...(troiChay.du_lieu ? { troi_chay: troiChay } : {}) };
   }
 
   /* ── 4. Hai giám khảo song song, lượt 3 khi lệch lớn ── */

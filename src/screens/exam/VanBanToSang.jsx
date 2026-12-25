@@ -15,6 +15,14 @@ import { usePhong, VUNG_TO } from "./congCuThi.jsx";
  * do chính bút tô sửa, và bản đã tô được nhớ theo bài trong phiên, để chuyển sang bài khác rồi
  * quay lại vẫn còn. Không gửi lên máy chủ. */
 const DA_TO = new Map();   // khoá vùng → innerHTML đã tô (trong phiên)
+/* 25/12: `ben` (phòng thi Nói) giữ vết bút cả khi tải lại trang, ở sessionStorage. Bản lưu là chính HTML của
+   đề đã qua bút tô trong tab này, cùng mức tin cậy với đề. `quenVung` xoá khi nộp bài. */
+const KHO_BEN = "mcf-to:";
+const docBen = (id) => { try { return sessionStorage.getItem(KHO_BEN + id); } catch { return null; } };
+export function quenVung(dau) {
+  [...DA_TO.keys()].forEach((k) => { if (k.startsWith(dau)) DA_TO.delete(k); });
+  try { Object.keys(sessionStorage).forEach((k) => { if (k.startsWith(KHO_BEN + dau)) sessionStorage.removeItem(k); }); } catch { /* */ }
+}
 
 export function toVung(range, goc, kieu) {
   const walker = document.createTreeWalker(goc, NodeFilter.SHOW_TEXT);
@@ -51,15 +59,15 @@ export function xoaTrong(range, goc) {
   return co;
 }
 
-export default function VanBanToSang({ exId, html, className = "", nhom = false }) {
+export default function VanBanToSang({ exId, html, className = "", nhom = false, ben = false }) {
   const goc = useRef(null);
   const phong = usePhong();
   const [butRieng, setButRieng] = useState("vang");
   /* Trong phòng thi bút do thanh trên cùng giữ; ngoài phòng thi (không có ngữ cảnh) dùng nút riêng. */
   const but = phong ? phong.but : butRieng;
-  const [banDau] = useState(() => DA_TO.get(exId) ?? html);
+  const [banDau] = useState(() => DA_TO.get(exId) ?? (ben ? docBen(exId) : null) ?? html);
   const [coTo, setCoTo] = useState(() => DA_TO.has(exId));
-  const luu = () => { DA_TO.set(exId, goc.current.innerHTML); setCoTo(!!goc.current.querySelector("mark.de-to")); };
+  const luu = () => { DA_TO.set(exId, goc.current.innerHTML); if (ben) { try { sessionStorage.setItem(KHO_BEN + exId, goc.current.innerHTML); } catch { /* */ } } setCoTo(!!goc.current.querySelector("mark.de-to")); };
 
   const apDung = (kieu) => {
     const sel = window.getSelection();

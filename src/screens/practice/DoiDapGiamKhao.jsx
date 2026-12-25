@@ -16,7 +16,7 @@ import { tieuChiPhien, kieuCuaBai } from "../../../supabase/functions/_shared/gi
  *
  * `api(body)` thay lời gọi Edge Function ở trang xem thử. */
 
-const goiMacDinh = async (body) => {
+export const goiMacDinh = async (body) => {
   try {
     const { data, error } = await supabase.functions.invoke("giam-khao", { body });
     if (error) {
@@ -39,11 +39,11 @@ const loiChu = (kq) => ({
 }[kq?.ma] ?? tr("Có lỗi khi nói chuyện với giám khảo. Thử lại sau ít phút.", "Une erreur est survenue avec l'examinateur. Réessayez dans quelques minutes.", "Something went wrong with the examiner. Try again in a few minutes."));
 
 /* Định dạng ghi mà máy chủ nhận (OpenAI không nhận ogg): ưu tiên webm, rồi mp4 (Safari). */
-const dangGhi = () => ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find((m) => window.MediaRecorder?.isTypeSupported?.(m)) ?? "";
-const duoiCua = (mime) => (/mp4/.test(mime) ? "mp4" : "webm");
-const doc64 = (blob) => new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] ?? ""); r.readAsDataURL(blob); });
+export const dangGhi = () => ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find((m) => window.MediaRecorder?.isTypeSupported?.(m)) ?? "";
+export const duoiCua = (mime) => (/mp4/.test(mime) ? "mp4" : "webm");
+export const doc64 = (blob) => new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] ?? ""); r.readAsDataURL(blob); });
 
-function phat(audio, ref) {
+export function phat(audio, ref) {
   if (!audio) return;
   try { ref.current?.pause(); } catch { /* */ }
   const a = new Audio(`data:audio/mpeg;base64,${audio}`);

@@ -1,0 +1,29 @@
+-- 325: bảng giá trên tờ đề của DELF A1 phần 3 (jeu de rôle mua bán), 12 tình huống của 3 đề Nói A1.
+-- Thêm khoá `bangGia` [{ten, gia}] vào meta.bocTham.phan[1].sujets[k]; không đổi chữ của đề. Chạy lại được.
+-- Chỉ ghi khi đúng đề (phần 2 có đủ 4 tình huống, mã khớp); không khớp thì bỏ qua dòng đó.
+begin;
+update public.exercises set meta = jsonb_set(meta, '{bocTham,phan,1,sujets,0,bangGia}', '[{"ten": "Une baguette", "gia": "1,20 €"}, {"ten": "Un pain complet", "gia": "2,50 €"}, {"ten": "Un croissant", "gia": "1,30 €"}, {"ten": "Une tartelette aux fruits", "gia": "3,50 €"}, {"ten": "Un gâteau au chocolat (6 personnes)", "gia": "18 €"}]'::jsonb, true)
+ where id = 'nhapmuxp0mxk01u' and jsonb_array_length(meta->'bocTham'->'phan') = 2 and meta#>>'{bocTham,phan,1,sujets,0,ma}' = '1';
+update public.exercises set meta = jsonb_set(meta, '{bocTham,phan,1,sujets,1,bangGia}', '[{"ten": "Les pommes (1 kg)", "gia": "2,80 €"}, {"ten": "Les bananes (1 kg)", "gia": "2 €"}, {"ten": "Les tomates (1 kg)", "gia": "3,50 €"}, {"ten": "Les carottes (1 kg)", "gia": "1,80 €"}, {"ten": "Une salade", "gia": "1,20 €"}]'::jsonb, true)
+ where id = 'nhapmuxp0mxk01u' and jsonb_array_length(meta->'bocTham'->'phan') = 2 and meta#>>'{bocTham,phan,1,sujets,1,ma}' = '2';
+update public.exercises set meta = jsonb_set(meta, '{bocTham,phan,1,sujets,2,bangGia}', '[{"ten": "Paris - Lyon, 8 h 00, 2e classe", "gia": "65 €"}, {"ten": "Paris - Lyon, 10 h 30, 2e classe", "gia": "49 €"}, {"ten": "Paris - Lyon, 14 h 00, 2e classe", "gia": "42 €"}, {"ten": "Paris - Lyon, 14 h 00, 1re classe", "gia": "70 €"}]'::jsonb, true)
+ where id = 'nhapmuxp0mxk01u' and jsonb_array_length(meta->'bocTham'->'phan') = 2 and meta#>>'{bocTham,phan,1,sujets,2,ma}' = '3';
+update public.exercises set meta = jsonb_set(meta, '{bocTham,phan,1,sujets,3,bangGia}', '[{"ten": "Un café", "gia": "1,80 €"}, {"ten": "Un thé", "gia": "3 €"}, {"ten": "Un jus d''orange", "gia": "3,50 €"}, {"ten": "Un sandwich jambon-fromage", "gia": "5,50 €"}, {"ten": "Un sandwich au poulet", "gia": "6 €"}]'::jsonb, true)
+ where id = 'nhapmuxp0mxk01u' and jsonb_array_length(meta->'bocTham'->'phan') = 2 and meta#>>'{bocTham,phan,1,sujets,3,ma}' = '4';
+update public.exercises set meta = jsonb_set(meta, '{bocTham,phan,1,sujets,0,bangGia}', '[{"ten": "Des comprimés contre le mal de tête", "gia": "2,50 €"}, {"ten": "Un sirop pour la toux", "gia": "6,90 €"}, {"ten": "Des pastilles pour la gorge", "gia": "4,80 €"}, {"ten": "Une boîte de pansements", "gia": "3,20 €"}]'::jsonb, true)
+ where id = 'lo18mv42f75l049' and jsonb_array_length(meta->'bocTham'->'phan') = 2 and meta#>>'{bocTham,phan,1,sujets,0,ma}' = '1';
+update public.exercises set meta = jsonb_set(meta, '{bocTham,phan,1,sujets,1,bangGia}', '[{"ten": "Le plan de la ville", "gia": "gratuit"}, {"ten": "Le guide de la ville", "gia": "5 €"}, {"ten": "Le musée, plein tarif", "gia": "8 €"}, {"ten": "Le musée, moins de 18 ans", "gia": "gratuit"}, {"ten": "Horaires du musée", "gia": "10 h - 18 h, fermé le mardi"}]'::jsonb, true)
+ where id = 'lo18mv42f75l049' and jsonb_array_length(meta->'bocTham'->'phan') = 2 and meta#>>'{bocTham,phan,1,sujets,1,ma}' = '2';
+update public.exercises set meta = jsonb_set(meta, '{bocTham,phan,1,sujets,2,bangGia}', '[{"ten": "Les carottes (1 kg)", "gia": "1,80 €"}, {"ten": "Les pommes de terre (1 kg)", "gia": "1,50 €"}, {"ten": "Les oignons (1 kg)", "gia": "1,90 €"}, {"ten": "Les poireaux (1 kg)", "gia": "3 €"}, {"ten": "Les courgettes (1 kg)", "gia": "2,60 €"}]'::jsonb, true)
+ where id = 'lo18mv42f75l049' and jsonb_array_length(meta->'bocTham'->'phan') = 2 and meta#>>'{bocTham,phan,1,sujets,2,ma}' = '3';
+update public.exercises set meta = jsonb_set(meta, '{bocTham,phan,1,sujets,3,bangGia}', '[{"ten": "Plein tarif", "gia": "10 €"}, {"ten": "Tarif étudiant", "gia": "7,50 €"}, {"ten": "Moins de 14 ans", "gia": "6 €"}, {"ten": "Popcorn", "gia": "4,50 €"}, {"ten": "Une bouteille d''eau", "gia": "2,50 €"}]'::jsonb, true)
+ where id = 'lo18mv42f75l049' and jsonb_array_length(meta->'bocTham'->'phan') = 2 and meta#>>'{bocTham,phan,1,sujets,3,ma}' = '4';
+update public.exercises set meta = jsonb_set(meta, '{bocTham,phan,1,sujets,0,bangGia}', '[{"ten": "Une baguette", "gia": "1,20 €"}, {"ten": "Un pain de campagne", "gia": "2,80 €"}, {"ten": "Un croissant", "gia": "1,30 €"}, {"ten": "Un pain au chocolat", "gia": "1,50 €"}, {"ten": "4 croissants", "gia": "5 €"}]'::jsonb, true)
+ where id = 'lo21mvemmc4s01s' and jsonb_array_length(meta->'bocTham'->'phan') = 2 and meta#>>'{bocTham,phan,1,sujets,0,ma}' = '1';
+update public.exercises set meta = jsonb_set(meta, '{bocTham,phan,1,sujets,1,bangGia}', '[{"ten": "Aller simple Paris - Lyon, 9 h 00", "gia": "55 €"}, {"ten": "Aller-retour Paris - Lyon, 9 h 00", "gia": "98 €"}, {"ten": "Aller-retour Paris - Lyon, 13 h 00", "gia": "84 €"}, {"ten": "Aller-retour, moins de 26 ans", "gia": "60 €"}]'::jsonb, true)
+ where id = 'lo21mvemmc4s01s' and jsonb_array_length(meta->'bocTham'->'phan') = 2 and meta#>>'{bocTham,phan,1,sujets,1,ma}' = '2';
+update public.exercises set meta = jsonb_set(meta, '{bocTham,phan,1,sujets,2,bangGia}', '[{"ten": "Tee-shirt blanc (S, M, L)", "gia": "12 €"}, {"ten": "Tee-shirt noir (S, M, L, XL)", "gia": "12 €"}, {"ten": "Tee-shirt bleu (M, L)", "gia": "15 €"}, {"ten": "Casquette", "gia": "10 €"}]'::jsonb, true)
+ where id = 'lo21mvemmc4s01s' and jsonb_array_length(meta->'bocTham'->'phan') = 2 and meta#>>'{bocTham,phan,1,sujets,2,ma}' = '3';
+update public.exercises set meta = jsonb_set(meta, '{bocTham,phan,1,sujets,3,bangGia}', '[{"ten": "Chambre simple, une nuit", "gia": "60 €"}, {"ten": "Chambre double, une nuit", "gia": "80 €"}, {"ten": "Petit déjeuner (7 h - 10 h)", "gia": "9 €"}, {"ten": "Parking, une nuit", "gia": "8 €"}]'::jsonb, true)
+ where id = 'lo21mvemmc4s01s' and jsonb_array_length(meta->'bocTham'->'phan') = 2 and meta#>>'{bocTham,phan,1,sujets,3,ma}' = '4';
+commit;

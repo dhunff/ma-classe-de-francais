@@ -125,13 +125,15 @@ export function loiNhacGiamKhao({ cap, kieu, de, luot }) {
   const heThong = [
     ...LUAT_CHUNG,
     "",
-    ...LUAT_KIEU[kieu],
+    /* Phòng thi (25/12): luật của ĐÚNG phần đang thi thay cho luật chung của kiểu đối đáp. */
+    ...(de?.luat?.length ? de.luat : LUAT_KIEU[kieu]),
     "",
     LANGUE_NIVEAU[cap] ?? LANGUE_NIVEAU.B1,
     "",
     `Durée : l'échange compte au maximum ${toiDa} interventions du candidat.`,
     conLai <= 0
-      ? "Le candidat a utilisé toutes ses interventions : remercie-le et clôture l'épreuve en une phrase (« Merci, l'épreuve est terminée. »), avec fin = true."
+      ? (de?.luat?.length ? "Le candidat a utilisé toutes ses interventions : clôture cette partie en une phrase, avec fin = true."
+        : "Le candidat a utilisé toutes ses interventions : remercie-le et clôture l'épreuve en une phrase (« Merci, l'épreuve est terminée. »), avec fin = true.")
       : conLai === 1
         ? "Il reste UNE intervention au candidat : pose une dernière question ou fais une dernière réplique qui lui permet de conclure."
         : "Si la tâche est entièrement accomplie avant la fin (le problème du jeu de rôle est réglé et la conversation close), tu peux clôturer avec fin = true, mais jamais avant la troisième intervention du candidat.",
@@ -146,7 +148,7 @@ export function loiNhacGiamKhao({ cap, kieu, de, luot }) {
     de?.cauHoi?.length ? `Étapes ou thèmes prévus : ${de.cauHoi.map(sach).filter(Boolean).join(" | ")}` : "",
     "",
     soHs === 0 && !(luot ?? []).length ? "L'épreuve commence : fais ta première intervention." : `ÉCHANGE JUSQU'ICI :\n${vanHoiThoai(luot)}`,
-  ].filter((x) => x !== "").join("\n").slice(0, 9000);
+  ].filter((x) => x !== "").join("\n").slice(0, 30000); // độc thoại B2, C1 dài: cắt ngắn hơn là mất lượt cuối
   return { heThong, nguoiDung };
 }
 

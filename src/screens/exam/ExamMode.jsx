@@ -16,7 +16,8 @@ import { EXAM_STRUCTURE, THOI_GIAN_THI, LA_TCF, loaiDe, tenKyThi, sectionScore, 
   from "./examPaper.js";
 import GhiAmBaiNoi from "./GhiAmBaiNoi.jsx";
 import FormatDe from "./FormatDe.jsx";
-import BocThamNoi, { deDaChon, khoaBoc } from "./BocThamNoi.jsx";
+import OralExamStageController, { deDaChon, xoaPhongNoi } from "./OralExamStageController.jsx";
+import { chuanBiNgoaiGio } from "../../../supabase/functions/_shared/phanThiNoi.js";
 import GiayNhap from "./GiayNhap.jsx";
 import VanBanToSang from "./VanBanToSang.jsx";
 import { useTuyChinhThi, useManRong, PhongCtx, usePhong, ThanhBut, PopoverAmLuong, PopoverAa, NutBoCuc, VachKeo, VUNG_TO, thuocTinhBan, CO_GOC } from "./congCuThi.jsx";
@@ -205,7 +206,8 @@ function ManCho({ dsDe, chon, paper, onStart, dangTai, lamPhanNoi, setLamPhanNoi
   const level = paper?.level ?? "B1";
   const cauTruc = EXAM_STRUCTURE[level] ?? [];
   const coPhanNoi = (paper?.sections ?? []).some((x) => x.code === "PO");
-  const phutChuanBiNoi = Number((paper?.sections ?? []).find((x) => x.code === "PO")?.exercise?.bocTham?.chuanBi) || 0;
+  /* TCF: 2 phút chuẩn bị tâche 2 nằm trong 12 phút của bài Nói, không cộng thêm. */
+  const phutChuanBiNoi = chuanBiNgoaiGio(level) ? Number((paper?.sections ?? []).find((x) => x.code === "PO")?.exercise?.bocTham?.chuanBi) || 0 : 0;
   /* 16/11: tổng lấy theo CHÍNH các phần của đề (mỗi kỹ năng một đồng hồ), cấu trúc chuẩn chỉ để dự phòng. */
   const phutTheoDe = new Map();
   for (const s of paper?.sections ?? []) phutTheoDe.set(s.code, Math.max(phutTheoDe.get(s.code) ?? 0, Number(s.minutes) || 0));
@@ -652,11 +654,16 @@ function AudioGioiHan({ src, attemptId, questionId, luot = 2, xemThu = false, go
    22/12 (Phần 3, theo chủ dự án): thanh trên gọn (thoát, đồng hồ đổi màu, âm lượng, bút nhiều
    màu, đổi bố cục, « Aa »), chia đôi màn hình cho Đọc và Viết, bản đồ câu cố định ở đáy có cờ
    « Xem lại », hộp nộp phần liệt kê câu chưa làm và câu đánh dấu. Công cụ ở congCuThi.jsx. */
-export function PhanThi({ section, attemptId, attemptTheoBai = {}, answers, setAnswers, onDone, onBlur, onDoiBai, examId, onThoat, xemThu = false, khongGio = false, tenDe = "", cheDo = "thuong", liemChinh = null }) {
+export function PhanThi({ section, attemptId, attemptTheoBai = {}, answers, setAnswers, onDone, onBlur, onDoiBai, examId, onThoat, xemThu = false, khongGio = false, tenDe = "", cheDo = "thuong", liemChinh = null, apiGiamKhao, luuTep }) {
   /* Phần nói: đồng hồ = thời gian thi + thời gian chuẩn bị (13/10, bocTham). */
   const phutChuanBi = section.code === "PO" ? Number((section.exercises ?? [section.exercise])[0]?.bocTham?.chuanBi) || 0 : 0;
   const tongPhut = section.minutes + phutChuanBi;
   const [conLai, setConLai] = useState(tongPhut * 60);
+  /* Phần Nói có đề bốc thăm (25/12): bộ điều phối giữ đồng hồ TỪNG CHẶNG, không có đồng hồ chung.
+     `gioNoi` = { giay, nhan } của chặng đang chạy, hiện ở thanh trên. */
+  const phongNoi = section.code === "PO" && !!(section.exercises ?? [section.exercise])[0]?.bocTham;
+  const [gioNoi, setGioNoi] = useState({ giay: null, nhan: "" });
+  const nopNoiRef = useRef(null);
   const doneRef = useRef(false);
 
   /* ══ NHIỀU BÀI TRONG MỘT PHẦN ══
@@ -694,13 +701,15 @@ export function PhanThi({ section, attemptId, attemptTheoBai = {}, answers, setA
   });
 
   const [hoiNop, setHoiNop] = useState(false);
-  const nopNgay = () => {
+  const nopNgay = async (tuDong = false) => {
     if (doneRef.current) return;
     doneRef.current = true;
     phat("nop");
     setHoiNop(false);
     setDangNop(true);
-    onDone(false);
+    /* Phòng thi Nói: đợi bản ghi lên kho xong rồi mới nộp, nếu không máy chấm không thấy bài. */
+    if (nopNoiRef.current) await nopNoiRef.current();
+    onDone(tuDong === true);
   };
 
   /* Đổi bài thì báo lên cha để nó mở `attempt` cho bài mới — bộ đếm lượt nghe
@@ -714,7 +723,7 @@ export function PhanThi({ section, attemptId, attemptTheoBai = {}, answers, setA
   const lanDoiBai = useRef(0);
   useEffect(() => { if (lanDoiBai.current++) phat("bam"); }, [baiIdx]);
   useEffect(() => {
-    if (khongGio) return;
+    if (khongGio || phongNoi) return;
     const b = daBao.current;
     if (section.minutes * 60 > 300 && conLai <= 300 && conLai > 60 && !b.n5) { b.n5 = 1; phat("canhBao"); }
     if (conLai <= 60 && conLai > 0 && !b.n1) { b.n1 = 1; phat("sapHet"); }
@@ -732,7 +741,7 @@ export function PhanThi({ section, attemptId, attemptTheoBai = {}, answers, setA
      trừ dần sẽ chạy chậm lại — học sinh chuyển tab là được thêm giờ. */
   useEffect(() => {
     /* 21/12: thi lẻ « Không giới hạn giờ » (sảnh): không đếm, không tự nộp. */
-    if (khongGio) return undefined;
+    if (khongGio || phongNoi) return undefined;
     const het = Date.now() + tongPhut * 60 * 1000;
     const id = setInterval(() => {
       const s = Math.ceil((het - Date.now()) / 1000);
@@ -768,7 +777,7 @@ export function PhanThi({ section, attemptId, attemptTheoBai = {}, answers, setA
 
   /* Phím tắt bút (1 2 3 4 U X) khi đang bôi đen chữ trong một vùng tô được. Không bắt khi đang gõ. */
   useEffect(() => {
-    if (laPO) return undefined;
+    if (laPO && !phongNoi) return undefined;
     const MAP = { 1: "vang", 2: "xanh", 3: "hong", 4: "la", u: "gach", x: "xoa" };
     const f = (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -783,7 +792,7 @@ export function PhanThi({ section, attemptId, attemptTheoBai = {}, answers, setA
     };
     document.addEventListener("keydown", f);
     return () => document.removeEventListener("keydown", f);
-  }, [laPO]);
+  }, [laPO, phongNoi]);
 
   /* ── Câu đang xem + nhảy tới câu ── */
   const [dangXem, setDangXem] = useState(null);
@@ -836,7 +845,8 @@ export function PhanThi({ section, attemptId, attemptTheoBai = {}, answers, setA
   const dsCo = dsCau.filter((x) => co.has(x.q.id));
   const bamNop = () => {
     if (doneRef.current) return;
-    if (!laPO && (dsChua.length || dsCo.length)) setHoiNop(true); else nopNgay();
+    /* Phòng thi Nói: bấm nộp khi chưa tới chặng cuối là bỏ các phần còn lại, nên hỏi trước. */
+    if (phongNoi ? gioNoi.loai !== "xong" : !laPO && (dsChua.length || dsCo.length)) setHoiNop(true); else nopNgay();
   };
 
   const dat = (qid, v) => setAnswers((p) => ({ ...p, [qid]: v }));
@@ -1166,23 +1176,20 @@ export function PhanThi({ section, attemptId, attemptTheoBai = {}, answers, setA
      màn hình, nên không gắn). */
   const escHuy = cheDo !== "cuc_cang";
   const phanNoi = () => (
-    /* 13/10: bốc thăm + chuẩn bị trước khi ghi âm (BocThamNoi). */
-    <BocThamNoi ex={ex} khoa={`${examId}:${ex.id}`}
-      ghiCau={(cauId, giay) => (xemThu ? null : <GhiAmBaiNoi gon nhanXet={false} examId={examId} exerciseId={ex.id} cauId={cauId} gioiHanGiay={giay} escHuy={escHuy} />)}>
-      {xemThu ? (
+    /* Có đề bốc thăm thì OralExamStageController lo cả phòng thi (25/12); đây là bài Nói cũ chỉ ghi âm. */
+    xemThu ? (
         <p className="m-0 rounded-xl border border-dashed border-line p-4 text-sm text-soft">
           {tr("Chế độ xem thử: đây là chỗ học sinh ghi âm bài nói. Ghi âm được tắt để không lưu bản ghi nào.", "Mode aperçu : l'élève s'enregistre ici. L'enregistrement est désactivé.", "Preview mode: students record here. Recording is disabled.")}
         </p>
       ) : (
         <GhiAmBaiNoi examId={examId} exerciseId={ex.id} escHuy={escHuy}
           gioiHanGiay={Math.max(60, (section.minutes ?? 15) * 60)} />
-      )}
-    </BocThamNoi>
+      )
   );
 
   /* ── Thanh trên (22/12) ── */
-  const chuGio = khongGio ? tr("Không giới hạn", "Illimité", "No limit") : dongHo(Math.max(0, conLai));
-  const kieuGio = khongGio ? "border-line bg-surface text-ink"
+  const chuGio = phongNoi ? (gioNoi.giay == null ? gioNoi.nhan || tr("Không giới hạn", "Illimité", "No limit") : dongHo(gioNoi.giay)) : khongGio ? tr("Không giới hạn", "Illimité", "No limit") : dongHo(Math.max(0, conLai));
+  const kieuGio = khongGio || phongNoi ? "border-line bg-surface text-ink"
     : conLai <= 60 ? "border-danger bg-danger-soft text-danger mcf-dong-ho-nhay"
       : conLai <= 300 ? "border-warn bg-warn-soft text-warn" : "border-line bg-surface text-ink";
   const thanhTren = (
@@ -1207,10 +1214,10 @@ export function PhanThi({ section, attemptId, attemptTheoBai = {}, answers, setA
         {liemChinh}
       </div>
       <div className="flex min-w-0 items-center justify-end gap-1.5">
-        {(section.code === "CE" || section.code === "PE") && <div className="hidden md:block"><ThanhBut but={but} setBut={setBut} /></div>}
+        {(section.code === "CE" || section.code === "PE" || phongNoi) && <div className="hidden md:block"><ThanhBut but={but} setBut={setBut} /></div>}
         <PopoverAmLuong cfg={cfg} setCfg={setCfg} coBang={section.code === "CO"} />
         {coBoCuc && <NutBoCuc chia={cfg.boCuc === "chia"} onDoi={() => setCfg((p) => ({ boCuc: p.boCuc === "chia" ? "mot" : "chia" }))} />}
-        {!laPO && <PopoverAa cfg={cfg} setCfg={setCfg} coViet={section.code === "PE"} but={but} setBut={setBut} coBut={section.code === "CE" || section.code === "PE"} />}
+        {(!laPO || phongNoi) && <PopoverAa cfg={cfg} setCfg={setCfg} coViet={section.code === "PE"} but={but} setBut={setBut} coBut={section.code === "CE" || section.code === "PE" || phongNoi} />}
       </div>
     </div>
   );
@@ -1282,14 +1289,22 @@ export function PhanThi({ section, attemptId, attemptTheoBai = {}, answers, setA
     <PhongCtx.Provider value={phong}>
     <div ref={banRef} {...thuocTinhBan(cfg)}
       onFocusCapture={(e) => { const c = e.target.closest?.("[data-cau-id]"); if (c) setDangXem(c.getAttribute("data-cau-id")); }}
-      className={`de-ban -mx-4 px-2 sm:px-6 ${chia ? "flex h-[100dvh] flex-col overflow-hidden pb-16" : "min-h-screen pb-24"}`}>
+      className={`de-ban -mx-4 px-2 sm:px-6 ${chia || (phongNoi && manRong) ? "flex h-[100dvh] flex-col overflow-hidden pb-16" : "min-h-screen pb-24"}`}>
       {thanhTren}
       {theBai}
 
       {/* Giấy nháp (14/10): Nghe, Đọc, Viết. Phần nói có nháp riêng lúc chuẩn bị. */}
       {!laPO && <GiayNhap khoa={`${examId}:${section.code}`} />}
 
-      {chia ? (
+      {phongNoi ? (
+        <div className={manRong ? "mcf-scroll flex min-h-0 flex-1 flex-col overflow-y-auto" : ""}>
+          <OralExamStageController key={ex.id} ex={ex} cap={ex.level} khoa={`${examId}:${ex.id}`} examId={examId} attemptId={attemptTheoBai[ex.id] ?? attemptId}
+            xemThu={xemThu} khongGio={khongGio} onGio={setGioNoi} nopRef={nopNoiRef} onHet={() => nopNgay(true)} zoom={zoom}
+            doRong={doRong} setDoRong={(v, luu) => { if (luu) { setChiaTam(null); setCfg({ chia: v }); } else setChiaTam(v); }}
+            ghiCau={(cauId, giay) => (xemThu ? null : <GhiAmBaiNoi gon nhanXet={false} examId={examId} exerciseId={ex.id} cauId={cauId} gioiHanGiay={giay} escHuy={escHuy} />)}
+            {...(apiGiamKhao ? { api: apiGiamKhao } : {})} {...(luuTep ? { luuTep } : {})} />
+        </div>
+      ) : chia ? (
         /* ══ CHIA ĐÔI (22/12): trái là văn bản / đề, phải là câu hỏi / khung viết, vách kéo được. ══ */
         <div ref={khungRef} className="flex min-h-0 flex-1">
           <article key={`t:${ex.id}`} className="de-giay mcf-scroll min-w-0 overflow-y-auto" style={{ width: `${doRong}%` }}>
@@ -1368,12 +1383,13 @@ export function PhanThi({ section, attemptId, attemptTheoBai = {}, answers, setA
               <h2 id="mcf-hoi-nop" className="m-0 text-[15px] font-bold uppercase tracking-wide">{tr("Nộp phần này?", "Rendre cette partie ?", "Submit this part?")}</h2>
             </div>
             <div className="px-5 pb-5 pt-4">
-              <p className="m-0 text-[15px] leading-snug">
+              {phongNoi && <p className="m-0 text-[15px] leading-snug">{tr("Phần thi Nói chưa xong. Nộp bây giờ thì những phần chưa nói sẽ không có điểm.", "L'épreuve orale n'est pas terminée. Si vous rendez maintenant, les parties restantes ne seront pas notées.", "The speaking exam isn't finished. If you submit now, the remaining parts won't be scored.")}</p>}
+              <p className={`m-0 text-[15px] leading-snug ${phongNoi ? "hidden" : ""}`}>
                 {tr("Đã trả lời", "Répondu", "Answered")} <strong className="tabular-nums">{dsCau.length - dsChua.length}/{dsCau.length}</strong> {tr("câu", "questions", "questions")}
                 {" · "}{tr("Chưa trả lời", "Sans réponse", "Unanswered")} <strong className="tabular-nums">{dsChua.length}</strong>
                 {" · "}{tr("Đang đánh dấu", "Marquées", "Flagged")} <strong className="tabular-nums">{dsCo.length}</strong>
               </p>
-              <p className="m-0 mt-1 text-[13px] text-[#555]">{tr("Nộp rồi thì không quay lại phần này được. Bấm một số câu để đến làm ngay.", "Une fois rendue, vous ne pourrez plus revenir. Cliquez un numéro pour y aller.", "Once submitted you can't come back. Click a number to go there.")}</p>
+              <p className={`m-0 mt-1 text-[13px] text-[#555] ${phongNoi ? "hidden" : ""}`}>{tr("Nộp rồi thì không quay lại phần này được. Bấm một số câu để đến làm ngay.", "Une fois rendue, vous ne pourrez plus revenir. Cliquez un numéro pour y aller.", "Once submitted you can't come back. Click a number to go there.")}</p>
               {[["chua", dsChua, tr("Chưa trả lời", "Sans réponse", "Unanswered")], ["co", dsCo, tr("Đánh dấu xem lại", "À revoir", "Flagged")]].map(([ma, ds, ten]) => ds.length > 0 && (
                 <div key={ma} className="mt-4">
                   <div className="mb-1.5 text-[12px] font-bold uppercase tracking-wide text-[#444]">{ma === "co" ? "⚑ " : ""}{ten}</div>
@@ -1866,7 +1882,7 @@ export default function ExamMode({ name, loai = "delf", gioiThieu = null }) {
         const aid = attemptTheoBai.current[ex.id];
         const khoa = `${paper?.id}:${ex.id}`;
         const { data, error } = aid ? await supabase.rpc("ket_thuc_po", { p_attempt: aid, p_de: deDaChon(ex, khoa) }) : { data: null, error: true };
-        try { sessionStorage.removeItem(khoaBoc(khoa)); } catch { /* */ }
+        xoaPhongNoi(khoa);
         if (error || !data?.ok) luuDuocPO = false;
       }
       setKetQua((p) => ghiPhan(p, {

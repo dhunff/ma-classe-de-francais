@@ -81,6 +81,7 @@ export const loaiDe = (level) => (level === "TCF" ? "tcf" : level === "TCF_TP" ?
      examMinutes          tổng phút các phần thi = duration_min của đề (số trên thẻ đề)
      speakingMinutes      phút phần Nói trong tổng đó (bỏ phần Nói thì trừ ra)
      speakingPrepMinutes  phút chuẩn bị Nói (meta.bocTham.chuanBi), cộng thêm vào thời gian ngồi thi
+                          (TCF: 0, vì 2 phút chuẩn bị tâche 2 nằm trong 12 phút của bài)
    Đối chiếu 19/12 với mọi đề đã phát hành (exams.duration_min, exam_sections.minutes, bocTham.chuanBi):
    khớp cả bảy trình độ. Đề mới lệch bảng thì sửa bảng ở đây. */
 export const THOI_GIAN_THI = {
@@ -89,8 +90,8 @@ export const THOI_GIAN_THI = {
   B1: { examMinutes: 130, speakingMinutes: 15, speakingPrepMinutes: 10 },
   B2: { examMinutes: 170, speakingMinutes: 20, speakingPrepMinutes: 30 },
   C1: { examMinutes: 270, speakingMinutes: 30, speakingPrepMinutes: 60 },
-  TCF: { examMinutes: 167, speakingMinutes: 12, speakingPrepMinutes: 2 },
-  TCF_TP: { examMinutes: 157, speakingMinutes: 12, speakingPrepMinutes: 2 },
+  TCF: { examMinutes: 167, speakingMinutes: 12, speakingPrepMinutes: 0 },
+  TCF_TP: { examMinutes: 157, speakingMinutes: 12, speakingPrepMinutes: 0 },
 };
 
 export const tenKyThi = (level) => (level === "TCF" ? "TCF Canada" : level === "TCF_TP" ? "TCF tout public" : level === "C1" || level === "C2" ? `DALF ${level}` : `DELF ${level ?? ""}`);

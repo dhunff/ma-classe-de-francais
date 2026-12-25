@@ -1182,6 +1182,33 @@ function PhanVietThu() {
   );
 }
 
+/* Phòng thi Nói (25/12): ?cap=A1 | B1 | B2 | TCF, ?gk=hong để thử khi giám khảo AI không vào được.
+   Đề thật (rút gọn), giám khảo GIẢ, không ghi gì lên máy chủ. */
+const BT_NOI_THU = {
+  A1: { chuanBi: 10, phan: [
+    { ten: "2. Échange d'informations (2 minutes environ)", cachLam: "Posez des questions à l'examinateur à l'aide des mots des cartes.", soRut: 1, sujets: ["habiter • travail • sport • week-end • musique • animal", "famille • cuisine • vacances • transport • film • anniversaire"].map((x, i) => ({ ma: "AB"[i], html: `<p>${x}</p>` })) },
+    { ten: "3. Dialogue simulé (2 minutes environ)", cachLam: "Jouez la situation avec l'examinateur.", soRut: 1, sujets: [{ ma: "1", html: "<p><strong>À la boulangerie.</strong> Vous achetez du pain et des gâteaux pour un repas de famille. Vous demandez les prix et vous payez.</p>", bangGia: [{"ten": "Une baguette", "gia": "1,20 €"}, {"ten": "Un pain complet", "gia": "2,50 €"}, {"ten": "Un croissant", "gia": "1,30 €"}, {"ten": "Une tartelette aux fruits", "gia": "3,50 €"}, {"ten": "Un gâteau au chocolat (6 personnes)", "gia": "18 €"}] }] }] },
+  B1: {"chuanBi": 10, "phan": [{"cachLam": "Jouez la situation. L'examinateur joue l'autre personne et n'est pas d'accord avec vous.", "soRut": 2, "sujets": [{"html": "<p>Votre entreprise propose la semaine de quatre jours, mais avec des journées plus longues. Vous en discutez avec un collègue qui n'est pas d'accord. Présentez vos arguments et répondez aux siens.</p>", "ma": "1"}, {"html": "<p>Votre colocataire veut adopter un chien. Vous pensez que l'appartement est trop petit. Vous en discutez et vous essayez de trouver une solution.</p>", "ma": "2"}], "ten": "2. Exercice en interaction (3 à 4 minutes)"}, {"cachLam": "Dégagez le thème du titre, puis présentez votre opinion sous la forme d'un exposé personnel de trois minutes environ. L'examinateur vous pose ensuite quelques questions.", "soRut": 2, "sujets": [{"html": "<p>« Les jeunes d'aujourd'hui veulent travailler moins pour vivre mieux. »</p>", "ma": "1"}, {"html": "<p>« Faut-il interdire le téléphone portable au collège et au lycée ? »</p>", "ma": "2"}], "ten": "3. Expression d'un point de vue (5 à 7 minutes)"}]},
+  B2: { chuanBi: 30, phan: [{ ten: "Monologue suivi puis exercice en interaction", cachLam: "Choisissez un document.", soRut: 2, sujets: SUJET_B2_TP68.map((s) => ({ ...s, hoiLai: ["Vous semblez convaincu(e), mais n’est-ce pas un peu optimiste ?", "Dans votre pays, la situation est-elle comparable ?"] })) }] },
+  TCF: {"chuanBi": 2, "phan": [{"cachLam": "Posez des questions à l'examinateur pour obtenir les informations dont vous avez besoin.", "soRut": 1, "sujets": [{"html": "<p>Je suis votre voisin(e). Je fais du ski de fond tous les week-ends en hiver. Vous voulez essayer. Posez-moi des questions (lieu, équipement, prix, niveau, etc.).</p>", "ma": "1"}, {"html": "<p>Je travaille dans une école de langues. Vous voulez suivre des cours d'anglais le soir. Posez-moi des questions (horaires, groupes, tarifs, professeurs, etc.).</p>", "ma": "2"}], "ten": "Tâche 2. Exercice en interaction (5 min 30)"}, {"cachLam": "Donnez votre opinion et justifiez-la avec des arguments et des exemples.", "soRut": 1, "sujets": [{"html": "<p>Selon vous, vaut-il mieux vivre en ville ou à la campagne ? Pourquoi ?</p>", "ma": "A"}, {"html": "<p>Les jeunes devraient-ils travailler pendant leurs études ? Donnez votre avis.</p>", "ma": "B"}], "ten": "Tâche 3. Expression d'un point de vue (4 min 30)"}]},
+};
+const GK_NOI_THU = ["Bonjour, installez-vous. Vous pouvez commencer.", "D'accord. Et pourquoi pensez-vous cela ?", "Je comprends. Pouvez-vous me donner un exemple ?", "Merci. Nous passons à la suite."];
+let luotNoiThu = 0;
+const apiPhongNoiThu = async (b) => {
+  await new Promise((r) => setTimeout(r, 300));
+  window.__goiGk = [...(window.__goiGk ?? []), { viec: b.viec, phan: b.phan, ma: b.ma, the: b.the, coTieng: !!b.audio }];
+  if (new URLSearchParams(window.location.search).get("gk") === "hong") return { ok: false, ma: "MANG" };
+  if (b.viec === "bat_dau") { luotNoiThu = 0; return { ok: true, phienId: `thu-${b.phan}`, replique: GK_NOI_THU[0], audio: "" }; }
+  luotNoiThu += 1;
+  return { ok: true, chep_loi: "Je pense que c'est une bonne idée, parce que tout le monde peut participer.", replique: GK_NOI_THU[luotNoiThu], audio: "", fin: luotNoiThu >= 3 };
+};
+function PhongNoiThu() {
+  const cap = new URLSearchParams(window.location.search).get("cap") ?? "B2";
+  return <PhanThi section={{ code: "PO", label: "Production orale", minutes: 20, points: 25, exercise: { id: `po-thu-${cap}`, level: cap, questions: [], consigne: "<p>Lisez bien le sujet avant de commencer.</p>", bocTham: BT_NOI_THU[cap] } }}
+    attemptId="luot-thu" answers={{}} setAnswers={() => {}} onDone={() => { window.__daNop = true; }} onBlur={() => {}} onThoat={() => {}} examId="xem-noi" tenDe={`${cap} · Đề thử`}
+    apiGiamKhao={apiPhongNoiThu} luuTep={async (x) => { window.__luuNoi = [...(window.__luuNoi ?? []), x.blob.size]; return { ok: true }; }} />;
+}
+
 function PhanThiThu() {
   const [ans, setAns] = useState({});
   return (
@@ -1972,7 +1999,7 @@ function Preview() {
           <Route path="/etudiant/do-vui" element={<><Controls /><div className="mx-auto max-w-5xl"><DoVui muc={new URLSearchParams(window.location.search).get("muc") ?? "de"} he={{ gio: 1 }} onXong={(r) => { window.__doVui = r; }} /></div></>} />
           <Route path="/etudiant/mot-nam" element={<><Controls /><MotNam onXong={() => {}} kho={KHO_PN_GIA} /></>} />
           <Route path="/etudiant/tham-tu" element={<><Controls /><ThamTu muc="kho" onXong={() => {}} kho={KHO_TT_GIA} /></>} />
-          <Route path="/etudiant/boc-tham" element={<><Controls /><PhanThi section={{ code: "PO", label: "Production orale", minutes: 20, points: 25, exercise: { id: "po-xem-thu", level: "B2", questions: [], consigne: "<p><strong>Production orale : 20 minutes environ.</strong> 30 minutes de préparation.</p><p>Vous tirez au sort deux documents et vous en choisissez un.</p>", bocTham: { chuanBi: 30, phan: [{ ten: "Monologue suivi puis exercice en interaction", cachLam: "Choisissez un document.", soRut: 2, sujets: SUJET_B2_TP68.map((s) => ({ ...s, hoiLai: ["Vous semblez convaincu(e), mais n’est-ce pas un peu optimiste ?", "Dans votre pays, la situation est-elle comparable ?", "Que proposeriez-vous concrètement ?"] })) }] } } }} attemptId="xem-thu" answers={{}} setAnswers={() => {}} onDone={() => {}} onBlur={() => {}} examId="xem-thu" /></>} />
+          <Route path="/etudiant/boc-tham" element={<><Controls /><PhongNoiThu /></>} />
           <Route path="/etudiant/tu-cham-noi-c1" element={<><Controls /><div className="mx-auto max-w-6xl py-6"><POSelfEvaluation po={{ attemptId: "xem-thu", cap: "C1", examId: "xem-thu", tuCham: { }, thu: true }} exerciseId="xem-thu" consigne="<p>Exposé…</p>" /></div></>} />
           <Route path="/etudiant/tu-cham-noi" element={<><Controls /><div className="mx-auto max-w-6xl py-6"><POSelfEvaluation po={{ attemptId: "xem-thu", cap: "B2", examId: "xem-thu", tuCham: { monologue: 3 }, aiGoiY: { diem: { monologue: 3, interaction: 1, lexique: 3, morpho: 3, phono: 3 }, ly_do: { interaction: "Bản ghi chỉ có phần độc thoại, chưa có phần tranh luận." }, tong_quat: "Bài độc thoại có nêu vấn đề và hai luận điểm rõ, nhưng thiếu ví dụ cụ thể.", chep_loi: "Aujourd’hui, de plus en plus de jeunes reviennent à la photographie argentique. Je pense que les jeunes il cherche quelque chose de plus authentique, euh, parce que avec le numérique on prend trop de photos.", loi: [{ trich: "les jeunes il cherche", sua: "les jeunes cherchent", loai: "accord", giai_thich: "Chủ ngữ số nhiều « les jeunes », không lặp đại từ, động từ chia số nhiều." }, { trich: "parce que avec", sua: "parce qu'avec", loai: "syntaxe", giai_thich: "« que » rút gọn trước nguyên âm." }], cham_doi: { so_luot: 3, tong_cac_luot: [13, 11, 13], chua_chac: false }, troi_chay: { du_lieu: true, muc: { toc_do: "tot", ngap_ngung: "vua", tu_dem: "it", lap_tu: "it" } }, troi_chay_nx: "Bạn nói với nhịp ổn định, đôi chỗ dừng để tìm từ. Luyện trước vài cụm nối như « d'une part, d'autre part » để chuyển ý liền mạch hơn." }, thu: true }} exerciseId="xem-thu" consigne="<p>Vous dégagez le problème soulevé par ce document…</p>" /></div></>} />
           <Route path="/etudiant/auto-evaluation" element={

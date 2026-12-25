@@ -3,14 +3,17 @@ import { Plus, Trash2, Shuffle } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 
 /* Soạn CHỦ ĐỀ BỐC THĂM cho bài Nói (19/10). Dữ liệu `bocTham` (migration 137) mà
- * màn thi đọc ở BocThamNoi.jsx:
- *   { chuanBi: phút, phan: [{ ten, cachLam, soRut, sujets: [{ ma, html, hoiLai? }] }] }
- * `hoiLai` (15/11, B2 và C1): câu hỏi giám khảo cho phần tranh luận, xem BocThamNoi.
+ * màn thi đọc ở OralExamStageController.jsx:
+ *   { chuanBi: phút, phan: [{ ten, cachLam, soRut, sujets: [{ ma, html, hoiLai?, bangGia? }] }] }
+ * `hoiLai` (15/11, B2 và C1): câu hỏi giám khảo cho phần tranh luận, chỉ hiện khi
+ * không có giám khảo AI. `bangGia` (25/12, A1 phần 3): [{ ten, gia }], bảng giá trên tờ đề, giám khảo AI theo đúng giá đó.
  * Mỗi chủ đề lưu HTML (<p>…</p>). Ở đây giáo viên gõ chữ thường: mỗi đoạn cách
  * nhau một dòng trống thành một <p>; giữ được <strong>, <em> nếu gõ tay. */
 const CHUAN_BI = { A1: 10, A2: 10, B1: 10, B2: 30, C1: 60 };
 
 const htmlThanhChu = (h) => String(h ?? "").replace(/<\/p>\s*<p>/g, "\n\n").replace(/^<p>|<\/p>$/g, "");
+const bangGiaThanhChu = (ds) => (ds ?? []).map((g) => (g.gia ? `${g.ten} = ${g.gia}` : g.ten)).join("\n");
+const chuThanhBangGia = (t) => (t ? t.split("\n").map((d) => { const i = d.indexOf("="); return i < 0 ? { ten: d, gia: "" } : { ten: d.slice(0, i).replace(/ $/, ""), gia: d.slice(i + 1).replace(/^ /, "") }; }) : undefined);
 /* KHÔNG trim / lọc đoạn rỗng: ô nhập là controlled, cắt dòng trống lúc đang gõ thì
    không xuống đoạn được. Đoạn rỗng <p></p> vô hại khi hiển thị. */
 const chuThanhHtml = (t) => (String(t ?? "") ? String(t).split("\n\n").map((x) => `<p>${x}</p>`).join("") : "");
@@ -83,6 +86,11 @@ export default function SoanBocTham({ bocTham, level, onChange }) {
                   <textarea className={`${O} min-h-[60px] resize-y text-[13px]`} value={(sj.hoiLai ?? []).join("\n")}
                     onChange={(e) => doiSujet(i, k, { hoiLai: e.target.value ? e.target.value.split("\n") : undefined })}
                     placeholder={tr("Câu hỏi của giám khảo cho phần tranh luận, mỗi dòng một câu (hiện lần lượt sau phần độc thoại).", "Questions de l'examinateur pour l'échange, une par ligne.", "Examiner questions for the discussion, one per line.")} />
+                )}
+                {level === "A1" && !String(sj.html ?? "").includes("•") && (
+                  <textarea className={`${O} min-h-[60px] resize-y text-[13px]`} value={bangGiaThanhChu(sj.bangGia)}
+                    onChange={(e) => doiSujet(i, k, { bangGia: chuThanhBangGia(e.target.value) })}
+                    placeholder={tr("Bảng giá, mỗi dòng một món: Une baguette = 1,20 €", "Liste de prix, une ligne par article : Une baguette = 1,20 €", "Price list, one item per line: Une baguette = 1,20 €")} />
                 )}
                 </div>
                 <button type="button" onClick={() => doiPhan(i, { sujets: ph.sujets.filter((_, j) => j !== k) })} title={tr("Xoá chủ đề", "Supprimer", "Delete")}

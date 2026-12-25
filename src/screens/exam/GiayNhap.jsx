@@ -10,7 +10,7 @@ import { tr } from "../../shared/i18n.jsx";
  * Như tờ nháp phát trong phòng thi: KHÔNG chấm, KHÔNG gửi lên máy chủ. Lưu
  * tạm trong sessionStorage theo đề + phần, nên tải lại trang không mất chữ,
  * nhưng đóng tab là hết (như tờ giấy bị thu lại cuối giờ).
- * Phần nói (PO) có ô nháp riêng trong bước chuẩn bị (BocThamNoi). */
+ * Phần nói (PO) có ô nháp riêng trong bước chuẩn bị (OralExamStageController). */
 export default function GiayNhap({ khoa }) {
   const k = `giay-nhap:${khoa}`;
   const [mo, setMo] = useState(false);
