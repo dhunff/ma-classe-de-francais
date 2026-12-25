@@ -1,0 +1,40 @@
+/* Phần đọc bài Kiểm tra giữa chặng 3 (25/12), soạn tay theo khuôn docKt2.js. Đề ở máy dựng
+ * scripts/giao-trinh/nguon/a1_kt3.cjs. Phần Nghe chưa có (chờ audio KT3-CO-01..04) nên bảng chưa có dòng Nghe. */
+export const KHOI_KT3 = {
+ "a1-c3-kiem-tra": [
+  {
+   "loai": "doan",
+   "html": "<p>Bài kiểm tra này gom <strong>Chủ đề 7, 8, 9</strong> (giải trí, quần áo và sức khoẻ, dự định) theo đúng format DELF A1. Đây là bài kiểm tra chặng cuối cùng, để bạn biết cần ôn lại gì trước khi luyện đề.</p><p>Có ba phần, làm theo thứ tự: <strong>Đọc</strong> (30 phút, bốn tài liệu), <strong>Viết</strong> (30 phút: điền phiếu, rồi viết tin nhắn ít nhất 40 từ), <strong>Nói</strong> (ghi âm, đủ ba phần như đề thật: trả lời về bản thân, đặt câu hỏi từ các thẻ, rồi đóng vai đặt chỗ, mua vé).</p><p>Bài này dùng cả ba cách nói: việc đang làm, việc <strong>đã làm</strong> (<em>j'ai mangé</em>) và việc <strong>sắp làm</strong> (<em>je vais manger</em>).</p><p>Phần Đọc được chấm tự động, phần Nói được AI cho điểm từng câu; bài Viết là tự luận nên chưa có điểm máy chấm. <strong>Đạt khi mỗi phần có điểm đạt từ 5/25</strong>, như điều kiện từng kỹ năng của DELF. Khi đủ cả bốn phần có điểm, cần thêm tổng từ 50/100. Như bản chấm chính thức, chính tả không bị trừ nếu câu trả lời hiểu được.</p>"
+  },
+  {
+   "loai": "doan",
+   "html": "<p><strong>Sau khi làm xong</strong>, xem lại câu sai rồi tra bảng dưới đây để biết nên ôn bài học nào.</p>"
+  },
+  {
+   "loai": "bang", "traCuu": true,
+   "cot": ["Phần", "Kiến thức kiểm tra", "Ôn lại"],
+   "hang": [
+    ["Đọc: Document 1", "Lời mời, hoạt động, thời tiết, ai mang gì", "Chủ đề 7: Thể thao và trò chơi, Giải trí ở nhà và đi chơi, Thời tiết • Chủ đề 9: Nói việc sắp làm: aller + nguyên mẫu"],
+    ["Đọc: Document 2", "Khi bị ốm, đau ở đâu, nhờ giúp", "Chủ đề 8: Cơ thể, Khi bị ốm, Ở phòng khám và hiệu thuốc, Phòng y tế và giữ sức khoẻ, Avoir mal à, avoir froid, avoir besoin de"],
+    ["Đọc: Document 3", "Áp phích: ngày, giờ, giá, quần áo cần mang", "Chủ đề 7: Đăng ký câu lạc bộ, đặt chỗ, Câu lạc bộ ở trường và trại hè, Đọc hiểu theo chủ đề • Chủ đề 8: Quần áo, Giày dép và phụ kiện"],
+    ["Đọc: Document 4", "Bài báo: việc đã qua, việc sắp tới", "Chủ đề 9: Đọc bài 4: mẩu tin, bài báo ngắn, Các mốc thời gian, Kể việc đã làm: passé composé với avoir, Kể việc đã làm: passé composé với être"],
+    ["Viết: phiếu", "Chuyến đi, sở thích, sức khoẻ, cỡ áo", "Chủ đề 1: Thông tin cá nhân trên phiếu • Chủ đề 8: Ở cửa hàng quần áo, Khi bị ốm • Chủ đề 9: Kỳ nghỉ và chỗ ở"],
+    ["Viết: tin nhắn, kể việc đã làm", "Passé composé, thời tiết, quần áo, sức khoẻ", "Chủ đề 9: Kể việc đã làm: passé composé với avoir, Kể việc đã làm: passé composé với être, Viết bài 2: kể kỳ nghỉ, kể dự định"],
+    ["Viết: tin nhắn, mời và nói dự định", "Aller + nguyên mẫu, pouvoir, devoir", "Chủ đề 7: Viết bài 2: bưu thiếp, lời mời, Savoir, devoir, pouvoir + nguyên mẫu • Chủ đề 9: Nói việc sắp làm: aller + nguyên mẫu, Dự định và ước mơ"],
+    ["Nói phần 1", "Sở thích, quần áo, sức khoẻ, việc đã làm, dự định", "Chủ đề 7, 8, 9: Giao tiếp: hội thoại, mẫu câu, đóng vai"],
+    ["Nói phần 2", "Đặt câu hỏi", "Chủ đề 7: Đặt câu hỏi từ một từ gợi ý, Nói phần 2: đặt câu hỏi từ thẻ"],
+    ["Nói phần 3", "Đặt chỗ, mua vé, hỏi giờ và giá, trả tiền", "Chủ đề 7: Đăng ký câu lạc bộ, đặt chỗ • Chủ đề 8: Nói phần 3: mua quần áo, mua thuốc • Chủ đề 9: Hoạt động khi đi chơi xa"]
+   ]
+  },
+  {
+   "loai": "bang", "traCuu": true,
+   "cot": ["Điểm", "Nhận định", "Việc nên làm"],
+   "hang": [
+    ["Dưới 40 %", "Chưa nắm chặng 3", "Học lại Phiếu tổng kết của 3 chủ đề, làm lại bài kiểm tra cuối mỗi chủ đề, rồi làm lại bài này sau 2 tuần"],
+    ["40 đến 49 %", "Gần đạt", "Ôn các bài học ứng với câu sai trong bảng trên (1 tuần), rồi làm lại bài này"],
+    ["50 đến 69 %", "Đạt", "Bắt đầu luyện đề; ôn thêm kỹ năng có điểm thấp nhất"],
+    ["Từ 70 %", "Nắm chắc", "Sẵn sàng luyện đề DELF A1 có tính giờ"]
+   ]
+  }
+ ]
+};
