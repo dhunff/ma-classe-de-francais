@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Mic, Loader2, Volume2, AlertTriangle, Eye, EyeOff, ArrowRight, RotateCcw, CornerDownLeft, PencilLine, X, MessageCircle } from "lucide-react";
+import { Mic, Loader2, Volume2, AlertTriangle, Eye, EyeOff, ArrowRight, CornerDownLeft, PencilLine, X, MessageCircle } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
-import { luotTinh } from "../../../supabase/functions/_shared/phanThiNoi.js";
+import { coGiongPhap, docVaCho, dungDoc } from "../../shared/docCau.jsx";
+import { luotTinh, cauDuPhong } from "../../../supabase/functions/_shared/phanThiNoi.js";
 
 /* BÀN GIÁM KHẢO của một phần thi Nói (25/12, « InteractiveExaminerDesk »): cột phải của phòng thi.
  *
@@ -15,36 +16,52 @@ import { luotTinh } from "../../../supabase/functions/_shared/phanThiNoi.js";
  * « Pardon, pouvez-vous répéter ? » (máy chủ không tính là một lượt). Ngoại lệ duy nhất: máy không có tiếng
  * thì phải hiện chữ, nếu không thí sinh không biết câu hỏi là gì.
  *
- * Không mở được giám khảo thì bàn chuyển sang GHI ÂM, thí sinh vẫn thi đủ. Màu đen trắng cố định như tờ đề. */
+ * PHÒNG THI KHÔNG BAO GIỜ TREO: máy chủ tự thay câu của AI bằng câu soạn sẵn khi AI nghĩ quá 6 giây. Còn khi
+ * không gọi được cả máy chủ (mất mạng, hết lượt, quá hạn ở `HAN`), bàn chuyển sang HỎI TẠI CHỖ (`cb`): lấy câu
+ * soạn sẵn kế tiếp (cauDuPhong, cùng hàm với máy chủ), đọc bằng giọng của máy, cất tệp ghi âm từng lượt. Cuối
+ * phần, bộ điều phối báo máy chủ (`bu`) để các lượt đó vẫn được chép lời và chấm.
+ *
+ * Màu đen trắng cố định như tờ đề. */
 const NUT = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-none border-[1.5px] border-solid border-[#111] px-5 py-3 text-[14px] font-bold uppercase tracking-wide disabled:cursor-wait disabled:opacity-60";
 export const NUT_DEN = `${NUT} bg-[#111] text-white hover:bg-[#333]`;
 export const NUT_TRANG = `${NUT} bg-white text-[#111] hover:bg-[#f2f2f2]`;
 const NUT_NHO = "inline-flex cursor-pointer items-center gap-1.5 rounded-none border border-solid border-[#999] bg-white px-3 py-1.5 text-[13px] font-bold text-[#111] hover:border-[#111] disabled:cursor-default disabled:opacity-50";
 const mmss = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+/* Chờ máy chủ tối đa bấy nhiêu giây rồi hỏi tại chỗ. Gồm cả tải tiếng lên và chép lời, nên dài hơn 6 giây nghĩ
+   của AI; bài độc thoại nhiều phút thì chép lời lâu hơn hẳn. Đồng hồ phần thi đứng lại trong lúc chờ. */
+const HAN = { mo: 14, luot: 20, docThoai: 75, ket: 6 };
 const GIU_MS = 700;   // nhấn lâu hơn mức này thì thả tay là gửi; ngắn hơn là bấm bật, bấm lại để gửi
 
 const loiMic = (e) => (e?.name === "NotAllowedError"
   ? tr("Bạn đã từ chối quyền dùng micro. Bật lại trong cài đặt trang của trình duyệt.", "Vous avez refusé l'accès au micro. Réactivez-le dans les réglages du site.", "You denied microphone access. Re-enable it in the site settings.")
   : tr("Không mở được micro. Kiểm tra micro rồi thử lại.", "Impossible d'ouvrir le micro. Vérifiez-le et réessayez.", "Couldn't open the microphone. Check it and try again."));
 
-/* Tiếng giám khảo: biết khi nào đang nói, khi nào trình duyệt chặn tự phát. */
+/* Tiếng giám khảo: biết khi nào đang nói, khi nào trình duyệt chặn tự phát. Không có tệp tiếng (câu hỏi tại chỗ,
+   hoặc máy chủ đọc hỏng) thì dùng giọng Pháp của máy; máy không có giọng Pháp thì bàn hiện chữ. */
 function useTieng() {
-  const am = useRef(null);
+  const am = useRef(null), lan = useRef(0);
   const [dangNoi, setDangNoi] = useState(false);
   const [chan, setChan] = useState(false);
-  const dung = () => { const a = am.current; am.current = null; if (a) { a.onended = null; a.onerror = null; try { a.pause(); } catch { /* */ } } setDangNoi(false); };
-  const phat = (audio, tocDo = 1) => {
+  const dung = () => { lan.current += 1; const a = am.current; am.current = null; if (a) { a.onended = null; a.onerror = null; try { a.pause(); } catch { /* */ } } dungDoc(); setDangNoi(false); };
+  const phat = ({ audio, chu }, cham = false) => {
     dung(); setChan(false);
-    if (!audio) return;
+    if (!audio) {
+      if (!chu || !coGiongPhap()) return;
+      const m = lan.current;
+      setDangNoi(true);
+      docVaCho(chu, cham ? 0.75 : 0.9).then(() => { if (lan.current === m) setDangNoi(false); });
+      return;
+    }
     const a = new Audio(`data:audio/mpeg;base64,${audio}`);
-    a.playbackRate = tocDo;
+    a.playbackRate = cham ? 0.85 : 1;
     am.current = a;
     a.onended = () => { if (am.current === a) dung(); };
     a.onerror = a.onended;
     setDangNoi(true);
     a.play().catch((e) => { if (am.current !== a) return; dung(); if (e?.name === "NotAllowedError") setChan(true); });
   };
-  useEffect(() => dung, []); // eslint-disable-line react-hooks/exhaustive-deps
+  /* Danh sách giọng của trình duyệt nạp trễ: hỏi sớm một lần. */
+  useEffect(() => { coGiongPhap(); return dung; }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return { dangNoi, chan, phat, dung };
 }
 
@@ -113,22 +130,23 @@ function MocDocThoai({ giay, toiDa, nen }) {
 
 const oNhap = (el) => el?.closest?.("input, textarea, select, [contenteditable=true], a[href], [role=dialog]") || (el?.closest?.("button") && !el.closest("[data-mic]"));
 
-export default function BanGiamKhao({ phan, ten, con: conGio = null, de, attemptId, api, bang, daCo, onLuot, onBan, hetGio, onXong, nhanTiep, xemThu, giamSat = false, cauHoiSan = null }) {
+export default function BanGiamKhao({ phan, ten, con: conGio = null, de, attemptId, api, bang, daCo, onLuot, onBan, hetGio, onXong, nhanTiep, xemThu, giamSat = false, duPhong }) {
   const [luot, setLuot] = useState(daCo?.luot ?? []);
   const [phienId, setPhienId] = useState(daCo?.phienId ?? null);
-  /* mo · nghe (tới lượt thí sinh) · ghi · gui · hong (chưa gửi được, còn giữ câu) · xong · thu (ghi âm, không giám khảo) */
-  const [tt, setTt] = useState(() => (xemThu ? "xem" : daCo?.thu ? "thu" : daCo?.fin ? "xong" : "mo"));
-  const [dangThu, setDangThu] = useState(false);
+  /* mo · nghe (tới lượt thí sinh) · ghi · gui · xong. `cb` = đang hỏi tại chỗ; các lượt đó mang cờ `cb`. */
+  const [cb, setCb] = useState(() => !!daCo?.luot?.some((l) => l.cb));
+  const [tt, setTt] = useState(() => (xemThu ? "xem" : daCo?.fin ? "xong" : daCo?.luot?.some((l) => l.cb) ? "nghe" : "mo"));
   const [dangMo, setDangMo] = useState(false);   // đang xin micro: lần đầu trình duyệt hỏi quyền, có khi vài giây
   const [loi, setLoi] = useState("");
   const [giay, setGiay] = useState(0);
   const [hienChu, setHienChu] = useState(false);
   const tieng = useTieng();
-  const con = useRef(true), daXong = useRef(false), daGoi = useRef(false), doan = useRef(null), bamLuc = useRef(0), choGui = useRef(false);
+  const con = useRef(true), daXong = useRef(false), daGoi = useRef(false), bamLuc = useRef(0), choGui = useRef(false);
   const ttRef = useRef(tt); ttRef.current = tt;
+  const hetGioRef = useRef(false); hetGioRef.current = !!hetGio;
 
   useEffect(() => { con.current = true; return () => { con.current = false; }; }, []);
-  useEffect(() => { onLuot?.({ luot: luot.map(({ ai, chu, nhac }) => ({ ai, chu, ...(nhac ? { nhac } : {}) })), phienId, fin: tt === "xong", thu: tt === "thu" }); }, [luot, phienId, tt]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { onLuot?.({ luot: luot.map(({ ai, chu, nhac, cb: c, tep }) => ({ ai, chu, ...(nhac ? { nhac } : {}), ...(c ? { cb: true, tep: tep ?? null } : {}) })), phienId, fin: tt === "xong" }); }, [luot, phienId, tt]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const soHs = luotTinh(luot);
   const loiGk = [...luot].reverse().find((l) => l.ai === "gk" && l.chu);
@@ -138,55 +156,70 @@ export default function BanGiamKhao({ phan, ten, con: conGio = null, de, attempt
   const tongLuot = phan.docThoai ? phan.luot - 1 : phan.luot;
   const luotThu = Math.min(tongLuot, Math.max(1, soHs + (tt === "xong" ? 0 : 1) - (phan.docThoai ? 1 : 0)));
 
-  /* Mọi lời gọi máy chủ đều báo « đang bận » để đồng hồ phần thi đứng lại. */
-  const goi = async (than) => { onBan?.(true); try { return await api(than); } catch { return { ok: false, ma: "MANG" }; } finally { onBan?.(false); } };
+  /* Mọi lời gọi máy chủ đều báo « đang bận » để đồng hồ phần thi đứng lại, và đều có hạn chờ. */
+  const goi = async (than, han) => {
+    onBan?.(true);
+    let h;
+    try { return await Promise.race([api(than), new Promise((ok) => { h = setTimeout(() => ok({ ok: false, ma: "QUA_GIO" }), han * 1000); })]); }
+    catch { return { ok: false, ma: "MANG" }; } finally { clearTimeout(h); onBan?.(false); }
+  };
+
+  /* ── Hỏi tại chỗ ── câu soạn sẵn kế tiếp, cho lượt vừa nói (`hs`) nếu có. */
+  const hoiTaiCho = (truoc, hs = null) => {
+    const ds = hs ? [...truoc, { ai: "hs", chu: "", ...hs, cb: true }] : truoc;
+    const { chu, fin } = cauDuPhong(duPhong, ds);
+    const l = { ai: "gk", chu, cb: true };
+    setCb(true); setLuot([...ds, l]); tieng.phat(l);
+    ttRef.current = fin ? "xong" : "nghe"; setTt(ttRef.current);
+  };
 
   const moPhien = async () => {
     setLoi(""); setTt("mo");
-    const kq = attemptId ? await goi({ viec: "bat_dau", attemptId, phan: phan.so, ma: de?.ma, the: de?.the }) : { ok: false };
+    const kq = attemptId ? await goi({ viec: "bat_dau", attemptId, phan: phan.so, ma: de?.ma, the: de?.the }, HAN.mo) : { ok: false };
     if (!con.current) return;
-    if (!kq?.ok) { setTt("thu"); return; }
+    if (!kq?.ok) { hoiTaiCho([]); return; }
     setPhienId(kq.phienId);
     if (kq.tiep) {
-      setLuot(kq.luot ?? []);
-      /* Tải lại trang đúng lúc chờ giám khảo đáp: xin câu đáp cho lượt đã lưu. */
-      if (!kq.fin && kq.luot?.at(-1)?.ai === "hs") { await dap(kq.phienId, { tiep: true }, true); return; }
-      setTt(kq.fin ? "xong" : "nghe"); return;
+      const ds = kq.luot ?? [];
+      setLuot(ds);
+      if (kq.fin) { setTt("xong"); return; }
+      /* Tải lại trang đúng lúc chờ giám khảo đáp: xin câu đáp cho lượt đã lưu. Không thì nghe lại câu đang chờ. */
+      if (ds.at(-1)?.ai === "hs") { await dap(kq.phienId, { tiep: true }, null, ds); return; }
+      if (ds.at(-1)?.chu) tieng.phat(ds.at(-1));
+      setTt("nghe"); return;
     }
     setLuot(kq.replique ? [{ ai: "gk", chu: kq.replique, audio: kq.audio }] : []);
-    tieng.phat(kq.audio);
+    tieng.phat({ audio: kq.audio, chu: kq.replique });
     setTt("nghe");
   };
-  /* Lượt làm (attempt) mở không đồng bộ khi vào phần: chờ tối đa 6 giây rồi mới coi là không có. */
+  /* Lượt làm (attempt) mở không đồng bộ khi vào phần: chờ tối đa 6 giây rồi hỏi tại chỗ. */
   useEffect(() => {
     if (tt !== "mo" || daGoi.current) return undefined;
     if (attemptId) { daGoi.current = true; moPhien(); return undefined; }
-    const h = setTimeout(() => { daGoi.current = true; setTt("thu"); }, 6000);
+    const h = setTimeout(() => { daGoi.current = true; hoiTaiCho([]); }, 6000);
     return () => clearTimeout(h);
   }, [tt, attemptId]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  /* Gửi một lượt và nhận câu đáp. Hỏng thì GIỮ câu vừa nói (một bài độc thoại dài tới 12 phút, không được mất):
-     tự thử lại một lần, rồi để thí sinh bấm gửi lại. `daLuu` = lời đã nằm trên màn, chỉ xin câu đáp. */
-  const dap = async (id, than, daLuu = false) => {
+  /* Gửi một lượt và nhận câu đáp. Lỗi mạng nhanh thì thử lại một lần; vẫn hỏng hoặc quá hạn thì hỏi tại chỗ,
+     câu vừa nói đã nằm trong tệp `tep`. `ds` = hội thoại trước lượt này (khi tải lại trang: đã gồm lượt đó). */
+  const dap = async (id, than, tep, ds) => {
     ttRef.current = "gui"; setTt("gui");
-    let gui1 = than, luu = daLuu, kq = null;
+    let kq = null;
     for (let lan = 0; lan < 2; lan++) {
-      kq = await goi({ viec: "luot", phienId: id, ...gui1 });
+      kq = await goi({ viec: "luot", phienId: id, ...than, ...(tep ? { tep } : {}), ...(hetGioRef.current ? { het: true } : {}) }, phaA ? HAN.docThoai : HAN.luot);
       if (!con.current) return;
-      if (kq?.ok || ["KHONG_NGHE_RO", "PHIEN_DA_KET_THUC", "HET_LUOT_TRONG_PHIEN"].includes(kq?.ma)) break;
-      if (kq?.chep_loi) { if (!luu) { const c = kq.chep_loi; setLuot((l) => [...l, { ai: "hs", chu: c }]); } luu = true; gui1 = { tiep: true }; }
+      if (kq?.ok || kq?.ma !== "MANG") break;
     }
     if (kq?.ok) {
-      doan.current = null;
-      setLuot((l) => [...(luu ? l : [...l, { ai: "hs", chu: kq.chep_loi, ...(kq.nhac ? { nhac: true } : {}) }]), { ai: "gk", chu: kq.replique, audio: kq.audio }]);
-      tieng.phat(kq.audio);
+      const l = { ai: "gk", chu: kq.replique, audio: kq.audio };
+      setLuot([...ds, ...(than.tiep ? [] : [{ ai: "hs", chu: kq.chep_loi, ...(kq.nhac ? { nhac: true } : {}) }]), l]);
+      tieng.phat(l);
       setTt(kq.fin ? "xong" : "nghe");
       return;
     }
-    if (kq?.ma === "KHONG_NGHE_RO") { doan.current = null; setLoi(tr("Giám khảo chưa nghe rõ. Nói lại gần micro hơn nhé.", "L'examinateur n'a pas bien entendu. Répétez plus près du micro.", "The examiner didn't hear clearly. Repeat closer to the mic.")); setTt("nghe"); return; }
-    if (["PHIEN_DA_KET_THUC", "HET_LUOT_TRONG_PHIEN"].includes(kq?.ma)) { doan.current = null; setTt("xong"); return; }
-    doan.current = { id, than: gui1, luu };
-    setTt("hong");
+    if (kq?.ma === "KHONG_NGHE_RO") { setLoi(tr("Giám khảo chưa nghe rõ. Nói lại gần micro hơn nhé.", "L'examinatrice n'a pas bien entendu. Répétez plus près du micro.", "The examiner didn't hear clearly. Repeat closer to the mic.")); setTt("nghe"); return; }
+    if (["PHIEN_DA_KET_THUC", "HET_LUOT_TRONG_PHIEN"].includes(kq?.ma)) { setTt("xong"); return; }
+    hoiTaiCho(ds, than.tiep ? null : { tep, ...(kq?.chep_loi ? { chu: kq.chep_loi } : {}) });
   };
 
   const gui = async () => {
@@ -195,7 +228,10 @@ export default function BanGiamKhao({ phan, ten, con: conGio = null, de, attempt
     const d = await bang.thoiLuot();
     if (!con.current) return;
     if (!d) { setLoi(tr("Không thu được tiếng. Kiểm tra micro rồi nói lại.", "Aucun son capté. Vérifiez le micro.", "No sound captured. Check your microphone.")); setTt("nghe"); return; }
-    await dap(phienId, d);
+    const { blob, ...than } = d;
+    const tep = await bang.catLuot({ blob, duoi: d.duoi, attemptId, so: phan.so });
+    if (!con.current) return;
+    if (cb) hoiTaiCho(luot, { tep }); else await dap(phienId, than, tep, luot);
   };
   const huy = async () => {
     if (giamSat || phaA || ttRef.current !== "ghi") return;
@@ -208,18 +244,9 @@ export default function BanGiamKhao({ phan, ten, con: conGio = null, de, attempt
     setLoi(""); setDangMo(true);
     try { await bang.batLuot(); setGiay(0); ttRef.current = "ghi"; setTt("ghi"); } catch (e) { setLoi(loiMic(e)); } finally { setDangMo(false); }
   };
-  const doiThu = async () => {
-    if (dangMo) return;
-    setLoi("");
-    if (dangThu) { bang.nghi(); setDangThu(false); return; }
-    setDangMo(true);
-    try { await bang.noi(); setGiay(0); setDangThu(true); } catch (e) { setLoi(loiMic(e)); } finally { setDangMo(false); }
-  };
-
   /* Nhấn giữ hoặc bấm. Nhấn xuống là bắt đầu; giữ lâu rồi thả tay là gửi; bấm nhanh thì bấm lần nữa mới gửi.
      Bài độc thoại không gửi bằng thả tay hay phím: chỉ nút « Tôi đã trình bày xong », tránh chạm nhầm mất bài. */
   const xuong = () => {
-    if (tt === "thu") { doiThu(); return; }
     if (ttRef.current === "ghi") { if (!phaA) gui(); return; }
     bamLuc.current = Date.now(); choGui.current = true;
     noi();
@@ -227,7 +254,7 @@ export default function BanGiamKhao({ phan, ten, con: conGio = null, de, attempt
   const len = () => { const giu = choGui.current && Date.now() - bamLuc.current > GIU_MS; choGui.current = false; if (giu && !phaA && ttRef.current === "ghi") gui(); };
   const phim = useRef({}); phim.current = { xuong, len, huy, gui, phaA };
   useEffect(() => {
-    const dung = () => ["nghe", "ghi", "thu"].includes(ttRef.current);
+    const dung = () => ["nghe", "ghi"].includes(ttRef.current);
     const kd = (e) => {
       if (e.key === "Escape" && !giamSat && ttRef.current === "ghi") { phim.current.huy(); return; }
       if (e.key === "Enter" && ttRef.current === "ghi" && !phim.current.phaA && !oNhap(e.target)) { e.preventDefault(); phim.current.gui(); return; }
@@ -242,15 +269,36 @@ export default function BanGiamKhao({ phan, ten, con: conGio = null, de, attempt
     return () => { window.removeEventListener("keydown", kd); window.removeEventListener("keyup", ku); window.removeEventListener("pointerup", tha); };
   }, [giamSat]);
 
-  const chay = tt === "ghi" || dangThu;
+  const chay = tt === "ghi";
   useEffect(() => { if (!chay) return undefined; const d = Date.now(); const h = setInterval(() => setGiay(Math.floor((Date.now() - d) / 1000)), 250); return () => clearInterval(h); }, [chay]);
   useEffect(() => { if (tt === "ghi" && giay >= toiDa) gui(); }, [giay]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  /* Hết giờ của phần: câu đang nói dở được gửi nốt, rồi mới sang phần sau. */
-  const roi = () => { if (daXong.current) return; daXong.current = true; tieng.dung(); bang.nghi(); onXong(); };
-  useEffect(() => { if (!hetGio) return; if (tt === "ghi") gui(); else if (tt !== "gui" && tt !== "mo") roi(); }, [hetGio, tt]); // eslint-disable-line react-hooks/exhaustive-deps
+  /* Sang phần sau. Phiên trên máy chủ còn mở (thí sinh tự bấm sang sớm) thì báo khép, không phải chờ. */
+  const roi = () => {
+    if (daXong.current) return;
+    daXong.current = true; tieng.dung(); bang.nghi();
+    if (!cb && phienId && tt === "nghe") api({ viec: "ket", phienId, im: true }).catch(() => {});
+    onXong();
+  };
+  /* Đồng hồ phần thi về 0: câu đang nói dở được gửi nốt (kèm `het`, máy chủ khép luôn); không có câu dở thì giám
+     khảo nói câu khép phần. Nghe xong mới sang. */
+  const khep = async () => {
+    ttRef.current = "gui"; setTt("gui");
+    const kq = !cb && phienId ? await goi({ viec: "ket", phienId }, HAN.ket) : null;
+    if (!con.current) return;
+    const l = kq?.ok && kq.replique ? { ai: "gk", chu: kq.replique, audio: kq.audio } : { ai: "gk", chu: cauDuPhong({ ...duPhong, luot: 0 }, luot).chu };
+    setLuot((ds) => [...ds, l]); tieng.phat(l); setTt("xong");
+  };
+  useEffect(() => {
+    if (!hetGio || tieng.dangNoi) return undefined;
+    if (tt === "ghi") { gui(); return undefined; }
+    if (tt === "nghe") { khep(); return undefined; }
+    if (tt !== "xong") { if (tt === "xem") roi(); return undefined; }
+    const h = setTimeout(roi, loiGk && coChu(loiGk) ? 2500 : 400);   // chỉ có chữ thì để kịp đọc
+    return () => clearTimeout(h);
+  }, [hetGio, tt, tieng.dangNoi]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const coChu = (l) => l.ai === "gk" && l.chu && (!l.audio || (!giamSat && hienChu));
+  const coChu = (l) => l.ai === "gk" && l.chu && ((!l.audio && !coGiongPhap()) || (!giamSat && hienChu));
   const nhatKy = !giamSat && hienChu;
   const loiCu = luot.filter((l) => l.chu && l !== loiGk).reverse();
   const cham = typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse), (max-width: 1023px)").matches;
@@ -258,8 +306,7 @@ export default function BanGiamKhao({ phan, ten, con: conGio = null, de, attempt
     : tieng.dangNoi ? tr("Đang nói", "Parle", "Speaking")
       : tt === "gui" ? (soHs === 0 && phan.docThoai ? tr("Đang xem lại ghi chép và soạn câu hỏi…", "Relit ses notes et prépare ses questions…", "Reviewing notes and preparing questions…") : tr("Đang suy nghĩ…", "Réfléchit…", "Thinking…"))
         : tt === "ghi" ? (phaA ? tr("Đang ghi chép", "Prend des notes", "Taking notes") : tr("Đang lắng nghe bạn", "Vous écoute", "Listening to you"))
-          : tt === "thu" ? tr("Vắng mặt, bài được ghi âm", "Absent, vous êtes enregistré·e", "Away, you're being recorded")
-            : tt === "xong" ? tr("Phần này đã xong", "Cette partie est terminée", "This part is over") : tr("Chờ bạn nói", "Attend votre réponse", "Waiting for you");
+          : tt === "xong" ? tr("Phần này đã xong", "Cette partie est terminée", "This part is over") : tr("Chờ bạn nói", "Attend votre réponse", "Waiting for you");
 
   return (
     <div className="grid gap-4" data-ban-gk={tt}>
@@ -276,7 +323,7 @@ export default function BanGiamKhao({ phan, ten, con: conGio = null, de, attempt
         </div>
         <div className="shrink-0 text-right">
           {conGio != null && <div className={`text-[24px] font-bold leading-none tabular-nums sm:text-[28px] ${conGio <= 30 ? "text-[#c00]" : ""}`}>{mmss(conGio)}</div>}
-          {!["thu", "xem"].includes(tt) && <div className="mt-1.5 text-[13px] text-[#444]" data-luot>{phaA ? tr("Phần trình bày", "Exposé", "Presentation") : <>{tr("Lượt trao đổi", "Échange", "Exchange")} <strong className="tabular-nums text-[#111]">{luotThu}/{tongLuot}</strong></>}</div>}
+          {tt !== "xem" && <div className="mt-1.5 text-[13px] text-[#444]" data-luot>{phaA ? tr("Phần trình bày", "Exposé", "Presentation") : <>{tr("Lượt trao đổi", "Échange", "Exchange")} <strong className="tabular-nums text-[#111]">{luotThu}/{tongLuot}</strong></>}</div>}
         </div>
       </header>
 
@@ -296,7 +343,7 @@ export default function BanGiamKhao({ phan, ten, con: conGio = null, de, attempt
       {loiGk && tt !== "ghi" && (tieng.chan || coChu(loiGk) || (!tieng.dangNoi && tt === "nghe")) && (
         <div data-loi-gk className="grid gap-3 border-0 border-l-[3px] border-solid border-[#111] pl-4">
           {tieng.chan ? (
-            <button type="button" onClick={() => tieng.phat(loiGk.audio)} className={`${NUT_DEN} w-fit`}><Volume2 size={16} aria-hidden /> {tr("Bấm để nghe giám khảo", "Cliquez pour écouter", "Click to hear the examiner")}</button>
+            <button type="button" onClick={() => tieng.phat(loiGk)} className={`${NUT_DEN} w-fit`}><Volume2 size={16} aria-hidden /> {tr("Bấm để nghe giám khảo", "Cliquez pour écouter", "Click to hear the examiner")}</button>
           ) : coChu(loiGk) ? <p lang="fr" className="m-0 text-[17px] font-semibold leading-relaxed">{loiGk.chu}</p>
             : (
               <p className="m-0 text-[15.5px] leading-relaxed text-[#222]"><Volume2 size={16} className="mr-1.5 inline align-[-3px]" aria-hidden />
@@ -305,39 +352,24 @@ export default function BanGiamKhao({ phan, ten, con: conGio = null, de, attempt
             )}
         </div>
       )}
-      {!giamSat && loiGk?.audio && ["nghe", "xong"].includes(tt) && !tieng.chan && (
+      {!giamSat && loiGk && (loiGk.audio || coGiongPhap()) && ["nghe", "xong"].includes(tt) && !tieng.chan && (
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={() => setHienChu((v) => !v)} aria-pressed={hienChu} className={NUT_NHO}>{hienChu ? <EyeOff size={14} aria-hidden /> : <Eye size={14} aria-hidden />} {hienChu ? tr("Ẩn chữ", "Masquer le texte", "Hide text") : tr("Hiện chữ câu hỏi", "Afficher le texte", "Show the text")}</button>
-          <button type="button" disabled={tieng.dangNoi} onClick={() => tieng.phat(loiGk.audio, 0.85)} className={NUT_NHO}><span aria-hidden>🐢</span> {tr("Nghe lại chậm (0.85x)", "Réécouter lentement (0,85x)", "Replay slowly (0.85x)")}</button>
+          <button type="button" disabled={tieng.dangNoi} onClick={() => tieng.phat(loiGk, true)} className={NUT_NHO}><span aria-hidden>🐢</span> {tr("Nghe lại chậm (0.85x)", "Réécouter lentement (0,85x)", "Replay slowly (0.85x)")}</button>
         </div>
       )}
 
-      {tt === "thu" && (
-        <div className="grid gap-3">
-          <p className="m-0 text-[15px] leading-relaxed text-[#333]">
-            {luot.length ? tr("Mất kết nối với giám khảo AI. Hãy nói nốt phần này: bài nói vẫn được ghi âm để chấm.", "La connexion avec l'examinateur IA est perdue. Terminez cette partie : vous êtes enregistré·e pour l'évaluation.", "Lost the connection to the AI examiner. Finish this part: you're being recorded for grading.")
-              : tr("Giám khảo AI hiện chưa vào phòng được. Bạn làm phần này bằng cách ghi âm: nói như đang ngồi trước giám khảo, bài vẫn được chấm.", "L'examinateur IA n'est pas disponible. Enregistrez-vous comme face à l'examinateur : vous serez évalué·e.", "The AI examiner isn't available. Record yourself as if facing the examiner: you'll still be graded.")}
-          </p>
-          {!luot.length && !dangThu && (
-            <button type="button" onClick={moPhien} className={`${NUT_NHO} w-fit`}><RotateCcw size={13} aria-hidden /> {tr("Gọi lại giám khảo AI", "Rappeler l'examinateur IA", "Call the AI examiner again")}</button>
-          )}
-        </div>
-      )}
-      {tt === "hong" && (
-        <div role="alert" className="grid gap-3 border-[1.5px] border-solid border-[#c00] bg-[#fff1f1] p-4">
-          <p className="m-0 text-[15px] font-bold text-[#c00]">{tr("Chưa gửi được câu trả lời. Phần bạn vừa nói vẫn còn, đừng tải lại trang.", "Votre réponse n'est pas partie. Elle est conservée : ne rechargez pas la page.", "Your answer wasn't sent. It's still here: don't reload the page.")}</p>
-          <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => { const d = doan.current; if (d) dap(d.id, d.than, d.luu); }} className={NUT_DEN}>{tr("Gửi lại", "Renvoyer", "Resend")}</button>
-            <button type="button" onClick={() => setTt("thu")} className={NUT_TRANG}>{tr("Nói nốt bằng ghi âm", "Continuer en enregistrement", "Continue by recording")}</button>
-          </div>
-        </div>
+      {cb && tt !== "xong" && (
+        <p data-hoi-tai-cho className="m-0 border border-solid border-[#999] bg-[#f4f4f4] p-3 text-[14px] leading-snug text-[#333]">
+          {tr("Chưa kết nối được giám khảo AI: các câu hỏi tiếp theo lấy từ bộ câu soạn sẵn. Bạn cứ trả lời như bình thường, bài vẫn được ghi âm để chấm.", "L'examinatrice IA est injoignable : les questions suivantes sont préparées à l'avance. Répondez normalement, votre épreuve est enregistrée pour l'évaluation.", "Can't reach the AI examiner: the next questions come from a prepared list. Answer as usual; you're still recorded for grading.")}
+        </p>
       )}
       {loi && <p role="alert" className="m-0 flex items-start gap-2 border-[1.5px] border-solid border-[#c00] bg-[#fff1f1] p-3 text-[14px] font-bold text-[#c00]"><AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden /> {loi}</p>}
 
       {/* ── Đang nói ── */}
       {chay && (
         <div className="grid gap-4 border-[1.5px] border-solid border-[#c00] bg-white p-4 sm:p-5" data-dang-noi={phaA ? "A" : "B"}>
-          {tt === "ghi" && phaA && (
+          {phaA && (
             <>
               <p className="m-0 flex items-start gap-2.5 text-[15.5px] leading-snug text-[#222]"><PencilLine size={18} className="mt-0.5 shrink-0" aria-hidden /> {tr("Giám khảo đang chăm chú lắng nghe và ghi chép luận điểm của bạn (không ngắt lời)…", "L'examinatrice vous écoute attentivement et prend des notes, sans vous interrompre…", "The examiner is listening closely and taking notes, without interrupting…")}</p>
               <MocDocThoai giay={giay} toiDa={toiDa} nen={phan.nen ?? [Math.round(toiDa / 2), toiDa]} />
@@ -346,43 +378,38 @@ export default function BanGiamKhao({ phan, ten, con: conGio = null, de, attempt
           <div className="flex items-center gap-4">
             <span className="mcf-ghi-nhip grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#c00] text-white"><Mic size={21} aria-hidden /></span>
             <SongMic luong={bang.luong()} />
-            {!(tt === "ghi" && phaA) && <span className="text-[20px] font-bold tabular-nums">{mmss(giay)}</span>}
+            {!phaA && <span className="text-[20px] font-bold tabular-nums">{mmss(giay)}</span>}
           </div>
-          {tt === "ghi" && !phaA && toiDa - giay <= 15 && <p role="status" className="m-0 text-[14px] font-bold text-[#c00]">{tr("Sắp chạm giới hạn của một lượt nói, hãy kết câu.", "Limite de temps de parole bientôt atteinte, concluez.", "Turn limit is near, wrap up.")}</p>}
+          {!phaA && toiDa - giay <= 15 && <p role="status" className="m-0 text-[14px] font-bold text-[#c00]">{tr("Sắp chạm giới hạn của một lượt nói, hãy kết câu.", "Limite de temps de parole bientôt atteinte, concluez.", "Turn limit is near, wrap up.")}</p>}
           <div className="flex flex-wrap items-center gap-2">
-            {tt === "thu" || dangThu ? <button type="button" onClick={doiThu} className={NUT_DEN}>{tr("Tạm dừng ghi", "Mettre en pause", "Pause recording")}</button>
-              : phaA ? <button type="button" onClick={gui} className={`${NUT_DEN} text-left`}>{phan.kieu === "tranh_luan" ? tr("Tôi đã trình bày xong: chuyển sang tranh biện với giám khảo", "J'ai terminé : passer au débat", "I'm done: move to the debate") : tr("Tôi đã trình bày xong: chuyển sang câu hỏi của giám khảo", "J'ai terminé : passer aux questions", "I'm done: move to the questions")} <ArrowRight size={16} className="shrink-0" aria-hidden /></button>
+            {phaA ? <button type="button" onClick={gui} className={`${NUT_DEN} text-left`}>{phan.kieu === "tranh_luan" ? tr("Tôi đã trình bày xong: chuyển sang tranh biện với giám khảo", "J'ai terminé : passer au débat", "I'm done: move to the debate") : tr("Tôi đã trình bày xong: chuyển sang câu hỏi của giám khảo", "J'ai terminé : passer aux questions", "I'm done: move to the questions")} <ArrowRight size={16} className="shrink-0" aria-hidden /></button>
                 : <>
                   <button type="button" onClick={gui} className={NUT_DEN}>{tr("Gửi câu trả lời", "Envoyer la réponse", "Send answer")} <CornerDownLeft size={16} aria-hidden /></button>
                   {!giamSat && <button type="button" onClick={huy} className={NUT_TRANG}><X size={15} aria-hidden /> {tr("Huỷ, nói lại", "Annuler et refaire", "Cancel and redo")} <kbd className="font-sans text-[12px] font-normal normal-case text-[#555]">Esc</kbd></button>}
                 </>}
           </div>
-          {tt === "ghi" && !phaA && <p className="m-0 text-[13.5px] text-[#555]">{tr("Cứ nghỉ lấy hơi, tìm từ: giám khảo chỉ đáp khi bạn bấm gửi.", "Prenez votre temps : l'examinatrice ne répond que lorsque vous envoyez.", "Take your time: the examiner only replies once you send.")}</p>}
+          {!phaA && <p className="m-0 text-[13.5px] text-[#555]">{tr("Cứ nghỉ lấy hơi, tìm từ: giám khảo chỉ đáp khi bạn bấm gửi.", "Prenez votre temps : l'examinatrice ne répond que lorsque vous envoyez.", "Take your time: the examiner only replies once you send.")}</p>}
         </div>
       )}
 
       {/* ── Nút mic lớn ── */}
-      {!chay && ["nghe", "thu"].includes(tt) && !tieng.chan && (
+      {tt === "nghe" && !tieng.chan && (
         <button type="button" data-mic disabled={tieng.dangNoi || dangMo} onPointerDown={(e) => { if (e.button === 0) xuong(); }}
-          onClick={(e) => { if (e.detail === 0) { choGui.current = false; if (tt === "thu") doiThu(); else noi(); } }} onContextMenu={(e) => e.preventDefault()}
+          onClick={(e) => { if (e.detail === 0) { choGui.current = false; noi(); } }} onContextMenu={(e) => e.preventDefault()}
           className="flex w-full cursor-pointer touch-manipulation select-none flex-col items-center gap-3 rounded-none border-[1.5px] border-solid border-[#111] bg-[#f4f4f4] px-4 py-6 text-center text-[#111] hover:bg-[#ececec] disabled:cursor-default disabled:opacity-55">
           <span className="grid h-[72px] w-[72px] place-items-center rounded-full bg-[#111] text-white">{dangMo ? <Loader2 size={28} className="mcf-spin" aria-hidden /> : <Mic size={32} aria-hidden />}</span>
           <span className="text-[17px] font-bold">
             {dangMo ? tr("Đang mở micro…", "Ouverture du micro…", "Opening the microphone…")
               : tieng.dangNoi ? tr("Giám khảo đang nói…", "L'examinatrice parle…", "The examiner is speaking…")
                 : phaA ? tr("Bấm để bắt đầu trình bày", "Cliquez pour commencer votre exposé", "Click to start your talk")
-                  : tt === "thu" ? tr("Bấm để ghi âm", "Cliquez pour vous enregistrer", "Click to record")
-                    : cham ? (phan.moLoi && soHs === 0 ? tr("Nhấn giữ hoặc chạm để mở lời", "Maintenez ou touchez pour commencer", "Hold or tap to start") : tr("Nhấn giữ hoặc chạm để trả lời", "Maintenez ou touchez pour répondre", "Hold or tap to answer"))
+                  : cham ? (phan.moLoi && soHs === 0 ? tr("Nhấn giữ hoặc chạm để mở lời", "Maintenez ou touchez pour commencer", "Hold or tap to start") : tr("Nhấn giữ hoặc chạm để trả lời", "Maintenez ou touchez pour répondre", "Hold or tap to answer"))
                     : phan.moLoi && soHs === 0 ? tr("Nhấn giữ hoặc bấm Space để mở lời", "Maintenez ou appuyez sur Espace pour commencer", "Hold or press Space to start")
                       : tr("Nhấn giữ hoặc bấm Space để trả lời", "Maintenez ou appuyez sur Espace pour répondre", "Hold or press Space to answer")}
           </span>
         </button>
       )}
 
-      {/* Câu hỏi tranh luận soạn sẵn (B2, C1): chỉ dùng khi không có giám khảo AI. */}
-      {tt === "thu" && !luot.length && cauHoiSan}
-
-      {!["mo", "gui", "ghi", "hong"].includes(tt) && !dangThu && (
+      {!["mo", "gui", "ghi"].includes(tt) && (
         <button type="button" onClick={roi} className={`${tt === "xong" || tt === "xem" ? NUT_DEN : NUT_TRANG} w-fit`}>{nhanTiep} <ArrowRight size={15} aria-hidden /></button>
       )}
       {/* Lời đã qua nằm DƯỚI nút mic: hội thoại dài ra cũng không đẩy nút đi. Mới nhất ở trên. */}

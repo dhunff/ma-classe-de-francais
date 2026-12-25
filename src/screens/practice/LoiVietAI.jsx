@@ -33,7 +33,7 @@ export const tenLoai = (loai) => ({
   ponctuation: tr("Dấu câu", "Ponctuation", "Punctuation"),
 })[loai] ?? loai;
 
-function TheLoi({ l }) {
+export function TheLoi({ l }) {
   return (
     <div className="grid gap-1.5 text-[13px] leading-relaxed">
       <span className={`w-fit rounded-full px-2 py-0.5 text-[11px] font-extrabold ${nhomCua(l.loai).chip}`}>{tenLoai(l.loai)}</span>

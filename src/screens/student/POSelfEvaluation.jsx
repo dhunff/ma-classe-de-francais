@@ -7,6 +7,7 @@ import { loiTranVip } from "../../shared/loiTranVip.js";
 import { tr } from "../../shared/i18n.jsx";
 import { KhoiTroiChay } from "../exam/GhiAmBaiNoi.jsx";
 import { BaiVietCoLoi } from "../practice/LoiVietAI.jsx";
+import KichBanNoi from "../exam/KichBanNoi.jsx";
 import KhieuNaiDiem, { GhiChuChamDoi } from "./KhieuNaiDiem.jsx";
 
 /* Tự chấm Production orale (12/10, migration 135).
@@ -102,7 +103,13 @@ export default function POSelfEvaluation({ po, exerciseId, consigne, onXong }) {
               <div className="mt-2"><GhiChuChamDoi chamDoi={ai.cham_doi} /></div>
               {ai.tong_quat && <p className="m-0 mt-3 text-sm leading-relaxed text-ink">{ai.tong_quat}</p>}
               <KhoiTroiChay tc={ai.troi_chay} nx={ai.troi_chay_nx} />
-              {Array.isArray(ai.loi) && ai.chep_loi ? (
+              {ai.kich_ban?.length ? (
+                <div className="mt-4">
+                  <p className="m-0 mb-1 text-base font-extrabold text-ink">{tr("Xem lại buổi thi", "Revoir l'entretien", "Review the interview")}</p>
+                  <p className="m-0 mb-3 text-xs text-soft">{tr("Bấm vào chữ tô màu để xem lỗi. Thẻ xanh là cách nói tự nhiên hơn.", "Cliquez sur un passage surligné pour voir l'erreur. En vert : une formulation plus naturelle.", "Click a highlighted passage to see the error. Green cards show more natural wording.")}</p>
+                  <KichBanNoi cap={po.cap} kichBan={ai.kich_ban} loi={ai.loi} tuNhien={ai.tu_nhien} {...(po.nghe ? { nghe: po.nghe } : {})} />
+                </div>
+              ) : Array.isArray(ai.loi) && ai.chep_loi ? (
                 <div className="mt-3">
                   <p className="m-0 mb-2 text-xs font-bold text-ink">{tr("Bản chép lời, lỗi ngữ pháp và dùng từ được tô", "Transcription, erreurs de grammaire et de lexique surlignées", "Transcript with grammar and word errors highlighted")}</p>
                   <BaiVietCoLoi baiLam={ai.chep_loi} loi={ai.loi} gon />

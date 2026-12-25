@@ -1,4 +1,5 @@
 import { supabase } from "../storageShim.js";
+import { tenTepLuot } from "../../supabase/functions/_shared/phanThiNoi.js";
 
 /* Bản ghi âm phần nói (Production orale).
  *
@@ -65,6 +66,20 @@ export async function luuBaiNoi({ blob, examId, exerciseId, cauId }) {
   if (error) return { ok: false, loi: "mang", chiTiet: error.message };
   return { ok: true, duongDan: ten };
 }
+
+/* Từng LƯỢT NÓI ở phòng thi (25/12), để nghe lại từng câu khi chữa bài. Nằm ở thư mục con `gk`: tên bắt đầu khác
+   bản ghi cả buổi nên máy chấm và danh sách bài nói không lẫn. Tên đặt trước, tệp tải lên sau (mạng có thể đang
+   đứt). `getSession` đọc từ máy, không cần mạng. */
+export const khoLuotNoi = {
+  async dat({ examId, attemptId, so, duoi }) {
+    const uid = (await supabase.auth.getSession()).data?.session?.user?.id;
+    return uid && examId && attemptId ? tenTepLuot(uid, examId, attemptId, so, Date.now(), duoi) : null;
+  },
+  async tai(ten, blob) {
+    const { error } = await supabase.storage.from(KHO).upload(ten, blob, { contentType: String(blob.type).split(";")[0], upsert: false });
+    return !error || /exists|duplicate/i.test(error.message ?? "");
+  },
+};
 
 /* Đường nghe lại. Bucket RIÊNG TƯ nên không có URL công khai — phải xin một
    đường ký có hạn. Một giờ là đủ cho một phiên nghe lại, và đủ ngắn để một

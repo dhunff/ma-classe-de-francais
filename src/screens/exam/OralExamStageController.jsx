@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Shuffle, Hourglass, Check, ArrowRight, Lock, FileText, ChevronDown, Mic, MessagesSquare, Loader2, RotateCcw } from "lucide-react";
+import { Shuffle, Hourglass, Check, ArrowRight, Lock, FileText, ChevronDown, Mic, Loader2, RotateCcw } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { phat } from "../../shared/amThanh.js";
 import { DAU, chenKyTu } from "../../shared/BangDauPhap.jsx";
@@ -8,6 +8,7 @@ import VanBanToSang, { quenVung } from "./VanBanToSang.jsx";
 import { VachKeo, useManRong } from "./congCuThi.jsx";
 import BanGiamKhao, { NUT_DEN, NUT_TRANG } from "./BanGiamKhao.jsx";
 import { useBangThu } from "./bangThu.js";
+import { duPhongCua, xungHo } from "../../../supabase/functions/_shared/phanThiNoi.js";
 import { lapKeHoach, moMay, tiep, rutDe, chonDe, daCoDe, gianGio, conGiay, phanDaMo, phanSo, deDaBoc } from "./mayThiNoi.js";
 
 /* BỘ ĐIỀU PHỐI PHÒNG THI NÓI (25/12, thay BocThamNoi). Theo quy chế từng kỳ thi (_shared/phanThiNoi.js):
@@ -89,7 +90,7 @@ function GiayNhapNoi({ chu, setChu, cao }) {
   );
 }
 
-export default function OralExamStageController({ ex, cap, khoa, examId, attemptId, xemThu = false, giamSat = false, khongGio = false, onGio, nopRef, onHet, ghiCau = null, zoom, doRong, setDoRong, api = goiMacDinh, luuTep }) {
+export default function OralExamStageController({ ex, cap, khoa, examId, attemptId, xemThu = false, giamSat = false, khongGio = false, onGio, nopRef, onHet, tenDe = "", zoom, doRong, setDoRong, api = goiMacDinh, luuTep, khoLuot }) {
   const bt = ex.bocTham;
   const kh = useMemo(() => lapKeHoach(cap, bt), [cap, bt]);
   const k = khoaBoc(khoa);
@@ -145,9 +146,19 @@ export default function OralExamStageController({ ex, cap, khoa, examId, attempt
   useEffect(() => { onGio?.({ giay: con, nhan: nhanChang(c), loai: c.loai }); }, [con, st.i]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* ── Băng thu ── */
-  const bang = useBangThu({ examId, exerciseId: ex.id, tat: xemThu, ...(luuTep ? { luuTep } : {}) });
+  const bang = useBangThu({ examId, exerciseId: ex.id, tat: xemThu, ...(luuTep ? { luuTep } : {}), ...(khoLuot ? { khoLuot } : {}) });
+  /* Phần nào phải hỏi tại chỗ thì báo máy chủ TÊN các tệp ghi âm, để máy chấm chép lời và chấm như thường. */
+  const stRef = useRef(st); stRef.current = st;
+  const daBu = useRef(new Set());
+  const guiBu = () => Promise.all(Object.entries(stRef.current.phien ?? {}).map(async ([so, p]) => {
+    const tu = p.luot?.findIndex((l) => l.cb) ?? -1, tep = tu < 0 ? [] : p.luot.slice(tu).filter((l) => l.ai === "hs").map((l) => l.tep ?? null);
+    if (!tep.length || daBu.current.has(so) || !attemptId || xemThu) return;
+    const q = phanSo(kh, Number(so));
+    const kq = await api({ viec: "bu", attemptId, phan: Number(so), tu: p.luot.slice(0, tu).filter((l) => l.ai === "hs").length, tep, ...(q.the ? { the: stRef.current.the } : q.bt == null ? {} : { ma: stRef.current.chon[q.bt] }) }).catch(() => null);
+    if (kq?.ok) daBu.current.add(so);
+  }));
   const [luu, setLuu] = useState("");   // "" · dang · loi
-  const luuBang = async () => { setLuu("dang"); const kq = await bang.luu(); setLuu(kq?.ok ? "" : "loi"); return kq; };
+  const luuBang = async () => { setLuu("dang"); const [kq] = await Promise.all([bang.luu(), guiBu()]); setLuu(kq?.ok ? "" : "loi"); return kq; };
   /* Nút « Nộp » ở thanh dưới chờ bản ghi lên xong (tối đa 20 giây) rồi mới nộp. */
   useEffect(() => { if (!nopRef) return undefined; nopRef.current = async () => { bang.nghi(); await Promise.race([luuBang(), new Promise((r) => setTimeout(r, 20000))]); }; return () => { nopRef.current = null; }; });
   const xongPhan = () => { luuBang(); sang(); };
@@ -313,22 +324,11 @@ export default function OralExamStageController({ ex, cap, khoa, examId, attempt
   );
   const sau = kh.chang[st.i + 1];
   const nhanTiep = sau?.loai === "xong" ? tr("Kết thúc phần thi Nói", "Terminer l'épreuve orale", "Finish the speaking exam") : `${tr("Sang", "Passer à", "Go to")} ${sau?.phan.length ? tenPhan(phanSo(kh, sau.phan[0])) : ""}`;
-  const hoiSan = phan && kh.phan.length === 1 ? (deCua(phan)?.hoiLai ?? []).filter?.((h) => String(h).trim()) : [];
-  const [tl, setTl] = useState(-1);
   const phaiNoi = () => (
     <div className="grid gap-4">
       <BanGiamKhao key={`${st.attempt ?? ""}:${phan.so}`} phan={phan} ten={tenPhan(phan)} con={con} giamSat={giamSat} de={phan.bt == null ? null : phan.the ? { the: st.the } : { ma: st.chon[phan.bt] }}
-        attemptId={attemptId} api={api} bang={bang} daCo={st.phien[phan.so]} hetGio={het} xemThu={xemThu} onBan={onBan} onXong={xongPhan} nhanTiep={nhanTiep}
-        onLuot={(v) => { if (v.luot.length || v.thu) doi((s) => ({ ...s, phien: { ...s.phien, [phan.so]: v } })); }}
-        cauHoiSan={hoiSan?.length > 0 && ghiCau ? (
-          <div className="grid gap-3 border-0 border-t-[1.5px] border-solid border-[#111] pt-4">
-            <p className="m-0 text-[14.5px] text-[#444]">{tr("Trình bày xong thì trả lời từng câu hỏi của giám khảo, mỗi câu một bản ghi.", "Après votre exposé, répondez aux questions de l'examinateur, une par une.", "After your talk, answer the examiner's questions one by one.")}</p>
-            {hoiSan.slice(0, tl + 1).map((h, i) => (
-              <div key={i} className="grid gap-3 border-[1.5px] border-solid border-[#111] bg-white p-4"><p lang="fr" className="m-0 text-[16px] font-semibold leading-snug">{h}</p>{ghiCau(`tl${i + 1}`, cap === "C1" ? 240 : 180)}</div>
-            ))}
-            {tl < hoiSan.length - 1 && <button type="button" onClick={() => { bang.nghi(); setTl((x) => x + 1); }} className={`${NUT_TRANG} w-fit`}><MessagesSquare size={15} aria-hidden /> {tl < 0 ? tr("Sang phần tranh luận", "Passer à l'échange", "Start the discussion") : tr("Câu hỏi tiếp theo", "Question suivante", "Next question")}</button>}
-          </div>
-        ) : null} />
+        attemptId={attemptId} api={api} bang={bang} duPhong={duPhongCua(cap, phan, phan.bt == null || phan.the ? null : deCua(phan), xungHo(tenDe, ex.title))} daCo={st.phien[phan.so]} hetGio={het} xemThu={xemThu} onBan={onBan} onXong={xongPhan} nhanTiep={nhanTiep}
+        onLuot={(v) => { if (v.luot.length) doi((s) => ({ ...s, phien: { ...s.phien, [phan.so]: v } })); }} />
     </div>
   );
   const phaiXong = () => (

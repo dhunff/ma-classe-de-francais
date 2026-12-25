@@ -54,7 +54,7 @@ export function NutNghe({ cau, lon = false }) {
   );
 }
 /* Đọc một câu và chờ đọc xong (dùng cho « Nghe lần lượt »). Không đọc được thì trả về ngay. */
-export function docVaCho(cau) {
+export function docVaCho(cau, toc = 0.9) {
   return new Promise((xongThat) => {
     // Có trình duyệt không bắn onend (không có giọng fr, tab nền): hết hạn thì tự đi tiếp.
     let da = false;
@@ -72,7 +72,7 @@ export function docVaCho(cau) {
       }
       const s = window.speechSynthesis; if (!s) { xong(); return; }
       amDangPhat?.pause(); s.cancel();
-      const u = new window.SpeechSynthesisUtterance(doc); u.lang = "fr-FR"; u.rate = 0.9;
+      const u = new window.SpeechSynthesisUtterance(doc); u.lang = "fr-FR"; u.rate = toc;
       const giong = s.getVoices().find((v) => /^fr/i.test(v.lang)); if (giong) u.voice = giong;
       u.onend = xong; u.onerror = xong; s.speak(u);
     } catch { xong(); }

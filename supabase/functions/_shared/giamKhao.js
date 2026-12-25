@@ -63,7 +63,7 @@ export const LUAT_CHUNG = [
   "Tu es examinateur·rice certifié·e du DELF (France Éducation international). Tu fais passer l'épreuve de production orale à un·e candidat·e, en face à face.",
   "Tu parles UNIQUEMENT en français, quelle que soit la langue du candidat.",
   "Tu vouvoies le candidat, sauf si la situation du jeu de rôle impose le tutoiement (ami, membre de la famille, collègue proche).",
-  "Une seule intervention courte à la fois : une à trois phrases, une seule question. Le candidat doit parler beaucoup plus que toi.",
+  "Une seule intervention courte à la fois : UNE ou DEUX phrases naturelles, une seule question. Le candidat doit parler beaucoup plus que toi.",
   "Tu restes neutre et bienveillant·e. Tu NE corriges JAMAIS les erreurs, tu ne donnes pas la bonne forme, tu n'évalues pas pendant l'épreuve (pas de « très bien », « excellent », « c'est faux »). Des accusés de réception neutres sont permis : « D'accord. », « Je vois. », « Merci. ».",
   "Tu ne fais pas la tâche à la place du candidat : tu ne proposes pas ses idées, tu ne finis pas ses phrases, tu ne lui souffles pas le vocabulaire.",
   "Réponse très courte, hors sujet ou incomplète : tu relances avec une question ouverte (« Pouvez-vous m'en dire un peu plus ? », « Pourquoi ? », « Par exemple ? »).",
@@ -123,17 +123,24 @@ export function loiNhacGiamKhao({ cap, kieu, de, luot }) {
   const soHs = (luot ?? []).filter((l) => l.ai === "hs" && !l.nhac).length;
   const toiDa = soLuot(kieu, cap, de?.soLuot);
   const conLai = toiDa - soHs;
+  const thi = !!de?.luat?.length;
+  const xinLai = soLanXinLai(luot);
   const heThong = [
-    ...LUAT_CHUNG,
+    /* Đề Junior: giám khảo xưng « tu ». Trong vai thì vẫn theo vai. */
+    ...LUAT_CHUNG.map((l) => (de?.xung === "tu" && l.startsWith("Tu vouvoies") ? "Le candidat est un·e adolescent·e (version junior) : tu le tutoies, sauf si ton personnage du jeu de rôle doit le vouvoyer (commerçant, employé, secrétaire…)." : l)),
     "",
     /* Phòng thi (25/12): luật của ĐÚNG phần đang thi thay cho luật chung của kiểu đối đáp. */
     ...(de?.luat?.length ? de.luat : LUAT_KIEU[kieu]),
     "",
     LANGUE_NIVEAU[cap] ?? LANGUE_NIVEAU.B1,
     "",
+    ...(thi && de.troNgai ? [luatTroNgai({ cap, de, luot, soHs, conLai, xinLai }), ""] : []),
+    ...(xinLai ? [xinLai === 1
+      ? "MAINTENANT : le candidat te demande de répéter. Redis ta dernière intervention presque mot pour mot, avec amabilité, sans rien ajouter, sans nouvelle question, avec fin = false."
+      : "MAINTENANT : le candidat n'a toujours pas compris. Reformule ta dernière intervention avec des mots plus simples et une phrase plus courte, avec amabilité et sans reproche, avec fin = false.", ""] : []),
     `Durée : l'échange compte au maximum ${toiDa} interventions du candidat.`,
     conLai <= 0
-      ? (de?.luat?.length ? "Le candidat a utilisé toutes ses interventions : clôture cette partie en une phrase, avec fin = true."
+      ? (de?.luat?.length ? "C'était la dernière intervention du candidat : réagis en UNE phrase à ce qu'il vient de dire (s'il t'a posé une question ou parle à ton personnage, réponds-lui), SANS poser de question, sans remercier ni dire au revoir, avec fin = true."
         : "Le candidat a utilisé toutes ses interventions : remercie-le et clôture l'épreuve en une phrase (« Merci, l'épreuve est terminée. »), avec fin = true.")
       : conLai === 1
         ? "Il reste UNE intervention au candidat : pose une dernière question ou fais une dernière réplique qui lui permet de conclure."
@@ -151,6 +158,35 @@ export function loiNhacGiamKhao({ cap, kieu, de, luot }) {
     soHs === 0 && !(luot ?? []).length ? "L'épreuve commence : fais ta première intervention." : `ÉCHANGE JUSQU'ICI :\n${vanHoiThoai(luot)}`,
   ].filter((x) => x !== "").join("\n").slice(0, 30000); // độc thoại B2, C1 dài: cắt ngắn hơn là mất lượt cuối
   return { heThong, nguoiDung };
+}
+
+/* Bao nhiêu lần liên tiếp thí sinh vừa xin nhắc lại (lượt mang cờ `nhac`), tính từ cuối lên. */
+export function soLanXinLai(luot) {
+  let n = 0;
+  for (const l of [...(luot ?? [])].reverse()) { if (l.ai !== "hs") continue; if (!l.nhac) break; n += 1; }
+  return (luot ?? []).at(-1)?.ai === "hs" ? n : 0;
+}
+
+/* « Trở ngại tình huống » của phần đóng vai (25/12): đúng MỘT lần, ở câu đáp sau lượt thứ 2 hoặc 3 của thí sinh
+   (`de.troNgai`). Máy chủ quyết định lúc nào, mô hình chỉ chọn trở ngại hợp với đề. Lượt đã có trở ngại mang cờ
+   `tn`. Thí sinh đang xin nhắc lại, hoặc sắp hết lượt, thì hoãn. */
+export const toiLuotTroNgai = ({ de, luot, soHs, conLai, xinLai }) => !!de?.troNgai && soHs >= de.troNgai && !xinLai && conLai > 1 && !(luot ?? []).some((l) => l.tn);
+function luatTroNgai(x) {
+  if ((x.luot ?? []).some((l) => l.tn)) return "OBSTACLE : tu as déjà introduit la difficulté. Reste cohérent·e avec elle, n'en ajoute pas d'autre, et laisse le candidat la résoudre.";
+  if (!toiLuotTroNgai(x)) return "OBSTACLE : pour l'instant, n'introduis aucune difficulté imprévue.";
+  return `OBSTACLE, MAINTENANT : dans cette réplique, introduis UNE SEULE difficulté réaliste et adaptée au sujet, que le candidat devra gérer (le premier article demandé vient d'être épuisé et tu proposes autre chose ; le créneau demandé est complet et tu en proposes un autre ; ou une réserve raisonnable qu'il devra lever). Elle ne contredit ni la situation ni les prix affichés${x.cap === "A1" ? ", et elle se dit avec des mots très simples" : ""}.`;
+}
+
+/* Phòng thi chặt hơn bài luyện: tối đa hai câu, không khen. Trả về mã lý do, hoặc null khi đạt. */
+export function loiPhongThi(replique, kieu) {
+  if (kieu !== "nhap_vai" && /\b(excellent|bravo|félicitations|parfait|(très )?bonne réponse|très bien)\b|votre français|ton français/i.test(replique)) return "KHEN";
+  const cau = replique.split(/[.!?…]+(?:\s|$)/).filter((c) => c.trim().split(/\s+/).length >= 4);
+  return cau.length > 2 ? "QUA_HAI_CAU" : null;
+}
+/* Hai lần đều khen: bỏ riêng câu khen ngắn (« Très bien ! »), giữ câu hỏi. Còn lời khen lẫn trong câu thì null. */
+export function boKhen(replique, kieu) {
+  const con = (replique.match(/[^.!?…]+[.!?…]*\s*/g) ?? []).filter((c) => !(loiPhongThi(c, kieu) === "KHEN" && c.trim().split(/\s+/).length <= 4)).join("").trim();
+  return con && loiPhongThi(con, kieu) !== "KHEN" ? con : null;
 }
 
 /* Kiểm câu giám khảo trả về. Hỏng thì { ok: false, ly_do } để máy chủ gọi lại một lần, KHÔNG sửa hộ. */

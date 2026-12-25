@@ -21,9 +21,10 @@ import { goiMoHinh, laOpenAI } from "../_shared/loiNhacPE.js";
 // @ts-ignore — JS thuần
 import { loiNhacTcf, kiemPhieuTcf, diemKhopMuc, gopDiemTcf, capTuDiem, nclcTuDiem, demTu, GIOI_HAN_TU } from "../_shared/chamTcf.js";
 // @ts-ignore — JS thuần
-import { locLoi, chuThuan } from "../_shared/loiViet.js";
+import { locLoi, chuThuan, locTuNhien, LENH_TU_NHIEN } from "../_shared/loiViet.js";
+import { chepLuotThieu } from "../_shared/chepLuot.ts";
 // @ts-ignore — JS thuần
-import { TIEN_TO_THI, tomPhienThi, vanPhienThi, loiThiSinh, noiMocTu } from "../_shared/phanThiNoi.js";
+import { TIEN_TO_THI, tomPhienThi, vanPhienThi, kichBan, loiThiSinh, noiMocTu } from "../_shared/phanThiNoi.js";
 // @ts-ignore — JS thuần
 import { doTroiChay, dongTroiChay, GOI_Y_CHEP_TU_DEM } from "../_shared/troiChay.js";
 
@@ -97,6 +98,7 @@ Deno.serve(async (req) => {
   let vanDeLocLoi = "";
   let phuLuc: any = {};
   let chiTache: number[] | null = null;
+  let phienThi: any[] | null = null;   // hội thoại phòng thi: chấm gộp MỘT lời gọi (chủ dự án, 25/12)
 
   if (code === "PE") {
     /* ── 3a. Viết: ba câu open theo thứ tự đề, chữ đọc từ answers ── */
@@ -129,10 +131,12 @@ Deno.serve(async (req) => {
   } else {
     /* ── 3b. Nói: hội thoại với giám khảo AI của phòng thi (25/12, giam_khao_phien) nếu có, và bản ghi
        mới nhất của phần này khi còn tâche không có hội thoại ── */
-    const { data: dongPhien } = await admin.from("giam_khao_phien").select("exercise_id, luot, trang_thai").eq("user_id", userId).like("exercise_id", `${TIEN_TO_THI}${attemptId}~%`);
+    const { data: dongPhien } = await admin.from("giam_khao_phien").select("id, exercise_id, luot, trang_thai").eq("user_id", userId).like("exercise_id", `${TIEN_TO_THI}${attemptId}~%`);
+    if (!KHOA_STT) return json(503, { ok: false, ma: "CHUA_CAU_HINH_KHOA" });
+    await chepLuotThieu(admin, dongPhien ?? [], KHOA_STT);
     const { phien, du: duPhien }: any = tomPhienThi(level, dongPhien);
     const coPhien = phien.length > 0;
-    if (!KHOA_STT) return json(503, { ok: false, ma: "CHUA_CAU_HINH_KHOA" });
+    if (coPhien) phienThi = phien;
     const thuMuc = `${userId}/${att.exam_id}`;
     const { data: ds } = await admin.storage.from(KHO).list(thuMuc, { limit: 1000 });
     const tep = (ds ?? []).filter((f: any) => f.name.startsWith(`${att.exercise_id}-`)).sort((a: any, b: any) => (a.name < b.name ? 1 : -1))[0];
@@ -168,7 +172,7 @@ Deno.serve(async (req) => {
     const troiChay: any = doMoc && (mocTu?.length ?? 0) > 0 ? doTroiChay(mocTu, "B1") : { du_lieu: false };
     const dongTC = dongTroiChay(troiChay);
     const deBoc = Array.isArray(cu?.de_boc) ? cu.de_boc.map((d: any) => `${d.phan} : ${html2txt(d.html)}`).join("\n") : "";
-    nguoiDung = `CONSIGNE DE L'ÉPREUVE :\n${html2txt(ex?.consigne ?? "").slice(0, 3000)}\n${deBoc ? `\nSUJETS TIRÉS PAR LE CANDIDAT :\n${deBoc.slice(0, 2000)}\n` : ""}${coPhien ? `\nÉCHANGE AVEC L'EXAMINATEUR, tâche par tâche (transcription ; n'évaluer que les propos du CANDIDAT) :\n${vanPhienThi(level, phien).slice(0, 26000)}\n` : ""}${chepLoi ? `\nTRANSCRIPTION (${coPhien ? "enregistrement complet, répète les tâches déjà transcrites" : "les trois tâches à la suite"}) :\n${chepLoi.slice(0, 12000)}` : ""}${dongTC ? `\n\n${dongTC}` : ""}`;
+    nguoiDung = `CONSIGNE DE L'ÉPREUVE :\n${html2txt(ex?.consigne ?? "").slice(0, 3000)}\n${deBoc ? `\nSUJETS TIRÉS PAR LE CANDIDAT :\n${deBoc.slice(0, 2000)}\n` : ""}${coPhien ? `\nÉCHANGE AVEC L'EXAMINATEUR, tâche par tâche (transcription ; n'évaluer que les propos du CANDIDAT) :\n${vanPhienThi(level, phien, undefined, true).slice(0, 26000)}\n` : ""}${chepLoi ? `\nTRANSCRIPTION (${coPhien ? "enregistrement complet, répète les tâches déjà transcrites" : "les trois tâches à la suite"}) :\n${chepLoi.slice(0, 12000)}` : ""}${dongTC ? `\n\n${dongTC}` : ""}`;
     vanDeLocLoi = coPhien ? `${loiThiSinh(phien).join("\n")}\n${chepLoi}` : chepLoi;
     phuLuc = { chep_loi: (coPhien ? `${vanPhienThi(level, phien, ["Examinateur", "Vous"])}${chepLoi ? `\n\n${chepLoi}` : ""}` : chepLoi).slice(0, coPhien ? 24000 : 12000), tep: tep?.name ?? null, ...(troiChay.du_lieu ? { troi_chay: troiChay } : {}) };
   }
@@ -176,15 +180,16 @@ Deno.serve(async (req) => {
   /* ── 4. Hai giám khảo song song, lượt 3 khi lệch lớn ── */
   const effort = Deno.env.get("PE_AI_EFFORT") || "low";
   const goi = (h: string, maxTok: number) => goiMoHinh({ model, khoa: KHOA, heThong: h, nguoiDung, maxTok, effort });
-  const hePhieu = loiNhacTcf({ code, level, chiTache });
+  const hePhieu = loiNhacTcf({ code, level, chiTache, coGiamKhao: !!phienThi, lenhThem: phienThi ? `${LENH_TU_NHIEN} Niveau visé : celui que tu attribues à la tâche, ou juste au-dessus.` : "" });
   const heDiem = loiNhacTcf({ code, level, laLuotHai: true, chiTache });
-  const [l1, l2]: any[] = await Promise.all([goi(hePhieu, 3500), goi(heDiem, 300)]);
+  const motLuot = async () => { const r: any = await goi(hePhieu, 5000); return r.ok && diemKhopMuc(r.tho) != null ? r : await goi(hePhieu, 5000); };
+  const [l1, l2]: any[] = phienThi ? [await motLuot(), { ok: false }] : await Promise.all([goi(hePhieu, 3500), goi(heDiem, 300)]);
   if (!l1.ok) return json(502, { ok: false, ma: l1.ma === "AI_TRA_VE_KHONG_PHAI_JSON" ? "AI_TRA_VE_SAI_KHUON" : "AI_TRA_LOI_LOI", buoc: "cham" });
   const phieu = kiemPhieuTcf(l1.tho);
   if (chiTache) phieu.taches = phieu.taches.filter((t: any) => chiTache!.includes(t.so));
   const cacDiem = [phieu.note, ...(l2.ok ? [diemKhopMuc(l2.tho)] : [])];
   let gop = gopDiemTcf(cacDiem);
-  if (gop.can_luot_ba) {
+  if (gop.can_luot_ba && !phienThi) {
     const l3: any = await goi(heDiem, 300);
     if (l3.ok) { cacDiem.push(diemKhopMuc(l3.tho)); gop = gopDiemTcf(cacDiem); }
   }
@@ -196,7 +201,8 @@ Deno.serve(async (req) => {
   /* Lỗi: chỉ giữ đoạn trích có NGUYÊN VĂN trong bài; bài nói bỏ chính tả, dấu câu. */
   const loi = locLoi(l1.tho?.loi, vanDeLocLoi).loi
     .filter((l: any) => code === "PE" || (l.loai !== "orthographe" && l.loai !== "ponctuation")).slice(0, 10);
-  const ketQua = { ...phieu, note: undefined, loi, model, cham_doi: { so_luot: gop.so_luot, cac_luot: gop.cac_luot, chua_chac: gop.chua_chac }, ...phuLuc };
+  const ketQua = { ...phieu, note: undefined, loi, model, cham_doi: { so_luot: gop.so_luot, cac_luot: gop.cac_luot, chua_chac: gop.chua_chac }, ...phuLuc,
+    ...(phienThi ? { kich_ban: kichBan(level, phienThi), tu_nhien: locTuNhien(l1.tho?.tu_nhien, loiThiSinh(phienThi).join(" ¶ ")) } : {}) };
   delete (ketQua as any).note;
   await admin.from("tcf_cham").upsert({ attempt_id: attemptId, user_id: userId, code, level, de_boc: cu?.de_boc ?? null,
     ket_qua: ketQua, diem, cap, nclc, ai_luc: new Date().toISOString() });

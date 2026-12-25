@@ -73,7 +73,7 @@ const TIEU_CHI = {
 /* Lời nhắc hệ thống: lượt 1 viết đủ phiếu, lượt 2 là giám khảo độc lập chỉ cho điểm. */
 /* `chiTache` (16/11, Luyện thi TCF): bài LUYỆN TẬP chỉ có một phần các tâche (vd. [2]); khi đó AI chỉ
    chấm các tâche đó và mức tổng phản ánh riêng chúng, không trừ cho tâche vắng mặt. */
-export function loiNhacTcf({ code, level, laLuotHai = false, chiTache = null }) {
+export function loiNhacTcf({ code, level, laLuotHai = false, chiTache = null, coGiamKhao = false, lenhThem = "" }) {
   const ten = level === "TCF_TP" ? "TCF tout public" : "TCF Canada";
   const epreuve = code === "PE" ? "Expression écrite" : "Expression orale";
   const bang = BANG_CAP.map(([c, a, b]) => `${c} = ${a === b ? a : `${a} à ${b}`}/20`).join(", ") + ", A1 non atteint = 0/20";
@@ -87,6 +87,7 @@ export function loiNhacTcf({ code, level, laLuotHai = false, chiTache = null }) 
     "Une tâche non réalisée (vide, hors sujet, ou absente de l'enregistrement) vaut « non_realisee » et fait baisser fortement le niveau global.",
     ...(code === "PE"
       ? ["Le nombre de mots fait partie de l'adéquation à la consigne : un texte nettement trop court ne peut pas démontrer le niveau visé ; les nombres de mots fournis ont été comptés par la machine, fais-leur confiance."]
+      : coGiamKhao ? ["Tu disposes de la TRANSCRIPTION automatique de l'échange réel entre l'EXAMINATEUR et le CANDIDAT, tâche par tâche : n'évalue que les propos du CANDIDAT. Les « mesures de la machine » (temps de parole, nombre d'interventions) sont fiables. L'interaction (tâche 2) s'évalue sur ses questions et sur sa façon de réagir à l'imprévu ; la tâche 3 sur son exposé ET sur ses réponses aux objections. La prononciation ne s'évalue qu'indirectement. Ignore les fautes d'orthographe de la transcription."]
       : ["Tu ne disposes que de la TRANSCRIPTION automatique d'un enregistrement fait seul, sans examinateur : la prononciation ne s'évalue qu'indirectement, l'interaction (tâche 2) d'après les questions que le candidat formule lui-même. N'invente pas ce que le candidat n'a pas dit. Ignore les fautes d'orthographe de la transcription."]),
     ...(motPhan
       ? [`ENTRAÎNEMENT : cet exercice ne contient que la tâche ${chiTache.join(" et la tâche ")}. Évalue UNIQUEMENT ${chiTache.length > 1 ? "ces tâches" : "cette tâche"} (ne renvoie pas les autres dans « taches ») ; le niveau global et la note reflètent ${chiTache.length > 1 ? "ces tâches" : "cette tâche"} seulement, sans pénalité pour les tâches absentes.`]
@@ -99,7 +100,8 @@ export function loiNhacTcf({ code, level, laLuotHai = false, chiTache = null }) 
     "- taches : pour chaque tâche (1, 2, 3) : niveau, puis une phrase par groupe de critères (linguistique, pragmatique, sociolinguistique).",
     "- loi : au plus 10 erreurs de GRAMMAIRE ou de LEXIQUE nettes. trich = extrait VERBATIM du texte du candidat (2 à 120 caractères), sua = forme correcte, loai = un code parmi accord, conjugaison, temps, preposition, article, pronom, syntaxe, lexique, registre" + (code === "PE" ? ", orthographe" : "") + ", giai_thich = règle en vietnamien, une phrase.",
     "- conseils : 2 ou 3 actions concrètes pour gagner des points au TCF.",
-    'Réponds UNIQUEMENT en JSON : { "taches": [ { "so": 1, "niveau": "<C2|C1|B2|B1|A2|A1|<A1|non_realisee>", "linguistique": "…", "pragmatique": "…", "sociolinguistique": "…" } ], "niveau_global": "<…>", "note": <entier 0-20>, "tong_quat": "<2 à 3 phrases>", "loi": [ { "trich": "…", "sua": "…", "loai": "…", "giai_thich": "…" } ], "conseils": [ "…" ] }',
+    ...(lenhThem ? [`- ${lenhThem}`] : []),
+    'Réponds UNIQUEMENT en JSON : { "taches": [ { "so": 1, "niveau": "<C2|C1|B2|B1|A2|A1|<A1|non_realisee>", "linguistique": "…", "pragmatique": "…", "sociolinguistique": "…" } ], "niveau_global": "<…>", "note": <entier 0-20>, "tong_quat": "<2 à 3 phrases>", "loi": [ { "trich": "…", "sua": "…", "loai": "…", "giai_thich": "…" } ], "conseils": [ "…" ]' + (lenhThem ? ', "tu_nhien": [ { "trich": "…", "cau": "…" } ]' : "") + " }",
   ].join("\n");
 }
 

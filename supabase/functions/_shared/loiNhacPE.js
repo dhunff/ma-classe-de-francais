@@ -135,12 +135,14 @@ export const laOpenAI = (m) => /^(gpt-|o\d)/.test(m);
    gọi quyết định (lượt 1 hỏng thì cả lượt chấm hỏng; lượt 2, 3 hỏng thì lùi về ít lượt hơn).
    gpt-6-luna là model suy luận: `max_completion_tokens` gồm cả token suy luận, để rộng, không
    thì hết chỗ trước khi kịp viết JSON. */
-export async function goiMoHinh({ model, khoa, heThong, nguoiDung, maxTok = 2000, effort = "low" }) {
+export async function goiMoHinh({ model, khoa, heThong, nguoiDung, maxTok = 2000, effort = "low", hanMs = 0 }) {
   let phanHoi;
+  /* `hanMs`: quá hạn thì bỏ, trả KHONG_GOI_DUOC (giám khảo phòng thi không được để thí sinh chờ). */
+  const han = hanMs ? { signal: AbortSignal.timeout(hanMs) } : {};
   try {
     phanHoi = laOpenAI(model)
       ? await fetch("https://api.openai.com/v1/chat/completions", {
-        method: "POST",
+        ...han, method: "POST",
         headers: { "content-type": "application/json", authorization: `Bearer ${khoa}` },
         body: JSON.stringify({
           model,
@@ -151,7 +153,7 @@ export async function goiMoHinh({ model, khoa, heThong, nguoiDung, maxTok = 2000
         }),
       })
       : await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
+        ...han, method: "POST",
         headers: { "content-type": "application/json", "x-api-key": khoa, "anthropic-version": "2023-06-01" },
         body: JSON.stringify({ model, max_tokens: maxTok, system: heThong, messages: [{ role: "user", content: nguoiDung }] }),
       });

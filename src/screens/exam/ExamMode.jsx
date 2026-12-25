@@ -654,7 +654,7 @@ function AudioGioiHan({ src, attemptId, questionId, luot = 2, xemThu = false, go
    22/12 (Phần 3, theo chủ dự án): thanh trên gọn (thoát, đồng hồ đổi màu, âm lượng, bút nhiều
    màu, đổi bố cục, « Aa »), chia đôi màn hình cho Đọc và Viết, bản đồ câu cố định ở đáy có cờ
    « Xem lại », hộp nộp phần liệt kê câu chưa làm và câu đánh dấu. Công cụ ở congCuThi.jsx. */
-export function PhanThi({ section, attemptId, attemptTheoBai = {}, answers, setAnswers, onDone, onBlur, onDoiBai, examId, onThoat, xemThu = false, khongGio = false, tenDe = "", cheDo = "thuong", liemChinh = null, apiGiamKhao, luuTep }) {
+export function PhanThi({ section, attemptId, attemptTheoBai = {}, answers, setAnswers, onDone, onBlur, onDoiBai, examId, onThoat, xemThu = false, khongGio = false, tenDe = "", cheDo = "thuong", liemChinh = null, apiGiamKhao, luuTep, khoLuot }) {
   /* Phần nói: đồng hồ = thời gian thi + thời gian chuẩn bị (13/10, bocTham). */
   const phutChuanBi = section.code === "PO" ? Number((section.exercises ?? [section.exercise])[0]?.bocTham?.chuanBi) || 0 : 0;
   const tongPhut = section.minutes + phutChuanBi;
@@ -1301,8 +1301,8 @@ export function PhanThi({ section, attemptId, attemptTheoBai = {}, answers, setA
           <OralExamStageController key={ex.id} ex={ex} cap={ex.level} khoa={`${examId}:${ex.id}`} examId={examId} attemptId={attemptTheoBai[ex.id] ?? attemptId}
             xemThu={xemThu} giamSat={cheDo === "cuc_cang"} khongGio={khongGio} onGio={setGioNoi} nopRef={nopNoiRef} onHet={() => nopNgay(true)} zoom={zoom}
             doRong={doRong} setDoRong={(v, luu) => { if (luu) { setChiaTam(null); setCfg({ chia: v }); } else setChiaTam(v); }}
-            ghiCau={(cauId, giay) => (xemThu ? null : <GhiAmBaiNoi gon nhanXet={false} examId={examId} exerciseId={ex.id} cauId={cauId} gioiHanGiay={giay} escHuy={escHuy} />)}
-            {...(apiGiamKhao ? { api: apiGiamKhao } : {})} {...(luuTep ? { luuTep } : {})} />
+            tenDe={tenDe}
+            {...(apiGiamKhao ? { api: apiGiamKhao } : {})} {...(luuTep ? { luuTep } : {})} {...(khoLuot ? { khoLuot } : {})} />
         </div>
       ) : chia ? (
         /* ══ CHIA ĐÔI (22/12): trái là văn bản / đề, phải là câu hỏi / khung viết, vách kéo được. ══ */

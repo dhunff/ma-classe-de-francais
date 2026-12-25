@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Sparkles, ChevronDown, Loader2, AlertTriangle, RotateCcw } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
+import KichBanNoi from "./KichBanNoi.jsx";
 import { chamTcf } from "../../shared/chamTcfAI.js";
 
 /* Phiếu AI chấm Viết / Nói TCF (14/11): điểm /20, mức CECRL, NCLC (TCF Canada), mức từng tâche với
@@ -20,11 +21,12 @@ const NHOM = () => [
 ];
 
 /* `luyenTap` (16/11): lượt làm bài luyện Viết TCF ở màn Luyện tập, chỉ chấm các tâche bài có. */
-export default function NhanXetTCF({ attemptId, ban = null, tuDong = true, luyenTap = false }) {
+export default function NhanXetTCF({ attemptId, ban = null, tuDong = true, luyenTap = false, nghe = null }) {
   const [kq, setKq] = useState(ban);
   const [dang, setDang] = useState(false);
   const [loi, setLoi] = useState("");
   const [mo, setMo] = useState(false);
+  const [xemLai, setXemLai] = useState(false);
 
   /* 22/12 (Phần 3): máy chủ trả 404 (chưa có bản ghi, không thấy bài) hay lỗi khác thì KHÔNG báo đỏ và
      không kẹt « đang chấm »: hiện câu êm + nút « Chấm lại ». Lượt đã biết là không có bài làm được nhớ
@@ -96,6 +98,16 @@ export default function NhanXetTCF({ attemptId, ban = null, tuDong = true, luyen
         {tr("Chi tiết từng tâche, lỗi và lời khuyên", "Détail par tâche, erreurs et conseils", "Per-task detail, errors and tips")}
         <ChevronDown size={14} className={`ml-auto shrink-0 text-soft transition-transform ${mo ? "rotate-180" : ""}`} />
       </button>
+      {k.kich_ban?.length > 0 && (
+        <>
+          <button type="button" onClick={() => setXemLai((v) => !v)} aria-expanded={xemLai}
+            className="mt-2 flex w-full cursor-pointer items-center gap-2 rounded-lg border-0 bg-primary-soft px-3 py-2 text-left font-sans text-xs font-bold text-primary hover:bg-primary/15">
+            {tr("Xem lại buổi thi, nghe từng câu trả lời", "Revoir l'entretien et réécouter vos réponses", "Review the interview and replay your answers")}
+            <ChevronDown size={14} className={`ml-auto shrink-0 transition-transform ${xemLai ? "rotate-180" : ""}`} />
+          </button>
+          {xemLai && <div className="mt-3"><KichBanNoi cap={kq.level} kichBan={k.kich_ban} loi={k.loi} tuNhien={k.tu_nhien} {...(nghe ? { nghe } : {})} /></div>}
+        </>
+      )}
       {mo && (
         <div className="mt-2 grid gap-2">
           {(k.taches ?? []).map((t) => (
@@ -129,7 +141,7 @@ export default function NhanXetTCF({ attemptId, ban = null, tuDong = true, luyen
               <ul className="m-0 mt-1 list-disc pl-4 text-xs leading-relaxed text-ink">{k.conseils.map((c, i) => <li key={i}>{c}</li>)}</ul>
             </div>
           )}
-          {k.chep_loi && (
+          {k.chep_loi && !k.kich_ban?.length && (
             <details className="rounded-xl border border-solid border-line p-3 text-xs text-soft">
               <summary className="cursor-pointer font-bold text-ink">{tr("Bản chép lời bài nói (máy chép)", "Transcription automatique", "Automatic transcript")}</summary>
               <p lang="fr" className="m-0 mt-2 whitespace-pre-line leading-relaxed">{k.chep_loi}</p>

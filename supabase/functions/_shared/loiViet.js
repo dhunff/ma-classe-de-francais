@@ -132,3 +132,18 @@ export function chiaDoan(van, loi) {
   if (o < s.length) doan.push({ chu: s.slice(o) });
   return doan;
 }
+
+/* « Cách diễn đạt tự nhiên hơn ở trình độ này » (25/12, chữa bài Nói theo từng lượt): { trich, cau }. Cùng luật
+   với lỗi: đoạn trích phải có NGUYÊN VĂN trong lời thí sinh, không thì bỏ. */
+export const LENH_TU_NHIEN = "tu_nhien : pour CHAQUE phrase du candidat qui contient une erreur de grammaire ou de lexique, ou qui n'est pas naturelle (12 au maximum, les plus utiles d'abord) : trich = la phrase ou le groupe de mots VERBATIM (5 à 200 caractères, sans rien changer) ; cau = la même idée dite naturellement EN FRANÇAIS, au niveau visé et pas au-dessus. Rien pour les phrases déjà bonnes.";
+export function locTuNhien(tho, van) {
+  const vanGon = gonKhoang(van), daCo = new Set(), ra = [];
+  for (const x of Array.isArray(tho) ? tho : []) {
+    const trich = gonKhoang(x?.trich), cau = gonKhoang(x?.cau);
+    if (trich.length < 5 || trich.length > 240 || cau.length < 2 || cau === trich || daCo.has(trich) || !vanGon.includes(trich)) continue;
+    if (/[ăđơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i.test(cau)) continue;
+    daCo.add(trich); ra.push({ trich, cau: cau.slice(0, 300) });
+    if (ra.length >= 12) break;
+  }
+  return ra;
+}

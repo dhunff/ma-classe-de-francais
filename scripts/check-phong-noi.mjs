@@ -2,8 +2,10 @@
  * Chạy thật máy trạng thái (mayThiNoi.js) trên đề mẫu, rồi canh các mối nối giữa màn thi, giám khảo AI và máy chấm. */
 import { readFileSync } from "node:fs";
 import { lapKeHoach, moMay, tiep, rutDe, chonDe, phanDaMo, deDaBoc, gianGio, conGiay } from "../src/screens/exam/mayThiNoi.js";
-import { QUY_CHE, xinNhacLai, luotTinh, deCuaPhan, khoaPhienThi, tachPhienThi, tomPhienThi, vanPhienThi, chuanBiNgoaiGio } from "../supabase/functions/_shared/phanThiNoi.js";
-import { loiNhacGiamKhao } from "../supabase/functions/_shared/giamKhao.js";
+import { QUY_CHE, xinNhacLai, luotTinh, deCuaPhan, khoaPhienThi, tachPhienThi, tomPhienThi, vanPhienThi, chuanBiNgoaiGio, xungHo, cauKet, duPhongCua, dungDuPhong, catTruocDuPhong, tenTepLuot, tepLuotHopLe, kichBan } from "../supabase/functions/_shared/phanThiNoi.js";
+import { loiNhacGiamKhao, loiPhongThi, boKhen } from "../supabase/functions/_shared/giamKhao.js";
+import { locTuNhien } from "../supabase/functions/_shared/loiViet.js";
+import { loiNhacTcf } from "../supabase/functions/_shared/chamTcf.js";
 import { THOI_GIAN_THI } from "../src/screens/exam/examPaper.js";
 
 let dat = 0, rot = 0;
@@ -68,7 +70,7 @@ ca("đúng phần thí sinh mở lời", cua((p) => p.moLoi) === "A1:2,3 A2:3 B1
 ca("đúng phần có độc thoại", cua((p) => p.docThoai) === "A1: A2:2 B1:3 B2:1 C1:1 TCF:3 TCF_TP:3", cua((p) => p.docThoai));
 const moiPhan = Object.values(QUY_CHE).flatMap((q) => q.phan);
 ca("khoảng khuyến nghị nằm trong trần độc thoại", moiPhan.filter((p) => p.docThoai).every((p) => p.nen?.[0] < p.nen?.[1] && p.nen[1] <= p.docThoai && p.docThoai < p.giay));
-ca("tranh biện có 3 đến 6 câu hỏi", moiPhan.filter((p) => p.docThoai && p.kieu === "tranh_luan").every((p) => p.luot - 1 >= 3 && p.luot - 1 <= 6));
+ca("đúng số lượt theo quy định", cua((p) => p.kieu) === "A1:1,2,3 A2:1,2,3 B1:1,2,3 B2:1 C1:1 TCF:1,2,3 TCF_TP:1,2,3" && moiPhan.filter((p) => p.kieu === "tranh_luan").every((p) => [4, 5].includes(p.luot - 1)) && moiPhan.filter((p) => p.kieu === "nhap_vai").every((p) => p.luot >= 6 && p.luot <= 8) && ["A1", "A2", "B1", "TCF"].every((c) => [5, 6].includes(QUY_CHE[c].phan[0].luot)) && QUY_CHE.A1.phan[1].luot === 6);
 ca("lời nhắc không bảo giám khảo mở lời khi thí sinh nói trước", moiPhan.filter((p) => p.moLoi).every((p) => /candidat qui (entre et )?parle en premier/.test(p.luat.join(" ")) && !/Tu ouvres|Ouverture/.test(p.luat.join(" "))));
 ca("tranh biện dựa trên bài độc thoại", moiPhan.filter((p) => p.kieu === "tranh_luan").every((p) => /PREMIÈRE intervention du candidat est son exposé/.test(p.luat.join(" "))));
 { const n = loiNhacGiamKhao({ cap: "B2", kieu: "tranh_luan", de: goi("B2", 1, { ma: "1" }).de, luot: [{ ai: "gk", chu: "Allez-y." }, { ai: "hs", chu: "mot ".repeat(2500) + "FINEXPOSE" }] });
@@ -82,10 +84,10 @@ const doc = (p) => readFileSync(p, "utf8");
 const man = doc("src/screens/exam/OralExamStageController.jsx"), de = doc("src/screens/exam/ExamMode.jsx"), gk = doc("supabase/functions/giam-khao/index.ts");
 ca("giấy nháp và vết bút giữ qua các chặng", /sessionStorage\.getItem\(khoaNhap/.test(man) && /\bben nhom html=\{de\.html\}/.test(man) && /nhapBenTrai && \(/.test(man));
 const ban = doc("src/screens/exam/BanGiamKhao.jsx");
-ca("phòng giám sát không hiện chữ, không nghe lại, không huỷ lượt", /\(!l\.audio \|\| \(!giamSat && hienChu\)\)/.test(ban) && /const nhatKy = !giamSat && hienChu/.test(ban) && /\{!giamSat && loiGk\?\.audio/.test(ban) && /if \(giamSat \|\| phaA/.test(ban) && /giamSat=\{cheDo === "cuc_cang"\}/.test(de));
+ca("phòng giám sát không hiện chữ, không nghe lại, không huỷ lượt", /\(\(!l\.audio && !coGiongPhap\(\)\) \|\| \(!giamSat && hienChu\)\)/.test(ban) && /const nhatKy = !giamSat && hienChu/.test(ban) && /\{!giamSat && loiGk && /.test(ban) && /if \(giamSat \|\| phaA/.test(ban) && /giamSat=\{cheDo === "cuc_cang"\}/.test(de));
 ca("độc thoại không kết thúc vì chạm phím hay thả tay", /if \(!phaA\) gui\(\); return;/.test(ban) && /giu && !phaA/.test(ban) && /!phim\.current\.phaA/.test(ban));
 ca("giám khảo chỉ đáp khi thí sinh gửi hoặc chạm trần", (ban.match(/\bgui\(\)/g) ?? []).length === 5 && !/silence|VAD|im lặng/i.test(ban.replace(/\/\*[\s\S]*?\*\//g, "")));
-ca("gửi hỏng thì giữ câu vừa nói", /doan\.current = \{ id, than: gui1, luu \}/.test(ban) && /than\?\.tiep === true/.test(gk));
+ca("gửi hỏng thì câu vừa nói đã nằm trong tệp, hỏi tiếp tại chỗ", /const tep = await bang\.catLuot/.test(ban) && /hoiTaiCho\(ds, than\.tiep \? null : \{ tep/.test(ban) && /than\?\.tiep === true/.test(gk));
 ca("phần phỏng vấn không in câu hỏi", /data-phong-van/.test(man));
 ca("nộp bài chờ bản ghi", /await nopNoiRef\.current\(\)/.test(de));
 ca("nộp xong thì dọn nháp và đề", /xoaPhongNoi\(khoa\)/.test(de));
@@ -93,6 +95,50 @@ ca("lượt thi phải của người gọi, chưa nộp", /from\("attempts"\)[^
 ca("phòng thi không nhận lời gõ", /typeof than\?\.chu === "string" && !thi/.test(gk));
 ca("phiên thi không trừ vào lượt luyện tập", /not\("exercise_id", "like", TIEN_TO_THI/.test(gk));
 for (const f of ["cham-po", "cham-tcf"]) ca(`${f} chấm trên hội thoại phòng thi`, /tomPhienThi\(/.test(doc(`supabase/functions/${f}/index.ts`)) && /vanPhienThi\(/.test(doc(`supabase/functions/${f}/index.ts`)));
+
+// ── Giám khảo nhập vai, dự phòng, xem lại (25/12) ──
+const doDe = (cap, so, them = {}) => goi(cap, so, { ...(cap === "A1" && so === 2 ? { the: ["a", "b", "c", "d", "e", "f"] } : { ma: "1" }), ...them });
+const nhacHe = (cap, so, luot, them) => { const d = doDe(cap, so, them); return loiNhacGiamKhao({ cap, kieu: d.kieu, de: d.de, luot }).heThong; };
+const HS = (n) => Array.from({ length: n }, (_, i) => [{ ai: "hs", chu: `Réponse ${i}` }, { ai: "gk", chu: "D'accord." }]).flat().slice(0, -1);
+ca("trở ngại chỉ ở bốn phần đóng vai", cua((p) => p.troNgai) === "A1:3 A2:3 B1:2 B2: C1: TCF:2 TCF_TP:2", cua((p) => p.troNgai));
+for (const hat of ["0", "1"]) {
+  const n = 2 + Number(hat), T = { hat };
+  ca(`trở ngại rơi đúng lượt ${n}`, doDe("TCF", 2, T).de.troNgai === n && !/OBSTACLE, MAINTENANT/.test(nhacHe("TCF", 2, HS(n - 1), T)) && /OBSTACLE, MAINTENANT/.test(nhacHe("TCF", 2, HS(n), T)));
+}
+ca("chỉ một trở ngại", /déjà introduit la difficulté/.test(nhacHe("A1", 3, [...HS(3), { ai: "gk", chu: "Il n'y en a plus.", tn: true }, { ai: "hs", chu: "Ah." }], { hat: "0" })));
+ca("trước lúc đó không được tự thêm trở ngại", /n'introduis aucune difficulté imprévue/.test(nhacHe("A1", 3, HS(1))) && !/complication/.test(nhacHe("A1", 3, HS(1))));
+ca("xin nhắc lại thì hoãn trở ngại và nhắc nguyên văn", (() => { const x = nhacHe("TCF", 2, [...HS(2), { ai: "gk", chu: "Q" }, { ai: "hs", chu: "Pardon ?", nhac: true }], { hat: "0" }); return /presque mot pour mot/.test(x) && !/OBSTACLE, MAINTENANT/.test(x); })());
+ca("xin nhắc lại lần hai thì nói đơn giản hơn", /mots plus simples/.test(nhacHe("B1", 1, [{ ai: "gk", chu: "Q" }, { ai: "hs", chu: "Pardon ?", nhac: true }, { ai: "gk", chu: "Q" }, { ai: "hs", chu: "Pardon ?", nhac: true }])));
+ca("tranh biện phản bác đúng điều thí sinh nói", moiPhan.filter((p) => p.kieu === "tranh_luan").every((p) => /Vous venez de dire que/.test(p.luat.join(" ")) && /exemple concret/.test(p.luat.join(" "))));
+ca("đề Junior thì xưng tu", xungHo("DELF A2 [JR] n°1") === "tu" && xungHo("DELF B1 [TP]") === "vous" && /tu le tutoies/.test(nhacHe("A2", 1, [], { xung: "tu" })) && !/Tu vouvoies/.test(nhacHe("A2", 1, [], { xung: "tu" })));
+ca("tối đa hai câu, không khen", loiPhongThi("D'accord. Et vous, que faites-vous le week-end ? Aimez-vous le sport en équipe ? Pourquoi donc, selon vous ?", "tro_chuyen") === "QUA_HAI_CAU" && loiPhongThi("Très bien ! Où habitez-vous exactement ?", "tro_chuyen") === "KHEN" && loiPhongThi("D'accord. Où habitez-vous exactement ?", "tro_chuyen") === null && boKhen("Très bien ! Où habitez-vous exactement ?", "tro_chuyen") === "Où habitez-vous exactement ?");
+ca("câu khép đúng phần cuối", cauKet("A1", 3) === "Merci beaucoup, l'épreuve orale est terminée. Bonne journée !" && cauKet("B2", 1) === cauKet("A1", 3) && /tâche suivante/.test(cauKet("TCF", 1)) && /partie suivante/.test(cauKet("A2", 2)));
+
+// Dự phòng: phần nào cũng hỏi được tới câu cuối, không câu nào rỗng hay lặp liền nhau
+for (const cap of Object.keys(QUY_CHE)) for (const p of QUY_CHE[cap].phan) for (const xung of ["vous", "tu"]) {
+  const dp = duPhongCua(cap, p, null, xung), ds = dungDuPhong(dp, [], Array(p.luot).fill("x")), gkh = ds.filter((l) => l.ai === "gk").map((l) => l.chu);
+  ca(`dự phòng ${cap} phần ${p.so} (${xung})`, ds.filter((l) => l.ai === "hs").length === p.luot && gkh.length === p.luot + (p.moLoi ? 0 : 1) && gkh.every((c) => c && !/[{}|]/.test(c)) && gkh.at(-1) === cauKet(cap, p.so) && gkh.slice(0, -1).filter((c) => c === cauKet(cap, p.so)).length === 0 && gkh.every((c, i) => c !== gkh[i - 1]), gkh.join(" / "));
+}
+ca("đề có câu hỏi soạn sẵn thì hỏi câu đó trước", (() => { const dp = duPhongCua("B2", QUY_CHE.B2.phan[0], { hoiLai: ["<p>Câu A ?</p>", "Câu B ?"] }, "vous"); const g = dungDuPhong(dp, [], ["x", "x", "x"]).filter((l) => l.ai === "gk").map((l) => l.chu); return g[1] === "Câu A ?" && g[2] === "Câu B ?" && g[3] && g[3] !== g[2]; })());
+{ const sv = [{ ai: "gk", chu: "", chon: {} }, { ai: "hs", chu: "1" }, { ai: "gk", chu: "a" }, { ai: "hs", chu: "2" }, { ai: "gk", chu: "b" }];
+  ca("AI hỏng giữa phần: nối đúng sau lượt cuối đã nghe được", catTruocDuPhong(sv, 1).length === 3 && catTruocDuPhong(sv, 0).length === 1 && catTruocDuPhong(sv, 5).length === 5);
+  ca("lượt cuối chưa có câu đáp thì bù câu hỏi", dungDuPhong(duPhongCua("TCF", QUY_CHE.TCF.phan[1], null, "vous"), sv.slice(0, 2), ["x"]).map((l) => l.ai).join() === "gk,hs,gk,hs,gk"); }
+{ const t = tenTepLuot("u1", "e1", U, 2, 1766600000000, "webm");
+  ca("chỉ nhận tệp trong thư mục của chính thí sinh", tepLuotHopLe(t, "u1", "e1", U, 2) && !tepLuotHopLe(t, "u2", "e1", U, 2) && !tepLuotHopLe(t, "u1", "e1", U, 3) && !tepLuotHopLe("u1/e1/gk/../../u2/x.webm", "u1", "e1", U, 2) && !tepLuotHopLe(`u2/${t}`, "u1", "e1", U, 2)); }
+ca("AI nghĩ tối đa 6 giây rồi dùng câu soạn sẵn", /const HAN_NGHI = 6000;/.test(gk) && /nghi\(ph\.cap, ph\.kieu, d\.de, gon, HAN_NGHI\)/.test(gk) && /cauDuPhong\(d\.duPhong, moi\)/.test(gk) && /AbortSignal\.timeout\(hanMs\)/.test(doc("supabase/functions/_shared/loiNhacPE.js")));
+ca("trình duyệt luôn có hạn chờ", /Promise\.race\(\[api\(than\)/.test(ban) && !/useState\("hong"\)|"hong"/.test(ban));
+ca("hết giờ thì giám khảo nói câu khép", /if \(tt === "nghe"\) \{ khep\(\)/.test(ban) && /viec === "ket"/.test(gk));
+ca("lượt hỏi tại chỗ được báo về máy chủ trước khi nộp", /Promise\.all\(\[bang\.luu\(\), guiBu\(\)\]\)/.test(man) && /viec === "bu"/.test(gk));
+for (const f of ["cham-po", "cham-tcf"]) { const m = doc(`supabase/functions/${f}/index.ts`);
+  ca(`${f} chép lời lượt còn thiếu trước khi chấm`, m.indexOf("chepLuotThieu(admin") > 0 && m.indexOf("chepLuotThieu(admin") < m.indexOf("= tomPhienThi("));
+  ca(`${f} có hội thoại thì chấm một lời gọi`, /\? \[await motLuot\(\), \{ ok: false \}\]/.test(m) && /can_luot_ba && !(coPhien|phienThi)\)/.test(m));
+  ca(`${f} trả biên bản và gợi ý từng câu`, /kich_ban: kichBan\(/.test(m) && /tu_nhien: locTuNhien\(/.test(m)); }
+ca("gợi ý chỉ nhận đoạn có thật, không tiếng Việt", (() => { const g = locTuNhien([{ trich: "je aime le sport", cau: "j'aime le sport" }, { trich: "bịa ra", cau: "x y" }, { trich: "je aime le sport", cau: "lặp" }, { trich: "tous les jours", cau: "mỗi ngày" }], "Oui, je aime  le sport tous les jours."); return g.length === 1 && g[0].cau === "j'aime le sport"; })());
+{ const kb = kichBan("B1", [{ exercise_id: khoaPhienThi(U, 2), luot: [{ ai: "gk", chu: "", chon: {} }, { ai: "hs", chu: "A", tep: "t" }] }, r(1)]);
+  ca("biên bản xếp đúng phần, bỏ dòng rỗng, giữ tệp", kb.map((p) => p.so).join() === "1,2" && kb[1].luot.length === 1 && kb[1].luot[0].tep === "t");
+  ca("số đo của máy vào bài chấm", /temps de parole du candidat 1 min 5 s[\s\S]*interventions 1 sur/.test(vanPhienThi("B1", [{ exercise_id: khoaPhienThi(U, 1), luot: [{ ai: "hs", chu: "A", words: [{ start: 0, end: 1 }, { start: 60, end: 65 }] }] }], undefined, true))); }
+ca("màn xem lại nối ở cả DELF và TCF", ["src/screens/student/POSelfEvaluation.jsx", "src/screens/exam/NhanXetTCF.jsx"].every((f) => /<KichBanNoi /.test(doc(f))) && /Cách diễn đạt tự nhiên hơn ở trình độ này:/.test(doc("src/screens/exam/KichBanNoi.jsx")));
+ca("TCF có giám khảo thì không ghi « sans examinateur »", !/sans examinateur/i.test(loiNhacTcf({ code: "PO", level: "TCF", coGiamKhao: true })) && /sans examinateur/i.test(loiNhacTcf({ code: "PO", level: "TCF" })));
 
 console.log(`check:phongnoi: ${dat} đạt, ${rot} rớt`);
 process.exit(rot ? 1 : 0);

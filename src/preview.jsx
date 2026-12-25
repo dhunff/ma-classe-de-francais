@@ -1203,20 +1203,37 @@ const TIENG_THU = () => {
 };
 const apiPhongNoiThu = async (b) => {
   await new Promise((r) => setTimeout(r, 300));
-  window.__goiGk = [...(window.__goiGk ?? []), { viec: b.viec, phan: b.phan, ma: b.ma, the: b.the, coTieng: !!b.audio }];
+  window.__goiGk = [...(window.__goiGk ?? []), { viec: b.viec, phan: b.phan, ma: b.ma, the: b.the, coTieng: !!b.audio, tep: b.tep, tu: b.tu, het: b.het }];
   if (new URLSearchParams(window.location.search).get("gk") === "hong") return { ok: false, ma: "MANG" };
   const cap = new URLSearchParams(window.location.search).get("cap"), tiengThu = new URLSearchParams(window.location.search).get("tieng") === "0" ? "" : TIENG_THU();
   const thiSinhTruoc = { A1: [2, 3], B1: [2], TCF: [2] }[cap]?.includes(b.phan);
   if (b.viec === "bat_dau") { luotNoiThu = 0; return { ok: true, phienId: `thu-${b.phan}`, replique: thiSinhTruoc ? "" : GK_NOI_THU[0], audio: thiSinhTruoc ? "" : tiengThu }; }
   if (window.__gkHong > 0) { window.__gkHong -= 1; return { ok: false, ma: "MANG" }; }
+  if (b.viec === "ket") return { ok: true, replique: "Merci. Nous passons à la partie suivante.", audio: tiengThu, fin: true };
+  if (b.viec === "bu") return { ok: true };
   luotNoiThu += 1;
   return { ok: true, chep_loi: "Je pense que c'est une bonne idée, parce que tout le monde peut participer.", replique: GK_NOI_THU[luotNoiThu], audio: tiengThu, fin: luotNoiThu >= 3 };
 };
+/* Xem lại bài Nói dạng hội thoại (25/12): ?tcf cho thẻ TCF. */
+const KB_THU = [
+  { so: 1, luot: [{ ai: "gk", chu: "Bonjour ! Présentez-vous, s'il vous plaît." }, { ai: "hs", chu: "Bonjour, je m'appelle Linh. J'ai vingt ans et je suis étudiante. J'habite à Hanoï depuis cinq ans avec ma famille.", tep: "hs/x/gk/a-1-1.webm" }, { ai: "gk", chu: "Qu'est-ce que vous aimez faire le week-end ?" }, { ai: "hs", chu: "Le week-end, je aime jouer la guitare et je fais du sport avec mes amis.", tep: "hs/x/gk/a-1-2.webm" }] },
+  { so: 3, luot: [{ ai: "hs", chu: "Bonjour madame, je veux deux baguettes, s'il vous plaît.", tep: "hs/x/gk/a-3-1.webm" }, { ai: "gk", chu: "Ah, désolée, il n'y a plus de baguettes aujourd'hui. Un pain complet, ça vous va ?" }, { ai: "hs", chu: "", tep: "hs/x/gk/a-3-2.webm" }, { ai: "gk", chu: "Merci beaucoup, l'épreuve orale est terminée. Bonne journée !" }] },
+];
+const LOI_KB_THU = [{ trich: "je aime", sua: "j'aime", loai: "syntaxe", giai_thich: "« je » rút gọn thành « j' » trước nguyên âm." }, { trich: "jouer la guitare", sua: "jouer de la guitare", loai: "preposition", giai_thich: "Nhạc cụ đi với « jouer de »." }];
+const TN_KB_THU = [{ trich: "je aime jouer la guitare et je fais du sport avec mes amis", cau: "j'aime jouer de la guitare et faire du sport avec mes amis" }, { trich: "je veux deux baguettes", cau: "je voudrais deux baguettes" }];
+function XemLaiNoiThu() {
+  const nghe = async () => `data:audio/wav;base64,${TIENG_THU()}`;
+  if (new URLSearchParams(window.location.search).has("tcf")) {
+    return <div className="mx-auto max-w-2xl rounded-3xl bg-surface p-5"><NhanXetTCF nghe={nghe} ban={{ diem: 11, cap: "B2", nclc: 7, level: "TCF", ketQua: { tong_quat: "Bạn hoàn thành đủ ba tâche.", taches: [], loi: LOI_KB_THU, kich_ban: KB_THU, tu_nhien: TN_KB_THU } }} /></div>;
+  }
+  return <div className="mx-auto max-w-6xl py-6"><POSelfEvaluation po={{ attemptId: "xem-thu", cap: "A1", examId: "xem-thu", tuCham: {}, thu: true, nghe, aiGoiY: { diem: { }, ly_do: {}, tong_quat: "Bạn trả lời đủ các câu hỏi và mua được hàng.", loi: LOI_KB_THU, kich_ban: KB_THU, tu_nhien: TN_KB_THU } }} exerciseId="xem-thu" consigne="<p>Épreuve orale A1.</p>" /></div>;
+}
 function PhongNoiThu() {
   const cap = new URLSearchParams(window.location.search).get("cap") ?? "B2";
   return <PhanThi section={{ code: "PO", label: "Production orale", minutes: 20, points: 25, exercise: { id: `po-thu-${cap}`, level: cap, questions: [], consigne: "<p>Lisez bien le sujet avant de commencer.</p>", bocTham: BT_NOI_THU[cap] } }}
     attemptId="luot-thu" answers={{}} setAnswers={() => {}} onDone={() => { window.__daNop = true; }} onBlur={() => {}} onThoat={() => {}} examId="xem-noi" tenDe={`${cap} · Đề thử`} cheDo={new URLSearchParams(window.location.search).get("giamsat") ? "cuc_cang" : "thuong"}
-    apiGiamKhao={apiPhongNoiThu} luuTep={async (x) => { window.__luuNoi = [...(window.__luuNoi ?? []), x.blob.size]; return { ok: true }; }} />;
+    apiGiamKhao={apiPhongNoiThu} luuTep={async (x) => { window.__luuNoi = [...(window.__luuNoi ?? []), x.blob.size]; return { ok: true }; }}
+    khoLuot={{ dat: async ({ attemptId, so, duoi }) => `hs/xem-noi/gk/${attemptId}-${so}-${Date.now()}.${duoi}`, tai: async (ten) => { window.__luuLuot = [...(window.__luuLuot ?? []), ten]; return true; } }} />;
 }
 
 function PhanThiThu() {
@@ -2011,6 +2028,7 @@ function Preview() {
           <Route path="/etudiant/tham-tu" element={<><Controls /><ThamTu muc="kho" onXong={() => {}} kho={KHO_TT_GIA} /></>} />
           <Route path="/etudiant/boc-tham" element={<><Controls /><PhongNoiThu /></>} />
           <Route path="/etudiant/tu-cham-noi-c1" element={<><Controls /><div className="mx-auto max-w-6xl py-6"><POSelfEvaluation po={{ attemptId: "xem-thu", cap: "C1", examId: "xem-thu", tuCham: { }, thu: true }} exerciseId="xem-thu" consigne="<p>Exposé…</p>" /></div></>} />
+          <Route path="/etudiant/xem-lai-noi" element={<><Controls /><XemLaiNoiThu /></>} />
           <Route path="/etudiant/tu-cham-noi" element={<><Controls /><div className="mx-auto max-w-6xl py-6"><POSelfEvaluation po={{ attemptId: "xem-thu", cap: "B2", examId: "xem-thu", tuCham: { monologue: 3 }, aiGoiY: { diem: { monologue: 3, interaction: 1, lexique: 3, morpho: 3, phono: 3 }, ly_do: { interaction: "Bản ghi chỉ có phần độc thoại, chưa có phần tranh luận." }, tong_quat: "Bài độc thoại có nêu vấn đề và hai luận điểm rõ, nhưng thiếu ví dụ cụ thể.", chep_loi: "Aujourd’hui, de plus en plus de jeunes reviennent à la photographie argentique. Je pense que les jeunes il cherche quelque chose de plus authentique, euh, parce que avec le numérique on prend trop de photos.", loi: [{ trich: "les jeunes il cherche", sua: "les jeunes cherchent", loai: "accord", giai_thich: "Chủ ngữ số nhiều « les jeunes », không lặp đại từ, động từ chia số nhiều." }, { trich: "parce que avec", sua: "parce qu'avec", loai: "syntaxe", giai_thich: "« que » rút gọn trước nguyên âm." }], cham_doi: { so_luot: 3, tong_cac_luot: [13, 11, 13], chua_chac: false }, troi_chay: { du_lieu: true, muc: { toc_do: "tot", ngap_ngung: "vua", tu_dem: "it", lap_tu: "it" } }, troi_chay_nx: "Bạn nói với nhịp ổn định, đôi chỗ dừng để tìm từ. Luyện trước vài cụm nối như « d'une part, d'autre part » để chuyển ý liền mạch hơn." }, thu: true }} exerciseId="xem-thu" consigne="<p>Vous dégagez le problème soulevé par ce document…</p>" /></div></>} />
           <Route path="/etudiant/auto-evaluation" element={
             <><Controls /><PESelfEvaluation goiYThu={GOI_Y_AI_THU} /></>
