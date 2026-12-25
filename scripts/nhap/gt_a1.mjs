@@ -22,6 +22,7 @@ import { themBienThe, themBuoi } from "./bienTheGT.mjs";
 import { MAU_TIN, cauMauTin, DE_DO, cauDeDo } from "./khoiB_doc.mjs";
 import { TACH_Y, KE, SUA_LOI, DO_VIET } from "./khoiB_viet.mjs";
 import { THE_BAI_2, DO_NOI } from "./khoiB_noi.mjs";
+import { cauSoDt, TIN_DOI, DO_NGHE, HINH, DO_VAT, LOI_NGHE, KHO_NGHE, tepNghe } from "./khoiB_nghe.mjs";
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "giao-trinh");
 const docNguon = (ten) => {
@@ -2191,6 +2192,27 @@ function kiemTraChang(n, nguon, dapCua, loiP3, bang) {
   }
 }
 
+/* ── Khối B, kỹ năng Nghe (25/12): soạn ở khoiB_nghe.mjs, âm thanh tạo bằng khoiB_nghe_audio.mjs ── */
+{
+  const gio = (h, m) => { const ra = m ? [`${h} h ${m}`, `${h}h${m}`, `${h} h${m}`, `${h}h ${m}`, `${h} heures ${m}`, `${h}:${m}`] : [`${h} h`, `${h}h`, `${h} heures`, `${h}:00`, `${h}h00`, `${h} h 00`]; return [...ra, ...ra.map((x) => "à " + x)]; };
+  const tien = (e) => [`${e} €`, `${e}€`, `${e} euros`, `${e}`];
+  const B = Object.fromEntries(Object.entries(DO_VAT).map(([k, [t, id]]) => [k, [t, I8(id)]]));
+  const cau = (p, x, heSo) => ({ ...(Array.isArray(x) ? dien(p, x) : x.h ? qcmHinh(p, x.h, 0) : qcmXoay(p, x.c, 0)), ...(heSo > 1 ? { heSo } : {}) });
+  const nghe = (b) => them({ ...b, audio: KHO_NGHE + tepNghe(b.id) + ".mp3", loiNghe: LOI_NGHE[b.id] });
+  nghe({ id: "gta1kbnghe1tel", bai: "a1-kb-nghe-1", ten: "Khối B · Nghe: số điện thoại", consigne: "Écoutez les six phrases et écrivez les numéros en chiffres. Mỗi số có năm cặp, ví dụ : 01 23 45 67 89.", cau: () => cauSoDt().map(([p, x]) => cau(p, x)) });
+  for (const dt of ["TP", "JR"]) {
+    const d = dt.toLowerCase(), t = TIN_DOI[dt], x = DO_NGHE[dt];
+    nghe({ id: `gta1kbnghe3${d}`, bai: "a1-kb-nghe-3", dt, ten: `Khối B · Nghe: ${t.ten}`, consigne: "Vous entendez ce message sur votre répondeur. Écoutez et répondez aux questions.", cau: () => t.cau({ gio, tien, B }).map(([p, y]) => cau(p, y)) });
+    if (x.hinh.length !== 6 || x.thoai.length !== 5 || new Set(x.thoai.map((y) => y[0])).size !== 5) throw new Error("Bài đo Nghe: phải 6 hình, 5 tình huống");
+    nghe({ id: `gta1kbnghedo${d}`, bai: "a1-kb-nghe-do", dt, ten: `Khối B · Bài đo Nghe (${dt === "TP" ? "tout public" : "Junior"})`, timeLimit: 20,
+      consigne: "Bấm nghe một lần và để chạy đến hết : quatre documents, deux écoutes. Répondez aux questions en cochant la bonne réponse ou en écrivant l'information demandée.",
+      cau: () => [...x.tai.flatMap((y, k) => y.cau({ gio, tien, B }).map(([p, z, n]) => cau(`Document ${k + 1}. ${p}`, z, n))),
+        ...x.thoai.map(([noi], i) => { const k = x.hinh.indexOf(noi); return { ...qcm(`Document 4. Situation ${i + 1} : quelle image ?`, [..."ABCDEF"], k, `Đáp án: ${"ABCDEF"[k]} (${HINH[noi][0]}).`), optionImages: x.hinh.map((h) => I8(HINH[h][1])), heSo: 2 }; })] });
+    const diem = BAI.at(-1).questions.reduce((n, q) => n + (q.heSo || 1), 0);
+    if (diem !== 25) throw new Error(`Bài đo Nghe ${dt}: ${diem} điểm, phải đủ 25`);
+  }
+}
+
 /* ── Tự kiểm ── */
 const loi = [];
 const tenDaGap = new Set(), idDaGap = new Set();
@@ -2286,13 +2308,14 @@ const ra = [
 for (const [i, b] of BAI.entries()) {
   if (thay ? !thay.includes(b.id) : chi && !chi.some((c) => b.bai.startsWith(c + "-"))) continue;
   const ex = {
-    id: b.id, title: `[NHÁP] ${b.ten}`, level: "A1", skills: [b.ghiAm ? "Production orale" : b.questions.some((x) => x.type === "open" || x.type === "formulaire") && b.questions.every((x) => x.type === "open" || x.type === "formulaire") ? "Production écrite" : b.van ? "Lecture" : "Grammaire"],
-    audioUrl: "", imageUrl: "", consigne: b.consigne ? `<p>${b.consigne}</p>` : "", readingText: b.van || "", questions: b.questions,
+    id: b.id, title: `[NHÁP] ${b.ten}`, level: "A1", skills: [b.audio ? "Écoute" : b.ghiAm ? "Production orale" : b.questions.some((x) => x.type === "open" || x.type === "formulaire") && b.questions.every((x) => x.type === "open" || x.type === "formulaire") ? "Production écrite" : b.van ? "Lecture" : "Grammaire"],
+    audioUrl: b.audio || "", imageUrl: "", consigne: b.consigne ? `<p>${b.consigne}</p>` : "", readingText: b.van || "", questions: b.questions,
     usageType: "assignment", targeted: true, assignedTo: ["__nhap__"], assignedClasses: [], assignedExtra: [], createdAt: moc + i * 1000,
     giaoTrinh: { cap: "A1", maBai: b.bai, doiTuong: b.dt || null }, ...(b.ghiAm ? { ghiAm: true } : {}), ...(b.bocThe ? { bocThe: b.bocThe } : {}), ...(b.timeLimit ? { timeLimit: b.timeLimit } : {}),
   };
   const { exRow, qRows } = toRows(ex, "assignment");
   exRow.store = "assignment";
+  if (b.audio) exRow.meta.audioGoc = b.audio;   // file đã có lời dẫn: lô 57, 58 đừng ghép thêm
   if (exRow.meta.giaoTrinh?.maBai !== b.bai) { console.error("meta.giaoTrinh bị rơi"); process.exit(1); }
   const cot = Object.keys(exRow);
   const gt = cot.map((k) => (k === "meta" ? j(exRow[k]) : Array.isArray(exRow[k]) ? `array[${exRow[k].map(q).join(",")}]::text[]` : typeof exRow[k] === "number" ? exRow[k] : q(exRow[k])));
@@ -2307,6 +2330,7 @@ for (const [i, b] of BAI.entries()) {
   }
   ra.push(`insert into public.exercises (${cot.join(", ")}) values (${gt.join(", ")}) on conflict (id) do nothing;`);
   ra.push(`insert into public.questions (id, exercise_id, ord, type, prompt, payload, answer_key, explanation) values\n  ${dong}\non conflict (id) do nothing;`);
+  if (b.loiNghe) ra.push(`insert into public.loi_nghe (exercise_id, loi) values (${q(b.id)}, ${j(b.loiNghe.map(([giong, chu]) => ({ giong, chu })))}) on conflict (exercise_id) do nothing;`);
 }
 ra.push("commit;");
 process.stdout.write(ra.join("\n") + "\n");

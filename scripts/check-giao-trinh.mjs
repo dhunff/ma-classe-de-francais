@@ -27,7 +27,9 @@ ca("mỗi chặng có bài kiểm tra", GIAO_TRINH_A1.chang.every((ch) => ch.kie
 {
   const sql = fs.readdirSync("supabase/migrations").filter((f) => f.endsWith(".sql")).map((f) => fs.readFileSync(`supabase/migrations/${f}`, "utf8")).join("\n");
   const ids = [...new Set(tat.flatMap((x) => [...idBaiTap(x, "TP"), ...idBaiTap(x, "JR")]))];
-  const ma = ids.filter((id) => !sql.includes(`insert into public.exercises (id, store`) || !new RegExp(`values \\('${id}', '`).test(sql));
+  // Hai bài Nghe miễn phí nạp thẳng (lô 27), không qua migration: đã đối chiếu trên production 25/12/2026.
+  const NAP_THANG = ["a1co01t4105i", "a1co02xa305j"];
+  const ma = ids.filter((id) => !NAP_THANG.includes(id)).filter((id) => !sql.includes(`insert into public.exercises (id, store`) || !new RegExp(`values \\('${id}', '`).test(sql));
   ca(`id bài tập trong khung có bài thật trong migration${ma.length ? " (thiếu: " + ma.join(", ") + ")" : ""}`, ids.length > 0 && !ma.length);
   ca("bài xếp lớp, bài kiểm tra Chủ đề 1 đến 3 và Kiểm tra giữa chặng 1 có bài tập", ["a1-p0-xep-lop", "a1-cd1-kiem-tra", "a1-cd2-kiem-tra", "a1-cd3-kiem-tra", "a1-c1-kiem-tra"].every((m) => idBaiTap(tat.find((x) => x.ma === m), "TP").length > 0));
   // Kiểm tra giữa chặng 1 (08/12): hai bản cùng số bài, và có phần đọc dẫn vào (bảng phân tích lỗi).
@@ -139,7 +141,7 @@ ca("khối B: mở thì bài mở, đọc xong là xong; hết khối thì khôn
   return tt(x, "kb1") === "mo" && tt(y, "kb1") === "xong" && baiKeSau(y, "kb1") === null;
 })());
 ca("khối B khoá thì bài trong khối không mở được bằng đường dẫn", !moDuoc(chay({ daDoc: ["p0-a"], hist: XL, batDauTu: "a1-cd1" }).timBai("kb1")));
-for (const ky of ["doc", "viet", "noi"]) ca(`khối B thật: kỹ năng « ${ky} » có 4 bài học và 1 bài đo, TP và JR cùng số bài tập`, (() => {
+for (const ky of ["nghe", "doc", "viet", "noi"]) ca(`khối B thật: kỹ năng « ${ky} » có 4 bài học và 1 bài đo, TP và JR cùng số bài tập`, (() => {
   const d = GIAO_TRINH_A1.khoiB.bai.filter((x) => x.ma.startsWith(`a1-kb-${ky}-`));
   const x = tienTrinhGiaoTrinh(GIAO_TRINH_A1, { exercises: [], hist: {}, doiTuong: "TP", batDauTu: "khoi" });
   return d.length === 5 && d.filter((b) => b.loai === "kiemTra").length === 1 && d.every((b) => b.khoi.length && idBaiTap(b, "TP").length === idBaiTap(b, "JR").length && idBaiTap(b, "TP").length > 0) && x.khoiB.bai.length === GIAO_TRINH_A1.khoiB.bai.length;

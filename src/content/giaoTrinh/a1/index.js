@@ -29,6 +29,7 @@ import { KHOI_KT3 } from "./docKt3.js";
 import { KHOI_KB } from "./docKhoiB.js";
 import { KHOI_KB_VIET } from "./vietKhoiB.js";
 import { KHOI_KB_NOI } from "./noiKhoiB.js";
+import { KHOI_KB_NGHE } from "./ngheKhoiB.js";
 import { BO_SUNG_CD1 } from "./boSungCd1.js";
 import { BO_SUNG_CD2 } from "./boSungCd2.js";
 import { BO_SUNG_CD3 } from "./boSungCd3.js";
@@ -49,7 +50,7 @@ export const MO_GIAO_TRINH_A1 = true;
    chỉ hiện cho bản đó. */
 /* Hội thoại mẫu + mẹo soạn thêm 11/12, nối vào cuối khối của bài (boSungCdN.js). */
 const BO_SUNG = { ...BO_SUNG_CD1, ...BO_SUNG_CD2, ...BO_SUNG_CD3, ...BO_SUNG_CD4, ...BO_SUNG_CD5, ...BO_SUNG_CD6, ...BO_SUNG_CD7, ...BO_SUNG_CD8, ...BO_SUNG_CD9 };
-const KHOI = { ...KHOI_P0, ...KHOI_CD1, ...KHOI_CD2, ...KHOI_CD3, ...KHOI_CD4, ...KHOI_CD5, ...KHOI_CD6, ...KHOI_CD7, ...KHOI_CD8, ...KHOI_CD9, ...KHOI_KT1, ...KHOI_KT2, ...KHOI_KT3, ...KHOI_KB, ...KHOI_KB_VIET, ...KHOI_KB_NOI };
+const KHOI = { ...KHOI_P0, ...KHOI_CD1, ...KHOI_CD2, ...KHOI_CD3, ...KHOI_CD4, ...KHOI_CD5, ...KHOI_CD6, ...KHOI_CD7, ...KHOI_CD8, ...KHOI_CD9, ...KHOI_KT1, ...KHOI_KT2, ...KHOI_KT3, ...KHOI_KB, ...KHOI_KB_VIET, ...KHOI_KB_NOI, ...KHOI_KB_NGHE };
 
 /* Id bài tập sinh bởi scripts/nhap/gt_a1.mjs --ids (baiTapA1.js). */
 const b = (ma, nhom, ten, them = {}) => ({ ma, nhom, ten, khoi: [...(KHOI[ma] || []), ...(HOI_NGU_PHAP[ma] ? [HOI_NGU_PHAP[ma]] : []), ...(BO_SUNG[ma] || [])], baiTap: BAI_TAP_A1[ma] || [], doiTuong: null, ...them });
@@ -341,8 +342,13 @@ export const GIAO_TRINH_A1 = {
       kiemTra: b("a1-c3-kiem-tra", "tongKet", "Kiểm tra giữa chặng 3", { loai: "kiemTra", nguongDat: 0.5, nguongKyNang: 0.2, soKyNang: 4 }) },
   ],
   khoiB: { ma: "a1-kb", ten: "Khối B", tenVi: "Luyện sâu từng kỹ năng", bai: [
-    /* 25/12: Đọc, Viết, Nói đã có (docs/dan-y-khoi-B-A1.md); Nghe sau. `coSan` = bài MIỄN PHÍ có sẵn của cây kỹ năng
+    /* 25/12: đủ bốn kỹ năng (docs/dan-y-khoi-B-A1.md). `coSan` = bài MIỄN PHÍ có sẵn của cây kỹ năng
        (giáo trình A1 miễn phí toàn bộ nên không gắn bài VIP), đứng trước bài soạn riêng cho bài học. */
+    bKb("a1-kb-nghe-1", "Nghe bài 1: số, giờ, giá, điện thoại", ["a1co01t4105i", "a1co02xa305j"]),
+    bKb("a1-kb-nghe-2", "Nghe bài 2: thông báo nơi công cộng", ["nhapmur351gr014", "a1co15v5x05w"]),
+    bKb("a1-kb-nghe-3", "Nghe bài 3: tin nhắn thoại", ["nhapmur34xv8013", "a1co10jna05r"]),
+    bKb("a1-kb-nghe-4", "Nghe bài 4: ghép hội thoại với hình", ["a1co209vz061", "a1co21bsc062", "a1co25jk6066", "a1co26m0o067"]),
+    b("a1-kb-nghe-do", "tongKet", "Bài đo Nghe: 20 phút, 25 điểm", { loai: "kiemTra", nguongDat: 0.5 }),
     bKb("a1-kb-doc-1", "Đọc bài 1: email, tin nhắn", ["a1ce0106z04j", "a1ce0207204k"]),
     bKb("a1-kb-doc-2", "Đọc bài 2: chỉ đường, bản đồ", ["a1ce0707204p", "a1ce0807204q"]),
     bKb("a1-kb-doc-3", "Đọc bài 3: áp phích, chương trình, quảng cáo", ["a1ce1207304u", "a1ce1307304v", "a1ce1707304z", "a1ce18073050"]),
