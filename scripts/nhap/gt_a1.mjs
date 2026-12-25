@@ -23,6 +23,7 @@ import { MAU_TIN, cauMauTin, DE_DO, cauDeDo } from "./khoiB_doc.mjs";
 import { TACH_Y, KE, SUA_LOI, DO_VIET } from "./khoiB_viet.mjs";
 import { THE_BAI_2, DO_NOI } from "./khoiB_noi.mjs";
 import { cauSoDt, TIN_DOI, DO_NGHE, HINH, DO_VAT, LOI_NGHE, KHO_NGHE, tepNghe } from "./khoiB_nghe.mjs";
+import { KT_NGHE, HINH_KT, moDapAn, LOI_NGHE as LOI_KT } from "./kiemTraChang_nghe.mjs";
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "giao-trinh");
 const docNguon = (ten) => {
@@ -2033,7 +2034,6 @@ for (const [k, ma] of [["TV2", "CD9-VOC-01"], ["NA1", "CD9-PHON-01"], ["NA2", "C
     consigne: "Phần 1 (Entretien dirigé): trả lời câu hỏi của giám khảo bằng câu trọn vẹn. Phần 2 (Échange d'informations): bạn bốc ngẫu nhiên 6 trong 12 thẻ; với mỗi thẻ, đặt MỘT câu hỏi cho giám khảo (dùng vous, có động từ).",
     cau: () => [...boHoi(dt).map((x) => viet(`Phần 1. ${x}`)), ...[...THE[dt], ...theChung].map(([t, m]) => viet(`Phần 2. Posez une question à l'examinateur avec la carte : « ${t} »`, m))] });
 
-  CHUA_AUDIO.push("KT1 Nghe (25 điểm): bài 1 đến 3 chờ audio KT1-CO-01..03 TP/JR, bài 4 chờ audio KT1-CO-04 và 6 hình");
 }
 
 /* ── Bài kiểm tra giữa chặng 2 và 3 (a1_kt2.cjs 24/12, a1_kt3.cjs 25/12): một khuôn, `n` là số chặng ──
@@ -2087,7 +2087,6 @@ function kiemTraChang(n, nguon, dapCua, loiP3, bang) {
       van: `<p><strong>Partie 3. Carte du candidat.</strong> <em>${doan(n3, dt).s}</em></p><p><strong>${bang[dt]}</strong></p><ul>${bangSauI(n3).map((r) => `<li>${tron(r[c])}</li>`).join("")}</ul>`,
       cau: () => [...hoi.map((x) => viet(`Phần 1. ${x}`)), ...the.map(([t, m]) => viet(`Phần 2. Posez une question à l'examinateur avec la carte : « ${t} »`, m)), ...loiP3[dt].map(([g, m]) => viet(`Phần 3. L'examinateur : ${g}`, m))] });
   }
-  CHUA_AUDIO.push(`KT${n} Nghe (25 điểm): bài 1 đến 3 chờ audio KT${n}-CO-01..03 TP/JR, bài 4 chờ audio KT${n}-CO-04 và 6 hình`);
 }
 {
   const B = { banhMi: ["la baguette", I8(36767)], phoMai: ["le fromage", I8(12888)], nuoc: ["la bouteille d'eau", I8(13322)], tao: ["les pommes", I8(13304)], trung: ["les œufs", I8(12882)], sua: ["le lait", I8(12874)],
@@ -2213,6 +2212,22 @@ function kiemTraChang(n, nguon, dapCua, loiP3, bang) {
   }
 }
 
+/* ── Phần Nghe của ba bài kiểm tra giữa chặng (25/12): soạn ở kiemTraChang_nghe.mjs, âm thanh: khoiB_nghe_audio.mjs --nguon=kiemTraChang ── */
+{
+  const anh = (ten) => { const x = HINH_KT[ten]; if (!x) throw new Error("Nghe chặng: thiếu hình " + ten); return x.t ? H(x.t) : I8(x); };
+  const cau = (p, x, heSo) => ({ ...(Array.isArray(x) ? dien(p, moDapAn(x)) : x.h ? qcmHinh(p, x.h.map((t) => [t, anh(t)]), 0) : qcmXoay(p, x.c, 0)), ...(heSo > 1 ? { heSo } : {}) });
+  for (const n of [1, 2, 3]) for (const dt of ["TP", "JR"]) {
+    const id = `gta1kt${n}nghe${dt.toLowerCase()}`, { hinh, thoai } = KT_NGHE[n];
+    if (hinh.length !== 6 || thoai.length !== 5 || new Set(thoai.map((y) => y[0])).size !== 5) throw new Error(id + ": phải 6 hình, 5 tình huống");
+    them({ id, bai: `a1-c${n}-kiem-tra`, dt, ten: `Chặng ${n} · Kiểm tra giữa chặng: Nghe (${dt === "TP" ? "tout public" : "Junior"})`, timeLimit: 20, audio: KHO_NGHE + tepNghe(id) + ".mp3", loiNghe: LOI_KT[id],
+      consigne: "Bấm nghe một lần và để chạy đến hết : quatre documents, deux écoutes. Répondez aux questions en cochant la bonne réponse ou en écrivant l'information demandée.",
+      cau: () => [...KT_NGHE[n][dt].flatMap((y, k) => y.cau.map(([p, z, d]) => cau(`Document ${k + 1}. ${p}`, z, d))),
+        ...thoai.map(([k], i) => ({ ...qcm(`Document 4. Situation ${i + 1} : quelle image ?`, [..."ABCDEF"], k, `Đáp án: ${"ABCDEF"[k]} (${hinh[k]}).`), optionImages: hinh.map(anh), heSo: 2 }))] });
+    const diem = BAI.at(-1).questions.reduce((t, q) => t + (q.heSo || 1), 0);
+    if (diem !== 25) throw new Error(`${id}: ${diem} điểm, phải đủ 25`);
+  }
+}
+
 /* ── Tự kiểm ── */
 const loi = [];
 const tenDaGap = new Set(), idDaGap = new Set();
@@ -2253,6 +2268,8 @@ if (process.argv.includes("--ids")) {
   // Ghi src/content/giaoTrinh/a1/baiTapA1.js: bài học dùng chung mà có bài riêng TP/JR thì thành { TP, JR }.
   const theoBai = {};
   for (const b of BAI) (theoBai[b.bai] ||= { chung: [], TP: [], JR: [] })[b.dt || "chung"].push(b.id);
+  // Bài kiểm tra chặng: Nghe soạn sau cùng nhưng làm đầu tiên, như thứ tự đề thật.
+  for (const g of Object.values(theoBai)) for (const ds of Object.values(g)) ds.sort((a, b) => /^gta1kt\dnghe/.test(b) - /^gta1kt\dnghe/.test(a));
   const ra = {};
   for (const [ma, g] of Object.entries(theoBai)) {
     ra[ma] = maBai.get(ma)?.doiTuong || (!g.TP.length && !g.JR.length) ? [...g.chung, ...g.TP, ...g.JR] : { TP: [...g.chung, ...g.TP], JR: [...g.chung, ...g.JR] };
@@ -2306,7 +2323,7 @@ const ra = [
   "begin;",
 ];
 for (const [i, b] of BAI.entries()) {
-  if (thay ? !thay.includes(b.id) : chi && !chi.some((c) => b.bai.startsWith(c + "-"))) continue;
+  if (thay ? !thay.includes(b.id) : chi && !chi.some((c) => c === b.id || b.bai.startsWith(c + "-"))) continue;   // --chi nhận cả id bài tập
   const ex = {
     id: b.id, title: `[NHÁP] ${b.ten}`, level: "A1", skills: [b.audio ? "Écoute" : b.ghiAm ? "Production orale" : b.questions.some((x) => x.type === "open" || x.type === "formulaire") && b.questions.every((x) => x.type === "open" || x.type === "formulaire") ? "Production écrite" : b.van ? "Lecture" : "Grammaire"],
     audioUrl: b.audio || "", imageUrl: "", consigne: b.consigne ? `<p>${b.consigne}</p>` : "", readingText: b.van || "", questions: b.questions,

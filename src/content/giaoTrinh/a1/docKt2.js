@@ -1,10 +1,10 @@
 /* Phần đọc bài Kiểm tra giữa chặng 2 (24/12), soạn tay theo khuôn docKt1.js. Đề ở máy dựng
- * scripts/giao-trinh/nguon/a1_kt2.cjs. Phần Nghe chưa có (chờ audio KT2-CO-01..04) nên bảng chưa có dòng Nghe. */
+ * scripts/giao-trinh/nguon/a1_kt2.cjs. Phần Nghe: scripts/nhap/kiemTraChang_nghe.mjs. */
 export const KHOI_KT2 = {
  "a1-c2-kiem-tra": [
   {
    "loai": "doan",
-   "html": "<p>Bài kiểm tra này gom <strong>Chủ đề 4, 5, 6</strong> (ăn uống, thành phố, nhà ở) theo đúng format DELF A1, để bạn biết cần ôn lại gì trước khi sang Chủ đề 7.</p><p>Có ba phần, làm theo thứ tự: <strong>Đọc</strong> (30 phút, bốn tài liệu), <strong>Viết</strong> (30 phút: điền phiếu, rồi viết tin nhắn ít nhất 40 từ), <strong>Nói</strong> (ghi âm, lần này đủ ba phần như đề thật: trả lời về bản thân, đặt câu hỏi từ các thẻ, rồi đóng vai mua hàng).</p><p>Phần Đọc được chấm tự động, phần Nói được AI cho điểm từng câu; bài Viết là tự luận nên chưa có điểm máy chấm. <strong>Đạt khi mỗi phần có điểm đạt từ 5/25</strong>, như điều kiện từng kỹ năng của DELF. Khi đủ cả bốn phần có điểm, cần thêm tổng từ 50/100. Như bản chấm chính thức, chính tả không bị trừ nếu câu trả lời hiểu được.</p>"
+   "html": "<p>Bài kiểm tra này gom <strong>Chủ đề 4, 5, 6</strong> (ăn uống, thành phố, nhà ở) theo đúng format DELF A1, để bạn biết cần ôn lại gì trước khi sang Chủ đề 7.</p><p>Có bốn phần, làm theo thứ tự: <strong>Nghe</strong> (khoảng 13 phút, bốn tài liệu; bấm nghe một lần rồi để chạy đến hết, mỗi tài liệu được nghe hai lần), <strong>Đọc</strong> (30 phút, bốn tài liệu), <strong>Viết</strong> (30 phút: điền phiếu, rồi viết tin nhắn ít nhất 40 từ), <strong>Nói</strong> (ghi âm, lần này đủ ba phần như đề thật: trả lời về bản thân, đặt câu hỏi từ các thẻ, rồi đóng vai mua hàng).</p><p>Phần Nghe và Đọc được chấm tự động, phần Nói được AI cho điểm từng câu; bài Viết là tự luận nên chưa có điểm máy chấm. <strong>Đạt khi mỗi phần có điểm đạt từ 5/25</strong>, như điều kiện từng kỹ năng của DELF. Khi đủ cả bốn phần có điểm, cần thêm tổng từ 50/100. Như bản chấm chính thức, chính tả không bị trừ nếu câu trả lời hiểu được.</p>"
   },
   {
    "loai": "doan",
@@ -14,6 +14,10 @@ export const KHOI_KT2 = {
    "loai": "bang", "traCuu": true,
    "cot": ["Phần", "Kiến thức kiểm tra", "Ôn lại"],
    "hang": [
+    ["Nghe: Document 1", "Thông báo ở siêu thị, căng tin: món, giá, vị trí, giờ", "Chủ đề 4: Tiền và giá, Rau và quả, Đồ uống và đồ ngọt, Nghe: thông báo trong cửa hàng"],
+    ["Nghe: Document 2", "Đường đến nhà bạn, tầng", "Chủ đề 5: Chỉ đường, Phương tiện giao thông, Il y a và số thứ tự • Chủ đề 6: Hỏi où, combien de và số tầng"],
+    ["Nghe: Document 3", "Nhà ở, đồ đạc, ngày giờ hẹn, số điện thoại", "Chủ đề 6: Các phòng trong nhà, Đồ đạc phòng khách, phòng ngủ • Chủ đề 4: Combien và số 100 đến 1 000 • Chủ đề 3: Giờ"],
+    ["Nghe: Document 4", "Hội thoại ngắn: đoán nơi chốn", "Chủ đề 4: Nhà hàng, quán cà phê, căng tin • Chủ đề 5: Cửa hàng và dịch vụ, Ở nhà ga, sân bay: vé và giờ, Nghe: thông báo công cộng"],
     ["Đọc: Document 1", "Lời mời, đồ ăn, ai mang gì", "Chủ đề 4: Thịt, cá, trứng, sữa và đồ khô, Đồ uống và đồ ngọt, Mạo từ bộ phận du, de la, de l', des"],
     ["Đọc: Document 2", "Phương tiện, đường đi, vị trí", "Chủ đề 5: Phương tiện giao thông, Chỉ đường, Giới từ nơi chốn, Đọc: chỉ đường, bản đồ, sơ đồ"],
     ["Đọc: Document 3", "Giờ mở cửa, giá, thực đơn", "Chủ đề 4: Tiền và giá, Rau và quả, Đọc hiểu theo chủ đề • Chủ đề 5: Biển báo"],

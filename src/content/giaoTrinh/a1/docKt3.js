@@ -1,10 +1,10 @@
 /* Phần đọc bài Kiểm tra giữa chặng 3 (25/12), soạn tay theo khuôn docKt2.js. Đề ở máy dựng
- * scripts/giao-trinh/nguon/a1_kt3.cjs. Phần Nghe chưa có (chờ audio KT3-CO-01..04) nên bảng chưa có dòng Nghe. */
+ * scripts/giao-trinh/nguon/a1_kt3.cjs. Phần Nghe: scripts/nhap/kiemTraChang_nghe.mjs. */
 export const KHOI_KT3 = {
  "a1-c3-kiem-tra": [
   {
    "loai": "doan",
-   "html": "<p>Bài kiểm tra này gom <strong>Chủ đề 7, 8, 9</strong> (giải trí, quần áo và sức khoẻ, dự định) theo đúng format DELF A1. Đây là bài kiểm tra chặng cuối cùng, để bạn biết cần ôn lại gì trước khi luyện đề.</p><p>Có ba phần, làm theo thứ tự: <strong>Đọc</strong> (30 phút, bốn tài liệu), <strong>Viết</strong> (30 phút: điền phiếu, rồi viết tin nhắn ít nhất 40 từ), <strong>Nói</strong> (ghi âm, đủ ba phần như đề thật: trả lời về bản thân, đặt câu hỏi từ các thẻ, rồi đóng vai đặt chỗ, mua vé).</p><p>Bài này dùng cả ba cách nói: việc đang làm, việc <strong>đã làm</strong> (<em>j'ai mangé</em>) và việc <strong>sắp làm</strong> (<em>je vais manger</em>).</p><p>Phần Đọc được chấm tự động, phần Nói được AI cho điểm từng câu; bài Viết là tự luận nên chưa có điểm máy chấm. <strong>Đạt khi mỗi phần có điểm đạt từ 5/25</strong>, như điều kiện từng kỹ năng của DELF. Khi đủ cả bốn phần có điểm, cần thêm tổng từ 50/100. Như bản chấm chính thức, chính tả không bị trừ nếu câu trả lời hiểu được.</p>"
+   "html": "<p>Bài kiểm tra này gom <strong>Chủ đề 7, 8, 9</strong> (giải trí, quần áo và sức khoẻ, dự định) theo đúng format DELF A1. Đây là bài kiểm tra chặng cuối cùng, để bạn biết cần ôn lại gì trước khi luyện đề.</p><p>Có bốn phần, làm theo thứ tự: <strong>Nghe</strong> (khoảng 13 phút, bốn tài liệu; bấm nghe một lần rồi để chạy đến hết, mỗi tài liệu được nghe hai lần), <strong>Đọc</strong> (30 phút, bốn tài liệu), <strong>Viết</strong> (30 phút: điền phiếu, rồi viết tin nhắn ít nhất 40 từ), <strong>Nói</strong> (ghi âm, đủ ba phần như đề thật: trả lời về bản thân, đặt câu hỏi từ các thẻ, rồi đóng vai đặt chỗ, mua vé).</p><p>Bài này dùng cả ba cách nói: việc đang làm, việc <strong>đã làm</strong> (<em>j'ai mangé</em>) và việc <strong>sắp làm</strong> (<em>je vais manger</em>).</p><p>Phần Nghe và Đọc được chấm tự động, phần Nói được AI cho điểm từng câu; bài Viết là tự luận nên chưa có điểm máy chấm. <strong>Đạt khi mỗi phần có điểm đạt từ 5/25</strong>, như điều kiện từng kỹ năng của DELF. Khi đủ cả bốn phần có điểm, cần thêm tổng từ 50/100. Như bản chấm chính thức, chính tả không bị trừ nếu câu trả lời hiểu được.</p>"
   },
   {
    "loai": "doan",
@@ -14,6 +14,10 @@ export const KHOI_KT3 = {
    "loai": "bang", "traCuu": true,
    "cot": ["Phần", "Kiến thức kiểm tra", "Ôn lại"],
    "hang": [
+    ["Nghe: Document 1", "Dự báo thời tiết, chương trình trong ngày", "Chủ đề 7: Thời tiết, Il fait, il y a, il pleut và quand • Chủ đề 9: Nói việc sắp làm: aller + nguyên mẫu"],
+    ["Nghe: Document 2", "Lời mời, đồ cần mặc, giờ", "Chủ đề 7: Giải trí ở nhà và đi chơi • Chủ đề 8: Quần áo, Giày dép và phụ kiện, Mettre, porter, essayer"],
+    ["Nghe: Document 3", "Đặt chuyến đi, mua đồ: ngày, giá, giờ, số điện thoại", "Chủ đề 4: Combien và số 100 đến 1 000 • Chủ đề 8: Ở cửa hàng quần áo • Chủ đề 9: Kỳ nghỉ và chỗ ở"],
+    ["Nghe: Document 4", "Hội thoại ngắn: đoán tình huống", "Chủ đề 8: Khi bị ốm, Nghe bài 4: ghép tình huống với hình • Chủ đề 9: Ngày lễ và sự kiện, Hoạt động khi đi chơi xa"],
     ["Đọc: Document 1", "Lời mời, hoạt động, thời tiết, ai mang gì", "Chủ đề 7: Thể thao và trò chơi, Giải trí ở nhà và đi chơi, Thời tiết • Chủ đề 9: Nói việc sắp làm: aller + nguyên mẫu"],
     ["Đọc: Document 2", "Khi bị ốm, đau ở đâu, nhờ giúp", "Chủ đề 8: Cơ thể, Khi bị ốm, Ở phòng khám và hiệu thuốc, Phòng y tế và giữ sức khoẻ, Avoir mal à, avoir froid, avoir besoin de"],
     ["Đọc: Document 3", "Áp phích: ngày, giờ, giá, quần áo cần mang", "Chủ đề 7: Đăng ký câu lạc bộ, đặt chỗ, Câu lạc bộ ở trường và trại hè, Đọc hiểu theo chủ đề • Chủ đề 8: Quần áo, Giày dép và phụ kiện"],

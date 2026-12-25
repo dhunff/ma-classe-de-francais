@@ -1,12 +1,12 @@
 /* Phần đọc bài Kiểm tra giữa chặng 1, soạn tay từ máy dựng Word (scripts/giao-trinh/nguon/a1_kt1.cjs):
  * mục « Hướng dẫn » viết lại cho bản trực tuyến, mục 6 « Bảng phân tích lỗi » với tham chiếu « Chủ đề N,
- * mục X.Y » đổi thành tên bài học trên web. Phần Nghe chưa có (chờ audio) nên các dòng Nghe của bảng
- * chưa đưa vào. Phiếu nhận xét (mục 7) và phụ lục giáo viên (mục 8) không lên web. */
+ * mục X.Y » đổi thành tên bài học trên web. Phần Nghe thêm 25/12
+ * (scripts/nhap/kiemTraChang_nghe.mjs). Phiếu nhận xét (mục 7) và phụ lục giáo viên (mục 8) không lên web. */
 export const KHOI_KT1 = {
  "a1-c1-kiem-tra": [
   {
    "loai": "doan",
-   "html": "<p>Bài kiểm tra này gom cả <strong>Chủ đề 1, 2, 3</strong> theo đúng format DELF A1, để bạn quen với áp lực phòng thi và biết cần ôn lại gì trước khi sang Chủ đề 4.</p><p>Có ba phần, làm theo thứ tự: <strong>Đọc</strong> (30 phút, bốn tài liệu), <strong>Viết</strong> (30 phút: điền phiếu, rồi viết tin nhắn ít nhất 40 từ), <strong>Nói</strong> (ghi âm: trả lời câu hỏi về bản thân, rồi đặt câu hỏi cho giám khảo từ các thẻ).</p><p>Phần Đọc được chấm tự động, phần Nói được AI cho điểm từng câu; bài Viết là tự luận nên chưa có điểm máy chấm. <strong>Đạt khi mỗi phần có điểm đạt từ 5/25</strong>, như điều kiện từng kỹ năng của DELF. Khi đủ cả bốn phần có điểm, cần thêm tổng từ 50/100. Như bản chấm chính thức, chính tả không bị trừ nếu câu trả lời hiểu được.</p>"
+   "html": "<p>Bài kiểm tra này gom cả <strong>Chủ đề 1, 2, 3</strong> theo đúng format DELF A1, để bạn quen với áp lực phòng thi và biết cần ôn lại gì trước khi sang Chủ đề 4.</p><p>Có bốn phần, làm theo thứ tự: <strong>Nghe</strong> (khoảng 13 phút, bốn tài liệu; bấm nghe một lần rồi để chạy đến hết, mỗi tài liệu được nghe hai lần), <strong>Đọc</strong> (30 phút, bốn tài liệu), <strong>Viết</strong> (30 phút: điền phiếu, rồi viết tin nhắn ít nhất 40 từ), <strong>Nói</strong> (ghi âm: trả lời câu hỏi về bản thân, rồi đặt câu hỏi cho giám khảo từ các thẻ).</p><p>Phần Nghe và Đọc được chấm tự động, phần Nói được AI cho điểm từng câu; bài Viết là tự luận nên chưa có điểm máy chấm. <strong>Đạt khi mỗi phần có điểm đạt từ 5/25</strong>, như điều kiện từng kỹ năng của DELF. Khi đủ cả bốn phần có điểm, cần thêm tổng từ 50/100. Như bản chấm chính thức, chính tả không bị trừ nếu câu trả lời hiểu được.</p>"
   },
   {
    "loai": "doan",
@@ -16,6 +16,10 @@ export const KHOI_KT1 = {
    "loai": "bang", "traCuu": true,
    "cot": ["Phần", "Kiến thức kiểm tra", "Ôn lại"],
    "hang": [
+    ["Nghe: Document 1", "Thông báo: phòng, giờ, đồ cần mang", "Chủ đề 1: Số từ 0 đến 69 • Chủ đề 3: Giờ, Buổi trong ngày và ngày trong tuần"],
+    ["Nghe: Document 2", "Tin nhắn thoại: mời, tả người", "Chủ đề 2: Ngoại hình, Tính cách, Nghe: tin nhắn thoại tả người"],
+    ["Nghe: Document 3", "Đổi lịch hẹn, giờ, số điện thoại", "Chủ đề 1: Nghe: message sur répondeur • Chủ đề 2: C'est / il est; số từ 70 đến 100 • Chủ đề 3: Giờ, Nghe: tin nhắn thoại"],
+    ["Nghe: Document 4", "Hội thoại ngắn: đoán tình huống", "Chủ đề 1: Chào hỏi và tạm biệt • Chủ đề 2: Các thành viên trong gia đình • Chủ đề 3: Hoạt động hằng ngày, Công việc nhà"],
     ["Đọc: Document 1", "Nghề, quốc tịch, gia đình, vật nuôi", "Chủ đề 1: Quốc gia, quốc tịch, ngôn ngữ, Nghề nghiệp • Chủ đề 2: Các thành viên trong gia đình, Vật nuôi"],
     ["Đọc: Document 2", "Mục đích tin nhắn, tả người, giờ hẹn", "Chủ đề 2: Ngoại hình, Tính cách, Đọc: thư mời, tin nhắn, email"],
     ["Đọc: Document 3", "Giờ mở cửa, ngày, giá", "Chủ đề 3: Giới từ thời gian, Đọc hiểu theo chủ đề, Đọc: lịch hoạt động"],

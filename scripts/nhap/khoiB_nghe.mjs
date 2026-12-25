@@ -123,8 +123,8 @@ export const DO_VAT = { tao: ["les pommes", 13304], phoMai: ["le fromage", 12888
 /* ── Kịch bản âm thanh: mảng của [giọng, lời] | số giây lặng. Lời đọc trong « loi » là phần học sinh nghe để trả lời. ── */
 const GK = "sage", d = (chu) => [GK, chu];
 const cauDtDoc = () => SO_DT.flatMap(([ai, so], i) => [["nova", `Phrase ${i + 1}. Le numéro ${ai.startsWith("la ") ? `de ${ai}` : ai.startsWith("l'") ? `de ${ai}` : ai.startsWith("le ") ? `du ${ai.slice(3)}` : `de ${ai}`}, c'est le ${docSo(so)}.`], 6]);
-const doDoc = (dt) => {
-  const x = DO_NGHE[dt], SO = ["un", "deux", "trois"];
+export const doDoc = (x) => {
+  const SO = ["un", "deux", "trois"];
   const lan = (loi) => loi;
   const hoi = x.thoai.flatMap(([, loi], i) => [d(`Situation ${i + 1}.`), ...loi, 10]);
   return [
@@ -138,8 +138,8 @@ export const AM_THANH = {
   gta1kbnghe1tel: [d("Les numéros de téléphone. Écoutez les six phrases et écrivez les numéros en chiffres."), 3, ...cauDtDoc()],
   gta1kbnghe3tp: [d("Un rendez-vous change. Écoutez le message et répondez aux questions."), 3, ...TIN_DOI.TP.loi],
   gta1kbnghe3jr: [d("Un cours change de jour. Écoutez le message et répondez aux questions."), 3, ...TIN_DOI.JR.loi],
-  gta1kbnghedotp: doDoc("TP"),
-  gta1kbnghedojr: doDoc("JR"),
+  gta1kbnghedotp: doDoc(DO_NGHE.TP),
+  gta1kbnghedojr: doDoc(DO_NGHE.JR),
 };
 /* Lời nghe chép lại (bảng loi_nghe, chỉ xem được sau khi nộp): bỏ lời giám thị và lượt nghe thứ hai. */
 export const LOI_NGHE = {

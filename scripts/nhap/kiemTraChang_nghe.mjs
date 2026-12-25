@@ -3,7 +3,7 @@
  * Cùng khuôn với DO_NGHE ở khoiB_nghe.mjs. Câu: [đề, đáp án, điểm]; mảng = điền, { c } = chọn chữ, { h } = chọn
  * hình (tên hình, đáp án đúng đứng đầu). Bài 4 dùng chung cho TP và JR.
  * Số điện thoại nằm trong các dải dành riêng cho phim ảnh ở Pháp, không trúng số của ai. */
-import { docSo } from "./khoiB_nghe.mjs";
+import { docSo, docCap, doDoc } from "./khoiB_nghe.mjs";
 
 export const SO_KT = { 1: { TP: "04 65 71 78 30", JR: "03 53 01 74 90" }, 2: { TP: "05 36 49 14 76", JR: "04 65 71 85 11" }, 3: { TP: "05 36 49 78 12", JR: "03 53 01 82 64" } };
 const so = (n, dt) => docSo(SO_KT[n][dt]);
@@ -87,3 +87,34 @@ export const KT_NGHE = {
       [1, [["ash", "Tiens, c'est pour toi !"], ["shimmer", "Oh, un cadeau ! Merci ! J'ai quinze ans aujourd'hui !"]]]],
   },
 };
+
+/* Hình theo tên ở KT_NGHE: số hoặc chuỗi = mã Icons8 bộ « color », { t } = hình tự vẽ (giao-trinh/hinh-gt-a1.mjs). */
+export const HINH_KT = {
+  "une femme blonde, cheveux courts, lunettes": { t: "kt1-nghe-tp-a" }, "une femme brune, cheveux longs et frisés": { t: "kt1-nghe-tp-b" }, "une femme brune, cheveux longs et raides": { t: "kt1-nghe-tp-c" },
+  "un garçon grand et roux": { t: "kt1-nghe-jr-a" }, "un garçon petit et brun, avec des lunettes": { t: "kt1-nghe-jr-b" }, "un garçon grand et blond": { t: "kt1-nghe-jr-c" },
+  "deux personnes se serrent la main au bureau": 12208, "un réveil près d'un lit": 13026, "de la vaisselle à laver": "8Imb7z4h6E8M", "un album de photos de famille": "RQqwYnryV1d5", "un arrêt de bus": "EADXaFoz6dUT", "une famille à table": 12015,
+  "l'église": 17331, "la banque": "G28e4CrB8mr1", "l'hôpital": 14865, "le parc": "uKq70aYmEQbP", "le musée": 17605, "la bibliothèque": "fLcGCYSAd69t",
+  "la boulangerie": "YdNknrAImZfY", "la gare": 15189, "un canapé": 12830, "le restaurant": 12040, "un plan de la ville": 13794, "la pharmacie": "LGEUYKE1dyZg",
+  "une écharpe": 16587, "un manteau": 16579, "des lunettes": 16606, "une casquette": 16575, "un jean": 37742, "une robe": 59495,
+  "un médecin": 23291, "un gâteau d'anniversaire": 12868, "des chaussures": 16615, "la plage": 17569, "un match de football": 16897, "un avion": 15121,
+};
+/* Đáp án viết tay ở KT_NGHE chỉ ghi một dạng; mở ra các cách viết đúng khác (18h30, dix-huit heures trente, 680 euros…). */
+const chu = (n) => docCap(String(Number(n)).padStart(2, "0")).replace(/^zéro /, "");
+const THU_TU = { 2: "deuxième", 4: "quatrième" };
+export const moDapAn = (ds) => [...new Set(ds.flatMap((x) => {
+  let m;
+  if ((m = /^(\d+) h(?: (\d+))?$/.exec(x))) {
+    const [, h, p] = m, ra = p ? [`${h} h ${p}`, `${h}h${p}`, `${h} h${p}`, `${h}h ${p}`, `${h} heures ${p}`, `${h}:${p}`, `${chu(h)} heures ${chu(p)}`, ...(p[0] === "0" ? [`${h} h ${p[1]}`, `${h}h${p[1]}`, `${h} heures ${p[1]}`] : [])] : [`${h} h`, `${h}h`, `${h} heures`, `${h}:00`, `${h}h00`, `${h} h 00`, `${chu(h)} heures`];
+    return [...ra, ...ra.map((y) => "à " + y)];
+  }
+  if ((m = /^(\d+)(?:,(\d+))? €$/.exec(x))) { const [, e, c] = m, s = c ? `${e},${c}` : e; return [`${s} €`, `${s}€`, `${s} euros`, s, ...(c ? [`${e}.${c}`, `${e}.${c} €`, `${e} € ${c}`, `${e}€${c}`, `${e} euros ${c}`, `${e},${c[0]}`, `${e},${c[0]} €`] : [])]; }
+  if (/^\d\d( \d\d){4}$/.test(x)) return ["", " ", ".", "-"].map((n) => x.split(" ").join(n)).sort((a) => (a === x ? -1 : 0));
+  if ((m = /^(\d)e$/.exec(x))) { const t = THU_TU[m[1]]; return [`Au ${t} étage`, `${t} étage`, t, `au ${t}`, `${m[1]}e`, `${m[1]}e étage`, `au ${m[1]}e étage`, `au ${m[1]}e`, m[1], `${m[1]}ème`, `${m[1]}ème étage`, `au ${m[1]}ème étage`]; }
+  if (/^(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)$/.test(x)) return [x, "le " + x];
+  return [x];
+}))];
+
+/* Kịch bản âm thanh và lời chép lại, cùng khuôn với bài đo Nghe Khối B. */
+const moiDe = (f) => Object.fromEntries([1, 2, 3].flatMap((n) => ["TP", "JR"].map((dt) => [`gta1kt${n}nghe${dt.toLowerCase()}`, f(KT_NGHE[n][dt], KT_NGHE[n].thoai)])));
+export const AM_THANH = moiDe((tai, thoai) => doDoc({ tai, thoai }));
+export const LOI_NGHE = moiDe((tai, thoai) => [...tai.flatMap((t) => t.loi), ...thoai.flatMap(([, l]) => l)]);

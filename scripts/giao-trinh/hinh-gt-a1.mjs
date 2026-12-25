@@ -144,6 +144,13 @@ const HINH = {
   "kt1-jr-a": motNguoi({ ten: "fille, cheveux longs blonds, deux tresses, manteau rose, lunettes", cao: 0.78, toc: "bim", mauToc: "vang", kinh: true, ao: "hong" }),
   "kt1-jr-b": motNguoi({ ten: "fille, cheveux courts blonds, manteau rose", cao: 0.78, toc: "ngan", mauToc: "vang", ao: "hong" }),
   "kt1-jr-c": motNguoi({ ten: "fille, cheveux bruns, deux tresses, lunettes, manteau bleu", cao: 0.78, toc: "bim", mauToc: "nau", kinh: true, ao: "xanh" }),
+  // Kiểm tra giữa chặng 1, Nghe bài 2
+  "kt1-nghe-tp-a": motNguoi({ ten: "femme blonde, cheveux courts, lunettes", cao: 0.92, toc: "ngan", mauToc: "vang", kinh: true, ao: "tim" }),
+  "kt1-nghe-tp-b": motNguoi({ ten: "femme brune, cheveux longs et frisés", cao: 0.92, toc: "xoan", mauToc: "nau", ao: "tim" }),
+  "kt1-nghe-tp-c": motNguoi({ ten: "femme brune, cheveux longs et raides", cao: 0.92, toc: "dai", mauToc: "den", ao: "tim" }),
+  "kt1-nghe-jr-a": motNguoi({ ten: "garçon grand et roux", cao: 0.95, toc: "ngan", mauToc: "do", ao: "la" }),
+  "kt1-nghe-jr-b": motNguoi({ ten: "garçon petit et brun, lunettes", cao: 0.68, toc: "ngan", mauToc: "den", kinh: true, ao: "la" }),
+  "kt1-nghe-jr-c": motNguoi({ ten: "garçon grand et blond", cao: 0.95, toc: "ngan", mauToc: "vang", ao: "la" }),
   // Chủ đề 2, Luyện đề Đọc 2 (đón người)
   "cd2-doc2-tp-a": motNguoi({ ten: "monsieur âgé, cheveux blancs, barbe, chapeau noir, canne", cao: 0.95, toc: "ngan", mauToc: "bac", rau: true, mu: "#222", gay: true, ao: "be" }),
   "cd2-doc2-tp-b": motNguoi({ ten: "monsieur âgé, chauve, lunettes", cao: 0.95, toc: "hoi", kinh: true, ao: "be" }),

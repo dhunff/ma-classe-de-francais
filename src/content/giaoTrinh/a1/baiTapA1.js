@@ -887,11 +887,13 @@ export const BAI_TAP_A1 = {
   ],
   "a1-c1-kiem-tra": {
     "TP": [
+      "gta1kt1nghetp",
       "gta1kt1doctp",
       "gta1kt1viettp",
       "gta1kt1noitp"
     ],
     "JR": [
+      "gta1kt1nghejr",
       "gta1kt1docjr",
       "gta1kt1vietjr",
       "gta1kt1noijr"
@@ -899,11 +901,13 @@ export const BAI_TAP_A1 = {
   },
   "a1-c2-kiem-tra": {
     "TP": [
+      "gta1kt2nghetp",
       "gta1kt2doctp",
       "gta1kt2viettp",
       "gta1kt2noitp"
     ],
     "JR": [
+      "gta1kt2nghejr",
       "gta1kt2docjr",
       "gta1kt2vietjr",
       "gta1kt2noijr"
@@ -911,11 +915,13 @@ export const BAI_TAP_A1 = {
   },
   "a1-c3-kiem-tra": {
     "TP": [
+      "gta1kt3nghetp",
       "gta1kt3doctp",
       "gta1kt3viettp",
       "gta1kt3noitp"
     ],
     "JR": [
+      "gta1kt3nghejr",
       "gta1kt3docjr",
       "gta1kt3vietjr",
       "gta1kt3noijr"

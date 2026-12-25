@@ -32,8 +32,8 @@ ca("mỗi chặng có bài kiểm tra", GIAO_TRINH_A1.chang.every((ch) => ch.kie
   const ma = ids.filter((id) => !NAP_THANG.includes(id)).filter((id) => !sql.includes(`insert into public.exercises (id, store`) || !new RegExp(`values \\('${id}', '`).test(sql));
   ca(`id bài tập trong khung có bài thật trong migration${ma.length ? " (thiếu: " + ma.join(", ") + ")" : ""}`, ids.length > 0 && !ma.length);
   ca("bài xếp lớp, bài kiểm tra Chủ đề 1 đến 3 và Kiểm tra giữa chặng 1 có bài tập", ["a1-p0-xep-lop", "a1-cd1-kiem-tra", "a1-cd2-kiem-tra", "a1-cd3-kiem-tra", "a1-c1-kiem-tra"].every((m) => idBaiTap(tat.find((x) => x.ma === m), "TP").length > 0));
-  // Kiểm tra giữa chặng 1 (08/12): hai bản cùng số bài, và có phần đọc dẫn vào (bảng phân tích lỗi).
-  for (const n of [1, 2, 3]) { const kt = tat.find((x) => x.ma === `a1-c${n}-kiem-tra`); ca(`Kiểm tra giữa chặng ${n}: TP và JR cùng số bài, có phần đọc`, idBaiTap(kt, "TP").length === 3 && idBaiTap(kt, "JR").length === 3 && kt.khoi.length > 0); }
+  // Kiểm tra giữa chặng 1 (08/12): hai bản đủ bốn bài Nghe, Đọc, Viết, Nói, và có phần đọc dẫn vào (bảng phân tích lỗi).
+  for (const n of [1, 2, 3]) { const kt = tat.find((x) => x.ma === `a1-c${n}-kiem-tra`); ca(`Kiểm tra giữa chặng ${n}: TP và JR đủ bốn kỹ năng, Nghe đứng đầu, có phần đọc`, idBaiTap(kt, "TP").length === 4 && idBaiTap(kt, "JR").length === 4 && [...idBaiTap(kt, "TP"), ...idBaiTap(kt, "JR")].filter((id, i) => i % 4 === 0).every((id) => id.includes("nghe")) && kt.khoi.length > 0); }
   ca("bài học riêng một bản chỉ dùng mảng id", tat.every((x) => !x.doiTuong || Array.isArray(x.baiTap)));
 }
 ca("chủ đề đã có bài thì kết thúc nhóm Học bằng đúng một bài kiểm tra", GIAO_TRINH_A1.chang.flatMap((ch) => ch.chuDe).filter((cd) => cd.bai.length).every((cd) => cd.bai.filter((x) => x.loai === "kiemTra").length === 1));
