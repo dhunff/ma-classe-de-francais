@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { X, Copy, Check, Info, Loader2, CheckCircle2, Wallet, Landmark, ExternalLink } from "lucide-react";
+import { X, ArrowLeft, Copy, Check, Info, Loader2, CheckCircle2, Wallet, Landmark, ExternalLink } from "lucide-react";
 import { useT, tr } from "../../shared/i18n.jsx";
 import { taoDonMoMo, kiemDonMoMo } from "../../shared/momo.js";
 import { fmtPrice, paymentMemo, vietQrUrl } from "../../shared/access.js";
 import { supabase } from "../../storageShim.js";
+import BangGiaVip from "./BangGiaVip.jsx";
 
 /* Modal mua bài tập.
 
@@ -29,7 +30,7 @@ function Row({ label, value, copyable, t }) {
         <span className="break-all text-sm font-bold text-ink">{value}</span>
         {copyable && (
           <button type="button" onClick={copy} aria-label={t("pay.copied")}
-            className="shrink-0 rounded-sm p-1 text-soft transition-colors hover:text-ink focus:outline-none focus:ring-2 focus:ring-primary/40">
+            className="shrink-0 cursor-pointer rounded-sm border-0 bg-transparent p-1 text-soft transition-colors hover:text-ink focus:outline-none focus:ring-2 focus:ring-primary/40">
             {copied ? <Check size={14} className="text-ok" /> : <Copy size={14} />}
           </button>
         )}
@@ -43,6 +44,8 @@ export default function PaymentModal({ ex, student, config, onClose, onUnlocked 
   const memo = paymentMemo(student, ex.id);
   const qr = vietQrUrl(config, ex.price, memo);
   const [paid, setPaid] = useState(false);
+  /* 25/12: gói VIP mở bảng giá trước, bấm đăng ký mới sang bước thanh toán. */
+  const [xemGia, setXemGia] = useState(!!ex.laVip && !ex.thangTra);
   /* 17/11 (chủ dự án): gói VIP trả được bằng ví MoMo, cạnh chuyển khoản. Bài lẻ, bộ thẻ vẫn chỉ chuyển khoản. */
   const [cach, setCach] = useState("ck");
   const [momo, setMomo] = useState({ dang: false, loi: "", ma: "", kiem: false, ghiChu: "" });
@@ -120,14 +123,23 @@ export default function PaymentModal({ ex, student, config, onClose, onUnlocked 
   }, [paid, student, ex.id, onUnlocked, onClose, ex, vipLucMo]);
 
   return createPortal(
-    <div className="mcf-float fixed inset-0 z-[9999] flex items-start justify-center overflow-y-auto bg-ink/50 p-4 sm:items-center"
-      onClick={onClose} role="dialog" aria-modal="true" aria-label={t("pay.title")}>
+    <div className="mcf-float fixed inset-0 z-[9999] flex items-start justify-center overflow-y-auto bg-ink/50 p-4"
+      onClick={onClose} role="dialog" aria-modal="true" aria-label={ex.laVip ? ex.title : t("pay.title")}>
+      {xemGia ? <BangGiaVip onDangKy={() => setXemGia(false)} onClose={onClose} /> : (
       <div onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-md border border-solid border-line bg-surface shadow-md">
+        className="my-auto w-full max-w-md rounded-3xl border border-solid border-line bg-surface shadow-md">
         <div className="flex items-center justify-between gap-3 border-0 border-b border-solid border-line px-5 py-4">
-          <h2 className="text-base font-bold text-ink">{t("pay.title")}</h2>
+          <div className="flex min-w-0 items-center gap-2">
+            {ex.laVip && !ex.thangTra && !paid && (
+              <button type="button" onClick={() => setXemGia(true)} aria-label={tr("Xem lại bảng giá", "Revoir le tarif", "Back to pricing")}
+                className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-md border-0 bg-transparent text-soft transition-colors hover:bg-surface2 hover:text-ink focus:outline-none focus:ring-2 focus:ring-primary/40">
+                <ArrowLeft size={18} />
+              </button>
+            )}
+            <h2 className="m-0 text-base font-bold text-ink">{ex.laVip ? tr("Thanh toán gói VIP", "Paiement de l'offre VIP", "Pay for VIP") : t("pay.title")}</h2>
+          </div>
           <button type="button" onClick={onClose} aria-label={t("pay.close")}
-            className="grid h-9 w-9 place-items-center rounded-md text-soft transition-colors hover:bg-surface2 hover:text-ink focus:outline-none focus:ring-2 focus:ring-primary/40">
+            className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-md border-0 bg-transparent text-soft transition-colors hover:bg-surface2 hover:text-ink focus:outline-none focus:ring-2 focus:ring-primary/40">
             <X size={18} />
           </button>
         </div>
@@ -215,6 +227,7 @@ export default function PaymentModal({ ex, student, config, onClose, onUnlocked 
           )}
         </div>
       </div>
+      )}
     </div>,
     document.body,
   );

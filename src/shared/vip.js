@@ -9,5 +9,10 @@ export const VIP = { ma: "VIP1TH", gia: 99000, ngay: 30 };
 
 export const vipConHan = (vipDen) => !!vipDen && new Date(vipDen).getTime() > Date.now();
 
-/* Đối tượng « bài » giả để đưa vào PaymentModal — không phải bài tập thật. */
-export const goiVip = (tieuDe) => ({ id: VIP.ma, price: VIP.gia, title: tieuDe, laVip: true });
+/* Hạn mức hiện ở bảng giá (BangGiaVip): tài khoản thường, và trần AI chung của VIP. Máy chủ mới là bên
+ * chặn thật; check:momo canh các số này khớp Edge Function và migration bat_dau_thi. */
+export const HAN_MUC = { thiCaDe: 2, viet: 3, noi: 6, leon: 10, vip: 100 };
+
+/* Đối tượng « bài » giả để đưa vào PaymentModal — không phải bài tập thật.
+ * Mặc định mở bảng giá trước; `thangTra` vào thẳng bước thanh toán (gia hạn, hoặc vừa đọc quyền lợi xong). */
+export const goiVip = (tieuDe, thangTra = false) => ({ id: VIP.ma, price: VIP.gia, title: tieuDe, laVip: true, thangTra });

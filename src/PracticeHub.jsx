@@ -1118,7 +1118,7 @@ ${r.error?.message ?? ""}`); return; }
   /* -------- Home dashboard -------- */
   const dangVip = (
     <VipBanner vipDen={vipDen} toanQuyen={toanQuyen} t={t}
-      onMua={() => { if (isGuest) return requireLogin(); setPayFor(goiVip(t("vip.pay_title"))); }} />
+      onMua={(giaHan) => { if (isGuest) return requireLogin(); setPayFor(goiVip(t("vip.pay_title"), giaHan)); }} />
   );
   return (
     <div className="mx-auto max-w-5xl">

@@ -5,9 +5,9 @@
  *   3. Chữ ký IPN: thứ tự khoá trong thân không đổi kết quả, sửa số tiền là lệch, `signature` không bị ký.
  *   4. Giá, mã, số ngày gói VIP khớp nhau ở BA chỗ: src/shared/vip.js, sepay-webhook, _shared/momoXacNhan.ts.
  *   5. momo-ipn không tự cấp VIP từ nội dung IPN: phải đi qua xacNhanDon (tra cứu lại MoMo). */
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { chuoiTaoDon, chuoiTraCuu, chuoiIpn, hmacHex, bangNhau, maDonMoi } from "../supabase/functions/_shared/momo.js";
-import { VIP } from "../src/shared/vip.js";
+import { VIP, HAN_MUC } from "../src/shared/vip.js";
 
 let dat = 0, hong = 0;
 const ca = (ten, dk) => { if (dk) dat++; else { hong++; console.log("  ✗ " + ten); } };
@@ -37,6 +37,16 @@ for (const [ten, gt] of [["VIP_MA", VIP.ma], ["VIP_GIA", String(VIP.gia)], ["VIP
   ca(`${ten} khớp vip.js ở sepay-webhook`, so(sepay, ten) === gt);
   ca(`${ten} khớp vip.js ở momoXacNhan`, so(xn, ten) === gt);
 }
+
+/* Bảng giá VIP (25/12) in hạn mức của tài khoản thường và trần AI của VIP: phải đúng số máy chủ đang chặn. */
+const hamMuc = (ten) => Number(so(readFileSync(`supabase/functions/${ten}/index.ts`, "utf8"), "HAN_MUC"));
+ca("bảng giá: lượt AI chấm Viết khớp cham-pe", hamMuc("cham-pe") === HAN_MUC.viet);
+ca("bảng giá: lượt AI chấm Nói khớp cham-po và nhan-xet-noi", hamMuc("cham-po") === HAN_MUC.noi && hamMuc("nhan-xet-noi") === HAN_MUC.noi);
+ca("bảng giá: số câu hỏi Léon khớp hoi-leon", hamMuc("hoi-leon") === HAN_MUC.leon);
+ca("bảng giá: trần AI của VIP khớp tranVip", new RegExp(`TRAN_VIP = ${HAN_MUC.vip};`).test(readFileSync("supabase/functions/_shared/tranVip.ts", "utf8")));
+const thuMuc = "supabase/migrations/";
+const thiMoi = readdirSync(thuMuc).filter((x) => x.endsWith(".sql")).sort().map((x) => readFileSync(thuMuc + x, "utf8")).filter((x) => /replace function public\.bat_dau_thi\(/.test(x)).at(-1);
+ca("bảng giá: lượt thi cả đề khớp bat_dau_thi", !!thiMoi?.includes(`da >= ${HAN_MUC.thiCaDe} `));
 
 const boChuThich = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").split(/\r?\n/).filter((d) => !d.trim().startsWith("//")).join("\n");
 const ipnSrc = boChuThich(readFileSync("supabase/functions/momo-ipn/index.ts", "utf8"));

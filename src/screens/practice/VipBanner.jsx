@@ -2,11 +2,12 @@ import React from "react";
 import { Crown } from "lucide-react";
 import { VIP, vipConHan } from "../../shared/vip.js";
 import { fmtPrice } from "../../shared/access.js";
+import { tr } from "../../shared/i18n.jsx";
 
 /* Dải giới thiệu gói VIP ở Luyện thi (06/10) — chỉ học sinh.
  *
  * Còn hạn: cho biết hạn tới ngày nào + nút gia hạn (gia hạn nối tiếp, không
- * mất ngày). Chưa có / hết hạn: lợi ích + giá + nút đăng ký. Học sinh được giáo
+ * mất ngày). Chưa có / hết hạn: lợi ích + giá + nút mở bảng giá (25/12, BangGiaVip). Học sinh được giáo
  * viên mở toàn quyền thì không hiện gì (đã có mọi bài, chào mua là thừa).
  *
  * 19/12: thu thành MỘT dải gọn. Trước đó bốn lợi ích là bốn mục flex-wrap cạnh
@@ -32,9 +33,9 @@ export default function VipBanner({ vipDen, toanQuyen, onMua, t, className = "mb
           </p>
         </div>
       </div>
-      <button type="button" onClick={onMua}
-        className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl border-0 bg-amber-500 px-4 py-2 font-sans text-sm font-extrabold text-white shadow-sm transition-colors hover:bg-amber-600">
-        <Crown size={15} /> {con ? t("vip.renew") : t("vip.cta", { gia: fmtPrice(VIP.gia) })}
+      <button type="button" onClick={() => onMua(con)}
+        className="mcf-nut-vip inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl border-0 px-4 py-2.5 font-sans text-sm font-extrabold focus-visible:!outline-primary">
+        <Crown size={15} /> {con ? t("vip.renew") : tr("Xem bảng giá VIP", "Voir le tarif VIP", "See VIP pricing")}
       </button>
     </section>
   );

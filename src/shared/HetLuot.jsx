@@ -58,7 +58,7 @@ export default function CuaHetLuot({ session }) {
 
   if (!bao) return null;
   if (mua) {
-    return <PaymentModal ex={goiVip(t("vip.pay_title"))} student={session?.name} config={payCfg}
+    return <PaymentModal ex={goiVip(t("vip.pay_title"), mua === "tra")} student={session?.name} config={payCfg}
       onClose={() => { setMua(false); setBao(null); }} onUnlocked={() => { setMua(false); setBao(null); }} />;
   }
 
@@ -88,9 +88,13 @@ export default function CuaHetLuot({ session }) {
           <ul className="m-0 mt-2 list-none space-y-1.5 p-0 text-sm text-ink">
             {LOI.map((l) => <li key={l} className="flex items-start gap-1.5"><Check size={14} className="mt-0.5 shrink-0 text-ok" />{l}</li>)}
           </ul>
+          <button type="button" onClick={() => setMua("bang")} disabled={!session}
+            className="mt-3 cursor-pointer border-0 bg-transparent p-0 font-sans text-sm font-bold text-primary underline disabled:opacity-60">
+            {tr("So sánh với tài khoản miễn phí", "Comparer avec le compte gratuit", "Compare with a free account")}
+          </button>
         </div>
         <div className="mt-5 flex flex-wrap gap-2">
-          <button type="button" onClick={() => setMua(true)} disabled={!session}
+          <button type="button" onClick={() => setMua("tra")} disabled={!session}
             className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border-0 bg-amber-500 px-5 py-3 font-sans text-sm font-extrabold text-white hover:bg-amber-600 disabled:opacity-60">
             <Crown size={16} /> {t("vip.cta", { gia: fmtPrice(VIP.gia) })}
           </button>
