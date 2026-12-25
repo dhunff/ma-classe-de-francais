@@ -234,11 +234,11 @@ EX("Bài TV5. Ngoại hình: chọn từ (Bậc 2)", "[HÌNH: 5 chân dung đán
   "Personne 5 : Elle est ___ . Elle a des taches de ___ .",
 ]);
 A("TV5", "1. grand, chauve, barbe • 2. blonds, frisés (bouclés), bleus • 3. petit, noirs, lunettes • 4. âgée (vieille, petite), blancs • 5. rousse, rousseur");
-EX("Bài TV6. Trái nghĩa (Bậc 1)", "Donnez le contraire.", ["grand ≠ ___", "jeune ≠ ___", "gentil ≠ ___", "timide ≠ ___", "travailleur ≠ ___", "calme ≠ ___", "bavard ≠ ___", "drôle ≠ ___", "ordonné ≠ ___", "patient ≠ ___"]);
+EX("Bài TV6. Trái nghĩa (Bậc 1)", "Donnez le contraire.", ["grand ≠ ___", "jeune ≠ ___", "gentil ≠ ___", "timide ≠ ___ (hòa đồng)", "travailleur ≠ ___", "calme ≠ ___ (hay bồn chồn, căng thẳng)", "bavard ≠ ___ (ít nói)", "drôle ≠ ___ (nghiêm túc)", "ordonné ≠ ___", "patient ≠ ___"]);
 A("TV6", "1. petit • 2. âgé / vieux • 3. méchant • 4. sociable • 5. paresseux • 6. nerveux • 7. silencieux • 8. sérieux • 9. désordonné • 10. impatient");
 EX("Bài TV7. Tính cách nào? (Bậc 3)", "Lisez et trouvez l'adjectif.", [
-  "Il parle beaucoup, tout le temps. Il est ___ .", "Elle donne toujours ses affaires aux autres. Elle est ___ .", "Il ne fait jamais ses devoirs, il dort. Il est ___ .",
-  "Elle n'aime pas parler aux personnes qu'elle ne connaît pas. Elle est ___ .", "Il fait rire tout le monde. Il est ___ .", "Sa chambre est toujours propre et rangée. Elle est ___ .",
+  "Il parle beaucoup, tout le temps. Il est ___ .", "Elle donne toujours ses affaires aux autres. Elle est ___ . (hào phóng)", "Il ne fait jamais ses devoirs, il dort. Il est ___ .",
+  "Elle n'aime pas parler aux personnes qu'elle ne connaît pas. Elle est ___ .", "Il fait rire tout le monde. Il est ___ .", "Sa chambre est toujours propre et rangée. Elle est ___ . (ngăn nắp)",
   "Il n'aime pas attendre. Il est ___ .", "Elle dit toujours bonjour, merci, s'il vous plaît. Elle est ___ .", "Il pense seulement à lui. Il est ___ .", "Elle n'a pas peur des chiens, des araignées, du noir. Elle est ___ .",
 ]);
 A("TV7", "1. bavard • 2. généreuse • 3. paresseux • 4. timide • 5. drôle • 6. ordonnée • 7. impatient • 8. polie • 9. égoïste • 10. courageuse");
@@ -444,7 +444,7 @@ T(["Câu sai", "Câu đúng", "Giải thích"], [
   ["quatre-vingt et un", "quatre-vingt-un", "81 không có et"],
 ], W3);
 H3("f) Bài tập");
-EX("Bài NP5.1 (Bậc 1) C'est hay il/elle est?", "Complétez.", ["___ ma sœur.", "___ grande.", "___ Marie.", "___ médecin. (il)", "___ un garçon timide.", "___ italien.", "___ mes parents.", "___ à Lyon. (elle)", "___ moi !", "___ une voisine sympa."]);
+EX("Bài NP5.1 (Bậc 1) C'est hay il/elle est?", "Complétez.", ["___ ma sœur.", "___ grande. (elle)", "___ Marie.", "___ médecin. (il)", "___ un garçon timide.", "___ italien. (il)", "___ mes parents.", "___ à Lyon. (elle)", "___ moi !", "___ une voisine sympa."]);
 A("NP5.1", "1. C'est • 2. Elle est • 3. C'est • 4. Il est • 5. C'est • 6. Il est • 7. Ce sont • 8. Elle est • 9. C'est • 10. C'est");
 EX("Bài NP5.2 (Bậc 1) Nghe và viết số", "[AUDIO: CD2-GR-01] Écoutez et écrivez le nombre.", ["___", "___", "___", "___", "___", "___", "___", "___", "___", "___"]);
 NOTE("Bản chép lời:", "1. soixante et onze • 2. soixante-quinze • 3. quatre-vingts • 4. quatre-vingt-quatre • 5. quatre-vingt-dix • 6. soixante-dix-huit • 7. quatre-vingt-seize • 8. cent • 9. quatre-vingt-onze • 10. soixante-treize");

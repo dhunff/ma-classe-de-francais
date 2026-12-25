@@ -789,7 +789,7 @@ NOTE("Chiến lược rút ra:", "1. Thông báo trong cửa hàng hay có **gi�
 H1("8. Ôn lại Chủ đề 1 đến 3");
 EX("Bài ÔL1. Tổng hợp", "Choisissez ou complétez.", [
   "Je ___ (s'appeler) Lan et j'ai 25 ans.", "Ma sœur est ___ (grand) et ___ (blond).", "___ (Nous) parents habitent à Huế.", "Le matin, je ___ (se lever) à 6 h 30.",
-  "Il est 7 h 45 : il est ___ (en lettres).", "Le samedi, nous allons ___ marché.", "Tu ___ (faire) les courses le dimanche ?", "Je ne bois ___ café le soir.",
+  "Il est 7 h 45 : il est ___ (en lettres).", "Le samedi, nous allons ___ marché.", "Tu ___ (faire) les courses le dimanche ?", "Je ne bois ___ café le soir. (không bao giờ)",
   "C'est ___ (mon / ma) amie Julie.", "Elle est ___ (italien).", "À midi, ils ___ (manger) à la cantine.", "Je travaille ___ lundi ___ vendredi.",
   "Vous ___ (être) français ?", "Il a ___ (quel) âge ?", "Nous ___ (prendre) le petit-déjeuner à 7 h.", "Ils ___ (aller) au restaurant une fois par mois.",
   "C'est un garçon ___ (sportif) et ___ (gentil).", "Je fais ___ natation le mercredi.", "Mon frère n'a pas ___ voiture.", "Le magasin ouvre ___ 9 h.",

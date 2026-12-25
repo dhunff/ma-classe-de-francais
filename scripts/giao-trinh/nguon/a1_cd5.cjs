@@ -820,7 +820,7 @@ EX("Bài ÔL1. Tổng hợp", "Choisissez ou complétez.", [
   "Je ___ (s'appeler) Nam et j'habite à Lyon.", "Elle est ___ (vietnamien).", "J'ai ___ (20) ans.", "___ (Mon / Ma) école est près de la gare.",
   "Mes parents ___ (avoir) une petite maison.", "Le matin, nous ___ (se lever) à 6 h 30.", "Le bus part à 7 h 15 : il est sept heures et ___ .", "Le samedi, je fais ___ courses au marché.",
   "Je voudrais ___ kilo de tomates.", "Tu bois ___ café le matin ?", "Je ne mange pas ___ viande.", "Ça coûte 250 € : deux ___ cinquante euros.",
-  "Ils ___ (prendre) le métro tous les jours.", "C'est une ___ (beau) ville.", "Nous allons au cinéma ___ samedi soir.", "Le magasin est ouvert ___ 9 h à 19 h.",
+  "Ils ___ (prendre) le métro tous les jours.", "C'est une ___ (beau) ville.", "Nous allons au cinéma ___ samedi soir. (thứ Bảy này)", "Le magasin est ouvert ___ 9 h à 19 h.",
   "Mon frère ___ (aller) au collège à vélo.", "Elle a les cheveux ___ (blond).", "Vous ___ (vouloir) un café ?", "Ma sœur ___ (faire) du sport le mercredi.",
 ]);
 A("ÔL1", "1. m'appelle • 2. vietnamienne • 3. vingt • 4. Mon • 5. ont • 6. nous levons • 7. quart • 8. les • 9. un • 10. du • 11. de • 12. cent • 13. prennent • 14. belle • 15. ce • 16. de • 17. va • 18. blonds • 19. voulez • 20. fait");
@@ -833,7 +833,7 @@ P("[AUDIO: CD5-TEST-01] Nghe 2 lần.");
 EX("", "Répondez.", ["Où êtes-vous ? A. À l'aéroport  B. À la gare  C. Dans le métro  (1 point)", "Le train va à quelle ville ? (1 point)", "Le train part à quelle heure ? (2 points)", "Il part de quel quai ? (1 point)", "Où est le quai ? A. Au fond du hall, à gauche  B. Au fond du hall, à droite  C. À l'entrée  (1 point)"]);
 NOTE("Bản chép lời:", "Votre attention, s'il vous plaît. Le train à destination de Strasbourg, prévu à 14 h 10, partira à 14 h 30, quai numéro 6. Le quai 6 est au fond du hall, à gauche. Nous vous souhaitons un bon voyage.");
 H2("B. Từ vựng và ngữ pháp (9 điểm)");
-EX("", "Complétez.", ["La pharmacie est à côté ___ poste.", "Je vais ___ cinéma ce soir.", "Il vient ___ Japon.", "Nous allons ___ France en juillet.", "___ (tourner, vous) à droite au feu.", "___ (prendre, tu) le bus 12.", "Dans mon quartier, il n'y a pas ___ piscine.", "J'habite au ___ (3e) étage.", "On achète un billet de train au ___ ."]);
+EX("", "Complétez.", ["La pharmacie est à côté ___ poste.", "Je vais ___ cinéma ce soir.", "Il vient ___ Japon.", "Nous allons ___ France en juillet.", "___ (tourner, vous) à droite au feu.", "___ (prendre, tu) le bus 12.", "Dans mon quartier, il n'y a pas ___ piscine.", "J'habite au ___ (3e) étage.", "On achète un billet de train au ___ . (quầy bán vé)"]);
 H2("C. Đọc (5 điểm)");
 P("_Salut Paul ! Rendez-vous dimanche à 11 h au marché aux fleurs. Prends le métro, ligne 3, et descends à la station Opéra. Sors à droite et traverse la place. Le marché est derrière le théâtre, à côté d'un grand café. On déjeune ensemble au restaurant à midi et demi ? Bises, Claire_");
 EX("", "Répondez.", ["Le rendez-vous est quel jour et à quelle heure ? (1 point)", "Quelle ligne de métro Paul prend-il ? (1 point)", "À quelle station descend-il ? (1 point)", "Le marché est derrière quel bâtiment ? (1 point)", "Qu'est-ce que Claire propose à midi et demi ? (1 point)"]);

@@ -773,7 +773,7 @@ P("Đây là chủ đề đầu tiên nên chưa có phần ôn kiến thức c�
 
 // ================= 9. KIỂM TRA =================
 H1("9. Bài kiểm tra cuối chủ đề (25 điểm, 25 phút)");
-EX("Phần A. Từ vựng (5 điểm, 0,5 điểm/câu) Viết số hoặc từ", "", ["17 = ___", "41 = ___", "60 = ___", "Il est japonais. Elle est ___ .", "Il est vendeur. Elle est ___ .", "Lời chào buổi tối: ___", "Tạm biệt, mai gặp: ___", "Hỏi lại lịch sự: ___", "Quốc gia của người « allemand »: ___", "Người làm việc ở bệnh viện, chăm sóc bệnh nhân (nữ): ___"]);
+EX("Phần A. Từ vựng (5 điểm, 0,5 điểm/câu) Viết số hoặc từ", "", ["17 = ___", "41 = ___", "60 = ___", "Il est japonais. Elle est ___ .", "Il est vendeur. Elle est ___ .", "Lời chào buổi tối: ___", "Tạm biệt, mai gặp: ___", "Hỏi lại lịch sự, xin người ta nhắc lại: ___", "Quốc gia của người « allemand »: ___", "Người làm việc ở bệnh viện, chăm sóc bệnh nhân (nữ): ___"]);
 A("KT A", "1. dix-sept • 2. quarante et un • 3. soixante • 4. japonaise • 5. vendeuse • 6. Bonsoir • 7. À demain • 8. Pardon, vous pouvez répéter ? • 9. l'Allemagne • 10. une infirmière");
 EX("Phần B. Ngữ pháp (8 điểm, 1 điểm/câu)", "Complétez.", ["Nous ___ (être) étudiants.", "Elle ___ (avoir) quinze ans.", "Vous ___ (s'appeler) comment ?", "Ils ___ (habiter) ___ Canada.", "Tu ___ (parler) espagnol ?", "___ est votre adresse ?", "J'habite ___ Đà Lạt.", "Marie et Paul ? ___ sont belges."]);
 A("KT B", "1. sommes • 2. a • 3. vous appelez • 4. habitent / au • 5. parles • 6. Quelle • 7. à • 8. Ils");
