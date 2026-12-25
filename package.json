@@ -60,6 +60,7 @@
     "check:goiy": "node scripts/check-goiy.mjs",
     "check:nhancau": "node scripts/check-nhancau.mjs",
     "check:kiemtra": "node scripts/check-kiemtra.mjs",
+    "check:tenchungnhan": "node scripts/check-ten-chung-nhan.mjs",
     "check:giaotrinh": "node scripts/check-giao-trinh.mjs"
   },
   "dependencies": {

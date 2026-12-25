@@ -1,5 +1,5 @@
 import React from "react";
-import { AlertTriangle, BookMarked, BookOpen, Headphones, Lightbulb, MessagesSquare, Mic, Quote, Search, Sparkles, Drama, ListChecks } from "lucide-react";
+import { AlertTriangle, BookMarked, BookOpen, Headphones, Lightbulb, MessagesSquare, Mic, Quote, Search, Drama, ListChecks } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { NutNghe } from "../../shared/docCau.jsx";
 import { THE_NEN, DauThe, MAU_O } from "../../shared/TheNoiDung.jsx";
@@ -11,14 +11,15 @@ import { lopThe, treThe } from "../../shared/hocBang.jsx";
 const VAI = {
   tuVung: [ListChecks, MAU_O.luc], quyTac: [BookMarked, MAU_O.xanh], quanSat: [Search, MAU_O.tim], viDu: [Quote, MAU_O.luc],
   hoiThoai: [MessagesSquare, MAU_O.hong], vanBan: [BookOpen, MAU_O.troi], nghe: [Headphones, MAU_O.troi], phatAm: [Mic, MAU_O.cam],
-  meo: [Lightbulb, MAU_O.cam], loi: [AlertTriangle, MAU_O.do], dongVai: [Drama, MAU_O.hong], danhGia: [Sparkles, MAU_O.xanh],
+  meo: [Lightbulb, MAU_O.cam], loi: [AlertTriangle, MAU_O.do], dongVai: [Drama, MAU_O.hong], danhGia: null,
 };
 
 export function MucGT({ vai = "quyTac", tieuDe, moTa, phai, children }) {
-  const [Icon, mau] = VAI[vai] ?? VAI.quyTac;
+  const [Icon, mau] = VAI[vai] ?? (vai in VAI ? [] : VAI.quyTac);   // null: chỉ tiêu đề, không ô màu (25/12, chủ dự án)
   return (
     <section className={`${THE_NEN} min-w-0 !rounded-3xl p-4 sm:p-5`}>
-      {tieuDe && <DauThe mau={mau} Icon={Icon} tieuDe={tieuDe} moTa={moTa} className="mb-3.5">{phai}</DauThe>}
+      {tieuDe && !Icon && <h2 className="m-0 mb-3.5 text-base font-extrabold leading-snug text-ink">{tieuDe}</h2>}
+      {tieuDe && Icon && <DauThe mau={mau} Icon={Icon} tieuDe={tieuDe} moTa={moTa} className="mb-3.5">{phai}</DauThe>}
       <div className="grid min-w-0 gap-3.5 [&>*]:!my-0 [&>*]:min-w-0">{children}</div>
     </section>
   );

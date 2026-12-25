@@ -3,9 +3,8 @@ import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { Download, X, Award, PartyPopper } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
-import { useTenHocSinh } from "./PhieuTongKet.jsx";
+import { OTenChungNhan, useTenChungNhan } from "./TenChungNhan.jsx";
 import QRCode from "qrcode";
-import { supabase } from "../../storageShim.js";
 
 /* « 68 giờ 30 phút ». Số phút do máy chủ tính (cap_chung_nhan, migration 291). */
 export const dinhGio = (phut) => {
@@ -93,23 +92,12 @@ function TrangChungNhanA1({ ten, cn, qr }) {
 }
 
 export default function ChungNhanA1({ chuDe, onDong, thu }) {
-  const [ten, setTen] = useTenHocSinh();
-  /* Nhận chứng nhận ở máy chủ: lấy mã + giờ học, và lưu tên in trên giấy (trang tra cứu hiện đúng tên này).
-     Gọi lại sau khi ngừng gõ tên 0,8 giây. `thu` (chỉ preview.jsx) thay lời gọi máy chủ. */
-  const [cn, setCn] = useState(thu || null);
-  const [loiCn, setLoiCn] = useState(false);
+  /* Tên chốt một lần ở máy chủ, cùng lúc nhận mã và giờ học (trang tra cứu hiện đúng tên này).
+     `thu` (chỉ preview.jsx) thay lời gọi máy chủ. */
+  const q = useTenChungNhan("A1", !!thu);
+  const ten = q.tenIn;
+  const cn = thu ? (q.daChot ? thu : null) : q.cn;
   const [qr, setQr] = useState(null);
-  useEffect(() => {
-    if (thu) return undefined;
-    const t = ten.trim(); if (!t) return undefined;
-    let con = true;
-    const h = setTimeout(async () => {
-      const { data, error } = await supabase.rpc("cap_chung_nhan", { p_cap: "A1", p_ten: t });
-      if (!con) return;
-      if (error || !data?.ma) setLoiCn(true); else { setLoiCn(false); setCn(data); }
-    }, 800);
-    return () => { con = false; clearTimeout(h); };
-  }, [ten, thu]);
   useEffect(() => {
     if (!cn?.ma) return;
     QRCode.toString(duongTraCuu(cn.ma), { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#0E1B4D", light: "#FAF8F4" } })
@@ -148,22 +136,17 @@ export default function ChungNhanA1({ chuDe, onDong, thu }) {
           <button type="button" onClick={onDong} aria-label={tr("Đóng", "Fermer", "Close")}
             className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-xl border-0 bg-surface2 text-ink"><X size={18} /></button>
         </div>
-        <label className="mt-3 block text-sm font-bold text-ink">
-          {tr("Tên in trên chứng nhận", "Nom sur le certificat", "Name on the certificate")}
-          <input value={ten} onChange={(e) => setTen(e.target.value.slice(0, 60))} placeholder={tr("Họ và tên của bạn", "Votre nom", "Your name")}
-            className="mt-1 block w-full rounded-xl border border-solid border-line bg-surface2 px-3 py-2 font-sans text-sm text-ink outline-none focus:border-primary" />
-        </label>
-        {loiCn && <p className="m-0 mt-2 text-sm font-semibold text-danger">{tr("Chưa lấy được mã chứng nhận và giờ học. Kiểm tra mạng rồi sửa tên một chút để thử lại.", "Impossible d'obtenir le numéro et le temps d'étude. Vérifiez la connexion puis modifiez le nom pour réessayer.", "Could not get the certificate number and study time. Check your connection, then edit the name to retry.")}</p>}
+        <OTenChungNhan q={q} nhan={tr("Tên in trên chứng nhận", "Nom sur le certificat", "Name on the certificate")} />
         <div className="mt-3 flex justify-end">
-          <button type="button" onClick={taiPdf}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border-0 bg-primary px-5 py-2.5 font-sans text-sm font-extrabold text-on-primary">
+          <button type="button" onClick={taiPdf} disabled={!q.daChot}
+            className="inline-flex cursor-pointer disabled:cursor-default disabled:opacity-50 items-center gap-2 rounded-2xl border-0 bg-primary px-5 py-2.5 font-sans text-sm font-extrabold text-on-primary">
             <Download size={16} /> {tr("Tải PDF", "Télécharger", "Download PDF")}
           </button>
         </div>
       </div>
       <div ref={khungRef} className="mcf-phieu-khung w-full max-w-3xl">
         <div className="mcf-phieu-giay" style={{ zoom }}>
-          <TrangChungNhanA1 ten={ten.trim()} cn={cn} qr={qr} />
+          <TrangChungNhanA1 ten={ten} cn={cn} qr={qr} />
         </div>
       </div>
     </div>,

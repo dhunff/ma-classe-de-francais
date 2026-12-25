@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Download, X, Award, Lock } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
-import { supabase } from "../../storageShim.js";
+import { OTenChungNhan, useTenChungNhan } from "./TenChungNhan.jsx";
 
 /* Phiếu tổng kết in thành PDF (10/12/2026, chủ dự án: « phiếu này cho học sinh, làm bản pdf đẹp, có chứng
  * nhận hoàn thành đầy đủ »). Nút ở bài « Phiếu tổng kết » của mỗi chủ đề Giáo trình A1.
@@ -16,26 +16,6 @@ import { supabase } from "../../storageShim.js";
  * base.css (`.mcf-pk-*`) có chủ đích: đây là tờ giấy, giữ nguyên ở cả bản tối. Không hiện số đếm. */
 
 const RONG_A4 = 794;   // 210 mm ở 96 dpi: khung xem trước co tờ giấy theo chiều rộng này
-
-/* Tên in trên chứng nhận: tên hiển thị trong hồ sơ, học sinh sửa được ngay trong khung trước khi tải. */
-export function useTenHocSinh() {
-  const [ten, setTen] = useState("");
-  useEffect(() => {
-    let con = true;
-    (async () => {
-      try {
-        const { data: u } = await supabase.auth.getUser();
-        const uid = u?.user?.id;
-        if (!uid) return;
-        const { data } = await supabase.from("profiles").select("display_name, name").eq("id", uid).maybeSingle();
-        const t = (data?.display_name || data?.name || "").trim();
-        if (con && t) setTen((cu) => cu || t);
-      } catch { /* khách, mất mạng: để học sinh tự gõ */ }
-    })();
-    return () => { con = false; };
-  }, []);
-  return [ten, setTen];
-}
 
 const tachY = (o) => String(o ?? "").split(/\s*•\s*/).map((s) => s.trim()).filter(Boolean);
 
@@ -114,8 +94,9 @@ function TrangChungNhan({ soCd, cd, ten, ngay, dsBai }) {
   );
 }
 
-export default function PhieuTongKet({ soCd, chuDe, bai, khoi, onDong }) {
-  const [ten, setTen] = useTenHocSinh();
+export default function PhieuTongKet({ soCd, chuDe, bai, khoi, onDong, thu = false }) {
+  const q = useTenChungNhan(chuDe.cd.ma, thu);
+  const ten = q.tenIn;
   const conLai = chuDe.bai.filter((o) => o !== bai && o.tt !== "sapCo" && o.tt !== "xong");
   const du = conLai.length === 0;
   const dsBai = chuDe.bai.filter((o) => o !== bai && o.tt === "xong").map((o) => o.bai);
@@ -159,11 +140,7 @@ export default function PhieuTongKet({ soCd, chuDe, bai, khoi, onDong }) {
           <button type="button" onClick={onDong} aria-label={tr("Đóng", "Fermer", "Close")}
             className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-xl border-0 bg-surface2 text-ink"><X size={18} /></button>
         </div>
-        <label className="mt-3 block text-sm font-bold text-ink">
-          {tr("Tên in trên phiếu", "Nom sur la fiche", "Name on the sheet")}
-          <input value={ten} onChange={(e) => setTen(e.target.value.slice(0, 60))} placeholder={tr("Họ và tên của bạn", "Votre nom", "Your name")}
-            className="mt-1 block w-full rounded-xl border border-solid border-line bg-surface2 px-3 py-2 font-sans text-sm text-ink outline-none focus:border-primary" />
-        </label>
+        <OTenChungNhan q={q} nhan={tr("Tên in trên phiếu và chứng nhận", "Nom sur la fiche et le certificat", "Name on the sheet and certificate")} />
         {du ? (
           <p className="m-0 mt-3 flex items-center gap-2 rounded-2xl bg-ok-soft p-3 text-sm font-bold text-ok"><Award size={18} className="shrink-0" />
             {tr("Bạn đã hoàn thành cả chủ đề: phiếu có kèm chứng nhận mang tên bạn.", "Thème terminé : la fiche inclut votre certificat.", "Topic completed: the sheet includes your certificate.")}</p>
@@ -175,16 +152,17 @@ export default function PhieuTongKet({ soCd, chuDe, bai, khoi, onDong }) {
           </div>
         )}
         <div className="mt-3 flex justify-end">
-          <button type="button" onClick={taiPdf}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border-0 bg-primary px-5 py-2.5 font-sans text-sm font-extrabold text-on-primary">
+          {/* Có chứng nhận thì phải chốt tên trước, để không in được tờ mang tên khác. Chỉ có phiếu thì tải được ngay, không tên. */}
+          <button type="button" onClick={taiPdf} disabled={du && !q.daChot}
+            className="inline-flex cursor-pointer disabled:cursor-default disabled:opacity-50 items-center gap-2 rounded-2xl border-0 bg-primary px-5 py-2.5 font-sans text-sm font-extrabold text-on-primary">
             <Download size={16} /> {tr("Tải PDF", "Télécharger", "Download PDF")}
           </button>
         </div>
       </div>
       <div ref={khungRef} className="mcf-phieu-khung w-full max-w-3xl">
         <div className="mcf-phieu-giay" style={{ zoom }}>
-          <TrangPhieu soCd={soCd} cd={chuDe.cd} khoi={khoi} ten={ten.trim()} ngay={ngay} />
-          {du && <TrangChungNhan soCd={soCd} cd={chuDe.cd} ten={ten.trim()} ngay={ngay} dsBai={dsBai} />}
+          <TrangPhieu soCd={soCd} cd={chuDe.cd} khoi={khoi} ten={ten} ngay={ngay} />
+          {du && <TrangChungNhan soCd={soCd} cd={chuDe.cd} ten={ten} ngay={ngay} dsBai={dsBai} />}
         </div>
       </div>
     </div>,

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Languages, Check } from "lucide-react";
+import { Languages } from "lucide-react";
 import { MucGT, ThanDoan, gomMuc } from "./khungGT.jsx";
 import { THE_NEN, OMau, MAU_O } from "../../shared/TheNoiDung.jsx";
 import { tr } from "../../shared/i18n.jsx";
@@ -106,7 +106,7 @@ function TuDanhGia({ k, giaTri, onLuu }) {
     setChon(moi);
     if (!onLuu) return;
     setTrangThai("dang");
-    try { await onLuu(moi); setTrangThai("xong"); } catch { setTrangThai("loi"); }
+    try { await onLuu(moi); setTrangThai(null); } catch { setTrangThai("loi"); }
   };
   return (
     <MucGT vai="danhGia" tieuDe={k.tieuDe || tr("Bạn làm được tới đâu?", "Où en êtes-vous ?", "How well can you do this?")}>
@@ -126,7 +126,6 @@ function TuDanhGia({ k, giaTri, onLuu }) {
         ))}
       </ul>
       {trangThai === "loi" && <p className="m-0 mt-3 text-xs font-bold text-danger">{tr("Chưa lưu được, bạn chọn lại nhé.", "Non enregistré, réessayez.", "Not saved, please try again.")}</p>}
-      {trangThai === "xong" && <p className="m-0 mt-3 text-xs font-bold text-ok"><Check size={12} strokeWidth={3} className="mr-1 inline" />{tr("Đã lưu.", "Enregistré.", "Saved.")}</p>}
     </MucGT>
   );
 }

@@ -881,7 +881,7 @@ function TrangBai({ o, hist, du, doiTuong, chuDe, soCd, luu, onBack, onMoBai, on
           <ArrowRight size={18} className="shrink-0 text-primary" />
         </button>
       )}
-      {moPhieu && <PhieuTongKet soCd={soCd} chuDe={chuDe} bai={o} khoi={khoi} onDong={() => setMoPhieu(false)} />}
+      {moPhieu && <PhieuTongKet soCd={soCd} chuDe={chuDe} bai={o} khoi={khoi} thu={!luu} onDong={() => setMoPhieu(false)} />}
       {loi && <p className="m-0 text-right text-sm font-bold text-danger">{tr("Chưa lưu được, bạn bấm lại nhé.", "Non enregistré, réessayez.", "Not saved, please try again.")}</p>}
     </div>
   );
