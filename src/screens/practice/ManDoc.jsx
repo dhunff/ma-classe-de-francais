@@ -447,10 +447,10 @@ export default function ManDoc({
      điều khiển được audio); chỉ phần câu hỏi cuộn bên dưới nó theo tab. */
   const cotCau = (
     <section key="cau" aria-label={tenPhai ?? tr("Câu hỏi", "Questions", "Questions")}
-      className={(tab === "cau" ? "flex flex-1" : thanhNghe ? "flex flex-none" : "hidden") + " min-h-0 min-w-0 flex-col lg:flex" + (thanhNghe ? coTruoc : " flex-1 bg-surface2")}>
+      className={(tab === "cau" ? "flex flex-1" : thanhNghe ? "flex flex-none" : "hidden") + " min-h-0 min-w-0 flex-col lg:flex" + " bg-surface" + (thanhNghe ? coTruoc : " flex-1")}>
       {thanhNghe && <div className="shrink-0 px-3 py-3 sm:px-5 lg:px-6 lg:pb-0 lg:pt-5 [&>*]:!mb-0">{thanhNghe}</div>}
       <div ref={cuonCauRef} className={"mcf-scroll min-h-0 flex-1 overflow-y-auto" + (thanhNghe && tab !== "cau" ? " max-lg:hidden" : "")}>
-        <div ref={cauRef} className="mx-auto max-w-3xl px-4 py-5 sm:px-6" style={{ zoom: kCau }}>
+        <div ref={cauRef} className="px-4 py-5 sm:px-8 lg:px-10" style={{ zoom: kCau }}>
           {dauCauHoi}
           {ex.consigne && (!anHuongDan || vaoCauTruoc) && (
             <div className={(vaoCauTruoc ? "lg:hidden " : "") + "mb-5 flex items-start gap-3 rounded-2xl border border-solid border-line bg-surface px-4 py-3"}>
@@ -770,8 +770,9 @@ export default function ManDoc({
 }
 
 /* Một phương án dạng radio, có nền khi chọn (09/12). tt: null | 'dung' | 'sai' | 'dapAn' (sau khi chấm). */
-/* Tờ giấy chung cho các câu cùng dạng (25/12, chủ dự án: phần trả lời kiểu tờ đề). */
-const TO_GIAY = "rounded-2xl border border-solid border-line bg-surface shadow-sm";
+/* Các câu cùng dạng trên tờ đề. 25/12 (chủ dự án: « cho thành hết nửa màn hình còn lại bên phải… không để khung »):
+   cả cột câu hỏi là một tờ giấy trắng, câu ngăn bằng gạch mảnh, không còn thẻ bo góc. */
+const TO_GIAY = "border-0 border-t border-solid border-line";
 
 /* Một thanh ký tự có dấu cho cả nhóm câu điền (trước mỗi câu một thanh), dính ở đầu cột khi cuộn. Chèn đúng
    chỗ con trỏ của ô đang gõ; chưa bấm vào ô nào thì vào ô trống đầu tiên. Gửi sự kiện input để React nhận. */

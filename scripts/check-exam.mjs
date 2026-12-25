@@ -12,7 +12,7 @@ import { EXAM_STRUCTURE, sectionScore, verdict, ghiPhan, gomTheoKyNang, NGUONG_P
   from "../src/screens/exam/examPaper.js";
 import { readFileSync } from "node:fs";
 import { chanDoan, keHoach7Ngay } from "../src/shared/chanDoanThi.js";
-import { kieuMacDinh, soTuToiThieu, demTuKhung } from "../src/shared/khungViet.js";
+import { kieuMacDinh, soTuToiThieu, demTuKhung, dongTheoDe, khopO, KHUNG_THEO_CAP } from "../src/shared/khungViet.js";
 import { laPeTrong, nenTuChamPe, soTuTraLoi, laLuotBoDo, thongKeKetQua, nhomKyThi, tieuDeLuot, tomTatTcf, ketLuanDelf, diemTcfTuXemLai, nhanKyThi, leonKetQua } from "../src/shared/ketQuaThi.js";
 
 /* Bỏ chú thích trước khi soi bằng regex. BẮT BUỘC ở đây: chính các ca bên dưới
@@ -622,12 +622,37 @@ t("đầu vào null không làm nổ", gomTheoKyNang(null).length, 0);
   t("khung: B2 écrivez au maire là thư trang trọng", kieuMacDinh("B2", "Vous écrivez au maire de votre ville pour protester"), "trang_trong");
   t("khung: B2 essai là bài luận", kieuMacDinh("B2", "Rédigez un essai argumenté"), "luan");
   t("khung: A2 là thư thân mật", kieuMacDinh("A2", "Écrivez une lettre à votre ami"), "thu");
-  t("khung: TCF là bài luận", kieuMacDinh("TCF", "Tâche 3 : comparez deux points de vue"), "luan");
+  t("khung: TCF mỗi tâche một khung", [1, 2, 3].map((n) => kieuMacDinh("TCF_TP", "Expression écrite : 3 tâches.", `Tâche ${n} (60 mots minimum)`)).join(), "tcf1,tcf2,tcf3");
+  /* 25/12 (chủ dự án): khung đúng trình độ và đúng loại đề. Lời đề lấy nguyên trong kho. */
+  const LOGEMENT = "Écrivez 6 phrases sur votre logement : le type de logement, l'étage, les pièces, un meuble, une couleur, un adjectif.";
+  t("khung: A1 « Nhà của em » là viết từng câu, không phải thư", kieuMacDinh("A1", LOGEMENT, LOGEMENT), "cau");
+  t("khung: « Nhà của em » có 6 dòng mang tên lấy trong đề", dongTheoDe("cau", "", LOGEMENT).nhan.join("|"), "le type de logement|l'étage|les pièces|un meuble|une couleur|un adjectif");
+  t("khung: viết từng câu không bịa số từ tối thiểu", soTuToiThieu("A1", LOGEMENT, "cau"), null);
+  for (const [cap, huongDan, cau, dung] of [
+    ["A1", "", "Vous écrivez une carte postale à votre ami français, Antoine.", "buu_thiep"],
+    ["A1", "Exercice 1. Remplissez le formulaire. Exercice 2. Vous êtes en vacances.", "Exercice 2 : écrivez votre carte postale (40 mots minimum).", "buu_thiep"],
+    ["A1", "", "Écrivez un petit dialogue (6 répliques) entre un client et un vendeur.", "hoi_thoai"],
+    ["A1", "", "Vous voulez louer une maison. Écrivez 6 questions au propriétaire.", "cau_hoi"],
+    ["A1", "Viết lại câu cho lịch sự hơn với je voudrais.", "Je veux un kilo de tomates.", null],
+    ["A2", "Racontez un souvenir d'enfance. (60 mots minimum)", "Écrivez votre texte.", "ke"],
+    ["A2", "Votre amie vous invite à son mariage, mais vous ne pouvez pas venir. Vous vous excusez.", "Écrivez votre message.", "yeu_cau"],
+    ["B1", "Sur le forum de votre lycée, vous donnez votre opinion.", "Écrivez votre texte.", "y_kien"],
+    ["B1", "", "Vous écrivez au maire : vous proposez au moins deux actions.", "trang_trong"],
+    ["B2", "Écrivez un paragraphe qui présente un argument, puis répond à une objection.", "Écrivez votre paragraphe.", "phan_bien"],
+    ["B2", "Réécrivez-le entièrement dans un registre soutenu.", "Écrivez la version soutenue du courriel.", null],
+    ["C1", "", "Rédigez votre essai argumenté (250 mots minimum).", "luan"],
+  ]) t(`khung: ${cap} « ${cau.slice(0, 40)} » → ${dung}`, kieuMacDinh(cap, huongDan, cau), dung);
+  t("khung: đổi sang khung ít ô hơn không mất chữ", khopO(["a", "b", "c", "d"], 2).join("|"), "a|b\nc\nd");
+  const mau = readFileSync(new URL("../src/screens/practice/khungVietMau.jsx", import.meta.url), "utf8");
+  t("khung: mọi khung trong danh sách đều có nội dung", Object.values(KHUNG_THEO_CAP).flat().filter((k) => !new RegExp(`^ +${k}: \\{`, "m").test(mau)).join(), "");
+  t("khung: thư thân mật A1 không lẫn sang B1 trở lên", ["B1", "B2", "C1"].some((c) => KHUNG_THEO_CAP[c].includes("thu")), false);
+  const md = boChuThichJs(readFileSync(new URL("../src/screens/practice/ManDoc.jsx", import.meta.url), "utf8"));
+  t("cột trả lời trải hết nửa màn, không còn thẻ bo góc", /ref=\{cauRef\} className="(?![^"]*max-w)/.test(md) && !/const TO_GIAY = "[^"]*rounded/.test(md), true);
   t("số từ tối thiểu đọc trong đề", soTuToiThieu("B2", "(250 mots minimum)"), 250);
   t("số từ tối thiểu theo trình độ khi đề không ghi", soTuToiThieu("B1", "Écrivez au maire."), 160);
   t("đếm từ cộng dồn mọi ô khung", demTuKhung(["Madame, Monsieur,", "Je vous écris", "", "Cordialement"]), 6);
   const vk = boChuThichJs(readFileSync(new URL("../src/screens/practice/VietTheoKhung.jsx", import.meta.url), "utf8"));
-  t("khung có mẫu thư trang trọng với Veuillez agréer", /trang_trong:/.test(vk) && /Veuillez agréer/.test(vk), true);
+  t("khung có mẫu thư trang trọng với Veuillez agréer", /trang_trong:/.test(mau) && /Veuillez agréer/.test(mau), true);
   t("thanh hành động khung dính đáy", /sticky bottom-0[^"]*bg-surface\/95[^"]*backdrop-blur/.test(vk) || /sticky bottom-0[^"]*backdrop-blur/.test(vk), true);
 }
 /* ── Studio Chữa Đề + điện thoại 390px (22/12, Phần 4) ──

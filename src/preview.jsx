@@ -1473,11 +1473,20 @@ const chamNpThu = async (tl) => {
   }));
   return { score: Object.values(results).filter((r) => r.correct).length, max: 9, results };
 };
-const BAI_VIET_THU = {
+const BAI_VIET_GOC = {
   id: "thu-bai-viet", title: "Résilier un abonnement", level: "B2", skills: ["Production écrite"], skill: "Production écrite", timeLimit: 30,
   consigne: "<p>Vous habitez l'étranger et vous vouliez vous abonner à un hebdomadaire français. Vous avez envoyé un virement mais vous n'avez jamais reçu le journal.</p><p><strong><em>Vous envoyez un courrier pour résilier votre abonnement et demander le remboursement des 146 € que vous avez payés. (Entre 160 et 180 mots).</em></strong></p>",
   questions: [{ id: "v1", type: "open", prompt: "Écrivez ici :" }],
 };
+/* 25/12: xem thử khung viết của các dạng đề, ?viet=1…5 trên địa chỉ. */
+const VIET_KHAC = [null,
+  ["A1", "Logement · Nhà của em", "Écrivez 6 phrases sur votre logement : le type de logement, l'étage, les pièces, un meuble, une couleur, un adjectif."],
+  ["A1", "Un nouvel appartement", "Vous écrivez un message à votre ami français, Paul. Vous décrivez l'appartement et vous l'invitez samedi. (40 mots minimum)"],
+  ["A1", "Au club de sport", "Vous vous inscrivez dans un club de sport. Complétez la fiche : nom, prénom, âge, nationalité, adresse, sport préféré, jours libres."],
+  ["B2", "Le télétravail", "Rédigez votre article argumenté pour le journal de votre ville (250 mots minimum)."],
+  ["B1", "Les phrases", "Réécrivez en une seule phrase : « Lyon est une ville. J'ai étudié dans cette ville. » (10 mots minimum)"],
+][Number(new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).get("viet") || 0)];
+const BAI_VIET_THU = !VIET_KHAC ? BAI_VIET_GOC : { ...BAI_VIET_GOC, id: `thu-viet-${VIET_KHAC[1]}`, level: VIET_KHAC[0], title: VIET_KHAC[1], consigne: `<p>${VIET_KHAC[2]}</p>`, questions: [{ id: "v1", type: "open", prompt: VIET_KHAC[2] }] };
 const chamThu = async (tl) => ({
   score: 4, max: 6,
   results: Object.fromEntries(BAI_THU.questions.map((q, i) => [q.id, { correct: i % 3 !== 1 && tl[q.id] != null, expected: q.options?.[1] ?? null }])),

@@ -32,14 +32,16 @@ export default function KhungViet({ value, onChange, readOnly, cao = false }) {
   /* 14/10: chặn dán vào câu trả lời tự luận (shared/chanDan.js). */
   const [canhDan, setCanhDan] = useState(false);
   return (
-    <div className="overflow-hidden rounded-2xl border border-solid border-line bg-surface focus-within:border-primary">
+    <div className={cao ? "relative" : "overflow-hidden rounded-2xl border border-solid border-line bg-surface focus-within:border-primary"}>
+      {/* 25/12: bài Viết trình bày như tờ giấy thi, lề đỏ và dòng kẻ (.mcf-dong-ke, base.css). */}
+      {cao && <span aria-hidden className="absolute inset-y-0 left-3 w-px bg-danger/40 sm:left-10" />}
       <textarea lang="fr" value={chu} readOnly={readOnly} rows={cao ? 16 : 7}
         placeholder={readOnly ? "" : tr("Viết câu trả lời của bạn ở đây…", "Écrivez votre réponse ici…", "Write your answer here…")}
         onChange={(e) => onChange(veHtml(e.target.value))} {...chanDan(() => setCanhDan(true))}
-        className="block w-full resize-y border-0 bg-transparent px-4 py-3 font-sans text-base leading-relaxed text-ink outline-none"
-        style={{ minHeight: cao ? 380 : 160 }} />
+        className={"block w-full resize-y border-0 bg-transparent font-sans text-ink outline-none " + (cao ? "mcf-dong-ke py-0 pl-7 pr-0 text-[17px] sm:pl-14" : "px-4 py-3 text-base leading-relaxed")}
+        style={{ minHeight: cao ? 408 : 160 }} />
       {canhDan && !readOnly && <p className="m-0 px-4 pb-1 text-xs font-bold text-danger">{tr("Không được dán chữ vào bài viết: hãy tự gõ câu trả lời.", "Coller du texte est interdit : rédigez vous-même votre réponse.", "Pasting is not allowed: type your answer yourself.")}</p>}
-      <div className="border-0 border-t border-solid border-line px-4 py-1.5 text-right text-xs font-semibold tabular-nums text-soft">
+      <div className="px-4 py-1.5 text-right text-xs font-semibold tabular-nums text-soft">
         {soChu} {tr("từ", soChu > 1 ? "mots" : "mot", soChu === 1 ? "word" : "words")}
       </div>
     </div>

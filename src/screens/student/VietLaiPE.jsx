@@ -74,11 +74,11 @@ export default function VietLaiPE({ p, s, onDong }) {
               <p className="m-0 mt-2 whitespace-pre-wrap text-sm text-soft" lang="fr">{chuThuan(p.raw)}</p>
             </details>
           </section>
-          <section className="min-w-0">
+          <section className="min-w-0 rounded-2xl bg-surface p-4">
             {/* 22/12 (Phần 3): khung mặc định theo dạng đề (consigne + prompt); nút gửi nằm trong thanh dính đáy
                 của VietTheoKhung, cạnh nút Ghép và bộ đếm từ, nên không bị đẩy xuống cuối vùng cuộn. */}
             <VietTheoKhung level={s.level} value={bai} onChange={setBai} khoaNhap={`vl:${p.answerId}`} cao
-              deBai={`${s.consigne ?? ""} ${p.prompt ?? ""}`}
+              deBai={s.consigne ?? ""} cauHoi={p.prompt ?? ""}
               hanhDong={(
                 <button type="button" onClick={gui} disabled={dang}
                   className="inline-flex cursor-pointer items-center gap-2 rounded-xl border-0 bg-primary px-4 py-2 font-sans text-sm font-extrabold text-on-primary disabled:cursor-wait disabled:opacity-70">

@@ -957,3 +957,7 @@ body:has([data-che-do-thi], [data-man-doc]) .mcf-nen-hoc * { animation-play-stat
 .mcf-song-truoc { -webkit-mask-image: linear-gradient(#000, #000), var(--song); mask-image: linear-gradient(#000, #000), var(--song); --song: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 80' preserveAspectRatio='none'%3E%3Cpath d='M0 34 C180 64 360 4 540 24 C720 44 900 70 1080 40 C1260 10 1350 24 1440 34 V0 H0 Z'/%3E%3C/svg%3E"); }
 .mcf-song-sau { -webkit-mask-image: linear-gradient(#000, #000), var(--song); mask-image: linear-gradient(#000, #000), var(--song); --song: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 80' preserveAspectRatio='none'%3E%3Cpath d='M0 56 C200 20 420 78 700 62 C960 46 1180 30 1440 72 V0 H0 Z'/%3E%3C/svg%3E"); }
 @media (prefers-reduced-motion: reduce) { .mcf-chu-troi { animation: none; } }
+
+/* Dòng kẻ của giấy thi cho ô viết (25/12). Chữ và dòng cùng nhịp 34px, kẻ cuộn theo chữ. */
+.mcf-dong-ke { line-height: 34px; background-image: repeating-linear-gradient(transparent 0 32px, rgb(var(--mcf-line-strong-rgb) / .35) 32px 33px, transparent 33px 34px); background-attachment: local; }
+.mcf-dong-ke:focus { background-image: repeating-linear-gradient(transparent 0 32px, rgb(var(--mcf-primary-rgb) / .55) 32px 33px, transparent 33px 34px); }
