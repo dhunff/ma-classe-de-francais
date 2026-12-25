@@ -1397,11 +1397,12 @@ const BAI_DOC_DAI = {
 const BAI_DOC_TL = {
   ...BAI_DOC_DAI, id: "thu-bai-doc-tl", title: "Chặng 1 · Kiểm tra giữa chặng: Đọc (tout public)", level: "A1",
   readingText: "<p><strong>Document 1.</strong> <em>Vous recevez ce courriel d'une amie française.</em></p><p>Salut ! Je suis maintenant à Bordeaux pour mon nouveau travail : je suis professeure d'anglais dans un lycée. J'habite avec mon copain, Romain. Il est italien, il est cuisinier dans un restaurant. Bises, Camille</p>"
-    + "<p><strong>Document 2.</strong> <em>Vous recevez ce message.</em></p><p>Bonjour, c'est Martine, votre voisine. Je suis à l'hôpital jusqu'à jeudi. Mon fils Julien arrive de Marseille demain à 16 h 50, gare Saint-Jean. Merci beaucoup ! Martine</p>"
+    + "<p><strong>Document 2.</strong> <em>Vous recevez ce message.</em></p><p>Bonjour, c'est Martine, votre voisine. Je suis à l'hôpital jusqu'à jeudi. Mon fils Julien arrive de Marseille demain à 16 h 50, gare Saint-Jean. Merci beaucoup ! Martine</p><p><img src=\"/images/gt-a1/kb-plan-tp.svg\" alt=\"Plan du quartier\" /></p>"
     + "<p><strong>Document 3.</strong> <em>Vous lisez cette affiche dans votre quartier.</em></p><p>Centre sportif « Forme et Santé ».<br>Horaires :<br>du lundi au vendredi de 6 h 30 à 22 h<br>le samedi de 8 h à 20 h<br>fermé le dimanche.</p><p>Abonnement : 35 € par mois. Première séance gratuite !</p>",
   questions: [
     { id: "tl1", type: "qcm", prompt: "Document 1. Camille est :", options: ["étudiante", "professeure", "cuisinière"] },
     { id: "tl2", type: "fill", prompt: "Document 1. Quelle est la nationalité de Romain ? ______", accepted: "italien" },
+    { id: "tl2b", type: "qcm", prompt: "Document 2. Quel est le bon chemin ?", options: ["A", "B", "C"], heSo: 2, optionImages: ["a", "b", "c"].map((x) => `/images/gt-a1/kb-plan-tp-${x}.svg`) },
     { id: "tl3", type: "qcm", prompt: "Document 2. Julien arrive à quelle heure ?", options: ["16 h 50", "6 h 50", "18 h 50"] },
     { id: "tl4", type: "qcm", prompt: "Document 3. Le centre est fermé :", options: ["le samedi", "le dimanche", "le lundi"] },
   ],
@@ -1525,6 +1526,7 @@ function LuyenCapThu() {
 
 /* Giáo trình A1 (08/12): khung và phần đọc THẬT (GIAO_TRINH_A1, Phần 0 và Chủ đề 1 đã nhập), bài tập GIẢ
    gắn vào vài bài để xem luật khoá. Ô chọn: chưa chọn bản / chưa xếp lớp / đang học chủ đề 1, VIP, Junior. */
+const BT_KB = [["a1ce0106z04j", "Un message de Camille"], ["a1ce0207204k", "Peux-tu m'aider ?"], ["gta1kbdoc4tp", "Le marché de nuit"], ["gta1kbdocdotp", "Bài đo Đọc"]].map(([id, title]) => ({ id, level: "A1", title, questions: [{}, {}, {}] }));
 const BT_GT = ["gt-xl", "gt-chao-1", "gt-chao-2", "gt-kt1"].map((id) => ({ id, level: "A1", title: { "gt-xl": "Test de positionnement (40 questions)", "gt-chao-1": "Saluer et prendre congé : associer", "gt-chao-2": "Tu ou vous ? Choisir la bonne formule", "gt-kt1": "Évaluation du thème 1" }[id], questions: [{}, {}, {}] }));
 function gtThu() {
   const gt = structuredClone(GIAO_TRINH_A1);
@@ -1561,6 +1563,7 @@ function BaiDocThu() {
 function GiaoTrinhThu() {
   const [kieu, setKieu] = useState("dang");
   const [vip, setVip] = useState(false);
+  const [toiKhoi, setToiKhoi] = useState(false);   // 25/12: bắt đầu ở « khoi » để xem Khối B đã mở
   const [jr, setJr] = useState(false);
   const [moHet, setMoHet] = useState(false);
   const [xongHet, setXongHet] = useState(false);   // 17/12: thẻ chúc mừng + chứng nhận cả Giáo trình A1   // đọc xong cả Chủ đề 1: để thử bài nhỏ ở mọi bài (10/12)
@@ -1570,7 +1573,7 @@ function GiaoTrinhThu() {
   const du = {
     chua: { hocVien: null, daDoc: new Set(), tuDanhGia: {} },
     xepLop: { hocVien: { doi_tuong: dt, bat_dau_tu: null }, daDoc: new Set(p0.slice(0, 7)), tuDanhGia: {} },
-    dang: { hocVien: { doi_tuong: dt, bat_dau_tu: "a1-cd1" }, daDoc: new Set([...p0, "a1-cd1-khoi-dong", ...(moHet ? gt.chang[0].chuDe[0].bai.map((b) => b.ma) : []), ...(xongHet ? gt.chang.flatMap((ch) => ch.chuDe.flatMap((c) => c.bai.map((b) => b.ma))) : [])]), tuDanhGia: {} },
+    dang: { hocVien: { doi_tuong: dt, bat_dau_tu: toiKhoi ? "khoi" : "a1-cd1" }, daDoc: new Set([...p0, "a1-cd1-khoi-dong", ...(moHet ? gt.chang[0].chuDe[0].bai.map((b) => b.ma) : []), ...(xongHet ? gt.chang.flatMap((ch) => ch.chuDe.flatMap((c) => c.bai.map((b) => b.ma))) : [])]), tuDanhGia: {} },
   }[kieu];
   const hist = kieu === "dang" ? { "gt-xl": { best: 14, max: 40, tries: 1, at: 1 }, "gt-chao-1": { best: 8, max: 10, tries: 1, at: 2 }, ...(moHet ? { "gt-chao-2": { best: 9, max: 10, tries: 1, at: 3 }, "gt-kt1": { best: 17, max: 20, tries: 1, at: 4 } } : {}) } : {};
   return (
@@ -1580,6 +1583,7 @@ function GiaoTrinhThu() {
           <label key={k} className="flex items-center gap-1.5"><input type="radio" checked={kieu === k} onChange={() => { try { sessionStorage.removeItem("mcf-gt-a1"); } catch { /* bỏ qua */ } setKieu(k); }} /> {ten}</label>
         ))}
         <label className="flex items-center gap-1.5"><input type="checkbox" checked={vip} onChange={(e) => setVip(e.target.checked)} /> VIP</label>
+        <label className="flex items-center gap-1.5"><input type="checkbox" checked={toiKhoi} onChange={(e) => setToiKhoi(e.target.checked)} /> Mở Khối B</label>
         <label className="flex items-center gap-1.5"><input type="checkbox" checked={jr} onChange={(e) => setJr(e.target.checked)} /> Junior</label>
         <label className="flex items-center gap-1.5"><input type="checkbox" checked={moHet} onChange={(e) => setMoHet(e.target.checked)} /> Đã đọc cả Chủ đề 1</label>
         <label className="flex items-center gap-1.5"><input type="checkbox" checked={xongHet} onChange={(e) => setXongHet(e.target.checked)} /> Xong cả giáo trình</label>
@@ -1590,7 +1594,7 @@ function GiaoTrinhThu() {
         }} className="cursor-pointer rounded-full border-0 bg-primary px-3 py-1 font-sans text-xs font-extrabold text-on-primary">Xem lại hiệu ứng mở khoá</button>
       </div>
       {xongHet && <div className="mb-5"><MungXongA1 thu={{ ma: "FR-A1-7K2M9Q", phut: 4110 }} chuDe={gt.chang.flatMap((ch) => ch.chuDe.map((x) => ({ ma: x.ma, ten: x.ten, tenVi: x.tenVi })))} /></div>}
-      <GiaoTrinhA1 key={kieu + dt + moHet + xongHet} gt={gt} exercises={BT_GT} hist={hist} biKhoa={() => false} laVip={vip} duLieu={du} onMoBai={(ex) => alert("Mở bài: " + ex.title)} />
+      <GiaoTrinhA1 key={kieu + dt + moHet + xongHet + toiKhoi} onOnKyNang={() => alert("Ôn theo kỹ năng")} gt={gt} exercises={[...BT_GT, ...BT_KB]} hist={hist} biKhoa={() => false} laVip={vip} duLieu={du} onMoBai={(ex) => alert("Mở bài: " + ex.title)} />
     </div>
   );
 }

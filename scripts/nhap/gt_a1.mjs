@@ -19,6 +19,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { toRows } from "../../src/shared/exerciseMap.js";
 import { themBienThe, themBuoi } from "./bienTheGT.mjs";
+import { MAU_TIN, cauMauTin, DE_DO, cauDeDo } from "./khoiB_doc.mjs";
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "giao-trinh");
 const docNguon = (ten) => {
@@ -2134,6 +2135,26 @@ function kiemTraChang(n, nguon, dapCua, loiP3, bang) {
       [["À la piscine", "la piscine", "piscine", "à la piscine de Brest", "à Brest"], ["Six heures", "6 heures", "6 h", "6h", "pendant six heures", "pendant 6 heures"], ["13 ans", "13", "treize ans", "Elle a 13 ans"], { c: ["Aux bras.", "Aux jambes.", "Au dos."] }, { c: ["Il a pris des photos.", "Il a nagé deux kilomètres.", "Il a joué du piano."] }, ["Mardi", "mardi prochain", "le mardi"], { c: ["Un concert.", "Un tournoi de natation.", "Un voyage."] }],
     ],
   }), P3, { TP: "Activités et prix", JR: "Prix" });
+}
+
+/* ── Khối B, kỹ năng Đọc (25/12): soạn ở khoiB_doc.mjs ── */
+{
+  const gio = (h, m) => { const ra = m ? [`${h} h ${m}`, `${h}h${m}`, `${h} h${m}`, `${h}h ${m}`, `${h} heures ${m}`, `${h}:${m}`] : [`${h} h`, `${h}h`, `${h} heures`]; return [...ra, ...ra.map((x) => "à " + x)]; };
+  const tien = (e) => [`${e} €`, `${e}€`, `${e} euros`, `${e}`];
+  const tang = (so, chu) => [`Au ${chu} étage`, `${chu} étage`, `au ${so} étage`, `${so} étage`, chu, `au ${chu}`, so, `au ${so}`];
+  const TEN_DT = { TP: "tout public", JR: "Junior" }, tin = cauMauTin({ gio, tien }), do_ = cauDeDo({ gio, tien, tang, I8 });
+  const cau = (p, x) => (Array.isArray(x) ? dien(p, x) : x.h ? qcmHinh(p, x.h, 0) : qcmXoay(p, x.c, 0));
+  for (const dt of ["TP", "JR"]) {
+    const d = dt.toLowerCase(), m = MAU_TIN[dt];
+    them({ id: `gta1kbdoc4${d}`, bai: "a1-kb-doc-4", dt, ten: `Khối B · Đọc: ${m.ten}`, consigne: "Lisez l'article et répondez en quelques mots. Chỉ viết thông tin được hỏi, không cần viết cả câu.",
+      van: `<p><em>${m.van[0]}</em></p><p>${m.van[1]}</p>`, cau: () => tin[dt].map(([p, x]) => cau(p, x)) });
+    them({ id: `gta1kbdocdo${d}`, bai: "a1-kb-doc-do", dt, ten: `Khối B · Bài đo Đọc (${TEN_DT[dt]})`, timeLimit: 30,
+      consigne: "Répondez aux questions en cochant la bonne réponse ou en écrivant l'information demandée. Bốn tài liệu ở trên, 30 phút cho cả phần.",
+      van: DE_DO[dt].map(([s, v, hinh], k) => `<p><strong>Document ${k + 1}.</strong> <em>${s}</em></p><p>${v}</p>${hinh || ""}`).join(""),
+      cau: () => do_[dt].flatMap((ds, k) => ds.map(([p, x]) => cau(`Document ${k + 1}. ${p}`, x))) });
+    const diem = BAI.at(-1).questions.reduce((n, q) => n + (q.heSo || 1), 0);
+    if (diem !== 25) throw new Error(`Bài đo Đọc ${dt}: ${diem} điểm, phải đủ 25`);
+  }
 }
 
 /* ── Tự kiểm ── */

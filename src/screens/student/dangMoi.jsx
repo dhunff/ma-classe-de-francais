@@ -87,7 +87,7 @@ export function DienPhieu({ q, value, onChange, readOnly }) {
 export function AnhLuaChon({ q, j }) {
   const src = q.optionImages?.[j];
   if (!src) return null;
-  return <img src={src} alt="" className={`block h-24 w-32 shrink-0 rounded-lg ${/icons8\.com/.test(src) ? "object-contain" : "object-cover"}`} />;
+  return <img src={src} alt="" className={`block h-24 w-32 shrink-0 rounded-lg ${/icons8\.com|\/kb-plan-/.test(src) ? "object-contain" : "object-cover"}`} />;
 }
 
 /* Câu trả lời dạng chữ cho bảng tóm tắt (giáo viên chấm, xem bài đã nộp). */

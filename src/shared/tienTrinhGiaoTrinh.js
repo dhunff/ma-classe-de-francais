@@ -144,17 +144,23 @@ export function tienTrinhGiaoTrinh(gt, ctx) {
   const duongXong = !chuoi.some((o) => o.tt === "hienTai" || o.tt === "khoa");
   const ktCuoi = changTom[changTom.length - 1]?.kiemTra;
   const moKhoi = batDau === "khoi" || (duongXong && !!ktCuoi && ktCuoi.tt === "xong");
-  const khoi = (k) => k && { ...k, tt: moKhoi ? "mo" : "khoa", bai: loc(k.bai).map((b) => ({ bai: b, ...tinhBai(b, c), tt: moKhoi ? "mo" : "khoa" })) };
+  const khoi = (k) => k && { ...k, tt: moKhoi ? "mo" : "khoa", bai: loc(k.bai).map((b) => {
+    /* Trong khối luyện tự do: bài nào cũng mở cùng lúc, không có « bài đang tới lượt ». */
+    const o = { bai: b, noi: { phan: "khoi", khoi: k.ma }, ...tinhBai(b, c) };
+    return { ...o, tt: !moKhoi ? "khoa" : o.sapCo ? "sapCo" : o.xong ? "xong" : "mo" };
+  }) };
+  const khoiB = khoi(gt.khoiB), khoiC = khoi(gt.khoiC);
+  const baiKhoi = [...(khoiB?.bai || []), ...(khoiC?.bai || [])];
 
   return {
     daXepLop,
     batDau,
     phan0: { ...gt.phan0, bai: p0 },
     chang: changTom,
-    khoiB: khoi(gt.khoiB),
-    khoiC: khoi(gt.khoiC),
+    khoiB,
+    khoiC,
     hienTai,
-    timBai: (ma) => chuoi.find((o) => o.bai.ma === ma) || p0.find((o) => o.bai.ma === ma) || null,
+    timBai: (ma) => chuoi.find((o) => o.bai.ma === ma) || p0.find((o) => o.bai.ma === ma) || baiKhoi.find((o) => o.bai.ma === ma) || null,
   };
 }
 
@@ -167,6 +173,11 @@ export const moDuoc = (o) => !!o && (o.tt === "xong" || o.tt === "hienTai" || o.
    chưa xong, xong rồi thì về bài đang chờ. Hết Phần 0 thì vào `hienTai` (nơi bài xếp lớp đã chọn).
    Trả null khi không còn gì để học. */
 export function baiKeSau(r, ma) {
+  /* Khối B, C: bài sau trong khối, hết thì null (nơi gọi về trang khối). */
+  for (const k of [r.khoiB, r.khoiC]) {
+    const j = k?.bai.findIndex((o) => o.bai.ma === ma) ?? -1;
+    if (j >= 0) return k.bai.slice(j + 1).find(moDuoc) || null;
+  }
   const p0 = r.phan0.bai;
   const trongP0 = p0.some((o) => o.bai.ma === ma);
   const ds = trongP0 ? p0 : r.chang.flatMap((c) => [...c.chuDe.flatMap((x) => x.bai), ...(c.kiemTra ? [c.kiemTra] : [])]);

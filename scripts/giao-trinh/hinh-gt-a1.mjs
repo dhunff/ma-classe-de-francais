@@ -113,7 +113,30 @@ function cayMartin() {
     `<rect x="60" y="10" width="580" height="430" rx="14" fill="${NEN}"/>${g.join("")}</svg>\n`;
 }
 
+/* Bản đồ của bài đo Đọc, Khối B (25/12): đường ngang chính, hai đường dọc; đi từ ngôi sao sang phải.
+   `duong` là các điểm của đường đi vẽ đỏ (chỉ ở phương án trả lời). */
+function banDo(nhan, duong) {
+  const O = [[50, 30, 180], [290, 30, 210], [560, 30, 210], [50, 290, 180], [290, 290, 210], [560, 290, 210]];
+  const pho = (d) => `<path d="${d}" fill="none" stroke="#CBD5E1" stroke-width="44" stroke-linecap="round"/>`;
+  const nha = O.map(([x, y, w], i) => `<rect x="${x}" y="${y}" width="${w}" height="160" rx="12" fill="${nhan[i] ? "#EEF2FF" : "#F8FAFC"}" stroke="#94A3B8" stroke-width="2"/>` +
+    (nhan[i] ? `<text x="${x + w / 2}" y="${y + 91}" text-anchor="middle" font-size="32" font-weight="700" fill="#0F172A">${nhan[i]}</text>` : "")).join("");
+  const di = duong ? `<path d="M${duong.map((p) => p.join(" ")).join("L")}" fill="none" stroke="#DC2626" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${duong.at(-1)[0]}" cy="${duong.at(-1)[1]}" r="17" fill="#DC2626"/>` : `<path d="M66 240h54m-16-14 16 14-16 14" fill="none" stroke="#DC2626" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="800" height="480" font-family="Arial, Helvetica, sans-serif" role="img" aria-label="Plan du quartier"><rect width="800" height="480" fill="#fff"/>` +
+    pho("M30 240H770") + pho("M260 24V456") + pho("M530 24V456") + nha + di + `<text x="34" y="256" text-anchor="middle" font-size="50" fill="#DC2626">★</text></svg>\n`;
+}
+const NHAN_TP = ["hôtel", "boulangerie", "", "poste", "banque", ""], NHAN_JR = ["piscine", "mairie", "", "parc", "", "cinéma"];
+const DI = { trai1: [[34, 240], [260, 240], [260, 110]], phai1: [[34, 240], [260, 240], [260, 370]], trai2: [[34, 240], [530, 240], [530, 110]], phai2: [[34, 240], [530, 240], [530, 370]] };
+
 const HINH = {
+  // Khối B, bài đo Đọc: bản đồ của tài liệu 2 và ba phương án đường đi (đường đúng: tp-b, jr-c)
+  "kb-plan-tp": banDo(NHAN_TP),
+  "kb-plan-tp-a": banDo(NHAN_TP, DI.phai2),
+  "kb-plan-tp-b": banDo(NHAN_TP, DI.trai2),
+  "kb-plan-tp-c": banDo(NHAN_TP, DI.trai1),
+  "kb-plan-jr": banDo(NHAN_JR),
+  "kb-plan-jr-a": banDo(NHAN_JR, DI.trai1),
+  "kb-plan-jr-b": banDo(NHAN_JR, DI.phai2),
+  "kb-plan-jr-c": banDo(NHAN_JR, DI.phai1),
   // Kiểm tra giữa chặng 1, Đọc bài 2
   "kt1-tp-a": motNguoi({ ten: "homme grand, cheveux bruns, barbe, manteau gris, sac à dos noir", cao: 1, toc: "ngan", mauToc: "nau", rau: true, ao: "xam", baLo: true }),
   "kt1-tp-b": motNguoi({ ten: "homme grand, chauve, manteau gris", cao: 1, toc: "hoi", ao: "xam" }),
