@@ -1299,7 +1299,7 @@ export function PhanThi({ section, attemptId, attemptTheoBai = {}, answers, setA
       {phongNoi ? (
         <div className={manRong ? "mcf-scroll flex min-h-0 flex-1 flex-col overflow-y-auto" : ""}>
           <OralExamStageController key={ex.id} ex={ex} cap={ex.level} khoa={`${examId}:${ex.id}`} examId={examId} attemptId={attemptTheoBai[ex.id] ?? attemptId}
-            xemThu={xemThu} khongGio={khongGio} onGio={setGioNoi} nopRef={nopNoiRef} onHet={() => nopNgay(true)} zoom={zoom}
+            xemThu={xemThu} giamSat={cheDo === "cuc_cang"} khongGio={khongGio} onGio={setGioNoi} nopRef={nopNoiRef} onHet={() => nopNgay(true)} zoom={zoom}
             doRong={doRong} setDoRong={(v, luu) => { if (luu) { setChiaTam(null); setCfg({ chia: v }); } else setChiaTam(v); }}
             ghiCau={(cauId, giay) => (xemThu ? null : <GhiAmBaiNoi gon nhanXet={false} examId={examId} exerciseId={ex.id} cauId={cauId} gioiHanGiay={giay} escHuy={escHuy} />)}
             {...(apiGiamKhao ? { api: apiGiamKhao } : {})} {...(luuTep ? { luuTep } : {})} />

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Shuffle, Hourglass, Check, ArrowRight, Lock, MessagesSquare, Loader2, RotateCcw } from "lucide-react";
+import { Shuffle, Hourglass, Check, ArrowRight, Lock, FileText, ChevronDown, Mic, MessagesSquare, Loader2, RotateCcw } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { phat } from "../../shared/amThanh.js";
 import { DAU, chenKyTu } from "../../shared/BangDauPhap.jsx";
@@ -89,7 +89,7 @@ function GiayNhapNoi({ chu, setChu, cao }) {
   );
 }
 
-export default function OralExamStageController({ ex, cap, khoa, examId, attemptId, xemThu = false, khongGio = false, onGio, nopRef, onHet, ghiCau = null, zoom, doRong, setDoRong, api = goiMacDinh, luuTep }) {
+export default function OralExamStageController({ ex, cap, khoa, examId, attemptId, xemThu = false, giamSat = false, khongGio = false, onGio, nopRef, onHet, ghiCau = null, zoom, doRong, setDoRong, api = goiMacDinh, luuTep }) {
   const bt = ex.bocTham;
   const kh = useMemo(() => lapKeHoach(cap, bt), [cap, bt]);
   const k = khoaBoc(khoa);
@@ -170,7 +170,13 @@ export default function OralExamStageController({ ex, cap, khoa, examId, attempt
     return (
       <section key={p.so} data-phan={p.so} className={`border-[1.5px] border-solid bg-white p-4 ${dang || !phan ? "border-[#111]" : "border-[#bbb]"}`}>
         <h3 className="m-0 text-[15px] font-bold text-[#111]">{p.ten}</h3>
-        {p.bt == null && <p className="m-0 mt-1 text-[14.5px] text-[#444]">{tr("Không có tờ đề: nghe giám khảo hỏi rồi trả lời.", "Pas de document : écoutez l'examinateur et répondez.", "No sheet: listen to the examiner and answer.")}</p>}
+        {/* Phỏng vấn cá nhân: như thi thật, KHÔNG in trước câu hỏi nào. */}
+        {p.bt == null && (
+          <div data-phong-van className="mt-3 flex items-center gap-4">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full border-[1.5px] border-solid border-[#111]"><Mic size={20} aria-hidden /></span>
+            <p className="m-0 text-[16px] leading-snug text-[#222]"><strong className="block text-[17px]">{tr("Phần phỏng vấn cá nhân", "Entretien personnel", "Personal interview")}</strong>{tr("Lắng nghe câu hỏi của giám khảo và trả lời tự nhiên.", "Écoutez les questions de l'examinatrice et répondez naturellement.", "Listen to the examiner's questions and answer naturally.")}</p>
+          </div>
+        )}
         {ph?.cachLam && <p lang="fr" className="m-0 mt-1 text-[14px] italic text-[#444]">{ph.cachLam}</p>}
         {p.the && (
           <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
@@ -311,11 +317,7 @@ export default function OralExamStageController({ ex, cap, khoa, examId, attempt
   const [tl, setTl] = useState(-1);
   const phaiNoi = () => (
     <div className="grid gap-4">
-      <div className="flex items-baseline justify-between gap-3 border-0 border-b-[1.5px] border-solid border-[#111] pb-2">
-        <h2 className="m-0 text-[20px] font-bold leading-tight">{tenPhan(phan)}</h2>
-        {con != null && <span className={`text-[26px] font-bold tabular-nums ${con <= 30 ? "text-[#c00]" : ""}`}>{mmss(con)}</span>}
-      </div>
-      <BanGiamKhao key={`${st.attempt ?? ""}:${phan.so}`} phan={phan} de={phan.bt == null ? null : phan.the ? { the: st.the } : { ma: st.chon[phan.bt] }}
+      <BanGiamKhao key={`${st.attempt ?? ""}:${phan.so}`} phan={phan} ten={tenPhan(phan)} con={con} giamSat={giamSat} de={phan.bt == null ? null : phan.the ? { the: st.the } : { ma: st.chon[phan.bt] }}
         attemptId={attemptId} api={api} bang={bang} daCo={st.phien[phan.so]} hetGio={het} xemThu={xemThu} onBan={onBan} onXong={xongPhan} nhanTiep={nhanTiep}
         onLuot={(v) => { if (v.luot.length || v.thu) doi((s) => ({ ...s, phien: { ...s.phien, [phan.so]: v } })); }}
         cauHoiSan={hoiSan?.length > 0 && ghiCau ? (
@@ -345,19 +347,31 @@ export default function OralExamStageController({ ex, cap, khoa, examId, attempt
   /* ── Hai cột ── */
   const rong = useManRong(1024);
   const khungRef = useRef(null);
-  const [tab, setTab] = useState("phai");
-  useEffect(() => { setTab(c.loai === "chuanBi" || c.loai === "sanSang" ? "trai" : "phai"); }, [st.i]); // eslint-disable-line react-hooks/exhaustive-deps
+  /* Điện thoại: đạo cụ là ngăn thu gọn ở trên, bàn đối đáp ở dưới. Lúc chuẩn bị thì mở sẵn, lúc nói thì gọn lại. */
+  const [moDaoCu, setMoDaoCu] = useState(false);
+  useEffect(() => { setMoDaoCu(c.loai === "chuanBi" || c.loai === "sanSang"); }, [st.i]); // eslint-disable-line react-hooks/exhaustive-deps
+  const deNay = phan && deCua(phan)?.html;
+  const tomDaoCu = deNay ? deNay.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() : "";
+  const nhay = (ten) => khungRef.current?.querySelector(`[data-muc="${ten}"]`)?.scrollIntoView({ block: "start", behavior: "smooth" });
   if (c.loai === "boc") return <div className="grid gap-0">{day}{manBoc()}</div>;
 
   const nhapBenTrai = c.loai === "noi" || c.loai === "docNhanh" || c.loai === "xong";
   const cotTrai = (
-    <div className="grid gap-4 px-5 py-6 sm:px-8" style={zoom}>
-      <h2 className="m-0 text-[20px] font-bold leading-tight">{nhapBenTrai ? tr("Tờ đề và dàn ý nháp của bạn", "Votre sujet et votre brouillon", "Your topic and notes") : tr("Tờ đề", "Votre sujet", "Your topic")}</h2>
+    <div data-muc="de" className="grid gap-4 px-5 py-6 sm:px-8" style={zoom}>
+      {rong && <h2 className="m-0 text-[20px] font-bold leading-tight">{nhapBenTrai ? tr("Tờ đề và dàn ý nháp của bạn", "Votre sujet et votre brouillon", "Your topic and notes") : tr("Tờ đề", "Votre sujet", "Your topic")}</h2>}
+      {/* Cả hai luôn nằm trong cột; hai nút này chỉ cuộn tới nhanh khi tờ đề dài. */}
+      {nhapBenTrai && (
+        <div className="sticky top-0 z-[5] -mx-1 flex gap-2 bg-white px-1 py-1.5">
+          {[["de", tr("Đạo cụ phần thi", "Supports", "Materials")], ["nhap", tr("Giấy nháp", "Brouillon", "Notes")]].map(([ma, nhan]) => (
+            <button key={ma} type="button" onClick={() => nhay(ma)} className="cursor-pointer rounded-none border border-solid border-[#999] bg-white px-3 py-1.5 text-[13.5px] font-bold text-[#111] hover:border-[#111]">{nhan}</button>
+          ))}
+        </div>
+      )}
       {/* Lời dặn chung chỉ hiện khi không có phần nào phải giữ kín (B2, C1). */}
       {ex.consigne && kin.length === 0 && kh.phan.length === 1 && <VanBanToSang key={`cs:${khoa}`} exId={vungCua(khoa, 0, "cs")} ben nhom html={ex.consigne} className="text-[15px] leading-snug text-[#333] [&_p]:m-0 [&_p+p]:mt-2" />}
       {(c.loai === "docNhanh" ? dsDe.filter((p) => p.so !== phan.so) : dsDe).map(TheDe)}
       {nhapBenTrai && (
-        <section>
+        <section data-muc="nhap" className="scroll-mt-14">
           <h3 className="m-0 mb-2 text-[16px] font-bold">{tr("Giấy nháp", "Brouillon", "Scratch paper")}</h3>
           <GiayNhapNoi chu={chu} setChu={setChu} />
         </section>
@@ -369,28 +383,31 @@ export default function OralExamStageController({ ex, cap, khoa, examId, attempt
       {c.loai === "chuanBi" || c.loai === "sanSang" ? phaiChuanBi() : c.loai === "docNhanh" ? phaiDocNhanh() : c.loai === "noi" ? phaiNoi() : phaiXong()}
     </div>
   );
-  const benPhai = c.loai === "chuanBi" || c.loai === "sanSang" ? tr("Giấy nháp", "Brouillon", "Notes") : tr("Giám khảo", "Examinateur", "Examiner");
 
   /* MỘT cây cho cả hai bố cục: xoay máy hay kéo cửa sổ qua 1024px không được dựng lại bàn giám khảo (mất câu
-     đang nói). Điện thoại là hai mặt của cùng một bàn: mặt kia chỉ bị ẩn, nên chữ, vết bút, phiên nói còn nguyên. */
+     đang nói). Ngăn đạo cụ trên điện thoại chỉ bị ẩn, nên chữ nháp và vết bút còn nguyên. */
   const cot = `de-giay min-w-0 ${rong ? "mcf-scroll overflow-y-auto" : ""}`;
   return (
     <div className={rong ? "flex min-h-0 flex-1 flex-col" : ""}>
       {day}
       {!rong && (
-        <div key="tab" role="tablist" className="sticky top-14 z-10 grid grid-cols-2 border-0 border-b border-solid border-[#bbb] bg-white">
-          {[["trai", tr("Tờ đề", "Sujet", "Topic")], ["phai", benPhai]].map(([ma, ten]) => (
-            <button key={ma} type="button" role="tab" aria-selected={tab === ma} onClick={() => setTab(ma)}
-              className={`cursor-pointer border-0 border-b-[3px] border-solid bg-transparent py-3 text-[15px] font-bold ${tab === ma ? "border-[#111] text-[#111]" : "border-transparent text-[#777]"}`}>
-              {ten}{con != null && ma === "phai" ? <span className="ml-1.5 tabular-nums">{mmss(con)}</span> : null}
-            </button>
-          ))}
+        <div key="dao-cu" className="sticky top-14 z-10 border-0 border-b-[1.5px] border-solid border-[#111] bg-white">
+          <button type="button" aria-expanded={moDaoCu} onClick={() => setMoDaoCu((v) => !v)} className="flex w-full cursor-pointer items-center gap-3 border-0 bg-transparent px-4 py-3 text-left text-[#111]">
+            <FileText size={18} className="shrink-0" aria-hidden />
+            <span className="min-w-0 flex-1"><span className="block text-[15px] font-bold">{tr("Đạo cụ và giấy nháp", "Supports et brouillon", "Materials and notes")}</span>
+              {!moDaoCu && tomDaoCu && <span lang="fr" className="block truncate text-[13.5px] text-[#555]">{tomDaoCu}</span>}</span>
+            <ChevronDown size={18} className={`shrink-0 transition-transform ${moDaoCu ? "rotate-180" : ""}`} aria-hidden />
+          </button>
+          {/* A1 phần 2: thẻ từ khoá luôn trong tầm tay, không phải mở ngăn. */}
+          {!moDaoCu && c.loai === "noi" && phan.the && (
+            <div className="grid grid-cols-3 gap-1.5 px-4 pb-3">{(st.the ?? []).map((x) => { const roi = st.daHoi.includes(x); return <button key={x} type="button" lang="fr" aria-pressed={roi} onClick={() => doiHoi(x)} className={`min-h-10 cursor-pointer truncate rounded-none border border-solid px-1.5 text-[14px] font-bold ${roi ? "border-[#15803d] bg-[#f0fdf4] text-[#15803d]" : "border-[#111] bg-white text-[#111]"}`}>{roi ? "✓ " : ""}{x}</button>; })}</div>
+          )}
         </div>
       )}
       <div key="ban" ref={khungRef} className={rong ? "flex min-h-0 flex-1" : ""}>
-        <article key="trai" className={cot} hidden={!rong && tab !== "trai"} style={rong ? { width: `${doRong}%` } : undefined}>{cotTrai}</article>
+        <article key="trai" className={`${cot} ${!rong && c.loai === "noi" ? "max-h-[50dvh] overflow-y-auto border-0 border-b-[1.5px] border-solid border-[#111]" : ""}`} hidden={!rong && !moDaoCu} style={rong ? { width: `${doRong}%` } : undefined}>{cotTrai}</article>
         {rong && <VachKeo key="vach" giaTri={doRong} khungRef={khungRef} onDoi={setDoRong} />}
-        <article key="phai" className={`${cot} ${rong ? "flex-1" : ""}`} hidden={!rong && tab !== "phai"}>{cotPhai}</article>
+        <article key="phai" className={`${cot} ${rong ? "flex-1" : ""}`} >{cotPhai}</article>
       </div>
     </div>
   );

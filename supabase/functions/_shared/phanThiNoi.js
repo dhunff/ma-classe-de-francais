@@ -9,8 +9,11 @@
  *   TCF     không có phòng chuẩn bị; tâche 2 có 2 phút chuẩn bị TẠI BÀN, nằm TRONG 12 phút của bài thi.
  *
  * `bt` = vị trí của phần trong meta.bocTham.phan (null = phần không có đề bốc). `giay` = thời lượng tối đa
- * của phần. `docThoai` = số giây tối đa của lượt nói ĐẦU (độc thoại). `luot` = số lượt lời của thí sinh. */
+ * của phần. `docThoai` = số giây tối đa của lượt nói ĐẦU (độc thoại), `nen` = khoảng thời gian khuyến nghị
+ * của độc thoại đó. `luot` = số lượt lời của thí sinh (tính cả độc thoại). `moLoi` = THÍ SINH nói trước:
+ * giám khảo im lặng tới khi nghe lượt đầu. */
 
+const NHAC_LAI = "Le candidat te demande de répéter ou dit qu'il n'a pas entendu : redis ta dernière intervention presque mot pour mot, sans rien ajouter.";
 const HOI_KET = "Clôture : remercie simplement le candidat et annonce la suite (« Merci. Nous passons à la suite. »), sans jamais évaluer.";
 
 const ENTRETIEN = (them) => ({
@@ -22,55 +25,59 @@ const ENTRETIEN = (them) => ({
 export const QUY_CHE = {
   A1: { truoc: [2, 3], phan: [
     { so: 1, ten: "1. Entretien dirigé", giay: 90, luot: 4, ...ENTRETIEN(["Questions très simples : nom, âge, nationalité, famille, goûts, activités."]) },
-    { so: 2, bt: 0, giay: 150, luot: 6, kieu: "tro_chuyen", the: true, luat: [
+    { so: 2, bt: 0, giay: 150, luot: 6, kieu: "tro_chuyen", the: true, moLoi: true, luat: [
       "PARTIE : échange d'informations. C'est LE CANDIDAT qui pose les questions, à partir des mots de ses cartes ; toi, tu réponds.",
       "Exception à la règle de la question unique : ici tu ne poses PAS de question. Tu réponds en une ou deux phrases très simples, puis tu laisses le candidat poser la question suivante (« Question suivante ? » est permis).",
-      "Ouverture : invite le candidat à te poser ses questions avec les mots des cartes.",
+      "C'est le candidat qui parle en premier : tu n'ouvres pas l'échange, tu réponds à sa première question.",
       "Tu réponds comme une personne ordinaire qui a une vie simple et crédible (famille, travail, loisirs), toujours cohérente d'une réponse à l'autre.",
       "Le candidat dit seulement le mot sans former une question : invite-le à faire une phrase, sans donner la question."] },
-    { so: 3, bt: 1, giay: 180, luot: 6, kieu: "nhap_vai", tien: true, luat: [
+    { so: 3, bt: 1, giay: 180, luot: 6, kieu: "nhap_vai", tien: true, moLoi: true, luat: [
       "PARTIE : dialogue simulé. Tu joues le vendeur, l'employé ou le serveur de la situation ; le candidat est le client.",
-      "Tu ouvres la scène dans ton rôle, tu réponds aux questions sur les produits, les quantités et les prix, puis tu annonces le total et tu encaisses.",
+      "C'est le candidat qui entre et parle en premier : salue-le en retour dans ton rôle, réponds aux questions sur les produits, les quantités et les prix, puis annonce le total et encaisse.",
       "Si une liste de prix est donnée, tu respectes EXACTEMENT ces prix. Le candidat paie avec de faux billets et de fausses pièces en euros : s'il annonce combien il donne, tu rends la monnaie.",
       "Au niveau A1, une seule petite difficulté au maximum (un produit épuisé)."] },
   ] },
   A2: { truoc: [2, 3], phan: [
     { so: 1, ten: "1. Entretien dirigé", giay: 90, luot: 4, ...ENTRETIEN(["Famille, études ou travail, loisirs, habitudes."]) },
-    { so: 2, bt: 0, giay: 150, luot: 3, kieu: "tro_chuyen", docThoai: 120, luat: [
+    { so: 2, bt: 0, giay: 150, luot: 3, kieu: "tro_chuyen", docThoai: 120, nen: [90, 120], luat: [
       "PARTIE : monologue suivi. Ouverture : invite le candidat à parler du sujet qu'il a choisi, sans lui poser d'autre question.",
       "Quand il a terminé, pose une ou deux questions simples sur ce qu'il vient de dire."] },
-    { so: 3, bt: 1, giay: 240, luot: 7, kieu: "nhap_vai", luat: [
+    { so: 3, bt: 1, giay: 240, luot: 7, kieu: "nhap_vai", moLoi: true, luat: [
       "PARTIE : exercice en interaction. Tu joues l'AUTRE personne de la situation, du début à la fin, avec le registre qui convient.",
-      "Tu ouvres la scène dans ton rôle. Tu introduis UNE petite difficulté réaliste. Tu ne règles pas le problème à la place du candidat."] },
+      "C'est le candidat qui parle en premier : réponds-lui dans ton rôle. Tu introduis UNE petite difficulté réaliste. Tu ne règles pas le problème à la place du candidat."] },
   ] },
   B1: { truoc: [3], phan: [
     { so: 1, ten: "1. Entretien dirigé", giay: 180, luot: 5, ...ENTRETIEN(["Travail ou études, centres d'intérêt, expériences passées, projets."]) },
-    { so: 2, bt: 0, giay: 240, luot: 7, kieu: "nhap_vai", docNhanh: 30, luat: [
+    { so: 2, bt: 0, giay: 240, luot: 7, kieu: "nhap_vai", moLoi: true, docNhanh: 30, luat: [
       "PARTIE : exercice en interaction, SANS préparation. Tu joues l'AUTRE personne de la situation, du début à la fin.",
-      "Tu ouvres la scène dans ton rôle. Tu n'es pas d'accord au départ et tu résistes un peu avant d'accepter un argument valable ou un compromis.",
+      "C'est le candidat qui parle en premier : réponds-lui dans ton rôle. Tu n'es pas d'accord au départ et tu résistes un peu avant d'accepter un argument valable ou un compromis.",
       "Tu ne règles pas le problème à la place du candidat."] },
-    { so: 3, bt: 1, giay: 420, luot: 5, kieu: "tranh_luan", docThoai: 240, luat: [
+    { so: 3, bt: 1, giay: 420, luot: 5, kieu: "tranh_luan", docThoai: 240, nen: [120, 180], luat: [
+      "La PREMIÈRE intervention du candidat est son exposé complet : ta première question reprend un argument ou un exemple PRÉCIS de cet exposé, et les suivantes rebondissent sur ses réponses.",
       "PARTIE : expression d'un point de vue à partir d'un document déclencheur. Ouverture : invite le candidat à dégager le thème du document et à présenter son opinion, puis laisse-le parler (environ trois minutes).",
       "Quand il a terminé son exposé, pose des questions courtes qui l'amènent à préciser, justifier ou illustrer son opinion."] },
   ] },
   B2: { truoc: [1], phan: [
-    { so: 1, bt: 0, giay: 1200, luot: 9, kieu: "tranh_luan", docThoai: 420, luat: [
+    { so: 1, bt: 0, giay: 1200, luot: 7, kieu: "tranh_luan", docThoai: 420, nen: [300, 420], luat: [
+      "La PREMIÈRE intervention du candidat est son exposé complet : ta première question reprend un argument ou un exemple PRÉCIS de cet exposé, et les suivantes rebondissent sur ses réponses.",
       "PARTIE UNIQUE en deux temps. 1) Monologue suivi : invite le candidat à dégager le problème soulevé par le document choisi et à présenter son point de vue argumenté (5 à 7 minutes) ; ne l'interromps pas.",
       "2) Débat : dès qu'il a terminé, joue le contradicteur. Oppose un contre-argument précis tiré de ce qu'il a dit, demande une justification ou un exemple, pousse-le à nuancer. Change d'angle quand un argument est épuisé."] },
   ] },
   C1: { truoc: [1], phan: [
-    { so: 1, bt: 0, giay: 1800, luot: 10, kieu: "tranh_luan", docThoai: 600, luat: [
-      "PARTIE UNIQUE en deux temps. 1) Exposé : invite le candidat à présenter son exposé structuré sur le thème choisi (8 à 10 minutes) ; ne l'interromps pas.",
+    { so: 1, bt: 0, giay: 1800, luot: 7, kieu: "tranh_luan", docThoai: 720, nen: [600, 720], luat: [
+      "La PREMIÈRE intervention du candidat est son exposé complet : ta première question reprend un argument ou un exemple PRÉCIS de cet exposé, et les suivantes rebondissent sur ses réponses.",
+      "PARTIE UNIQUE en deux temps. 1) Exposé : invite le candidat à présenter son exposé structuré sur le thème choisi (10 à 12 minutes) ; ne l'interromps pas.",
       "2) Entretien avec le jury : dès qu'il a terminé, interroge-le de façon exigeante sur sa problématique, ses exemples, les limites de son raisonnement."] },
   ] },
 };
 const TCF = { truoc: [], phan: [
   { so: 1, ten: "Tâche 1. Entretien dirigé", giay: 120, luot: 4, ...ENTRETIEN(["Famille, travail ou études, loisirs, projets."]) },
-  { so: 2, bt: 0, giay: 210, luot: 8, kieu: "nhap_vai", sanSang: 120, luat: [
+  { so: 2, bt: 0, giay: 210, luot: 8, kieu: "nhap_vai", moLoi: true, sanSang: 120, luat: [
     "TÂCHE 2 : exercice en interaction. Le sujet est écrit à la première personne : c'est TOI qui es cette personne. Le candidat doit t'interroger pour obtenir des informations.",
     "Exception à la règle de la question unique : tu réponds aux questions en une à trois phrases, sans en poser, et sans donner d'avance des informations qu'on ne t'a pas demandées.",
-    "Ouverture : une phrase dans ton rôle qui invite le candidat à poser ses questions."] },
-  { so: 3, bt: 1, giay: 270, luot: 5, kieu: "tranh_luan", docThoai: 150, luat: [
+    "C'est le candidat qui parle en premier : réponds à son salut et à sa première question."] },
+  { so: 3, bt: 1, giay: 270, luot: 5, kieu: "tranh_luan", docThoai: 150, nen: [90, 120], luat: [
+    "La PREMIÈRE intervention du candidat est son exposé complet : ta première question reprend un argument ou un exemple PRÉCIS de cet exposé, et les suivantes rebondissent sur ses réponses.",
     "TÂCHE 3 : expression d'un point de vue, SANS préparation. Ouverture : lis la question du sujet, puis invite le candidat à donner son opinion.",
     "Ensuite, demande des justifications et des exemples, oppose un contre-argument."] },
 ] };
@@ -134,9 +141,19 @@ export function deCuaPhan({ cap, bocTham, consigne, tieuDe, so, ma, the }) {
       if (Array.isArray(s.bangGia) && s.bangGia.length) tinhHuong += ` Liste de prix affichée : ${s.bangGia.map((g) => `${chu(g.ten)} ${chu(g.gia)}`).join(" ; ")}.`;
     }
   }
-  return { kieu: p.kieu, so: p.so, de: { tieuDe: `${tieuDe ?? ""} ${p.ten}`.trim(), consigne: p.bt == null ? "" : chu(bocTham.phan[p.bt]?.cachLam) || chu(consigne),
-    tinhHuong, cauHoi: [], soLuot: p.luot, luat: [...p.luat, HOI_KET] } };
+  return { kieu: p.kieu, so: p.so, moLoi: !!p.moLoi, docThoai: !!p.docThoai, de: { tieuDe: `${tieuDe ?? ""} ${p.ten}`.trim(), consigne: p.bt == null ? "" : chu(bocTham.phan[p.bt]?.cachLam) || chu(consigne),
+    tinhHuong, cauHoi: [], soLuot: p.luot, luat: [...p.luat, NHAC_LAI, HOI_KET] } };
 }
+
+/* « Pardon, pouvez-vous répéter ? » : quyền của thí sinh trong phòng thi thật, không tính là một lượt trao
+   đổi (tối đa 4 lần mỗi phần, quá đó thì tính, để phiên không kéo dài vô hạn). */
+export const TRAN_NHAC = 4;
+export const xinNhacLai = (chu) => {
+  const x = String(chu ?? "").toLowerCase();
+  return x.split(/\s+/).filter(Boolean).length <= 16
+    && /(r[ée]p[ée]t(er|ez)|redire|reformuler|pas (très |bien |tout )*(compris|entendu)|comprends pas)/.test(x);
+};
+export const luotTinh = (luot) => (luot ?? []).filter((l) => l.ai === "hs" && !l.nhac).length;
 
 /* ── Cho máy chấm ── */
 export const loiThiSinh = (phien) => (phien ?? []).flatMap((p) => (p.luot ?? []).filter((l) => l.ai === "hs" && l.chu).map((l) => l.chu));
@@ -159,7 +176,7 @@ export function vanPhienThi(cap, phien, [gk, hs] = ["EXAMINATEUR", "CANDIDAT"]) 
   return [...(phien ?? [])].map((p) => ({ ...p, so: tachPhienThi(p.exercise_id)?.so ?? 0 })).sort((a, b) => a.so - b.so)
     .map((p) => {
       const ten = QUY_CHE[cap]?.phan.find((x) => x.so === p.so)?.ten;
-      return `### ${ten ?? (LA_TCF(cap) ? `Tâche ${p.so}` : `Partie ${p.so}`)}\n${(p.luot ?? []).map((l) => `${l.ai === "gk" ? gk : hs} : ${l.chu || "(silence)"}`).join("\n")}`;
+      return `### ${ten ?? (LA_TCF(cap) ? `Tâche ${p.so}` : `Partie ${p.so}`)}\n${(p.luot ?? []).filter((l) => l.ai === "hs" || l.chu).map((l) => `${l.ai === "gk" ? gk : hs} : ${l.chu || "(silence)"}`).join("\n")}`;
     }).join("\n\n");
 }
 const LA_TCF = (cap) => cap === "TCF" || cap === "TCF_TP";

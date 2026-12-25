@@ -113,13 +113,14 @@ const sach = (x) => String(x ?? "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, 
 
 /* Hội thoại thành văn bản cho mô hình. `luot` = [{ ai: "gk" | "hs", chu }]. */
 export function vanHoiThoai(luot) {
-  return (luot ?? []).map((l) => `${l.ai === "gk" ? "EXAMINATEUR" : "CANDIDAT"} : ${l.ai === "hs" && !l.chu ? "(silence)" : l.chu}`).join("\n");
+  /* Phòng thi: phần thí sinh mở lời thì lượt mở đầu của giám khảo để trống. */
+  return (luot ?? []).filter((l) => l.ai === "hs" || l.chu).map((l) => `${l.ai === "gk" ? "EXAMINATEUR" : "CANDIDAT"} : ${l.ai === "hs" && !l.chu ? "(silence)" : l.chu}`).join("\n");
 }
 
 /* Lời nhắc cho LƯỢT TIẾP THEO của giám khảo. `de` = { tieuDe, consigne, tinhHuong, cauHoi[] } (cauHoi là
    các câu của bài: với nhập vai là các bước, với trò chuyện là chủ đề gợi ý). */
 export function loiNhacGiamKhao({ cap, kieu, de, luot }) {
-  const soHs = (luot ?? []).filter((l) => l.ai === "hs").length;
+  const soHs = (luot ?? []).filter((l) => l.ai === "hs" && !l.nhac).length;
   const toiDa = soLuot(kieu, cap, de?.soLuot);
   const conLai = toiDa - soHs;
   const heThong = [

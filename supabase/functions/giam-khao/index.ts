@@ -13,7 +13,9 @@
  *
  * Từ 25/12 có thêm PHÒNG THI: `bat_dau { attemptId, phan, ma, the }` mở phiên cho MỘT phần của bài Nói
  * thi thử (khoá `thi~<attempt>~<phần>`, luật từng phần ở _shared/phanThiNoi.js). Phiên này không chấm ở đây:
- * cham-po / cham-tcf đọc các lượt lời rồi chấm cả bài.
+ * cham-po / cham-tcf đọc các lượt lời rồi chấm cả bài. Phần `moLoi` (đóng vai, thẻ từ khoá, TCF tâche 2):
+ * giám khảo im lặng, thí sinh nói lượt đầu. `luot { phienId, tiep: true }` = xin câu đáp cho lượt đã lưu mà
+ * lần trước giám khảo hỏng, để không bắt nói lại.
  *
  * ══ AN TOÀN ══
  * · Bài phải là bài luyện tập người gọi MỞ ĐƯỢC (can_open_exercise bằng chính JWT của họ), hoặc bài được
@@ -32,7 +34,7 @@ import { tranVip } from "../_shared/tranVip.ts";
 // @ts-ignore — JS thuần, dùng chung với trình duyệt và scripts/check-giamkhao.mjs
 import { kieuCuaBai, soLuot, TRAN_LUOT, loiNhacGiamKhao, kiemLoiGiamKhao, loiNhacChamPhien, tongPhien, tieuChiPhien } from "../_shared/giamKhao.js";
 // @ts-ignore
-import { deCuaPhan, khoaPhienThi, tachPhienThi, TIEN_TO_THI, noiMocTu } from "../_shared/phanThiNoi.js";
+import { xinNhacLai, luotTinh, TRAN_NHAC, deCuaPhan, khoaPhienThi, tachPhienThi, TIEN_TO_THI, noiMocTu } from "../_shared/phanThiNoi.js";
 // @ts-ignore
 import { gopDiemPO } from "../_shared/gopDiemPO.js";
 // @ts-ignore
@@ -138,7 +140,7 @@ Deno.serve(async (req) => {
     /* Tải lại trang giữa phần thi: trả lại phiên đang dở, không mở phiên mới. */
     const { data: cu } = await admin.from("giam_khao_phien").select("id, kieu, luot, trang_thai").eq("exercise_id", khoa).eq("user_id", userId).order("created_at").limit(1).maybeSingle();
     if (cu) return json(200, { ok: true, phienId: cu.id, kieu: cu.kieu, tiep: true, fin: cu.trang_thai !== "dang",
-      luot: (cu.luot ?? []).map(({ ai, chu }: any) => ({ ai, chu })) });
+      luot: (cu.luot ?? []).map(({ ai, chu, nhac }: any) => ({ ai, chu, ...(nhac ? { nhac } : {}) })) });
     const chon = { ma: than?.ma == null ? undefined : String(than.ma).slice(0, 40), the: Array.isArray(than?.the) ? than.the.slice(0, 10).map((x: unknown) => String(x).slice(0, 60)) : undefined };
     const d = await docDeThi(attemptId, so, chon);
     if (!d?.mo) return json(403, { ok: false, ma: "KHONG_MO_DUOC_BAI" });
@@ -150,7 +152,7 @@ Deno.serve(async (req) => {
         .like("exercise_id", TIEN_TO_THI + "%").gte("created_at", new Date(Date.now() - 24 * 3600_000).toISOString());
       if ((count ?? 0) >= HAN_MUC_THI) return json(429, { ok: false, ma: "HET_LUOT", han_muc: HAN_MUC_THI });
     }
-    const gk = await luotGiamKhao(d.cap, d.kieu, d.de, []);
+    const gk = d.moLoi ? { replique: "", audio: "" } : await luotGiamKhao(d.cap, d.kieu, d.de, []);
     if (!gk) return json(502, { ok: false, ma: "AI_TRA_LOI_LOI" });
     /* Mã đề đã bốc đi cùng lượt mở đầu: các lượt sau dựng lại đúng đề đó mà không cần client gửi lại. */
     const { data: ph, error } = await admin.from("giam_khao_phien")
@@ -211,15 +213,17 @@ Deno.serve(async (req) => {
   if (viec === "luot") {
     if (ph.trang_thai !== "dang") return json(409, { ok: false, ma: "PHIEN_DA_KET_THUC" });
     const luot: any[] = Array.isArray(ph.luot) ? ph.luot : [];
-    const soHs = luot.filter((l) => l.ai === "hs").length;
+    const soHs = luotTinh(luot);
+    const dapLai = !!thi && than?.tiep === true && luot[luot.length - 1]?.ai === "hs";
     const d: any = thi ? await docDeThi(thi.attemptId, thi.so, luot[0]?.chon ?? {}) : await docDe(ph.exercise_id);
     if (!d) return json(404, { ok: false, ma: "KHONG_THAY_BAI" });
     if (thi && !d.mo) return json(409, { ok: false, ma: "PHIEN_DA_KET_THUC" });
     const toiDa = soLuot(ph.kieu, ph.cap, d.de.soLuot);
-    if (soHs >= toiDa) return json(409, { ok: false, ma: "HET_LUOT_TRONG_PHIEN" });
+    if (soHs >= toiDa && !dapLai) return json(409, { ok: false, ma: "HET_LUOT_TRONG_PHIEN" });
 
     let chu = "", words: any[] | null = null, go = false;
-    if (typeof than?.audio === "string" && than.audio) {
+    if (dapLai) chu = String(luot[luot.length - 1].chu ?? "");
+    else if (typeof than?.audio === "string" && than.audio) {
       const duoi = String(than?.duoi ?? "webm").toLowerCase();
       if (!DUOI.has(duoi)) return json(400, { ok: false, ma: "DINH_DANG_KHONG_HO_TRO" });
       let bin: Uint8Array;
@@ -250,18 +254,19 @@ Deno.serve(async (req) => {
     if (!go && chu.length < 2) return json(422, { ok: false, ma: "KHONG_NGHE_RO" });
     if (go && chu.length < 1) return json(400, { ok: false, ma: "TRONG" });
 
-    const moi = [...luot, { ai: "hs", chu: chu.slice(0, thi ? 12000 : 3000), ...(go ? { go: true } : {}), ...(words ? { words: words.slice(0, thi ? 2500 : 1500) } : {}) }];
-    const het = moi.filter((l) => l.ai === "hs").length >= toiDa;
-    const gk = await luotGiamKhao(ph.cap, ph.kieu, d.de, moi.map(({ ai, chu }) => ({ ai, chu })));
+    const nhac = dapLai ? luot[luot.length - 1].nhac === true : !!thi && xinNhacLai(chu) && luot.some((l) => l.ai === "gk" && l.chu) && luot.filter((l) => l.nhac).length < TRAN_NHAC;
+    const moi = dapLai ? luot : [...luot, { ai: "hs", chu: chu.slice(0, thi ? 12000 : 3000), ...(nhac ? { nhac: true } : {}), ...(go ? { go: true } : {}), ...(words ? { words: words.slice(0, thi ? 2500 : 1500) } : {}) }];
+    const het = !nhac && luotTinh(moi) >= toiDa;
+    const gk = await luotGiamKhao(ph.cap, ph.kieu, d.de, moi.map(({ ai, chu, nhac }: any) => ({ ai, chu, nhac })));
     if (!gk) {
       /* Giám khảo hỏng: vẫn giữ lời thí sinh vừa nói để không mất lượt. */
       await admin.from("giam_khao_phien").update({ luot: moi, cap_nhat: new Date().toISOString() }).eq("id", ph.id);
       return json(502, { ok: false, ma: "AI_TRA_LOI_LOI", chep_loi: chu });
     }
-    const ketThuc = het || (gk.fin && moi.filter((l) => l.ai === "hs").length >= 3);
+    const ketThuc = het || (gk.fin && !nhac && luotTinh(moi) >= (d.docThoai ? 4 : 3)) /* độc thoại + ít nhất 3 câu hỏi */;
     const luotMoi = [...moi, { ai: "gk", chu: gk.replique }];
     await admin.from("giam_khao_phien").update({ luot: luotMoi, trang_thai: ketThuc ? "xong" : "dang", cap_nhat: new Date().toISOString() }).eq("id", ph.id);
-    return json(200, { ok: true, chep_loi: chu, replique: gk.replique, audio: gk.audio, fin: ketThuc });
+    return json(200, { ok: true, chep_loi: chu, replique: gk.replique, audio: gk.audio, fin: ketThuc, ...(nhac ? { nhac: true } : {}) });
   }
 
   // ── cham ──

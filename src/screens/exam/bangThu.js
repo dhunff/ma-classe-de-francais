@@ -39,6 +39,7 @@ export function useBangThu({ examId, exerciseId, tat = false, luuTep = luuBaiNoi
     };
     return {
       mo,
+      luong: () => x.luong,
       noi: async () => { await mo(); if (x.may.state === "paused") x.may.resume(); },
       nghi: () => { if (x.may?.state === "recording") x.may.pause(); },
       /* Nối đuôi nhau: cuối phần và lúc nộp có thể gọi gần như cùng lúc. */

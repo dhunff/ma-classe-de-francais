@@ -43,7 +43,7 @@ export const dangGhi = () => ["audio/webm;codecs=opus", "audio/webm", "audio/mp4
 export const duoiCua = (mime) => (/mp4/.test(mime) ? "mp4" : "webm");
 export const doc64 = (blob) => new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] ?? ""); r.readAsDataURL(blob); });
 
-export function phat(audio, ref) {
+function phat(audio, ref) {
   if (!audio) return;
   try { ref.current?.pause(); } catch { /* */ }
   const a = new Audio(`data:audio/mpeg;base64,${audio}`);

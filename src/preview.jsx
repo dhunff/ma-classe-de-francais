@@ -1194,18 +1194,28 @@ const BT_NOI_THU = {
 };
 const GK_NOI_THU = ["Bonjour, installez-vous. Vous pouvez commencer.", "D'accord. Et pourquoi pensez-vous cela ?", "Je comprends. Pouvez-vous me donner un exemple ?", "Merci. Nous passons à la suite."];
 let luotNoiThu = 0;
+/* 1,2 giây tiếng « u » dạng WAV, chỉ để thấy trạng thái đang nói (trình duyệt đọc theo nội dung, không theo nhãn mpeg). */
+const TIENG_THU = () => {
+  const n = 9600, b = new window.Uint8Array(44 + n), v = new window.DataView(b.buffer), chuoi = (o, s) => [...s].forEach((c, i) => { b[o + i] = c.charCodeAt(0); });
+  chuoi(0, "RIFF"); v.setUint32(4, 36 + n, true); chuoi(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); chuoi(36, "data"); v.setUint32(40, n, true);
+  for (let i = 0; i < n; i++) b[44 + i] = 128 + 18 * Math.sin(i / 9);
+  return btoa(String.fromCharCode(...b));
+};
 const apiPhongNoiThu = async (b) => {
   await new Promise((r) => setTimeout(r, 300));
   window.__goiGk = [...(window.__goiGk ?? []), { viec: b.viec, phan: b.phan, ma: b.ma, the: b.the, coTieng: !!b.audio }];
   if (new URLSearchParams(window.location.search).get("gk") === "hong") return { ok: false, ma: "MANG" };
-  if (b.viec === "bat_dau") { luotNoiThu = 0; return { ok: true, phienId: `thu-${b.phan}`, replique: GK_NOI_THU[0], audio: "" }; }
+  const cap = new URLSearchParams(window.location.search).get("cap"), tiengThu = new URLSearchParams(window.location.search).get("tieng") === "0" ? "" : TIENG_THU();
+  const thiSinhTruoc = { A1: [2, 3], B1: [2], TCF: [2] }[cap]?.includes(b.phan);
+  if (b.viec === "bat_dau") { luotNoiThu = 0; return { ok: true, phienId: `thu-${b.phan}`, replique: thiSinhTruoc ? "" : GK_NOI_THU[0], audio: thiSinhTruoc ? "" : tiengThu }; }
+  if (window.__gkHong > 0) { window.__gkHong -= 1; return { ok: false, ma: "MANG" }; }
   luotNoiThu += 1;
-  return { ok: true, chep_loi: "Je pense que c'est une bonne idée, parce que tout le monde peut participer.", replique: GK_NOI_THU[luotNoiThu], audio: "", fin: luotNoiThu >= 3 };
+  return { ok: true, chep_loi: "Je pense que c'est une bonne idée, parce que tout le monde peut participer.", replique: GK_NOI_THU[luotNoiThu], audio: tiengThu, fin: luotNoiThu >= 3 };
 };
 function PhongNoiThu() {
   const cap = new URLSearchParams(window.location.search).get("cap") ?? "B2";
   return <PhanThi section={{ code: "PO", label: "Production orale", minutes: 20, points: 25, exercise: { id: `po-thu-${cap}`, level: cap, questions: [], consigne: "<p>Lisez bien le sujet avant de commencer.</p>", bocTham: BT_NOI_THU[cap] } }}
-    attemptId="luot-thu" answers={{}} setAnswers={() => {}} onDone={() => { window.__daNop = true; }} onBlur={() => {}} onThoat={() => {}} examId="xem-noi" tenDe={`${cap} · Đề thử`}
+    attemptId="luot-thu" answers={{}} setAnswers={() => {}} onDone={() => { window.__daNop = true; }} onBlur={() => {}} onThoat={() => {}} examId="xem-noi" tenDe={`${cap} · Đề thử`} cheDo={new URLSearchParams(window.location.search).get("giamsat") ? "cuc_cang" : "thuong"}
     apiGiamKhao={apiPhongNoiThu} luuTep={async (x) => { window.__luuNoi = [...(window.__luuNoi ?? []), x.blob.size]; return { ok: true }; }} />;
 }
 
