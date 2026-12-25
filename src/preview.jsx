@@ -643,6 +643,7 @@ import PaymentModal from "./screens/student/PaymentModal.jsx";
 import HoiLeon from "./shared/HoiLeon.jsx";
 import { goiVip } from "./shared/vip.js";
 import MungChuoi from "./screens/dashboard/MungChuoi.jsx";
+import MungHoanThanh from "./screens/practice/MungHoanThanh.jsx";
 import { taoAnhChuoi } from "./shared/anhChuoi.js";
 
 const VI = {
@@ -1130,6 +1131,18 @@ function TheLatThu() {
   );
 }
 
+/* Màn mừng khi nộp xong bài Giáo trình: thử từng mức điểm; XP tới sau như trên trang thật. */
+function MungBaiThu() {
+  const MUC = [["Trọn vẹn", 12, 12, "S", 27], ["Tốt", 8, 10, "B", 14], ["Chưa đạt", 3, 12, "F", 0], ["Bài viết", 0, 0, null, 10]];
+  const [m, setM] = useState(null);
+  const [xp, setXp] = useState(0);
+  return (
+    <div className="flex gap-3 p-4">
+      {MUC.map((x) => <button key={x[0]} type="button" onClick={() => { setXp(0); setM(x); setTimeout(() => setXp(x[4]), 900); }}>{x[0]}</button>)}
+      {m && <MungHoanThanh nen={m[2] === 10 ? "linear-gradient(135deg,#2563EB,#1E40AF)" : "linear-gradient(135deg,#7C3AED,#5B21B6)"} diem={m[1]} tong={m[2]} hang={m[3]} xp={xp} onXong={() => setM(null)} />}
+    </div>
+  );
+}
 function MungChuoiThu() {
   const [moc, setMoc] = useState(0);
   const [anh, setAnh] = useState([]);
@@ -1509,7 +1522,7 @@ function LuyenCapThu() {
       {baiGiaoNoi && <React.Suspense fallback={null}><TakingThu ex={{ ...BAI_NOI_THU, id: "giao-noi-thu" }} name="Linh" apiGiamKhao={apiGkThu} setSubmissions={() => {}} done={() => setBaiGiaoNoi(false)} /></React.Suspense>}
       <label className="mb-4 flex items-center gap-2 text-sm font-bold text-ink"><input type="checkbox" checked={loiNghe} onChange={(e) => setLoiNghe(e.target.checked)} /> Lời nghe và phân tích</label>
       {loiNghe && <LoiNgheBai key={String(vipThu)} exId="thu" onMuaVip={() => {}} thu={vipThu ? LOI_NGHE_THU : { khoa: "vip" }} cau={CAU_NGHE_THU} />}
-      {lamBai && <React.Suspense fallback={null}><PracticeWorkspaceThu key={`${baiDoc}${baiNoi}${baiTcf}${baiDocDai}${baiDocTL}${baiViet}${baiNp}`} ex={baiNp ? BAI_NGU_PHAP_THU : baiViet ? BAI_VIET_THU : baiDocTL ? BAI_DOC_TL : baiDocDai ? BAI_DOC_DAI : baiTcf ? BAI_TCF_THU : baiNoi ? BAI_NOI_THU : baiDoc ? BAI_DOC_THU : BAI_THU} back={() => setLamBai(false)} onFinish={() => {}} chamBang={baiDocDai ? chamDocThu : chamThu}
+      {lamBai && <React.Suspense fallback={null}><PracticeWorkspaceThu key={`${baiDoc}${baiNoi}${baiTcf}${baiDocDai}${baiDocTL}${baiViet}${baiNp}`} ex={baiNp ? BAI_NGU_PHAP_THU : baiViet ? BAI_VIET_THU : baiDocTL ? BAI_DOC_TL : baiDocDai ? BAI_DOC_DAI : baiTcf ? BAI_TCF_THU : baiNoi ? BAI_NOI_THU : baiDoc ? BAI_DOC_THU : BAI_THU} back={() => setLamBai(false)} mungXong onFinish={() => {}} chamBang={baiDocDai ? chamDocThu : chamThu}
         apiBaoLoi={async () => ({ ok: true })}
         apiGiamKhao={apiGkThu}
         loiNgheThu={!baiNp && !baiViet && !baiDocDai && !baiTcf && !baiNoi && !baiDoc ? LOI_NGHE_THU : undefined} apiGoiY={API_GOI_Y_GIA} kyNho={baiNp ? null : "A1-CO-1"} baiTiep={{ title: "Bài thử tiếp theo", mo: () => setLamBai(false) }} /></React.Suspense>}
@@ -1526,7 +1539,7 @@ function LuyenCapThu() {
 
 /* Giáo trình A1 (08/12): khung và phần đọc THẬT (GIAO_TRINH_A1, Phần 0 và Chủ đề 1 đã nhập), bài tập GIẢ
    gắn vào vài bài để xem luật khoá. Ô chọn: chưa chọn bản / chưa xếp lớp / đang học chủ đề 1, VIP, Junior. */
-const BT_KB = [["a1ce0106z04j", "Un message de Camille"], ["a1ce0207204k", "Peux-tu m'aider ?"], ["gta1kbdoc4tp", "Le marché de nuit"], ["gta1kbdocdotp", "Bài đo Đọc"], ["a1pe12psg055", "Je t'invite"], ["gta1kbviet2y", "Đủ ý của đề chưa?"], ["gta1kbvietdotp", "Bài đo Viết"], ["a1po077kp04a", "Est-ce que ?"], ["gta1kbnoi2tp", "Sáu thẻ, sáu câu hỏi"], ["gta1kbnoidotp", "Bài đo Nói"]].map(([id, title]) => ({ id, level: "A1", title, questions: [{}, {}, {}] }));
+const BT_KB = [["a1ce0106z04j", "Un message de Camille"], ["a1ce0207204k", "Peux-tu m'aider ?"], ["gta1kbdoc4tp", "Le marché de nuit"], ["gta1kbdocdotp", "Bài đo Đọc"], ["a1pe12psg055", "Je t'invite"], ["gta1kbviet2y", "Đủ ý của đề chưa?"], ["gta1kbvietdotp", "Bài đo Viết"], ["a1po077kp04a", "Est-ce que ?"], ["gta1kbnoi2tp", "Sáu thẻ, sáu câu hỏi"], ["gta1kbnoidotp", "Bài đo Nói"], ["a1co01t4105i", "Les nombres"], ["gta1kbnghe1tel", "Số điện thoại"], ["gta1kbnghedotp", "Bài đo Nghe"]].map(([id, title]) => ({ id, level: "A1", title, questions: [{}, {}, {}] }));
 const BT_GT = ["gt-xl", "gt-chao-1", "gt-chao-2", "gt-kt1"].map((id) => ({ id, level: "A1", title: { "gt-xl": "Test de positionnement (40 questions)", "gt-chao-1": "Saluer et prendre congé : associer", "gt-chao-2": "Tu ou vous ? Choisir la bonne formule", "gt-kt1": "Évaluation du thème 1" }[id], questions: [{}, {}, {}] }));
 function gtThu() {
   const gt = structuredClone(GIAO_TRINH_A1);
@@ -1676,6 +1689,7 @@ function Preview() {
     ["/etudiant/hoi-leon-ls", "Hỏi Léon: có lịch sử"],
     ["/etudiant/hoi-leon-nut", "Hỏi Léon: nút mở và bóng thoại chào"],
     ["/etudiant/mung-chuoi", "Mừng mốc chuỗi"],
+    ["/etudiant/mung-bai", "Mừng nộp xong bài Giáo trình"],
     ["/etudiant/nhan-xet-ngan", "Nhận xét AI câu trả lời ngắn"],
     ["/etudiant/nhan-xet-ai", "Phiếu nhận xét AI"],
     ["/professeur/khieu-nai-diem", "GV: Khiếu nại điểm AI"],
@@ -1844,6 +1858,7 @@ function Preview() {
           ] }} /></>} />
           <Route path="/etudiant/mua-vip" element={<><Controls /><PaymentModal ex={goiVip("Gói VIP 1 tháng")} student="Hoc Sinh Thu" config={{ bank: "MB", account: "0000000000", accountName: "FRACILE" }} onClose={() => {}} /></>} />
           <Route path="/etudiant/mung-chuoi" element={<><Controls /><MungChuoiThu /></>} />
+          <Route path="/etudiant/mung-bai" element={<><Controls /><MungBaiThu /></>} />
           {/* 14/11: xem lại bài thi (dữ liệu giả). */}
           {/* 22/12 (Phần 4): báo cáo chẩn đoán + kế hoạch 7 ngày + Studio, cùng dữ liệu giả. */}
           <Route path="/etudiant/bao-cao-thi" element={<><Controls /><BaoCaoThu /></>} />

@@ -26,6 +26,7 @@ import GhiAmBaiNoi from "./screens/exam/GhiAmBaiNoi.jsx";
 import GoiYNoi from "./screens/practice/GoiYNoi.jsx";
 import TaiLieuCau from "./shared/TaiLieuCau.jsx";
 import ManDoc, { HangChon, DeBaiViet } from "./screens/practice/ManDoc.jsx";
+import MungHoanThanh from "./screens/practice/MungHoanThanh.jsx";
 import DoiDapGiamKhao from "./screens/practice/DoiDapGiamKhao.jsx";
 import { kieuCuaBai } from "../supabase/functions/_shared/giamKhao.js";
 import AudioBar from "./screens/practice/AudioBar.jsx";
@@ -524,6 +525,7 @@ ${r.error?.message ?? ""}`); return; }
       <>
         {payFor && <PaymentModal ex={payFor} student={name} config={payCfg} onClose={() => setPayFor(null)} onUnlocked={sauKhiMoKhoa} />}
         <PracticeWorkspace key={ex.id} ex={ex} back={back} soTu={role === "eleve" && !!name} kyNho={view.kyNho || kyNhoCuaBai(ex)}
+          mungXong={!!view.giaoTrinh}
           onFinish={(score, max) => saveHist(ex.id, score, max)}
           onMuaVip={fullAccess ? null : () => setPayFor(goiVip(t("vip.pay_title")))}
           baiTiep={tiepGt || (tiep && { title: tiep.title, mo: () => { setView({ page: "quiz", kyNho: kyNhoCuaBai(tiep), exId: tiep.id }); window.scrollTo(0, 0); } })} />
@@ -1416,7 +1418,7 @@ const nhanDang = (q) => laVraiFaux(q) ? tr("Đúng / Sai", "Vrai / Faux", "True 
   : q.type === "fill" ? tr("Điền từ", "Complétez", "Fill in") : q.type === "ordre" ? tr("Sắp xếp câu", "Remettez en ordre", "Word order")
   : q.type === "apparier" ? tr("Nối cặp", "Associez", "Matching") : q.type === "qcm" ? tr("Trắc nghiệm", "QCM", "Multiple choice") : QTYPES[q.type];
 
-export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, chamBang = null, kyNho = null, baiTiep = null, onMuaVip = null, apiGoiY = API_GOI_Y, apiBaoLoi = undefined, loiNgheThu = undefined, apiGiamKhao = null }) {
+export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, chamBang = null, kyNho = null, baiTiep = null, onMuaVip = null, apiGoiY = API_GOI_Y, apiBaoLoi = undefined, loiNgheThu = undefined, apiGiamKhao = null, mungXong = false }) {
   /* Bốc thẻ (Kiểm tra giữa chặng 1, Nói phần 2): meta.bocThe = { tien, so }. Trong các câu có đề bắt đầu
      bằng `tien`, mỗi lượt chỉ giữ `so` câu rút ngẫu nhiên, như thí sinh rút thẻ lúc bắt đầu chuẩn bị.
      Rút lại khi bấm Làm lại (luotBoc). Câu nói không chấm điểm nên bỏ bớt câu không ảnh hưởng điểm. */
@@ -1434,6 +1436,7 @@ export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, cha
   const [chanNoi, setChanNoi] = useState(false);   // bài Nói chưa có bản ghi nào: chặn Hoàn thành
   const t = useT();
   const [graded, setGraded] = useState(false);
+  const [mung, setMung] = useState(false);   // màn mừng khi vừa nộp xong (chỉ bài mở từ Giáo trình)
   const [remote, setRemote] = useState(null);   // kết quả chấm từ máy chủ
   /* Đang chờ máy chủ chấm (17/10). Trước đây `graded` bật NGAY khi bấm nộp, nên
      trong lúc chờ màn hình chấm tại chỗ bằng `q.answer`, thứ học sinh không có
@@ -1613,6 +1616,7 @@ export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, cha
     if (res) { setRemote(res.results); setDiemMayChu(kq); setLuotId(res.attemptId ?? null); }
     ghiSuKien("nop_bai", { exerciseId: ex.id, attemptId: res?.attemptId, duLieu: { het_gio: !!timedOut, giay: Math.round((Date.now() - moLuc.current) / 1000), da_lam: soDaLamRef.current } });
     setGraded(timedOut ? "timeout" : true);
+    if (mungXong && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) setMung(true);
     if (!res) phat("sai");
     else if (kq.max) {
       const tl = kq.score / kq.max;
@@ -1939,7 +1943,7 @@ export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, cha
             </div>
             <HuyHieuHang hang={hangTuTiLe(tiLeDiem)} size={64} />
           </div>
-          <div className="flex flex-col items-center px-5 py-5">
+          <div className="flex flex-col items-center px-5 py-5 empty:hidden">
           {opens.length > 0 && !laNoi && <p className="m-0 text-sm text-soft">{t("exercise.open_note", { n: opens.length })}</p>}
           {/* Câu sai có nhãn point_gram → gợi ý bài « Học ngữ pháp » (16/10). */}
           <GoiYNguPhap level={ex.level} nhan={autos.filter((q) => q.pointGram && !isGood(q)).map((q) => q.pointGram)} />
@@ -1996,6 +2000,7 @@ export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, cha
       dongDaLam={moiCau.length > 0 ? tr(`Đã làm ${soCauXong} / ${moiCau.length}`, `${soCauXong} / ${moiCau.length} réponses`, `${soCauXong} / ${moiCau.length} answered`) : null}
       dauCauHoi={<>
         {theKetQua}
+        {mung && graded && <MungHoanThanh nen={mauKn.dai} diem={score} tong={tongDiem} hang={hangTuTiLe(tiLeDiem)} xp={xpLuot?.xp || 0} hetGio={graded === "timeout"} onXong={() => setMung(false)} />}
         {kyNho && !graded && <div className="mb-4"><MeoKyNho ma={kyNho} /></div>}
         {coGiamKhao && !graded && (
           <div role="tablist" className="mb-4 inline-flex rounded-xl bg-surface2 p-1">

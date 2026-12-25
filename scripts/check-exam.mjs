@@ -691,6 +691,11 @@ t("đầu vào null không làm nổ", gomTheoKyNang(null).length, 0);
   t("lộ trình: chữ trắng đạt 4,5:1 trên màu tuyến và bảng men", [...mauTuyen.map(toi), metro.match(/MEN = "(#\w{6})"/)?.[1] ?? "#ffffff"].filter((h) => !(tuongPhan(h) >= 4.5)).join(", "), "");
   const TRANG = ["PracticeHub", "screens/practice/ChonKyThi", "screens/student/NguPhap", "screens/student/TuVung", "screens/student/ThuVienBoThe", "screens/student/LoTrinh", "screens/student/NgheNoi", "screens/student/TroChoiNhanh", "screens/student/ThachDau", "screens/student/Student", "screens/student/TienBoVip", "screens/student/OnHomNay", "screens/student/KiemTraDinhKy", "screens/student/BaiLuyenCuaToi", "screens/calendar/CalendarView", "screens/account/AccountPage", "screens/public/TrangPhapLy", "screens/dashboard/TeacherDashboard", ...["TeacherScreens", "ThongKe", "TangTruong", "GuiThongBao", "XemKhieuNai", "DuyetGoiY", "DuyetNhanCau", "DuyetNhap", "DanhSachDen", "ExamComposer", "DatNeo", "SoanBoThe", "BaoLoiNguPhap"].map((x) => `screens/teacher/${x}`)];
   const thieu = TRANG.filter((f) => { const s = doc(`${f}.jsx`), k = [...s.matchAll(/<DaiDauTrang kieu=(?:"(\w+)"|\{cuaToi \? "(\w+)" : "(\w+)"\})/g)].flatMap((m) => m.slice(1).filter(Boolean)); return !k.length || k.some((x) => !kieuCo.has(x)); });
+  /* Màn mừng nộp xong bài Giáo trình (25/12): chỉ bài mở từ Giáo trình, tắt khi giảm chuyển động, không bao giờ kẹt. */
+  const ph = doc("PracticeHub.jsx"), mg = doc("screens/practice/MungHoanThanh.jsx");
+  t("màn mừng: chỉ bài mở từ Giáo trình", /mungXong=\{!!view\.giaoTrinh\}/.test(ph) && /mungXong = false/.test(ph), true);
+  t("màn mừng: tôn trọng giảm chuyển động", /if \(mungXong && !window\.matchMedia\?\.\("\(prefers-reduced-motion: reduce\)"\)\.matches\) setMung\(true\)/.test(ph), true);
+  t("màn mừng: tự đóng bằng đồng hồ, không chờ hoạt ảnh", /setTimeout\(\(\) => setDong\(true\), HET/.test(mg) && /setTimeout\(\(\) => xong\.current\(\)/.test(mg), true);
   t("mọi mục học sinh và giáo viên dùng dải đầu chung, kiểu có thật", thieu.join(", "), "");
 }
 console.log(fail ? `\n${pass} đạt, ${fail} hỏng` : `\n${pass} đạt, 0 hỏng`);
