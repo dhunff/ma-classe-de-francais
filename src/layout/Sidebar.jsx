@@ -121,10 +121,10 @@ function NavList({ role, t, expanded, onNavigate, onBlue = true }) {
                 className={({ isActive: dung }) => { const isActive = dung || them; return [
                     "group relative flex items-center rounded-2xl py-1.5 text-sm no-underline outline-none [@media(max-height:760px)]:py-1",
                     "ease-[cubic-bezier(.23,1,.32,1)] active:scale-[0.98]",
-                    /* 26/12: mục đang chọn đổi nền và chữ CÙNG LÚC, không chuyển màu dần. Trước đó nền trắng hiện
-                       ngay còn chữ mất 0,2 giây mới rời màu trắng; tab chạy nền thì chuyển màu đứng hẳn, chữ
-                       trắng nằm lại trên nền trắng tới khi rê chuột. */
-                    isActive ? "transition-transform duration-200" : "transition-[color,background-color,transform] duration-200",
+                    /* 26/12: KHÔNG chuyển màu dần ở menu. Trước đó nền trắng hiện ngay còn chữ mất 0,2 giây mới rời
+                       màu trắng; trình duyệt cho hiệu ứng đứng lại (tab chạy nền, máy tiết kiệm pin) thì chữ trắng
+                       nằm lại trên nền trắng, và mục vừa rời vẫn giữ nền trắng, tới khi rê chuột. */
+                    "transition-transform duration-200",
                     "focus-visible:ring-2 focus-visible:ring-white/60",
                     expanded ? "px-2" : "justify-center px-0",
                     onBlue ? "mr-3" : "",
@@ -138,7 +138,6 @@ function NavList({ role, t, expanded, onNavigate, onBlue = true }) {
                     {/* Biểu tượng trong ô bo góc: đang chọn thì ô xanh nhạt, nét xanh đậm. */}
                     <span className={[
                       "relative grid h-9 w-9 shrink-0 place-items-center rounded-xl",
-                      isActive ? "" : "transition-[background-color,color] duration-200 ease-[cubic-bezier(.23,1,.32,1)]",
                       isActive
                         ? onBlue ? "bg-[#1E3A8A]/10 text-[#1E3A8A]" : "bg-primary text-on-primary"
                         : onBlue ? "bg-white/[0.08] text-white/85 group-hover:bg-white/[0.16] group-hover:text-white" : "bg-surface2 group-hover:text-ink",
