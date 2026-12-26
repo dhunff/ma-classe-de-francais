@@ -15,6 +15,8 @@ import { tr } from "../../shared/i18n.jsx";
 import { phat } from "../../shared/amThanh.js";
 import { Leon, LeonNoi } from "../../shared/leon.jsx";
 import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
+import { NhanXp } from "../../shared/MonQua.jsx";
+import { XP_CHOI } from "../../shared/tiemQua.js";
 import { ChanThe, HinhChim, OMau, THE_BAM } from "../../shared/TheNoiDung.jsx";
 import { TRO_CHOI, MO_NGAN, MO_THE_TROI } from "./danhMucTroChoi.js";
 import { motion, MotionConfig } from "framer-motion";
@@ -86,6 +88,12 @@ const NhanPvp = ({ sang }) => (
   <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-extrabold ${sang ? "bg-black/25" : "bg-primary-soft text-primary"}`} title={tr("Thách đấu được bạn bè", "Jouable en duel", "Playable as a duel")}><Swords size={12} /> PvP</span>
 );
 
+const NhanXpTro = ({ sang }) => (
+  <NhanXp sang={sang} className="py-1" title={tr(`Tối đa ${XP_CHOI.troChoi} XP mỗi ván, cho ${XP_CHOI.vanCoXp} ván đầu trong ngày`, `Jusqu'à ${XP_CHOI.troChoi} XP par partie, pour les ${XP_CHOI.vanCoXp} premières du jour`, `Up to ${XP_CHOI.troChoi} XP a round, for the first ${XP_CHOI.vanCoXp} rounds each day`)}>
+    {tr(`tối đa +${XP_CHOI.troChoi} XP`, `max. +${XP_CHOI.troChoi} XP`, `up to +${XP_CHOI.troChoi} XP`)}
+  </NhanXp>
+);
+
 /* Áp phích trò có cốt truyện. `lon`: ô to bên trái. */
 function ApPhich({ x, kl, lon, i }) {
   const { ma, Icon, nen, ten, mo, leon, pvp } = x;
@@ -96,6 +104,7 @@ function ApPhich({ x, kl, lon, i }) {
       <span className="relative flex items-center gap-2">
         <span className={`grid place-items-center rounded-2xl bg-white/25 ${lon ? "h-14 w-14" : "h-11 w-11"}`}><Icon size={lon ? 28 : 22} /></span>
         {pvp !== false && <NhanPvp sang />}
+        <NhanXpTro sang />
       </span>
       <span className={`relative mt-auto block pt-6 font-extrabold leading-tight tracking-tight ${leon?.chu ?? ""} ${lon ? "text-3xl md:text-4xl" : "text-xl"}`}>{ten}</span>
       <span className={`relative mt-1.5 block leading-snug text-white/90 ${leon?.chu ?? ""} ${lon ? "text-[15px]" : "text-sm"}`}>{lon ? (MO_NGAN[ma] ? tr(...MO_NGAN[ma]) : mo) : tr(...MO_THE_TROI[ma])}</span>
@@ -116,7 +125,7 @@ function TheTro({ x, kl, tenNhom, i }) {
       <HinhChim Icon={Icon} />
       <span className="flex items-start justify-between gap-2">
         <OMau mau={nen} Icon={Icon} />
-        {pvp !== false && <NhanPvp />}
+        <span className="flex flex-wrap justify-end gap-1.5"><NhanXpTro />{pvp !== false && <NhanPvp />}</span>
       </span>
       <span className="mt-4 block text-[11px] font-extrabold uppercase tracking-wide text-soft">{tenNhom}</span>
       <span className="mt-0.5 block text-base font-extrabold leading-snug text-ink">{ten}</span>

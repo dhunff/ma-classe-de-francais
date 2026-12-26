@@ -4,6 +4,8 @@ import { batNhac, tatNhac } from "../../shared/nhacNen.js";
 import { docKetQua, ghiKetQua, docLoTrinh } from "../../shared/loTrinhStore.js";
 import { useT, tr } from "../../shared/i18n.jsx";
 import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
+import { NhanXp } from "../../shared/MonQua.jsx";
+import { XP_CHOI } from "../../shared/tiemQua.js";
 import { MAU_BO, MUC_BO, TEN_MAU } from "../../shared/mauBo.js";
 import BanDoTuyen, { MEN, SoTuyen, dam } from "../../shared/tuyenMetro.jsx";
 import { amThanhBat, datAmThanh } from "../../shared/amThanh.js";
@@ -297,7 +299,7 @@ function VeTau({ mau, so, ch, onMo, t }) {
       <div className="rounded-t-[1.75rem] px-5 pb-4 pt-5" style={{ background: giay, ...KHOET(true) }}>
         <div className="flex items-center justify-between gap-3 text-sm font-semibold">
           <span>{tr("Trạm tiếp theo", "Prochaine station", "Next stop")}</span>
-          <SoTuyen so={so} mau={mau} />
+          <span className="flex items-center gap-2"><NhanXp title={tr("Nhận một lần, khi qua trạm lần đầu", "Une seule fois, à la première réussite", "Once, the first time you clear it")}>+{tiep.laTrum ? XP_CHOI.tramCuoi : XP_CHOI.tram} XP</NhanXp><SoTuyen so={so} mau={mau} /></span>
         </div>
         <h3 lang="fr" className="m-0 mt-1.5 text-xl font-extrabold leading-tight tracking-tight [text-wrap:balance]">{tiep.tieuDe}</h3>
         {!tiep.laTrum && <p className="m-0 mt-1 text-sm font-medium">{tiep.cap}, {t("path.cards_n", { n: tiep.soThe })}</p>}

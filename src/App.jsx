@@ -21,6 +21,7 @@ import TienBoVip from './screens/student/TienBoVip.jsx'
 import NguPhap from './screens/student/NguPhap.jsx'
 import BaiLuyenCuaToi from "./screens/student/BaiLuyenCuaToi.jsx";
 import OnHomNay from "./screens/student/OnHomNay.jsx";
+import TiemQua from "./screens/student/TiemQua.jsx";
 import KiemTraDinhKy from "./screens/student/KiemTraDinhKy.jsx";
 import LoTrinh from './screens/student/LoTrinh.jsx'
 import TroChoiNhanh from './screens/student/TroChoiNhanh.jsx'
@@ -433,6 +434,7 @@ function AppInner() {
               <Route path="/etudiant/tu-vung" element={<TuVung />} />
               <Route path="/etudiant/tu-vung/:ma" element={<TuVung />} />
               <Route path="/etudiant/bai-luyen" element={<BaiLuyenCuaToi />} />
+              <Route path="/etudiant/boutique-xp" element={<TiemQua name={session?.name} />} />
               <Route path="/etudiant/on-hom-nay" element={<OnHomNay />} />
               <Route path="/etudiant/kiem-tra" element={<KiemTraDinhKy />} />
               <Route path="/etudiant/ngu-phap/:ma" element={<NguPhap />} />

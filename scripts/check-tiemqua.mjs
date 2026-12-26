@@ -1,6 +1,6 @@
 /* Ví XP và Tiệm quà (migration 328): danh mục, cấp bậc JS ↔ SQL; XP không thành tiền; quyền; bài không còn bán lẻ. */
 import fs from "node:fs";
-import { MON_XP, DA_TOI_DA, CAP_BAC_XP, capBacXp, tenCapBac } from "../src/shared/tiemQua.js";
+import { MON_XP, DA_TOI_DA, CAP_BAC_XP, capBacXp, tenCapBac, vuongMon, goiYMon, XP_CHOI } from "../src/shared/tiemQua.js";
 import { giaXp, GIA_XP_BAI, TRAN_XP } from "../src/shared/premium.js";
 
 let dat = 0, hong = 0;
@@ -64,6 +64,31 @@ for (const m of Object.keys(MON_XP).filter((x) => MON_XP[x].nhom === "khung")) {
 }
 for (const l of ["khong_du_xp", "khong_doi_duoc", "khong_co_ho_so", "chua_dang_nhap", "vip_da_mo", "het_luot_tuan", "gia_da_doi", "mang"])
   ca(`lời báo ${l} đủ ba tiếng`, (doc("src/shared/i18n.jsx").match(new RegExp(`err_${l}: "`, "g")) ?? []).length >= 3);
+
+/* 6. Popover, trang Tiệm Quà, xếp hạng tuần (XP-2/2) */
+const V = { spendable_xp: 5000, streak_freezes: 1, sua_chuoi: null, vip: false, da_co: [], da_mua: {} };
+ca("vướng: đúng lý do", vuongMon("STREAK_FREEZE_1", V) === null && vuongMon("STREAK_FREEZE_1", { ...V, streak_freezes: 3 }) === "tui_day"
+  && vuongMon("EXTRA_PO_1", { ...V, vip: true }) === "vip_da_mo" && vuongMon("EXTRA_PO_1", { ...V, da_mua: { EXTRA_PO_1: 2 } }) === "het_luot_tuan"
+  && vuongMon("STREAK_REPAIR_24H", V) === "khong_co_chuoi_de_sua" && vuongMon("STREAK_REPAIR_24H", { ...V, sua_chuoi: { dai: 9 }, da_mua: { STREAK_REPAIR_24H: 1 } }) === "het_luot_thang"
+  && vuongMon("FRAME_BERET", { ...V, da_co: ["FRAME_BERET"] }) === "da_co" && vuongMon("FRAME_BERET", { ...V, spendable_xp: 399 }) === "khong_du_xp" && vuongMon("FRAME_BERET", { ...V, spendable_xp: 400 }) === null);
+{ const vt = ["vip_da_mo", "da_co", "tui_day", "het_luot_", "khong_co_chuoi_de_sua", "khong_du_xp"], js = vuongMon.toString();
+  const tangDan = (s) => vt.map((l) => s.indexOf(l)).every((v, i, a) => v >= 0 && (!i || v > a[i - 1]));
+  ca("thứ tự từ chối JS theo SQL", tangDan(doi) && tangDan(js)); }
+ca("đổi nhanh theo trạng thái", goiYMon(V).join() === "STREAK_FREEZE_1,EXTRA_PO_1,EXTRA_PE_1" && goiYMon({ ...V, sua_chuoi: { dai: 9 } })[0] === "STREAK_REPAIR_24H"
+  && goiYMon({ ...V, vip: true, da_co: ["FRAME_BERET"] }).join() === "STREAK_FREEZE_1,FRAME_LAUREAT" && goiYMon({ ...V, vip: true, streak_freezes: 3, da_co: Object.keys(MON_XP) }).length === 0);
+const moiNhat = (ten) => cac.map(([, s]) => s.match(new RegExp(`create (?:or replace )?function public\\.${ten}\\([\\s\\S]*?\\n(?:end )?\\$(?:function)?\\$;`))?.[0]).filter(Boolean).at(-1) ?? "";
+const tro = moiNhat("ghi_tro_choi"), man = moiNhat("ghi_ket_qua_man");
+ca("nhãn XP trò chơi đúng máy chủ", tro.includes(`least(${XP_CHOI.troChoi}, 1 + p_dung / 4)`) && new RegExp(`(<|>=|<=) ${XP_CHOI.vanCoXp}\\b`).test(tro), tro.slice(0, 60));
+ca("nhãn XP Lộ trình đúng máy chủ", man.includes(`then ${XP_CHOI.tramCuoi} else ${XP_CHOI.tram} end, 'qua_man_lo_trinh'`), man.slice(0, 60));
+const bxh = ham("get_bang_xep_hang"), nhan = ham("_xp_da_nhan");
+ca("xếp hạng tuần cùng số với ví XP", /_xp_da_nhan\(p\.id, public\._dau_tuan_vn\(\)\)/.test(bxh) && /order by t\.tuan desc/.test(bxh));
+ca("mọi nguồn trừ mốc chuỗi tính vào trần", /ly_do <> 'moc_chuoi'/.test(nhan) && !/ly_do in/.test(nhan));
+const fw = boJs(doc("src/screens/dashboard/FollowingStreakWidget.jsx"));
+ca("tab tuần mở sẵn, máy chủ cũ thì không vẽ số 0", /useState\("tuan"\)/.test(fw) && /Number\.isInteger\(n\.tuan\)/.test(fw));
+ca("nhãn XP mở bảng, không nhảy trang", !/<Link|title=/.test(boJs(doc("src/layout/XPBadge.jsx"))) && /tour-xp-badge/.test(doc("src/layout/XPBadge.jsx")));
+ca("đổi quà phải hỏi lại", /setBuoc\("hoi"\)/.test(boJs(doc("src/shared/MonQua.jsx"))));
+const faq = doc("src/screens/public/TrangPhapLy.jsx");
+ca("FAQ in đúng giá", ["STREAK_FREEZE_1", "STREAK_REPAIR_24H", "EXTRA_PO_1", "EXTRA_PE_1", "UNLOCK_LESSON_1"].every((m) => (faq.match(new RegExp(`\\(${MON_XP[m].gia} XP\\)`, "g")) ?? []).length >= 3));
 
 console.log(`${dat} đạt, ${hong} hỏng`);
 process.exit(hong ? 1 : 0);

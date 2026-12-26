@@ -25,3 +25,28 @@ export const CAP_BAC_XP = [
 export const capBacXp = (tong) => [...CAP_BAC_XP].reverse().find(([, tu]) => (Number(tong) || 0) >= tu)[0];
 export const tenCapBac = (ma) => { const c = CAP_BAC_XP.find(([m]) => m === ma); return c ? `${c[0]} ${c[2]}` : ""; };
 export const tenDanhHieu = (ma) => MON_XP[ma]?.tenPhap ?? "";
+
+/* XP mỗi lần chơi, in trên thẻ. Phải khớp ghi_ket_qua_man, ghi_tro_choi (check:tiemqua). */
+export const XP_CHOI = { tram: 5, tramCuoi: 15, troChoi: 5, vanCoXp: 6 };
+
+/* Vì sao chưa đổi được món này (null = đổi được). Cùng thứ tự với `redeem_xp_item`; máy chủ vẫn là bên quyết định. */
+export function vuongMon(ma, vi) {
+  const m = MON_XP[ma];
+  if (m.nhom === "ve" && vi.vip) return "vip_da_mo";
+  if (m.nhom === "khung" && vi.da_co?.includes(ma)) return "da_co";
+  if (ma === "STREAK_FREEZE_1" && vi.streak_freezes >= DA_TOI_DA) return "tui_day";
+  if (m.ky && (vi.da_mua?.[ma] ?? 0) >= m.toiDa) return `het_luot_${m.ky}`;
+  if (ma === "STREAK_REPAIR_24H" && !vi.sua_chuoi) return "khong_co_chuoi_de_sua";
+  return vi.spendable_xp < m.gia ? "khong_du_xp" : null;
+}
+
+/* Món nên hiện ở « Đổi nhanh »: cứu chuỗi hoặc nạp đá trước, rồi vé (tài khoản thường) hay khung kế tiếp (VIP). */
+export function goiYMon(vi) {
+  const con = (ma) => { const v = vuongMon(ma, vi); return !v || v === "khong_du_xp"; };
+  const chuoi = ["STREAK_REPAIR_24H", "STREAK_FREEZE_1"].find(con);
+  const khung = Object.keys(MON_XP).find((m) => MON_XP[m].nhom === "khung" && con(m));
+  const ve = vi.vip ? [] : ["EXTRA_PO_1", "EXTRA_PE_1", "UNLOCK_LESSON_1"].filter(con).slice(0, 2);
+  return [chuoi, ...(ve.length ? ve : [khung])].filter(Boolean);
+}
+
+export const TRANG_TIEM_QUA = "/etudiant/boutique-xp";

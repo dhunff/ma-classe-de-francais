@@ -151,6 +151,7 @@ export function LeonChucMung() {
 const LOI_TRANG = () => [
   ["/etudiant/lo-trinh", "phap", tr("Từng màn một, từng chủ đề một. Léon đi cùng bạn tới DELF!", "Étape par étape, thème par thème. Léon t'accompagne jusqu'au DELF !", "Step by step, topic by topic. Léon walks with you to the DELF!")],
   ["/etudiant/thach-dau", "gian", tr("Vào trận thôi! Léon cược bạn thắng đấy, allez !", "En piste ! Léon parie sur toi, allez !", "Game on! Léon is betting on you, allez!")],
+  ["/etudiant/boutique-xp", "yeu-qua", tr("Mang XP tới đây, Léon gói quà cho bạn!", "Apporte tes XP, Léon t'emballe un cadeau !", "Bring your XP over, Léon will wrap you a gift!")],
   ["/etudiant/entrainement", "lam-viec", tr("Chọn một bài vừa sức, làm đều mỗi ngày là lên trình nhanh nhất.", "Choisis un exercice à ta mesure : un peu chaque jour, c'est le plus efficace.", "Pick an exercise at your level: a little every day works best.")],
   ["/etudiant/examen", "co-len", tr("Thi thử như thi thật: hít thở sâu, đọc kỹ đề. Allez, courage !", "Comme le jour J : respire, lis bien la consigne. Allez, courage !", "Just like exam day: breathe, read the instructions. Allez, courage!")],
   ["/etudiant/resultats", "suy-nghi", tr("Xem lại chỗ mất điểm là cách lên điểm nhanh nhất.", "Revoir où tu perds des points, c'est le moyen le plus rapide de progresser.", "Reviewing where you lost points is the fastest way to improve.")],

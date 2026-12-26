@@ -176,7 +176,10 @@ const matchFor = (pathname) =>
     .sort((a, b) => b.to.length - a.to.length)[0];
 
 /* Tiêu đề trang hiện tại, khớp theo đường dẫn dài nhất trùng khớp. */
+/* Trang có tiêu đề nhưng không có mục ở thanh bên. */
+const TIEU_DE_RIENG = { "/etudiant/boutique-xp": "nav.xpShop" };
 export function titleKeyFor(pathname) {
+  if (TIEU_DE_RIENG[pathname]) return TIEU_DE_RIENG[pathname];
   const hit = matchFor(pathname);
   return hit ? hit.labelKey : null;
 }

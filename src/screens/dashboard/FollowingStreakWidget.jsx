@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { CalendarCheck2, UserPlus, Users, UserMinus, Trophy, Star, ChevronDown } from "lucide-react";
+import { UserPlus, Users, UserMinus, Star, ChevronDown } from "lucide-react";
 import { AvatarOnline, NhanOnline } from "./ChamOnline.jsx";
 import { Avatar } from "../../shared/avatars.jsx";
 import KhungAvatar from "../../shared/KhungAvatar.jsx";
 import { tenDanhHieu } from "../../shared/tiemQua.js";
-import { docDangTheoDoi, docNguoiTheoDoiToi, boTheoDoi, docBangXepHang, goiYBan } from "../../shared/xp.js";
+import { docDangTheoDoi, docNguoiTheoDoiToi, boTheoDoi, docBangXepHang, goiYBan, SU_KIEN_DEO, SU_KIEN_XP } from "../../shared/xp.js";
 import TimBan, { DongBan, LY_DO } from "./TimBan.jsx";
 import { tr } from "../../shared/i18n.jsx";
 import NetworkManager from "./NetworkManager.jsx";
@@ -54,15 +54,24 @@ export default function FollowingStreakWidget({ t, fixture, bxhFixture }) {
     setMoMang("followers");
     try { window.history.replaceState({ ...window.history.state, usr: null }, ""); } catch { /* bỏ qua */ }
   }, [viTriTB.state]);
-  /* Tab « Xếp hạng XP » (26/09): mình + người mình theo dõi, hạng tính ở máy chủ. */
-  const [tab, setTab] = useState("hom_nay");
+  /* Hai bảng XP: mình + người mình theo dõi, hạng tính ở máy chủ. 26/12: « XP Tuần này » (329) mở sẵn, để ai cũng
+     có cơ hội dẫn đầu mỗi tuần; « Tổng XP » là bảng cũ. */
+  const [tab, setTab] = useState("tuan");
+  const laHang = tab !== "hom_nay";
   const [bxh, setBxh] = useState(undefined);
   useEffect(() => {
-    if (tab !== "xep_hang") return;
-    if (bxhFixture !== undefined) { setBxh(bxhFixture); return; }
-    setBxh(undefined);
-    docBangXepHang().then(setBxh);
-  }, [tab, ds, bxhFixture]);
+    if (!moRong || !laHang) return undefined;
+    if (bxhFixture !== undefined) { setBxh(bxhFixture); return undefined; }
+    let con = true;
+    const nap = () => docBangXepHang().then((d) => { if (con) setBxh((cu) => d ?? cu ?? null); });
+    nap();
+    window.addEventListener(SU_KIEN_DEO, nap); window.addEventListener(SU_KIEN_XP, nap);
+    return () => { con = false; window.removeEventListener(SU_KIEN_DEO, nap); window.removeEventListener(SU_KIEN_XP, nap); };
+  }, [moRong, laHang, ds, bxhFixture]);
+  /* Thiếu số tuần nghĩa là máy chủ chưa có 329: nói thẳng, đừng vẽ ra toàn số 0. */
+  const xepHang = Array.isArray(bxh) && tab === "tuan"
+    ? (bxh.every((n) => Number.isInteger(n.tuan)) ? bxh.map((n) => ({ ...n, hang: n.hang_tuan, xp: n.tuan })).sort((a, b) => a.hang - b.hang) : null)
+    : bxh;
 
   /* Số người theo dõi mình (16/10): đọc cùng lúc với danh sách đang theo dõi. */
   const [soNguoiTD, setSoNguoiTD] = useState(undefined);
@@ -139,23 +148,23 @@ export default function FollowingStreakWidget({ t, fixture, bxhFixture }) {
       </div>
 
       <div role="tablist" className="mt-3 flex gap-1 rounded-2xl bg-primary-soft p-1">
-        {[["hom_nay", t("follow.tab_today"), CalendarCheck2], ["xep_hang", t("follow.tab_rank"), Trophy]].map(([k, l, Icon]) => (
+        {[["tuan", t("follow.tab_week")], ["tong", t("follow.tab_rank")], ["hom_nay", t("follow.tab_today")]].map(([k, l]) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
-            className={`flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border-0 px-3 py-2 font-sans text-xs font-bold transition-colors ${tab === k ? "bg-surface text-primary shadow-sm" : "bg-transparent text-soft hover:text-primary"}`}>
-            <Icon size={13} /> {l}
+            className={`flex-auto cursor-pointer whitespace-nowrap rounded-xl border-0 px-2 py-2 font-sans text-xs font-bold transition-colors ${tab === k ? "bg-surface text-primary shadow-sm" : "bg-transparent text-soft hover:text-primary"}`}>
+            {l}
           </button>
         ))}
       </div>
 
-      {tab === "xep_hang" ? (
+      {laHang ? (
         <div className="mt-3">
-          {bxh === undefined ? <p className="m-0 text-sm text-soft">{t("loading")}</p>
-            : bxh === null ? <p className="m-0 text-sm text-danger">{t("follow.error")}</p>
+          {xepHang === undefined ? <p className="m-0 text-sm text-soft">{t("loading")}</p>
+            : xepHang === null ? <p className="m-0 text-sm text-danger">{t("follow.error")}</p>
             : (
               <ol className="no-scrollbar m-0 flex max-h-[22rem] list-none flex-col gap-1 overflow-y-auto p-0">
-                {bxh.map((n) => (
+                {xepHang.map((n) => (
                   <li key={n.id} className={`flex items-center gap-3 rounded-2xl px-2 py-2 ${n.la_toi ? "bg-primary-soft" : ""}`}>
-                    <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg text-sm font-extrabold tabular-nums ${n.hang === 1 ? "bg-amber-400 text-amber-950" : "text-soft"}`}>{n.hang}</span>
+                    <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg text-sm font-extrabold tabular-nums ${n.hang === 1 && n.xp > 0 ? "bg-amber-400 text-amber-950" : "text-soft"}`}>{n.hang}</span>
                     <KhungAvatar khung={n.khung} size={32}><Avatar khoa={n.avatar || ""} ten={n.name} size={32} dungYen /></KhungAvatar>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold text-ink">
@@ -170,6 +179,7 @@ export default function FollowingStreakWidget({ t, fixture, bxhFixture }) {
                 ))}
               </ol>
             )}
+          {tab === "tuan" && xepHang && <p className="m-0 mt-2 text-xs text-soft">{tr("Bảng tuần bắt đầu lại vào mỗi thứ Hai.", "Le classement de la semaine repart chaque lundi.", "The weekly ranking resets every Monday.")}</p>}
           {Array.isArray(bxh) && bxh.length <= 1 && <p className="m-0 mt-2 text-xs text-soft">{t("follow.rank_hint")}</p>}
         </div>
       ) : (

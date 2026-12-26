@@ -22,7 +22,7 @@ import AvatarMenu from "./AvatarMenu.jsx";
 
 export default function Topbar({
   session, title, t, lang, langs, onLang, dark, onToggleDark, onLogout, bell,
-  conversations = [], query, onQuery, onOpenMenu,
+  conversations = [], query, onQuery, onOpenMenu, xpThu,
 }) {
   const signedIn = !!session;
   const homNay = new Date().toLocaleDateString({ vi: "vi-VN", fr: "fr-FR", en: "en-GB" }[lang] ?? "vi-VN", { weekday: "long", day: "numeric", month: "long" });
@@ -84,7 +84,7 @@ export default function Topbar({
                 { target: "#tour-gd-avatar", title: t("tour.gd1_title"), content: t("tour.gd1_body"), placement: "bottom-end" },
               ]} />
               {/* XP ngay trước ảnh đại diện — chỉ học sinh có số dư XP. */}
-              {session?.role === "eleve" && <XPBadge t={t} />}
+              {session?.role === "eleve" && <XPBadge thu={xpThu} />}
               <span aria-hidden className="mx-1 hidden h-6 w-px shrink-0 bg-line min-[480px]:block" />
               <AvatarMenu
                 session={session}

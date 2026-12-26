@@ -1,12 +1,16 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useInView, useReducedMotion } from "framer-motion";
-import { Snowflake } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Plus, Snowflake } from "lucide-react";
 import { docChuoiTuan } from "../../shared/hoatDong.js";
 import { tr } from "../../shared/i18n.jsx";
 import { Leon } from "../../shared/leon.jsx";
 import MungChuoi, { mocCanMung, ghiDaMung, NutChiaSeChuoi } from "./MungChuoi.jsx";
 import { mocGanNhat, mocKeTiep, mauCua, MAU_TAT } from "../../shared/anhChuoi.js";
 import NgonLua from "./NgonLua.jsx";
+import { SU_KIEN_XP } from "../../shared/xp.js";
+import { TRANG_TIEM_QUA } from "../../shared/tiemQua.js";
+import { TuiDa } from "../../shared/MonQua.jsx";
 
 /* Widget chuỗi ngày học — trang chủ học sinh (25/09).
  *
@@ -40,8 +44,10 @@ export default function StreakWidget({ t, fixture, ten = "" }) {
   useEffect(() => {
     if (fixture !== undefined) { setD(fixture); return; }
     let con = true;
-    docChuoiTuan().then((v) => { if (con) setD(v); });
-    return () => { con = false; };
+    const nap = () => docChuoiTuan().then((v) => { if (con) setD((cu) => v ?? cu ?? null); });
+    nap();
+    window.addEventListener(SU_KIEN_XP, nap);   // vừa nạp đá hoặc khôi phục chuỗi ở ví XP
+    return () => { con = false; window.removeEventListener(SU_KIEN_XP, nap); };
   }, [fixture]);
 
   const THU = ["s1", "s2", "s3", "s4", "s5", "s6", "s0"].map((k) => t(`cal.${k}`));
@@ -168,16 +174,15 @@ export default function StreakWidget({ t, fixture, ten = "" }) {
             )}
             {d.conLaiBang != null && (
               <div className={`px-4 pb-4 pt-3 ${coLeon ? "border-0 border-t border-solid border-primary/15" : ""}`} title={tr("Lỡ một ngày thì một viên Đá Đóng Băng tự dùng để giữ chuỗi. Túi chứa tối đa 3 viên. Đầu tháng mà túi trống thì bạn nhận lại 1 viên.", "Un jour manqué utilise automatiquement une Pierre de gel pour garder la série. Trois au maximum. Si vous n'en avez plus, une est offerte au début du mois.", "A missed day automatically uses one Freeze Stone to keep your streak. You can hold up to 3. If you run out, you get 1 back at the start of the month.")}>
-                <p className="m-0 text-xs font-bold text-ink">
-                  {tr(`Đá Đóng Băng: ${conLaiBang}/${d.bangMoiThang}`, `Pierres de gel : ${conLaiBang}/${d.bangMoiThang}`, `Freeze Stones: ${conLaiBang}/${d.bangMoiThang}`)}
-                </p>
-                <span className="mt-2 flex gap-1.5" aria-hidden>
-                  {Array.from({ length: d.bangMoiThang ?? 0 }, (_, i) => (
-                    <span key={i} className={`grid h-7 min-w-0 flex-1 place-items-center rounded-[10px] ${i < conLaiBang ? "bg-gradient-to-br from-sky-400 to-blue-600 text-white" : "bg-surface text-soft/50"}`}>
-                      <Snowflake size={14} strokeWidth={2.5} />
-                    </span>
-                  ))}
-                </span>
+                <div className="flex min-h-7 flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                  <p className="m-0 text-xs font-bold text-ink">
+                    {tr(`Đá Đóng Băng: còn ${conLaiBang}/${d.bangMoiThang}`, `Pierres de gel : ${conLaiBang}/${d.bangMoiThang}`, `Freeze Stones: ${conLaiBang}/${d.bangMoiThang} left`)}
+                  </p>
+                  {conLaiBang < d.bangMoiThang && (
+                    <Link to={`${TRANG_TIEM_QUA}?muc=chuoi`} className="inline-flex items-center gap-1 rounded-full bg-surface px-3 py-1.5 text-xs font-bold text-primary no-underline hover:underline"><Plus size={13} aria-hidden /> {tr("Nạp bằng XP", "Ajouter avec des XP", "Refill with XP")}</Link>
+                  )}
+                </div>
+                <div className="mt-2"><TuiDa so={conLaiBang} tong={d.bangMoiThang ?? 0} /></div>
               </div>
             )}
           </div>

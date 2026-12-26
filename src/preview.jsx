@@ -692,7 +692,7 @@ const VI = {
       g_too_few: "Màn này có ít hơn 4 thẻ nên chưa đủ để chơi.",
       g_combo: "Chuỗi {n}",
     },
-  nav: { dashboard: "Trang chủ", exercises: "Thư viện bài tập", students: "Theo dõi học sinh",
+  nav: { xpShop: "Tiệm Quà Léon", dashboard: "Trang chủ", exercises: "Thư viện bài tập", students: "Theo dõi học sinh",
     practice: "Luyện thi", speak: "Nghe & Nói", grammar: "Học ngữ pháp", progress: "Tiến độ học tập", calendar: "Lịch", settings: "Cài đặt",
     todo: "Cần làm", done: "Đã nộp", assigned: "Bài tập được giao", account: "Tài khoản", stats: "Thống kê", exam: "Thi thử", delf: "DELF-DALF", tcf: "TCF Canada", tcf_tp: "TCF Pháp", exams: "Đề thi thử", results: "Kết quả thi", decks: "Flashcard",
     explanations: "Câu cần lời giải",
@@ -705,7 +705,7 @@ const VI = {
   search: { exercises: "Bài tập", students: "Học sinh", empty: "Không tìm thấy kết quả.", error: "Không tìm được — kiểm tra kết nối rồi thử lại.", need_login: "Đăng nhập để tìm kiếm." },
   tour: { tc1_title: "Tổng quan việc học", tc1_body: "Số bài đã nộp, điểm trung bình và số bài đang chờ — cập nhật mỗi khi bạn nộp bài.", tc2_title: "Chuỗi ngày học", tc2_body: "Mỗi ngày nộp ít nhất một bài thì chuỗi tăng một ngày. Hôm nay chưa học thì chuỗi vẫn giữ tới nửa đêm.", tc3_title: "Theo dõi bạn học", tc3_body: "Nhập @username của bạn học để xem hôm nay họ đã học chưa, và so XP ở tab Xếp hạng.", tc4_title: "Giờ học", tc4_body: "Thời gian thật từ lúc mở bài tới lúc nộp, trong 7 ngày gần nhất.", tc5_title: "Kỹ năng", tc5_body: "Điểm theo từng kỹ năng DELF — nhìn cột thấp nhất để biết nên luyện gì tiếp.", gd1_title: "Nền tối và cài đặt", gd1_body: "Bấm vào ảnh đại diện để bật chế độ nền tối cho dịu mắt khi học buổi tối, vào trang Tài khoản, hoặc xem lại các hướng dẫn này bất cứ lúc nào.", gd2_title: "Sổ tay lớp", gd2_body: "Mẹo và cấu trúc hay quên do giáo viên ghi lại — mở ra tra nhanh ngay trong lúc làm bài.", xp1_title: "Điểm kinh nghiệm (XP)", xp1_body: "Đây là ví XP của bạn. Lần đầu hoàn thành một bài, bạn nhận 10 XP cộng 1 XP cho mỗi điểm đạt được.", xp2_title: "Đổi XP lấy bài trả phí", xp2_body: "Một số bài nâng cao là bài trả phí. Nếu giáo viên cho phép đổi bằng XP, bạn có thể dùng XP của mình để mở khoá chúng thay vì trả tiền.", xp3_title: "Bắt đầu tích XP!", xp3_body: "Chọn một kỹ năng và hoàn thành bài đầu tiên để nhận những XP khởi đầu nhé. Chúc bạn học tốt!", pf1_title: "Hoàn thiện hồ sơ", pf1_body: "Chào mừng bạn đến với FRACILE! Hãy dành 1 phút điền đầy đủ thông tin để có trải nghiệm học tập tốt nhất.", pf2_title: "Tên định danh (username)", pf2_body: "Tạo một @username duy nhất cho riêng bạn. Giáo viên dùng tên này để tìm và nhận ra bạn.", pf3_title: "Lộ trình học tập", pf3_body: "Chọn trình độ hiện tại và mục tiêu DELF/DALF của bạn, để giáo viên nắm được bạn đang ở đâu và muốn đi tới đâu.", pf4_title: "Lưu thông tin", pf4_body: "Điền xong thì bấm lưu lại để bắt đầu hành trình chinh phục tiếng Pháp cùng FRACILE nhé!", fc1_title: "Lọc theo kỹ năng", fc1_body: "Phân loại các bộ thẻ theo từng kỹ năng Nghe, Đọc, Viết, Nói để tập trung ôn luyện hiệu quả hơn.", fc2_title: "Nội dung chuẩn xác", fc2_body: "Toàn bộ flashcard trên FRACILE đều do giáo viên trực tiếp biên soạn. Bấm vào một bộ để bắt đầu ôn tập ngay!", fc3_title: "Nắm rõ khối lượng", fc3_body: "Mỗi bộ hiển thị rõ số lượng thẻ. Ôn một ít mỗi ngày — lịch ôn sẽ đưa lại đúng những thẻ bạn sắp quên.", skip: "Bỏ qua", next: "Tiếp theo", back: "Quay lại", finish: "Hoàn thành", cal1_title: "Tự động đồng bộ hạn nộp", cal1_body: "Mọi bài tập giáo viên giao sẽ tự động xuất hiện tại đây, để bạn không bỏ lỡ hạn nộp nào.", cal2_title: "Chủ động lên lịch học", cal2_body: "Bạn có thể tự thêm các khung giờ tự học, ôn thi DELF hoặc nhắc nhở cá nhân để quản lý thời gian hiệu quả.", cal3_title: "Theo dõi tiến trình", cal3_body: "Dễ dàng chuyển đổi giữa các tuần để xem lại lịch sử học tập hoặc lên kế hoạch cho tương lai." },
   network: { open: "Mạng lưới", title: "Mạng lưới học tập", followers: "Người theo dõi", following: "Đang theo dõi", follow_back: "Theo dõi lại", mutual: "Theo dõi nhau", empty_followers: "Chưa ai theo dõi bạn. Chia sẻ @username của bạn với bạn học nhé.", err: "Không thực hiện được — kiểm tra kết nối rồi thử lại." },
-  follow: { tab_today: "Hôm nay", tab_rank: "Xếp hạng XP", you: "bạn", rank_hint: "Theo dõi thêm bạn học để có bảng xếp hạng.", title: "Đang theo dõi", follow: "Theo dõi", unfollow: "Bỏ theo dõi", studied: "Đã học hôm nay", not_yet: "Chưa học", empty: "Chưa theo dõi ai. Bấm « Tìm bạn » để tìm theo tên, hoặc theo dõi một gợi ý bên dưới.", error: "Không tải được danh sách — thử tải lại trang.", modal_title: "Theo dõi bạn học", modal_help: "Nhập @username của người bạn muốn theo dõi.", err_khong_thay: "Không tìm thấy @username này.", err_chinh_minh: "Bạn không thể tự theo dõi chính mình.", err_chua_dang_nhap: "Phiên đăng nhập đã hết hạn.", err_mang: "Không gửi được — kiểm tra kết nối." },
+  follow: { tab_today: "Hôm nay", tab_week: "XP Tuần này", tab_rank: "Tổng XP", you: "bạn", rank_hint: "Theo dõi thêm bạn học để có bảng xếp hạng.", title: "Đang theo dõi", follow: "Theo dõi", unfollow: "Bỏ theo dõi", studied: "Đã học hôm nay", not_yet: "Chưa học", empty: "Chưa theo dõi ai. Bấm « Tìm bạn » để tìm theo tên, hoặc theo dõi một gợi ý bên dưới.", error: "Không tải được danh sách — thử tải lại trang.", modal_title: "Theo dõi bạn học", modal_help: "Nhập @username của người bạn muốn theo dõi.", err_khong_thay: "Không tìm thấy @username này.", err_chinh_minh: "Bạn không thể tự theo dõi chính mình.", err_chua_dang_nhap: "Phiên đăng nhập đã hết hạn.", err_mang: "Không gửi được — kiểm tra kết nối." },
   xp: { topbar_title: "Điểm kinh nghiệm (XP)", balance: "Số dư XP", balance_hint: "XP có được khi hoàn thành bài lần đầu: 10 XP + 1 XP mỗi điểm.", unlock_btn: "Đổi {n} XP", confirm_title: "Đổi {n} XP để mở khóa bài tập này?", cancel: "Hủy", err_khong_du_xp: "Bạn có {n} XP, cần {gia} XP.", err_khong_doi_duoc: "Bài này không đổi bằng XP được.", err_khong_co_ho_so: "Chưa tìm thấy hồ sơ của bạn.", err_chua_dang_nhap: "Phiên đăng nhập đã hết hạn.", err_mang: "Không đổi được — kiểm tra kết nối rồi thử lại.", con_thieu: "Còn thiếu {n} XP, ít nhất {ngay} ngày học nữa.", cach_kiem: "Kiếm XP: nộp bài mới, qua màn Lộ trình, điểm danh mỗi ngày." },
   notif: { title: "Thông báo", mark_all: "Đánh dấu đã đọc", empty_title: "Không có thông báo mới", empty_subtitle: "Bạn đã xem hết mọi thứ!", bell_unread: "Thông báo, {n} chưa đọc" },
   suivi: { tab_library: "Thư viện", tab_tracking: "Theo dõi học sinh", summary: "{n} lượt luyện tập · {hs} học sinh", tries: "{n} lần làm", tries_label: "Số lần làm", best: "Điểm cao nhất", last: "Lần gần nhất", skills: "Kỹ năng", deleted: "Bài đã bị xoá", empty_title: "Chưa có lượt luyện tập nào", empty_body: "Khi học sinh làm xong một bài trong thư viện, kết quả sẽ hiện ở đây.", note: "Luyện tập được chấm ngay: chỉ lưu điểm cao nhất, số lần làm và thời điểm — không lưu từng câu trả lời." },
@@ -1400,8 +1400,26 @@ const mockPendingTasks = [
 /* Dải VIP ở cây trình độ (19/12): chép câu chữ khoá vip.* của shared/i18n.jsx để xem bố cục. */
 /* Ô VIP cuối thanh bên: mặc định đang VIP, &vip=0 là tài khoản thường. */
 const VIP_THU = { vip: !/[?&]vip=0/.test(window.location.search), den: "2027-03-25T00:00:00Z" };
+/* Ví XP và Tiệm Quà (26/12): &vip=0 tài khoản thường, &xp=<số dư>, &da=<số đá>, &dut=1 vừa đứt chuỗi. Đổi quà chạy trên bản sao trong máy. */
+const XP_THU = (() => {
+  const q = new URLSearchParams(window.location.search), so = (k, m) => Number(q.get(k) ?? m);
+  const vi = { lifetime_xp: 2322, spendable_xp: so("xp", 1922), streak_freezes: so("da", 1), sua_chuoi: q.has("dut") ? { dai: 12 } : null, bonus_po_credits: 1, bonus_pe_credits: 0, unlock_credits: 0,
+    vip: q.get("vip") !== "0", khung: "FRAME_BERET", danh_hieu: "FRAME_BERET", da_co: ["FRAME_BERET", "FRAME_LAUREAT"], da_mua: { EXTRA_PO_1: 1, EXTRA_PE_1: 0, UNLOCK_LESSON_1: 3 } };
+  const doi = async (ma) => {
+    const m = MON_XP[ma];
+    vi.spendable_xp -= m.gia;
+    if (ma === "STREAK_FREEZE_1") vi.streak_freezes += 1;
+    if (ma === "STREAK_REPAIR_24H") vi.sua_chuoi = null;
+    if (m.nhom === "khung") vi.da_co = [...vi.da_co, ma];
+    if (m.ky) vi.da_mua = { ...vi.da_mua, [ma]: (vi.da_mua[ma] ?? 0) + 1 };
+    return { ok: true, vi: { ...vi } };
+  };
+  return { vi, tq: { hom_nay: 15, tuan: 135, tran_ngay: 60, tran_tuan: 300 }, avatar: "chouette", doi, deo: async () => ({ ok: true }) };
+})();
 const tVipThu = (k, v) => ({ "vip.b1": "Mở mọi bài trả phí", "vip.b2": "Mọi đề thi thử", "vip.b4": "Vào thẳng mọi kỹ năng nhỏ", "vip.b3": "30 ngày, gia hạn không mất ngày", "vip.cta": `Đăng ký VIP ${v?.gia}` }[k] || k);
 import VipBanner from "./screens/practice/VipBanner.jsx";
+import TiemQua from "./screens/student/TiemQua.jsx";
+import { MON_XP } from "./shared/tiemQua.js";
 
 /* Tab « Gói VIP & Hạn mức » (26/12): ?man=/etudiant/tai-khoan-moi?tab=vip là VIP, thêm &vip=0 là tài khoản thường. */
 const VIP_TK_THU = () => {
@@ -1777,6 +1795,7 @@ function Preview() {
     ["/etudiant/hoan-ho-so", "Hoàn thiện hồ sơ (mới đăng ký)"],
     ["/etudiant/bao-cao-liem-chinh", "Kết quả Phòng thi giám sát (báo cáo liêm chính)"],
     ["/etudiant/tai-khoan-moi", "Trang Tài khoản"],
+    ["/etudiant/boutique-xp", "Tiệm Quà Léon"],
     ["/etudiant/faq-thu", "Câu hỏi thường gặp (trong app)"],
     ["/etudiant/bang-gia-thu", "Bảng giá công khai (đã đăng nhập)"],
     ["/etudiant/nghe-noi", "Nghe & Nói"],
@@ -1888,6 +1907,7 @@ function Preview() {
       conversations={empty ? [] : mockConversations}
       tips={empty ? [] : mockTips}
       vipThu={VIP_THU}
+      xpThu={XP_THU}
     />
   );
 
@@ -1925,7 +1945,7 @@ function Preview() {
             <><Controls /><StudentDashboard name="Linh" exercises={exercises} submissions={submissions}
               practice={empty ? [] : mockRecentExercises}
               practiceHistory={empty ? {} : mockPracticeHistory}
-              bxhFixture={empty ? [] : [{ hang: 1, id: "a", name: "Minh Anh", avatar: "chouette", xp: 3200, khung: "FRAME_LEGENDE", danh_hieu: "FRAME_LEGENDE" }, { hang: 2, id: "me", name: "Linh", avatar: "", xp: 1850, la_toi: true, khung: "FRAME_MAITRE", danh_hieu: "FRAME_LAUREAT" }, { hang: 3, id: "b", name: "Tuấn", avatar: "", xp: 900, khung: "FRAME_BERET" }, { hang: 4, id: "c", name: "Mai", avatar: "renard", xp: 820, khung: "FRAME_LAUREAT" }]}
+              bxhFixture={empty ? [] : [{ hang: 1, id: "a", name: "Minh Anh", avatar: "chouette", xp: 3200, tuan: 95, hang_tuan: 3, khung: "FRAME_LEGENDE", danh_hieu: "FRAME_LEGENDE" }, { hang: 2, id: "me", name: "Linh", avatar: "", xp: 1850, tuan: 135, hang_tuan: 2, la_toi: true, khung: "FRAME_MAITRE", danh_hieu: "FRAME_LAUREAT" }, { hang: 3, id: "b", name: "Tuấn", avatar: "", xp: 900, tuan: 210, hang_tuan: 1, khung: "FRAME_BERET" }, { hang: 4, id: "c", name: "Mai", avatar: "renard", xp: 820, tuan: 0, hang_tuan: 4, khung: "FRAME_LAUREAT" }]}
               gioHocFixture={empty ? { co_du_lieu: false } : { co_du_lieu: true, tong_phut: 185, ngay: [["2026-09-21",20],["2026-09-22",0],["2026-09-23",45],["2026-09-24",30],["2026-09-25",0],["2026-09-26",60],["2026-09-27",30]].map(([d, phut]) => ({ d, phut })) }}
               theoDoiFixture={empty ? [] : [{ id: "a", name: "Minh Anh", username: "minh_anh", avatar: "chouette", has_studied_today: true }, { id: "b", name: "Tuấn", username: "tuan_b1", avatar: "", has_studied_today: false }]}
               chuoiFixture={empty ? { chuoi: 0, tuan: Array(7).fill(false), homNay: 4 } : { chuoi: 4, tuan: [false, false, true, true, true, false, false], bang: [false, true, false, false, false, false, false], homNay: 5, conLaiBang: 1, bangMoiThang: 3 }}
@@ -2035,6 +2055,7 @@ function Preview() {
           <Route path="/etudiant/thong-bao" element={<><Controls /><ThongBaoThu /></>} />
           <Route path="/etudiant/phan-nghe" element={<><Controls /><PhanThi section={{ code: "CO", label: "Compréhension de l'oral", minutes: 25, points: 25, exercises: [1, 2].map((k) => ({ id: "co-" + k, level: "A2", title: "Écoute " + k, consigne: "<p>Exercice " + k + "</p>", audioUrl: "/am-thanh-mau-" + k + ".mp3", imageUrl: ANH_MAU, questions: k === 2 ? [{ id: "cq2", ord: 0, type: "qcm", prompt: "Question 1", options: ["a", "b", "c"], nhom: "Document 1", heSo: 4 }, { id: "cq2b", ord: 1, type: "qcm", prompt: "Question 2", options: ["a", "b", "c"], nhom: "Document 2", heSo: 3 }] : [{ id: "cq" + k, ord: 0, type: "qcm", prompt: "Question " + k, options: ["a", "b", "c"] }] })) }} attemptId="xem-thu" attemptTheoBai={{ "co-1": "a1", "co-2": "a2" }} answers={{}} setAnswers={() => {}} onDone={() => {}} onBlur={() => {}} examId="xem-thu" /></>} />
           <Route path="/etudiant/bang-gia-thu" element={<PhienThu.Provider value={{ role: "eleve", name: "Minh Anh" }}><BangGiaThu /></PhienThu.Provider>} />
+          <Route path="/etudiant/boutique-xp" element={<><Controls /><TiemQua name="Linh" thu={XP_THU} /></>} />
           <Route path="/etudiant/faq-thu" element={<><Controls /><TrangFAQThu trongApp /></>} />
           <Route path="/etudiant/thach-dau" element={<><Controls /><ThachDauThu api={API_DAU_THU} /></>} />
           <Route path="/etudiant/tai-khoan-moi" element={<><Controls /><AccountPage vipThu={VIP_TK_THU()} deoThu={{ khung: "FRAME_LEGENDE", danh_hieu: "FRAME_MAITRE", lifetime_xp: 1850, da_co: ["FRAME_BERET", "FRAME_LAUREAT", "FRAME_MAITRE", "FRAME_LEGENDE"] }} name="Linh" role="eleve" email="linh@example.com" emailVerified onLogout={() => {}} changePw={() => {}} /></>} />

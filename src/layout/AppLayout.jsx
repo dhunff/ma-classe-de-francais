@@ -29,7 +29,7 @@ const RAIL_KEY = "mcf-rail-expanded";
 
 export default function AppLayout({
   session, t, lang, langs, onLang, dark, onToggleDark, bell, onLogout,
-  people = [], conversations = [], tips, vipThu,
+  people = [], conversations = [], tips, vipThu, xpThu,
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -105,6 +105,7 @@ export default function AppLayout({
           conversations={conversations}
           query={query}
           onQuery={setQuery}
+          xpThu={xpThu}
           onOpenMenu={() => setMenuOpen(true)}
         />
 

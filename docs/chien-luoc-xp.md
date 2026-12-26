@@ -50,11 +50,13 @@ XP không đổi ra tiền, gói VIP hay mã giảm giá. Từng bài không cò
 
 - Hộp « Đổi XP » khi THIẾU XP hiện: thanh tiến độ, « còn thiếu N XP, ít nhất K
   ngày học », cách kiếm XP, và nút mở gói VIP.
-- Nhãn XP trên thanh trên có vạch « hôm nay đã kiếm bao nhiêu / 60 ». Đầy thì
-  rê chuột thấy « mai quay lại nhé », kéo người học trở lại hôm sau.
+- Nhãn XP trên thanh trên có vạch « hôm nay đã kiếm bao nhiêu / 60 ». Bấm vào
+  mở ví XP: hạn mức ngày, tuần (đầy thì « mai kiếm tiếp nhé »), túi đá, đổi nhanh, Tiệm Quà Léon.
 
 ## Cài đặt kỹ thuật
 
+- Migration 329: trần 60/300 đếm mọi nguồn trừ mốc chuỗi (trước đó bỏ sót trò chơi, bài nhỏ);
+  bảng xếp hạng có thêm XP tuần, cùng số với ví XP.
 - Migration 117: mọi lần cộng đi qua MỘT hàm `cong_xp` (trigger nộp bài, lộ
   trình, điểm danh), nên không có đường cộng nào lách được trần. Sổ cái
   `xp_so_cai` ghi cả phần bị cắt (`bi_cat`).

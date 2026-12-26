@@ -2,6 +2,8 @@ import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Check, Crown, Lock, Play, Star } from "lucide-react";
 import { Leon } from "./leon.jsx";
+import { NhanXp } from "./MonQua.jsx";
+import { XP_CHOI } from "./tiemQua.js";
 
 /* Bản đồ métro của Lộ trình (23/12, chủ dự án: « làm sao trông cho đặc sắc hơn »).
  * Mỗi chủ đề là một TUYẾN (số + màu), mỗi màn là một TRẠM, thử thách cuối chương là trạm cuối. Paris có đúng 16 tuyến
@@ -88,6 +90,7 @@ function Tram({ m, p, mau, doc, rongNhan, laCuoi, i, onMo, nhanKhoa }) {
             style={khoa ? undefined : { background: MEN }}>
             <span className="line-clamp-2 break-words">{m.tieuDe}</span>
           </span>
+          {!(m.sao > 0) && (dang || laCuoi) && <NhanXp className="mt-1.5 shadow-sm">+{laCuoi ? XP_CHOI.tramCuoi : XP_CHOI.tram} XP</NhanXp>}
           {!khoa && (
             <span role="img" aria-label={`${m.sao}/3`} className="mt-1.5 flex gap-0.5">
               {[1, 2, 3].map((k) => <Star key={k} size={15} className={k <= m.sao ? "text-warn" : "text-soft/50"} fill={k <= m.sao ? "currentColor" : "none"} />)}
