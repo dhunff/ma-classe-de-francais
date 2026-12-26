@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
-import { User, Lock, LogOut, Calendar, Pencil, CheckCircle2, Loader2, AlertTriangle, AtSign, IdCard, Phone, GraduationCap, ShieldCheck, Mail } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
+import { Crown, User, Lock, LogOut, Calendar, Pencil, CheckCircle2, Loader2, AlertTriangle, AtSign, IdCard, Phone, GraduationCap, ShieldCheck, Mail } from "lucide-react";
 import CaiDatMail from "./CaiDatMail.jsx";
 import XoaTaiKhoan from "./XoaTaiKhoan.jsx";
+import GoiVipCuaToi from "./GoiVipCuaToi.jsx";
 import { useT, tr } from "../../shared/i18n.jsx";
 import { Leon } from "../../shared/leon.jsx";
 import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
@@ -94,9 +96,18 @@ function TabButton({ Icon, children, active, danger, onClick }) {
   );
 }
 
-export default function AccountPage({ name, role, email, emailVerified, onLogout, changePw }) {
+const CAC_TAB = ["infos", "vip", "security", "mail"];
+
+export default function AccountPage({ name, role, email, emailVerified, onLogout, changePw, vipThu }) {
   const t = useT();
-  const [tab, setTab] = useState("infos");
+  /* Tab nằm trên địa chỉ (?tab=vip) để menu ảnh đại diện mở thẳng được. */
+  const [thamSo, datThamSo] = useSearchParams();
+  const tabDiaChi = thamSo.get("tab");
+  const tab = CAC_TAB.includes(tabDiaChi) && !(role === "prof" && tabDiaChi === "vip") ? tabDiaChi : "infos";
+  const setTab = (k) => datThamSo(k === "infos" ? {} : { tab: k }, { replace: true });
+  /* Màn hẹp: thẻ hồ sơ nằm trên nội dung, nên mở bằng ?tab=vip thì cuộn tới đúng phần đó. */
+  const cotPhai = useRef(null);
+  useEffect(() => { if (tab === "vip" && window.innerWidth < 1024) cotPhai.current?.scrollIntoView({ block: "start" }); }, [tab]);
   const [p, setP] = useState(emptyProfile());
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -293,7 +304,7 @@ export default function AccountPage({ name, role, email, emailVerified, onLogout
       {/* Tour hoàn thiện hồ sơ (26/09). Chờ tải xong hồ sơ — trước đó các ô
           chưa dựng. Bước 1 chỉ có đích khi hồ sơ CHƯA đủ 100% (huy hiệu ẩn khi
           đã đủ), và Joyride bỏ qua bước không tìm thấy đích — đúng ý. */}
-      <TourGioiThieu khoa="hasSeenProfileTour" choXong="hasSeenGiaoDienTour" sanSang={!loading} steps={[
+      <TourGioiThieu khoa="hasSeenProfileTour" choXong="hasSeenGiaoDienTour" sanSang={!loading && tab === "infos"} steps={[
         { target: "#tour-pf-completion", title: t("tour.pf1_title"), content: t("tour.pf1_body") },
         { target: "#tour-pf-username", title: t("tour.pf2_title"), content: t("tour.pf2_body") },
         { target: "#tour-pf-parcours", title: t("tour.pf3_title"), content: t("tour.pf3_body") },
@@ -353,6 +364,11 @@ export default function AccountPage({ name, role, email, emailVerified, onLogout
             <TabButton Icon={User} active={tab === "infos"} onClick={() => setTab("infos")}>
               {t("account.nav_info")}
             </TabButton>
+            {role !== "prof" && (
+              <TabButton Icon={Crown} active={tab === "vip"} onClick={() => setTab("vip")}>
+                {tr("Gói VIP & Hạn mức", "Offre VIP et quotas", "VIP plan & limits")}
+              </TabButton>
+            )}
             <TabButton Icon={Lock} active={tab === "security"} onClick={() => setTab("security")}>
               {t("account.nav_security")}
             </TabButton>
@@ -370,8 +386,8 @@ export default function AccountPage({ name, role, email, emailVerified, onLogout
       </aside>
 
       {/* ─────────────── Cột phải: biểu mẫu ─────────────── */}
-      <section className="min-w-0 flex-1">
-        {tab === "infos" ? (
+      <section ref={cotPhai} className="min-w-0 flex-1 scroll-mt-4">
+        {tab === "vip" ? <GoiVipCuaToi name={name} thu={vipThu} /> : tab === "infos" ? (
           <form onSubmit={submit} className="grid gap-5">
             <div>
               <h2 className="m-0 text-2xl font-extrabold tracking-tight text-ink">{t("account.title")}</h2>

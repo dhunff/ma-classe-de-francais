@@ -186,12 +186,12 @@ export const paymentMemo = (student, exId) =>
 /* Ảnh QR VietQR — chỉ là một URL, không cần máy chủ nào của ta.
    Trả null khi giáo viên chưa cấu hình tài khoản, để nơi gọi hiện hướng dẫn
    thay vì một ảnh hỏng. */
-export function vietQrUrl(cfg, amount, memo) {
+export function vietQrUrl(cfg, amount, memo, mau = "compact2") {
   if (!cfg?.bank || !cfg?.account) return null;
   const p = new URLSearchParams({
     amount: String(Math.round(Number(amount) || 0)),
     addInfo: memo,
     accountName: cfg.accountName || "",
   });
-  return `https://img.vietqr.io/image/${encodeURIComponent(cfg.bank)}-${encodeURIComponent(cfg.account)}-compact2.png?${p}`;
+  return `https://img.vietqr.io/image/${encodeURIComponent(cfg.bank)}-${encodeURIComponent(cfg.account)}-${mau}.png?${p}`;
 }

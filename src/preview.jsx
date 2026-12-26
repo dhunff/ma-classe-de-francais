@@ -1401,6 +1401,17 @@ const mockPendingTasks = [
 const tVipThu = (k, v) => ({ "vip.title": `Gói VIP: ${v?.gia}/tháng`, "vip.b1": "Mở mọi bài trả phí", "vip.b2": "Mọi đề thi thử", "vip.b4": "Vào thẳng mọi kỹ năng nhỏ", "vip.b3": "30 ngày, gia hạn không mất ngày", "vip.cta": `Đăng ký VIP ${v?.gia}` }[k] || k);
 import VipBanner from "./screens/practice/VipBanner.jsx";
 
+/* Tab « Gói VIP & Hạn mức » (26/12): ?man=/etudiant/tai-khoan-moi?tab=vip là VIP, thêm &vip=0 là tài khoản thường. */
+const VIP_TK_THU = () => {
+  const mai = new Date(Date.now() + 864e5 * 3).toISOString(), den = new Date(Date.now() + 864e5 * 74).toISOString();
+  const luot = (nguon, con, tran) => ({ nguon, con, tran, da_dung: tran - con, moc_moi: mai });
+  if (/[?&]vip=0/.test(window.location.search)) return { vip: { vip: false, vip_den: null }, gd: [],
+    han: { goi: "FREE", viet: luot("tan_thu", 2, 3), noi: luot("tuan", 0, 2), thi_ca_de: { gioi_han: 2, da_dung: 1, moc_moi: mai } } };
+  return { vip: { vip: true, vip_den: den, is_founding_member: true, founding_goi: "VIP_90D" },
+    han: { goi: "VIP_90D", viet: luot("ngay", 11, 15), noi: luot("ngay", 10, 10), thi_ca_de: { gioi_han: 2, da_dung: 0, khong_gioi_han: true } },
+    gd: [{ id: 3, goi: "VIP_90D", so_tien: 199000, so_ngay: 90, created_at: "2026-12-10T03:00:00Z" }, { id: 2, goi: "VIP_7D", so_tien: 29000, so_ngay: 7, created_at: "2026-12-02T03:00:00Z", thu_hoi: true }, { id: 1, goi: null, so_tien: 0, so_ngay: 30, created_at: "2026-10-20T03:00:00Z" }] };
+};
+
 /* Màn làm bài: chỉ nạp khi bấm xem vì PracticeHub chạm storageShim. Chấm bằng hàm giả,
    không gọi máy chủ. Đủ dạng hay gặp: đáp án ngắn, đáp án dài, Đúng/Sai, điền từ. */
 const PracticeWorkspaceThu = React.lazy(() => import("./PracticeHub.jsx").then((m) => ({ default: m.PracticeWorkspace })));
@@ -1614,8 +1625,8 @@ function LuyenCapThu() {
         loiNgheThu={!baiNp && !baiViet && !baiDocDai && !baiTcf && !baiNoi && !baiDoc ? LOI_NGHE_THU : undefined} apiGoiY={API_GOI_Y_GIA} kyNho={baiNp ? null : "A1-CO-1"} baiTiep={{ title: "Bài thử tiếp theo", mo: () => setLamBai(false) }} /></React.Suspense>}
       {lamBai ? null :      <>
       {ma && <div className="mb-4"><MeoKyNho ma={ma} /></div>}
-      {ma ? <ChiTietKyNho ma={ma} exercises={ids} hist={hist} biKhoa={biKhoa} onBack={() => { setBaoKhoa(null); setMa(null); }} onMoKyNho={moBuoc} canhBao={baoKhoa} laVip={vipThu} onMuaVip={() => {}} giaVip="99.000 ₫" onLam={() => {}} renderThe={the} />
-        : <LuyenTheoCap cap={cap} capHoSo="B1" onDoiCap={setCap} exercises={ids} hist={hist} biKhoa={biKhoa} canhBao={baoKhoa} laVip={vipThu} onMuaVip={() => {}} giaVip="99.000 ₫" onThanhTuu={() => setThanhTuu(true)} onDoiKyThi={() => setKyThi(null)}
+      {ma ? <ChiTietKyNho ma={ma} exercises={ids} hist={hist} biKhoa={biKhoa} onBack={() => { setBaoKhoa(null); setMa(null); }} onMoKyNho={moBuoc} canhBao={baoKhoa} laVip={vipThu} onMuaVip={() => {}} onLam={() => {}} renderThe={the} />
+        : <LuyenTheoCap cap={cap} capHoSo="B1" onDoiCap={setCap} exercises={ids} hist={hist} biKhoa={biKhoa} canhBao={baoKhoa} laVip={vipThu} onMuaVip={() => {}} onThanhTuu={() => setThanhTuu(true)} onDoiKyThi={() => setKyThi(null)}
             dangVip={vipThu ? null : <VipBanner vipDen={null} toanQuyen={false} t={tVipThu} onMua={() => {}} />}
             onMoKyNho={moBuoc} />}
       </>}
@@ -2021,7 +2032,7 @@ function Preview() {
           <Route path="/etudiant/bang-gia-thu" element={<PhienThu.Provider value={{ role: "eleve", name: "Minh Anh" }}><BangGiaThu /></PhienThu.Provider>} />
           <Route path="/etudiant/faq-thu" element={<><Controls /><TrangFAQThu trongApp /></>} />
           <Route path="/etudiant/thach-dau" element={<><Controls /><ThachDauThu api={API_DAU_THU} /></>} />
-          <Route path="/etudiant/tai-khoan-moi" element={<><Controls /><AccountPage name="Linh" role="eleve" email="linh@example.com" emailVerified onLogout={() => {}} changePw={() => {}} /></>} />
+          <Route path="/etudiant/tai-khoan-moi" element={<><Controls /><AccountPage vipThu={VIP_TK_THU()} name="Linh" role="eleve" email="linh@example.com" emailVerified onLogout={() => {}} changePw={() => {}} /></>} />
           <Route path="/etudiant/bao-cao-liem-chinh" element={<><Controls />
             {/* Hai báo cáo: sạch (có huy hiệu) và có sự cố. Dữ liệu giả chỉ để xem bố cục. */}
             <KetQuaThi sections={[{ code: "CO", label: "Compréhension orale", score: 18, points: 25 }, { code: "CE", label: "Compréhension écrite", score: 20, points: 25 }, { code: "PE", label: "Production écrite", score: 15, points: 25 }]}

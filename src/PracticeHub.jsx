@@ -482,7 +482,7 @@ ${r.error?.message ?? ""}`); return; }
         <>
           {payFor && <PaymentModal ex={payFor} student={name} config={payCfg} onClose={() => setPayFor(null)} onUnlocked={sauKhiMoKhoa} />}
           <ManKhoaThuTu khoa={khoa} onDi={() => setView({ page: "kyNho", ma: khoa.kn.ma })} onBack={back} laVip={fullAccess}
-            onMuaVip={() => { if (isGuest) return requireLogin(); setPayFor(goiVip(t("vip.pay_title"))); }} giaVip={fmtPrice(VIP.gia)} />
+            onMuaVip={() => { if (isGuest) return requireLogin(); setPayFor(goiVip(t("vip.pay_title"))); }} />
         </>
       );
     }
@@ -565,7 +565,7 @@ ${r.error?.message ?? ""}`); return; }
           onVip={() => { setDoiXp(null); setPayFor(goiVip(t("vip.pay_title"))); }}
           onDone={(soDu) => { setXp(soDu); setDoiXp(null); baoXpDoi(); sauKhiMoKhoa(); }} />}
         <ChiTietKyNho ma={view.ma} exercises={exercises} hist={hist} biKhoa={biKhoa} laVip={fullAccess} canhBao={canhBaoLt}
-          onMuaVip={muaVip} giaVip={fmtPrice(VIP.gia)}
+          onMuaVip={muaVip}
           onBack={() => { setCanhBaoLt(null); setView({ page: "home" }); }} onMoKyNho={moKyNho}
           onLam={(ex) => { if (isGuest) return requireLogin(); setView({ page: "quiz", kyNho: view.ma, exId: ex.id }); }}
           renderThe={(ex) => (
@@ -1195,7 +1195,7 @@ ${r.error?.message ?? ""}`); return; }
         <ThanhTuu exercises={exercises} hist={hist} biKhoa={biKhoa} ten={name} onVe={() => setThuVien(false)} />
       ) : !teacher && !thuVien ? (
         <LuyenTheoCap cap={capMacDinh(capChon, capHoSo, exercises, hist)} capHoSo={capHoSo} onDoiCap={doiCap} onDoiKyThi={() => { setKyThi(null); setThuVien(false); }}
-          exercises={exercises} hist={hist} biKhoa={biKhoa} onMoKyNho={moKyNho} canhBao={canhBaoLt} laVip={fullAccess} onMuaVip={muaVip} giaVip={fmtPrice(VIP.gia)} onThanhTuu={() => setThuVien("thanhTuu")}
+          exercises={exercises} hist={hist} biKhoa={biKhoa} onMoKyNho={moKyNho} canhBao={canhBaoLt} laVip={fullAccess} onMuaVip={muaVip} onThanhTuu={() => setThuVien("thanhTuu")}
           dangVip={role === "eleve" ? dangVip : null}
           onKyNang={onKyNang} onDoiOnKyNang={setOnKyNang}
           onMoBaiGiaoTrinh={(ex, ma, ds) => { if (isGuest) return requireLogin(); nhoCuon(ma); setView({ page: "quiz", exId: ex.id, giaoTrinh: ma, dsGt: ds }); window.scrollTo(0, 0); }} />

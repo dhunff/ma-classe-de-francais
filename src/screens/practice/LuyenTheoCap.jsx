@@ -111,7 +111,7 @@ function TheKyLon({ ky, m, duong, hist, onMo, onThanhTuu }) {
 
 /* Báo bước đang khoá, kèm lối vào thẳng bằng VIP. Dùng ở trang trình độ và trang kỹ năng.
    Bước vừa bấm có thể ở cuối trang, nên tự cuộn tới để học sinh thấy được. */
-function CanhBaoKhoa({ noiDung, onMuaVip, giaVip }) {
+function CanhBaoKhoa({ noiDung, onMuaVip }) {
   const ref = useRef(null);
   useEffect(() => {
     const giam = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -124,7 +124,7 @@ function CanhBaoKhoa({ noiDung, onMuaVip, giaVip }) {
         {noiDung}
         <span className="block font-medium text-ink">{tr("Hoặc mở VIP để vào thẳng mọi kỹ năng nhỏ.", "Ou passez VIP pour accéder directement à toutes les sous-compétences.", "Or go VIP to open every sub-skill right away.")}</span>
       </p>
-      <NutVip onClick={onMuaVip} gia={giaVip} />
+      <NutVip onClick={onMuaVip} />
     </div>
   );
 }
@@ -136,7 +136,7 @@ const loiKhoa = (k) => (k.loai === "buoc"
   : tr(`Làm xong bài trước trong « ${tenKn(k.kn)} » để mở`, `Terminez l'exercice précédent de « ${tenKn(k.kn)} »`, `Finish the previous exercise in "${tenKn(k.kn)}"`));
 
 /* Mở thẳng một bài chưa tới lượt (ô tìm kiếm): chặn ở màn làm bài và chỉ đường. */
-export function ManKhoaThuTu({ khoa, onDi, onBack, laVip, onMuaVip, giaVip }) {
+export function ManKhoaThuTu({ khoa, onDi, onBack, laVip, onMuaVip }) {
   return (
     <div className="mx-auto flex max-w-xl flex-col items-center rounded-3xl border border-solid border-line bg-surface px-6 py-8 text-center shadow-sm">
       <Leon cam="quyet-tam" size={88} />
@@ -146,7 +146,7 @@ export function ManKhoaThuTu({ khoa, onDi, onBack, laVip, onMuaVip, giaVip }) {
         <button type="button" onClick={onDi} className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border-0 bg-primary px-5 py-3 font-sans text-sm font-extrabold text-on-primary">
           {tr("Tới bước đang học", "Aller à l'étape en cours", "Go to my current step")} <ArrowRight size={16} />
         </button>
-        {khoa.loai === "buoc" && !laVip && <NutVip onClick={onMuaVip} gia={giaVip} />}
+        {khoa.loai === "buoc" && !laVip && <NutVip onClick={onMuaVip} />}
       </div>
       <button type="button" onClick={onBack} className="mt-4 inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent p-1 font-sans text-sm font-bold text-soft hover:text-primary">
         <ChevronLeft size={16} /> {tr("Quay lại", "Retour", "Back")}
@@ -163,7 +163,7 @@ export function capDelfDaXem(capHoSo) {
 }
 
 /* Trang một trình độ: chọn trình độ, bước tiếp theo, bốn kỹ năng lớn. */
-export function LuyenTheoCap({ cap, capHoSo, onDoiCap, onDoiKyThi, exercises, hist, biKhoa, onMoKyNho, canhBao, laVip, onMuaVip, giaVip, onThanhTuu, onMoBaiGiaoTrinh, giaoTrinhThu, dangVip = null, onKyNang: onKyNangNgoai, onDoiOnKyNang }) {
+export function LuyenTheoCap({ cap, capHoSo, onDoiCap, onDoiKyThi, exercises, hist, biKhoa, onMoKyNho, canhBao, laVip, onMuaVip, onThanhTuu, onMoBaiGiaoTrinh, giaoTrinhThu, dangVip = null, onKyNang: onKyNangNgoai, onDoiOnKyNang }) {
   /* Giáo trình A1 (08/12, docs/thiet-ke-giao-trinh-A1.md): A1 đi theo giáo trình thay cho cây kỹ năng.
      « Ôn theo kỹ năng » chỉ hiện khi mọi kỹ năng nhỏ A1 có ít nhất `duKien` bài (chủ dự án 08/12).
      MO_GIAO_TRINH_A1 còn false thì học sinh thấy cây như cũ; preview.html bật bằng `giaoTrinhThu`. */
@@ -264,7 +264,7 @@ export function LuyenTheoCap({ cap, capHoSo, onDoiCap, onDoiKyThi, exercises, hi
         </p>
       )}
 
-      {canhBao && !laVip && <CanhBaoKhoa noiDung={canhBao} onMuaVip={onMuaVip} giaVip={giaVip} />}
+      {canhBao && !laVip && <CanhBaoKhoa noiDung={canhBao} onMuaVip={onMuaVip} />}
 
       {tiep ? (
         <button id="tour-xp-start" type="button" onClick={() => onMoKyNho(tiep, kyTiep)}
@@ -372,14 +372,11 @@ export function MeoKyNho({ ma, tren = "nen" }) {
 }
 
 /* Nút mở gói VIP trên dải màu: vàng kim để tách khỏi nút làm bài, kèm giá thật của gói. */
-function NutVip({ onClick, gia }) {
+function NutVip({ onClick }) {
   return (
     <button type="button" onClick={onClick} className="mcf-nut-vip inline-flex shrink-0 cursor-pointer items-center gap-2.5 rounded-2xl border-0 py-2 pl-2 pr-4 text-left font-sans">
       <span className="mcf-nut-vip-mu grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-amber-950 text-amber-300"><Crown size={16} className="fill-current" /></span>
-      <span className="block leading-tight">
-        <span className="block text-sm font-extrabold">{tr("Mở VIP", "Passer VIP", "Go VIP")}</span>
-        {gia && <span className="block text-[11px] font-bold">{tr(`${gia}/tháng`, `${gia}/mois`, `${gia}/month`)}</span>}
-      </span>
+      <span className="text-sm font-extrabold">{tr("Mở VIP", "Passer VIP", "Go VIP")}</span>
     </button>
   );
 }
@@ -422,7 +419,7 @@ function DauBai({ tt, stt, hang }) {
    đường dọc: cột trái là mốc thời gian, cột phải là bài. Trong mỗi vòng, bài trên đường đi
    đứng trước, bài VIP đứng sau. Thẻ chưa tới lượt vẫn nhìn thấy, nhưng che lại và nói rõ
    cần làm gì trước. */
-export function ChiTietKyNho({ ma, exercises, hist, biKhoa, onBack, onMoKyNho, canhBao, laVip, onMuaVip, giaVip, onLam, renderThe }) {
+export function ChiTietKyNho({ ma, exercises, hist, biKhoa, onBack, onMoKyNho, canhBao, laVip, onMuaVip, onLam, renderThe }) {
   const f = timKyNho(ma);
   if (!f) return null;
   const m = KY()[f.ky];
@@ -463,7 +460,7 @@ export function ChiTietKyNho({ ma, exercises, hist, biKhoa, onBack, onMoKyNho, c
           </div>
           <MeoKyNho ma={ma} tren="mau" />
           {/* Chỉ mời khi kỹ năng này THẬT SỰ có bài VIP đang khoá: không bán thứ chưa soạn. */}
-          {moiVip && <NutVip onClick={onMuaVip} gia={giaVip} />}
+          {moiVip && <NutVip onClick={onMuaVip} />}
           {tiep && (
             <button type="button" onClick={() => onLam(tiep.ex)} className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-2xl border-0 bg-white px-5 py-3 font-sans text-sm font-extrabold shadow-md transition-transform hover:-translate-y-0.5 motion-reduce:hover:translate-y-0" style={{ color: m.dam }}>
               <Play size={14} className="fill-current" /> {o.xong.length ? tr("Làm bài tiếp theo", "Exercice suivant", "Next exercise") : tr("Làm bài đầu tiên", "Premier exercice", "First exercise")}
@@ -493,7 +490,7 @@ export function ChiTietKyNho({ ma, exercises, hist, biKhoa, onBack, onMoKyNho, c
         )}
       </header>
 
-      {canhBao && !laVip && <CanhBaoKhoa noiDung={canhBao} onMuaVip={onMuaVip} giaVip={giaVip} />}
+      {canhBao && !laVip && <CanhBaoKhoa noiDung={canhBao} onMuaVip={onMuaVip} />}
       {o.buoc === "xong" && (
         <div className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl bg-ok-soft px-4 py-3">
           <Sparkles size={18} className="shrink-0 text-ok" />

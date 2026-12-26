@@ -83,11 +83,16 @@ ca("bat_dau_thi chỉ tính lượt lúc đọc", !/update public\.\w+ set[^;]*(
 const em = boJs(doc("src/screens/exam/ExamMode.jsx"));
 ca("phòng thi báo nhịp mỗi phút", /setInterval\([\s\S]{0,160}rpc\("nhip_thi"[\s\S]{0,120}60000\)/.test(em));
 
-/* 6. Chưa có 326 thì bán giá cũ; đọc được bảng rồi mới sang giá mới. */
-ca("chưa có bảng vip_goi: giữ 99.000", VIP.gia === 99000 && goiVip("x").price === 99000);
-nhanDanhMuc([]); ca("bảng rỗng: vẫn giữ giá cũ", VIP.gia === 99000);
+/* 6. Hộp thanh toán (26/12): mọi gói lấy giá từ danh mục, mở chung thì chọn sẵn gói 90 ngày. */
 nhanDanhMuc(dong.map((d) => ({ goi: d.goi, gia: +d.gia, gia_goc: +d.gia_goc, dang_ban: true })));
-ca("có bảng: 79.000, và đơn có mã ưu đãi thì theo đơn", goiVip("x").price === 79000 && goiVip("x", true, "VIP_90D", { final_amount: 159200, code: "FOUNDER" }).price === 159200);
+ca("mở chung: gói 90 ngày, vào thẳng thanh toán", goiVip("x").goi === "VIP_90D" && goiVip("x").price === 199000 && goiVip("x").thangTra && VIP.gia === 79000);
+ca("đơn có mã ưu đãi thì theo đơn", goiVip("x", true, "VIP_90D", { final_amount: 159200, code: "FOUNDER" }).price === 159200);
+nhanDanhMuc([{ goi: "VIP_30D", gia: 88000, gia_goc: 129000, dang_ban: true }]); ca("giá máy chủ đổi thì giá mỗi tháng đổi theo", VIP.gia === 88000);
+nhanDanhMuc(dong.map((d) => ({ goi: d.goi, gia: +d.gia, gia_goc: +d.gia_goc, dang_ban: true })));
+const tt = boJs(doc("src/screens/student/ThanhToanVip.jsx"));
+ca("hộp thanh toán không gõ tay giá gói", !/\b(29|49|79|129|199|387|499)[. ,]?000\b/.test(tt));
+ca("mã ưu đãi phải GHI ĐƠN trước khi đổi giá trên mã QR", /await taoDonVip\(/.test(tt) && !tt.includes("kiemMaUuDai") && /final_amount/.test(tt) && /dangMa \? <Loader2/.test(tt));
+ca("nội dung chuyển khoản theo gói đang chọn", tt.includes("noiDungCk(student, g.maCk)"));
 
 /* 7 */
 for (const g of Object.keys(VIP_PLANS)) ca(`${g}: bấm mua, đăng nhập xong về đúng gói`, goiTuDiaChi(veSauDangNhap(duongDangNhap(g).split("/login")[1]).split("/bang-gia")[1]) === g);
@@ -110,6 +115,12 @@ ca("suất chỉ nhận khi tiền về", nt.includes("perform public._nhan_suat
 ca("thu hồi VIP thì trả suất", ham("gv_thu_hoi_vip").includes("delete from public.founding_member"));
 ca("hàm nhận suất không mở cho trình duyệt", /revoke all on function public\._nhan_suat_sang_lap\(uuid, text\) from public, anon, authenticated;/.test(tat));
 ca("trang thôi hứa khi hết suất", (bg.match(/conHuaSangLap\(\)/g) ?? []).length >= 4);
+
+/* 9. Tab « Gói VIP & Hạn mức »: menu mở đúng tab, câu chú thích có cho mọi nguồn hạn mức mà SQL trả về. */
+const tk = boJs(doc("src/screens/account/GoiVipCuaToi.jsx")), ap = boJs(doc("src/screens/account/AccountPage.jsx")), am = boJs(doc("src/layout/AvatarMenu.jsx"));
+ca("menu ảnh đại diện mở thẳng tab VIP", (am.match(/\/etudiant\/compte\?tab=vip/g) ?? []).length >= 2 && /CAC_TAB = \[[^\]]*"vip"/.test(ap) && ap.includes("<GoiVipCuaToi"));
+const nguon = [...new Set([...hm.matchAll(/v_nguon := '(\w+)'/g)].map((m) => m[1]))];
+ca("đủ chú thích cho mọi nguồn hạn mức", nguon.length === 5 && nguon.every((n) => new RegExp(`\\b${n}: tr\\(`).test(tk)));
 
 console.log(`\n${dat} đạt, ${hong} hỏng`);
 process.exit(hong ? 1 : 0);

@@ -94,11 +94,11 @@ export default function BangGiaVip({ onDangKy, onClose }) {
 
       <div className="flex shrink-0 flex-col gap-3 border-0 border-t border-solid border-line bg-surface px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <p className="m-0 text-xs leading-relaxed text-soft sm:max-w-sm sm:text-sm">
-          {tr(`Trả một lần, không tự trừ tiền. Gia hạn sớm thì ${VIP.ngay} ngày được cộng nối tiếp.`, `Paiement unique, sans prélèvement automatique. Une prolongation anticipée ajoute ${VIP.ngay} jours.`, `One-time payment, no automatic charge. Renew early and ${VIP.ngay} days are added on.`)}
+          {tr("Có gói 7, 30, 90 và 365 ngày. Trả một lần, không tự trừ tiền, gia hạn sớm thì cộng nối tiếp.", "Offres de 7, 30, 90 et 365 jours. Paiement unique, sans prélèvement automatique ; les jours restants sont conservés.", "Plans for 7, 30, 90 and 365 days. One-time payment, no automatic charge; remaining days are kept.")}
         </p>
         <button type="button" onClick={onDangKy}
           className="mcf-nut-vip inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-2xl border-0 px-6 py-3.5 font-sans text-base font-extrabold focus-visible:!outline-primary">
-          <Crown size={18} className="fill-current" aria-hidden /> {tr(`Đăng ký VIP ${gia}`, `Devenir VIP ${gia}`, `Go VIP ${gia}`)}
+          <Crown size={18} className="fill-current" aria-hidden /> {tr("Chọn gói VIP", "Choisir une offre", "Choose a plan")}
         </button>
       </div>
     </div>

@@ -6,6 +6,7 @@ import { AlertTriangle, ChevronRight, CircleHelp, Search, Send, Loader2, X, Life
 import KhungCongKhai, { HeroCongKhai, HienDan } from "./KhungCongKhai.jsx";
 import { Leon } from "../../shared/leon.jsx";
 import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
+import { EMAIL_LIEN_HE } from "../../shared/emailLienHe.js";
 import { tr } from "../../shared/i18n.jsx";
 
 /* Ba trang công khai: Câu hỏi thường gặp · Điều khoản sử dụng · Chính sách bảo mật.
@@ -49,7 +50,7 @@ import { tr } from "../../shared/i18n.jsx";
    người đó, không phải của người viết mã. Điền vào đây là mọi trang tự đổi.
    Trống thì trang HIỆN RÕ là còn thiếu — một chính sách không có chỗ liên hệ
    mà trông như hoàn chỉnh còn tệ hơn một chính sách tự nói nó thiếu. */
-export const EMAIL_LIEN_HE = "leon@fracile.vn";   // chủ dự án đổi 28/10/2026 (trước: contact.fracile@gmail.com)
+export { EMAIL_LIEN_HE };
 
 const CAP_NHAT = "28/10/2026";
 

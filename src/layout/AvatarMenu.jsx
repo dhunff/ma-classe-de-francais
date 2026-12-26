@@ -133,7 +133,7 @@ export default function AvatarMenu({ session, t, dark, onToggleDark, onLogout })
           >
             <div className="border-0 border-b border-solid border-line px-2 pb-3 pt-1">
               <Link
-                to="/etudiant/compte"
+                to={laVip ? "/etudiant/compte?tab=vip" : "/etudiant/compte"}
                 onClick={() => setOpen(false)}
                 className="group flex items-center gap-3 rounded-xl p-2 no-underline transition-colors duration-200 hover:bg-surface2"
               >
@@ -155,6 +155,11 @@ export default function AvatarMenu({ session, t, dark, onToggleDark, onLogout })
             </div>
 
             <div className="mt-1 flex flex-col">
+              {vip && !laVip && (
+                <Row Icon={Crown} to="/etudiant/compte?tab=vip" onClick={() => setOpen(false)}>
+                  {tr("Nâng cấp VIP", "Passer VIP", "Go VIP")}
+                </Row>
+              )}
               <Row Icon={Settings} to="/etudiant/compte" onClick={() => setOpen(false)}>
                 {t("header.settings")}
               </Row>

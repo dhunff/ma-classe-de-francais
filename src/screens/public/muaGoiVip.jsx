@@ -4,6 +4,7 @@ import { Info, X } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { goiVip, VIP_PLANS } from "../../shared/vip.js";
 import { taiDanhMucGoi, loiGoiVip } from "../../shared/goiVipMay.js";
+import { TEN_GOI } from "../../shared/tenGoiVip.js";
 import { PAYMENT_KEY } from "../../shared/access.js";
 import { duongDangNhap } from "../../shared/veSauDangNhap.js";
 import { supabase } from "../../storageShim.js";
@@ -13,13 +14,7 @@ import { PhienCongKhai } from "./KhungCongKhai.jsx";
 
 const PaymentModal = lazy(() => import("../student/PaymentModal.jsx"));
 
-/* Tên gói: một nơi cho trang Bảng giá, trang chủ và tiêu đề trong hộp thanh toán. */
-export const TEN_GOI = () => ({
-  VIP_7D: tr("Pass Thử Lửa (7 Ngày)", "Pass Découverte (7 jours)", "Trial Pass (7 days)"),
-  VIP_30D: tr("VIP Luyện Tập (30 Ngày)", "VIP Entraînement (30 jours)", "VIP Practice (30 days)"),
-  VIP_90D: tr("VIP Mùa Thi (90 Ngày)", "VIP Session d'examen (90 jours)", "VIP Exam Season (90 days)"),
-  VIP_365D: tr("VIP Cả Năm (365 Ngày)", "VIP Année (365 jours)", "VIP Full Year (365 days)"),
-});
+export { TEN_GOI };
 
 export const tien = (n) => `${Math.round(n).toLocaleString("vi-VN")}\u00a0₫`;
 /* Giá quy ra ngày, làm tròn XUỐNG tới mức còn dễ đọc (2.633 → 2.600, 1.367 → 1.360). */

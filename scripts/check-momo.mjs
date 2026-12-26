@@ -32,7 +32,7 @@ ca("mã đơn khớp mẫu FRM màn trả về nhận ra", /^FRM[0-9A-Z]+$/.test
 
 const xn = readFileSync("supabase/functions/_shared/momoXacNhan.ts", "utf8");
 const so = (src, ten) => (src.match(new RegExp(`const ${ten} = "?([0-9A-Z]+)"?;`)) || [])[1];
-ca("gói cũ ở nhánh lùi vẫn là VIP1TH, 99000, 30", so(xn, "VIP_MA") === VIP.ma && so(xn, "VIP_GIA") === "99000" && so(xn, "VIP_NGAY") === "30" && VIP.gia === 99000);
+ca("gói cũ ở nhánh lùi vẫn là VIP1TH, 99000, 30", so(xn, "VIP_MA") === VIP.ma && so(xn, "VIP_GIA") === "99000" && so(xn, "VIP_NGAY") === "30");
 
 /* Hạn mức riêng còn nằm trong Edge Function (Viết, Nói đã sang database, xem check:goivip). */
 ca("bảng giá: số câu hỏi Léon khớp hoi-leon", Number(so(readFileSync("supabase/functions/hoi-leon/index.ts", "utf8"), "HAN_MUC")) === HAN_MUC.leon);
