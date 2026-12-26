@@ -309,8 +309,8 @@ function DongHoi({ hoi, dap, mo, onDoi, o = false }) {
 /* FAQ (21/12): bản công khai có sân khấu + ô tìm, dải lọc chủ đề, và khối liên hệ hai
    cột. Bản trongApp (mở từ thanh bên học sinh) giữ khung gọn, không thanh trên/chân trang. */
 export function TrangFAQ({ trongApp = false, lang, langs, onLang }) {
-  const { pathname } = useLocation();
-  const [q, setQ] = useState("");
+  const { pathname, search } = useLocation();
+  const [q, setQ] = useState(() => new URLSearchParams(search).get("q") ?? "");   // ?q= mở sẵn câu cần tìm (Tiệm Quà trỏ tới)
   const [chon, setChon] = useState(null);
   const [mo, setMo] = useState(() => new Set());
   const tieuDe = tr("Câu hỏi thường gặp", "Questions fréquentes", "Frequently asked questions");

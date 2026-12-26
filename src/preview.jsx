@@ -1403,7 +1403,7 @@ const VIP_THU = { vip: !/[?&]vip=0/.test(window.location.search), den: "2027-03-
 /* Ví XP và Tiệm Quà (26/12): &vip=0 tài khoản thường, &xp=<số dư>, &da=<số đá>, &dut=1 vừa đứt chuỗi. Đổi quà chạy trên bản sao trong máy. */
 const XP_THU = (() => {
   const q = new URLSearchParams(window.location.search), so = (k, m) => Number(q.get(k) ?? m);
-  const vi = { lifetime_xp: 2322, spendable_xp: so("xp", 1922), streak_freezes: so("da", 1), sua_chuoi: q.has("dut") ? { dai: 12 } : null, bonus_po_credits: 1, bonus_pe_credits: 0, unlock_credits: 0,
+  const vi = { lifetime_xp: 2322, spendable_xp: so("xp", 1922), streak_freezes: so("da", 1), chuoi: q.has("dut") ? 1 : 12, sua_chuoi: q.has("dut") ? { dai: 12, den: new Date(new Date().setHours(24, 0, 0, 0)).toISOString() } : null, bonus_po_credits: 1, bonus_pe_credits: 0, unlock_credits: 0,
     vip: q.get("vip") !== "0", khung: "FRAME_BERET", danh_hieu: "FRAME_BERET", da_co: ["FRAME_BERET", "FRAME_LAUREAT"], da_mua: { EXTRA_PO_1: 1, EXTRA_PE_1: 0, UNLOCK_LESSON_1: 3 } };
   const doi = async (ma) => {
     const m = MON_XP[ma];

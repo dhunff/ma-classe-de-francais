@@ -3,8 +3,7 @@ import { useLocation } from "react-router-dom";
 import { UserPlus, Users, UserMinus, Star, ChevronDown } from "lucide-react";
 import { AvatarOnline, NhanOnline } from "./ChamOnline.jsx";
 import { Avatar } from "../../shared/avatars.jsx";
-import KhungAvatar from "../../shared/KhungAvatar.jsx";
-import { tenDanhHieu } from "../../shared/tiemQua.js";
+import KhungAvatar, { VienDanhHieu } from "../../shared/KhungAvatar.jsx";
 import { docDangTheoDoi, docNguoiTheoDoiToi, boTheoDoi, docBangXepHang, goiYBan, SU_KIEN_DEO, SU_KIEN_XP } from "../../shared/xp.js";
 import TimBan, { DongBan, LY_DO } from "./TimBan.jsx";
 import { tr } from "../../shared/i18n.jsx";
@@ -167,13 +166,13 @@ export default function FollowingStreakWidget({ t, fixture, bxhFixture }) {
                     <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg text-sm font-extrabold tabular-nums ${n.hang === 1 && n.xp > 0 ? "bg-amber-400 text-amber-950" : "text-soft"}`}>{n.hang}</span>
                     <KhungAvatar khung={n.khung} size={32}><Avatar khoa={n.avatar || ""} ten={n.name} size={32} dungYen /></KhungAvatar>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-semibold text-ink">
-                        {n.name}{n.la_toi && <span className="ml-1 text-xs font-bold text-primary">({t("follow.you")})</span>}
+                      <span className="flex items-center gap-2">
+                        <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{n.name}{n.la_toi && <span className="ml-1 text-xs font-bold text-primary">({t("follow.you")})</span>}</span>
+                        <span className="inline-flex shrink-0 items-center gap-1 text-sm font-bold tabular-nums text-amber-600 dark:text-amber-400">
+                          <Star size={13} className="fill-amber-500/20 text-amber-500" /> {Number(n.xp).toLocaleString("vi-VN")}
+                        </span>
                       </span>
-                      {tenDanhHieu(n.danh_hieu) && <span className="block truncate text-xs font-semibold text-soft">{tenDanhHieu(n.danh_hieu)}</span>}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-sm font-bold tabular-nums text-amber-600 dark:text-amber-400">
-                      <Star size={13} className="fill-amber-500/20 text-amber-500" /> {Number(n.xp).toLocaleString("vi-VN")}
+                      <VienDanhHieu ma={n.danh_hieu} className="mt-0.5" />
                     </span>
                   </li>
                 ))}

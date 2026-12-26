@@ -90,5 +90,10 @@ ca("đổi quà phải hỏi lại", /setBuoc\("hoi"\)/.test(boJs(doc("src/share
 const faq = doc("src/screens/public/TrangPhapLy.jsx");
 ca("FAQ in đúng giá", ["STREAK_FREEZE_1", "STREAK_REPAIR_24H", "EXTRA_PO_1", "EXTRA_PE_1", "UNLOCK_LESSON_1"].every((m) => (faq.match(new RegExp(`\\(${MON_XP[m].gia} XP\\)`, "g")) ?? []).length >= 3));
 
+const tq2 = boJs(doc("src/screens/student/TiemQua.jsx"));
+ca("Tiệm Quà: một Léon, VIP thấy khung trước vé", (tq2.match(/<Leon /g) ?? []).length === 1 && /path === "\/etudiant\/boutique-xp"\) return null/.test(doc("src/shared/leon.jsx")) && /vip \? \["chuoi", "khung", "ve"\] : \["chuoi", "ve", "khung"\]/.test(tq2));
+ca("Tiệm Quà: chỉ nói chuỗi an toàn khi có chuỗi, VIP không ghi « không giới hạn »", /vi\.chuoi > 0 \? tr\("Chuỗi học của bạn đang an toàn/.test(tq2) && !/không giới hạn|illimité|unlimited/i.test(tq2));
+ca("mỗi khung có huy hiệu", Object.keys(MON_XP).filter((x) => MON_XP[x].nhom === "khung").every((m) => new RegExp(`${m}: \\[`).test(kh)));
+
 console.log(`${dat} đạt, ${hong} hỏng`);
 process.exit(hong ? 1 : 0);

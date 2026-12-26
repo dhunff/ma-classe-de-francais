@@ -963,12 +963,15 @@ body:has([data-che-do-thi], [data-man-doc]) .mcf-nen-hoc * { animation-play-stat
 .mcf-dong-ke { line-height: 34px; background-image: repeating-linear-gradient(transparent 0 32px, rgb(var(--mcf-line-strong-rgb) / .35) 32px 33px, transparent 33px 34px); background-attachment: local; }
 .mcf-dong-ke:focus { background-image: repeating-linear-gradient(transparent 0 32px, rgb(var(--mcf-primary-rgb) / .55) 32px 33px, transparent 33px 34px); }
 
-/* Khung ảnh đại diện đổi bằng XP (KhungAvatar.jsx, 26/12). Màu nhận dạng cố định, không đảo theo nền. */
+/* Khung ảnh đại diện đổi bằng XP (KhungAvatar.jsx, 26/12). Màu nhận dạng cố định, không đảo theo nền.
+   ::after là vòng màu, ::before là khe cùng màu thẻ tách vòng khỏi ảnh. */
 .mcf-khung { isolation: isolate; }
-.mcf-khung::after { content: ""; position: absolute; z-index: -1; inset: calc(var(--khung-day) * -1); border-radius: 9999px; pointer-events: none; }
-.mcf-khung-beret::after { background: conic-gradient(#1D4ED8 0 33%, #CBD5E1 0 67%, #DC2626 0); }
-.mcf-khung-laureat::after { background: repeating-conic-gradient(#15803D 0 14deg, #86EFAC 14deg 24deg); }
-.mcf-khung-maitre::after { background: conic-gradient(#A16207, #FDE68A, #CA8A04, #FEF9C3, #A16207, #FDE047, #A16207); }
-.mcf-khung-legende::after { background: conic-gradient(#1E3A8A, #22D3EE, #1D4ED8, #A5F3FC, #2563EB, #22D3EE, #1E3A8A); box-shadow: 0 0 10px 1px rgb(34 211 238 / .65); animation: mcfKhungXoay 6s linear infinite; }
+.mcf-khung::after, .mcf-khung::before { content: ""; position: absolute; border-radius: 9999px; pointer-events: none; }
+.mcf-khung::after { z-index: -2; inset: calc(var(--khung-day) * -1); }
+.mcf-khung::before { z-index: -1; inset: calc(var(--khung-day) * -.36); background: rgb(var(--mcf-surface-rgb)); }
+.mcf-khung-beret::after { background: linear-gradient(115deg, #1D4ED8 36%, #F8FAFC 42% 58%, #EF4444 64%); box-shadow: 0 0 0 1px rgb(100 116 139 / .35); }
+.mcf-khung-laureat::after { background: linear-gradient(135deg, #059669, #34D399, #10B981); box-shadow: 0 0 0 calc(var(--khung-day) * .3) rgb(var(--mcf-surface-rgb)), 0 0 0 calc(var(--khung-day) * .55) #059669; }
+.mcf-khung-maitre::after { background: conic-gradient(#D97706, #FDE68A, #F59E0B, #FEF3C7, #D97706, #FDE68A, #D97706); box-shadow: 0 0 0 1px rgb(180 83 9 / .45); animation: mcfKhungXoay 9s linear infinite; }
+.mcf-khung-legende::after { background: linear-gradient(135deg, #38BDF8, #2563EB, #7C3AED, #38BDF8); box-shadow: 0 0 calc(var(--khung-day) * 2.5) rgb(99 102 241 / .7); animation: mcfKhungXoay 6s linear infinite; }
 @keyframes mcfKhungXoay { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .mcf-khung-legende::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .mcf-khung-maitre::after, .mcf-khung-legende::after { animation: none; } }
