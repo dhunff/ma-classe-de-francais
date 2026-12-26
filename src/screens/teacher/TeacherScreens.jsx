@@ -234,7 +234,7 @@ ${r.error?.message ?? ""}`); return; }
           {khoBai !== "luyen" && <>
             <button type="button" onClick={() => { setDraft(blank()); setView("new"); }} className={NUT_DAI_CHINH}>{t("actions.new_exercise")}</button>
             <button type="button" onClick={refresh} className={NUT_DAI}><RotateCw size={15} aria-hidden /> {t("actions.refresh")}</button>
-            <button type="button" onClick={() => navigate("/professeur/thong-bao")} className={NUT_DAI}><Bell size={15} aria-hidden /> {t("actions.announce")}</button>
+            <button type="button" onClick={() => navigate("/admin/thong-bao")} className={NUT_DAI}><Bell size={15} aria-hidden /> {t("actions.announce")}</button>
           </>}
         </DaiDauTrang>
       )}

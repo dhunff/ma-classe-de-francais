@@ -104,7 +104,8 @@ export default function GoiVipCuaToi({ name, thu }) {
               <div className="min-w-0">
                 <p className="m-0 text-lg font-extrabold text-ink">{laVip ? tr("Thành viên VIP", "Membre VIP", "VIP member") : tr("Học viên Miễn phí", "Compte gratuit", "Free account")}</p>
                 <p className="m-0 mt-0.5 text-sm leading-relaxed text-ink">
-                  {laVip ? <>{goiNay && <>{goiNay}{". "}</>}{tr("Dùng đến hết ngày ", "Valable jusqu'au ", "Valid until ")}<b>{ngay(vip.vip_den)}</b>.</>
+                  {laVip && !vip.vip_den ? tr("Tài khoản giáo viên: mở toàn bộ kho bài và đề thi, không có ngày hết hạn riêng.", "Compte enseignant : accès à tous les exercices et sujets, sans date de fin propre.", "Teacher account: every exercise and exam is open, with no separate end date.")
+                    : laVip ? <>{goiNay && <>{goiNay}{". "}</>}{tr("Dùng đến hết ngày ", "Valable jusqu'au ", "Valid until ")}<b>{ngay(vip.vip_den)}</b>.</>
                     : vip.vip_den ? tr(`Gói VIP trước đã hết hạn ngày ${ngay(vip.vip_den)}.`, `Votre VIP a expiré le ${ngay(vip.vip_den)}.`, `Your VIP expired on ${ngay(vip.vip_den)}.`)
                     : tr("Nâng cấp để mở mọi đề thi thử và bài trả phí.", "Passez VIP pour ouvrir tous les sujets et exercices payants.", "Upgrade to open every mock exam and paid exercise.")}
                 </p>

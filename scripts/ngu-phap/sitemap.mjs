@@ -27,6 +27,7 @@ writeFileSync("public/robots.txt", `User-agent: *
 Allow: /
 Disallow: /etudiant/
 Disallow: /professeur/
+Disallow: /admin/
 Disallow: /examen/
 Disallow: /preview.html
 Disallow: /app.html

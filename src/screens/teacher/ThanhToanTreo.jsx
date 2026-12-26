@@ -9,6 +9,7 @@ const LY_DO = () => ({
   thieu_tien: tr("Thiếu tiền so với giá gói", "Montant insuffisant", "Amount too low"),
   goi_da_dung: tr("Mua gói 7 ngày lần thứ hai", "Offre 7 jours déjà utilisée", "7-day plan already used"),
   khong_co_goi: tr("Không nhận ra gói", "Offre inconnue", "Unknown plan"),
+  hoa_hong_loi: tr("VIP đã cấp, hoa hồng giáo viên chưa ghi", "VIP accordé, commission non enregistrée", "VIP granted, commission not recorded"),
   student_not_found: tr("Không tìm thấy học sinh", "Élève introuvable", "Student not found"),
   vip_student_ambiguous: tr("Nhiều học sinh trùng tên", "Plusieurs élèves du même nom", "Several students share this name"),
 });

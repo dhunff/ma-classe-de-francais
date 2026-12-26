@@ -1,6 +1,8 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { ROLE_HOME } from "../layout/navItems.js";
+import { vaoDuoc } from "../shared/authRole.js";
+import { dangNhapRoiVaoLop } from "../shared/veSauDangNhap.js";
 
 /* Chặn route theo vai trò.
 
@@ -11,18 +13,22 @@ import { ROLE_HOME } from "../layout/navItems.js";
    route nào đang mở. Thứ duy nhất thật sự phân quyền dữ liệu là Row Level
    Security cấu hình phía Supabase. */
 
-export default function RequireRole({ session, role, children }) {
+/* `onDoiGoc`: quản trị, giáo viên bước sang cổng khác mà họ được vào thì đổi góc nhìn, không đăng xuất. */
+export default function RequireRole({ session, role, onDoiGoc, children }) {
   const location = useLocation();
+  const duoc = !!session && vaoDuoc(session.vaiThat ?? session.role, role);
+  const lech = duoc && session.role !== role;
+  useEffect(() => { if (lech) onDoiGoc?.(role); }, [lech, role]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Chưa đăng nhập → về cổng chung, nhớ nơi định tới để quay lại sau.
   if (!session) {
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+    return <Navigate to={dangNhapRoiVaoLop(location) ?? "/login"} replace state={{ from: location.pathname }} />;
   }
 
   // Sai vai trò → về khu của chính mình, không hiện lỗi, không để lại lịch sử.
-  if (session.role !== role) {
+  if (!duoc) {
     return <Navigate to={ROLE_HOME[session.role] || "/login"} replace />;
   }
 
-  return children;
+  return lech ? null : children;
 }

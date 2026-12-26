@@ -93,7 +93,7 @@ Deno.serve(voiHoanLuot(async (req, luotAi) => {
   const { count: daDung } = await (cauId ? demLuot.like("duong_dan", "%\\_\\_c%") : demLuot.not("duong_dan", "like", "%\\_\\_c%"));
   /* 17/12 (chủ dự án): AI nhận xét từng câu nói ở Luyện tập / bài giao (tệp `__c`) chỉ dành cho VIP;
      phần Nói thi thử không đổi. Giáo viên vẫn dùng được. */
-  if (cauId && !laVip && (u?.user?.app_metadata as any)?.role !== "prof") {
+  if (cauId && !laVip && !["admin", "prof"].includes((u?.user?.app_metadata as any)?.role)) {
     return json(403, { ok: false, ma: "CAN_VIP", thong_bao: "AI nhận xét bài nói dành cho tài khoản VIP." });
   }
   /* 26/12: bản ghi phòng thi tính vào buổi Nói của lượt làm đó. Nhận xét TỪNG CÂU ở Luyện tập (chỉ VIP) không phải

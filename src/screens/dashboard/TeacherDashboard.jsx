@@ -15,7 +15,7 @@ import { totalScore, fmtDate } from "../../shared/exercises.js";
    ══ Ô « BÀI CẦN CHẤM » ĐÃ GỠ — 09/09/2026 ══
 
    Bản trước mở đầu bằng đúng một câu hỏi: "có gì cần chấm?". Từ khi
-   /professeur/copies bị gỡ, giáo viên không chấm bài nữa — nên ô đó đếm một
+   /admin/copies bị gỡ, giáo viên không chấm bài nữa — nên ô đó đếm một
    việc không ai làm được, và tô màu cảnh báo cho nó.
 
    Con số ấy KHÔNG sai: những bài đó thật sự chưa có điểm. Nhưng một ô cảnh
@@ -42,8 +42,8 @@ export default function TeacherDashboard({ exercises, submissions, accounts, t, 
 
         {/* Hai ô, nên `sm:grid-cols-2`: để `grid-cols-3` thì chừa một khoảng trống bên phải. */}
         <Rise delay={80} className="grid gap-4 sm:grid-cols-2">
-          {[["/professeur/eleves", Users, t("nav.students"), accounts.length, "from-sky-700 to-blue-600", tr("Xem học sinh", "Voir les élèves", "View students")],
-            ["/professeur/exercices", BookOpen, t("nav.exercises"), exercises.length, "from-indigo-700 to-violet-600", tr("Mở bài tập", "Ouvrir les exercices", "Open exercises")]].map(([to, Icon, nhan, so, mau, moi]) => (
+          {[["/admin/eleves", Users, t("nav.students"), accounts.length, "from-sky-700 to-blue-600", tr("Xem học sinh", "Voir les élèves", "View students")],
+            ["/admin/exercices", BookOpen, t("nav.exercises"), exercises.length, "from-indigo-700 to-violet-600", tr("Mở bài tập", "Ouvrir les exercices", "Open exercises")]].map(([to, Icon, nhan, so, mau, moi]) => (
             <Link key={to} to={to} className={`${THE_BAM} flex h-full flex-col p-5 no-underline`}>
               <HinhChim Icon={Icon} />
               <span className="flex items-center gap-4">
@@ -78,7 +78,7 @@ export default function TeacherDashboard({ exercises, submissions, accounts, t, 
                 <li key={s.id} className="border-0 border-t border-solid border-line first:border-t-0">
                   <button
                     type="button"
-                    onClick={() => (onOpen ? onOpen(ex) : navigate("/professeur/exercices"))}
+                    onClick={() => (onOpen ? onOpen(ex) : navigate("/admin/exercices"))}
                     className="flex w-full cursor-pointer items-center gap-3 rounded-xl border-0 bg-transparent px-2 py-3 text-left font-sans transition-colors hover:bg-surface2"
                   >
                     <span className="min-w-0 flex-1">

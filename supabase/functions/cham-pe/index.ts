@@ -162,7 +162,7 @@ Deno.serve(voiHoanLuot(async (req, luotAi) => {
     .gte("created_at", tuLuc);
 
   /* 17/12 (chủ dự án): AI chấm bài ở Luyện tập chỉ dành cho VIP (giáo viên vẫn dùng được). */
-  if (luyenTap && !laVip && (u?.user?.app_metadata as any)?.role !== "prof") return json(403, { ok: false, ma: "CAN_VIP" });
+  if (luyenTap && !laVip && !["admin", "prof"].includes((u?.user?.app_metadata as any)?.role)) return json(403, { ok: false, ma: "CAN_VIP" });
   const hanMucCu = async (): Promise<Response | null> => {
   if (!laVip && !vietLai && (daDung ?? 0) >= HAN_MUC) {
     /* Mã lỗi RIÊNG, không gộp vào "thử lại sau".

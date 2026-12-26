@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Settings, Moon, Sun, LogOut, ChevronRight, Compass, Crown } from "lucide-react";
+import { Settings, Moon, Sun, LogOut, ChevronRight, Compass, Crown, GraduationCap, School, ShieldCheck } from "lucide-react";
 import { supabase } from "../storageShim.js";
 
 /* Huy hiệu VIP trên ảnh đại diện (08/10). Nghe sự kiện SU_KIEN_VIP để hiện
@@ -17,6 +17,7 @@ function HuyHieuVip({ size }) {
     </span>
   );
 }
+import { ROLE_HOME } from "./navItems.js";
 import { Avatar } from "../shared/avatars.jsx";
 import { loadDanhTinh, SU_KIEN_DANH_TINH } from "../shared/identity.js";
 import KhungAvatar, { useDeo } from "../shared/KhungAvatar.jsx";
@@ -89,9 +90,11 @@ export default function AvatarMenu({ session, t, dark, onToggleDark, onLogout })
   const laVip = !!vip?.vip;
   /* Founding Member (327): giữ suốt đời, kể cả lúc VIP đã hết hạn. */
   const sangLap = !vip?.is_founding_member ? null : vip.founding_goi === "VIP_365D" ? "vang" : "thuong";
-  const roleLabel = laVip
-    ? tr(`VIP đến ${new Date(vip.vip_den).toLocaleDateString("vi-VN")}`, `VIP jusqu'au ${new Date(vip.vip_den).toLocaleDateString("vi-VN")}`, `VIP until ${new Date(vip.vip_den).toLocaleDateString("vi-VN")}`)
-    : session?.role === "prof" ? t("header.teacher") : t("header.student");
+  /* Đối tác được mở như VIP nhưng không có ngày hết hạn. */
+  const roleLabel = laVip && !vip.vip_den ? tr("Giáo viên, mở toàn bộ kho bài", "Enseignant, accès complet", "Teacher, full access")
+    : laVip ? tr(`VIP đến ${new Date(vip.vip_den).toLocaleDateString("vi-VN")}`, `VIP jusqu'au ${new Date(vip.vip_den).toLocaleDateString("vi-VN")}`, `VIP until ${new Date(vip.vip_den).toLocaleDateString("vi-VN")}`)
+    : session?.role === "admin" ? tr("Quản trị viên", "Administrateur", "Administrator") : session?.role === "teacher" ? t("header.teacher") : t("header.student");
+  const vaiThat = session?.vaiThat ?? session?.role;
 
   /* `mousedown` chứ không phải `click`: nút mở cũng nghe click, nghe cùng sự
      kiện sẽ thành đóng rồi mở lại ngay trong một nhịp bấm. */
@@ -159,7 +162,12 @@ export default function AvatarMenu({ session, t, dark, onToggleDark, onLogout })
             </div>
 
             <div className="mt-1 flex flex-col">
-              {vip && !laVip && (
+              {/* Đổi góc nhìn (26/12): quản trị vào cả ba cổng, giáo viên sang góc nhìn học viên rồi quay lại. */}
+              {vaiThat === "admin" && session.role !== "admin" && <Row Icon={ShieldCheck} to={ROLE_HOME.admin} onClick={() => setOpen(false)}>{tr("Quay lại Cổng Quản trị", "Retour à l'administration", "Back to admin")}</Row>}
+              {vaiThat === "admin" && session.role !== "teacher" && <Row Icon={School} to={ROLE_HOME.teacher} onClick={() => setOpen(false)}>{tr("Chuyển sang Cổng Giáo viên", "Voir l'espace professeur", "View teacher area")}</Row>}
+              {vaiThat === "teacher" && session.role === "eleve" && <Row Icon={School} to={ROLE_HOME.teacher} onClick={() => setOpen(false)}>{tr("Quay lại Cổng Giáo viên", "Retour à l'espace professeur", "Back to teacher area")}</Row>}
+              {["admin", "teacher"].includes(vaiThat) && session.role !== "eleve" && <Row Icon={GraduationCap} to={ROLE_HOME.eleve} onClick={() => setOpen(false)}>{tr("Chuyển sang góc nhìn Học viên", "Voir comme un élève", "View as a student")}</Row>}
+              {vip && !laVip && vaiThat === "eleve" && (
                 <Row Icon={Crown} to="/etudiant/compte?tab=vip" onClick={() => setOpen(false)}>
                   {tr("Nâng cấp VIP", "Passer VIP", "Go VIP")}
                 </Row>
@@ -194,7 +202,7 @@ export default function AvatarMenu({ session, t, dark, onToggleDark, onLogout })
                 try { Object.keys(localStorage).filter((k) => /^hasSeen.*Tour$/.test(k)).forEach((k) => localStorage.removeItem(k)); } catch { /* bỏ qua */ }
                 /* Về trang chủ của vai: tour trang chủ bắt đầu ngay ở đó, các tour
                    khác hiện khi vào từng màn. */
-                window.location.assign(session?.role === "prof" ? "/professeur/dashboard" : "/etudiant/dashboard");
+                window.location.assign(ROLE_HOME[session?.role] ?? "/etudiant/dashboard");
               }}>
                 {t("header.replay_tours")}
               </Row>

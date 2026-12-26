@@ -12,7 +12,7 @@ const thuMuc = "supabase/migrations";
 const cac = fs.readdirSync(thuMuc).filter((f) => f.endsWith(".sql")).sort((a, b) => parseInt(a) - parseInt(b)).map((f) => [parseInt(f), boSql(doc(`${thuMuc}/${f}`))]);
 const tu328 = cac.filter(([n]) => n >= 328).map(([, s]) => s).join("\n");
 /* Bản định nghĩa MỚI NHẤT của một hàm. */
-const ham = (ten) => cac.map(([, s]) => s.match(new RegExp(`create (?:or replace )?function public\\.${ten}\\([\\s\\S]*?\\n(?:end )?\\$\\$;`))?.[0]).filter(Boolean).at(-1) ?? "";
+const ham = (ten) => cac.map(([, s]) => s.match(new RegExp(`create (?:or replace )?function public\\.${ten}\\([\\s\\S]*?\\n(?:end )?\\$(?:function)?\\$;`))?.[0]).filter(Boolean).at(-1) ?? "";
 
 /* 1. Danh mục */
 const dong = [...(tu328.match(/insert into public\.xp_mon values([\s\S]*?);/)?.[1] ?? "").matchAll(/\('(\w+)',\s*'(\w+)',\s*(\d+),\s*(null|\d+),\s*(null|'\w+')\)/g)];
@@ -47,7 +47,8 @@ ca("chốt chuỗi bằng luật cũ trước khi thay hàm", tu328.indexOf("per
 
 /* 4. Quyền */
 const thu = [...tu328.matchAll(/revoke all on function ([\s\S]*?)\s+from public, anon, authenticated;/g)].map((m) => m[1]).join(" ");
-const capQ = [...tu328.matchAll(/grant execute on function ([\s\S]*?) to ([^;]*);/g)];
+/* 330 đến 332 (kênh giáo viên) cấp quyền bằng vòng lặp, check:kenhgv lo riêng. */
+const capQ = [...cac.filter(([n]) => n >= 328 && !(n >= 330 && n <= 332)).map(([, s]) => s).join("\n").matchAll(/grant execute on function ([\s\S]*?) to ([^;]*);/g)];
 const moi = [...tu328.matchAll(/create function public\.(\w+)\(/g)].map((m) => m[1]).filter((h) => h !== "xp_cap_bac");
 for (const h of moi) ca(`${h} thu quyền`, thu.includes(`public.${h}(`));
 ca("hàm nội bộ không mở cho trình duyệt", !capQ.some((m) => /public\._|cong_xp|ai_dung|ai_hoan/.test(m[1]) || /anon/.test(m[2])));

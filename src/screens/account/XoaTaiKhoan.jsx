@@ -19,8 +19,11 @@ const LOI = {
 
 export default function XoaTaiKhoan({ role, onLogout }) {
   const [mo, setMo] = useState(false);
+  /* Giáo viên, quản trị vào trang này bằng góc nhìn học viên: hỏi vai thật trong phiên, không tin góc nhìn. */
+  const [vaiThat, setVaiThat] = useState(role);
+  useEffect(() => { supabase.auth.getSession().then(({ data }) => setVaiThat(data?.session?.user?.app_metadata?.role ?? role), () => {}); }, [role]);
 
-  if (role === "prof") {
+  if (["prof", "admin", "teacher"].includes(vaiThat)) {
     return (
       <section className="rounded-2xl border border-solid border-line bg-surface p-5 sm:p-6">
         <h2 className="m-0 text-base font-extrabold text-ink">{tr("Xoá tài khoản", "Supprimer le compte", "Delete account")}</h2>

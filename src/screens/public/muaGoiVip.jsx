@@ -47,7 +47,7 @@ export function useMuaGoi() {
   const mua = async (goi) => {
     if (dang) return;
     if (!phien) { dieuHuong(duongDangNhap(goi)); return; }
-    if (phien.role !== "eleve") {
+    if ((phien.vaiThat ?? phien.role) !== "eleve") {
       setBao(tr("Gói VIP dành cho tài khoản học sinh. Tài khoản giáo viên đã mở sẵn mọi nội dung.", "L'offre VIP concerne les comptes élèves. Un compte enseignant a déjà accès à tout.", "VIP is for student accounts. Teacher accounts already have full access."));
       return;
     }

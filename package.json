@@ -26,6 +26,7 @@
     "check:leon": "node scripts/check-leon-theme.mjs",
     "check:momo": "node scripts/check-momo.mjs",
     "check:goivip": "node scripts/check-goivip.mjs",
+    "check:kenhgv": "node scripts/check-kenhgv.mjs",
     "check:tiemqua": "node scripts/check-tiemqua.mjs",
     "check:cors": "node scripts/check-cors.mjs",
     "check:hmac": "node scripts/check-hmac.mjs",

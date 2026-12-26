@@ -103,7 +103,7 @@ la(/create trigger nhan_cau_moi after insert on public\.questions/.test(m) && /o
 const man = boCTJs(doc("src/screens/teacher/DuyetNhanCau.jsx"));
 la(/DIEM_KIEN_THUC/.test(man) && !/"(ng|tv|hieu|viet|noi)-[a-z-]+"/.test(man), "màn duyệt lấy danh sách chung, không viết cứng mã");
 la(!/from\("nhan_cau"\)/.test(boCTJs(doc("src/shared/nhanCauDuLieu.js")) + man), "trình duyệt không đọc thẳng bảng");
-la(/"\/professeur\/nhan-cau"/.test(doc("src/layout/navItems.js")) && /path="\/professeur\/nhan-cau"/.test(doc("src/App.jsx")), "có mục menu và route");
+la(/"\/admin\/nhan-cau"/.test(doc("src/layout/navItems.js")) && /path="\/admin\/nhan-cau"/.test(doc("src/App.jsx")), "có mục menu và route");
 
 console.log(`check:nhancau: ${dat} đạt, ${hong} hỏng`);
 if (hong) process.exit(1);

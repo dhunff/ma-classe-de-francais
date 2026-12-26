@@ -3,7 +3,7 @@ import {
   House, GraduationCap, ChartNoAxesCombined, UserRound, Gamepad2,
   LayoutDashboard, BookOpen, Users, BarChart3, Dumbbell, AudioLines, TrendingUp,
   ClipboardList, CheckSquare, CalendarDays, Settings, Lightbulb, Timer, Trophy, Layers, Lightbulb as Bulb, Anchor, Inbox,
-  Map, BookA, Swords, FileCheck2, Megaphone, Flag, LifeBuoy, Scale, Ban, Tags } from "lucide-react";
+  Map, BookA, Swords, HandCoins, School, FileCheck2, Megaphone, Flag, LifeBuoy, Scale, Ban, Tags } from "lucide-react";
 
 /* « Icon » bằng CHỮ cho hai mục Thi thử (09/11, chủ dự án: « thay 2 icon này thành DELF và TCF »).
    Nhận cùng props như icon lucide (size, strokeWidth, className) để thanh bên không phải đổi gì;
@@ -28,25 +28,36 @@ const IconTCFTP = chuIcon("TCF", 10, "FR");
    cài đặt nên không có mục « Paramètres » — một mục dẫn tới trang trống còn
    tệ hơn là không có mục đó. */
 
-export const ROLE_HOME = { prof: "/professeur/dashboard", eleve: "/etudiant/dashboard" };
+export const ROLE_HOME = { admin: "/admin/dashboard", teacher: "/professeur/lop", eleve: "/etudiant/dashboard" };
 
+/* 26/12 (chủ dự án): cổng giáo viên ĐỐI TÁC. Chỉ lớp, bài và hoa hồng của chính người đó; kho bài gốc, học sinh cả hệ
+   thống và doanh thu nằm ở ADMIN_NAV. */
 export const TEACHER_NAV = [
-  { to: "/professeur/dashboard", nhom: "chinh", labelKey: "nav.dashboard", Icon: LayoutDashboard },
-  { to: "/professeur/exercices", nhom: "noi_dung", labelKey: "nav.exercises", Icon: BookOpen, view: "list" },
-  { to: "/professeur/eleves", nhom: "lop", labelKey: "nav.students", Icon: Users, view: "students" },
-  { to: "/professeur/statistiques", nhom: "tong", labelKey: "nav.stats", Icon: BarChart3, view: "stats" },
+  { to: "/professeur/lop", nhom: "chinh", labelKey: "nav.classes", Icon: Users },
+  { to: "/professeur/bai-giao", nhom: "chinh", labelKey: "nav.givenWork", Icon: ClipboardList },
+  { to: "/professeur/dai-su", nhom: "chinh", labelKey: "nav.ambassador", Icon: HandCoins },
+];
+
+/* Cổng quản trị: trước 26/12 nằm ở /professeur, đường cũ tự chuyển sang. */
+export const ADMIN_NAV = [
+  { to: "/admin/dashboard", nhom: "chinh", labelKey: "nav.dashboard", Icon: LayoutDashboard },
+  { to: "/admin/exercices", nhom: "noi_dung", labelKey: "nav.exercises", Icon: BookOpen, view: "list" },
+  { to: "/admin/eleves", nhom: "lop", labelKey: "nav.students", Icon: Users, view: "students" },
+  { to: "/admin/statistiques", nhom: "tong", labelKey: "nav.stats", Icon: BarChart3, view: "stats" },
   /* Tăng trưởng (23/11, migration 239): số liệu thật để phân tích thị trường trước khai trương. */
-  { to: "/professeur/tang-truong", nhom: "tong", labelKey: "nav.growth", Icon: TrendingUp },
+  { to: "/admin/tang-truong", nhom: "tong", labelKey: "nav.growth", Icon: TrendingUp },
   /* Gửi thông báo (08/10): trang riêng thay hộp nổi ở trang Bài tập. */
-  { to: "/professeur/thong-bao", nhom: "lop", labelKey: "nav.notify", Icon: Megaphone },
+  { to: "/admin/thong-bao", nhom: "lop", labelKey: "nav.notify", Icon: Megaphone },
   /* Khiếu nại điểm AI chấm bài viết (06/11, migration 196): xem lại, chấm lại hoặc giữ nguyên. */
-  { to: "/professeur/khieu-nai-diem", nhom: "lop", labelKey: "nav.scoreAppeals", Icon: Scale },
+  { to: "/admin/khieu-nai-diem", nhom: "lop", labelKey: "nav.scoreAppeals", Icon: Scale },
   /* Duyệt gợi ý từng bước (07/12, Phần D chặng 6, migration 259): học sinh chỉ thấy bản đã duyệt. */
-  { to: "/professeur/goi-y", nhom: "noi_dung", labelKey: "nav.hints", Icon: Lightbulb },
+  { to: "/admin/goi-y", nhom: "noi_dung", labelKey: "nav.hints", Icon: Lightbulb },
   /* Nhãn câu hỏi (08/12, Phần E2, migration 265): kỹ năng, trình độ, điểm kiến thức; nháp chờ duyệt. */
-  { to: "/professeur/nhan-cau", nhom: "noi_dung", labelKey: "nav.questionTags", Icon: Tags },
+  { to: "/admin/nhan-cau", nhom: "noi_dung", labelKey: "nav.questionTags", Icon: Tags },
+  /* Giáo viên đối tác (26/12, migration 330 đến 332): duyệt đơn, cấp quyền, đối soát hoa hồng. */
+  { to: "/admin/giao-vien", nhom: "lop", labelKey: "nav.partners", Icon: School },
   /* Danh sách đen: chặn email đăng nhập (09/11, migration 197). */
-  { to: "/professeur/danh-sach-den", nhom: "lop", labelKey: "nav.blocklist", Icon: Ban },
+  { to: "/admin/danh-sach-den", nhom: "lop", labelKey: "nav.blocklist", Icon: Ban },
   /* 07/10, theo chủ dự án: giáo viên chỉ còn quản lý học sinh, cấp quyền bài,
      gói VIP và giao bài (cùng soạn bài, đề thi, flashcard, neo, duyệt nháp).
      ĐÃ GỠ: « Thư viện luyện tập » riêng (gộp thành tab trong « Bài tập »),
@@ -54,8 +65,8 @@ export const TEACHER_NAV = [
      theo mặc định), « Đăng ký tư vấn », và chức năng tạo lớp. Các bảng dữ
      liệu đứng sau vẫn còn nguyên. */
   /* Soạn đề thi thử — cũng là route riêng, không có `view`. */
-  { to: "/professeur/examens", nhom: "noi_dung", labelKey: "nav.exams", Icon: Timer },
-  /* « Chấm bài viết » (/professeur/copies) ĐÃ GỠ — 09/09/2026.
+  { to: "/admin/examens", nhom: "noi_dung", labelKey: "nav.exams", Icon: Timer },
+  /* « Chấm bài viết » (/admin/copies) ĐÃ GỠ — 09/09/2026.
      Giáo viên không còn chấm bài; bài viết do học sinh tự chấm theo grille
      DELF chính thức ở « Kết quả thi ».
 
@@ -68,19 +79,19 @@ export const TEACHER_NAV = [
      Muốn dựng lại thì lấy PEGrading.jsx từ commit trước 09/09/2026 và thêm
      lại ba chỗ: import + route ở App.jsx, một dòng ở đây, và khoá nav.grading
      ở i18n.jsx cùng preview.jsx. */
-  /* « Bài nói » (/professeur/oral) ĐÃ GỠ — 23/09/2026. Cùng đợt với màn chấm
+  /* « Bài nói » (/admin/oral) ĐÃ GỠ — 23/09/2026. Cùng đợt với màn chấm
      bài viết: giáo viên không chấm, cũng không nghe bài nói. Muốn dựng lại thì
      lấy BaiNoiGiaoVien.jsx từ git, thêm route + dòng này + khoá nav.oral. */
   /* Đặt neo. Đứng cạnh « Câu cần lời giải » vì cùng một loại việc: nhìn vào
      chỗ học sinh chưa hiểu rồi làm gì đó về nó. */
-  { to: "/professeur/neo", nhom: "noi_dung", labelKey: "nav.anchors", Icon: Anchor },
+  { to: "/admin/neo", nhom: "noi_dung", labelKey: "nav.anchors", Icon: Anchor },
   /* Soạn Flashcard. Đặt cạnh « Neo ngữ liệu » vì cùng loại việc: chuẩn bị ngữ
      liệu cho học sinh, khác với ba mục trên vốn là theo dõi và chấm. */
-  { to: "/professeur/bo-the", nhom: "noi_dung", labelKey: "nav.decks", Icon: Layers },
+  { to: "/admin/bo-the", nhom: "noi_dung", labelKey: "nav.decks", Icon: Layers },
   /* Duyệt bài nháp do scripts/nhap soạn sẵn, xuất bản một cú bấm. */
-  { to: "/professeur/duyet-nhap", nhom: "noi_dung", labelKey: "nav.drafts", Icon: FileCheck2 },
+  { to: "/admin/duyet-nhap", nhom: "noi_dung", labelKey: "nav.drafts", Icon: FileCheck2 },
   /* Báo lỗi câu luyện « Học ngữ pháp » do học sinh gửi (16/10, migration 149). */
-  { to: "/professeur/bao-loi-ngu-phap", nhom: "noi_dung", labelKey: "nav.grammarReports", Icon: Flag },
+  { to: "/admin/bao-loi-ngu-phap", nhom: "noi_dung", labelKey: "nav.grammarReports", Icon: Flag },
 ];
 
 export const STUDENT_NAV = [
@@ -147,7 +158,7 @@ export const STUDENT_NAV = [
 /* 13/10: thanh bên chia NHÓM (trường `nhom`). Danh sách giữ nguyên thứ tự
    khai báo cho mọi chỗ khác; chỉ thanh bên sắp lại theo thứ tự nhóm dưới đây.
    31/10 (chủ dự án): Trang chủ tách riêng thành nhóm « chinh », không có tiêu đề. */
-export const THU_TU_NHOM = { prof: ["chinh", "tong", "lop", "noi_dung"], eleve: ["chinh", "hoc", "thi", "on", "toi", "tro_giup"] };
+export const THU_TU_NHOM = { admin: ["chinh", "tong", "lop", "noi_dung"], teacher: ["chinh"], eleve: ["chinh", "hoc", "thi", "on", "toi", "tro_giup"] };
 /* 12/11 (chủ dự án): nhóm đầu « Học & luyện » gom Học tập, Bài tập được giao, Luyện thi (trước là
    « Luyện tập ») và Trò chơi; nhóm « Ôn luyện » cũ không còn mục nào nên tự ẩn.
    31/10: phần đầu gom Học tập, Bài tập được giao, Thi thử;
@@ -161,15 +172,15 @@ const THU_TU_MUC_HS = [
   "/etudiant/tien-bo", "/etudiant/calendrier", "/etudiant/compte", "/etudiant/faq",
 ];
 const viTriMuc = (to) => { const i = THU_TU_MUC_HS.indexOf(to); return i < 0 ? 999 : i; };
-export const navFor = (role) => (role === "prof" ? TEACHER_NAV : STUDENT_NAV);
+export const navFor = (role) => (role === "admin" ? ADMIN_NAV : role === "teacher" ? TEACHER_NAV : STUDENT_NAV);
 export const navTheoNhom = (role) => {
   const ds = navFor(role);
-  return (THU_TU_NHOM[role === "prof" ? "prof" : "eleve"]).map((n) => ({ nhom: n, muc: ds.filter((x) => x.nhom === n)
-    .map((x, i) => [x, i]).sort((a, b) => (role === "prof" ? 0 : viTriMuc(a[0].to) - viTriMuc(b[0].to)) || a[1] - b[1]).map(([x]) => x) }))
+  return (THU_TU_NHOM[role] ?? THU_TU_NHOM.eleve).map((n) => ({ nhom: n, muc: ds.filter((x) => x.nhom === n)
+    .map((x, i) => [x, i]).sort((a, b) => (ds !== STUDENT_NAV ? 0 : viTriMuc(a[0].to) - viTriMuc(b[0].to)) || a[1] - b[1]).map(([x]) => x) }))
     .filter((g) => g.muc.length);
 };
 
-const ALL = [...TEACHER_NAV, ...STUDENT_NAV];
+const ALL = [...ADMIN_NAV, ...TEACHER_NAV, ...STUDENT_NAV];
 
 const matchFor = (pathname) =>
   ALL.filter((i) => pathname === i.to || pathname.startsWith(i.to + "/"))

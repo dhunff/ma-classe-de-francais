@@ -112,7 +112,7 @@ function OTim({ session, query, onQuery, t, full = false, onDong }) {
   const [chon, setChon] = useState(0);
   const [moRong, setMoRong] = useState({});
   const goc = useRef(null), o = useRef(null), khung = useRef(null);
-  const gv = session?.role === "prof";
+  const gv = session?.role === "admin";
   const tu = (query || "").trim();
   const coTu = tu.length >= 2;
   const { muc, dangTai, hong } = useMucTim({ mo: daCham, bat: !!session, gv, t });
@@ -147,9 +147,9 @@ function OTim({ session, query, onQuery, t, full = false, onDong }) {
   const moKetQua = (x) => {
     ghiGan(session, x);
     setMo(false); onQuery(""); o.current?.blur(); onDong?.();
-    if (x.loai === "hs") nav("/professeur/eleves", { state: { moHocSinh: x.ten } });
+    if (x.loai === "hs") nav("/admin/eleves", { state: { moHocSinh: x.ten } });
     else if (x.den) nav(x.den);
-    else if (gv) nav("/professeur/exercices", x.giao ? undefined : { state: { moBai: x.id } });
+    else if (gv) nav("/admin/exercices", x.giao ? undefined : { state: { moBai: x.id } });
     else nav("/etudiant/entrainement", { state: { moBai: x.id } });
   };
   const toi = (i) => { setMo(true); setChon(i); document.getElementById(`tim-${i}`)?.scrollIntoView({ block: "nearest" }); };

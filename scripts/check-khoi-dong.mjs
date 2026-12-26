@@ -7,7 +7,7 @@ const doc = (f) => readFileSync(f, "utf8").replace(/\r\n/g, "\n");
 
 const v = JSON.parse(doc("vercel.json")), luat = v.rewrites.map((r) => [new RegExp(`^${r.source}$`), r.destination]);
 const toi = (d) => luat.find(([re]) => re.test(d))?.[1];
-for (const d of ["/etudiant/tcf-canada", "/etudiant/compte", "/etudiant/tu-vung/ville", "/professeur/dashboard", "/login", "/etudiant/assets-cu"]) ca(`${d} về app.html`, toi(d) === "/app.html");
+for (const d of ["/etudiant/tcf-canada", "/etudiant/compte", "/etudiant/tu-vung/ville", "/admin/dashboard", "/login", "/etudiant/assets-cu"]) ca(`${d} về app.html`, toi(d) === "/app.html");
 ca("tệp mã thiếu thì 404, không trả HTML", toi("/assets/index-cu.js") === undefined);
 
 const kd = doc("public/khoi-dong.js"), html = doc("index.html"), dung = doc("scripts/prerender.mjs");

@@ -5,6 +5,7 @@ import {
   ChevronLeft, ChevronRight, CalendarDays, ClipboardList, Trash2, Mail, X, MousePointerClick,
 } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
+import { useLopCuaToi } from "../../shared/kenhLop.js";
 import { Rise } from "../dashboard/parts.jsx";
 import CalendarTour from "./CalendarTour.jsx";
 import { load, save } from "../../shared/storage.js";
@@ -75,7 +76,7 @@ const mucCua = mucLich;
 
 function EventCard({ ev, t, onDelete, style, onMo }) {
   const kind = KIND[ev.kind] || KIND.custom;
-  const muc = ev.muc ? mucCua(ev.muc) : null;
+  const muc = ev.muc ? mucCua(ev.muc) : ev.to ? { to: ev.to, nhan: ev.title } : null;
   const Icon = muc?.Icon ?? kind.Icon;
   const time = `${pad2(ev.at.getHours())}:${pad2(ev.at.getMinutes())}`;
 
@@ -223,6 +224,7 @@ export default function CalendarView({
   }, [name, eventsProp]);
 
   const custom = mine ?? [];
+  const { bai: baiLop } = useLopCuaToi(!eventsProp);
 
   /* 28/10: lịch mới nằm ở bảng lich_hoc (migration 172). Nạp theo tuần đang xem; database chưa có
      bảng thì `chuaBang` = true và biểu mẫu lùi về blob cũ (không có mail nhắc). */
@@ -264,10 +266,12 @@ export default function CalendarView({
       .map((ex) => ({
         id: `d-${ex.id}`, title: ex.title, at: new Date(ex.deadline), kind: "devoir",
       }));
+    /* Bài lớp giao (331): hạn nộp tự vào lịch, bấm là về « Bài tập được giao ». */
+    const fromLop = (baiLop ?? []).map((b) => ({ id: `l-${b.id}`, title: b.title, at: new Date(b.due_at), kind: "devoir", to: "/etudiant/devoirs" }));
     const fromMe = custom.map((e) => ({ ...e, at: new Date(e.at) }));
     const fromBang = bang.map((l) => ({ id: l.id, title: l.tieu_de, at: new Date(l.luc), kind: "lich", muc: l.muc, nhac: l.nhac_mail }));
-    return [...fromWork, ...fromMe, ...fromBang].filter((e) => !Number.isNaN(e.at.getTime()));
-  }, [exercises, custom, bang]);
+    return [...fromWork, ...fromLop, ...fromMe, ...fromBang].filter((e) => !Number.isNaN(e.at.getTime()));
+  }, [exercises, custom, bang, baiLop]);
 
   const days = useMemo(
     () => Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)),

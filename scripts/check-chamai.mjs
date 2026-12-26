@@ -130,7 +130,7 @@ if (existsSync(fileThem)) {
 const toiDa = Number(giaTri("--toi-da")) || bai.length;
 const chon = bai.filter((b) => b.copie && Object.keys(b.nguoi ?? {}).length).slice(0, toiDa);
 if (!chon.length) {
-  console.log("check:chamai: chưa có bài chuẩn nào. Bài chuẩn đến từ khiếu nại giáo viên đã xử lý (/professeur/khieu-nai-diem) hoặc scripts/chamai/bo-them.json.");
+  console.log("check:chamai: chưa có bài chuẩn nào. Bài chuẩn đến từ khiếu nại giáo viên đã xử lý (/admin/khieu-nai-diem) hoặc scripts/chamai/bo-them.json.");
   process.exit(0);
 }
 

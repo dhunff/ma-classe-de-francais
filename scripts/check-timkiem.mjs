@@ -46,10 +46,10 @@ t("gõ đúng tên thì ra", that.filter((x) => !timTrong(that, x.ten).slice(0, 
 const app = readFileSync("src/App.jsx", "utf8"), nav = readFileSync("src/layout/navItems.js", "utf8");
 const co = new Set([...app.matchAll(/path="([^"]+)"/g), ...nav.matchAll(/to:\s*"([^"]+)"/g)].map((m) => m[1]));
 const nguon = readFileSync("src/shared/timKiem.js", "utf8") + readFileSync("src/layout/SearchBox.jsx", "utf8");
-const den = [...new Set([...nguon.matchAll(/"(\/(?:etudiant|professeur)\/[^"?]+)/g)].map((m) => m[1]))];
+const den = [...new Set([...nguon.matchAll(/"(\/(?:etudiant|professeur|admin)\/[^"?]+)/g)].map((m) => m[1]))];
 t("đường dẫn đều có thật", den.filter((d) => !co.has(d)), []);
 t("có đọc được đường dẫn", den.length > 10, true);
-t("đường bài học có tham số", ["/etudiant/ngu-phap/:ma", "/professeur/ngu-phap/:ma", "/etudiant/tu-vung/:ma", "/etudiant/tro-choi/:ma"].filter((d) => !co.has(d)), []);
+t("đường bài học có tham số", ["/etudiant/ngu-phap/:ma", "/admin/ngu-phap/:ma", "/etudiant/tu-vung/:ma", "/etudiant/tro-choi/:ma"].filter((d) => !co.has(d)), []);
 t("không tải đề bài về để tìm", /select\([^)]*(consigne|reading_text|\*)/.test(nguon), false);
 
 console.log(`\n${dat} đạt, ${hong} hỏng`);

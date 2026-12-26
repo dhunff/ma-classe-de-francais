@@ -7,7 +7,7 @@ import { THE_NEN, OMau, MAU_O, VachCho, TheTrong, DaiLoc, LoiKem } from "../../s
 import { GIAO_TRINH_A1 } from "../../content/giaoTrinh/a1/index.js";
 
 /* « Báo lỗi / Góp ý » bài luyện (09/12, migration 274): học sinh gửi từ màn làm bài Đọc
- * (ManDoc), giáo viên đọc ở tab thứ hai của /professeur/bao-loi-ngu-phap rồi đánh dấu đã
+ * (ManDoc), giáo viên đọc ở tab thứ hai của /admin/bao-loi-ngu-phap rồi đánh dấu đã
  * xử lý qua RPC xu_ly_bao_loi_bai. Không có nút xoá, như báo lỗi ngữ pháp (149).
  * bao_loi_bai.exercise_id KHÔNG có khoá ngoại tới exercises, nên PostgREST không nhúng
  * được: tên bài và đề câu đọc bằng hai truy vấn riêng rồi ghép ở đây.
@@ -132,7 +132,7 @@ export default function BaoLoiBaiLuyen({ thu = null }) {
                   )}
                   {r.ghi_chu && <LoiKem className="mt-3">{r.ghi_chu}</LoiKem>}
                   <div className="mt-4 flex flex-wrap gap-2 border-0 border-t border-solid border-line pt-3">
-                    {!gt && <button type="button" onClick={() => nav("/professeur/exercices", { state: { moBai: r.exercise_id } })}
+                    {!gt && <button type="button" onClick={() => nav("/admin/exercices", { state: { moBai: r.exercise_id } })}
                       className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-0 bg-primary px-3 py-1.5 font-sans text-xs font-bold text-on-primary"><ExternalLink size={13} /> {tr("Mở bài", "Ouvrir", "Open")}</button>}
                     {r.da_xu_ly ? (
                       <button type="button" onClick={() => danhDau(r.id, false)} className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-solid border-line bg-surface px-3 py-1.5 font-sans text-xs font-bold text-ink"><RotateCcw size={13} /> {tr("Mở lại", "Rouvrir", "Reopen")}</button>

@@ -173,7 +173,7 @@ export async function loadExercises(store, { nhe = false } = {}) {
 async function laGiaoVien() {
   try {
     const { data } = await supabase.auth.getUser();
-    return data?.user?.app_metadata?.role === "prof";
+    return ["admin", "prof"].includes(data?.user?.app_metadata?.role);
   } catch {
     return false;
   }
@@ -186,7 +186,7 @@ export const loadPractice = () => loadExercises("practice");
 const NHO_NHE_MS = 3 * 60 * 1000;
 let nhoNhe = null;   // { ai, luc, hua }
 /* Vừa mở khoá (mua bài, VIP): RLS giờ trả câu của bài đó, bỏ bộ nhớ để lần đọc sau thấy. */
-if (typeof window !== "undefined") window.addEventListener("fracile:vip-doi", () => { nhoNhe = null; });
+if (typeof window !== "undefined") for (const s of ["fracile:vip-doi", "fracile:lop-doi"]) window.addEventListener(s, () => { nhoNhe = null; });
 export async function loadPracticeNhe({ moi = false } = {}) {
   let ai = "khach";
   try { ai = (await supabase.auth.getSession()).data?.session?.user?.id ?? "khach"; } catch { /* coi như khách */ }

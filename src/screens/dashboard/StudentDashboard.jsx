@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Target, UserCircle, ArrowRight, GraduationCap } from "lucide-react";
+import { moHetTheoVai } from "../../shared/kenhLop.js";
 import { tr } from "../../shared/i18n.jsx";
 import { Rise, loiChaoBuoi } from "./parts.jsx";
 import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
@@ -58,8 +59,8 @@ export default function StudentDashboard({
   useEffect(() => {
     if (practice) { setLaVip(false); return undefined; }
     let con = true;
-    supabase.from("profiles").select("has_premium_access, vip_den").limit(1).maybeSingle()
-      .then(({ data }) => { if (con) setLaVip(!!data?.has_premium_access || vipConHan(data?.vip_den)); }, () => { if (con) setLaVip(false); });
+    Promise.all([supabase.from("profiles").select("has_premium_access, vip_den").limit(1).maybeSingle(), moHetTheoVai()])
+      .then(([{ data }, mo]) => { if (con) setLaVip(!!data?.has_premium_access || vipConHan(data?.vip_den) || mo); }, () => { if (con) setLaVip(false); });
     return () => { con = false; };
   }, [practice]);
   /* Bài trả phí chưa mở thì máy chủ không gửi câu hỏi, như ở màn làm bài của PracticeHub. */

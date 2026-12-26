@@ -35,7 +35,7 @@ Deno.serve(async (req) => {
   if (!laQt) {
     const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
     const { data: u } = token ? await admin.auth.getUser(token) : { data: null };
-    if (u?.user?.app_metadata?.role !== "prof") return json(403, { ok: false, ma: "CHI_GIAO_VIEN" });
+    if (!["admin", "prof"].includes(u?.user?.app_metadata?.role)) return json(403, { ok: false, ma: "CHI_GIAO_VIEN" });
   }
 
   let than: any = null;

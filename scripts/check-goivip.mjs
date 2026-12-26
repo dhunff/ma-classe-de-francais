@@ -18,7 +18,7 @@ const boJs = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").split("\n").filter((d) =>
 const mig = "supabase/migrations/";
 const cacMig = readdirSync(mig).filter((x) => x.endsWith(".sql")).sort().map((x) => doc(mig + x).replace(/--.*$/gm, ""));
 /* Bản MỚI NHẤT của một hàm SQL: migration sau có thể viết lại. */
-const ham = (ten) => cacMig.map((s) => s.match(new RegExp(`create or replace function public\\.${ten}\\([\\s\\S]*?\\n(?:end )?\\$\\$;`))?.[0]).filter(Boolean).at(-1) ?? "";
+const ham = (ten) => cacMig.map((s) => s.match(new RegExp(`create or replace function public\\.${ten}\\([\\s\\S]*?\\n(?:end )?\\$(?:function)?\\$;`))?.[0]).filter(Boolean).at(-1) ?? "";
 
 /* access.js nạp Supabase nên không import được bằng Node: chạy đúng hai hàm memo lấy từ mã nguồn. */
 const acc = doc("src/shared/access.js");

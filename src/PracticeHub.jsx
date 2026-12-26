@@ -35,6 +35,7 @@ import Builder from "./screens/teacher/Builder.jsx";
 import PaymentModal from "./screens/student/PaymentModal.jsx";
 import VipBanner from "./screens/practice/VipBanner.jsx";
 import { VIP, goiVip, vipConHan } from "./shared/vip.js";
+import { conHan, moHetTheoVai, useLopCuaToi } from "./shared/kenhLop.js";
 import PremiumLockCard from "./screens/student/PremiumLockCard.jsx";
 import DoiXpModal from "./screens/practice/DoiXpModal.jsx";
 import { docXp, baoXpDoi, docXpVuaNhan } from "./shared/xp.js";
@@ -166,6 +167,9 @@ function PracticeHubInner({ role = "eleve", name = "", accounts = [], onRequireL
      vẽ ổ khoá hay không. */
   const [toanQuyen, setToanQuyen] = useState(false);
   const [vipDen, setVipDen] = useState(null);
+  /* Bài lớp giao còn hạn (331): mở được dù trả phí hay chưa tới lượt. */
+  const { bai: baiLop } = useLopCuaToi(!teacher && !!name);
+  const duocGiao = useCallback((id) => (baiLop ?? []).some((b) => b.exercise_id === id && conHan(b)), [baiLop]);
   const fullAccess = toanQuyen || vipConHan(vipDen);
   /* Luyện theo trình độ (01/11): học sinh và khách vào cây trình độ, giáo viên giữ màn cũ.
      « Thư viện bài » là bài bổ sung, tách hẳn khỏi cây: học sinh chỉ thấy bài không thuộc cây. */
@@ -184,12 +188,12 @@ function PracticeHubInner({ role = "eleve", name = "", accounts = [], onRequireL
   const chonKyThi = (k) => { setKyThi(k); doiCap(k === "tcf" ? CAP_TCF : capDelfDaXem(capHoSo)); };
   const [canhBaoLt, setCanhBaoLt] = useState(null);
   const doiCap = (c) => { setCapChon(c); setCanhBaoLt(null); try { localStorage.setItem("mcf-luyen-cap", c); } catch { /* bỏ qua */ } };
-  const biKhoa = useCallback((ex) => !teacher && !fullAccess && isPremium(ex) && !hasAccess(access, name, ex.id), [teacher, fullAccess, access, name]);
+  const biKhoa = useCallback((ex) => !teacher && !fullAccess && isPremium(ex) && !hasAccess(access, name, ex.id) && !duocGiao(ex.id), [teacher, fullAccess, access, name, duocGiao]);
   /* Thứ tự của cây áp cho cả Thư viện và mọi đường mở thẳng. Giáo viên không bị chặn. */
   const khoaBai = (ex) => (teacher ? null : khoaThuTu(ex, exercises, hist, biKhoa, fullAccess));
   const baiThuVien = useMemo(() => (teacher ? exercises : exercises.filter((e) => !kyNhoCuaBai(e))), [teacher, exercises]);
-  const napHoSo = () => supabase.from("profiles").select("has_premium_access, vip_den, level").limit(1).maybeSingle()
-    .then(({ data }) => { setToanQuyen(!!data?.has_premium_access); setVipDen(data?.vip_den ?? null); setCapHoSo(data?.level === "Débutant" ? "A1" : data?.level ?? null); })
+  const napHoSo = () => Promise.all([supabase.from("profiles").select("has_premium_access, vip_den, level").limit(1).maybeSingle(), moHetTheoVai()])
+    .then(([{ data }, mo]) => { setToanQuyen(!!data?.has_premium_access || mo); setVipDen(data?.vip_den ?? null); setCapHoSo(data?.level === "Débutant" ? "A1" : data?.level ?? null); })
     .catch(() => {});
   useEffect(() => { napHoSo(); }, [name]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -484,7 +488,7 @@ ${r.error?.message ?? ""}`); return; }
     /* Chờ có lịch sử rồi mới xét thứ tự: chưa có thì bài đã làm cũng bị tính là chưa làm. */
     if (!teacher && !loaded) return null;
     /* Bài mở từ Giáo trình A1 (08/12) đã qua luật của giáo trình (tienTrinhGiaoTrinh.js); thứ tự cây kỹ năng không áp. */
-    const khoa = view.giaoTrinh ? null : khoaBai(ex);
+    const khoa = view.giaoTrinh || duocGiao(ex.id) ? null : khoaBai(ex);
     if (khoa) {
       return (
         <>
@@ -665,7 +669,7 @@ ${r.error?.message ?? ""}`); return; }
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {unclassified.map((ex) => {
                     const types = [...new Set(ex.questions.map((q) => QTYPES[q.type]))].join(" + ");
-                    const locked = !teacher && !fullAccess && isPremium(ex) && !hasAccess(access, name, ex.id);
+                    const locked = biKhoa(ex);
                     return (
                       <ExerciseCard key={ex.id} ex={ex} premium={isPremium(ex)} locked={locked} best={hist[ex.id]} typesLabel={types} folderLabel={null} t={t}
                         onStart={() => { if (isGuest) return requireLogin(); setView({ page: "quiz", cat: "__autres__", exId: ex.id }); }}
@@ -927,7 +931,7 @@ ${r.error?.message ?? ""}`); return; }
               const h = hist[ex.id];
               const types = [...new Set(ex.questions.map((q) => QTYPES[q.type]))].join(" + ");
               /* Giáo viên luôn xem được bài của chính mình; chỉ học sinh mới bị khoá. */
-              const locked = !teacher && !fullAccess && isPremium(ex) && !hasAccess(access, name, ex.id);
+              const locked = biKhoa(ex);
               return (
                 <ExerciseCard
                   key={ex.id}

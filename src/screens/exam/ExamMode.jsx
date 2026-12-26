@@ -23,6 +23,7 @@ import VanBanToSang from "./VanBanToSang.jsx";
 import { useTuyChinhThi, useManRong, PhongCtx, usePhong, ThanhBut, PopoverAmLuong, PopoverAa, NutBoCuc, VachKeo, VUNG_TO, thuocTinhBan, CO_GOC } from "./congCuThi.jsx";
 import { BangOuiNon, ThuDen, OSoTu, chuSoTu, boSoTuCuoi } from "./ToDe.jsx";
 import { chanDan } from "../../shared/chanDan.js";
+import { deDuocGiao, useLopCuaToi } from "../../shared/kenhLop.js";
 import { GhepCap, DienPhieu, AnhLuaChon } from "../student/dangMoi.jsx";
 import NhanXetTCF from "./NhanXetTCF.jsx";
 import XemLaiBaiThi from "./XemLaiBaiThi.jsx";
@@ -262,6 +263,8 @@ function ManCho({ dsDe, chon, paper, onStart, dangTai, lamPhanNoi, setLamPhanNoi
     if (paper?.id !== e.id) chon(e.id);
   }, [dsDe, viTri.state]); // eslint-disable-line react-hooks/exhaustive-deps
   const coVip = !!(luot?.vip || luot?.khong_gioi_han);
+  /* Đề lớp giao còn hạn (331) mở được dù là đề VIP; giao một kỹ năng thì chỉ mở kỹ năng đó. */
+  const { bai: baiLop } = useLopCuaToi();
   const [payFor, setPayFor] = useState(null);
   const [payCfg, setPayCfg] = useState(null);
   useEffect(() => { load(PAYMENT_KEY, null).then(setPayCfg).catch(() => {}); }, []);
@@ -330,8 +333,8 @@ function ManCho({ dsDe, chon, paper, onStart, dangTai, lamPhanNoi, setLamPhanNoi
     } else if (chuanTG) {
       phut = chuanTG.examMinutes - (lamNoi ? 0 : chuanTG.speakingMinutes) + (lamNoi ? chuanTG.speakingPrepMinutes : 0);
     } else phut = deDangChon ? tongPhut : null;
-    const khoaVip = !!deSanh?.chi_vip && !coVip;
-    const hetLuot = !ky && conLuot === 0 && !conVe;
+    const khoaVip = !!deSanh?.chi_vip && !coVip && !deDuocGiao(baiLop, sanh.id, ky ?? null);
+    const hetLuot = !ky && conLuot === 0 && !conVe && !deDuocGiao(baiLop, sanh.id, null);
     const lyDoMic = tr("Thử micro trước", "Testez d'abord le micro", "Test the microphone first");
     const [chan, lyDo] = dangTai || !deDangChon ? [true, tr("Đang tải đề…", "Chargement du sujet…", "Loading exam…")]
       /* Không có phiên máy chủ thì không cho vào (phienMayChu.js): chưa hỏi xong và không có là hai câu khác nhau. */
@@ -458,13 +461,13 @@ function ManCho({ dsDe, chon, paper, onStart, dangTai, lamPhanNoi, setLamPhanNoi
           </div>
         )}
         {deTab.map((e, k) => (
-          <TheDe key={e.id} e={e} k={k} so={soDe(e, k)} MAU_KY={MAU_KY} coVip={coVip}
+          <TheDe key={e.id} e={e} k={k} so={soDe(e, k)} MAU_KY={MAU_KY} coVip={coVip || deDuocGiao(baiLop, e.id)}
             trangThai={trangThaiDe(e.id)} onMo={() => { phat("bam"); setHopDe({ id: e.id, k }); }} />
         ))}
       </div>
       </div>
       {deHop && (
-        <HopChonThi e={deHop} so={soDe(deHop, hopDe.k)} MAU_KY={MAU_KY} coVip={coVip}
+        <HopChonThi e={deHop} so={soDe(deHop, hopDe.k)} MAU_KY={MAU_KY} coVip={coVip || deDuocGiao(baiLop, deHop.id)}
           trangThai={trangThaiDe(deHop.id)} soThiSinh={theDe[deHop.id]?.so_thi_sinh ?? 0} liemChinh={!!theDe[deHop.id]?.liem_chinh}
           maFormat={tcf ? levelTcf : deHop.level} onDong={dongHop} onVao={(kn) => { setHopDe(null); vaoSanh(deHop, kn); }} />
       )}

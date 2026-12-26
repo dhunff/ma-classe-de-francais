@@ -39,7 +39,7 @@ Deno.serve(async (req) => {
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const { data: u, error: loiU } = await admin.auth.getUser(token);
   if (loiU || !u?.user) return json(401, { ok: false, ma: "CHUA_DANG_NHAP" });
-  if (u.user.app_metadata?.role !== "prof") return json(403, { ok: false, ma: "CHI_GIAO_VIEN" });
+  if (!["admin", "prof"].includes(u.user.app_metadata?.role)) return json(403, { ok: false, ma: "CHI_GIAO_VIEN" });
 
   // ── Đọc số liệu ──
   const tu = new Date(Date.now() - 30 * NGAY).toISOString();

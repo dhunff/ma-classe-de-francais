@@ -87,7 +87,7 @@ Deno.serve(voiHoanLuot(async (req, luotAi) => {
   const { data: hs } = await admin.from("profiles").select("vip_den").eq("id", userId).maybeSingle();
   const laVip = !!hs?.vip_den && new Date(hs.vip_den).getTime() > Date.now();
   /* 17/12 (chủ dự án): AI chấm bài ở Luyện tập chỉ dành cho VIP (giáo viên vẫn dùng được). */
-  if (luyenTap && !laVip && (u?.user?.app_metadata as any)?.role !== "prof") return json(403, { ok: false, ma: "CAN_VIP" });
+  if (luyenTap && !laVip && !["admin", "prof"].includes((u?.user?.app_metadata as any)?.role)) return json(403, { ok: false, ma: "CAN_VIP" });
   const cua = await dungLuotAi(admin, userId, code === "PE" ? "viet" : "noi", luotAi, { khoa: attemptId });
   if (cua.chan) return cua.chan;
   if (cua.cu && !laVip) {

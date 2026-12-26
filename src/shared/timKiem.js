@@ -56,7 +56,7 @@ const GOI_KHAC = {
   "/etudiant/examen": ["đề thi examen blanc"], "/etudiant/tcf-canada": ["đề thi"], "/etudiant/tcf-phap": ["đề thi"],
   "/etudiant/tien-bo": ["tiến bộ báo cáo tuần lỗi hay mắc"], "/etudiant/devoirs": ["cần làm đã nộp devoirs"],
   "/etudiant/compte": ["hồ sơ mật khẩu cài đặt ảnh đại diện profil"], "/etudiant/faq": ["trợ giúp hướng dẫn aide"],
-  "/professeur/exercices": ["bài tập soạn bài giao bài"], "/professeur/eleves": ["VIP cấp quyền"],
+  "/admin/exercices": ["bài tập soạn bài giao bài"], "/admin/eleves": ["VIP cấp quyền"],
 };
 const TRANG_THEM = () => [
   { den: "/etudiant/tu-vung", ten: tr("Từ vựng theo chủ đề", "Vocabulaire par thème", "Vocabulary by topic") },
@@ -71,12 +71,12 @@ const TRANG_THEM = () => [
 function dungMuc(kho, gv, t) {
   const ra = [];
   const coSan = new Set();
-  for (const m of navFor(gv ? "prof" : "eleve")) { coSan.add(m.to); ra.push({ loai: "trang", id: m.to, den: m.to, ten: t(m.labelKey), tuKhoa: GOI_KHAC[m.to],
+  for (const m of navFor(gv ? "admin" : "eleve")) { coSan.add(m.to); ra.push({ loai: "trang", id: m.to, den: m.to, ten: t(m.labelKey), tuKhoa: GOI_KHAC[m.to],
     tenPhu: m.nhom === "thi" ? tr("Thi thử", "Examen blanc", "Mock exam") : "" }); }
   if (!gv) for (const m of TRANG_THEM()) if (!coSan.has(m.den)) ra.push({ loai: "trang", id: m.den, ...m });
   if (!kho) return ra;
 
-  for (const b of kho.np?.TAT_CA ?? []) ra.push({ loai: "bai_hoc", hinh: "np", id: b.ma, den: `/${gv ? "professeur" : "etudiant"}/ngu-phap/${b.ma}`,
+  for (const b of kho.np?.TAT_CA ?? []) ra.push({ loai: "bai_hoc", hinh: "np", id: b.ma, den: `/${gv ? "admin" : "etudiant"}/ngu-phap/${b.ma}`,
     ten: tr(b.ten, b.tenFr, b.tenFr), tenPhu: tr(b.tenFr, b.ten, b.ten), cap: b.cap, tuKhoa: [...(b.tuKhoa ?? []), tenKyNang("Grammaire"), "grammaire"] });
   for (const c of kho.tv?.CHU_DE_TU_VUNG ?? []) ra.push({ loai: "bai_hoc", hinh: "tv", id: c.ma, den: `/etudiant/tu-vung/${c.ma}`,
     ten: tr(c.ten, c.tenFr, c.tenFr), tenPhu: tr(c.tenFr, c.ten, c.ten), cap: c.cap, tuKhoa: [tenKyNang("Vocabulaire"), "vocabulaire"], noiDung: c.tu });

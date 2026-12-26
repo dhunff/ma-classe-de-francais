@@ -31,7 +31,7 @@ Deno.serve(async (req) => {
   if (!duoc) {
     const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
     const { data: u } = token ? await admin.auth.getUser(token) : { data: null } as any;
-    duoc = u?.user?.app_metadata?.role === "prof";
+    duoc = ["admin", "prof"].includes(u?.user?.app_metadata?.role);
   }
   if (!duoc) return json(403, { ok: false, ma: "KHONG_CO_QUYEN" });
 

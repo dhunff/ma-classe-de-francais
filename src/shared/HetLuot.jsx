@@ -6,6 +6,8 @@ import { HAN_MUC, goiVip } from "./vip.js";
 import { dongGiaVip } from "./tenGoiVip.js";
 import { PAYMENT_KEY } from "./access.js";
 import { load } from "./storage.js";
+import { taiMaThayCo } from "./kenhLop.js";
+import { goiYMaThayCo } from "./maThayCo.js";
 import PaymentModal from "../screens/student/PaymentModal.jsx";
 
 /* Màn hình hết lượt dùng thử (18/10, việc B3 trong kế hoạch quảng bá).
@@ -59,6 +61,9 @@ export default function CuaHetLuot({ session }) {
     return () => window.removeEventListener(SU_KIEN, nghe);
   }, []);
   useEffect(() => { if (bao && !payCfg) load(PAYMENT_KEY, null).then(setPayCfg).catch(() => {}); }, [bao, payCfg]);
+  /* Học viên đang ở lớp của giáo viên đối tác: nhắc mã của thầy cô, hộp thanh toán cũng tự điền mã này. */
+  const [, coMa] = useState(null);
+  useEffect(() => { if (bao && session) taiMaThayCo().then(coMa, () => {}); }, [bao, session]);
 
   if (!bao) return null;
   if (mua) {
@@ -93,6 +98,7 @@ export default function CuaHetLuot({ session }) {
           <ul className="m-0 mt-2 list-none space-y-1.5 p-0 text-sm text-ink">
             {LOI.map((l) => <li key={l} className="flex items-start gap-1.5"><Check size={14} className="mt-0.5 shrink-0 text-ok" />{l}</li>)}
           </ul>
+          {goiYMaThayCo() && <p className="m-0 mt-3 rounded-xl bg-surface p-3 text-sm font-bold leading-relaxed text-ink">{goiYMaThayCo()}</p>}
           <button type="button" onClick={() => setMua("bang")} disabled={!session}
             className="mt-3 cursor-pointer border-0 bg-transparent p-0 font-sans text-sm font-bold text-primary underline disabled:opacity-60">
             {tr("So sánh với tài khoản miễn phí", "Comparer avec le compte gratuit", "Compare with a free account")}

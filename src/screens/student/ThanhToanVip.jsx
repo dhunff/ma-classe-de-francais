@@ -7,6 +7,8 @@ import { supabase } from "../../storageShim.js";
 import { VIP_PLANS, GOI_MAC_DINH, noiDungCk } from "../../shared/vip.js";
 import { taiDanhMucGoi, taoDonVip, loiGoiVip } from "../../shared/goiVipMay.js";
 import { TEN_GOI, TEN_GOI_NGAN } from "../../shared/tenGoiVip.js";
+import { goiLop, taiMaThayCo } from "../../shared/kenhLop.js";
+import { maThayCo } from "../../shared/maThayCo.js";
 import DongCk from "./dongChuyenKhoan.jsx";
 
 /* Bước thanh toán của gói VIP (26/12, chủ dự án « Prompt 3/4 »), dựng trong PaymentModal.
@@ -36,28 +38,52 @@ export default function ThanhToanVip({ ex, student, config, onClose, onUnlocked,
   const [dangMa, setDangMa] = useState(false);
   const [loiMa, setLoiMa] = useState("");
   const luot = useRef(0);
+  /* Mã của thầy cô (332): tự điền nếu người học chưa đụng vào ô mã. Gói 7 ngày không nhận mã nên không thử. */
+  const tuMa = useRef(""), daGo = useRef(false), goiRef = useRef(goi); goiRef.current = goi;
   const apMa = useCallback(async (code, plan) => {
     const l = ++luot.current;
     setDangMa(true); setLoiMa(""); setDon(null);
     const r = await taoDonVip(plan, code);
     if (l !== luot.current) return;
     setDangMa(false);
-    if (r.ok) { setDon({ ...r, goi: plan }); setMaDung(r.code ?? code); } else setLoiMa(r.thongBao);
+    if (r.ok) { setDon({ ...r, goi: plan }); setMaDung(r.code ?? code); return; }
+    /* Mã tự điền mà không dùng được (đã dùng lần trước, mạng lỗi) thì cất đi, đừng báo lỗi cho thứ người mua không gõ. */
+    if (code === tuMa.current) { tuMa.current = ""; setMaDung(""); setOMa(""); setMoMa(false); return; }
+    setLoiMa(r.thongBao);
   }, []);
-  const boMa = () => { luot.current++; setDangMa(false); setDon(null); setMaDung(""); setLoiMa(""); setOMa(""); };
+  const boMa = () => { tuMa.current = ""; luot.current++; setDangMa(false); setDon(null); setMaDung(""); setLoiMa(""); setOMa(""); };
   const nopMa = (e) => {
     e.preventDefault();
     const c = oMa.trim();
     if (!c) { setLoiMa(tr("Hãy nhập mã trước.", "Saisissez d'abord un code.", "Enter a code first.")); return; }
+    if (/^QUA[A-Z0-9]{8}$/i.test(c)) { dungQua(c); return; }
+    tuMa.current = "";
     apMa(c, goi);
   };
-  useEffect(() => { if (ex.code) apMa(ex.code, goi); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  /* Mã quà giáo viên tặng: đổi thẳng ra VIP, không trả tiền. */
+  const dungQua = async (c) => {
+    if (dangMa) return;
+    setDangMa(true); setLoiMa("");
+    const r = await goiLop("dung_ma_qua", { p_code: c });
+    setDangMa(false);
+    if (r.ok) setPaid(true); else setLoiMa(r.thongBao);
+  };
+  useEffect(() => {
+    if (ex.code) { apMa(ex.code, goi); return undefined; }
+    let con = true;
+    taiMaThayCo().then((m) => {
+      if (!con || !m?.code || daGo.current) return;
+      tuMa.current = m.code; setMaDung(m.code); setOMa(m.code); setMoMa(true);
+      if (goiRef.current !== "VIP_7D") apMa(m.code, goiRef.current);
+    }, () => {});
+    return () => { con = false; };
+  }, []);   // eslint-disable-line react-hooks/exhaustive-deps
 
   const chon = (k) => {
     if (k === goi) return;
     if (k === "VIP_7D" && daDung7) { setBaoGoi(loiGoiVip("GOI_DA_DUNG")); return; }
     setBaoGoi(""); setGoi(k); setMomo((m) => ({ ...m, loi: "", ghiChu: "" }));
-    if (maDung) apMa(maDung, k); else { luot.current++; setDangMa(false); setDon(null); setLoiMa(""); }
+    if (maDung && !(k === "VIP_7D" && maDung === tuMa.current)) apMa(maDung, k); else { luot.current++; setDangMa(false); setDon(null); setLoiMa(""); }
   };
 
   const uuDai = don?.goi === goi ? don : null;
@@ -232,7 +258,7 @@ export default function ThanhToanVip({ ex, student, config, onClose, onUnlocked,
               <div className="flex items-center justify-between gap-3 rounded-xl bg-ok-soft px-3 py-2">
                 <p role="status" className="m-0 flex min-w-0 items-center gap-2 text-sm font-bold text-ok">
                   <Tag size={15} aria-hidden className="shrink-0" />
-                  <span className="break-words">{uuDai.code}: {[uuDai.discount > 0 && tr(`giảm ${fmtPrice(uuDai.discount)}`, `-${fmtPrice(uuDai.discount)}`, `${fmtPrice(uuDai.discount)} off`),
+                  <span className="break-words">{maThayCo()?.code === uuDai.code ? tr(`Mã của ${maThayCo().teacher}, ${uuDai.code}`, `Code de ${maThayCo().teacher}, ${uuDai.code}`, `${maThayCo().teacher}'s code, ${uuDai.code}`) : uuDai.code}: {[uuDai.discount > 0 && tr(`giảm ${fmtPrice(uuDai.discount)}`, `-${fmtPrice(uuDai.discount)}`, `${fmtPrice(uuDai.discount)} off`),
                     uuDai.bonus_days > 0 && tr(`tặng ${uuDai.bonus_days} ngày`, `+${uuDai.bonus_days} jours`, `+${uuDai.bonus_days} days`)].filter(Boolean).join(", ")}</span>
                 </p>
                 <button type="button" onClick={boMa} className="shrink-0 cursor-pointer border-0 bg-transparent p-1 font-sans text-sm font-bold text-ink underline">{tr("Bỏ mã", "Retirer", "Remove")}</button>
@@ -240,7 +266,7 @@ export default function ThanhToanVip({ ex, student, config, onClose, onUnlocked,
             ) : moMa ? (
               <form onSubmit={nopMa}>
                 <div className="flex gap-2">
-                  <input value={oMa} onChange={(e) => { setOMa(e.target.value.toUpperCase()); setLoiMa(""); }} autoComplete="off" spellCheck={false} maxLength={40}
+                  <input value={oMa} onChange={(e) => { daGo.current = true; setOMa(e.target.value.toUpperCase()); setLoiMa(""); }} autoComplete="off" spellCheck={false} maxLength={40}
                     aria-label={tr("Mã ưu đãi hoặc mã lớp học", "Code promo ou code de classe", "Promo or class code")} aria-invalid={!!loiMa}
                     placeholder={tr("Mã ưu đãi, mã lớp học", "Code promo ou de classe", "Promo or class code")}
                     className="min-w-0 flex-1 rounded-xl border border-solid border-line bg-surface px-3 py-2 font-sans text-sm font-bold text-ink outline-none placeholder:font-medium placeholder:text-soft focus:ring-2 focus:ring-primary/50" />
@@ -251,7 +277,7 @@ export default function ThanhToanVip({ ex, student, config, onClose, onUnlocked,
                 {loiMa && <p role="alert" className="m-0 mt-1 text-sm font-semibold text-danger">{loiMa}</p>}
               </form>
             ) : (
-              <button type="button" onClick={() => setMoMa(true)}
+              <button type="button" onClick={() => { daGo.current = true; setMoMa(true); }}
                 className="inline-flex cursor-pointer items-center gap-1.5 self-start border-0 bg-transparent p-0 py-1 font-sans text-sm font-bold text-primary hover:underline">
                 <Tag size={15} aria-hidden /> {tr("Nhập mã giảm giá (nếu có)", "J'ai un code promo", "I have a promo code")}
               </button>

@@ -2,6 +2,8 @@
 import { useLocation } from "react-router-dom";
 import { C, S, LEVEL_COLORS, LEVEL_PASTEL, QTYPES, VF_OPTS } from "../../shared/tokens.js";
 import TongQuanBaiGiao from "./TongQuanBaiGiao.jsx";
+import LopCuaToi from "./LopCuaToi.jsx";
+import { useLopCuaToi } from "../../shared/kenhLop.js";
 import { load, save, del } from "../../shared/storage.js";
 import { supabase } from "../../storageShim.js";
 import AccountPage from "../account/AccountPage.jsx";
@@ -76,12 +78,16 @@ function Student({ name, exercises, submissions, setSubmissions, accounts, setAc
   const mine = (exId) => submissions.find((s) => s.exerciseId === exId && s.student === name);
   const mineDone = (exId) => { const s0 = mine(exId); return s0 && !s0.redo ? s0 : null; };
 
+  /* Bài lớp giao (331) nằm chung trang: phải tính vào « còn mấy bài », nếu không trang báo xong hết khi lớp vẫn đang chờ. */
+  const { bai: baiLop } = useLopCuaToi(tab === "todo" || tab === "done");
   /* ⚠️ MỐC HOOK — không thêm hook nào bên dưới dòng này. */
   if (taking) return <Taking ex={taking} name={name} setSubmissions={setSubmissions} done={() => { setTaking(null); refresh(); }} />;
 
+  const lopXong = (baiLop ?? []).filter((b) => b.tt?.xong).length, lopCho = (baiLop ?? []).length - lopXong;
   const visible = exercises.filter((ex) => assignedTo(ex, name));
   const todo = visible.filter((ex) => !mineDone(ex.id))
     .sort((a, b) => (a.deadline ? new Date(a.deadline) : Infinity) - (b.deadline ? new Date(b.deadline) : Infinity));
+  const soTodo = todo.length + lopCho;
   const doneList = visible.filter((ex) => mineDone(ex.id));
   const gradedList = doneList.filter((ex) => mine(ex.id).graded || !ex.questions.some((q) => q.type === "open"));
 
@@ -368,18 +374,18 @@ function Student({ name, exercises, submissions, setSubmissions, accounts, setAc
       {/* 09/11 (chủ dự án: « làm lại cho gọn »): khối đầu thấp hơn, Léon nhỏ lại, dải số liệu nằm luôn
            trong khối này thay cho hàng bốn thẻ lớn bên dưới. */}
       {(tab === "todo" || tab === "done") && (
-        <DaiDauTrang kieu="bai_giao" cam={todo.length ? "lam-viec" : "yeah"} phai={<NutTieng />} tieuDe={t("nav.assigned")}
-          moTa={todo.length
-            ? tr(`Bạn còn ${todo.length} bài cần làm. Allez, courage !`, `Il te reste ${todo.length} devoir(s). Allez, courage !`, `You have ${todo.length} assignment(s) left. Allez, courage!`)
+        <DaiDauTrang kieu="bai_giao" cam={soTodo ? "lam-viec" : "yeah"} phai={<NutTieng />} tieuDe={t("nav.assigned")}
+          moTa={soTodo
+            ? tr(`Bạn còn ${soTodo} bài cần làm. Allez, courage !`, `Il te reste ${soTodo} devoir(s). Allez, courage !`, `You have ${soTodo} assignment(s) left. Allez, courage!`)
             : tr("Xong hết bài được giao rồi. C'est super !", "Tous les devoirs sont faits. C'est super !", "All assignments done. C'est super!")}
-          duoi={<TongQuanBaiGiao exercises={exercises} submissions={submissions} name={name} t={t} />} />
+          duoi={<TongQuanBaiGiao exercises={exercises} submissions={submissions} name={name} t={t} lopCho={lopCho} lopXong={lopXong} />} />
       )}
       {/* « Bài tập được giao » (08/10): Cần làm + Đã nộp là hai tab của một mục. */}
       {(tab === "todo" || tab === "done") && (
         <MotionConfig reducedMotion="user">
           <div role="tablist" aria-label={t("nav.assigned")} className="relative -mt-12 mx-3 mb-5 grid grid-cols-2 gap-2 rounded-3xl border border-solid border-line bg-surface p-2 shadow-sm">
-            {[["todo", t("nav.todo"), todo.length, IcCanLam, "from-blue-600 to-indigo-600", "bg-primary-soft text-primary"],
-              ["done", t("nav.done"), doneList.length, IcDaNop, "from-emerald-500 to-teal-600", "bg-ok-soft text-ok"]].map(([k, nhan, n, Icon, mau, nen]) => {
+            {[["todo", t("nav.todo"), soTodo, IcCanLam, "from-blue-600 to-indigo-600", "bg-primary-soft text-primary"],
+              ["done", t("nav.done"), doneList.length + lopXong, IcDaNop, "from-emerald-500 to-teal-600", "bg-ok-soft text-ok"]].map(([k, nhan, n, Icon, mau, nen]) => {
               const chon = tab === k;
               return (
                 <motion.button key={k} type="button" role="tab" aria-selected={chon} onClick={() => { if (!chon) phat("tiep"); setTab(k); }} whileTap={{ scale: 0.97 }}
@@ -399,9 +405,10 @@ function Student({ name, exercises, submissions, setSubmissions, accounts, setAc
           </div>
         </MotionConfig>
       )}
+      {(tab === "todo" || tab === "done") && <LopCuaToi tab={tab} />}
       {tab === "todo" && (
         todo.length === 0
-          ? <div className="flex w-full items-center gap-4 rounded-3xl border border-solid border-line bg-surface px-5 py-4">
+          ? soTodo > 0 ? null : <div className="flex w-full items-center gap-4 rounded-3xl border border-solid border-line bg-surface px-5 py-4">
               <Leon cam="yeah" size={64} className="mcf-nay shrink-0" />
               <div className="min-w-0">
                 <p className="m-0 text-base font-extrabold text-ink">{t("todo.empty_title")}</p>
@@ -431,7 +438,7 @@ function Student({ name, exercises, submissions, setSubmissions, accounts, setAc
       )}
       {tab === "done" && (
         doneList.length === 0
-          ? <div className="flex items-center gap-4 rounded-3xl border border-solid border-line bg-surface px-5 py-4 text-sm text-soft"><Leon cam="buon-ngu" size={64} className="shrink-0" />{t("empty.no_submission")}</div>
+          ? lopXong > 0 ? null : <div className="flex items-center gap-4 rounded-3xl border border-solid border-line bg-surface px-5 py-4 text-sm text-soft"><Leon cam="buon-ngu" size={64} className="shrink-0" />{t("empty.no_submission")}</div>
           : <div className="grid gap-3.5">{doneList.map((ex, i) => <Card key={ex.id} ex={ex} i={i} />)}</div>
       )}
 

@@ -1,0 +1,73 @@
+/* Kênh giáo viên đối tác (26/12, migration 330 đến 332): vai admin tách khỏi teacher, lớp, bài giao, đại sứ.
+ * Phần nguy hiểm nhất là quyền, nên kiểm trước: teacher không được lọt vào is_teacher() (= quyền QUẢN TRỊ ở mọi policy cũ),
+ * bảng mới phải khoá, hàm nội bộ không mở. Phần sau: mọi lời gọi RPC ở web có hàm thật, đúng tên tham số, đủ lời báo lỗi.
+ * GOC=<thư mục> để phá thử trên bản sao. */
+import { readFileSync, readdirSync, existsSync } from "node:fs";
+const G = process.env.GOC ?? ".";
+const doc = (p) => readFileSync(`${G}/${p}`, "utf8").replace(/\r/g, "");
+const boSql = (s) => s.replace(/--.*$/gm, "");
+const boJs = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+let dat = 0, hong = 0;
+const ca = (ten, ok, them = "") => { if (ok) dat++; else { hong++; console.log(`  ✗ ${ten}${them ? `: ${them}` : ""}`); } };
+
+const mig = readdirSync(`${G}/supabase/migrations`).filter((f) => f.endsWith(".sql")).sort((a, b) => parseInt(a) - parseInt(b));
+const tat = mig.map((f) => [parseInt(f), boSql(doc(`supabase/migrations/${f}`))]);
+const moi = tat.filter(([n]) => n >= 330).map(([, s]) => s).join("\n");
+/* Bản cuối của một hàm: { ts: tham số, than }. */
+const ham = (ten) => tat.flatMap(([, s]) => [...s.matchAll(new RegExp(`create (?:or replace )?function public\\.${ten}\\s*\\(([\\s\\S]*?)\\)\\s*returns([\\s\\S]*?)as (\\$\\w*\\$)([\\s\\S]*?)\\3`, "gi"))]).map((m) => ({ ts: m[1], dau: m[2], than: m[4] })).at(-1);
+
+/* 1. Vai và quyền */
+const it = ham("is_teacher")?.than ?? "";
+ca("is_teacher() chỉ nhận admin và prof, không nhận teacher", /'admin'/.test(it) && /'prof'/.test(it) && !/'teacher'/.test(it));
+ca("la_quan_tri() không nhận teacher", !!ham("la_quan_tri") && !/'teacher'/.test(ham("la_quan_tri").than));
+for (const b of ["exercises", "questions", "exams", "exam_sections"]) ca(`${b} có policy RESTRICTIVE`, /as restrictive/i.test(moi) && new RegExp(`'${b}'|public\\.${b}\\b`).test(moi));
+const bang = [...moi.matchAll(/create table (?:if not exists )?public\.(\w+)/g)].map((m) => m[1]);
+ca("đọc được các bảng mới", bang.length >= 8, bang.join(", "));
+const khoiRls = [...moi.matchAll(/foreach t in array array\[([^\]]+)\] loop([\s\S]*?)end loop/g)].filter((m) => /enable row level security/.test(m[2]) && /revoke all on public/.test(m[2])).map((m) => m[1]).join(",");
+for (const b of bang) ca(`${b}: bật RLS và thu quyền mặc định`, khoiRls.includes(`'${b}'`) || (new RegExp(`alter table public\\.${b} enable row level security`).test(moi) && new RegExp(`revoke all on (?:table )?public\\.${b}\\b`).test(moi)));
+ca("không cấp quyền ghi bảng nào cho trình duyệt", !/grant[^;']*\b(insert|update|delete|all)\b[^;']*\bon (?!function)[^;']*to[^;']*\b(anon|authenticated)\b/i.test(moi));
+for (const h of moi.matchAll(/create or replace function public\.(\w+)\s*\([\s\S]*?as \$/gi)) if (/security definer/i.test(h[0])) ca(`${h[1]}: khoá search_path`, /set search_path (=|to) '?public/i.test(h[0]));
+for (const h of [...new Set([...moi.matchAll(/function public\.(gv_\w+|qt_\w+)\(/g)].map((m) => m[1]))]) {
+  if (h === "gv_thu_hoi_vip") continue;
+  const t = ham(h).than;
+  ca(`${h}: tự kiểm quyền`, h.startsWith("qt_") ? /la_quan_tri\(\)/.test(t) : /la_doi_tac\(\)|_la_gv\(\)|_lop_cua_gv\(|_bai_cua_gv\(|la_quan_tri\(\)/.test(t));
+}
+const anon = [...moi.matchAll(/[^;]*grant [^;]* to [^;]*\banon\b[^;]*;/g)].map((m) => m[0]);
+ca("khách chưa đăng nhập chỉ gọi được gui_don_giao_vien", anon.length === 1 && /gui_don_giao_vien/.test(anon[0]), String(anon.length));
+const tran = [...moi.matchAll(/percent (?:not )?between 0 and (\d+)/g)].map((m) => +m[1]);
+ca("hoa hồng không quá 25% ở mọi chỗ chặn", tran.length >= 3 && tran.every((n) => n === 25), tran.join(", "));
+ca("hoa hồng hỏng không chặn việc cấp VIP", /_ghi_hoa_hong[\s\S]*?exception when others/.test(ham("nhan_tien_vip")?.than ?? ""));
+
+/* 2. Web gọi gì thì máy chủ có nấy */
+const tep = [];
+const di = (d) => { for (const f of readdirSync(`${G}/${d}`, { withFileTypes: true })) f.isDirectory() ? di(`${d}/${f.name}`) : /\.jsx?$/.test(f.name) && f.name !== "preview.jsx" && tep.push(`${d}/${f.name}`); };
+di("src");
+const src = Object.fromEntries(tep.map((p) => [p, boJs(doc(p))]));
+const goi = Object.entries(src).flatMap(([p, s]) => [...(/kenhLop\.js/.test(s) ? s : "").matchAll(/\b(?:goiLop|lam)\("(\w+_\w+)"(?:,\s*\{([^}]*)\})?/g), ...s.matchAll(/\bdoc\("(ma_gv_cua_toi|lop_cua_toi|bai_giao_cua_toi)"\)/g)].map((m) => [p, m[1], m[2] ?? ""]));
+ca("thấy các lời gọi RPC", goi.length >= 25, String(goi.length));
+for (const [p, h, ts] of goi) {
+  const f = ham(h);
+  if (!f) { ca(`${h} (${p}) có trong SQL`, false); continue; }
+  const can = f.ts.split(/,(?![^(]*\))/).map((x) => x.trim()).filter(Boolean).map((x) => [x.split(/\s+/)[0], /default|=/i.test(x)]);
+  const gui = [...ts.matchAll(/(?:^|,)\s*(\w+)\s*(?::|(?=,|\s*$))/g)].map((m) => m[1]).filter((x) => x.startsWith("p_") || x === "code");
+  ca(`${h}: tham số khớp`, gui.every((g) => can.some(([c]) => c === g)) && can.every(([c, d]) => d || gui.includes(c)), `web ${gui} · SQL ${can.map(([c]) => c)}`);
+}
+const kl = src["src/shared/kenhLop.js"];
+const maSql = [...new Set([...tat.filter(([n]) => n === 331 || n === 332).map(([, s]) => s).join("\n").matchAll(/create or replace function public\.((?:gv|qt)_\w+|_cap_giao_vien|xem_ma_lop|join_class_by_code|tra_loi_moi_lop|roi_lop|dung_ma_qua)\([\s\S]*?\$\$;/g)].flatMap((m) => [...m[0].matchAll(/'ma', '([A-Z_0-9]+)'/g)].map((x) => x[1])))];
+for (const m of maSql) if (m !== "CHI_GIAO_VIEN") ca(`có lời báo cho lỗi ${m}`, new RegExp(`\\b${m}:`).test(kl));
+
+/* 3. Luật ở màn hình */
+const mtc = src["src/shared/maThayCo.js"];
+ca("gợi ý mã thầy cô không hứa « không giới hạn »", !/không giới hạn|illimité|unlimited/i.test(mtc));
+ca("gói 7 ngày không tự áp mã thầy cô", /k === "VIP_7D" && maDung === tuMa\.current/.test(src["src/screens/student/ThanhToanVip.jsx"]) && /goiRef\.current !== "VIP_7D"/.test(src["src/screens/student/ThanhToanVip.jsx"]));
+ca("link mời hỏi lại, không vào lớp ngầm", !/useEffect\([^;]*join_class_by_code/.test(src["src/screens/student/LopCuaToi.jsx"]) && /xem_ma_lop/.test(src["src/screens/student/LopCuaToi.jsx"]));
+const nav = src["src/layout/navItems.js"];
+ca("ba trang chủ theo vai", /admin: "\/admin\/dashboard"/.test(nav) && /teacher: "\/professeur\/lop"/.test(nav));
+ca("menu giáo viên không trỏ vào /admin", !/"\/admin/.test(nav.match(/TEACHER_NAV = [\s\S]*?\n\];/)?.[0] ?? '"/admin'));
+const { vaoDuoc } = await import(existsSync("src/shared/authRole.js") ? "../src/shared/authRole.js" : "");
+ca("giáo viên không vào cổng quản trị", !vaoDuoc("teacher", "admin") && vaoDuoc("teacher", "teacher") && vaoDuoc("teacher", "eleve"));
+ca("học viên chỉ vào góc học viên", !vaoDuoc("eleve", "teacher") && !vaoDuoc("eleve", "admin") && vaoDuoc("eleve", "eleve"));
+ca("quản trị vào được cả ba", ["admin", "teacher", "eleve"].every((c) => vaoDuoc("admin", c)));
+ca("/admin không lập chỉ mục", /Disallow: \/admin\//.test(doc("public/robots.txt")));
+console.log(`check:kenhgv: ${dat} đạt, ${hong} hỏng`);
+process.exit(hong ? 1 : 0);

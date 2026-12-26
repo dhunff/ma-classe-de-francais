@@ -1,4 +1,5 @@
 import { supabase } from "../storageShim.js";
+import { moHetTheoVai } from "./kenhLop.js";
 import { loadPracticeNhe } from "./exerciseStore.js";
 import { hasAccess, isPremium, loadAccess } from "./access.js";
 
@@ -10,7 +11,7 @@ export async function docTienDoHoc({ name }) {
   if (!uid) return null;
   const hoi = (p) => Promise.resolve(p).then((r) => (r.error ? null : r.data ?? []), () => null);
   /* Lọc user_id: giáo viên có policy đọc mọi dòng kết quả. */
-  const [baiHoc, man, sao, bai, hist, hoSo, quyen] = await Promise.all([
+  const [baiHoc, man, sao, bai, hist, hoSo, quyen, mo] = await Promise.all([
     hoi(supabase.from("bai_hoc_ket_qua").select("ma_bai").eq("user_id", uid)),
     hoi(supabase.from("lo_trinh_man").select("id, cap, bat")),
     hoi(supabase.from("lo_trinh_ket_qua").select("ma_man, sao").eq("user_id", uid)),
@@ -18,8 +19,9 @@ export async function docTienDoHoc({ name }) {
     hoi(supabase.rpc("tien_do_luyen_tap")),
     hoi(supabase.from("profiles").select("level, has_premium_access, vip_den").eq("id", uid).maybeSingle()),
     loadAccess().catch(() => []),
+    moHetTheoVai(),
   ]);
-  const toanQuyen = !!hoSo?.has_premium_access || (hoSo?.vip_den && new Date(hoSo.vip_den) > new Date());
+  const toanQuyen = mo || !!hoSo?.has_premium_access || (hoSo?.vip_den && new Date(hoSo.vip_den) > new Date());
   const khoa = toanQuyen ? [] : (bai ?? []).filter((e) => isPremium(e) && !hasAccess(quyen, name, e.id)).map((e) => e.id);
   return { khoa, baiHoc: baiHoc?.map((r) => r.ma_bai) ?? null, man, sao, bai: bai?.length ? bai : null, hist, capHoSo: hoSo?.level ?? null };
 }

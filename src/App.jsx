@@ -5,7 +5,7 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-route
 import AppLayout from './layout/AppLayout.jsx'
 import RequireRole from './routes/RequireRole.jsx'
 import LoginGate from './screens/LoginGate.jsx'
-import { ROLE_HOME, TEACHER_NAV, STUDENT_NAV } from './layout/navItems.js'
+import { ROLE_HOME, ADMIN_NAV, STUDENT_NAV } from './layout/navItems.js'
 import ExamMode from './screens/exam/ExamMode.jsx'
 import TcfCanada, { TcfPhap } from './screens/exam/TcfCanada.jsx'
 import TuVung from './screens/student/TuVung.jsx'
@@ -51,7 +51,11 @@ import { loadSubmissions } from './shared/submissions.js'
 import { loadHoSo, SU_KIEN_HO_SO } from './shared/profileStore.js'
 import { loadAssignments } from './shared/exerciseStore.js'
 import { supabase } from './storageShim.js'
-import { resolveRole } from './shared/authRole.js'
+import { resolveRole, chuanVai, phienTheoGoc, congTuDuong } from './shared/authRole.js'
+import LopHoc from './screens/giaoVien/LopHoc.jsx'
+import BaiDaGiao from './screens/giaoVien/BaiDaGiao.jsx'
+import DaiSu from './screens/giaoVien/DaiSu.jsx'
+import QuanLyGiaoVien from './screens/teacher/QuanLyGiaoVien.jsx'
 import { dongBoAnhFacebook } from './shared/googleAuth.js'
 import { loadDanhTinh, baoDanhTinhDoi } from './shared/identity.js'
 import { loadRoster } from './shared/roster.js'
@@ -109,7 +113,11 @@ function AppInner() {
     return str;
   }, [lang]);
   useEffect(() => { try { localStorage.setItem(LANG_KEY, lang); } catch {} }, [lang]);
-  const [session, setSessionRaw] = useState(null);
+  /* `phien` là vai THẬT (lưu trên máy). `session` là góc nhìn đang mở: quản trị, giáo viên sang được góc nhìn học viên (26/12). */
+  const [phien, datPhien] = useState(null);
+  const [goc, setGoc] = useState(() => (typeof window === "undefined" ? null : congTuDuong(window.location.pathname)));
+  const session = React.useMemo(() => phienTheoGoc(phien, goc), [phien, goc]);
+  const setSessionRaw = (s) => { if (!s) setGoc(null); datPhien(s && { ...s, role: chuanVai(s.role) ?? "eleve" }); };
   // Duy trì đăng nhập : lưu phiên vào localStorage
   const setSession = (s) => {
     setSessionRaw(s);
@@ -198,7 +206,7 @@ function AppInner() {
         const raw = localStorage.getItem(SESSION_KEY);
         if (!raw) return;
         const saved = JSON.parse(raw);
-        if (saved.role === "prof") setSessionRaw(saved);
+        if (["admin", "teacher"].includes(chuanVai(saved.role))) setSessionRaw(saved);
         else if (saved.role === "eleve" && accounts.some((a) => a.name === saved.name)) setSessionRaw(saved);
         else {
           localStorage.removeItem(SESSION_KEY);
@@ -301,7 +309,7 @@ function AppInner() {
          số bài đang chờ chấm; học sinh thấy bạn cùng lớp. Chỉ dữ liệu thật —
          danh sách rỗng thì thẻ tự ẩn, không dựng avatar giả cho đủ chỗ. */
       people={
-        session?.role === "prof"
+        session?.role === "admin"
           ? accounts.map((a) => ({
               name: a.name,
               badge: submissions.filter((s) => s.student === a.name && !s.graded).length,
@@ -326,7 +334,7 @@ function AppInner() {
       <div className={"mcf-root" + (dark ? " mcf-dark" : "")}>
         <BanMoi />
         <LeonChucMung />
-        <NhipTim bat={session?.role === "eleve"} />
+        <NhipTim bat={session?.role === "eleve" && session.vaiThat === "eleve"} />
         <PhienCongKhai.Provider value={session}>
         <BrowserRouter>
           <Routes>
@@ -351,10 +359,10 @@ function AppInner() {
               }
             />
 
-            <Route element={<RequireRole session={session} role="prof">{shell}</RequireRole>}>
-              <Route path="/professeur/dashboard"
+            <Route element={<RequireRole session={session} role="admin" onDoiGoc={setGoc}>{shell}</RequireRole>}>
+              <Route path="/admin/dashboard"
                 element={<TeacherDashboard {...{ exercises, submissions, accounts, t }} />} />
-              {TEACHER_NAV.filter((i) => i.view).map((i) => (
+              {ADMIN_NAV.filter((i) => i.view).map((i) => (
                 <Route key={i.to} path={i.to} element={teacherRoute(i.view)} />
               ))}
 
@@ -362,31 +370,42 @@ function AppInner() {
                   nên không sinh ra từ vòng lặp trên. RLS mới là hàng rào thật
                   (policy tips_write dùng is_teacher); RequireRole ở đây chỉ để
                   học sinh khỏi lạc vào một trang mà mọi nút đều báo lỗi. */}
-              <Route path="/professeur/examens" element={<ExamComposer t={t} />} />
-              {/* /professeur/copies ĐÃ GỠ — 09/09/2026.
+              <Route path="/admin/examens" element={<ExamComposer t={t} />} />
+              {/* /admin/copies ĐÃ GỠ — 09/09/2026.
                   Giáo viên không còn chấm bài; học sinh tự chấm theo grille
                   DELF ở màn « Kết quả thi ». Xem navItems.js để biết vì sao
                   gỡ cả mục menu chứ không chỉ giấu lối vào. */}
-              {/* /professeur/oral ĐÃ GỠ — 23/09/2026, theo quyết định chủ dự án.
+              {/* /admin/oral ĐÃ GỠ — 23/09/2026, theo quyết định chủ dự án.
                   Giáo viên không chấm cũng không nghe bài nói nữa. Học sinh vẫn
                   ghi âm trong bài thi thử để TỰ nghe lại; bản ghi vẫn nằm ở
                   bucket riêng tư `bai-noi`. */}
-              <Route path="/professeur/neo" element={<DatNeo />} />
-              <Route path="/professeur/thong-bao" element={<GuiThongBao />} />
-              <Route path="/professeur/bo-the" element={<SoanBoThe />} />
-              <Route path="/professeur/duyet-nhap" element={<DuyetNhap />} />
-              <Route path="/professeur/bao-loi-ngu-phap" element={<BaoLoiNguPhap />} />
-              <Route path="/professeur/khieu-nai-diem" element={<XemKhieuNai />} />
-              <Route path="/professeur/goi-y" element={<DuyetGoiY />} />
-              <Route path="/professeur/nhan-cau" element={<DuyetNhanCau />} />
-              <Route path="/professeur/danh-sach-den" element={<DanhSachDen />} />
-              <Route path="/professeur/tang-truong" element={<TangTruong />} />
-              <Route path="/professeur/ngu-phap/:ma" element={<NguPhap />} />
+              <Route path="/admin/neo" element={<DatNeo />} />
+              <Route path="/admin/thong-bao" element={<GuiThongBao />} />
+              <Route path="/admin/bo-the" element={<SoanBoThe />} />
+              <Route path="/admin/duyet-nhap" element={<DuyetNhap />} />
+              <Route path="/admin/bao-loi-ngu-phap" element={<BaoLoiNguPhap />} />
+              <Route path="/admin/khieu-nai-diem" element={<XemKhieuNai />} />
+              <Route path="/admin/goi-y" element={<DuyetGoiY />} />
+              <Route path="/admin/nhan-cau" element={<DuyetNhanCau />} />
+              <Route path="/admin/danh-sach-den" element={<DanhSachDen />} />
+              <Route path="/admin/giao-vien" element={<QuanLyGiaoVien />} />
+              <Route path="/admin/tang-truong" element={<TangTruong />} />
+              <Route path="/admin/ngu-phap/:ma" element={<NguPhap />} />
 
-              <Route path="/professeur/*" element={<Navigate to="/professeur/dashboard" replace />} />
+              <Route path="/admin/*" element={<Navigate to="/admin/dashboard" replace />} />
             </Route>
 
-            <Route element={<RequireRole session={session} role="eleve">{shell}</RequireRole>}>
+            {/* Cổng giáo viên đối tác (26/12). Đường /professeur/… cũ là màn quản trị, chuyển sang /admin. */}
+            <Route element={<RequireRole session={session} role="teacher" onDoiGoc={setGoc}>{shell}</RequireRole>}>
+              <Route path="/professeur/lop" element={<LopHoc />} />
+              <Route path="/professeur/lop/:id" element={<LopHoc />} />
+              <Route path="/professeur/bai-giao" element={<BaiDaGiao />} />
+              <Route path="/professeur/bai-giao/:id" element={<BaiDaGiao />} />
+              <Route path="/professeur/dai-su" element={<DaiSu />} />
+              <Route path="/professeur/*" element={<DuongGiaoVienCu quanTri={session?.vaiThat === "admin"} />} />
+            </Route>
+
+            <Route element={<RequireRole session={session} role="eleve" onDoiGoc={setGoc}>{shell}</RequireRole>}>
               <Route path="/etudiant/dashboard"
                 element={<StudentDashboard name={session?.name} profile={profile}
                   {...{ exercises, submissions, t }} />} />
@@ -475,7 +494,7 @@ function AppInner() {
               } />
               <Route path="entrainement" element={
                 <PracticeHub
-                  role={session?.role === "prof" ? "prof" : session ? "eleve" : "guest"}
+                  role={session?.role === "admin" ? "prof" : session ? "eleve" : "guest"}
                   name={session?.name || ""}
                   onRequireLogin={() => setGate({})}
                 />
@@ -516,7 +535,7 @@ function AppInner() {
             } />
           </Routes>
           {session?.role === "eleve" && <HoiLeon />}
-          {session?.role === "eleve" && <HoanThienHoSo key={session.name} />}
+          {session?.role === "eleve" && session.vaiThat === "eleve" && <HoanThienHoSo key={session.name} />}
           <BangDauPhap />
           {gate && (
             <LoginGate
@@ -592,6 +611,14 @@ function ChuyenTheCuaToi() {
   const q = new URLSearchParams(useLocation().search);
   q.set("tab", "cua-toi");
   return <Navigate to={`/etudiant/bo-the?${q}`} replace />;
+}
+
+/* Liên kết cũ /professeur/<màn quản trị>: quản trị được đưa sang /admin/<màn>, giáo viên về trang lớp. */
+function DuongGiaoVienCu({ quanTri }) {
+  const { pathname } = useLocation();
+  const moi = pathname.replace(/^\/professeur/, "/admin");
+  const co = quanTri && (moi.startsWith("/admin/ngu-phap/") || ADMIN_NAV.some((m) => m.to === moi));
+  return <Navigate to={co ? moi : ROLE_HOME.teacher} replace />;
 }
 
 export default function App() {

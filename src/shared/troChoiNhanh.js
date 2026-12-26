@@ -2,6 +2,7 @@
  * Câu hỏi dựng ở client từ kho có sẵn: lo_trinh_tu (từ vựng Lộ trình, có loại từ và
  * mạo từ) và cau_luyen (câu có audio của Nghe & Nói). Không soạn nội dung mới. */
 import { supabase } from "../storageShim.js";
+import { moHetTheoVai } from "./kenhLop.js";
 import { docLoTrinh } from "./loTrinhStore.js";
 
 import { ngauNhien } from "./ngauNhien.js";
@@ -83,7 +84,7 @@ export async function hetLuotPhatAm() {
       supabase.from("cau_luyen_ket_qua").select("id", { count: "exact", head: true }).eq("user_id", uid).eq("kieu", "phat_am").gte("created_at", tu),
     ]);
     if (hs?.vip_den && new Date(hs.vip_den).getTime() > Date.now()) return false;
-    return !error && (count ?? 0) >= LUOT_PHAT_AM;
+    return !error && (count ?? 0) >= LUOT_PHAT_AM && !(await moHetTheoVai());
   };
   return Promise.race([doc().catch(() => false), new Promise((r) => { setTimeout(() => r(false), 4000); })]);
 }

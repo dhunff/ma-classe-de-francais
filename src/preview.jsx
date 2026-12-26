@@ -78,7 +78,36 @@ import "./styles/base.css";
 import "./styles/tailwind.css";
 import { MemoryRouter, Routes, Route, Navigate, useNavigate, useLocation } from "react-router-dom";
 import AppLayout from "./layout/AppLayout.jsx";
-import { ROLE_HOME, TEACHER_NAV, STUDENT_NAV } from "./layout/navItems.js";
+import { ROLE_HOME, ADMIN_NAV, TEACHER_NAV, STUDENT_NAV } from "./layout/navItems.js";
+
+/* Kênh giáo viên (26/12): dữ liệu GIẢ cho lớp, bài giao, đại sứ, cả hai phía. */
+import { datKenhThu } from "./shared/kenhLop.js";
+import LopHocThu from "./screens/giaoVien/LopHoc.jsx";
+import BaiDaGiaoThu from "./screens/giaoVien/BaiDaGiao.jsx";
+import DaiSuThu from "./screens/giaoVien/DaiSu.jsx";
+import QuanLyGiaoVienThu from "./screens/teacher/QuanLyGiaoVien.jsx";
+{
+  const t = (n) => new Date(Date.now() + n * 864e5).toISOString();
+  const lop = [{ id: "l1", name: "B2 cấp tốc tối thứ Ba", target_exam: "DELF B2", description: "Ôn thi đợt tháng 3", join_code: "B2COAN", is_active: true, created_at: t(-20), so_hs: 3, cho: 1 }, { id: "l2", name: "A2 cuối tuần", target_exam: "DELF A2", description: "", join_code: "K7M2XQ", is_active: true, created_at: t(-9), so_hs: 0, cho: 0 }];
+  const tt = (o) => ({ xong: false, dang_lam: false, luc: null, diem: null, tong: null, muon: false, ...o });
+  const ma = { code: "COLANANH", teacher: "Cô Lan Anh", discount_percent: 15, bonus_days: 7 };
+  const giao = { id: "g1", loai: "de", exam_id: "d1", ky_nang: "PE", title: "DELF B2 · Đề 2 : Viết", teacher_note: "Đọc kỹ yêu cầu, viết từ 250 từ và có ba lập luận.", due_at: t(4), recommended_mode: "giam_sat", is_active: true, created_at: t(-2) };
+  datKenhThu({
+    gv_ds_lop: { ok: true, ds: lop },
+    gv_hs_lop: { ok: true, ds: [{ id: "h1", status: "active", ten: "Nguyễn Minh Anh", username: "minhanh", level: "B1", goal: "Du học", joined_at: t(-15), hoat_dong_cuoi: t(-0.2) }, { id: "h2", status: "active", ten: "Trần Quốc Bảo", username: "quocbao", level: "B2", joined_at: t(-12), hoat_dong_cuoi: null }, { id: "h3", status: "invited", username: "thuha" }] },
+    gv_ds_bai_giao: { ok: true, ds: [{ ...giao, lop: [{ id: "l1", name: lop[0].name }], so_hs: 3, da_xong: 1 }, { ...giao, id: "g2", loai: "bai", title: "Nghe B2 : le télétravail", due_at: t(-1), lop: [{ id: "l1", name: lop[0].name }], so_hs: 3, da_xong: 3 }] },
+    gv_hs_bai_giao: { ok: true, ds: [{ id: "h1", ten: "Nguyễn Minh Anh", tt: tt({ xong: true, luc: t(-1), diem: 16.5, tong: 25 }), nhan_xet: null }, { id: "h2", ten: "Trần Quốc Bảo", tt: tt({ dang_lam: true }), nhan_xet: null }] },
+    gv_bai_lam: { ok: true, tt: tt({ xong: true }), ghi_am: [{ path: "x/y.webm", luc: t(-1), ai: { chep_loi: "Bonjour, je voudrais présenter mon opinion.", ket_qua: { diem: 7, tong_quat: "Nói rõ ý, cần nối câu nhiều hơn." } } }], phan: [{ attempt_id: "a1", code: "PE", title: "Production écrite", finished_at: t(-1), score: 16.5, max: 25, po: null, tcf: null, cau: [{ id: "q1", type: "open", de: "<p>Écrivez une lettre au maire de votre ville.</p>", raw: "Monsieur le Maire,\nJe me permets de vous écrire au sujet du parc.", dung: null, ai: { tong: 16.5, tong_toi_da: 25, tong_quat: "Bố cục tốt, lập luận thứ hai còn mỏng." } }, { id: "q2", type: "qcm", de: "Le ton de la lettre est…", raw: 1, dung: true }] }] },
+    gv_dai_su: { ok: true, ten: ma.teacher, code: ma.code, commission_percent: 25, uu_dai: ma, bank: { bank_name: "MB", bank_account: "0000000000", bank_holder: "TEN MAU" }, rut_toi_thieu: 200000, gia_qua: { VIP_7D: 20000, VIP_30D: 55000 }, pending_balance: 42287, available_balance: 212075,
+      hoa_hong: [{ goi: "VIP_90D", nguon: "ma", so_tien: 169150, percent: 25, amount: 42287, status: "ghi", available_at: t(5), created_at: t(-2) }, { goi: "VIP_365D", nguon: "lop", so_tien: 499000, percent: 25, amount: 124750, status: "ghi", available_at: t(-10), created_at: t(-17) }],
+      chi: [{ kieu: "doi", amount: 20000, status: "da_chuyen", created_at: t(-3) }], qua: [{ code: "QUAMAU12345", goi: "VIP_7D", used_at: null, created_at: t(-3) }] },
+    qt_kenh_giao_vien: { ok: true, don: [{ id: "x1", ho_ten: "Người mẫu", email: "mau@example.com", dien_thoai: "0900000000", noi_day: "Trung tâm mẫu", gioi_thieu: "Dạy B1, B2.", status: "cho", co_tai_khoan: true, created_at: t(-1) }], doi_tac: [{ user_id: "u1", ten: ma.teacher, username: "colananh", status: "active", code: ma.code, commission_percent: 25, so_lop: 2, so_hs: 3, pending_balance: 42287, available_balance: 212075 }], rut: [{ id: "r1", ten: ma.teacher, amount: 200000, status: "cho", bank_name: "MB", bank_account: "0000000000", bank_holder: "TEN MAU", created_at: t(-1) }] },
+    lop_cua_toi: [{ class_id: "l1", name: lop[0].name, target_exam: "DELF B2", teacher: ma.teacher, status: "active", joined_at: t(-15) }, { class_id: "l9", name: "Luyện nói B1", teacher: "Thầy Nam", status: "invited", joined_at: null }],
+    bai_giao_cua_toi: [{ ...giao, level: "B2", teacher: ma.teacher, lop: lop[0].name, con_han: true, tt: tt({}), nhan_xet: null }, { ...giao, id: "g2", loai: "bai", exercise_id: "e1", title: "Nghe B2 : le télétravail", teacher_note: "", level: "B2", teacher: ma.teacher, lop: lop[0].name, due_at: t(-1), con_han: false, tt: tt({ xong: true, diem: 5, tong: 7 }), nhan_xet: { teacher_feedback: "Làm tốt. Nghe lại đoạn hai nhé.", teacher_override_score: null } }],
+    xem_ma_lop: { ok: true, class_id: "l1", name: lop[0].name, teacher: ma.teacher, status: null },
+    ma_gv_cua_toi: ma,
+  });
+}
 
 /* Dữ liệu GIẢ cho màn « Tăng trưởng » (cùng khuôn với thong_ke_tang_truong, migration 239). */
 const TANG_TRUONG_MAU = (() => {
@@ -365,8 +394,8 @@ const CHI_SO_MAU = {
 };
 /* Những đường dẫn trang xem thử tự dựng màn hình THẬT (không phải Stub).
    Danh sách này là lý do duy nhất một mục menu được phép không sinh Stub. */
-const PREVIEW_CO_SAN = ["/professeur/dashboard", "/professeur/carnet",
-  "/etudiant/dashboard", "/etudiant/calendrier", "/etudiant/tien-bo", "/professeur/khieu-nai-diem", "/professeur/goi-y", "/professeur/nhan-cau", "/professeur/tang-truong", "/etudiant/tcf-canada", "/etudiant/examen", "/etudiant/devoirs", "/etudiant/tcf-phap"];
+const PREVIEW_CO_SAN = [  "/admin/giao-vien","/admin/dashboard", "/admin/carnet",
+  "/etudiant/dashboard", "/etudiant/calendrier", "/etudiant/tien-bo", "/admin/khieu-nai-diem", "/admin/goi-y", "/admin/nhan-cau", "/admin/tang-truong", "/etudiant/tcf-canada", "/etudiant/examen", "/etudiant/devoirs", "/etudiant/tcf-phap"];
 import StudentDashboard from "./screens/dashboard/StudentDashboard.jsx";
 import QuanLyVip from "./screens/teacher/QuanLyVip.jsx";
 import ThongKe from "./screens/teacher/ThongKe.jsx";
@@ -701,7 +730,7 @@ const VI = {
     cards: "Thẻ ghi nhớ",
     primary: "Điều hướng chính", collapse: "Thu gọn thanh bên", expand: "Mở rộng thanh bên",
     menu: "Menu", people: "Lớp của bạn", close: "Đóng menu", open_menu: "Mở menu", tips: "Sổ tay lớp",
-    path: "Lộ trình học tập", learn: "Học tập", review: "Ôn hôm nay", dict: "Từ điển", duel: "Thách đấu", games: "Trò chơi", myCards: "Flashcard của tôi", faq: "Câu hỏi thường gặp", drafts: "Duyệt nháp", grammarReports: "Báo lỗi & góp ý", scoreAppeals: "Khiếu nại điểm AI", hints: "Duyệt gợi ý", questionTags: "Nhãn câu hỏi", blocklist: "Danh sách đen", growth: "Tăng trưởng" },
+    path: "Lộ trình học tập", learn: "Học tập", review: "Ôn hôm nay", dict: "Từ điển", duel: "Thách đấu", games: "Trò chơi", myCards: "Flashcard của tôi", faq: "Câu hỏi thường gặp", drafts: "Duyệt nháp", grammarReports: "Báo lỗi & góp ý", scoreAppeals: "Khiếu nại điểm AI", hints: "Duyệt gợi ý", questionTags: "Nhãn câu hỏi", blocklist: "Danh sách đen", growth: "Tăng trưởng", classes: "Lớp học", givenWork: "Bài đã giao", ambassador: "Đại sứ & hoa hồng", partners: "Giáo viên đối tác" },
   search: { exercises: "Bài tập", students: "Học sinh", empty: "Không tìm thấy kết quả.", error: "Không tìm được — kiểm tra kết nối rồi thử lại.", need_login: "Đăng nhập để tìm kiếm." },
   tour: { tc1_title: "Tổng quan việc học", tc1_body: "Số bài đã nộp, điểm trung bình và số bài đang chờ — cập nhật mỗi khi bạn nộp bài.", tc2_title: "Chuỗi ngày học", tc2_body: "Mỗi ngày nộp ít nhất một bài thì chuỗi tăng một ngày. Hôm nay chưa học thì chuỗi vẫn giữ tới nửa đêm.", tc3_title: "Theo dõi bạn học", tc3_body: "Nhập @username của bạn học để xem hôm nay họ đã học chưa, và so XP ở tab Xếp hạng.", tc4_title: "Giờ học", tc4_body: "Thời gian thật từ lúc mở bài tới lúc nộp, trong 7 ngày gần nhất.", tc5_title: "Kỹ năng", tc5_body: "Điểm theo từng kỹ năng DELF — nhìn cột thấp nhất để biết nên luyện gì tiếp.", gd1_title: "Nền tối và cài đặt", gd1_body: "Bấm vào ảnh đại diện để bật chế độ nền tối cho dịu mắt khi học buổi tối, vào trang Tài khoản, hoặc xem lại các hướng dẫn này bất cứ lúc nào.", gd2_title: "Sổ tay lớp", gd2_body: "Mẹo và cấu trúc hay quên do giáo viên ghi lại — mở ra tra nhanh ngay trong lúc làm bài.", xp1_title: "Điểm kinh nghiệm (XP)", xp1_body: "Đây là ví XP của bạn. Lần đầu hoàn thành một bài, bạn nhận 10 XP cộng 1 XP cho mỗi điểm đạt được.", xp2_title: "Đổi XP lấy bài trả phí", xp2_body: "Một số bài nâng cao là bài trả phí. Nếu giáo viên cho phép đổi bằng XP, bạn có thể dùng XP của mình để mở khoá chúng thay vì trả tiền.", xp3_title: "Bắt đầu tích XP!", xp3_body: "Chọn một kỹ năng và hoàn thành bài đầu tiên để nhận những XP khởi đầu nhé. Chúc bạn học tốt!", pf1_title: "Hoàn thiện hồ sơ", pf1_body: "Chào mừng bạn đến với FRACILE! Hãy dành 1 phút điền đầy đủ thông tin để có trải nghiệm học tập tốt nhất.", pf2_title: "Tên định danh (username)", pf2_body: "Tạo một @username duy nhất cho riêng bạn. Giáo viên dùng tên này để tìm và nhận ra bạn.", pf3_title: "Lộ trình học tập", pf3_body: "Chọn trình độ hiện tại và mục tiêu DELF/DALF của bạn, để giáo viên nắm được bạn đang ở đâu và muốn đi tới đâu.", pf4_title: "Lưu thông tin", pf4_body: "Điền xong thì bấm lưu lại để bắt đầu hành trình chinh phục tiếng Pháp cùng FRACILE nhé!", fc1_title: "Lọc theo kỹ năng", fc1_body: "Phân loại các bộ thẻ theo từng kỹ năng Nghe, Đọc, Viết, Nói để tập trung ôn luyện hiệu quả hơn.", fc2_title: "Nội dung chuẩn xác", fc2_body: "Toàn bộ flashcard trên FRACILE đều do giáo viên trực tiếp biên soạn. Bấm vào một bộ để bắt đầu ôn tập ngay!", fc3_title: "Nắm rõ khối lượng", fc3_body: "Mỗi bộ hiển thị rõ số lượng thẻ. Ôn một ít mỗi ngày — lịch ôn sẽ đưa lại đúng những thẻ bạn sắp quên.", skip: "Bỏ qua", next: "Tiếp theo", back: "Quay lại", finish: "Hoàn thành", cal1_title: "Tự động đồng bộ hạn nộp", cal1_body: "Mọi bài tập giáo viên giao sẽ tự động xuất hiện tại đây, để bạn không bỏ lỡ hạn nộp nào.", cal2_title: "Chủ động lên lịch học", cal2_body: "Bạn có thể tự thêm các khung giờ tự học, ôn thi DELF hoặc nhắc nhở cá nhân để quản lý thời gian hiệu quả.", cal3_title: "Theo dõi tiến trình", cal3_body: "Dễ dàng chuyển đổi giữa các tuần để xem lại lịch sử học tập hoặc lên kế hoạch cho tương lai." },
   network: { open: "Mạng lưới", title: "Mạng lưới học tập", followers: "Người theo dõi", following: "Đang theo dõi", follow_back: "Theo dõi lại", mutual: "Theo dõi nhau", empty_followers: "Chưa ai theo dõi bạn. Chia sẻ @username của bạn với bạn học nhé.", err: "Không thực hiện được — kiểm tra kết nối rồi thử lại." },
@@ -1742,7 +1771,7 @@ const CHUP_XT = THAM_XT.has("chup");
 function Preview() {
   const [dark, setDark] = useState(false);
   const [lang, setLang] = useState("vi");
-  const [role, setRole] = useState(THAM_XT.get("vai") === "prof" ? "prof" : "eleve");
+  const [role, setRole] = useState({ prof: "admin", gv: "teacher" }[THAM_XT.get("vai")] ?? "eleve");
   const [empty, setEmpty] = useState(false);
   /* Hai công tắc riêng cho trang chủ chung: mở nó ra, và xem nó dưới con mắt
      người chưa đăng nhập — đó là trạng thái dễ quên kiểm nhất. */
@@ -1763,7 +1792,7 @@ function Preview() {
 
   const exercises = empty ? [] : EXERCISES;
   const submissions = empty ? [] : SUBMISSIONS;
-  const session = { role, name: role === "prof" ? "" : "Linh" };
+  const session = { role, vaiThat: role, name: role === "admin" ? "" : role === "teacher" ? "Cô Lan Anh" : "Linh" };
 
   /* ── Màn hình KHÔNG có trong thanh bên ──
    *
@@ -1816,23 +1845,24 @@ function Preview() {
     ["/etudiant/mung-bai", "Mừng nộp xong bài Giáo trình"],
     ["/etudiant/nhan-xet-ngan", "Nhận xét AI câu trả lời ngắn"],
     ["/etudiant/nhan-xet-ai", "Phiếu nhận xét AI"],
-    ["/professeur/khieu-nai-diem", "GV: Khiếu nại điểm AI"],
-    ["/professeur/bao-loi-bai", "GV: Báo lỗi / góp ý bài luyện"],
-    ["/professeur/goi-y", "GV: Duyệt gợi ý (một bước lộ đáp án)"],
-    ["/professeur/nhan-cau", "GV: Nhãn câu hỏi"],
-    ["/professeur/tang-truong", "GV: Tăng trưởng"],
-    ["/professeur/thong-ke-mau", "GV: Thống kê lớp (dữ liệu giả)"],
-    ["/professeur/vip-mau", "GV: Quản lý VIP (dữ liệu giả)"],
-    ["/professeur/ho-so-hoc-tap", "GV: Hồ sơ học tập (chỉ số học sinh)"],
+    ["/professeur/lop", "GV đối tác: lớp học"], ["/professeur/lop/l1", "GV đối tác: một lớp"], ["/professeur/bai-giao/g1", "GV đối tác: bài làm"], ["/professeur/dai-su", "GV đối tác: đại sứ"], ["/admin/giao-vien", "QT: giáo viên đối tác"],
+    ["/admin/khieu-nai-diem", "GV: Khiếu nại điểm AI"],
+    ["/admin/bao-loi-bai", "GV: Báo lỗi / góp ý bài luyện"],
+    ["/admin/goi-y", "GV: Duyệt gợi ý (một bước lộ đáp án)"],
+    ["/admin/nhan-cau", "GV: Nhãn câu hỏi"],
+    ["/admin/tang-truong", "GV: Tăng trưởng"],
+    ["/admin/thong-ke-mau", "GV: Thống kê lớp (dữ liệu giả)"],
+    ["/admin/vip-mau", "GV: Quản lý VIP (dữ liệu giả)"],
+    ["/admin/ho-so-hoc-tap", "GV: Hồ sơ học tập (chỉ số học sinh)"],
     ["/etudiant/on-hom-nay", "Ôn hôm nay: một phiên"],
     ["/etudiant/on-hom-nay-xong", "Ôn hôm nay: không có mục đến hạn"],
     ["/etudiant/kiem-tra", "Kiểm tra định kỳ: làm bài"],
     ["/etudiant/kiem-tra-chua-toi", "Kiểm tra định kỳ: chưa tới lượt"],
-    ["/professeur/kiem-tra-gv", "GV: Kết quả kiểm tra định kỳ"],
+    ["/admin/kiem-tra-gv", "GV: Kết quả kiểm tra định kỳ"],
     ["/etudiant/the-lat", "Thẻ ghi nhớ — lật 3D"],
     ["/etudiant/the-bo", "Thẻ ghi nhớ — danh sách bộ"],
     ["/etudiant/neo", "Neo đáp án vào ngữ liệu"],
-    ["/professeur/chon-doan", "Đặt neo — bôi đen đoạn văn"],
+    ["/admin/chon-doan", "Đặt neo — bôi đen đoạn văn"],
     ["/etudiant/bo-the", "Thư viện bộ thẻ — tab dọc"],
     ["/etudiant/the-cua-toi", "Flashcard của tôi"],
     ["/etudiant/luyen-the", "Luyện Flashcard (thẻ mẫu)"],
@@ -1841,11 +1871,11 @@ function Preview() {
     ["/etudiant/luyen-cap", "Luyện tập theo trình độ"],
     ["/etudiant/giao-trinh-a1", "Giáo trình DELF A1"],
     ["/etudiant/gt-bai-doc", "Giáo trình: phần đọc của bài"],
-    ["/professeur/theo-doi-thu", "Giáo viên: theo dõi học sinh (31 HS)"],
-    ["/professeur/soan-bai-thu", "Giáo viên: soạn bài (Builder)"],
-    ["/professeur/xem-de-thu", "Giáo viên: xem đề như học sinh"],
+    ["/admin/theo-doi-thu", "Giáo viên: theo dõi học sinh (31 HS)"],
+    ["/admin/soan-bai-thu", "Giáo viên: soạn bài (Builder)"],
+    ["/admin/xem-de-thu", "Giáo viên: xem đề như học sinh"],
     ["/gioi-thieu/doi-ngu", "Đội ngũ chuyên môn"],
-    ["/professeur/grille", "Soạn thang chấm"],
+    ["/admin/grille", "Soạn thang chấm"],
     ["/etudiant/tro-choi", "Màn chơi Lộ trình"],
   ];
 
@@ -1865,7 +1895,7 @@ function Preview() {
 
   const Controls = () => (CHUP_XT ? null :
     <div className="mb-4 flex flex-wrap gap-2">
-      <button type="button" onClick={() => setRole((r) => (r === "prof" ? "eleve" : "prof"))}
+      <button type="button" onClick={() => setRole((r) => ({ eleve: "teacher", teacher: "admin", admin: "eleve" }[r]))}
         className="rounded-md border border-solid border-line bg-surface px-4 py-2 text-sm font-bold text-ink shadow-sm">
         Vai trò: {role}
       </button>
@@ -1931,13 +1961,19 @@ function Preview() {
               />
             </>
           } />
-          <Route path="/professeur/dashboard" element={
+          <Route path="/professeur/lop" element={<><Controls /><LopHocThu /></>} />
+          <Route path="/professeur/lop/:id" element={<><Controls /><LopHocThu /></>} />
+          <Route path="/professeur/bai-giao" element={<><Controls /><BaiDaGiaoThu /></>} />
+          <Route path="/professeur/bai-giao/:id" element={<><Controls /><BaiDaGiaoThu /></>} />
+          <Route path="/professeur/dai-su" element={<><Controls /><DaiSuThu /></>} />
+          <Route path="/admin/giao-vien" element={<><Controls /><QuanLyGiaoVienThu /></>} />
+          <Route path="/admin/dashboard" element={
             <><Controls /><TeacherDashboard exercises={exercises} submissions={submissions} accounts={ACCOUNTS} t={t} /></>
           } />
-          {TEACHER_NAV.filter((i) => !PREVIEW_CO_SAN.includes(i.to)).map((i) => (
+          {ADMIN_NAV.filter((i) => !PREVIEW_CO_SAN.includes(i.to)).map((i) => (
             <Route key={i.to} path={i.to} element={<Stub label={t(i.labelKey)} />} />
           ))}
-          <Route path="/professeur/carnet" element={
+          <Route path="/admin/carnet" element={
             <><Controls /><TipsEditor t={t} initialTips={empty ? [] : mockTips.map((x,i)=>({...x, ord:(i+1)*10}))} /></>
           } />
 
@@ -1963,9 +1999,9 @@ function Preview() {
           {/* Màn tự chấm PE — nằm ngoài STUDENT_NAV vì nó mở ra từ trang kết
               quả thi thử, không phải từ thanh bên. Đặt ở đây để xem được bố cục
               chia đôi mà không cần đăng nhập và không cần thi thử trước. */}
-          <Route path="/professeur/grille" element={<><Controls /><GrilleThu /></>} />
-          <Route path="/professeur/soan-bai-thu" element={<><Controls /><SoanBaiThu /></>} />
-          <Route path="/professeur/xem-de-thu" element={<XemDeThu kho={PHAN_THI_MAU.exercises} dong={() => history.back()}
+          <Route path="/admin/grille" element={<><Controls /><GrilleThu /></>} />
+          <Route path="/admin/soan-bai-thu" element={<><Controls /><SoanBaiThu /></>} />
+          <Route path="/admin/xem-de-thu" element={<XemDeThu kho={PHAN_THI_MAU.exercises} dong={() => history.back()}
             exam={{ id: "thu", title: "DELF B1 · Đề thử", sections: [
               { code: "CE", exercise_id: "xem-thu", minutes: 45, points: 25, ord: 0 },
               { code: "CE", exercise_id: "xem-thu-2", minutes: 0, points: 0, ord: 1 },
@@ -2007,19 +2043,19 @@ function Preview() {
             { answerId: "a2", ord: 9, prompt: "Que gagne un enfant qui s'ennuie, si personne ne vient le distraire avec un écran ?", raw: "Il invente un jeu et devient autonome.", score: 2, max: 2, nhanXet: "Đủ hai ý: tự sáng tạo trò chơi và học tính tự chủ.", mau: "…" },
             { answerId: "a3", ord: 13, prompt: "Que reproche la philosophe aux cures de « détox numérique » ?", raw: "", score: 0, max: 2, nhanXet: "", mau: "Ce sont des produits de consommation dont l'effet ne dure pas." },
           ]} /></div></>} />
-          <Route path="/professeur/vip-mau" element={<><Controls /><div className="py-4"><QuanLyVip thu={TK_HS.map((h, i) => ({ id: h.id, name: h.name, display_name: i % 5 === 1 ? "bi" + i : null, vip_den: i % 4 === 0 ? new Date(Date.now() + (i * 3 + 2) * 86400000).toISOString() : i % 4 === 1 ? new Date(Date.now() - i * 86400000).toISOString() : null }))} /></div></>} />
-          <Route path="/professeur/thong-ke-mau" element={<><Controls /><div className="py-4"><ThongKe accounts={TK_HS} thu={thongKeMau()} /></div></>} />
-          <Route path="/professeur/tang-truong" element={<><Controls /><TangTruong thu={TANG_TRUONG_MAU} /></>} />
+          <Route path="/admin/vip-mau" element={<><Controls /><div className="py-4"><QuanLyVip thu={TK_HS.map((h, i) => ({ id: h.id, name: h.name, display_name: i % 5 === 1 ? "bi" + i : null, vip_den: i % 4 === 0 ? new Date(Date.now() + (i * 3 + 2) * 86400000).toISOString() : i % 4 === 1 ? new Date(Date.now() - i * 86400000).toISOString() : null }))} /></div></>} />
+          <Route path="/admin/thong-ke-mau" element={<><Controls /><div className="py-4"><ThongKe accounts={TK_HS} thu={thongKeMau()} /></div></>} />
+          <Route path="/admin/tang-truong" element={<><Controls /><TangTruong thu={TANG_TRUONG_MAU} /></>} />
           <Route path="/etudiant/on-hom-nay" element={<><Controls /><OnHomNay key="phien" duLieu={onHomNayMau()} api={ON_API_GIA} kiemTra={{ ok: true, duoc_lam: true }} /></>} />
           <Route path="/etudiant/kiem-tra" element={<><Controls /><KiemTraDinhKy key="lam" api={ktApiGia({ ok: true, duoc_lam: true, cap: "A2", can_chon_cap: false })} /></>} />
           <Route path="/etudiant/kiem-tra-chua-toi" element={<><Controls /><KiemTraDinhKy key="dung" api={ktApiGia({ ok: true, duoc_lam: false, cap: "A2", muc_cuoi: { CO: "can_luyen", CE: "dang_len" } })} /></>} />
-          <Route path="/professeur/kiem-tra-gv" element={<><Controls /><div className="mx-auto max-w-4xl py-6"><KetQuaKiemTraGV duLieu={KT_GV_MAU} /></div></>} />
+          <Route path="/admin/kiem-tra-gv" element={<><Controls /><div className="mx-auto max-w-4xl py-6"><KetQuaKiemTraGV duLieu={KT_GV_MAU} /></div></>} />
           <Route path="/etudiant/on-hom-nay-xong" element={<><Controls /><OnHomNay key="trong" duLieu={{ muc: [], conNua: false }} api={ON_API_GIA} /></>} />
-          <Route path="/professeur/ho-so-hoc-tap" element={<><Controls /><div className="mx-auto max-w-4xl py-6"><HoSoHocTap duLieu={CHI_SO_MAU} /></div></>} />
-          <Route path="/professeur/bao-loi-bai" element={<><Controls /><div className="mx-auto max-w-4xl px-4 py-6"><BaoLoiBaiLuyen thu={BAO_LOI_BAI_MAU} /></div></>} />
-          <Route path="/professeur/goi-y" element={<><Controls /><DuyetGoiY thu={GOI_Y_GV_MAU} /></>} />
-          <Route path="/professeur/nhan-cau" element={<><Controls /><DuyetNhanCau thu={NHAN_CAU_MAU} /></>} />
-          <Route path="/professeur/khieu-nai-diem" element={<><Controls /><XemKhieuNai thu={[
+          <Route path="/admin/ho-so-hoc-tap" element={<><Controls /><div className="mx-auto max-w-4xl py-6"><HoSoHocTap duLieu={CHI_SO_MAU} /></div></>} />
+          <Route path="/admin/bao-loi-bai" element={<><Controls /><div className="mx-auto max-w-4xl px-4 py-6"><BaoLoiBaiLuyen thu={BAO_LOI_BAI_MAU} /></div></>} />
+          <Route path="/admin/goi-y" element={<><Controls /><DuyetGoiY thu={GOI_Y_GV_MAU} /></>} />
+          <Route path="/admin/nhan-cau" element={<><Controls /><DuyetNhanCau thu={NHAN_CAU_MAU} /></>} />
+          <Route path="/admin/khieu-nai-diem" element={<><Controls /><XemKhieuNai thu={[
             { id: 1, trang_thai: "cho", ly_do: "Em đã hẹn ngày rõ ràng ở câu cuối nhưng tiêu chí « Tôn trọng đề » vẫn bị chấm thấp.", tieu_chi: ["consigne"], tao_luc: new Date().toISOString(), ket_qua: { ...NHAN_XET_LUYEN_MAU, cham_doi: { so_luot: 3, tong_cac_luot: [13.5, 17, 10], chua_chac: true } }, raw: BAI_LAM_MAU, consigne: "<p>Vous invitez un ami à passer des vacances chez vous. (40 mots minimum)</p>", prompt: "Écrivez votre message.", level: "A1", tieu_de: "Écriture A1 : une invitation", che_do: "practice", hoc_sinh: "Học sinh A" },
             { id: 2, trang_thai: "da_cham_lai", ly_do: "Bài em đủ số từ.", tieu_chi: [], tao_luc: new Date(Date.now() - 864e5).toISOString(), diem_gv: { consigne: 2.5, informer: 4, lexique: 3, morpho: 2.5, coherence: 2 }, tong_gv: 14, ghi_chu_gv: "Bài đủ ý, đã cộng thêm ở tiêu chí nội dung.", ket_qua: NHAN_XET_LUYEN_MAU, raw: BAI_LAM_MAU, consigne: "", prompt: "Écrivez votre message.", level: "A1", tieu_de: "Écriture A1 : une invitation", che_do: "exam", hoc_sinh: "Học sinh B" },
             { __po: true, __thu: true, attempt_id: "po1", trang_thai: "cho", ly_do: "Em đã nói đủ phần tranh luận ở cuối bản ghi.", tieu_chi: ["interaction"], tao_luc: new Date(Date.now() - 3600e3).toISOString(), cap: "B2", tieu_de: "DELF B2 · Đề 2", hoc_sinh: "Học sinh C", de_boc: [{ phan: "Monologue", ma: "S2", html: "<p>La photographie argentique fait son retour chez les jeunes.</p>" }], ai_goi_y: { diem: { monologue: 3, interaction: 1, lexique: 3, morpho: 3, phono: 3 }, ly_do: { interaction: "Bản ghi chỉ có phần độc thoại." }, tep: "x.m4a", chep_loi: "Je pense que les jeunes il cherche quelque chose de plus authentique.", loi: [{ trich: "les jeunes il cherche", sua: "les jeunes cherchent", loai: "accord", giai_thich: "Chủ ngữ số nhiều." }], cham_doi: { so_luot: 3, tong_cac_luot: [13, 9, 16], chua_chac: true }, troi_chay: { du_lieu: true, muc: { toc_do: "hoi_cham", ngap_ngung: "nhieu", tu_dem: "vua", lap_tu: "it" } } } },
@@ -2033,7 +2069,7 @@ function Preview() {
           <Route path="/etudiant/luyen-cap" element={<><Controls /><LuyenCapThu /></>} />
           <Route path="/etudiant/giao-trinh-a1" element={<><Controls /><GiaoTrinhThu /></>} />
           <Route path="/etudiant/gt-bai-doc" element={<><Controls /><BaiDocThu /></>} />
-          <Route path="/professeur/chon-doan" element={<><Controls /><ChonDoanThu /></>} />
+          <Route path="/admin/chon-doan" element={<><Controls /><ChonDoanThu /></>} />
           <Route path="/etudiant/ngu-phap" element={<><Controls /><NguPhap /></>} />
           <Route path="/etudiant/tien-bo" element={<><Controls /><TienBoVip name="Minh Anh" thu={tienBoThu()} /></>} />
           <Route path="/etudiant/tcf-canada" element={<><Controls /><TcfCanada name="Minh Anh" /></>} />
@@ -2044,7 +2080,7 @@ function Preview() {
           <Route path="/etudiant/tu-vung/:ma" element={<TuVung thu={{ ketQua: {} }} />} />
           <Route path="/etudiant/examen" element={<><Controls /><ExamMode name="Minh Anh" /></>} />
           <Route path="/etudiant/devoirs" element={<><Controls /><Student routeView="todo" name="Linh" exercises={exercises} submissions={submissions} setSubmissions={() => {}} accounts={[]} setAccounts={() => {}} refresh={() => {}} /></>} />
-          <Route path="/professeur/theo-doi-thu" element={<><Controls /><div className="p-6"><DanhSachHocSinh accounts={HS_GIA} exercises={[]} onMo={() => {}} onDoi={() => {}} /></div></>} />
+          <Route path="/admin/theo-doi-thu" element={<><Controls /><div className="p-6"><DanhSachHocSinh accounts={HS_GIA} exercises={[]} onMo={() => {}} onDoi={() => {}} /></div></>} />
           <Route path="/etudiant/ngu-phap/:ma" element={<><Controls /><NguPhap /></>} />
           <Route path="/etudiant/xem-lai-dau" element={<><Controls /><XemLaiDau tranId="mau" doi="Minh Anh" duMau={DAU_MAU} onDong={() => {}} /></>} />
           <Route path="/etudiant/luyen-the" element={<><Controls /><LuyenBoThe bo={{ id: "mau", ten: "Bộ mẫu" }} theMau={THE_MAU} onThoat={() => {}} /></>} />

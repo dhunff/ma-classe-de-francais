@@ -41,11 +41,11 @@ const sinhTuNav = (src, ten) =>
 
 const appTayRoutes = [...app.matchAll(/path="([^"]+)"/g)].map((m) => m[1]);
 const appSinhStudent = sinhTuNav(app, "STUDENT_NAV");
-const appSinhTeacher = sinhTuNav(app, "TEACHER_NAV");
+const appSinhTeacher = sinhTuNav(app, "TEACHER_NAV"), appSinhAdmin = sinhTuNav(app, "ADMIN_NAV");
+const cua = (to, hs, gv, qt) => (to.startsWith("/etudiant") ? hs : to.startsWith("/professeur") ? gv : qt);
 
 for (const m of muc) {
-  const laHocSinh = m.to.startsWith("/etudiant");
-  const duocSinh = laHocSinh ? appSinhStudent : appSinhTeacher;
+  const duocSinh = cua(m.to, appSinhStudent, appSinhTeacher, appSinhAdmin);
   /* Mục sinh tự động chỉ được tính khi nó CÓ `view` — App.jsx lọc theo trường
      đó. Không có view thì phải khai báo tay. */
   const coView = new RegExp(`to:\\s*"${m.to}"[^}]*view:`).test(nav);
@@ -56,10 +56,10 @@ for (const m of muc) {
 /* ── 2. trang xem thử phải có route ── */
 const prevTayRoutes = [...prev.matchAll(/path="([^"]+)"/g)].map((m) => m[1]);
 const prevSinhStudent = sinhTuNav(prev, "STUDENT_NAV");
-const prevSinhTeacher = sinhTuNav(prev, "TEACHER_NAV");
+const prevSinhTeacher = sinhTuNav(prev, "TEACHER_NAV"), prevSinhAdmin = sinhTuNav(prev, "ADMIN_NAV");
 
 for (const m of muc) {
-  const duocSinh = m.to.startsWith("/etudiant") ? prevSinhStudent : prevSinhTeacher;
+  const duocSinh = cua(m.to, prevSinhStudent, prevSinhTeacher, prevSinhAdmin);
   if (prevTayRoutes.includes(m.to) || duocSinh) pass++;
   else no(`preview.jsx không có route cho mục "${m.to}" → trang xem thử nói dối`);
 }
@@ -88,13 +88,15 @@ for (const m of muc) {
  * "route không có lối vào" luôn là một quyết định ai đó viết ra, chứ không
  * phải một thứ bị quên. */
 const CO_Y_KHONG_CO_MUC = {
+  "/professeur/lop/:id": "Một lớp (26/12): mở từ danh sách ở /professeur/lop.",
+  "/professeur/bai-giao/:id": "Bài làm của một bài đã giao (26/12): mở từ danh sách ở /professeur/bai-giao.",
   "/etudiant/kiem-tra":
     "Kiểm tra định kỳ (07/12, Phần D chặng 7): chỉ MỜI, vào từ thẻ TheKiemTra ở « Ôn hôm nay », không có mục menu riêng.",
   "/etudiant/the-cua-toi":
     "Đường cũ (23/12): chuyển về /etudiant/bo-the?tab=cua-toi, phần « Thẻ của tôi » trong tab Flashcard.",
   "/etudiant/tro-choi/:ma":
     "Một trò trong sảnh Trò chơi (27/10): vào từ thẻ ở /etudiant/tro-choi.",
-  "/professeur/ngu-phap/:ma":
+  "/admin/ngu-phap/:ma":
     "Giáo viên mở bài ngữ pháp từ nút « Mở bài » ở màn Báo lỗi ngữ pháp (25/10).",
   "/etudiant/bai-luyen":
     "« Bài luyện của tôi » (23/10): vào từ thẻ trên Trang chủ, không có mục menu riêng.",
@@ -125,7 +127,7 @@ const CO_Y_KHONG_CO_MUC = {
 };
 
 const routeNguoiDung = appTayRoutes.filter(
-  (r) => /^\/(etudiant|professeur)\//.test(r) && !r.includes("*"),
+  (r) => /^\/(etudiant|professeur|admin)\//.test(r) && !r.includes("*"),
 );
 for (const r of routeNguoiDung) {
   if (muc.some((m) => m.to === r)) { pass++; continue; }

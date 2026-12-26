@@ -57,8 +57,8 @@ export function ThucHanh({ bai, cau, tieuDe, onXong, onKetQua }) {
   const [xem, setXem] = useState(false);
   const oNhap = useRef(null);
   const [baoLoi, setBaoLoi] = useState(null);                   // null | { ghiChu, trangThai }
-  /* Giáo viên (đường /professeur) sửa câu ngay tại chỗ (25/10, migration 166). */
-  const laGv = useLocation().pathname.startsWith("/professeur");
+  /* Giáo viên (đường /admin) sửa câu ngay tại chỗ (25/10, migration 166). */
+  const laGv = useLocation().pathname.startsWith("/admin");
   const [suaCau, setSuaCau] = useState(false);
   const guiBaoLoi = async () => {
     setBaoLoi((x) => ({ ...x, trangThai: "dang" }));
@@ -197,7 +197,7 @@ export function ThucHanh({ bai, cau, tieuDe, onXong, onKetQua }) {
                   {motKyTu(c, tl) && <span className="ml-2 text-xs font-bold text-warn">{tr("(gần đúng: sai một ký tự)", "(presque : une lettre de différence)", "(close: one letter off)")}</span>}</p>
               )}
               {c.giai && <p className="m-0 mt-1.5 flex gap-1.5 text-sm text-soft"><Lightbulb size={15} className="mt-0.5 shrink-0" />{c.giai}</p>}
-              {/* Báo lỗi câu (149): giáo viên xem ở /professeur/bao-loi-ngu-phap. */}
+              {/* Báo lỗi câu (149): giáo viên xem ở /admin/bao-loi-ngu-phap. */}
               {baoLoi?.trangThai === "xong" ? (
                 <p className="m-0 mt-2 text-xs font-bold text-ok">{tr("Đã gửi báo lỗi. Cảm ơn bạn!", "Signalement envoyé. Merci !", "Report sent. Thank you!")}</p>
               ) : baoLoi ? (

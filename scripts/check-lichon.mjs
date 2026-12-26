@@ -122,7 +122,7 @@ const duyet = (d) => { for (const f of fs.readdirSync(d, { withFileTypes: true }
 duyet("src");
 const goiCu = tatCaSrc.filter(([, s]) => /rpc\(\s*["'](cham_the|ghi_cau_ngu_phap|ghi_lan_on)["']/.test(s)).map(([p]) => p);
 la(goiCu.length === 0, `không còn chỗ nào trong src/ gọi cham_the / ghi_cau_ngu_phap / ghi_lan_on${goiCu.length ? ": " + goiCu.join(", ") : ""}`);
-const guiLich = tatCaSrc.filter(([, s]) => /p_due_at|p_interval_days/.test(s)).map(([p]) => p);
+const guiLich = tatCaSrc.filter(([, s]) => /p_due_at|p_interval_days/.test(s.replace(/goiLop\("gv_(giao_bai|sua_bai_giao)"[^\n]*/g, "")))   /* hạn nộp bài lớp giao (331) cùng tên nhưng là việc khác */.map(([p]) => p);
 la(guiLich.length === 0, `trình duyệt không gửi p_due_at / p_interval_days${guiLich.length ? ": " + guiLich.join(", ") : ""}`);
 const ghiThang = tatCaSrc.filter(([, s]) => /from\(\s*["'](reviews|so_tu|lich_on|ngu_phap_cau_sai)["']\s*\)[\s\S]{0,200}?\.(update|upsert|insert)\([^)]*\b(due_at|interval_days|ease|reps|lapses|han)\b/.test(s)).map(([p]) => p);
 la(ghiThang.length === 0, `không chỗ nào ghi thẳng cột lịch${ghiThang.length ? ": " + ghiThang.join(", ") : ""}`);

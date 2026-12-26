@@ -119,7 +119,7 @@ export async function docBaiChoVietLai() {
 }
 
 /* ── Khiếu nại điểm AI (06/11, giai đoạn 2, migration 196) ──
-   Một phiếu một khiếu nại. Giáo viên xem ở /professeur/khieu-nai-diem. */
+   Một phiếu một khiếu nại. Giáo viên xem ở /admin/khieu-nai-diem. */
 const CAU_KHIEU_NAI = {
   SAI_DU_LIEU: "Lý do cần từ 5 đến 1000 ký tự.",
   KHONG_THAY_PHIEU: "Không tìm thấy phiếu chấm này.",

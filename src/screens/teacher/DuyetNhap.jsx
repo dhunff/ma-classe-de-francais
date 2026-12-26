@@ -6,7 +6,7 @@ import { useT } from "../../shared/i18n.jsx";
 import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
 import { THE_NEN, OCap, TheTrong } from "../../shared/TheNoiDung.jsx";
 
-/* Duyệt bài nháp (02/10) — /professeur/duyet-nhap.
+/* Duyệt bài nháp (02/10) — /admin/duyet-nhap.
  *
  * Nháp do scripts/nhap/ soạn sẵn: kho 'assignment', tiêu đề « [NHÁP] … »,
  * giao cho người nhận giả `__nhap__` nên học sinh không thấy.

@@ -783,7 +783,7 @@ function TrangBai({ o, hist, du, doiTuong, chuDe, soCd, luu, onBack, onMoBai, on
   /* Trang bài mở TOÀN MÀN HÌNH bằng khung ManDoc một cột (11/12, chủ dự án): không thanh bên, có bút tô,
      ghi chú, tra nghĩa (Léon), cỡ chữ, bản tối như bài kỹ năng. Đoạn tô + ghi chú lưu ở so_tu với mã « gt:<mã bài> »
      (cột exercise_id là text, không khoá ngoại). Báo lỗi gửi mã « gt:<mã bài> » (migration 285), giáo viên đọc ở
-     tab « Bài luyện » của /professeur/bao-loi-ngu-phap. */
+     tab « Bài luyện » của /admin/bao-loi-ngu-phap. */
   const coTiep = chiDoc || o.tt === "xong";
   const nutTiep = coTiep && (
     <span className="flex items-center gap-2">

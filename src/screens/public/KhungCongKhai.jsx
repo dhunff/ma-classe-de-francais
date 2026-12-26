@@ -14,7 +14,7 @@ export function useVaoHoc() {
   const phien = useContext(PhienCongKhai);
   const nha = phien && ROLE_HOME[phien.role];
   if (!nha) return null;
-  return { nha, chu: phien.role === "prof" ? tr("Vào trang giáo viên", "Espace professeur", "Teacher area") : tr("Vào học", "Continuer à apprendre", "Go to my lessons") };
+  return { nha, chu: phien.role === "admin" ? tr("Vào trang quản trị", "Administration", "Admin area") : phien.role === "teacher" ? tr("Vào cổng giáo viên", "Espace professeur", "Teacher area") : tr("Vào học", "Continuer à apprendre", "Go to my lessons") };
 }
 
 /* Khung trang công khai dùng chung (21/12): thanh trên cố định + chân trang, để
