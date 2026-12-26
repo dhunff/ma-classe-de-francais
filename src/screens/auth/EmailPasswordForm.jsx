@@ -4,6 +4,7 @@ import { supabase } from "../../storageShim.js";
 import { signInWithGoogle, signInWithFacebook } from "../../shared/googleAuth.js";
 import { useT } from "../../shared/i18n.jsx";
 import { resolveRole } from "../../shared/authRole.js";
+import { veSauDangNhap } from "../../shared/veSauDangNhap.js";
 
 /* Form xác thực — ba chế độ dùng chung một khung: đăng nhập, đăng ký, quên
    mật khẩu.
@@ -171,7 +172,8 @@ export default function EmailPasswordForm({ accounts = [], onLogin, mode = "logi
                thì resolveRole rơi về "eleve"; giáo viên phải được cấp quyền
                từ Dashboard bằng service role. */
             data: { name: name.trim() },
-            emailRedirectTo: `${window.location.origin}/login`,
+            /* Đang mua gói VIP dở (26/12) thì link xác nhận email mang theo gói đã chọn. */
+            emailRedirectTo: `${window.location.origin}/login${veSauDangNhap(window.location.search) ? window.location.search : ""}`,
           },
         });
         if (err) { setError(humanError(err)); return; }

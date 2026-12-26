@@ -597,6 +597,8 @@ const LOI_NGHE_THU = {
 };
 import { LuyenTheoCap, ChiTietKyNho, MeoKyNho, capDelfDaXem } from "./screens/practice/LuyenTheoCap.jsx";
 import { TrangFAQ as TrangFAQThu } from "./screens/public/TrangPhapLy.jsx";
+import BangGiaThu from "./screens/public/BangGia.jsx";
+import { PhienCongKhai as PhienThu } from "./screens/public/KhungCongKhai.jsx";
 import ThachDauThu from "./screens/student/ThachDau.jsx";
 /* Máy chủ Thách đấu giả: gửi thì thêm một trận chờ mình chơi, chơi xong thì trận đổi trạng thái. Chỉ trên bộ nhớ. */
 const API_DAU_THU = (() => {
@@ -1762,6 +1764,7 @@ function Preview() {
     ["/etudiant/bao-cao-liem-chinh", "Kết quả Phòng thi giám sát (báo cáo liêm chính)"],
     ["/etudiant/tai-khoan-moi", "Trang Tài khoản"],
     ["/etudiant/faq-thu", "Câu hỏi thường gặp (trong app)"],
+    ["/etudiant/bang-gia-thu", "Bảng giá công khai (đã đăng nhập)"],
     ["/etudiant/nghe-noi", "Nghe & Nói"],
     ["/etudiant/thach-dau", "Thách đấu"],
     ["/etudiant/phan-nghe", "Phần nghe 2 bài (thi thử)"],
@@ -2015,6 +2018,7 @@ function Preview() {
           <Route path="/etudiant/danh-tinh" element={<><Controls /><DanhTinhThu /></>} />
           <Route path="/etudiant/thong-bao" element={<><Controls /><ThongBaoThu /></>} />
           <Route path="/etudiant/phan-nghe" element={<><Controls /><PhanThi section={{ code: "CO", label: "Compréhension de l'oral", minutes: 25, points: 25, exercises: [1, 2].map((k) => ({ id: "co-" + k, level: "A2", title: "Écoute " + k, consigne: "<p>Exercice " + k + "</p>", audioUrl: "/am-thanh-mau-" + k + ".mp3", imageUrl: ANH_MAU, questions: k === 2 ? [{ id: "cq2", ord: 0, type: "qcm", prompt: "Question 1", options: ["a", "b", "c"], nhom: "Document 1", heSo: 4 }, { id: "cq2b", ord: 1, type: "qcm", prompt: "Question 2", options: ["a", "b", "c"], nhom: "Document 2", heSo: 3 }] : [{ id: "cq" + k, ord: 0, type: "qcm", prompt: "Question " + k, options: ["a", "b", "c"] }] })) }} attemptId="xem-thu" attemptTheoBai={{ "co-1": "a1", "co-2": "a2" }} answers={{}} setAnswers={() => {}} onDone={() => {}} onBlur={() => {}} examId="xem-thu" /></>} />
+          <Route path="/etudiant/bang-gia-thu" element={<PhienThu.Provider value={{ role: "eleve", name: "Minh Anh" }}><BangGiaThu /></PhienThu.Provider>} />
           <Route path="/etudiant/faq-thu" element={<><Controls /><TrangFAQThu trongApp /></>} />
           <Route path="/etudiant/thach-dau" element={<><Controls /><ThachDauThu api={API_DAU_THU} /></>} />
           <Route path="/etudiant/tai-khoan-moi" element={<><Controls /><AccountPage name="Linh" role="eleve" email="linh@example.com" emailVerified onLogout={() => {}} changePw={() => {}} /></>} />

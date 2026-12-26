@@ -4,10 +4,12 @@
  *      bài lẻ và bộ Flashcard không bị nhận nhầm thành gói VIP.
  *   3. Tiền chỉ thành ngày VIP qua nhan_tien_vip; hàm nhạy cảm không mở cho trình duyệt.
  *   4. Hạn mức in ra màn hình khớp số trong SQL; năm hàm AI đều đi qua dungLuotAi và có hoàn lượt.
- *   5. Bấm « Bắt đầu thi » không trừ lượt; phòng thi báo nhịp. */
+ *   5. Bấm « Bắt đầu thi » không trừ lượt; phòng thi báo nhịp.
+ *   7. Trang công khai /bang-gia: giữ đúng gói qua bước đăng nhập, không bị lừa sang trang khác, giá không gõ tay. */
 import { readFileSync, readdirSync } from "node:fs";
 import { VIP_PLANS, FREE, docCkVip, noiDungCk, goiTheoMa } from "../supabase/functions/_shared/goiVip.js";
 import { VIP, HAN_MUC, goiVip, nhanDanhMuc } from "../src/shared/vip.js";
+import { veSauDangNhap, duongDangNhap, goiTuDiaChi } from "../src/shared/veSauDangNhap.js";
 
 let dat = 0, hong = 0;
 const ca = (ten, dk) => { if (dk) dat++; else { hong++; console.log("  ✗ " + ten); } };
@@ -86,6 +88,17 @@ ca("chưa có bảng vip_goi: giữ 99.000", VIP.gia === 99000 && goiVip("x").pr
 nhanDanhMuc([]); ca("bảng rỗng: vẫn giữ giá cũ", VIP.gia === 99000);
 nhanDanhMuc(dong.map((d) => ({ goi: d.goi, gia: +d.gia, gia_goc: +d.gia_goc, dang_ban: true })));
 ca("có bảng: 79.000, và đơn có mã ưu đãi thì theo đơn", goiVip("x").price === 79000 && goiVip("x", true, "VIP_90D", { final_amount: 159200, code: "FOUNDER" }).price === 159200);
+
+/* 7 */
+for (const g of Object.keys(VIP_PLANS)) ca(`${g}: bấm mua, đăng nhập xong về đúng gói`, goiTuDiaChi(veSauDangNhap(duongDangNhap(g).split("/login")[1]).split("/bang-gia")[1]) === g);
+ca("không có redirect: vào trang chủ của vai", veSauDangNhap("") === null && veSauDangNhap("?dang-ky=1") === null);
+ca("redirect lạ bị bỏ", ["https://xau.vn", "//xau.vn", "/\\xau.vn", "/bang-gia/../x", "/professeur/dashboard"].every((x) => veSauDangNhap(`?redirect=${encodeURIComponent(x)}&plan=VIP_90D`) === null));
+ca("gói bịa trên địa chỉ bị bỏ", veSauDangNhap("?redirect=/bang-gia&plan=toString") === "/bang-gia" && goiTuDiaChi("?plan=__proto__") === null);
+const bg = boJs(doc("src/screens/public/BangGia.jsx"));
+ca("trang Bảng giá không gõ tay giá gói", !/\b(29|49|79|129|199|387|499)[. ,]000|1[. ,]290[. ,]000/.test(bg.replace(/moTa: tr[\s\S]*?duongDan/, "").replace(/tieuDe: tr\(.*/g, "")));
+const app = boJs(doc("src/App.jsx")), pre = boJs(doc("src/prerender.jsx"));
+ca("App.jsx: có route và dùng đường về sau đăng nhập", /path="\/bang-gia"/.test(app) && /veSauDangNhap\(window\.location\.search\)/.test(app));
+ca("dựng sẵn HTML và có trong sitemap", /"\/bang-gia"/.test(pre) && /path="\/bang-gia"/.test(pre) && doc("public/sitemap.xml").includes("/bang-gia<"));
 
 console.log(`\n${dat} đạt, ${hong} hỏng`);
 process.exit(hong ? 1 : 0);

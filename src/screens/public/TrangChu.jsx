@@ -12,6 +12,7 @@ import { TAT_CA, CAP, BAI_CONG_KHAI } from "../../content/nguPhap/index.js";
 import { TheNguoi } from "./TeamSection.jsx";
 import { ThanhTrenCongKhai, ChanTrangCongKhai, HienDan, useVaoHoc } from "./KhungCongKhai.jsx";
 import { DOI_NGU } from "./doiNgu.js";
+import { giaNgay, tien, useGiaGoi, useMuaGoi } from "./muaGoiVip.jsx";
 
 /* Trang chủ công khai (21/12/2026, theo chủ dự án): khách vào là DÙNG ĐƯỢC
  * ngay, không phải trang giới thiệu. Bố cục mượn cách tổ chức của một trang
@@ -121,6 +122,33 @@ function HuyHieuXoay() {
       </svg>
       <img src="/logo-fracile.webp" alt="" width={40} height={40} className="h-10 w-10 object-contain" />
     </div>
+  );
+}
+
+/* Giá VIP gọn, ngay trên lời mời cuối trang (26/12). Đã đăng nhập thì bấm gói là mở thẳng thanh toán. */
+function DaiGiaTrangChu() {
+  const vao = useVaoHoc();
+  const goi = useGiaGoi();
+  const { mua, dang, hop } = useMuaGoi();
+  const ten = { VIP_7D: tr("Pass 7 ngày", "Pass 7 jours", "7-day pass"), VIP_30D: tr("VIP 1 tháng", "VIP 1 mois", "VIP 1 month"), VIP_90D: tr("VIP Mùa Thi 3 tháng", "VIP examen 3 mois", "VIP exam season, 3 months"), VIP_365D: tr("VIP Cả Năm", "VIP année", "VIP full year") };
+  const lop = (g) => `flex items-center justify-between gap-3 rounded-2xl border border-solid bg-surface px-4 py-3.5 text-left font-sans text-ink no-underline transition-colors hover:border-primary ${g.khuyenDung ? "border-primary" : "border-line"}`;
+  const ruot = (g) => <><span className="text-sm font-bold">{ten[g.goi]}</span><span className="whitespace-nowrap text-lg font-extrabold tabular-nums text-primary">{g.gia / 1000}k</span></>;
+  return (
+    <section className="mx-auto mt-20 max-w-7xl px-5 sm:px-8">
+      <div className="grid items-center gap-8 rounded-[2rem] border border-solid border-line bg-surface2 p-7 sm:p-10 lg:grid-cols-[1fr_1.1fr]">
+        <div>
+          <h2 className="m-0 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl" style={{ textWrap: "balance" }}>{tr(`Luyện đề & Đối đáp cùng Giám khảo AI chỉ từ ${tien(Math.min(...goi.map(giaNgay)))}/ngày`, `Examens blancs et oral avec l'examinateur IA dès ${tien(Math.min(...goi.map(giaNgay)))}/jour`, `Mock exams and speaking with the AI examiner from ${tien(Math.min(...goi.map(giaNgay)))}/day`)}</h2>
+          <p className="m-0 mt-2 text-sm text-soft">{tr("Trả một lần, không tự động trừ tiền.", "Paiement unique, sans prélèvement automatique.", "One payment, no automatic charge.")}</p>
+          <Link to="/bang-gia" className="mt-5 inline-flex items-center gap-2 rounded-2xl bg-primary px-6 py-3 text-sm font-extrabold text-on-primary no-underline">{tr("Xem bảng giá", "Voir les tarifs", "See pricing")} <ArrowRight size={16} /></Link>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {goi.map((g) => vao
+            ? <button key={g.goi} type="button" onClick={() => mua(g.goi)} aria-busy={dang === g.goi} className={`cursor-pointer ${lop(g)}`}>{ruot(g)}</button>
+            : <Link key={g.goi} to="/bang-gia" className={lop(g)}>{ruot(g)}</Link>)}
+        </div>
+      </div>
+      {hop}
+    </section>
   );
 }
 
@@ -438,6 +466,8 @@ export default function TrangChu({ lang, langs, onLang }) {
           </div>
         </section>
       </main>
+
+      <DaiGiaTrangChu />
 
       {/* ── KHỐI KẾT: ĐỘI NGŨ + LỜI MỜI, cao bằng nhau ── */}
       <section ref={refKet} className="mx-auto mt-20 grid max-w-7xl grid-cols-1 items-stretch gap-6 px-5 sm:px-8 lg:grid-cols-12">

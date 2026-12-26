@@ -50,7 +50,7 @@ export default function HoanThienHoSo({ fixture }) {
     return () => { con = false; hoSoKetQua(false); };
   }, [fixture]);
 
-  if (!mo || !p || viTri.pathname.startsWith("/etudiant/examen")) return null;
+  if (!mo || !p || ["/etudiant/examen", "/bang-gia"].some((d) => viTri.pathname.startsWith(d))) return null;   /* /bang-gia: đừng đè hộp thanh toán */
 
   const doi = (k, v) => setP((x) => ({ ...x, [k]: v }));
   const thieu = BAT_BUOC.filter((k) => !String(p[k] ?? "").trim());

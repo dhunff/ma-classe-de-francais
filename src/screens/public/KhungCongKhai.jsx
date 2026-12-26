@@ -41,8 +41,8 @@ export function ThanhTrenCongKhai({ heroToi = false, lang, langs, onLang }) {
         <Link to="/" className={`flex items-center gap-2 text-lg font-extrabold tracking-tight no-underline transition-colors ${daCuon ? "text-ink" : "text-white"}`}>
           <img src="/logo-fracile.webp" alt="" width={34} height={34} className="h-[34px] w-[34px] object-contain" />FRACILE<span className={daCuon ? "text-primary" : "text-sky-300"}>.</span>
         </Link>
-        <div className="hidden flex-1 items-center gap-6 text-sm font-semibold lg:flex">
-          {[["/ngu-phap", tr("Ngữ pháp", "Grammaire", "Grammar")], ["/decouvrir/entrainement", tr("Luyện thi", "S'entraîner", "Practice")], ["/grille-delf", "Grille DELF"], ["/lich-thi-delf", tr("Lịch thi", "Calendrier", "Exam dates")], ["/faq", "FAQ"]].map(([to, ten]) => (
+        <div className="hidden flex-1 items-center gap-3.5 whitespace-nowrap text-sm font-semibold lg:flex xl:gap-6">
+          {[["/ngu-phap", tr("Ngữ pháp", "Grammaire", "Grammar")], ["/decouvrir/entrainement", tr("Luyện thi", "S'entraîner", "Practice")], ["/grille-delf", "Grille DELF"], ["/lich-thi-delf", tr("Lịch thi", "Calendrier", "Exam dates")], ["/bang-gia", tr("Bảng giá", "Tarifs", "Pricing")], ["/faq", "FAQ"]].map(([to, ten]) => (
             <Link key={to} to={to} className={`no-underline transition-colors ${daCuon ? "text-soft hover:text-ink" : "text-white/90 hover:text-white"}`}>{ten}</Link>
           ))}
         </div>
@@ -93,7 +93,7 @@ export function ChanTrangCongKhai() {
           </div>
           <div className="grid content-start gap-2 text-sm">
             <p className="m-0 text-xs font-extrabold uppercase tracking-wider text-blue-200">{tr("Hỗ trợ", "Aide", "Support")}</p>
-            {[["/faq", tr("Câu hỏi thường gặp", "Questions fréquentes", "FAQ")], vao ? [vao.nha, vao.chu] : ["/login", tr("Đăng nhập", "Connexion", "Sign in")], ["/dieu-khoan", tr("Điều khoản sử dụng", "Conditions d'utilisation", "Terms of use")], ["/bao-mat", tr("Chính sách bảo mật", "Politique de confidentialité", "Privacy policy")]].map(([to, ten]) => (
+            {[["/bang-gia", tr("Bảng giá & Quyền lợi VIP", "Tarifs et avantages VIP", "Pricing & VIP benefits")], ["/faq", tr("Câu hỏi thường gặp", "Questions fréquentes", "FAQ")], vao ? [vao.nha, vao.chu] : ["/login", tr("Đăng nhập", "Connexion", "Sign in")], ["/dieu-khoan", tr("Điều khoản sử dụng", "Conditions d'utilisation", "Terms of use")], ["/bao-mat", tr("Chính sách bảo mật", "Politique de confidentialité", "Privacy policy")]].map(([to, ten]) => (
               <Link key={to} to={to} className="text-white no-underline hover:text-blue-100">{ten}</Link>
             ))}
           </div>
