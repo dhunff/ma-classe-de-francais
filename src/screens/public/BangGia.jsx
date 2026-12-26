@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Check, ChevronDown, Loader2, RefreshCw, ShieldCheck, Zap } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { useSeo } from "../../shared/seo.js";
-import { VIP_PLANS } from "../../shared/vip.js";
+import { VIP_PLANS, SANG_LAP } from "../../shared/vip.js";
 import { goiTuDiaChi } from "../../shared/veSauDangNhap.js";
 import KhungCongKhai, { HeroCongKhai, PhienCongKhai, useVaoHoc } from "./KhungCongKhai.jsx";
 import { TEN_GOI, giaNgay, tien, useGiaGoi, useMuaGoi } from "./muaGoiVip.jsx";
@@ -13,6 +13,8 @@ import { TEN_GOI, giaNgay, tien, useGiaGoi, useMuaGoi } from "./muaGoiVip.jsx";
 
 const giamGia = (g) => Math.floor((1 - g.gia / g.giaGoc) * 100);
 const giaThang = (g, thang) => Math.floor(g.gia / thang / 500) * 500;
+/* Hết 300 suất (327) thì trang thôi hứa: bỏ banner và dòng huy hiệu, trừ với người đã là Founding Member. */
+const conHuaSangLap = () => SANG_LAP.conSuat || SANG_LAP.cuaToi;
 const nghin = (g) => `${g.gia / 1000}k`;
 
 /* Chữ riêng của từng thẻ. */
@@ -46,7 +48,7 @@ const THE = {
       tr("Trọn vẹn 90 ngày — Khớp đúng 1 lộ trình ôn đỗ DELF / TCF", "90 jours, le temps d'une préparation complète au DELF / TCF", "A full 90 days, enough for one DELF / TCF prep plan"),
       tr("Toàn bộ quyền lợi VIP cao nhất (1.030+ bài + Đề thi không giới hạn)", "Tous les avantages VIP (1 030+ exercices, examens illimités)", "Every VIP benefit (1,030+ exercises, unlimited exams)"),
       LUOT_NGAY(g),
-      tr("Huy hiệu Founding Member & khoá giá ưu đãi trọn đời", "Badge Founding Member et tarif garanti à vie", "Founding Member badge and lifetime price lock"),
+      conHuaSangLap() && tr("Huy hiệu Founding Member & khoá giá ưu đãi trọn đời", "Badge Founding Member et tarif garanti à vie", "Founding Member badge and lifetime price lock"),
     ],
     nut: tr("Chọn gói Mùa Thi 90 ngày →", "Choisir 90 jours →", "Choose 90 days →"),
   }),
@@ -57,7 +59,7 @@ const THE = {
       tr("Trọn 365 ngày đi xuyên suốt từ A1 lên B2/C1 hoặc định cư Canada", "365 jours pour aller du A1 au B2/C1 ou préparer le Canada", "365 days to go from A1 to B2/C1 or prepare for Canada"),
       tr("Toàn bộ quyền lợi VIP cao nhất suốt 1 năm không lo gián đoạn", "Tous les avantages VIP pendant un an, sans interruption", "Every VIP benefit for a full year, uninterrupted"),
       LUOT_NGAY(g),
-      tr("Huy hiệu Founding Member Vàng & khoá giá ưu đãi trọn đời", "Badge Founding Member Or et tarif garanti à vie", "Gold Founding Member badge and lifetime price lock"),
+      conHuaSangLap() && tr("Huy hiệu Founding Member Vàng & khoá giá ưu đãi trọn đời", "Badge Founding Member Or et tarif garanti à vie", "Gold Founding Member badge and lifetime price lock"),
     ],
     nut: tr("Chọn gói Cả Năm 365 ngày", "Choisir 365 jours", "Choose 365 days"),
   }),
@@ -98,7 +100,7 @@ function TheGoi({ g, onMua, dang }) {
         {c.phu && <p className="m-0 text-[13px] leading-relaxed text-soft">{c.phu}</p>}
       </div>
       <ul className="m-0 mt-4 grid flex-1 list-none content-start gap-2.5 border-0 border-t border-solid border-line p-0 pt-4 text-sm leading-snug">
-        {c.y.map((x) => <li key={x} className="flex items-start gap-2"><Check size={16} strokeWidth={3} className="mt-0.5 shrink-0 text-ok" /><span>{x}</span></li>)}
+        {c.y.filter(Boolean).map((x) => <li key={x} className="flex items-start gap-2"><Check size={16} strokeWidth={3} className="mt-0.5 shrink-0 text-ok" /><span>{x}</span></li>)}
       </ul>
       <button type="button" onClick={() => onMua(g.goi)} aria-busy={dang === g.goi}
         className={`mt-6 inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border-0 px-4 py-3 font-sans text-sm font-extrabold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] ${k.nut}`}>
@@ -219,18 +221,20 @@ export default function BangGia({ lang, langs, onLang }) {
   return (
     <KhungCongKhai heroToi lang={lang} langs={langs} onLang={onLang}>
       <HeroCongKhai cam="tuyet-voi" gon
-        nhan={tr("✨ ƯU ĐÃI MỞ ĐẦU · FOUNDING MEMBER", "✨ OFFRE DE LANCEMENT · FOUNDING MEMBER", "✨ LAUNCH OFFER · FOUNDING MEMBER")}
+        nhan={!conHuaSangLap() ? tr("Bảng giá FRACILE VIP", "Tarifs FRACILE VIP", "FRACILE VIP pricing") : tr("✨ ƯU ĐÃI MỞ ĐẦU · FOUNDING MEMBER", "✨ OFFRE DE LANCEMENT · FOUNDING MEMBER", "✨ LAUNCH OFFER · FOUNDING MEMBER")}
         tieuDe={tr("Đỗ DELF & TCF Canada với chi phí chỉ bằng một ly cà phê", "Réussir le DELF et le TCF Canada pour le prix d'un café", "Pass DELF & TCF Canada for the price of a coffee")}
         moTa={tr(<>Mở khoá toàn bộ 1.030+ bài luyện, không giới hạn đề thi thử chuẩn FEI và phòng thi Nói đối đáp trực tiếp cùng Giám khảo AI. Thanh toán 1 lần qua VietQR hoặc MoMo — <strong>không tự động trừ tiền</strong>.</>,
           <>Plus de 1 030 exercices, des examens blancs illimités au format FEI et l'oral en direct avec un examinateur IA. Paiement unique par VietQR ou MoMo, <strong>sans prélèvement automatique</strong>.</>,
           <>Unlock 1,030+ exercises, unlimited FEI-format mock exams and live speaking with an AI examiner. One payment by VietQR or MoMo, <strong>no automatic charge</strong>.</>)} />
 
       <main className="mx-auto max-w-7xl px-5 pb-4 pt-8">
-        <p className="m-0 rounded-2xl border border-solid border-[#2563EB]/35 bg-primary-soft px-5 py-4 text-sm font-semibold leading-relaxed text-ink sm:text-center">
-          {tr("🎁 Ưu đãi 300 học viên Founding Member đầu tiên: Giảm tới 48% & giữ nguyên mức giá ưu đãi này cho mọi lần gia hạn về sau.",
+        {conHuaSangLap() && <p className="m-0 rounded-2xl border border-solid border-[#2563EB]/35 bg-primary-soft px-5 py-4 text-sm font-semibold leading-relaxed text-ink sm:text-center">
+          {SANG_LAP.cuaToi ? tr("Bạn là Founding Member: giá gia hạn của bạn được giữ như lúc tham gia, kể cả khi giá chung tăng.",
+            "Vous êtes Founding Member : votre tarif de renouvellement reste celui de votre inscription, même si les prix augmentent.",
+            "You're a Founding Member: your renewal price stays as it was when you joined, even if prices go up.") : tr("🎁 Ưu đãi 300 học viên Founding Member đầu tiên: Giảm tới 48% & giữ nguyên mức giá ưu đãi này cho mọi lần gia hạn về sau.",
             "🎁 Pour les 300 premiers Founding Members : jusqu'à −48 % et ce tarif conservé à chaque renouvellement.",
             "🎁 For the first 300 Founding Members: up to 48% off, and you keep this price on every renewal.")}
-        </p>
+        </p>}
 
         <h2 className="sr-only">{tr("Các gói VIP", "Offres VIP", "VIP plans")}</h2>
         <div className="mt-14 grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-y-12 lg:grid-cols-4">

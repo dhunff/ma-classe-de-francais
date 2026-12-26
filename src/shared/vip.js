@@ -20,6 +20,12 @@ export function nhanDanhMuc(dong) {
   VIP.moi = true;
 }
 
+/* Founding Member (327): còn suất không, người đang xem đã là chưa. `daNhan` chỉ giáo viên có, nơi khác là null. */
+export const SANG_LAP = { tran: 300, conSuat: true, cuaToi: false, daNhan: null };
+export function nhanSangLap(d) {
+  Object.assign(SANG_LAP, { conSuat: d?.con_suat ?? true, cuaToi: !!d?.sang_lap, daNhan: d?.da_nhan ?? null });
+}
+
 export const vipConHan = (vipDen) => !!vipDen && new Date(vipDen).getTime() > Date.now();
 
 /* Hạn mức hiện ở bảng giá (BangGiaVip): quà tân thủ, hạn mức tuần của tài khoản thường, trần ngày của VIP.

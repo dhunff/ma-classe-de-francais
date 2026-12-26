@@ -28,7 +28,14 @@ export const giaNgay = (g) => { const v = g.gia / g.ngay; const b = v < 2000 ? 1
 /* Giá in sẵn lấy từ danh mục trong mã; bảng vip_goi trên máy chủ về thì dựng lại theo giá thật. */
 export function useGiaGoi() {
   const [, dungLai] = useState(0);
-  useEffect(() => { let con = true; taiDanhMucGoi().then((co) => { if (con && co) dungLai((n) => n + 1); }); return () => { con = false; }; }, []);
+  const ai = useContext(PhienCongKhai)?.name;
+  useEffect(() => {
+    let con = true;
+    const tai = () => taiDanhMucGoi().then((co) => { if (con && co) dungLai((n) => n + 1); });
+    tai();
+    window.addEventListener("fracile:vip-doi", tai);   // vừa mua xong: có thể vừa thành Founding Member
+    return () => { con = false; window.removeEventListener("fracile:vip-doi", tai); };
+  }, [ai]);
   return Object.values(VIP_PLANS).filter((g) => g.dangBan !== false);
 }
 

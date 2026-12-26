@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Settings, Moon, Sun, LogOut, ChevronRight, Compass, Crown } from "lucide-react";
 import { supabase } from "../storageShim.js";
-import { docHanMuc } from "../shared/goiVipMay.js";
 
 /* Huy hiệu VIP trên ảnh đại diện (08/10). Nghe sự kiện SU_KIEN_VIP để hiện
    ngay sau khi thanh toán xong, không đợi tải lại trang. */
@@ -85,14 +84,8 @@ export default function AvatarMenu({ session, t, dark, onToggleDark, onLogout })
     return () => { con = false; window.removeEventListener(SU_KIEN_VIP, doc); };
   }, [session?.role]);
   const laVip = !!vip?.vip;
-  /* Founding Member (26/12, migration 326): người mua gói 90 hoặc 365 ngày. Chỉ hỏi khi mở menu. */
-  const [sangLap, setSangLap] = useState(null);
-  useEffect(() => {
-    if (!open || !laVip) return undefined;
-    let con = true;
-    docHanMuc().then((h) => { if (con && h) setSangLap(h.is_founding_member ? (h.founding_goi === "VIP_365D" ? "vang" : "thuong") : null); }, () => {});
-    return () => { con = false; };
-  }, [open, laVip]);
+  /* Founding Member (327): giữ suốt đời, kể cả lúc VIP đã hết hạn. */
+  const sangLap = !vip?.is_founding_member ? null : vip.founding_goi === "VIP_365D" ? "vang" : "thuong";
   const roleLabel = laVip
     ? tr(`VIP đến ${new Date(vip.vip_den).toLocaleDateString("vi-VN")}`, `VIP jusqu'au ${new Date(vip.vip_den).toLocaleDateString("vi-VN")}`, `VIP until ${new Date(vip.vip_den).toLocaleDateString("vi-VN")}`)
     : session?.role === "prof" ? t("header.teacher") : t("header.student");

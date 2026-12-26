@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Crown, Search } from "lucide-react";
 import { supabase } from "../../storageShim.js";
-import { VIP, vipConHan } from "../../shared/vip.js";
+import { VIP, SANG_LAP, vipConHan } from "../../shared/vip.js";
+import { taiDanhMucGoi } from "../../shared/goiVipMay.js";
 import ThanhToanTreo from "./ThanhToanTreo.jsx";
 import { fmtPrice } from "../../shared/access.js";
 import { tr } from "../../shared/i18n.jsx";
@@ -29,6 +30,8 @@ export default function QuanLyVip({ thu }) {
 
   const tai = () => { if (thu) return; supabase.from("profiles").select("id, name, display_name, vip_den").eq("role", "eleve").order("name")
     .then(({ data, error }) => { if (error) setLoi(error.message); else setDs(data ?? []); }); };
+  const [suat, setSuat] = useState(thu ? 12 : null);   // số suất Founding Member đã nhận (327)
+  useEffect(() => { if (!thu) taiDanhMucGoi().then(() => setSuat(SANG_LAP.daNhan)); }, [thu]);
   useEffect(() => { tai(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const bayGio = Date.now();
@@ -85,7 +88,7 @@ export default function QuanLyVip({ thu }) {
         <OMau mau={MAU_O.cam} Icon={Crown} className="h-11 w-11 [&>svg]:h-5 [&>svg]:w-5" />
         <div className="min-w-0 flex-1">
           <h2 className="m-0 text-base font-extrabold text-ink">{tr("Gói VIP", "Offre VIP", "VIP plan")}</h2>
-          <p className="m-0 text-xs text-soft">{fmtPrice(VIP.gia)} / {VIP.ngay} {tr("ngày", "jours", "days")}{ds ? "" : ` · ${tr("Đang tải…", "Chargement…", "Loading…")}`}</p>
+          <p className="m-0 text-xs text-soft">{fmtPrice(VIP.gia)} / {VIP.ngay} {tr("ngày", "jours", "days")}{suat != null && ` · Founding Member ${suat}/${SANG_LAP.tran}`}{ds ? "" : ` · ${tr("Đang tải…", "Chargement…", "Loading…")}`}</p>
         </div>
         <label className="flex min-w-[200px] items-center gap-2 rounded-xl border border-solid border-line bg-surface px-3 py-1.5">
           <Search size={15} className="text-soft" />

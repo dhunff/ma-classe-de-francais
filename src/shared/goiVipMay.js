@@ -1,15 +1,30 @@
 import { supabase } from "../storageShim.js";
-import { nhanDanhMuc } from "./vip.js";
+import { nhanDanhMuc, nhanSangLap } from "./vip.js";
 import { tr } from "./i18n.jsx";
 
 /* Nối danh mục gói VIP với máy chủ (26/12, migration 326): giá, mã ưu đãi, đơn chờ, hạn mức của tôi. */
-let dangTai = null;
-export function taiDanhMucGoi() {
-  dangTai ??= supabase.from("vip_goi").select("goi, gia, gia_goc, dang_ban").then(({ data, error }) => {
-    if (error) { dangTai = null; return false; }   // chưa có 326, hoặc mất mạng: giữ giá cũ, lần sau hỏi lại
-    nhanDanhMuc(data);
-    return !!data?.length;
-  }, () => { dangTai = null; return false; });
+/* Giá đọc theo NGƯỜI đang xem (327): Founding Member trả giá đã giữ. Đổi tài khoản thì hỏi lại. */
+let dangTai = null, cuaAi = null;
+if (typeof window !== "undefined") window.addEventListener("fracile:vip-doi", () => { dangTai = null; });
+async function hoiDanhMuc(ai) {
+  const { data, error } = await supabase.rpc("gia_vip_cua_toi");
+  let dong = data?.goi;
+  if (error) {
+    if (error.code !== "PGRST202") throw error;
+    const cu = await supabase.from("vip_goi").select("goi, gia, gia_goc, dang_ban");   // database chưa có 327
+    if (cu.error) throw cu.error;
+    dong = cu.data;
+  }
+  if (cuaAi !== ai) return false;   // vừa đổi tài khoản giữa chừng
+  nhanDanhMuc(dong);
+  nhanSangLap(data);
+  return !!dong?.length;
+}
+export async function taiDanhMucGoi() {
+  const ai = await supabase.auth.getSession().then(({ data }) => data?.session?.user?.id ?? "", () => "");
+  if (cuaAi !== ai) { cuaAi = ai; dangTai = null; }
+  /* Hỏng thì giữ giá đang có, lần sau hỏi lại. */
+  dangTai ??= hoiDanhMuc(ai).catch(() => { dangTai = null; return false; });
   return dangTai;
 }
 

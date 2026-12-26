@@ -8,7 +8,7 @@
  *   7. Trang công khai /bang-gia: giữ đúng gói qua bước đăng nhập, không bị lừa sang trang khác, giá không gõ tay. */
 import { readFileSync, readdirSync } from "node:fs";
 import { VIP_PLANS, FREE, docCkVip, noiDungCk, goiTheoMa } from "../supabase/functions/_shared/goiVip.js";
-import { VIP, HAN_MUC, goiVip, nhanDanhMuc } from "../src/shared/vip.js";
+import { VIP, HAN_MUC, SANG_LAP, goiVip, nhanDanhMuc } from "../src/shared/vip.js";
 import { veSauDangNhap, duongDangNhap, goiTuDiaChi } from "../src/shared/veSauDangNhap.js";
 
 let dat = 0, hong = 0;
@@ -99,6 +99,17 @@ ca("trang Bảng giá không gõ tay giá gói", !/\b(29|49|79|129|199|387|499)[
 const app = boJs(doc("src/App.jsx")), pre = boJs(doc("src/prerender.jsx"));
 ca("App.jsx: có route và dùng đường về sau đăng nhập", /path="\/bang-gia"/.test(app) && /veSauDangNhap\(window\.location\.search\)/.test(app));
 ca("dựng sẵn HTML và có trong sitemap", /"\/bang-gia"/.test(pre) && /path="\/bang-gia"/.test(pre) && doc("public/sitemap.xml").includes("/bang-gia<"));
+
+/* 8. Founding Member (327): trang hứa 300 suất và giữ giá thì máy chủ phải giữ được cả hai. */
+const fm = tat.match(/create table if not exists public\.founding_member \(([\s\S]*?)\n\);/)?.[1] ?? "";
+ca("chặn cứng 300 suất trong database, khớp trình duyệt", fm.includes(`check (so between 1 and ${SANG_LAP.tran})`) && /user_id[^\n]*unique/.test(fm));
+ca("số suất in trên trang khớp", bg.includes(`${SANG_LAP.tran} học viên Founding Member`));
+const nt = ham("nhan_tien_vip"), td = ham("_tinh_don_vip");
+ca("đơn và tiền về tính theo giá đã giữ", /v_gia := public\._gia_vip\(p_user/.test(nt) && nt.includes("p_so_tien < v_gia") && /v_gia := public\._gia_vip\(p_user/.test(td) && !/\bg\.gia\b/.test(td + nt));
+ca("suất chỉ nhận khi tiền về", nt.includes("perform public._nhan_suat_sang_lap(") && !td.includes("_nhan_suat") && !ham("_tao_don_vip").includes("_nhan_suat"));
+ca("thu hồi VIP thì trả suất", ham("gv_thu_hoi_vip").includes("delete from public.founding_member"));
+ca("hàm nhận suất không mở cho trình duyệt", /revoke all on function public\._nhan_suat_sang_lap\(uuid, text\) from public, anon, authenticated;/.test(tat));
+ca("trang thôi hứa khi hết suất", (bg.match(/conHuaSangLap\(\)/g) ?? []).length >= 4);
 
 console.log(`\n${dat} đạt, ${hong} hỏng`);
 process.exit(hong ? 1 : 0);
