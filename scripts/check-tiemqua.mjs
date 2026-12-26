@@ -47,8 +47,8 @@ ca("chốt chuỗi bằng luật cũ trước khi thay hàm", tu328.indexOf("per
 
 /* 4. Quyền */
 const thu = [...tu328.matchAll(/revoke all on function ([\s\S]*?)\s+from public, anon, authenticated;/g)].map((m) => m[1]).join(" ");
-/* 330 đến 332 (kênh giáo viên) cấp quyền bằng vòng lặp, check:kenhgv lo riêng. */
-const capQ = [...cac.filter(([n]) => n >= 328 && !(n >= 330 && n <= 332)).map(([, s]) => s).join("\n").matchAll(/grant execute on function ([\s\S]*?) to ([^;]*);/g)];
+/* 330 đến 333 (kênh giáo viên) cấp quyền bằng vòng lặp, check:kenhgv lo riêng. */
+const capQ = [...cac.filter(([n]) => n >= 328 && !(n >= 330 && n <= 333)).map(([, s]) => s).join("\n").matchAll(/grant execute on function ([\s\S]*?) to ([^;]*);/g)];
 const moi = [...tu328.matchAll(/create function public\.(\w+)\(/g)].map((m) => m[1]).filter((h) => h !== "xp_cap_bac");
 for (const h of moi) ca(`${h} thu quyền`, thu.includes(`public.${h}(`));
 ca("hàm nội bộ không mở cho trình duyệt", !capQ.some((m) => /public\._|cong_xp|ai_dung|ai_hoan/.test(m[1]) || /anon/.test(m[2])));
@@ -92,7 +92,7 @@ const faq = doc("src/screens/public/TrangPhapLy.jsx");
 ca("FAQ in đúng giá", ["STREAK_FREEZE_1", "STREAK_REPAIR_24H", "EXTRA_PO_1", "EXTRA_PE_1", "UNLOCK_LESSON_1"].every((m) => (faq.match(new RegExp(`\\(${MON_XP[m].gia} XP\\)`, "g")) ?? []).length >= 3));
 
 const tq2 = boJs(doc("src/screens/student/TiemQua.jsx"));
-ca("Tiệm Quà: một Léon, VIP thấy khung trước vé", (tq2.match(/<Leon /g) ?? []).length === 1 && /path === "\/etudiant\/boutique-xp"\) return null/.test(doc("src/shared/leon.jsx")) && /vip \? \["chuoi", "khung", "ve"\] : \["chuoi", "ve", "khung"\]/.test(tq2));
+ca("Tiệm Quà: một Léon, VIP thấy khung trước vé", (tq2.match(/<Leon /g) ?? []).length === 1 && /path === "\/etudiant\/boutique-xp"[^\n]*\) return null/.test(doc("src/shared/leon.jsx")) && /vip \? \["chuoi", "khung", "ve"\] : \["chuoi", "ve", "khung"\]/.test(tq2));
 ca("Tiệm Quà: chỉ nói chuỗi an toàn khi có chuỗi, VIP không ghi « không giới hạn »", /vi\.chuoi > 0 \? tr\("Chuỗi học của bạn đang an toàn/.test(tq2) && !/không giới hạn|illimité|unlimited/i.test(tq2));
 ca("mỗi khung có huy hiệu", Object.keys(MON_XP).filter((x) => MON_XP[x].nhom === "khung").every((m) => new RegExp(`${m}: \\[`).test(kh)));
 

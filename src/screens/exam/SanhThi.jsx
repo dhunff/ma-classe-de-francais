@@ -169,9 +169,10 @@ const Pill = ({ icon: I, children, cang }) => (
 /* Nút đếm ngược: bấm là xin toàn màn hình (nếu cực căng), đếm 3 → 1, rồi gọi onVao. */
 export default function SanhThi({
   nhanKyThi, tieuDe, kyNang, tenKyNang, phut, coNghe, coNoi, coPhanNoiTuyChon, lamPhanNoi, setLamPhanNoi,
-  micOk, setMicOk, conLuot, luotTuan, mienLuot, laVip, chan, chanLyDo, choMic, canhBao, onQuayLai, onVao,
+  micOk, setMicOk, conLuot, luotTuan, mienLuot, laVip, chan, chanLyDo, choMic, canhBao, batGiamSat = false, onQuayLai, onVao,
 }) {
-  const [cheDo, setCheDo] = useState(() => { try { return localStorage.getItem("mcf-che-do-thi") === "cuc_cang" ? "cuc_cang" : "thuong"; } catch { return "thuong"; } });
+  /* Bài lớp giao bắt buộc phòng giám sát (333): ép chế độ mà không đụng lựa chọn đã nhớ trên máy. */
+  const [cheDoChon, setCheDo] = useState(() => { try { return localStorage.getItem("mcf-che-do-thi") === "cuc_cang" ? "cuc_cang" : "thuong"; } catch { return "thuong"; } });
   const [khongGio, setKhongGio] = useState(false);
   const [loaOk, setLoaOk] = useState(false);
   const [dem, setDem] = useState(null);
@@ -179,6 +180,7 @@ export default function SanhThi({
   const [fsBiChan, setFsBiChan] = useState(false);
   const henDem = useRef(null);
   const daXinFs = useRef(false);
+  const cheDo = batGiamSat ? "cuc_cang" : cheDoChon;
   const cang = cheDo === "cuc_cang";
   const coKhongGio = !!kyNang && !cang;
   const dangDem = dem != null;
@@ -244,11 +246,12 @@ export default function SanhThi({
 
         {/* ── Bộ chọn chế độ ── */}
         <div role="radiogroup" aria-label={tr("Chế độ thi", "Mode d'examen", "Exam mode")}
-          onKeyDown={(e) => { if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) { e.preventDefault(); const v = cang ? "thuong" : "cuc_cang"; doiCheDo(v); e.currentTarget.querySelectorAll('[role="radio"]')[v === "thuong" ? 0 : 1]?.focus(); } }}
+          onKeyDown={(e) => { if (!batGiamSat && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) { e.preventDefault(); const v = cang ? "thuong" : "cuc_cang"; doiCheDo(v); e.currentTarget.querySelectorAll('[role="radio"]')[v === "thuong" ? 0 : 1]?.focus(); } }}
           className="mt-6 grid gap-4 sm:grid-cols-2">
-          <TheCheDo kyThi={nhanNgan} kieu="thuong" chon={!cang} khoa={dangDem} onChon={() => doiCheDo("thuong")} />
+          <TheCheDo kyThi={nhanNgan} kieu="thuong" chon={!cang} khoa={dangDem || batGiamSat} onChon={() => doiCheDo("thuong")} />
           <TheCheDo kieu="cuc_cang" chon={cang} khoa={dangDem} onChon={() => doiCheDo("cuc_cang")} />
         </div>
+        {batGiamSat && <p className="m-0 mt-3 flex items-start gap-2 rounded-2xl bg-warn-soft p-4 text-sm font-semibold leading-relaxed text-warn"><ShieldCheck size={17} className="mt-0.5 shrink-0" />{tr("Thầy cô yêu cầu làm bài này trong Phòng thi giám sát, nên không chọn được Thi tiêu chuẩn.", "Votre professeur exige la salle surveillée pour ce sujet.", "Your teacher requires the supervised room for this exam.")}</p>}
 
         <ul key={cheDo} className="mcf-rise m-0 mt-4 grid list-none gap-2 p-0 sm:grid-cols-2">
           {cang ? <>

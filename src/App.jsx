@@ -53,7 +53,9 @@ import { loadAssignments } from './shared/exerciseStore.js'
 import { supabase } from './storageShim.js'
 import { resolveRole, chuanVai, phienTheoGoc, congTuDuong } from './shared/authRole.js'
 import LopHoc from './screens/giaoVien/LopHoc.jsx'
-import BaiDaGiao from './screens/giaoVien/BaiDaGiao.jsx'
+import TongQuanGV from './screens/giaoVien/TongQuanGV.jsx'
+import GiaoBai from './screens/giaoVien/GiaoBai.jsx'
+import SoDiem from './screens/giaoVien/SoDiem.jsx'
 import DaiSu from './screens/giaoVien/DaiSu.jsx'
 import QuanLyGiaoVien from './screens/teacher/QuanLyGiaoVien.jsx'
 import { dongBoAnhFacebook } from './shared/googleAuth.js'
@@ -397,11 +399,12 @@ function AppInner() {
 
             {/* Cổng giáo viên đối tác (26/12). Đường /professeur/… cũ là màn quản trị, chuyển sang /admin. */}
             <Route element={<RequireRole session={session} role="teacher" onDoiGoc={setGoc}>{shell}</RequireRole>}>
-              <Route path="/professeur/lop" element={<LopHoc />} />
-              <Route path="/professeur/lop/:id" element={<LopHoc />} />
-              <Route path="/professeur/bai-giao" element={<BaiDaGiao />} />
-              <Route path="/professeur/bai-giao/:id" element={<BaiDaGiao />} />
-              <Route path="/professeur/dai-su" element={<DaiSu />} />
+              <Route path="/professeur/dashboard" element={<TongQuanGV session={session} />} />
+              <Route path="/professeur/classes" element={<LopHoc />} />
+              <Route path="/professeur/classes/:id" element={<LopHoc />} />
+              <Route path="/professeur/devoirs" element={<GiaoBai />} />
+              <Route path="/professeur/notes" element={<SoDiem />} />
+              <Route path="/professeur/partenaire" element={<DaiSu />} />
               <Route path="/professeur/*" element={<DuongGiaoVienCu quanTri={session?.vaiThat === "admin"} />} />
             </Route>
 
@@ -613,9 +616,13 @@ function ChuyenTheCuaToi() {
   return <Navigate to={`/etudiant/bo-the?${q}`} replace />;
 }
 
-/* Liên kết cũ /professeur/<màn quản trị>: quản trị được đưa sang /admin/<màn>, giáo viên về trang lớp. */
+/* Liên kết cũ /professeur/<màn quản trị>: quản trị được đưa sang /admin/<màn>, giáo viên về trang chủ của cổng.
+   27/12: đường của bản 26/12 (lop, bai-giao, dai-su) chuyển sang tên mới. */
+const DUONG_2612 = { lop: "classes", "bai-giao": "notes", "dai-su": "partenaire" };
 function DuongGiaoVienCu({ quanTri }) {
   const { pathname } = useLocation();
+  const [, , ten, id] = pathname.split("/");
+  if (DUONG_2612[ten]) return <Navigate to={`/professeur/${DUONG_2612[ten]}${id ? (ten === "bai-giao" ? `?bai=${id}` : `/${id}`) : ""}`} replace />;
   const moi = pathname.replace(/^\/professeur/, "/admin");
   const co = quanTri && (moi.startsWith("/admin/ngu-phap/") || ADMIN_NAV.some((m) => m.to === moi));
   return <Navigate to={co ? moi : ROLE_HOME.teacher} replace />;

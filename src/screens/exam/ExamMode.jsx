@@ -23,7 +23,7 @@ import VanBanToSang from "./VanBanToSang.jsx";
 import { useTuyChinhThi, useManRong, PhongCtx, usePhong, ThanhBut, PopoverAmLuong, PopoverAa, NutBoCuc, VachKeo, VUNG_TO, thuocTinhBan, CO_GOC } from "./congCuThi.jsx";
 import { BangOuiNon, ThuDen, OSoTu, chuSoTu, boSoTuCuoi } from "./ToDe.jsx";
 import { chanDan } from "../../shared/chanDan.js";
-import { deDuocGiao, useLopCuaToi } from "../../shared/kenhLop.js";
+import { deDuocGiao, phaiGiamSat, useLopCuaToi } from "../../shared/kenhLop.js";
 import { GhepCap, DienPhieu, AnhLuaChon } from "../student/dangMoi.jsx";
 import NhanXetTCF from "./NhanXetTCF.jsx";
 import XemLaiBaiThi from "./XemLaiBaiThi.jsx";
@@ -380,6 +380,7 @@ function ManCho({ dsDe, chon, paper, onStart, dangTai, lamPhanNoi, setLamPhanNoi
     return (
       <div id="mcf-dau-thi-thu" className="mx-auto max-w-3xl px-4 pb-10 pt-0">
         <SanhThi
+          batGiamSat={phaiGiamSat(baiLop, sanh?.id, ky)}
           nhanKyThi={tenKyThi(deSanh?.level ?? level)}
           tieuDe={deSanh?.title ?? ""}
           kyNang={ky} tenKyNang={ky ? TEN_KN()[ky] : null}
@@ -1808,6 +1809,7 @@ export default function ExamMode({ name, loai = "delf", gioiThieu = null }) {
     }
     if (error) return tr("Không kết nối được máy chủ, chưa mở được bài thi. Thử lại sau giây lát.", "Serveur injoignable, examen non ouvert. Réessayez dans un instant.", "Can't reach the server; exam not opened. Try again shortly.");
     if (data?.ma === "CAN_VIP") return tr("Đề này dành cho thành viên VIP. Tài khoản thường làm được Đề 1 của mỗi trình độ.", "Ce sujet est réservé aux membres VIP. Un compte standard peut passer le Sujet 1 de chaque niveau.", "This exam is for VIP members. A standard account can take Exam 1 of each level.");
+    if (data?.ma === "CAN_GIAM_SAT") return tr("Thầy cô yêu cầu làm bài này trong Phòng thi giám sát. Hãy chọn « Phòng thi giám sát » rồi vào lại.", "Votre professeur exige la salle surveillée : choisissez ce mode puis réessayez.", "Your teacher requires the supervised room. Choose that mode and try again.");
     if (!data?.ok) return data?.ma === "HET_LUOT"
       ? tr("Bạn đã dùng hết 2 lượt thi cả đề của tuần này. Lượt mới mở lúc 0 giờ thứ Hai.", "Vous avez utilisé vos 2 essais complets de la semaine. Nouveaux essais lundi à minuit.", "You've used this week's 2 full-exam attempts. New ones unlock on Monday at midnight.")
       : tr("Không mở được bài thi. Hãy đăng nhập lại.", "Impossible d'ouvrir l'examen. Reconnectez-vous.", "Couldn't open the exam. Please sign in again.");

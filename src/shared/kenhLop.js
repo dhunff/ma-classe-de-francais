@@ -13,7 +13,9 @@ const LOI = () => ({
   MA_TRUNG: tr("Mã này đã có người dùng. Chọn mã khác.", "Ce code est déjà pris.", "That code is taken."),
   QUA_NHIEU_LOP: tr("Bạn đã có 50 lớp, không tạo thêm được.", "Limite de 50 classes atteinte.", "You've reached 50 classes."),
   KHONG_THAY_LOP: tr("Không tìm thấy lớp này.", "Classe introuvable.", "Class not found."),
-  KHONG_THAY_HS: tr("Không có học viên nào mang @tên này.", "Aucun élève avec ce @nom.", "No student with that @username."),
+  KHONG_THAY_HS: tr("Không tìm thấy học viên này. Kiểm lại @tên, hoặc xem họ còn ở lớp không.", "Élève introuvable. Vérifiez le @nom ou la liste de la classe.", "Student not found. Check the @username or the class list."),
+  DA_DAT_MA: tr("Bạn đã đặt mã một lần rồi, không đổi được nữa.", "Vous avez déjà choisi votre code, il ne change plus.", "You've already chosen your code, it can't be changed."),
+  CAN_GIAM_SAT: tr("Thầy cô yêu cầu thi đề này trong Phòng thi giám sát.", "Votre professeur demande la salle surveillée pour ce sujet.", "Your teacher requires the supervised room for this exam."),
   HS_DA_ROI: tr("Học viên đã rời lớp. Hãy gửi mã lớp để họ tự vào lại.", "L'élève a quitté la classe : envoyez-lui le code pour qu'il revienne.", "This student left. Send the class code so they can rejoin."),
   QUA_NHIEU_LOI_MOI: tr("Bạn đã gửi 100 lời mời trong 24 giờ. Hãy dùng mã lớp.", "100 invitations en 24 h. Utilisez plutôt le code.", "100 invites in 24 hours. Use the class code instead."),
   CHUA_DANG_NHAP: tr("Phiên đăng nhập đã hết. Đăng nhập lại rồi thử lần nữa.", "Session expirée. Reconnectez-vous.", "Session expired. Sign in again."),
@@ -97,6 +99,9 @@ export function useLopCuaToi(bat = true) {
 export const conHan = (b) => !!b?.con_han && new Date(b.due_at) > new Date();
 export const deDuocGiao = (ds, deId, ky) => (ds ?? []).some((b) => b.loai === "de" && b.exam_id === deId && conHan(b) && (ky === undefined || !b.ky_nang || b.ky_nang === ky));
 
+/* Thầy cô bắt buộc thi trong phòng giám sát (333): đúng luật `_can_giam_sat`, đã nộp rồi thì thi kiểu nào cũng được. */
+export const phaiGiamSat = (ds, deId, ky) => (ds ?? []).some((b) => b.loai === "de" && b.exam_id === deId && conHan(b) && b.recommended_mode === "giam_sat" && !b.tt?.xong && (!b.ky_nang || !ky || b.ky_nang === ky));
+
 export async function taiMaThayCo() {
   const m = await doc("ma_gv_cua_toi");
   datMaThayCo(m);
@@ -118,3 +123,5 @@ export const linkMoi = (ma) => `${typeof window !== "undefined" ? window.locatio
 export const ngayGio = (d) => new Date(d).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" });
 export const TEN_KY = () => ({ CO: tr("Nghe", "Compréhension orale", "Listening"), CE: tr("Đọc", "Compréhension écrite", "Reading"), PE: tr("Viết", "Production écrite", "Writing"), PO: tr("Nói", "Production orale", "Speaking"), MS: tr("Cấu trúc", "Structures", "Structures") });
 export const TEN_CHE_DO = (m) => (m === "giam_sat" ? tr("Phòng thi giám sát", "Salle surveillée", "Supervised room") : tr("Thi tiêu chuẩn", "Mode standard", "Standard mode"));
+export const so = (n) => String(Math.round(Number(n) * 100) / 100).replace(".", ",");
+export const chuDiem = (tt) => (tt?.diem != null && tt?.tong ? `${so(tt.diem)}/${so(tt.tong)}` : null);

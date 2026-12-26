@@ -1,16 +1,19 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowRight, GraduationCap, Loader2, LogOut, Users } from "lucide-react";
+import { ArrowRight, BadgeCheck, GraduationCap, Loader2, LogOut, Users } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { MAU_O, OMau, THE_NEN } from "../../shared/TheNoiDung.jsx";
-import { conHan, goiLop, lamMoiLop, ngayGio, TEN_CHE_DO, TEN_KY, useLopCuaToi } from "../../shared/kenhLop.js";
+import { chuDiem, conHan, goiLop, lamMoiLop, ngayGio, TEN_CHE_DO, TEN_KY, useLopCuaToi } from "../../shared/kenhLop.js";
 import { loaiDe } from "../exam/examPaper.js";
 import { Bao, NUT, NUT_PHU, O_NHAP } from "../giaoVien/chung.jsx";
-import { chuDiem } from "../giaoVien/BaiDaGiao.jsx";
 
 /* Lớp và bài lớp giao, phía học viên (26/12, migration 331). Link /etudiant/devoirs?join=MÃ hỏi lại một câu rồi mới vào:
  * vào lớp là cho giáo viên xem hồ sơ học và bài làm, nên không vào ngầm. Hiện chung ở hai tab Cần làm, Đã nộp. */
 const DUONG_DE = { delf: "/etudiant/examen", tcf: "/etudiant/tcf-canada", tcf_tp: "/etudiant/tcf-phap" };
+
+const THAY_XEM = () => tr("Giáo viên sẽ xem được tên, trình độ, mục tiêu, chuỗi ngày học, XP tuần, điểm trung bình từng kỹ năng và bài bạn làm khi được giao.",
+  "Le professeur verra votre nom, niveau, objectif, série de jours, XP de la semaine, moyennes par compétence et devoirs rendus.",
+  "The teacher will see your name, level, goal, streak, weekly XP, average score per skill and assigned work.");
 
 export default function LopCuaToi({ tab }) {
   const { lop, bai } = useLopCuaToi();
@@ -67,13 +70,13 @@ export default function LopCuaToi({ tab }) {
           <Bao bao={bao} />
           {xem && (
             <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-primary-soft p-4">
-              <p className="m-0 min-w-[200px] flex-1 text-sm leading-relaxed text-ink"><b>{tr(`Vào lớp « ${xem.name} » của ${xem.teacher}?`, `Rejoindre « ${xem.name} » de ${xem.teacher} ?`, `Join “${xem.name}” by ${xem.teacher}?`)}</b><span className="block">{tr("Giáo viên sẽ xem được tên, trình độ, mục tiêu và bài bạn làm khi được giao.", "Le professeur verra votre nom, niveau, objectif et les devoirs rendus.", "The teacher will see your name, level, goal and assigned work.")}</span></p>
+              <p className="m-0 min-w-[200px] flex-1 text-sm leading-relaxed text-ink"><b>{tr(`Vào lớp « ${xem.name} » của ${xem.teacher}?`, `Rejoindre « ${xem.name} » de ${xem.teacher} ?`, `Join “${xem.name}” by ${xem.teacher}?`)}</b><span className="block">{THAY_XEM()}</span></p>
               <button type="button" disabled={dang} onClick={vao} className={NUT}>{tr("Đồng ý vào lớp", "Rejoindre", "Join class")}</button>
               <button type="button" onClick={() => setXem(null)} className={NUT_PHU}>{tr("Thôi", "Annuler", "Cancel")}</button>
             </div>)}
           {moi.map((l) => (
             <div key={l.class_id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-warn-soft p-4">
-              <p className="m-0 min-w-[200px] flex-1 text-sm text-ink"><b>{tr(`${l.teacher} mời bạn vào lớp « ${l.name} »`, `${l.teacher} vous invite dans « ${l.name} »`, `${l.teacher} invites you to “${l.name}”`)}</b><span className="block">{tr("Đồng ý thì giáo viên xem được hồ sơ học và bài bạn làm khi được giao.", "En acceptant, le professeur verra votre profil d'étude et vos devoirs.", "If you accept, the teacher sees your study profile and assigned work.")}</span></p>
+              <p className="m-0 min-w-[200px] flex-1 text-sm text-ink"><b>{tr(`${l.teacher} mời bạn vào lớp « ${l.name} »`, `${l.teacher} vous invite dans « ${l.name} »`, `${l.teacher} invites you to “${l.name}”`)}</b><span className="block">{THAY_XEM()}</span></p>
               <button type="button" className={NUT} onClick={() => lam("tra_loi_moi_lop", { p_lop: l.class_id, p_dong_y: true }, tr("Đã vào lớp.", "Classe rejointe.", "Joined."))}>{tr("Đồng ý", "Accepter", "Accept")}</button>
               <button type="button" className={NUT_PHU} onClick={() => lam("tra_loi_moi_lop", { p_lop: l.class_id, p_dong_y: false }, tr("Đã từ chối lời mời.", "Invitation refusée.", "Invite declined."))}>{tr("Từ chối", "Refuser", "Decline")}</button>
             </div>))}
@@ -108,8 +111,9 @@ function BaiLop({ b }) {
         </div>
         <button type="button" onClick={vao} className={b.tt?.xong ? NUT_PHU : NUT}>{b.tt?.xong ? tr("Làm lại", "Refaire", "Redo") : b.tt?.dang_lam ? tr("Làm tiếp", "Continuer", "Continue") : tr("Làm bài", "Commencer", "Start")} <ArrowRight size={15} /></button>
       </div>
-      {(b.teacher_note || b.loai === "de") && <p className="m-0 mt-3 whitespace-pre-wrap rounded-2xl bg-surface2 px-4 py-3 text-sm leading-relaxed text-ink">{b.teacher_note}{b.loai === "de" && <span className="block font-bold">{b.ky_nang ? TEN_KY()[b.ky_nang] : tr("Cả đề", "Sujet complet", "Full exam")}. {tr("Nên chọn:", "Mode conseillé :", "Recommended:")} {TEN_CHE_DO(b.recommended_mode)}</span>}</p>}
+      {(b.teacher_note || b.loai === "de") && <p className="m-0 mt-3 whitespace-pre-wrap rounded-2xl bg-surface2 px-4 py-3 text-sm leading-relaxed text-ink">{b.teacher_note}{b.loai === "de" && <span className="block font-bold">{b.ky_nang ? TEN_KY()[b.ky_nang] : tr("Cả đề", "Sujet complet", "Full exam")}. {b.recommended_mode === "giam_sat" ? tr("Bắt buộc:", "Obligatoire :", "Required:") : tr("Nên chọn:", "Mode conseillé :", "Recommended:")} {TEN_CHE_DO(b.recommended_mode)}</span>}</p>}
       {nx && <div className="mt-3 rounded-2xl bg-primary-soft px-4 py-3 text-sm text-ink">
+        <p className="m-0 mb-1 flex items-center gap-1.5 font-extrabold text-primary"><BadgeCheck size={17} className="shrink-0" />{tr("Giáo viên của bạn đã nhận xét", "Votre professeur a commenté", "Your teacher left feedback")}</p>
         <p className="m-0 font-extrabold">{tr(`Nhận xét của ${b.teacher}`, `Commentaire de ${b.teacher}`, `Feedback from ${b.teacher}`)}{nx.teacher_override_score != null && `: ${chuDiem({ diem: nx.teacher_override_score, tong: nx.teacher_override_max })}`}</p>
         {nx.teacher_feedback && <p className="m-0 mt-1 whitespace-pre-wrap leading-relaxed">{nx.teacher_feedback}</p>}</div>}
     </article>

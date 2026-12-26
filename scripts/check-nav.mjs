@@ -88,8 +88,7 @@ for (const m of muc) {
  * "route không có lối vào" luôn là một quyết định ai đó viết ra, chứ không
  * phải một thứ bị quên. */
 const CO_Y_KHONG_CO_MUC = {
-  "/professeur/lop/:id": "Một lớp (26/12): mở từ danh sách ở /professeur/lop.",
-  "/professeur/bai-giao/:id": "Bài làm của một bài đã giao (26/12): mở từ danh sách ở /professeur/bai-giao.",
+  "/professeur/classes/:id": "Một lớp (26/12): mở từ danh sách ở /professeur/classes.",
   "/etudiant/kiem-tra":
     "Kiểm tra định kỳ (07/12, Phần D chặng 7): chỉ MỜI, vào từ thẻ TheKiemTra ở « Ôn hôm nay », không có mục menu riêng.",
   "/etudiant/the-cua-toi":

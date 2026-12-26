@@ -1,6 +1,6 @@
 import { createElement } from "react";
 import {
-  House, GraduationCap, ChartNoAxesCombined, UserRound, Gamepad2,
+  House, GraduationCap, ChartNoAxesCombined, UserRound, Gamepad2, Gift,
   LayoutDashboard, BookOpen, Users, BarChart3, Dumbbell, AudioLines, TrendingUp,
   ClipboardList, CheckSquare, CalendarDays, Settings, Lightbulb, Timer, Trophy, Layers, Lightbulb as Bulb, Anchor, Inbox,
   Map, BookA, Swords, HandCoins, School, FileCheck2, Megaphone, Flag, LifeBuoy, Scale, Ban, Tags } from "lucide-react";
@@ -28,14 +28,16 @@ const IconTCFTP = chuIcon("TCF", 10, "FR");
    cài đặt nên không có mục « Paramètres » — một mục dẫn tới trang trống còn
    tệ hơn là không có mục đó. */
 
-export const ROLE_HOME = { admin: "/admin/dashboard", teacher: "/professeur/lop", eleve: "/etudiant/dashboard" };
+export const ROLE_HOME = { admin: "/admin/dashboard", teacher: "/professeur/dashboard", eleve: "/etudiant/dashboard" };
 
 /* 26/12 (chủ dự án): cổng giáo viên ĐỐI TÁC. Chỉ lớp, bài và hoa hồng của chính người đó; kho bài gốc, học sinh cả hệ
    thống và doanh thu nằm ở ADMIN_NAV. */
 export const TEACHER_NAV = [
-  { to: "/professeur/lop", nhom: "chinh", labelKey: "nav.classes", Icon: Users },
-  { to: "/professeur/bai-giao", nhom: "chinh", labelKey: "nav.givenWork", Icon: ClipboardList },
-  { to: "/professeur/dai-su", nhom: "chinh", labelKey: "nav.ambassador", Icon: HandCoins },
+  { to: "/professeur/dashboard", nhom: "chinh", labelKey: "nav.gvHome", Icon: LayoutDashboard },
+  { to: "/professeur/classes", nhom: "chinh", labelKey: "nav.gvClasses", Icon: School },
+  { to: "/professeur/devoirs", nhom: "chinh", labelKey: "nav.gvAssign", Icon: ClipboardList },
+  { to: "/professeur/notes", nhom: "chinh", labelKey: "nav.gvMarks", Icon: ChartNoAxesCombined },
+  { to: "/professeur/partenaire", nhom: "chinh", labelKey: "nav.gvPartner", Icon: Gift },
 ];
 
 /* Cổng quản trị: trước 26/12 nằm ở /professeur, đường cũ tự chuyển sang. */

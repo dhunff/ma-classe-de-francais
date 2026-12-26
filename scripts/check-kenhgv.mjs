@@ -53,7 +53,7 @@ for (const [p, h, ts] of goi) {
   ca(`${h}: tham số khớp`, gui.every((g) => can.some(([c]) => c === g)) && can.every(([c, d]) => d || gui.includes(c)), `web ${gui} · SQL ${can.map(([c]) => c)}`);
 }
 const kl = src["src/shared/kenhLop.js"];
-const maSql = [...new Set([...tat.filter(([n]) => n === 331 || n === 332).map(([, s]) => s).join("\n").matchAll(/create or replace function public\.((?:gv|qt)_\w+|_cap_giao_vien|xem_ma_lop|join_class_by_code|tra_loi_moi_lop|roi_lop|dung_ma_qua)\([\s\S]*?\$\$;/g)].flatMap((m) => [...m[0].matchAll(/'ma', '([A-Z_0-9]+)'/g)].map((x) => x[1])))];
+const maSql = [...new Set([...tat.filter(([n]) => n >= 331 && n <= 333).map(([, s]) => s).join("\n").matchAll(/create or replace function public\.((?:gv|qt)_\w+|_cap_giao_vien|xem_ma_lop|join_class_by_code|tra_loi_moi_lop|roi_lop|dung_ma_qua)\([\s\S]*?\$\$;/g)].flatMap((m) => [...m[0].matchAll(/'ma', '([A-Z_0-9]+)'/g)].map((x) => x[1])))];
 for (const m of maSql) if (m !== "CHI_GIAO_VIEN") ca(`có lời báo cho lỗi ${m}`, new RegExp(`\\b${m}:`).test(kl));
 
 /* 3. Luật ở màn hình */
@@ -62,12 +62,32 @@ ca("gợi ý mã thầy cô không hứa « không giới hạn »", !/không gi
 ca("gói 7 ngày không tự áp mã thầy cô", /k === "VIP_7D" && maDung === tuMa\.current/.test(src["src/screens/student/ThanhToanVip.jsx"]) && /goiRef\.current !== "VIP_7D"/.test(src["src/screens/student/ThanhToanVip.jsx"]));
 ca("link mời hỏi lại, không vào lớp ngầm", !/useEffect\([^;]*join_class_by_code/.test(src["src/screens/student/LopCuaToi.jsx"]) && /xem_ma_lop/.test(src["src/screens/student/LopCuaToi.jsx"]));
 const nav = src["src/layout/navItems.js"];
-ca("ba trang chủ theo vai", /admin: "\/admin\/dashboard"/.test(nav) && /teacher: "\/professeur\/lop"/.test(nav));
+ca("ba trang chủ theo vai", /admin: "\/admin\/dashboard"/.test(nav) && /teacher: "\/professeur\/dashboard"/.test(nav));
 ca("menu giáo viên không trỏ vào /admin", !/"\/admin/.test(nav.match(/TEACHER_NAV = [\s\S]*?\n\];/)?.[0] ?? '"/admin'));
 const { vaoDuoc } = await import(existsSync("src/shared/authRole.js") ? "../src/shared/authRole.js" : "");
 ca("giáo viên không vào cổng quản trị", !vaoDuoc("teacher", "admin") && vaoDuoc("teacher", "teacher") && vaoDuoc("teacher", "eleve"));
 ca("học viên chỉ vào góc học viên", !vaoDuoc("eleve", "teacher") && !vaoDuoc("eleve", "admin") && vaoDuoc("eleve", "eleve"));
 ca("quản trị vào được cả ba", ["admin", "teacher", "eleve"].every((c) => vaoDuoc("admin", c)));
 ca("/admin không lập chỉ mục", /Disallow: \/admin\//.test(doc("public/robots.txt")));
+
+/* 4. Cổng giáo viên làm lại (27/12, migration 333) */
+const than = (h) => ham(h)?.than ?? "";
+ca("phòng giám sát bắt buộc ở máy chủ", /_can_giam_sat\(/.test(than("bat_dau_thi")) && /CAN_GIAM_SAT/.test(than("bat_dau_thi")));
+ca("phòng giám sát bắt buộc ở sảnh thi", /batGiamSat=\{phaiGiamSat\(/.test(src["src/screens/exam/ExamMode.jsx"]) && /CAN_GIAM_SAT/.test(src["src/screens/exam/ExamMode.jsx"]) && /batGiamSat \? "cuc_cang"/.test(src["src/screens/exam/SanhThi.jsx"]));
+ca("mã đại sứ đặt đúng một lần, khoá dòng", /ma_tu_dat_luc is not null[\s\S]*?DA_DAT_MA/.test(than("gv_dat_ma_dai_su")) && /for update/.test(than("gv_dat_ma_dai_su")));
+for (const h of ["gv_so_diem", "gv_hs_lop"]) ca(`${h} chỉ lớp của mình`, /_lop_cua_gv\(p_lop\)/.test(than(h)));
+ca("gv_bai_lam chỉ bài của mình và học viên được giao", /not public\._bai_cua_gv\(p_id\) or not public\._hs_nhan_bai\(p_id, p_hs\)/.test(than("gv_bai_lam")));
+const gvJs = Object.entries(src).filter(([p]) => p.startsWith("src/screens/giaoVien/"));
+ca("màn giáo viên không chạm bảng riêng tư", gvJs.every(([, s]) => !/from\("(profiles|attempts|answers|vip_\w+|submissions|po_cham|tcf_cham|pe_ai_goi_y)"\)/.test(s)));
+ca("màn giáo viên không ghi thẳng bảng nào", gvJs.every(([, s]) => !/\.(insert|update|upsert|delete)\(/.test(s.replace(/\b\w+\.delete\("?\w+"?\)/g, ""))));
+ca("CSV có BOM và chặn công thức", /\\ufeff/.test(src["src/screens/giaoVien/SoDiem.jsx"]) && src["src/screens/giaoVien/SoDiem.jsx"].includes("[=+\\-@"));
+const cuCu = Object.entries(src).filter(([p, s]) => p !== "src/App.jsx" && /\/professeur\/(lop|bai-giao|dai-su)\b/.test(s)).map(([p]) => p);
+ca("không còn lối nào trỏ đường cũ", cuCu.length === 0, cuCu.join(", "));
+const duong = [...src["src/App.jsx"].matchAll(/path="(\/professeur\/[\w-]+)"/g)].map((m) => m[1]);
+const tro = [...new Set(gvJs.flatMap(([, s]) => [...s.matchAll(/["`](\/professeur\/[\w-]+)/g)].map((m) => m[1])))];
+ca("mọi lối trong cổng giáo viên có route", tro.length >= 4 && tro.every((d) => duong.includes(d)), tro.filter((d) => !duong.includes(d)).join(", "));
+const { maGioiThieuTuDiaChi } = await import("../src/shared/maThayCo.js").catch(() => ({}));
+if (maGioiThieuTuDiaChi) ca("link giới thiệu chỉ nhận chữ và số", maGioiThieuTuDiaChi("?ma=cogiaoan") === "COGIAOAN" && maGioiThieuTuDiaChi("?ma=<b>x</b>") === null && maGioiThieuTuDiaChi("?ma=ab") === null);
+else ca("link giới thiệu chỉ nhận chữ và số", /\^\[A-Z0-9\]\{3,20\}\$/.test(mtc));
 console.log(`check:kenhgv: ${dat} đạt, ${hong} hỏng`);
 process.exit(hong ? 1 : 0);

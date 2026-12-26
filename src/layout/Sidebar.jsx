@@ -3,6 +3,7 @@ import { NavLink, Link, useLocation } from "react-router-dom";
 import { LogIn, X, ChevronLeft, ChevronRight } from "lucide-react";
 import { navTheoNhom } from "./navItems.js";
 import { tr } from "../shared/i18n.jsx";
+import { ChuyenCongThanhBen } from "./ChuyenCong.jsx";
 import TheVip, { useVipThanhBen, HopMuaVip } from "./TheVip.jsx";
 
 /* Tên nhóm menu (13/10). Hàm, không hằng số: tr() phải chạy lúc dựng. */
@@ -174,13 +175,17 @@ function Huy({ onBlue, size = "h-11 w-11" }) {
     </span>
   );
 }
-function Brand({ expanded, onBlue = true }) {
+/* 27/12: cổng giáo viên có viên nhỏ dưới logo, để không ai nhầm với góc nhìn học viên. Chữ do chủ dự án đặt. */
+function VienCong({ onBlue }) {
+  return <span className={`mt-1.5 block w-fit whitespace-nowrap rounded-full px-2 py-0.5 text-[9px] font-extrabold tracking-[0.06em] ${onBlue ? "bg-amber-300 text-[#172554]" : "bg-primary-soft text-primary"}`}>ESPACE ENSEIGNANT · GIÁO VIÊN</span>;
+}
+function Brand({ expanded, onBlue = true, gv = false }) {
   const tone = onBlue ? "text-white" : "text-ink";
   return (
     /* 23/12: bấm logo về trang chủ công khai (người đã đăng nhập cũng xem được). */
-    <Link to="/" aria-label="FRACILE" className={`group flex items-center overflow-hidden no-underline ${expanded ? "px-5" : "justify-center px-0"}`}>
+    <Link to="/" aria-label="FRACILE" className={`group flex overflow-hidden no-underline ${expanded && gv ? "flex-col items-start" : "items-center"} ${expanded ? (gv ? "min-w-0 pl-4" : "px-5") : "justify-center px-0"}`}>
       {expanded ? (
-        <span className="flex items-center gap-3">
+        <span className={`flex items-center ${gv ? "gap-2" : "gap-3"}`}>
           <Huy onBlue={onBlue} />
           <span className="min-w-0">
             <span className={`block whitespace-nowrap text-[22px] font-extrabold leading-none tracking-tight ${tone}`}>
@@ -191,6 +196,7 @@ function Brand({ expanded, onBlue = true }) {
       ) : (
         <Huy onBlue={onBlue} />
       )}
+      {gv && expanded && <VienCong onBlue={onBlue} />}
     </Link>
   );
 }
@@ -267,6 +273,7 @@ export default function Sidebar({
   expanded = true, onToggle, people = [], vipThu,
 }) {
   const panelRef = useRef(null);
+  const gv = role === "teacher";
   const vip = useVipThanhBen(signedIn && role === "eleve", vipThu);
   const [mua, setMua] = useState(false);
 
@@ -302,8 +309,8 @@ export default function Sidebar({
           <span className="absolute -bottom-20 left-6 h-48 w-48 rounded-full bg-sky-300/15 blur-3xl" />
         </span>
         {/* 31/10 (chủ dự án): tên web ở trên cùng, nút thu gọn nằm cùng hàng; thu gọn thì xếp dọc. */}
-        <div className={`relative flex shrink-0 pb-5 [@media(max-height:900px)]:pb-2 ${expanded ? "items-center justify-between pr-4" : "flex-col items-center gap-3"}`}>
-          <Brand expanded={expanded} />
+        <div className={`relative flex shrink-0 pb-5 [@media(max-height:900px)]:pb-2 ${expanded ? `${gv ? "items-start" : "items-center"} justify-between pr-4` : "flex-col items-center gap-3"}`}>
+          <Brand expanded={expanded} gv={gv} />
           {onToggle && (
             <button
               type="button"
@@ -326,6 +333,7 @@ export default function Sidebar({
             còn đó nếu cần dựng lại. */}
 
         <TheVip tt={vip} expanded={expanded} onMua={() => setMua(true)} />
+        {signedIn && <ChuyenCongThanhBen session={session} expanded={expanded} />}
         <Footer t={t} signedIn={signedIn} expanded={expanded} />
       </aside>
 
@@ -344,14 +352,14 @@ export default function Sidebar({
         aria-hidden={!open}
         {...(open ? {} : { inert: "" })}
         className={[
-          "fixed left-0 top-0 z-50 flex h-[100dvh] w-72 max-w-[85vw] flex-col bg-surface",
+          "fixed left-0 top-0 z-50 flex h-[100dvh] w-72 max-w-[85vw] flex-col", gv ? "bg-gradient-to-b from-[#172554] via-[#1E3A8A] to-[#1E40AF]" : "bg-surface",
           "border-0 border-r border-solid border-line",
           "transition-transform duration-300 ease-[cubic-bezier(.23,1,.32,1)] md:hidden",
           open ? "translate-x-0" : "-translate-x-full",
         ].join(" ")}
       >
         <div className="flex shrink-0 items-center justify-between py-4 pr-4">
-          <Brand expanded onBlue={false} />
+          <Brand expanded onBlue={gv} gv={gv} />
           <button
             type="button"
             onClick={onClose}
@@ -366,7 +374,8 @@ export default function Sidebar({
             thoại mục cuối (« Tài khoản ») từng bị thanh trình duyệt che mất.
             pb theo safe-area để không nằm dưới thanh Home của iPhone. */}
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain pb-[max(1rem,env(safe-area-inset-bottom))]">
-          <NavList role={role} t={t} expanded onNavigate={onClose} onBlue={false} />
+          <NavList role={role} t={t} expanded onNavigate={onClose} onBlue={gv} />
+          {signedIn && <ChuyenCongThanhBen session={session} trenXanh={gv} onNavigate={onClose} />}
           <TheVip tt={vip} onBlue={false} onNavigate={onClose} onMua={() => { onClose(); setMua(true); }} />
           <Footer t={t} signedIn={signedIn} expanded onNavigate={onClose} onBlue={false} />
         </div>

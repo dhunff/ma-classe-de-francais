@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Settings, Moon, Sun, LogOut, ChevronRight, Compass, Crown, GraduationCap, School, ShieldCheck } from "lucide-react";
+import { Settings, Moon, Sun, LogOut, ChevronRight, Compass, Crown, Eye, School, ShieldCheck } from "lucide-react";
 import { supabase } from "../storageShim.js";
 
 /* Huy hiệu VIP trên ảnh đại diện (08/10). Nghe sự kiện SU_KIEN_VIP để hiện
@@ -163,10 +163,10 @@ export default function AvatarMenu({ session, t, dark, onToggleDark, onLogout })
 
             <div className="mt-1 flex flex-col">
               {/* Đổi góc nhìn (26/12): quản trị vào cả ba cổng, giáo viên sang góc nhìn học viên rồi quay lại. */}
-              {vaiThat === "admin" && session.role !== "admin" && <Row Icon={ShieldCheck} to={ROLE_HOME.admin} onClick={() => setOpen(false)}>{tr("Quay lại Cổng Quản trị", "Retour à l'administration", "Back to admin")}</Row>}
-              {vaiThat === "admin" && session.role !== "teacher" && <Row Icon={School} to={ROLE_HOME.teacher} onClick={() => setOpen(false)}>{tr("Chuyển sang Cổng Giáo viên", "Voir l'espace professeur", "View teacher area")}</Row>}
-              {vaiThat === "teacher" && session.role === "eleve" && <Row Icon={School} to={ROLE_HOME.teacher} onClick={() => setOpen(false)}>{tr("Quay lại Cổng Giáo viên", "Retour à l'espace professeur", "Back to teacher area")}</Row>}
-              {["admin", "teacher"].includes(vaiThat) && session.role !== "eleve" && <Row Icon={GraduationCap} to={ROLE_HOME.eleve} onClick={() => setOpen(false)}>{tr("Chuyển sang góc nhìn Học viên", "Voir comme un élève", "View as a student")}</Row>}
+              {vaiThat === "admin" && session.role !== "admin" && <Row Icon={ShieldCheck} to={ROLE_HOME.admin} onClick={() => setOpen(false)}>{tr("Quản trị Admin", "Administration", "Administration")}</Row>}
+              {vaiThat === "admin" && session.role === "admin" && <Row Icon={School} to={ROLE_HOME.teacher} onClick={() => setOpen(false)}>{tr("Mở Cổng Giáo viên", "Ouvrir l'espace enseignant", "Open teacher area")}</Row>}
+              {["admin", "teacher"].includes(vaiThat) && session.role === "eleve" && <Row Icon={School} to={ROLE_HOME.teacher} onClick={() => setOpen(false)}>{tr("Quay lại Cổng Giáo viên", "Retour à l'espace enseignant", "Back to teacher area")}</Row>}
+              {["admin", "teacher"].includes(vaiThat) && session.role !== "eleve" && <Row Icon={Eye} to={ROLE_HOME.eleve} onClick={() => setOpen(false)}>{tr("Xem giao diện Học viên", "Voir côté élève", "See the student view")}</Row>}
               {vip && !laVip && vaiThat === "eleve" && (
                 <Row Icon={Crown} to="/etudiant/compte?tab=vip" onClick={() => setOpen(false)}>
                   {tr("Nâng cấp VIP", "Passer VIP", "Go VIP")}

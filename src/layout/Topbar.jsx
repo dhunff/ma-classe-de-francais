@@ -6,6 +6,7 @@ import TourGioiThieu from "../shared/TourGioiThieu.jsx";
 import LangMenu from "./LangMenu.jsx";
 import MessagesMenu from "./MessagesMenu.jsx";
 import AvatarMenu from "./AvatarMenu.jsx";
+import { NutVeCong } from "./ChuyenCong.jsx";
 
 /* Topbar: thanh nổi riêng trên nền trang (31/10, chủ dự án: bản trong suốt cũ hoà vào nội dung).
 
@@ -62,6 +63,7 @@ export default function Topbar({
             23/12: thêm nút kính lúp nên dưới 375px lề thanh hẹp lại, mũi tên ngôn ngữ (< 480px) và ngôi sao XP (< 375px) ẩn đi;
             cụm này KHÔNG co (co là ảnh đại diện tràn ra ngoài), và học sinh < 520px hoặc 768 đến 859px (có thanh bên) thì tiêu đề chỉ còn cho trình đọc màn hình. */}
         <div className="ml-auto flex shrink-0 items-center gap-1 min-[480px]:gap-1.5 md:gap-2">
+          <NutVeCong session={session} />
           <SearchBox session={session} query={query} onQuery={onQuery} t={t} />
 
           <div className="flex items-center rounded-full bg-surface2 p-0.5">

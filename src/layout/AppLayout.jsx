@@ -6,6 +6,7 @@ import NenHoc from "./NenHoc.jsx";
 import { titleKeyFor } from "./navItems.js";
 import { LeonTheoTrang } from "../shared/leon.jsx";
 import { taiDanhMucGoi } from "../shared/goiVipMay.js";
+import { DaiVeCong } from "./ChuyenCong.jsx";
 import CuaHetLuot from "../shared/HetLuot.jsx";
 import KetQuaMoMo from "../shared/KetQuaMoMo.jsx";
 
@@ -63,7 +64,10 @@ export default function AppLayout({
        mảng chói. Nền khung đổi sang xanh navy gần đen — thanh bên vẫn "xanh
        đậm hoặc đen" như thiết kế muốn, và chữ trắng vẫn đọc được trên cả hai
        bản. */
-    <div className="flex h-[100dvh] w-full overflow-hidden bg-primary bg-[linear-gradient(165deg,rgba(255,255,255,0.14)_0%,rgba(255,255,255,0)_42%,rgba(0,0,0,0.18)_100%)] font-sans text-ink dark:bg-[#0e1526]">
+    <div className={`flex h-[100dvh] w-full overflow-hidden font-sans text-ink ${session?.role === "teacher"
+      /* 27/12: cổng giáo viên đi tông Royal Indigo, giữ nguyên ở cả hai bản sáng, tối. */
+      ? "bg-[#1E3A8A] bg-gradient-to-br from-[#172554] via-[#1E3A8A] to-[#1E40AF]"
+      : "bg-primary bg-[linear-gradient(165deg,rgba(255,255,255,0.14)_0%,rgba(255,255,255,0)_42%,rgba(0,0,0,0.18)_100%)] dark:bg-[#0e1526]"}`}>
       <Sidebar
         role={session?.role}
         session={session}
@@ -108,6 +112,8 @@ export default function AppLayout({
           xpThu={xpThu}
           onOpenMenu={() => setMenuOpen(true)}
         />
+
+        <DaiVeCong session={session} />
 
         <main ref={mainRef} className="relative min-w-0 flex-1 overflow-y-auto px-4 pb-8 pt-4 md:px-8">
           <LeonTheoTrang path={location.pathname} className="mt-1 mb-4" />

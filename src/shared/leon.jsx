@@ -160,9 +160,6 @@ const LOI_TRANG = () => [
   ["/etudiant/compte", "nhay-mat", tr("Điền đủ hồ sơ để Léon gợi ý bài sát với bạn hơn.", "Complète ton profil pour que Léon te conseille mieux.", "Complete your profile so Léon can suggest better.")],
   ["/etudiant/thong-bao", "ngac-nhien", tr("Có tin mới nè! Léon đánh hơi thấy rồi.", "Du nouveau ! Léon l'a flairé.", "Something new! Léon sniffed it out.")],
   ["/etudiant", "chao", tr("Bonjour ! Léon ở đây nếu bạn cần.", "Bonjour ! Léon est là si tu as besoin.", "Bonjour! Léon is here if you need him.")],
-  ["/professeur/lop", "yeu-qua", tr("Gửi mã lớp hoặc link mời là học sinh vào lớp ngay.", "Envoyez le code ou le lien : vos élèves rejoignent la classe aussitôt.", "Send the class code or link and students join right away.")],
-  ["/professeur/bai-giao", "lam-viec", tr("Học sinh nộp xong là bài và điểm hiện ở đây.", "Dès qu'un élève rend son travail, il apparaît ici.", "As soon as a student submits, it shows up here.")],
-  ["/professeur/dai-su", "hum", tr("Mã của bạn giúp học sinh được giảm giá.", "Votre code offre une réduction à vos élèves.", "Your code gives your students a discount.")],
   ["/admin/dashboard", "chao", tr("Bonjour ! Hôm nay lớp mình học thế nào, Léon xem cùng nhé.", "Bonjour ! Voyons ensemble comment avance la classe.", "Bonjour! Let's see how the class is doing.")],
   ["/admin/exercices", "lam-viec", tr("Soạn bài xong nhớ giao cho học sinh nhé!", "Une fois l'exercice prêt, pensez à l'assigner !", "Once it's ready, remember to assign it!")],
   ["/admin/eleves", "yeu-qua", tr("Học sinh của bạn đây. Léon thương cả lớp!", "Voici vos élèves. Léon les adore tous !", "Here are your students. Léon loves them all!")],
@@ -175,7 +172,7 @@ const LOI_TRANG = () => [
   ["/admin", "chao", tr("Bonjour ! Léon hỗ trợ bạn quản lý lớp.", "Bonjour ! Léon vous aide à gérer la classe.", "Bonjour! Léon helps you run the class.")],
 ];
 export function LeonTheoTrang({ path, className = "" }) {
-  if (path === "/etudiant/dashboard" || path === "/etudiant/boutique-xp") return null;   // hai trang này có Léon riêng
+  if (path === "/etudiant/dashboard" || path === "/etudiant/boutique-xp" || path.startsWith("/professeur")) return null;   // các trang này có Léon riêng
   const hit = LOI_TRANG().find(([p]) => path === p || path.startsWith(p + "/") || path.startsWith(p));
   if (!hit) return null;
   return <LeonNoi cam={hit[1]} size={56} className={className}>{hit[2]}</LeonNoi>;

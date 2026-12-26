@@ -43,6 +43,8 @@ const MAU = {
   gt_cd7: "from-fuchsia-800 via-fuchsia-700 to-purple-700",
   gt_cd8: "from-red-800 via-red-700 to-rose-700",
   gt_cd9: "from-cyan-800 via-cyan-700 to-sky-700",
+  /* Cổng giáo viên đối tác (27/12): đúng ba chặng Royal Indigo của khung. */
+  gv_cong: "from-blue-950 via-blue-900 to-blue-800",
   /* Trang giáo viên (22/12). */
   gv_chu: "from-blue-700 via-blue-600 to-violet-700",
   gv_bai: "from-indigo-700 via-blue-600 to-blue-700",
@@ -84,6 +86,7 @@ const CHIM = {
   gt_cd7: ["foot", "ciné"],
   gt_cd8: ["robe", "aïe"],
   gt_cd9: ["train", "plage"],
+  gv_cong: ["classe", "B2"],
   gv_chu: ["ça va", "oui"],
   gv_bai: ["B1", "A2"],
   gv_de: ["DELF", "TCF"],

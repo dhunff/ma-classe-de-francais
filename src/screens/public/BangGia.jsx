@@ -1,10 +1,11 @@
-import React, { useContext, useEffect, useRef } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Check, ChevronDown, Loader2, RefreshCw, ShieldCheck, Zap } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { useSeo } from "../../shared/seo.js";
 import { VIP_PLANS, SANG_LAP } from "../../shared/vip.js";
 import { goiTuDiaChi } from "../../shared/veSauDangNhap.js";
+import { maGioiThieuTuDiaChi, nhoMaGioiThieu } from "../../shared/maThayCo.js";
 import KhungCongKhai, { HeroCongKhai, PhienCongKhai, useVaoHoc } from "./KhungCongKhai.jsx";
 import { TEN_GOI, giaNgay, tien, useGiaGoi, useMuaGoi } from "./muaGoiVip.jsx";
 
@@ -195,6 +196,10 @@ export default function BangGia({ lang, langs, onLang }) {
   const { mua, dang, hop } = useMuaGoi();
   const hoi = HOI();
 
+  /* Link giới thiệu của thầy cô (?ma=): nhớ mã TRƯỚC khi đoạn dưới xoá địa chỉ. Hộp thanh toán tự điền, máy chủ mới quyết mã dùng được không. */
+  const [maGt, setMaGt] = useState(null);
+  useEffect(() => { const m = maGioiThieuTuDiaChi(viTri.search); if (m) { nhoMaGioiThieu(m); setMaGt(m); } }, [viTri.search]);
+
   /* Vừa đăng nhập xong quay lại: mở đúng gói đã chọn, rồi bỏ ?plan= để tải lại trang không mở nữa. */
   const daMo = useRef(false);
   useEffect(() => {
@@ -228,6 +233,7 @@ export default function BangGia({ lang, langs, onLang }) {
           <>Unlock 1,030+ exercises, unlimited FEI-format mock exams and live speaking with an AI examiner. One payment by VietQR or MoMo, <strong>no automatic charge</strong>.</>)} />
 
       <main className="mx-auto max-w-7xl px-5 pb-4 pt-8">
+        {maGt && <p role="status" className="m-0 mb-4 rounded-2xl bg-ok-soft px-5 py-4 text-sm font-semibold leading-relaxed text-ok sm:text-center">{tr(`Mã ${maGt} của thầy cô đã được giữ lại và sẽ tự điền ở bước thanh toán gói 30, 90 hoặc 365 ngày.`, `Le code ${maGt} de votre professeur sera prérempli au paiement (30, 90 ou 365 jours).`, `Your teacher's code ${maGt} is saved and will be filled in at checkout for 30, 90 or 365-day plans.`)}</p>}
         {conHuaSangLap() && <p className="m-0 rounded-2xl border border-solid border-[#2563EB]/35 bg-primary-soft px-5 py-4 text-sm font-semibold leading-relaxed text-ink sm:text-center">
           {SANG_LAP.cuaToi ? tr("Bạn là Founding Member: giá gia hạn của bạn được giữ như lúc tham gia, kể cả khi giá chung tăng.",
             "Vous êtes Founding Member : votre tarif de renouvellement reste celui de votre inscription, même si les prix augmentent.",

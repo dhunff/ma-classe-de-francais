@@ -8,7 +8,7 @@ import { VIP_PLANS, GOI_MAC_DINH, noiDungCk } from "../../shared/vip.js";
 import { taiDanhMucGoi, taoDonVip, loiGoiVip } from "../../shared/goiVipMay.js";
 import { TEN_GOI, TEN_GOI_NGAN } from "../../shared/tenGoiVip.js";
 import { goiLop, taiMaThayCo } from "../../shared/kenhLop.js";
-import { maThayCo } from "../../shared/maThayCo.js";
+import { maGioiThieu, maThayCo, quenMaGioiThieu } from "../../shared/maThayCo.js";
 import DongCk from "./dongChuyenKhoan.jsx";
 
 /* Bước thanh toán của gói VIP (26/12, chủ dự án « Prompt 3/4 »), dựng trong PaymentModal.
@@ -39,7 +39,7 @@ export default function ThanhToanVip({ ex, student, config, onClose, onUnlocked,
   const [loiMa, setLoiMa] = useState("");
   const luot = useRef(0);
   /* Mã của thầy cô (332): tự điền nếu người học chưa đụng vào ô mã. Gói 7 ngày không nhận mã nên không thử. */
-  const tuMa = useRef(""), daGo = useRef(false), goiRef = useRef(goi); goiRef.current = goi;
+  const tuMa = useRef(""), gtMa = useRef(""), daGo = useRef(false), goiRef = useRef(goi); goiRef.current = goi;
   const apMa = useCallback(async (code, plan) => {
     const l = ++luot.current;
     setDangMa(true); setLoiMa(""); setDon(null);
@@ -48,9 +48,19 @@ export default function ThanhToanVip({ ex, student, config, onClose, onUnlocked,
     setDangMa(false);
     if (r.ok) { setDon({ ...r, goi: plan }); setMaDung(r.code ?? code); return; }
     /* Mã tự điền mà không dùng được (đã dùng lần trước, mạng lỗi) thì cất đi, đừng báo lỗi cho thứ người mua không gõ. */
-    if (code === tuMa.current) { tuMa.current = ""; setMaDung(""); setOMa(""); setMoMa(false); return; }
+    if (code === tuMa.current) {
+      /* Mã từ link giới thiệu bị máy chủ từ chối thì quên hẳn, rồi thử mã của thầy cô đang dạy. Mạng lỗi thì giữ lại cho lần sau. */
+      if (code === gtMa.current) {
+        gtMa.current = "";
+        if (["MA_KHONG_DUNG", "MA_HET_HAN", "MA_HET_LUOT", "MA_DA_DUNG"].includes(r.ma)) quenMaGioiThieu();
+        const lop = maThayCo()?.code;
+        if (lop && lop !== code) { tuMa.current = lop; setOMa(lop); setMaDung(lop); apMaRef.current?.(lop, plan); return; }
+      }
+      tuMa.current = ""; setMaDung(""); setOMa(""); setMoMa(false); return;
+    }
     setLoiMa(r.thongBao);
   }, []);
+  const apMaRef = useRef(null); apMaRef.current = apMa;
   const boMa = () => { tuMa.current = ""; luot.current++; setDangMa(false); setDon(null); setMaDung(""); setLoiMa(""); setOMa(""); };
   const nopMa = (e) => {
     e.preventDefault();
@@ -71,11 +81,13 @@ export default function ThanhToanVip({ ex, student, config, onClose, onUnlocked,
   useEffect(() => {
     if (ex.code) { apMa(ex.code, goi); return undefined; }
     let con = true;
-    taiMaThayCo().then((m) => {
-      if (!con || !m?.code || daGo.current) return;
-      tuMa.current = m.code; setMaDung(m.code); setOMa(m.code); setMoMa(true);
-      if (goiRef.current !== "VIP_7D") apMa(m.code, goiRef.current);
-    }, () => {});
+    taiMaThayCo().then((m) => m, () => null).then((m) => {
+      const gt = maGioiThieu(), ma = gt ?? m?.code;
+      if (!con || !ma || daGo.current) return;
+      gtMa.current = gt ?? "";
+      tuMa.current = ma; setMaDung(ma); setOMa(ma); setMoMa(true);
+      if (goiRef.current !== "VIP_7D") apMa(ma, goiRef.current);
+    });
     return () => { con = false; };
   }, []);   // eslint-disable-line react-hooks/exhaustive-deps
 

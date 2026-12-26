@@ -15,3 +15,12 @@ export const goiYMaThayCo = () => (ma
       `Vous étudiez avec ${ma.teacher} : le code de classe ${ma.code} s'applique à l'offre VIP (${uuDaiMa(ma)}), avec plus de corrections IA chaque jour.`,
       `You study with ${ma.teacher}: use class code ${ma.code} when going VIP (${uuDaiMa(ma)}) for more AI reviews every day.`)
   : "");
+
+/* Link giới thiệu /bang-gia?ma=CODE (27/12): mã nằm trên máy người bấm 30 ngày, hộp thanh toán tự điền. Máy chủ mới là
+ * nơi quyết mã có dùng được không; mã hỏng thì hộp thanh toán quên nó đi. */
+const KHOA_GT = "mcf-ma-gioi-thieu", HAN_GT = 30 * 864e5;
+export const linkGioiThieu = (code) => `${typeof window !== "undefined" ? window.location.origin : "https://www.fracile.vn"}/bang-gia?ma=${code}`;
+export const maGioiThieuTuDiaChi = (search) => { const m = (new URLSearchParams(search || "").get("ma") ?? "").trim().toUpperCase(); return /^[A-Z0-9]{3,20}$/.test(m) ? m : null; };
+export function nhoMaGioiThieu(code) { try { localStorage.setItem(KHOA_GT, JSON.stringify({ ma: code, luc: Date.now() })); } catch { /* máy chặn lưu: bỏ qua */ } }
+export function maGioiThieu() { try { const x = JSON.parse(localStorage.getItem(KHOA_GT)); return x && Date.now() - x.luc < HAN_GT ? maGioiThieuTuDiaChi(`?ma=${x.ma}`) : null; } catch { return null; } }
+export function quenMaGioiThieu() { try { localStorage.removeItem(KHOA_GT); } catch { /* như trên */ } }
