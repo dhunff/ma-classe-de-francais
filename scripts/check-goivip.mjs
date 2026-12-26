@@ -1,0 +1,91 @@
+/* check:goivip (26/12/2026): bốn gói VIP, mã ưu đãi, hạn mức (migration 326).
+ *   1. Danh mục JS (_shared/goiVip.js) khớp từng ô với bảng vip_goi mà migration nạp, và khớp giá đã duyệt.
+ *   2. Nội dung chuyển khoản: tạo rồi đọc lại được cả bốn mã, kể cả khi ngân hàng chèn chữ hay nuốt dấu cách;
+ *      bài lẻ và bộ Flashcard không bị nhận nhầm thành gói VIP.
+ *   3. Tiền chỉ thành ngày VIP qua nhan_tien_vip; hàm nhạy cảm không mở cho trình duyệt.
+ *   4. Hạn mức in ra màn hình khớp số trong SQL; năm hàm AI đều đi qua dungLuotAi và có hoàn lượt.
+ *   5. Bấm « Bắt đầu thi » không trừ lượt; phòng thi báo nhịp. */
+import { readFileSync, readdirSync } from "node:fs";
+import { VIP_PLANS, FREE, docCkVip, noiDungCk, goiTheoMa } from "../supabase/functions/_shared/goiVip.js";
+import { VIP, HAN_MUC, goiVip, nhanDanhMuc } from "../src/shared/vip.js";
+
+let dat = 0, hong = 0;
+const ca = (ten, dk) => { if (dk) dat++; else { hong++; console.log("  ✗ " + ten); } };
+const doc = (f) => readFileSync(f, "utf8").replace(/\r\n/g, "\n");
+const boJs = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").split("\n").filter((d) => !d.trim().startsWith("//")).join("\n");
+const mig = "supabase/migrations/";
+const cacMig = readdirSync(mig).filter((x) => x.endsWith(".sql")).sort().map((x) => doc(mig + x).replace(/--.*$/gm, ""));
+/* Bản MỚI NHẤT của một hàm SQL: migration sau có thể viết lại. */
+const ham = (ten) => cacMig.map((s) => s.match(new RegExp(`create or replace function public\\.${ten}\\([\\s\\S]*?\\n(?:end )?\\$\\$;`))?.[0]).filter(Boolean).at(-1) ?? "";
+
+/* access.js nạp Supabase nên không import được bằng Node: chạy đúng hai hàm memo lấy từ mã nguồn. */
+const acc = doc("src/shared/access.js");
+const paymentMemo = new Function(`${acc.match(/const memoSafe =[\s\S]*?;\n/)[0]} return ${acc.match(/export const paymentMemo = ([\s\S]*?);\n/)[1]}`)();
+
+/* 1 */
+const nap = cacMig.map((s) => s.match(/insert into public\.vip_goi\s*\(([^)]*)\)\s*values\s*([\s\S]*?)on conflict/)).filter(Boolean).at(-1);
+ca("tìm thấy câu nạp vip_goi", !!nap);
+const cot = nap[1].split(",").map((x) => x.trim());
+const dong = [...nap[2].matchAll(/\(([^()]*)\)/g)].map((m) => Object.fromEntries(m[1].split(",").map((v, i) => [cot[i], v.trim().replace(/^'|'$/g, "")])));
+ca("vip_goi có đúng bốn gói của danh mục", dong.length === 4 && dong.every((d) => VIP_PLANS[d.goi]));
+const so = (x) => (x == null || x === "null" ? null : Number(x));
+for (const d of dong) {
+  const g = VIP_PLANS[d.goi] ?? { tran: {} }, goi = g.tran.ky === "goi";
+  ca(`${d.goi}: mã, giá, giá gốc, số ngày`, d.ma_ck === g.maCk && so(d.gia) === g.gia && so(d.gia_goc) === g.giaGoc && so(d.so_ngay) === g.ngay);
+  ca(`${d.goi}: một lần, sáng lập`, (d.mot_lan === "true") === g.one_time_trial && (d.sang_lap === "true") === g.is_founding_member);
+  ca(`${d.goi}: hạn mức AI`, goi ? so(d.viet_goi) === g.tran.viet && so(d.noi_goi) === g.tran.noi && so(d.viet_ngay) === null
+    : so(d.viet_ngay) === g.tran.viet && so(d.noi_ngay) === g.tran.noi && so(d.viet_goi) === null);
+}
+ca("giá đã duyệt 26/12", ["VIP_7D:29000:7", "VIP_30D:79000:30", "VIP_90D:199000:90", "VIP_365D:499000:365"].every((x) => { const [k, g, n] = x.split(":"); return VIP_PLANS[k].gia === +g && VIP_PLANS[k].ngay === +n; }));
+
+/* 2 */
+for (const g of Object.values(VIP_PLANS)) {
+  const m = noiDungCk("Nguyễn Đức Anh Minh", g.maCk);
+  const mong = { hocSinh: "NGUYENDUCANH", maCk: g.maCk };
+  for (const s of [m, m.replace(/ /g, ""), `MBVCB.123456.${m}.CT tu 0123 GD 998877`, m.toLowerCase()]) ca(`đọc lại « ${s} »`, JSON.stringify(docCkVip(s)) === JSON.stringify(mong));
+}
+ca("VIP1TH giữ đúng nội dung chuyển khoản cũ", noiDungCk("Hoc Sinh Thu", "VIP1TH") === paymentMemo("Hoc Sinh Thu", "VIP1TH"));
+ca("bài lẻ không bị nhận nhầm", docCkVip(paymentMemo("Hoc Sinh", "nhapmuqwmabz00p")) === null && docCkVip("LMS HOCSINH BO12AB") === null && docCkVip("chuyen tien") === null);
+ca("tên học sinh có chữ VIP vẫn đọc đúng", docCkVip(noiDungCk("Vip Pro", "VIP3TH"))?.hocSinh === "VIPPRO");
+ca("goiTheoMa", goiTheoMa("VIP1NAM")?.goi === "VIP_365D" && goiTheoMa("X") === null);
+
+/* 3 */
+const sepay = boJs(doc("supabase/functions/sepay-webhook/index.ts")), xn = boJs(doc("supabase/functions/_shared/momoXacNhan.ts"));
+ca("webhook đọc gói VIP TRƯỚC cách 6 ký tự cuối", sepay.indexOf("docCkVip(content)") > 0 && /vip \? \{[^}]*\} : parseMemo\(content\)/.test(sepay));
+ca("SePay và MoMo cấp qua nhan_tien_vip", sepay.includes('rpc("nhan_tien_vip"') && xn.includes('rpc("nhan_tien_vip"'));
+ca("gia_han_vip chỉ còn ở nhánh lùi", (sepay.match(/rpc\("gia_han_vip"/g) ?? []).length === 1 && /PGRST202[\s\S]*rpc\("gia_han_vip"/.test(sepay) && /PGRST202[\s\S]*rpc\("gia_han_vip"/.test(xn));
+const tat = cacMig.join("\n");
+for (const h of ["nhan_tien_vip", "_tao_don_vip", "ai_dung", "ai_hoan", "gia_han_vip"]) {
+  const thu = [...tat.matchAll(new RegExp(`revoke all on function public\\.${h}\\([^)]*\\) from ([^;]*);`, "g"))].at(-1)?.[1] ?? "";
+  const cap = [...tat.matchAll(/grant execute on function ([\s\S]*?) to ([^;]*);/g)].some((m) => m[1].includes(`public.${h}(`) && /authenticated|anon/.test(m[2]));
+  ca(`${h} không mở cho trình duyệt`, /anon/.test(thu) && /authenticated/.test(thu) && !cap);
+}
+ca("đơn MoMo không nhận giá từ trình duyệt", /goi\(\{ hanh_dong: "tao", ve, goi: plan, code \}\)/.test(doc("src/shared/momo.js")));
+
+/* 4 */
+const hm = ham("_han_muc_ai"), bd = ham("bat_dau_thi");
+ca("quà tân thủ khớp SQL", FREE.tanThu.viet === FREE.tanThu.noi && hm.includes(`v_da < ${FREE.tanThu.viet} then`) && hm.includes(`v_nguon := 'tan_thu'; v_tran := ${FREE.tanThu.viet};`));
+ca("hạn mức tuần khớp SQL", FREE.tuan.viet === FREE.tuan.noi && hm.includes(`v_nguon := 'tuan'; v_tran := ${FREE.tuan.viet};`));
+ca("lượt thi tuần khớp SQL", bd.includes(`da >= ${FREE.tuan.thiCaDe} `) && bd.includes("_luot_thi_tuan"));
+ca("mốc phút tính lượt khớp SQL", ham("_luot_thi_tuan").includes(`interval '${FREE.phutTinhLuot} minutes'`));
+ca("bảng giá in đúng danh mục", HAN_MUC.vip === VIP_PLANS.VIP_30D.tran && HAN_MUC.tuan === FREE.tuan);
+for (const h of ["cham-pe", "cham-po", "cham-tcf", "giam-khao", "nhan-xet-noi"]) {
+  const s = boJs(doc(`supabase/functions/${h}/index.ts`));
+  ca(`${h}: trừ lượt qua dungLuotAi, lỗi thì hoàn`, /await dungLuotAi\(/.test(s) && /Deno\.serve\(voiHoanLuot\(/.test(s) && (s.match(/await dungLuotAi\(/g).length === (s.match(/if \(cua\.chan\) return cua\.chan;/g) ?? []).length));
+}
+const pe = boJs(doc("supabase/functions/cham-pe/index.ts"));
+ca("cham-pe trừ lượt sau nhánh bài trống, trước lời gọi AI", pe.indexOf("BAI_QUA_NGAN") < pe.indexOf("await dungLuotAi(") && pe.indexOf("await dungLuotAi(") < pe.indexOf("await Promise.all([goi("));
+
+/* 5 */
+ca("bat_dau_thi chỉ tính lượt lúc đọc", !/update public\.\w+ set[^;]*(da_dung|so_luot)/.test(bd));
+const em = boJs(doc("src/screens/exam/ExamMode.jsx"));
+ca("phòng thi báo nhịp mỗi phút", /setInterval\([\s\S]{0,160}rpc\("nhip_thi"[\s\S]{0,120}60000\)/.test(em));
+
+/* 6. Chưa có 326 thì bán giá cũ; đọc được bảng rồi mới sang giá mới. */
+ca("chưa có bảng vip_goi: giữ 99.000", VIP.gia === 99000 && goiVip("x").price === 99000);
+nhanDanhMuc([]); ca("bảng rỗng: vẫn giữ giá cũ", VIP.gia === 99000);
+nhanDanhMuc(dong.map((d) => ({ goi: d.goi, gia: +d.gia, gia_goc: +d.gia_goc, dang_ban: true })));
+ca("có bảng: 79.000, và đơn có mã ưu đãi thì theo đơn", goiVip("x").price === 79000 && goiVip("x", true, "VIP_90D", { final_amount: 159200, code: "FOUNDER" }).price === 159200);
+
+console.log(`\n${dat} đạt, ${hong} hỏng`);
+process.exit(hong ? 1 : 0);

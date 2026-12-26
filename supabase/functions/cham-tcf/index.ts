@@ -16,6 +16,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.112.4";
 import { CORS, json } from "../_shared/cors.ts";
 import { tranVip } from "../_shared/tranVip.ts";
+import { dungLuotAi, voiHoanLuot } from "../_shared/hanMucAi.ts";
 // @ts-ignore — JS thuần
 import { goiMoHinh, laOpenAI } from "../_shared/loiNhacPE.js";
 // @ts-ignore — JS thuần
@@ -29,7 +30,7 @@ import { TIEN_TO_THI, tomPhienThi, vanPhienThi, kichBan, loiThiSinh, noiMocTu } 
 import { doTroiChay, dongTroiChay, GOI_Y_CHEP_TU_DEM } from "../_shared/troiChay.js";
 
 const KHO = "bai-noi";
-const HAN_MUC = 6;
+const HAN_MUC = 6; // chỉ dùng khi database chưa có migration 326
 const TRAN_BYTE = 25 * 1024 * 1024;
 const DUOI_NHAN = /\.(webm|mp3|mp4|m4a|wav|mpeg|mpga)$/i;
 const MODEL_MAC_DINH = "gpt-6-luna";
@@ -37,7 +38,7 @@ const MODEL_MAC_DINH = "gpt-6-luna";
 const theoSo = (ds: any[]) => { const a: (number | null)[] = [null, null, null]; for (const t of ds) a[t.so - 1] = t.soTu; return a; };
 const html2txt = (h: string) => String(h || "").replace(/<br\s*\/?>/gi, "\n").replace(/<\/p>/gi, "\n").replace(/<[^>]+>/g, " ").replace(/&nbsp;/gi, " ").replace(/[ \t]+/g, " ").trim();
 
-Deno.serve(async (req) => {
+Deno.serve(voiHoanLuot(async (req, luotAi) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json(405, { ok: false, ma: "SAI_PHUONG_THUC" });
   const model = Deno.env.get("PE_AI_MODEL") || MODEL_MAC_DINH;
@@ -87,11 +88,13 @@ Deno.serve(async (req) => {
   const laVip = !!hs?.vip_den && new Date(hs.vip_den).getTime() > Date.now();
   /* 17/12 (chủ dự án): AI chấm bài ở Luyện tập chỉ dành cho VIP (giáo viên vẫn dùng được). */
   if (luyenTap && !laVip && (u?.user?.app_metadata as any)?.role !== "prof") return json(403, { ok: false, ma: "CAN_VIP" });
-  if (!laVip) {
+  const cua = await dungLuotAi(admin, userId, code === "PE" ? "viet" : "noi", luotAi, { khoa: attemptId });
+  if (cua.chan) return cua.chan;
+  if (cua.cu && !laVip) {
     const { count } = await admin.from("tcf_cham").select("attempt_id", { count: "exact", head: true })
       .eq("user_id", userId).gte("ai_luc", new Date(Date.now() - 24 * 3600_000).toISOString());
     if ((count ?? 0) >= HAN_MUC) return json(429, { ok: false, ma: "HET_LUOT", han_muc: HAN_MUC });
-  } else { const tran = await tranVip(admin, userId, "cham-tcf"); if (tran) return tran; }
+  } else if (cua.cu) { const tran = await tranVip(admin, userId, "cham-tcf"); if (tran) return tran; }
 
   const { data: ex } = await admin.from("exercises").select("consigne").eq("id", att.exercise_id).maybeSingle();
   let nguoiDung = "";
@@ -119,7 +122,8 @@ Deno.serve(async (req) => {
     chiTache = luyenTap ? tache.map((t: any) => t.so) : null;
     if (!tache.length) return json(400, { ok: false, ma: "KHONG_THAY_DE" });
     if (tache.every((t: any) => t.soTu < 5)) {
-      /* Bỏ trống cả ba: 0/20, không gọi AI. */
+      /* Bỏ trống cả ba: 0/20, không gọi AI nên trả lại lượt. */
+      await luotAi.hoan?.(); luotAi.hoan = null;
       const kq = { taches: tache.map((t: any) => ({ so: t.so, niveau: "non_realisee", linguistique: "", pragmatique: "", sociolinguistique: "" })),
         tong_quat: "Bạn chưa viết bài nào nên chưa có gì để chấm.", conseils: [], loi: [], so_tu: theoSo(tache), model: "", cham_doi: { so_luot: 0 } };
       await admin.from("tcf_cham").upsert({ attempt_id: attemptId, user_id: userId, code, level, ket_qua: kq, diem: 0, cap: "", nclc: level === "TCF" ? 0 : null, ai_luc: new Date().toISOString() });
@@ -207,4 +211,4 @@ Deno.serve(async (req) => {
   await admin.from("tcf_cham").upsert({ attempt_id: attemptId, user_id: userId, code, level, de_boc: cu?.de_boc ?? null,
     ket_qua: ketQua, diem, cap, nclc, ai_luc: new Date().toISOString() });
   return json(200, { ok: true, ket_qua: ketQua, diem, cap, nclc, code, level });
-});
+}));

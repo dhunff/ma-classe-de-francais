@@ -554,7 +554,7 @@ export default function PESelfEvaluation({
                 )}
 
                 {conLai != null && !loiAI && (
-                  <p className="m-0 mt-2 text-[11px] text-soft">{tr("Còn", "Il reste", "Remaining:")} {conLai} {tr("lượt trong 24 giờ tới.", "essai(s) aujourd'hui.", "attempts left today.")}</p>
+                  <p className="m-0 mt-2 text-[11px] text-soft">{tr("Còn", "Il reste", "Remaining:")} {conLai} {tr("lượt AI chấm bài Viết.", "correction(s) IA de l'écrit.", "AI writing review(s).")}</p>
                 )}
               </>
             )}

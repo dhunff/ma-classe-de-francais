@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Crown, Search } from "lucide-react";
 import { supabase } from "../../storageShim.js";
 import { VIP, vipConHan } from "../../shared/vip.js";
+import ThanhToanTreo from "./ThanhToanTreo.jsx";
 import { fmtPrice } from "../../shared/access.js";
 import { tr } from "../../shared/i18n.jsx";
 import { THE_NEN, OMau, MAU_O } from "../../shared/TheNoiDung.jsx";
@@ -94,6 +95,7 @@ export default function QuanLyVip({ thu }) {
         <NutXuatCsv lua={[[tr("Theo bộ lọc đang chọn", "Selon le filtre actuel", "Current filter"), loc_.length, () => xuat(loc_, "loc")], [tr("Toàn bộ danh sách", "Toute la liste", "Whole list"), tatCa.length, () => xuat(tatCa, "tat-ca")]]} />
       </div>
       {loi && <p className="m-0 mb-3 text-sm font-semibold text-danger">{loi}</p>}
+      {!thu && <ThanhToanTreo />}
       <TabDem tabs={tabs} loc={loc} setLoc={setLoc} dem={dem} />
 
       <div className="max-h-[520px] overflow-auto rounded-xl border border-solid border-line">

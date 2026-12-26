@@ -295,6 +295,7 @@ function ManCho({ dsDe, chon, paper, onStart, dangTai, lamPhanNoi, setLamPhanNoi
   const doiTab = (lv) => { if (lv !== tab) phat("tiep"); setTab(lv); };
   const MAU_KY = loai === "tcf" ? "from-rose-700 to-rose-500" : loai === "tcf_tp" ? "from-violet-700 to-purple-500" : "from-blue-600 to-indigo-600";
   const conLuot = luot && !luot.khong_gioi_han ? Math.max(0, luot.gioi_han - luot.da_dung) : null;
+  const luotTuan = luot?.ky === "tuan"; // 326: hạn mức theo tuần; database cũ thì theo ngày
   const vaoSanh = (e, kyNang) => {
     phat("bam");
     setMicOk(false);
@@ -335,13 +336,13 @@ function ManCho({ dsDe, chon, paper, onStart, dangTai, lamPhanNoi, setLamPhanNoi
       : phienThuc !== true ? [true, phienThuc === null ? tr("Đang kiểm phiên đăng nhập…", "Vérification de la session…", "Checking your session…") : tr("Cần đăng nhập lại", "Reconnexion nécessaire", "Sign-in required")]
       : khoaVip ? [true, tr("Cần VIP", "VIP requis", "VIP only")]
       : !deDangChon.sections?.length ? [true, tr("Đề chưa có phần nào", "Sujet vide", "Empty exam")]
-      : hetLuot ? [true, tr("Hết lượt thi cả đề hôm nay", "Plus d'essai complet aujourd'hui", "No full-exam attempts left today")]
+      : hetLuot ? [true, luotTuan ? tr("Hết lượt thi cả đề tuần này", "Plus d'essai complet cette semaine", "No full-exam attempts left this week") : tr("Hết lượt thi cả đề hôm nay", "Plus d'essai complet aujourd'hui", "No full-exam attempts left today")]
       : lamNoi && !micOk ? [true, lyDoMic]
       : [false, ""];
     const canhBao = <>
       {hetLuot && (
         <p className="m-0 mt-4 rounded-2xl bg-warn-soft px-4 py-3 text-sm text-ink">
-          <strong>{tr("Bạn đã dùng hết 2 lượt thi cả đề hôm nay.", "Vos 2 essais complets du jour sont utilisés.", "You've used today's 2 full-exam attempts.")}</strong>{" "}
+          <strong>{luotTuan ? tr("Bạn đã dùng hết 2 lượt thi cả đề của tuần này. Lượt mới mở lúc 0 giờ thứ Hai.", "Vos 2 essais complets de la semaine sont utilisés. Nouveaux essais lundi à minuit.", "You've used this week's 2 full-exam attempts. New ones unlock on Monday at midnight.") : tr("Bạn đã dùng hết 2 lượt thi cả đề hôm nay.", "Vos 2 essais complets du jour sont utilisés.", "You've used today's 2 full-exam attempts.")}</strong>{" "}
           {tr("Thi lẻ từng kỹ năng vẫn mở, không tính lượt.", "Les épreuves isolées restent ouvertes, sans essai.", "Single-skill sessions stay open and don't use attempts.")}{" "}
           <button type="button" onClick={() => setSanh(null)} className="cursor-pointer border-0 bg-transparent p-0 font-sans text-sm font-bold text-primary underline">{tr("Chọn kỹ năng", "Choisir une épreuve", "Pick a skill")}</button>
         </p>
@@ -378,6 +379,7 @@ function ManCho({ dsDe, chon, paper, onStart, dangTai, lamPhanNoi, setLamPhanNoi
           coNghe={coNghe} coNoi={lamNoi} coPhanNoiTuyChon={!ky && coPOde}
           lamPhanNoi={lamPhanNoi} setLamPhanNoi={setLamPhanNoi}
           micOk={micOk} setMicOk={setMicOk}
+          luotTuan={luotTuan}
           conLuot={conLuot != null ? `${conLuot}/${luot.gioi_han}` : null}
           mienLuot={!!ky} laVip={!!luot?.vip}
           chan={chan} chanLyDo={lyDo} choMic={chan && lamNoi && !micOk && lyDo === lyDoMic} canhBao={canhBao}
@@ -412,7 +414,7 @@ function ManCho({ dsDe, chon, paper, onStart, dangTai, lamPhanNoi, setLamPhanNoi
             <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/90 px-3 py-1 text-xs font-extrabold text-amber-950"><Crown size={12} /> {tr("VIP: không giới hạn lượt", "VIP : essais illimités", "VIP: unlimited attempts")}</span>
           ) : conLuot != null ? (
             <span className="inline-flex items-center gap-1 rounded-full bg-black/20 px-3 py-1 text-xs font-extrabold">
-              <Timer size={12} /> {tr("Hôm nay còn", "Reste aujourd'hui", "Left today")} {conLuot}/{luot.gioi_han} {tr("lượt thi cả đề", "essai(s) complet(s)", "full-exam attempt(s)")}
+              <Timer size={12} /> {luotTuan ? tr("Tuần này còn", "Reste cette semaine", "Left this week") : tr("Hôm nay còn", "Reste aujourd'hui", "Left today")} {conLuot}/{luot.gioi_han} {tr("lượt thi cả đề", "essai(s) complet(s)", "full-exam attempt(s)")}
             </span>
           ) : null}
           <span className="inline-flex items-center gap-1 rounded-full bg-black/20 px-3 py-1 text-xs font-extrabold"><Gift size={12} /> {tr("Thi lẻ: miễn phí lượt", "Épreuve isolée : sans essai", "Single skill: free")}</span>
@@ -1708,6 +1710,7 @@ export default function ExamMode({ name, loai = "delf", gioiThieu = null }) {
   useEffect(() => { if (buoc === "thi") demCau.current.datLai(); }, [idx, buoc, demCau]);
   /* Lượt thi đang dùng (120). */
   const luotId = useRef(null);
+  const luotTuanRef = useRef(null); // { vip } khi máy chủ đã có luật tuần (326)
   const [hopThoat, setHopThoat] = useState(false);
   const navigate = useNavigate();
   useGiuPhongThi(buoc === "thi", () => setHopThoat(true));
@@ -1716,6 +1719,13 @@ export default function ExamMode({ name, loai = "delf", gioiThieu = null }) {
       supabase.rpc("ket_thuc_thi", { p_luot: luotId.current, p_xong: true }).then(() => {});
       luotId.current = null;
     }
+  }, [buoc]);
+  /* 26/12: báo máy chủ mỗi phút là phòng thi còn mở; lượt chỉ tính khi ở từ 5 phút hoặc đã nộp một phần (326).
+     Hỏng thì bỏ qua: không báo được nghĩa là lượt không bị trừ, không phải bài thi hỏng. */
+  useEffect(() => {
+    if (buoc !== "thi") return undefined;
+    const id = setInterval(() => { if (luotId.current) supabase.rpc("nhip_thi", { p_luot: luotId.current }).then(() => {}, () => {}); }, 60000);
+    return () => clearInterval(id);
   }, [buoc]);
   const thoatThi = async () => {
     setHopThoat(false);
@@ -1791,9 +1801,11 @@ export default function ExamMode({ name, loai = "delf", gioiThieu = null }) {
     if (error) return tr("Không kết nối được máy chủ, chưa mở được bài thi. Thử lại sau giây lát.", "Serveur injoignable, examen non ouvert. Réessayez dans un instant.", "Can't reach the server; exam not opened. Try again shortly.");
     if (data?.ma === "CAN_VIP") return tr("Đề này dành cho thành viên VIP. Tài khoản thường làm được Đề 1 của mỗi trình độ.", "Ce sujet est réservé aux membres VIP. Un compte standard peut passer le Sujet 1 de chaque niveau.", "This exam is for VIP members. A standard account can take Exam 1 of each level.");
     if (!data?.ok) return data?.ma === "HET_LUOT"
-      ? tr("Bạn đã dùng hết 2 lượt thi hôm nay. Hãy quay lại vào ngày mai.", "Vous avez utilisé vos 2 essais d'aujourd'hui. Revenez demain.", "You've used today's 2 attempts. Come back tomorrow.")
+      ? data.moc_moi ? tr("Bạn đã dùng hết 2 lượt thi cả đề của tuần này. Lượt mới mở lúc 0 giờ thứ Hai.", "Vous avez utilisé vos 2 essais complets de la semaine. Nouveaux essais lundi à minuit.", "You've used this week's 2 full-exam attempts. New ones unlock on Monday at midnight.")
+      : tr("Bạn đã dùng hết 2 lượt thi hôm nay. Hãy quay lại vào ngày mai.", "Vous avez utilisé vos 2 essais d'aujourd'hui. Revenez demain.", "You've used today's 2 attempts. Come back tomorrow.")
       : tr("Không mở được bài thi. Hãy đăng nhập lại.", "Impossible d'ouvrir l'examen. Reconnectez-vous.", "Couldn't open the exam. Please sign in again.");
     luotId.current = data.luot_id;
+    luotTuanRef.current = data.ky === "tuan" ? { vip: !!data.khong_gioi_han } : null;
     setKyNangLe(kyNang); setCheDo(cd); setKhongGio(!!kyNang && cd !== "cuc_cang" && kg); setKhongMic(cd !== "cuc_cang" && km);
     setSuCo({ roi_tab: 0, thoat_toan_man: 0, tu_nop: 0, giay_roi: 0, su_co_ngan: 0 });
     suKienRef.current = []; demRoi.current = 0;
@@ -2166,7 +2178,7 @@ export default function ExamMode({ name, loai = "delf", gioiThieu = null }) {
         </div>
       ) : null}
       onBlur={() => setBlurCount((n) => n + 1)} />
-      {hopThoat && <HopThoat le={!!kyNangLe} onO={() => setHopThoat(false)} onThoat={thoatThi} />}
+      {hopThoat && <HopThoat le={!!kyNangLe} tuan={!!luotTuanRef.current} vip={luotTuanRef.current?.vip} onO={() => setHopThoat(false)} onThoat={thoatThi} />}
     </div>, document.body);
   }
   const baoCao = cang ? baoCaoLiemChinh(cheDo, suCo, !kyNangLe) : null;

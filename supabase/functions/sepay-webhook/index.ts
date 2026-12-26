@@ -33,6 +33,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.112.4";
 // @ts-ignore — JS thuần, dùng chung với bộ kiểm chạy bằng Node
 import { findSignature, findTimestamp, candidateBodies, verifyAny, verifySignature,
   timestampConLai, CUA_SO_GIAY } from "../_shared/hmac.js";
+// @ts-ignore — JS thuần, dùng chung với trình duyệt và bộ kiểm
+import { docCkVip } from "../_shared/goiVip.js";
 
 /* Công thức ký của SePay: `timestamp + "." + body`.
  *
@@ -54,10 +56,8 @@ const normalize = (s: string) =>
     .toUpperCase()
     .replace(/[^A-Z0-9]/g, "");
 
-/* Gói VIP (migration 118). PHẢI khớp src/shared/vip.js. */
-const VIP_MA = "VIP1TH";
-const VIP_GIA = 99000;
-const VIP_NGAY = 30;
+/* Giá của gói duy nhất trước migration 326. Chỉ dùng khi database chưa có nhan_tien_vip. */
+const GIA_CU = 99000;
 
 /* Memo do client sinh: `LMS <tên đã bỏ khoảng trắng, tối đa 12> <6 ký tự cuối id>` */
 const parseMemo = (content: string) => {
@@ -170,7 +170,9 @@ Deno.serve(async (req) => {
   const ref = String(payload.id ?? payload.referenceCode ?? "");
   if (!ref) return json(400, { error: "missing_reference" });
 
-  const parsed = parseMemo(content);
+  /* Mã gói dài 5, 6 hoặc 7 ký tự nên nhận riêng, trước cách « 6 ký tự cuối » của bài lẻ. */
+  const vip = docCkVip(content);
+  const parsed = vip ? { student: vip.hocSinh, exSuffix: vip.maCk } : parseMemo(content);
   if (!parsed) return json(200, { auth: cach, ignored: "memo_unrecognised", content });
 
   const supabase = createClient(
@@ -202,18 +204,32 @@ Deno.serve(async (req) => {
     }
   }
 
-  /* ── GÓI VIP 1 THÁNG (06/10, migration 118) ──
-     Nội dung `LMS <tên> VIP1TH`: mã VIP1TH đứng ở chỗ 6 ký tự cuối id bài.
-     Giá ở ĐÂY và ở src/shared/vip.js phải khớp; thiếu tiền thì không cấp. */
-  if (parsed.exSuffix === VIP_MA) {
-    if (amount < VIP_GIA) return json(200, { auth: cach, ignored: "vip_amount_too_low", amount, price: VIP_GIA });
-    const { data: ps } = await supabase.from("profiles").select("id, name").eq("role", "eleve");
-    const hop = (ps ?? []).filter((p: any) => normalize(String(p.name ?? "")).slice(0, 12) === parsed.student);
+  /* ── BỐN GÓI VIP (26/12, migration 326) ──
+     Nội dung `LMS <tên> VIP7N | VIP1TH | VIP3TH | VIP1NAM`. Giá, mã ưu đãi, số ngày do nhan_tien_vip quyết ở
+     database: có đơn chờ khớp số tiền thì theo đơn, không thì theo giá bán. Tiền về mà không cấp được thì
+     nằm ở thanh_toan_treo cho giáo viên xử lý. */
+  if (vip) {
+    const treo = (lyDo: string) => supabase.from("thanh_toan_treo").upsert({ ref, noi_dung: content.slice(0, 300), so_tien: amount, ly_do: lyDo }, { onConflict: "ref", ignoreDuplicates: true });
+    const { data: ps, error: hsErr } = await supabase.from("profiles").select("id, name").eq("role", "eleve").range(0, 9999);
+    if (hsErr) return json(500, { error: "profile_read_failed", detail: hsErr.message });
+    const hop = (ps ?? []).filter((p: any) => normalize(String(p.name ?? "")).slice(0, 12) === vip.hocSinh);
     /* Hai học sinh trùng 12 ký tự đầu tên thì không đoán: cấp nhầm là người
-       này trả tiền, người kia được VIP. Giáo viên xử lý tay qua sao kê. */
-    if (hop.length !== 1) return json(200, { auth: cach, ignored: hop.length ? "vip_student_ambiguous" : "student_not_found", memo: parsed });
-    const { data: kq, error: vipErr } = await supabase.rpc("gia_han_vip", { p_user: hop[0].id, p_ref: ref, p_so_tien: amount, p_so_ngay: VIP_NGAY });
+       này trả tiền, người kia được VIP. */
+    if (hop.length !== 1) {
+      const lyDo = hop.length ? "vip_student_ambiguous" : "student_not_found";
+      await treo(lyDo);
+      return json(200, { auth: cach, ignored: lyDo, memo: vip });
+    }
+    const { data: kq, error: vipErr } = await supabase.rpc("nhan_tien_vip", { p_user: hop[0].id, p_ma_ck: vip.maCk, p_ref: ref, p_so_tien: amount });
+    if (vipErr?.code === "PGRST202" && vip.maCk === "VIP1TH") {
+      /* Database chưa có 326: gói 30 ngày với giá cũ, như trước. */
+      if (amount < GIA_CU) return json(200, { auth: cach, ignored: "vip_amount_too_low", amount, price: GIA_CU });
+      const { data: cu, error: cuErr } = await supabase.rpc("gia_han_vip", { p_user: hop[0].id, p_ref: ref, p_so_tien: amount, p_so_ngay: 30 });
+      if (cuErr) return json(500, { error: "vip_write_failed", detail: cuErr.message });
+      return json(200, { ok: true, auth: cach, vip: cu, student: hop[0].name, amount });
+    }
     if (vipErr) return json(500, { error: "vip_write_failed", detail: vipErr.message });
+    if (!kq?.ok) return json(200, { auth: cach, ignored: `vip_${kq?.ly_do ?? "rejected"}`, amount, price: kq?.gia });
     return json(200, { ok: true, auth: cach, vip: kq, student: hop[0].name, amount });
   }
 

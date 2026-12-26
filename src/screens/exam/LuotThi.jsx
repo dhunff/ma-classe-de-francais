@@ -2,8 +2,8 @@ import React, { useEffect, useRef } from "react";
 import { AlertTriangle } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 
-/* Lượt thi thử (07/10, migration 120): 2 lượt/ngày, bấm « Bắt đầu » là tiêu
- * một lượt, thoát giữa chừng KHÔNG hoàn lại. Ba mảnh giao diện:
+/* Lượt thi thử (07/10; đổi 26/12, migration 326): 2 lượt cả đề mỗi TUẦN. Bấm « Bắt đầu » chưa mất lượt; lượt chỉ
+ * tính khi đã nộp một phần hoặc ở trong phòng thi từ 5 phút (máy chủ tính, xem _luot_thi_tuan). Ba mảnh giao diện:
  *
  *   · (HopBatDau cũ đã gỡ 21/12: thay bằng Sảnh trước giờ thi, SanhThi.jsx, migration 304
  *                  chỉ tính lượt khi thi CẢ ĐỀ.)
@@ -29,9 +29,9 @@ export function gioPhut(ph) {
   return `${g} ${tr("giờ", "h", "h")} ${p}${tr(" phút", "", " min")}`;
 }
 
-/* 22/12 (Phần 3): thi CẢ ĐỀ thì thoát là mất lượt thi trong ngày; thi LẺ một kỹ năng thì không
+/* 22/12 (Phần 3): thi CẢ ĐỀ thì có thể mất lượt (`tuan`: luật 326; không thì luật cũ, mất ngay); thi LẺ một kỹ năng thì không
    (bat_dau_thi với p_ky_nang không tính hạn mức, migration 304), nên hộp nói khác hẳn. */
-export function HopThoat({ onO, onThoat, le = false }) {
+export function HopThoat({ onO, onThoat, le = false, tuan = false, vip = false }) {
   return (
     <Nen>
       <div className="flex items-center gap-3">
@@ -43,8 +43,13 @@ export function HopThoat({ onO, onThoat, le = false }) {
       </div>
       {le ? (
         <p className="m-0 mt-3 text-sm leading-relaxed text-ink">
-          <strong>{tr("Không bị trừ lượt thi trong ngày.", "Aucun essai du jour n'est décompté.", "No daily attempt is used.")}</strong>{" "}
+          <strong>{tr("Không bị trừ lượt thi.", "Aucun essai n'est décompté.", "No attempt is used.")}</strong>{" "}
           {tr("Phần đang làm sẽ không được lưu.", "La partie en cours ne sera pas enregistrée.", "The part in progress won't be saved.")}
+        </p>
+      ) : tuan ? (
+        <p className="m-0 mt-3 text-sm leading-relaxed text-ink">
+          {!vip && <>{tr("Lượt thi này được tính vào tuần nếu bạn đã nộp ít nhất một phần hoặc đã làm từ 5 phút.", "Cet essai compte pour la semaine si vous avez rendu au moins une partie ou passé 5 minutes dans la salle.", "This attempt counts towards your week if you've submitted at least one part or spent 5 minutes in the room.")}{" "}</>}
+          {tr("Phần đã nộp vẫn được lưu, phần đang làm thì không.", "Les parties déjà rendues sont enregistrées, pas celle en cours.", "Parts already submitted are saved; the current one is not.")}
         </p>
       ) : (
         <p className="m-0 mt-3 text-sm leading-relaxed text-ink">

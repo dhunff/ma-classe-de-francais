@@ -85,7 +85,7 @@ function mucTcf(s) {
 function Phan({ s, onTuCham, onVietLai, gon = false }) {
   /* 22/12 (Phần 3): mỗi phần có trạng thái AI riêng (`s.aiLoi`): "HET_LUOT", "KHONG_CO_BAI" (0 chữ / 0 bản
      ghi, không gọi AI), "LOI" (AI hỏng, có nút Chấm lại), không có = đang chấm. Không còn kẹt « AI đang chấm… ». */
-  const hetLuot = tr("Hết lượt AI chấm hôm nay · mai mở lại trang (VIP tới 100 lượt AI/ngày)", "Plus de correction IA aujourd'hui · revenez demain (VIP : 100 requêtes IA/jour)", "No AI grading left today · come back tomorrow (VIP: 100 AI requests/day)");
+  const hetLuot = tr("Hết lượt AI chấm · khi có lượt mới, mở lại trang này để chấm", "Plus de correction IA · rouvrez cette page dès que de nouveaux essais sont disponibles", "No AI grading left · reopen this page once you have new uses");
   const em = tr("Chưa có nhận xét AI · bạn có thể tự chấm theo grille hoặc bấm Chấm lại", "Pas encore d'avis IA · auto-évaluez-vous avec la grille ou relancez", "No AI feedback yet · self-assess with the grid or retry");
   const choCham = s.score != null ? null
     : laPeTrong(s) ? tr("Chưa nộp bài viết", "Aucune production écrite", "No writing submitted")

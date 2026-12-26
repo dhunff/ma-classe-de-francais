@@ -169,7 +169,7 @@ const Pill = ({ icon: I, children, cang }) => (
 /* Nút đếm ngược: bấm là xin toàn màn hình (nếu cực căng), đếm 3 → 1, rồi gọi onVao. */
 export default function SanhThi({
   nhanKyThi, tieuDe, kyNang, tenKyNang, phut, coNghe, coNoi, coPhanNoiTuyChon, lamPhanNoi, setLamPhanNoi,
-  micOk, setMicOk, conLuot, mienLuot, laVip, chan, chanLyDo, choMic, canhBao, onQuayLai, onVao,
+  micOk, setMicOk, conLuot, luotTuan, mienLuot, laVip, chan, chanLyDo, choMic, canhBao, onQuayLai, onVao,
 }) {
   const [cheDo, setCheDo] = useState(() => { try { return localStorage.getItem("mcf-che-do-thi") === "cuc_cang" ? "cuc_cang" : "thuong"; } catch { return "thuong"; } });
   const [khongGio, setKhongGio] = useState(false);
@@ -236,10 +236,10 @@ export default function SanhThi({
             ? <span className="inline-flex items-center gap-1 rounded-full bg-surface2 px-3 py-1.5 text-ink">{tr("Chỉ", "Seulement", "Only")} {tenKyNang}</span>
             : <span className="inline-flex items-center gap-1 rounded-full bg-surface2 px-3 py-1.5 text-ink">{tr("Cả đề, đủ kỹ năng", "Sujet complet", "Full exam")}</span>}
           {mienLuot
-            ? <span className="inline-flex items-center gap-1 rounded-full bg-teal-500/15 px-3 py-1.5 text-teal-700 dark:text-teal-300"><Gift size={13} /> {tr("Miễn phí lượt ngày", "N'utilise pas d'essai", "Doesn't use a daily attempt")}</span>
+            ? <span className="inline-flex items-center gap-1 rounded-full bg-teal-500/15 px-3 py-1.5 text-teal-700 dark:text-teal-300"><Gift size={13} /> {tr("Không tính lượt", "N'utilise pas d'essai", "Doesn't use an attempt")}</span>
             : laVip
               ? <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/90 px-3 py-1.5 text-amber-950"><Crown size={13} /> {tr("VIP: không giới hạn lượt", "VIP : essais illimités", "VIP: unlimited")}</span>
-              : conLuot && <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-3 py-1.5 text-primary"><Timer size={13} /> {tr("Tính 1 lượt · hôm nay còn", "Compte 1 essai · reste", "Uses 1 attempt · left today")} {conLuot}</span>}
+              : conLuot && <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-3 py-1.5 text-primary"><Timer size={13} /> {luotTuan ? tr("Tính 1 lượt khi nộp một phần hoặc làm từ 5 phút · tuần này còn", "Compte 1 essai dès une partie rendue ou 5 minutes · reste cette semaine", "Uses 1 attempt once a part is submitted or after 5 minutes · left this week") : tr("Tính 1 lượt · hôm nay còn", "Compte 1 essai · reste", "Uses 1 attempt · left today")} {conLuot}</span>}
         </div>
 
         {/* ── Bộ chọn chế độ ── */}

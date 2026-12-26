@@ -3,9 +3,9 @@
  *      (github.com/momo-wallet/payment, nodejs/MoMo.js).
  *   2. HMAC-SHA256 ra đúng giá trị của một véc-tơ chuẩn (RFC 4231, ca 2), và đổi một ký tự là lệch.
  *   3. Chữ ký IPN: thứ tự khoá trong thân không đổi kết quả, sửa số tiền là lệch, `signature` không bị ký.
- *   4. Giá, mã, số ngày gói VIP khớp nhau ở BA chỗ: src/shared/vip.js, sepay-webhook, _shared/momoXacNhan.ts.
+ *   4. Giá không viết trong Edge Function nữa: hỏi database (326). Hằng số còn lại là gói cũ, chỉ cho nhánh lùi.
  *   5. momo-ipn không tự cấp VIP từ nội dung IPN: phải đi qua xacNhanDon (tra cứu lại MoMo). */
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { chuoiTaoDon, chuoiTraCuu, chuoiIpn, hmacHex, bangNhau, maDonMoi } from "../supabase/functions/_shared/momo.js";
 import { VIP, HAN_MUC } from "../src/shared/vip.js";
 
@@ -30,31 +30,22 @@ ca("IPN: sửa số tiền là lệch", (await hmacHex("bi-mat", chuoiIpn({ ...i
 ca("IPN: có accessKey trong chuỗi, không có signature", chuoiIpn({ ...ipn, signature: "x" }, "A").startsWith("accessKey=A&") && !chuoiIpn({ ...ipn, signature: "x" }, "A").includes("signature="));
 ca("mã đơn khớp mẫu FRM màn trả về nhận ra", /^FRM[0-9A-Z]+$/.test(maDonMoi()));
 
-const sepay = readFileSync("supabase/functions/sepay-webhook/index.ts", "utf8");
 const xn = readFileSync("supabase/functions/_shared/momoXacNhan.ts", "utf8");
 const so = (src, ten) => (src.match(new RegExp(`const ${ten} = "?([0-9A-Z]+)"?;`)) || [])[1];
-for (const [ten, gt] of [["VIP_MA", VIP.ma], ["VIP_GIA", String(VIP.gia)], ["VIP_NGAY", String(VIP.ngay)]]) {
-  ca(`${ten} khớp vip.js ở sepay-webhook`, so(sepay, ten) === gt);
-  ca(`${ten} khớp vip.js ở momoXacNhan`, so(xn, ten) === gt);
-}
+ca("gói cũ ở nhánh lùi vẫn là VIP1TH, 99000, 30", so(xn, "VIP_MA") === VIP.ma && so(xn, "VIP_GIA") === "99000" && so(xn, "VIP_NGAY") === "30" && VIP.gia === 99000);
 
-/* Bảng giá VIP (25/12) in hạn mức của tài khoản thường và trần AI của VIP: phải đúng số máy chủ đang chặn. */
-const hamMuc = (ten) => Number(so(readFileSync(`supabase/functions/${ten}/index.ts`, "utf8"), "HAN_MUC"));
-ca("bảng giá: lượt AI chấm Viết khớp cham-pe", hamMuc("cham-pe") === HAN_MUC.viet);
-ca("bảng giá: lượt AI chấm Nói khớp cham-po và nhan-xet-noi", hamMuc("cham-po") === HAN_MUC.noi && hamMuc("nhan-xet-noi") === HAN_MUC.noi);
-ca("bảng giá: số câu hỏi Léon khớp hoi-leon", hamMuc("hoi-leon") === HAN_MUC.leon);
-ca("bảng giá: trần AI của VIP khớp tranVip", new RegExp(`TRAN_VIP = ${HAN_MUC.vip};`).test(readFileSync("supabase/functions/_shared/tranVip.ts", "utf8")));
-const thuMuc = "supabase/migrations/";
-const thiMoi = readdirSync(thuMuc).filter((x) => x.endsWith(".sql")).sort().map((x) => readFileSync(thuMuc + x, "utf8")).filter((x) => /replace function public\.bat_dau_thi\(/.test(x)).at(-1);
-ca("bảng giá: lượt thi cả đề khớp bat_dau_thi", !!thiMoi?.includes(`da >= ${HAN_MUC.thiCaDe} `));
+/* Hạn mức riêng còn nằm trong Edge Function (Viết, Nói đã sang database, xem check:goivip). */
+ca("bảng giá: số câu hỏi Léon khớp hoi-leon", Number(so(readFileSync("supabase/functions/hoi-leon/index.ts", "utf8"), "HAN_MUC")) === HAN_MUC.leon);
+ca("bảng giá: trần chung của VIP khớp tranVip", new RegExp(`TRAN_VIP = ${HAN_MUC.chung};`).test(readFileSync("supabase/functions/_shared/tranVip.ts", "utf8")));
 
 const boChuThich = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").split(/\r?\n/).filter((d) => !d.trim().startsWith("//")).join("\n");
 const ipnSrc = boChuThich(readFileSync("supabase/functions/momo-ipn/index.ts", "utf8"));
-ca("momo-ipn không gọi gia_han_vip trực tiếp", !ipnSrc.includes("gia_han_vip"));
+ca("momo-ipn không gọi gia_han_vip trực tiếp", !/gia_han_vip|nhan_tien_vip/.test(ipnSrc));
 ca("momo-ipn xác nhận qua xacNhanDon", ipnSrc.includes("xacNhanDon("));
-ca("xacNhanDon cấp VIP chỉ sau tra cứu", /const kq = await traCuu\([\s\S]*resultCode === 0[\s\S]*gia_han_vip/.test(boChuThich(xn)));
+ca("xacNhanDon cấp VIP chỉ sau tra cứu", /const kq = await traCuu\([\s\S]*resultCode === 0[\s\S]*nhan_tien_vip[\s\S]*gia_han_vip/.test(boChuThich(xn)));
 const donSrc = boChuThich(readFileSync("supabase/functions/momo-don/index.ts", "utf8"));
 ca("momo-don không nhận số tiền từ trình duyệt", !/than\??\.(amount|so_tien|soTien|gia)/.test(donSrc));
+ca("momo-don tính giá bằng _tao_don_vip và gửi MoMo đúng số đó", /_tao_don_vip/.test(donSrc) && /amount: soTien/.test(donSrc) && /so_tien: soTien/.test(donSrc));
 
 console.log(`\n${dat} đạt, ${hong} hỏng`);
 process.exit(hong ? 1 : 0);

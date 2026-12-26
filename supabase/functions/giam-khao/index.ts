@@ -38,6 +38,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.112.4";
 import { CORS, json } from "../_shared/cors.ts";
 import { tranVip } from "../_shared/tranVip.ts";
+import { dungLuotAi, voiHoanLuot } from "../_shared/hanMucAi.ts";
 // @ts-ignore — JS thuần, dùng chung với trình duyệt và scripts/check-giamkhao.mjs
 import { kieuCuaBai, soLuot, TRAN_LUOT, loiNhacGiamKhao, kiemLoiGiamKhao, loiPhongThi, boKhen, toiLuotTroNgai, soLanXinLai, loiNhacChamPhien, tongPhien, tieuChiPhien } from "../_shared/giamKhao.js";
 // @ts-ignore
@@ -51,6 +52,8 @@ import { locLoi } from "../_shared/loiViet.js";
 // @ts-ignore
 import { doTroiChay, dongTroiChay, GOI_Y_CHEP_TU_DEM } from "../_shared/troiChay.js";
 
+/* 26/12 (migration 326): phiên luyện thi và phòng thi đi qua ai_dung; HAN_MUC_PHIEN, HAN_MUC_THI chỉ còn dùng khi
+   database chưa có 326. HAN_MUC_GT (giáo trình) giữ nguyên. */
 const HAN_MUC_PHIEN = 3;
 /* Đóng vai trong Giáo trình A1 (20/12, chủ dự án chọn « hạn mức riêng »): bài id « gtdv-… » có
    meta.dongVaiGT, đếm riêng 8 phiên / 24 giờ, không ăn vào 3 phiên luyện thi. */
@@ -65,7 +68,7 @@ const DUOI = new Set(["webm", "mp4", "m4a", "mp3", "wav", "mpeg"]); // OpenAI KH
 const TOC = { A1: 0.85, A2: 0.92, B1: 1, B2: 1.05, C1: 1.08 } as Record<string, number>;
 const NHIP = { A1: " Parle lentement, en articulant bien.", A2: " Parle assez lentement et distinctement." } as Record<string, string>;
 
-Deno.serve(async (req) => {
+Deno.serve(voiHoanLuot(async (req, luotAi) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json(405, { ok: false, ma: "SAI_PHUONG_THUC" });
   const KHOA = Deno.env.get("OPENAI_API_KEY");
@@ -178,8 +181,11 @@ Deno.serve(async (req) => {
     if (!d?.mo) return json(403, { ok: false, ma: "KHONG_MO_DUOC_BAI" });
     const { data: hs } = await admin.from("profiles").select("vip_den").eq("id", userId).maybeSingle();
     const laVip = !!hs?.vip_den && new Date(hs.vip_den).getTime() > Date.now();
-    if (laVip) { const tran = await tranVip(admin, userId, "giam-khao"); if (tran) return tran; }
-    else {
+    /* Khoá là LƯỢT LÀM: ba phần của bài Nói, rồi cham-po / cham-tcf của bài đó, là một buổi. */
+    const cua = await dungLuotAi(admin, userId, "noi", luotAi, { khoa: attemptId });
+    if (cua.chan) return cua.chan;
+    if (cua.cu && laVip) { const tran = await tranVip(admin, userId, "giam-khao"); if (tran) return tran; }
+    else if (cua.cu) {
       const { count } = await admin.from("giam_khao_phien").select("id", { count: "exact", head: true }).eq("user_id", userId)
         .like("exercise_id", TIEN_TO_THI + "%").is("luot->0->>bu", null).gte("created_at", new Date(Date.now() - 24 * 3600_000).toISOString());
       if ((count ?? 0) >= HAN_MUC_THI) return json(429, { ok: false, ma: "HET_LUOT", han_muc: HAN_MUC_THI });
@@ -249,8 +255,10 @@ Deno.serve(async (req) => {
     dem = laGT ? dem.like("exercise_id", TIEN_TO_GT + "%") : dem.not("exercise_id", "like", TIEN_TO_GT + "%").not("exercise_id", "like", TIEN_TO_THI + "%");
     const { count } = await dem;
     const hanMuc = laGT ? HAN_MUC_GT : HAN_MUC_PHIEN;
-    if (!laVip && (count ?? 0) >= hanMuc) return json(429, { ok: false, ma: "HET_LUOT", han_muc: hanMuc });
-    if (laVip) { const tran = await tranVip(admin, userId, "giam-khao"); if (tran) return tran; }
+    const cua: { chan?: Response; cu?: boolean } = laGT ? { cu: true } : await dungLuotAi(admin, userId, "noi", luotAi);
+    if (cua.chan) return cua.chan;
+    if (cua.cu && !laVip && (count ?? 0) >= hanMuc) return json(429, { ok: false, ma: "HET_LUOT", han_muc: hanMuc });
+    if (cua.cu && laVip) { const tran = await tranVip(admin, userId, "giam-khao"); if (tran) return tran; }
 
     const cap = capCua(d.ex);
     const gk = await luotGiamKhao(cap, kieu, d.de, []);
@@ -410,4 +418,4 @@ Deno.serve(async (req) => {
   }
 
   return json(400, { ok: false, ma: "VIEC_KHONG_HOP_LE" });
-});
+}));

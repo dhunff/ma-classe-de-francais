@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Mic, Square, Loader2, Volume2, Keyboard, Send, RotateCcw, AlertTriangle, GraduationCap, Eye, EyeOff } from "lucide-react";
 import { supabase } from "../../storageShim.js";
 import { tr } from "../../shared/i18n.jsx";
-import { loiTranVip } from "../../shared/loiTranVip.js";
+import { loiHetTuan, loiTranVip } from "../../shared/loiTranVip.js";
 import { KhoiTroiChay } from "../exam/GhiAmBaiNoi.jsx";
 import { tieuChiPhien, kieuCuaBai } from "../../../supabase/functions/_shared/giamKhao.js";
 
@@ -29,8 +29,8 @@ export const goiMacDinh = async (body) => {
 };
 
 const loiChu = (kq) => ({
-  HET_LUOT: tr(`Hôm nay bạn đã dùng hết lượt đối đáp với AI (${(kq?.han_muc ?? 3)} phiên mỗi 24 giờ). Gói VIP không giới hạn.`, `Vous avez utilisé vos séances avec l'IA (${(kq?.han_muc ?? 3)} par 24 heures). L'offre VIP est illimitée.`, `You've used your AI sessions (${(kq?.han_muc ?? 3)} per 24 hours). VIP is unlimited.`),
-  HET_LUOT_VIP: loiTranVip(),
+  HET_LUOT: kq?.nguon ? loiHetTuan(kq, false) : tr(`Hôm nay bạn đã dùng hết lượt đối đáp với AI (${(kq?.han_muc ?? 3)} phiên mỗi 24 giờ). Gói VIP có nhiều lượt hơn.`, `Vous avez utilisé vos séances avec l'IA (${(kq?.han_muc ?? 3)} par 24 heures). L'offre VIP en compte davantage.`, `You've used your AI sessions (${(kq?.han_muc ?? 3)} per 24 hours). VIP gets more.`),
+  HET_LUOT_VIP: loiTranVip(kq),
   KHONG_NGHE_RO: tr("Máy không nghe rõ câu vừa rồi. Nói lại gần micro hơn nhé.", "Je n'ai pas bien entendu. Rapprochez-vous du micro et recommencez.", "Couldn't hear that clearly. Move closer to the mic and try again."),
   CHUA_CAU_HINH_KHOA: tr("Máy chủ chưa có khoá AI. Đây là việc của người quản trị, thử lại cũng vậy.", "Le serveur n'a pas de clé IA. C'est à l'administrateur de la configurer.", "The server has no AI key. An administrator needs to set it."),
   KHONG_MO_DUOC_BAI: tr("Bạn chưa mở được bài này.", "Vous n'avez pas accès à cet exercice.", "You don't have access to this exercise."),

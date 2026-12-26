@@ -30,12 +30,13 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.112.4";
 import { CORS, json } from "../_shared/cors.ts";
 import { tranVip } from "../_shared/tranVip.ts";
+import { dungLuotAi, voiHoanLuot } from "../_shared/hanMucAi.ts";
 import { soCau } from "../_shared/soCau.js";
 // @ts-ignore — JS thuần, dùng chung với scripts/check-troichay.mjs
 import { doTroiChay, dongTroiChay, GOI_Y_CHEP_TU_DEM } from "../_shared/troiChay.js";
 
 const KHO = "bai-noi";
-const HAN_MUC = 6;
+const HAN_MUC = 6; // phòng thi: chỉ dùng khi database chưa có migration 326
 /* Luyện tập chấm từng câu: một bài có tới 8 câu nên hạn mức riêng, không tính chung với màn thi. */
 const HAN_MUC_CAU = 30;
 const CUA_SO_GIO = 24;
@@ -46,7 +47,7 @@ const MODEL_CHU = "gpt-6-luna";
 const MODEL_STT = "whisper-1";
 const DUOI_NHAN = /\.(webm|mp3|mp4|m4a|wav|mpeg|mpga)$/i; // OpenAI KHÔNG nhận ogg
 
-Deno.serve(async (req) => {
+Deno.serve(voiHoanLuot(async (req, luotAi) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json(405, { ok: false, ma: "SAI_PHUONG_THUC" });
 
@@ -95,11 +96,22 @@ Deno.serve(async (req) => {
   if (cauId && !laVip && (u?.user?.app_metadata as any)?.role !== "prof") {
     return json(403, { ok: false, ma: "CAN_VIP", thong_bao: "AI nhận xét bài nói dành cho tài khoản VIP." });
   }
-  if (!laVip && (daDung ?? 0) >= hanMuc) {
+  /* 26/12: bản ghi phòng thi tính vào buổi Nói của lượt làm đó. Nhận xét TỪNG CÂU ở Luyện tập (chỉ VIP) không phải
+     một buổi thi nói nên giữ trần chung 100 lượt AI / ngày. */
+  let cua: { chan?: Response; cu?: boolean; con?: number } = { cu: true };
+  if (!cauId) {
+    const maDe = duongDan.split("/")[1] ?? "";
+    const { data: att } = /^[0-9a-f-]{36}$/.test(maDe)
+      ? await admin.from("attempts").select("id").eq("user_id", userId).eq("exam_id", maDe).eq("exercise_id", exerciseId).order("started_at", { ascending: false }).limit(1).maybeSingle()
+      : { data: null };
+    cua = await dungLuotAi(admin, userId, "noi", luotAi, { khoa: att?.id ?? duongDan });
+    if (cua.chan) return cua.chan;
+  }
+  if (cua.cu && !laVip && (daDung ?? 0) >= hanMuc) {
     return json(429, { ok: false, ma: "HET_LUOT", han_muc: hanMuc, cua_so_gio: CUA_SO_GIO,
       thong_bao: `Hết lượt AI nhận xét (${hanMuc} lượt mỗi ${CUA_SO_GIO} giờ).` });
   }
-  if (laVip) { const tran = await tranVip(admin, userId, "nhan-xet-noi"); if (tran) return tran; }
+  if (cua.cu && laVip) { const tran = await tranVip(admin, userId, "nhan-xet-noi"); if (tran) return tran; }
 
   const { data: ex } = await admin.from("exercises").select("title, level, consigne").eq("id", exerciseId).maybeSingle();
   const { data: cau } = cauId ? await admin.from("questions").select("prompt, payload, answer_key").eq("id", cauId).eq("exercise_id", exerciseId).maybeSingle() : { data: null };
@@ -247,5 +259,5 @@ Deno.serve(async (req) => {
   });
 
   return json(200, { ok: true, nhan_xet: nhanXet, chep_loi: chepLoi, model, da_luu: !loiGhi,
-    con_lai: Math.max(0, hanMuc - (daDung ?? 0) - 1) });
-});
+    con_lai: cua.con ?? Math.max(0, hanMuc - (daDung ?? 0) - 1) });
+}));

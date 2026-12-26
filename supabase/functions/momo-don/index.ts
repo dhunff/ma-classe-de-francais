@@ -1,6 +1,7 @@
 /* momo-don (17/11/2026): học sinh mua gói VIP bằng ví MoMo.
  *
- *   { hanh_dong: "tao", ve }   tạo đơn: GIÁ do máy chủ đặt (không nhận số tiền từ trình duyệt), ghi momo_don,
+ *   { hanh_dong: "tao", ve, goi, code }   tạo đơn: trình duyệt chỉ gửi MÃ GÓI (VIP_7D, VIP_30D, VIP_90D, VIP_365D;
+ *                              mặc định VIP_30D) và mã ưu đãi; GIÁ do máy chủ tính (_tao_don_vip), ghi momo_don,
  *                              gọi MoMo /v2/gateway/api/create (requestType captureWallet), trả payUrl,
  *                              deeplink, qrCodeUrl. `ve` là trang MoMo đưa người dùng quay lại; chỉ nhận
  *                              tên miền của FRACILE, lạ thì về trang chủ học sinh.
@@ -54,13 +55,23 @@ Deno.serve(async (req) => {
   const { count } = await admin.from("momo_don").select("ma", { count: "exact", head: true }).eq("user_id", userId).gte("tao_luc", motGioTruoc);
   if ((count ?? 0) >= TRAN_DON_GIO) return json(429, { ok: false, ma: "QUA_NHIEU_DON" });
 
+  const goi = String(than?.goi ?? "VIP_30D").slice(0, 20);
+  const { data: d, error: loiDon } = await admin.rpc("_tao_don_vip", { p_user: userId, p_goi: goi, p_code: than?.code ? String(than.code).slice(0, 40) : null });
+  const chua326 = loiDon?.code === "PGRST202";
+  if (loiDon && !chua326) return json(500, { ok: false, ma: "KHONG_GHI_DUOC_DON", chiTiet: loiDon.message });
+  if (chua326 && (goi !== "VIP_30D" || than?.code)) return json(400, { ok: false, ma: "KHONG_CO_GOI" });
+  if (!chua326 && !d?.ok) return json(400, { ok: false, ma: d?.ma ?? "KHONG_CO_GOI" });
+  const soTien: number = chua326 ? VIP_GIA : d.final_amount;
+  const maCk: string = chua326 ? VIP_MA : d.ma_ck;
+  const soNgay: number = chua326 ? 30 : d.total_days;
+
   const orderId = maDonMoi();
-  const { error: loiGhi } = await admin.from("momo_don").insert({ ma: orderId, user_id: userId, goi: VIP_MA, so_tien: VIP_GIA });
+  const { error: loiGhi } = await admin.from("momo_don").insert({ ma: orderId, user_id: userId, goi: maCk, so_tien: soTien, ...(chua326 ? {} : { don: d.don }) });
   if (loiGhi) return json(500, { ok: false, ma: "KHONG_GHI_DUOC_DON", chiTiet: loiGhi.message });
 
   const dl = {
-    partnerCode: cfg.partnerCode, accessKey: cfg.accessKey, requestId: orderId, amount: VIP_GIA, orderId,
-    orderInfo: "FRACILE: goi VIP 1 thang", redirectUrl: trangVe(than?.ve),
+    partnerCode: cfg.partnerCode, accessKey: cfg.accessKey, requestId: orderId, amount: soTien, orderId,
+    orderInfo: `FRACILE: goi VIP ${soNgay} ngay`, redirectUrl: trangVe(than?.ve),
     ipnUrl: `${Deno.env.get("SUPABASE_URL")}/functions/v1/momo-ipn`, extraData: "", requestType: "captureWallet",
   };
   const signature = await hmacHex(cfg.secretKey, chuoiTaoDon(dl));
@@ -70,5 +81,5 @@ Deno.serve(async (req) => {
     await admin.from("momo_don").update({ trang_thai: "that_bai", ket_qua: { nguon: "tao", phan_hoi: kq } }).eq("ma", orderId);
     return json(502, { ok: false, ma: "MOMO_TU_CHOI", resultCode: kq?.resultCode ?? null, thongBao: kq?.message ?? "" });
   }
-  return json(200, { ok: true, ma: orderId, payUrl: kq.payUrl, deeplink: kq.deeplink ?? null, qrCodeUrl: kq.qrCodeUrl ?? null, soTien: VIP_GIA });
+  return json(200, { ok: true, ma: orderId, payUrl: kq.payUrl, deeplink: kq.deeplink ?? null, qrCodeUrl: kq.qrCodeUrl ?? null, soTien, soNgay });
 });

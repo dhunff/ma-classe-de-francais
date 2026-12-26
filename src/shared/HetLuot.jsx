@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Crown, Check, X, Clock } from "lucide-react";
 import { tr, useT } from "./i18n.jsx";
 import { Leon } from "./leon.jsx";
-import { VIP, goiVip } from "./vip.js";
+import { VIP, HAN_MUC, goiVip } from "./vip.js";
 import { fmtPrice, PAYMENT_KEY } from "./access.js";
 import { load } from "./storage.js";
 import PaymentModal from "../screens/student/PaymentModal.jsx";
@@ -14,14 +14,15 @@ import PaymentModal from "../screens/student/PaymentModal.jsx";
  * không chỗ nào cho bấm mua VIP ngay. Nay chúng gọi baoHetLuot(), một cửa sổ
  * chung nói rõ: hết cái gì, khi nào có lại, VIP được gì, và nút đăng ký.
  *
- * Chỉ dùng cho tài khoản THƯỜNG hết lượt (HET_LUOT, CAN_VIP). VIP chạm trần 100
- * lượt/ngày (HET_LUOT_VIP) thì không chào mua: họ đã là VIP rồi.
+ * Chỉ dùng cho tài khoản THƯỜNG hết lượt (HET_LUOT, CAN_VIP). VIP chạm trần
+ * (HET_LUOT_VIP) thì không chào mua: họ đã là VIP rồi.
  * Mọi con số lấy từ phản hồi máy chủ (han_muc, cua_so_gio), không đoán. */
 const SU_KIEN = "mcf:het-luot";
 
 /* loai: "pe" | "po" | "leon" | "phat_am" | "de_vip" | "khac" */
-export function baoHetLuot({ loai = "khac", hanMuc, cuaSoGio } = {}) {
-  try { window.dispatchEvent(new CustomEvent(SU_KIEN, { detail: { loai, hanMuc, cuaSoGio } })); } catch { /* không có window */ }
+/* nguon "tuan" (26/12): hạn mức tuần của tài khoản thường, mở lại 0 giờ thứ Hai. */
+export function baoHetLuot({ loai = "khac", hanMuc, cuaSoGio, nguon } = {}) {
+  try { window.dispatchEvent(new CustomEvent(SU_KIEN, { detail: { loai, hanMuc, cuaSoGio, nguon } })); } catch { /* không có window */ }
 }
 
 const TEN = () => ({
@@ -31,13 +32,15 @@ const TEN = () => ({
   phat_am: tr("lượt chấm phát âm", "corrections de prononciation", "pronunciation checks"),
 });
 
-function moTa({ loai, hanMuc, cuaSoGio }) {
+function moTa({ loai, hanMuc, cuaSoGio, nguon }) {
   if (loai === "de_vip") return tr("Tài khoản miễn phí làm được Đề 1 của mỗi trình độ. Các đề còn lại dành cho thành viên VIP.",
     "Le compte gratuit donne accès au Sujet 1 de chaque niveau. Les autres sujets sont réservés aux membres VIP.",
     "Free accounts get Paper 1 of each level. Other papers are for VIP members.");
   const ten = TEN()[loai] ?? tr("lượt miễn phí", "essais gratuits", "free uses");
   const so = hanMuc ? `${hanMuc} ` : "";
-  const khi = cuaSoGio
+  const khi = nguon === "tuan"
+    ? tr("của tuần này. Lượt mới mở lúc 0 giờ thứ Hai.", "cette semaine. De nouveaux essais lundi à minuit.", "this week. New uses unlock on Monday at midnight.")
+    : cuaSoGio
     ? tr(`trong ${cuaSoGio} giờ. Lượt cũ nhất được trả lại sau ${cuaSoGio} giờ kể từ lúc dùng.`, `sur ${cuaSoGio} h. Chaque essai revient ${cuaSoGio} h après utilisation.`, `in ${cuaSoGio} hours. Each use comes back ${cuaSoGio} hours after it was spent.`)
     : tr("hôm nay. Lượt mới mở lúc 0 giờ.", "aujourd'hui. De nouveaux essais à minuit.", "today. New uses unlock at midnight.");
   return tr(`Bạn đã dùng hết ${so}${ten} miễn phí ${khi}`, `Vous avez utilisé vos ${so}${ten} gratuites ${khi}`, `You've used your ${so}free ${ten} ${khi}`);
@@ -64,7 +67,7 @@ export default function CuaHetLuot({ session }) {
 
   const LOI = [
     tr("Mọi đề thi thử DELF A1 đến DALF C1", "Tous les examens blancs DELF A1 à DALF C1", "Every DELF A1 to DALF C1 mock exam"),
-    tr("Tới 100 lượt AI mỗi ngày (chấm Viết, nhận xét Nói, hỏi Léon…)", "Jusqu'à 100 requêtes IA par jour", "Up to 100 AI requests per day"),
+    tr(`AI chấm ${HAN_MUC.vip.viet} bài Viết và ${HAN_MUC.vip.noi} buổi Nói mỗi ngày`, `${HAN_MUC.vip.viet} écrits et ${HAN_MUC.vip.noi} oraux corrigés par l'IA chaque jour`, `AI marking for ${HAN_MUC.vip.viet} texts and ${HAN_MUC.vip.noi} speaking sessions a day`),
     tr("Bài viết mẫu từ chính bài của bạn", "Version modèle de votre propre texte", "Model version of your own text"),
     tr("Tiến độ học tập: báo cáo tuần và câu cần sửa", "Ma progression : bilan hebdomadaire et erreurs à corriger", "Learning progress: weekly report and mistakes to fix"),
   ];

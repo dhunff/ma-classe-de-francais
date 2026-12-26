@@ -44,6 +44,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.112.4";
 import { CORS, json } from "../_shared/cors.ts";
 import { tranVip } from "../_shared/tranVip.ts";
+import { dungLuotAi, voiHoanLuot } from "../_shared/hanMucAi.ts";
 // @ts-ignore — JS thuần, cố ý không có khai báo kiểu
 import { kiemGoiY, kiemChamLuyen, gopDiemNhieuLuot, ganDiemGop } from "../_shared/goiYPE.js";
 // @ts-ignore — JS thuần, dùng chung với scripts/check-chamai.mjs
@@ -75,6 +76,7 @@ const MODEL_MAC_DINH = "gpt-6-luna";   // chủ dự án chọn 26/09 — rẻ n
    khoản thường, TÍNH CẢ lượt chấm bài thi thử; VIP không giới hạn (124).
    Đổi từ cửa sổ trượt 24 giờ sang ngày lịch vì « 3 lần/ngày » là thứ học sinh
    hiểu và đếm được; lượt mới mở lúc 0 giờ. */
+/* 26/12 (migration 326): hạn mức thật nằm ở ai_dung (tân thủ, tuần, ngày). Ba số dưới đây chỉ dùng khi database chưa có 326. */
 const HAN_MUC = 3;
 const CUA_SO_GIO = 24;
 const dauNgayVN = () => {
@@ -97,7 +99,7 @@ function nhacKhoa() {
   });
 }
 
-Deno.serve(async (req) => {
+Deno.serve(voiHoanLuot(async (req, luotAi) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json(405, { ok: false, ma: "SAI_PHUONG_THUC" });
 
@@ -161,6 +163,7 @@ Deno.serve(async (req) => {
 
   /* 17/12 (chủ dự án): AI chấm bài ở Luyện tập chỉ dành cho VIP (giáo viên vẫn dùng được). */
   if (luyenTap && !laVip && (u?.user?.app_metadata as any)?.role !== "prof") return json(403, { ok: false, ma: "CAN_VIP" });
+  const hanMucCu = async (): Promise<Response | null> => {
   if (!laVip && !vietLai && (daDung ?? 0) >= HAN_MUC) {
     /* Mã lỗi RIÊNG, không gộp vào "thử lại sau".
        "Thử lại sau" mời người ta bấm lại ngay, và lần bấm đó cũng hỏng. Giao
@@ -179,6 +182,8 @@ Deno.serve(async (req) => {
         thong_bao: `Bạn đã dùng hết ${HAN_MUC_VIET_LAI} lượt AI chấm bài viết lại hôm nay. Lượt mới mở lúc 0 giờ; gói VIP không giới hạn.` });
     }
   }
+  return null;
+  };
 
   /* ── Bài viết + đề bài, đọc từ database ──
      Lọc theo attempts.user_id NGAY TRONG câu truy vấn: service_role bỏ qua
@@ -246,6 +251,12 @@ Deno.serve(async (req) => {
     await ghiPhieu();
     return json(200, { ok: true, chinh_thuc: true, tong: 0, tong_toi_da: tongToiDa || 25 });
   }
+  /* Trừ lượt SAU mọi phép kiểm, ngay trước lời gọi AI: bài bỏ trống hay sai trình độ không tốn lượt. Nhiều câu
+     viết của cùng một lượt làm là MỘT lượt; xin chấm lại đúng câu đó thì là lượt mới. */
+  const cua = await dungLuotAi(admin, userId, "viet", luotAi, { khoa: vietLai ? undefined : String((ans as any).attempt_id), muc: vietLai ? undefined : String(idCauTraLoi) });
+  if (cua.chan) return cua.chan;
+  if (cua.cu) { const chan = await hanMucCu(); if (chan) return chan; }
+
   const copie = (vanPhieu ? vanPhieu + "\n\nBÀI VIẾT:\n" : "") + baiViet.slice(0, TRAN_KY_TU);
   /* Kiểm tra cố định (06/11): máy đếm từ theo luật DELF và đọc số từ đề yêu cầu. Đưa vào lời
      nhắc như một SỰ THẬT đã đo, để mô hình khỏi tự đếm (và đếm sai). */
@@ -343,6 +354,6 @@ Deno.serve(async (req) => {
     da_luu: !loiGhi,
     goi_y_id: dongGhi?.id ?? null,
     da_ghi_diem: daGhiDiem,
-    con_lai: Math.max(0, HAN_MUC - (daDung ?? 0) - 1),
+    con_lai: cua.con ?? Math.max(0, HAN_MUC - (daDung ?? 0) - 1),
   });
-});
+}));

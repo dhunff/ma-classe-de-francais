@@ -5,6 +5,8 @@ import { useT, tr } from "../../shared/i18n.jsx";
 import { taoDonMoMo, kiemDonMoMo } from "../../shared/momo.js";
 import { fmtPrice, paymentMemo, vietQrUrl } from "../../shared/access.js";
 import { supabase } from "../../storageShim.js";
+import { goiVip, noiDungCk } from "../../shared/vip.js";
+import { taiDanhMucGoi } from "../../shared/goiVipMay.js";
 import BangGiaVip from "./BangGiaVip.jsx";
 
 /* Modal mua bài tập.
@@ -41,8 +43,14 @@ function Row({ label, value, copyable, t }) {
 
 export default function PaymentModal({ ex, student, config, onClose, onUnlocked }) {
   const t = useT();
-  const memo = paymentMemo(student, ex.id);
-  const qr = vietQrUrl(config, ex.price, memo);
+  /* Mã gói VIP dài 5 đến 7 ký tự, paymentMemo chỉ giữ 6 ký tự cuối: gói VIP dùng noiDungCk (26/12). */
+  const memo = ex.laVip ? noiDungCk(student, ex.id) : paymentMemo(student, ex.id);
+  /* Bấm mua trước khi bảng giá máy chủ về thì ex.price còn là giá cũ: hỏi lại, để không ai trả thừa (26/12). */
+  const [gia, setGia] = useState(ex.price);
+  useEffect(() => {
+    if (ex.laVip && !ex.code) taiDanhMucGoi().then((co) => { if (co) setGia(goiVip("", false, ex.goi).price); });
+  }, [ex.laVip, ex.code, ex.goi]);
+  const qr = vietQrUrl(config, gia, memo);
   const [paid, setPaid] = useState(false);
   /* 25/12: gói VIP mở bảng giá trước, bấm đăng ký mới sang bước thanh toán. */
   const [xemGia, setXemGia] = useState(!!ex.laVip && !ex.thangTra);
@@ -55,7 +63,7 @@ export default function PaymentModal({ ex, student, config, onClose, onUnlocked 
     if (momo.dang) return;
     const cua = window.open("", "_blank");
     setMomo((m) => ({ ...m, dang: true, loi: "", ghiChu: "" }));
-    const r = await taoDonMoMo(window.location.origin + window.location.pathname);
+    const r = await taoDonMoMo(window.location.origin + window.location.pathname, ex.goi, ex.code);
     if (!r.ok) { cua?.close(); setMomo((m) => ({ ...m, dang: false, loi: r.thongBao })); return; }
     if (cua && !cua.closed) cua.location.href = r.payUrl; else window.location.href = r.payUrl;
     setMomo((m) => ({ ...m, dang: false, ma: r.ma }));
@@ -162,7 +170,7 @@ export default function PaymentModal({ ex, student, config, onClose, onUnlocked 
         <div className="px-5 py-4">
           <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <p className="m-0 text-sm font-bold text-ink">{ex.title}</p>
-            <p className="m-0 text-2xl font-extrabold tracking-tight text-primary">{fmtPrice(ex.price)}</p>
+            <p className="m-0 text-2xl font-extrabold tracking-tight text-primary">{fmtPrice(gia)}</p>
           </div>
 
           {ex.laVip && (
@@ -212,7 +220,7 @@ export default function PaymentModal({ ex, student, config, onClose, onUnlocked 
                   <Row label={t("pay.bank")} value={config.bank} t={t} />
                   <Row label={t("pay.account")} value={config.account} copyable t={t} />
                   {config.accountName && <Row label={t("pay.holder")} value={config.accountName} t={t} />}
-                  <Row label={t("pay.amount")} value={fmtPrice(ex.price)} t={t} />
+                  <Row label={t("pay.amount")} value={fmtPrice(gia)} t={t} />
                   <Row label={t("pay.memo")} value={memo} copyable t={t} />
                 </div>
                 <p className="m-0 rounded-md bg-danger-soft px-3 py-2.5 text-sm font-semibold text-danger">

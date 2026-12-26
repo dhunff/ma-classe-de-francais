@@ -1,5 +1,5 @@
 import { supabase } from "../storageShim.js";
-import { loiTranVip } from "./loiTranVip.js";
+import { loiHetTuan, loiTranVip } from "./loiTranVip.js";
 import { baoHetLuot } from "./HetLuot.jsx";
 
 /* Xin gợi ý chấm Production écrite từ AI.
@@ -40,14 +40,8 @@ const CAU = {
   KHONG_GOI_DUOC: "Không kết nối được tới máy chấm. Kiểm tra mạng rồi thử lại.",
 };
 
-/* Giờ thành câu chữ. `Math.ceil` chứ không `round`: nói "1 giờ nữa" cho một
-   khoảng còn 1 giờ 40 phút là hẹn sai, và người ta sẽ quay lại đúng lúc vẫn
-   chưa được. */
-const noiHetLuot = (d) => {
-  const gio = Number(d?.cua_so_gio) || 24;
-  void gio;
-  return `Bạn đã dùng hết ${d?.han_muc ?? 3} lượt AI chấm hôm nay. Lượt mới mở lúc 0 giờ; gói VIP tới 100 lượt AI/ngày.`;
-};
+const noiHetLuot = (d) => (d?.nguon ? loiHetTuan(d, true)
+  : `Bạn đã dùng hết ${d?.han_muc ?? 3} lượt AI chấm hôm nay. Lượt mới mở lúc 0 giờ; gói VIP có nhiều lượt hơn.`);
 
 /**
  * @returns {Promise<{ok:true, goiY, bo, model, daLuu, conLai}
@@ -68,11 +62,11 @@ export async function xinGoiYAI(answerId, rubric) {
     let than = null;
     try { than = await error.context?.json?.(); } catch { /* không đọc được thì thôi */ }
     const ma = than?.ma ?? "KHONG_RO";
-    if (ma === "HET_LUOT") baoHetLuot({ loai: "pe", hanMuc: than?.han_muc, cuaSoGio: than?.cua_so_gio });
+    if (ma === "HET_LUOT") baoHetLuot({ loai: "pe", hanMuc: than?.han_muc, cuaSoGio: than?.cua_so_gio, nguon: than?.nguon });
     return {
       ok: false,
       ma,
-      thongBao: ma === "HET_LUOT_VIP" ? loiTranVip() : ma === "HET_LUOT" ? noiHetLuot(than)
+      thongBao: ma === "HET_LUOT_VIP" ? loiTranVip(than) : ma === "HET_LUOT" ? noiHetLuot(than)
         : (CAU[ma] ?? than?.thong_bao ?? "Không xin được gợi ý. Thử lại sau ít phút."),
     };
   }
@@ -103,8 +97,8 @@ export async function xinNhanXetLuyen(attemptId, questionId, rubric) {
     let than = null;
     try { than = await error.context?.json?.(); } catch { /* không đọc được thì thôi */ }
     const ma = than?.ma ?? "KHONG_RO";
-    if (ma === "HET_LUOT") baoHetLuot({ loai: "pe", hanMuc: than?.han_muc, cuaSoGio: than?.cua_so_gio });
-    return { ok: false, ma, thongBao: ma === "HET_LUOT_VIP" ? loiTranVip() : ma === "HET_LUOT" ? noiHetLuot(than)
+    if (ma === "HET_LUOT") baoHetLuot({ loai: "pe", hanMuc: than?.han_muc, cuaSoGio: than?.cua_so_gio, nguon: than?.nguon });
+    return { ok: false, ma, thongBao: ma === "HET_LUOT_VIP" ? loiTranVip(than) : ma === "HET_LUOT" ? noiHetLuot(than)
       : (CAU[ma] ?? than?.thong_bao ?? "Chưa chấm được bài lúc này. Thử lại sau ít phút.") };
   }
   if (!data?.ok) return { ok: false, ma: data?.ma ?? "KHONG_RO", thongBao: CAU[data?.ma] ?? "Chưa chấm được bài." };
@@ -197,7 +191,7 @@ export async function chamVietLai(answerId, rubric, banMoi) {
     let than = null;
     try { than = await error.context?.json?.(); } catch { /* không đọc được thì thôi */ }
     const ma = than?.ma ?? "KHONG_RO";
-    return { ok: false, ma, thongBao: ma === "HET_LUOT_VIP" ? loiTranVip() : ma === "HET_LUOT" ? (than?.thong_bao ?? noiHetLuot(than))
+    return { ok: false, ma, thongBao: ma === "HET_LUOT_VIP" ? loiTranVip(than) : ma === "HET_LUOT" ? (than?.nguon ? loiHetTuan(than, true) : than?.thong_bao ?? noiHetLuot(than))
       : ma === "BAI_QUA_DAI" ? "Bài quá dài để chấm." : (CAU[ma] ?? than?.thong_bao ?? "Chưa chấm được bài lúc này. Thử lại sau ít phút.") };
   }
   if (!data?.ok || !data?.viet_lai) return { ok: false, ma: data?.ma ?? "CHUA_HO_TRO", thongBao: CAU[data?.ma] ?? "Máy chấm chưa nhận chế độ viết lại. Tải lại trang (Ctrl+F5) rồi thử lại." };

@@ -5,6 +5,7 @@ import Topbar from "./Topbar.jsx";
 import NenHoc from "./NenHoc.jsx";
 import { titleKeyFor } from "./navItems.js";
 import { LeonTheoTrang } from "../shared/leon.jsx";
+import { taiDanhMucGoi } from "../shared/goiVipMay.js";
 import CuaHetLuot from "../shared/HetLuot.jsx";
 import KetQuaMoMo from "../shared/KetQuaMoMo.jsx";
 
@@ -50,6 +51,8 @@ export default function AppLayout({
   /* Chốt chặn (09/10): thư viện nào đặt overflow nội tuyến lên <main> (Joyride
      từng làm vậy) thì gỡ ra khi đổi trang, để trang không bị khoá cuộn mãi. */
   const mainRef = useRef(null);
+  /* Giá gói VIP đọc từ bảng vip_goi (326) ngay khi mở vỏ app, trước khi ai bấm mua. */
+  useEffect(() => { taiDanhMucGoi(); }, []);
   useEffect(() => { if (mainRef.current?.style.overflow) mainRef.current.style.overflow = ""; }, [location.pathname]);
 
   const titleKey = titleKeyFor(location.pathname);

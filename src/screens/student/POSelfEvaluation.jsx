@@ -3,7 +3,7 @@ import { Mic, Loader2, CheckCircle2, AlertTriangle, Info } from "lucide-react";
 import { supabase } from "../../storageShim.js";
 import { dsBaiNoi, duongNghe } from "../../shared/baiNoi.js";
 import { GRILLE_PO, mucCuaTieuChi } from "../../../supabase/functions/_shared/grillePO.js";
-import { loiTranVip } from "../../shared/loiTranVip.js";
+import { loiHetTuan, loiTranVip } from "../../shared/loiTranVip.js";
 import { tr } from "../../shared/i18n.jsx";
 import { KhoiTroiChay } from "../exam/GhiAmBaiNoi.jsx";
 import { BaiVietCoLoi } from "../practice/LoiVietAI.jsx";
@@ -25,6 +25,7 @@ export default function POSelfEvaluation({ po, exerciseId, consigne, onXong }) {
   const [banGhi, setBanGhi] = useState(null);
   const [ai, setAi] = useState(po.aiGoiY ?? null);
   const [aiTT, setAiTT] = useState(null);
+  const [aiKq, setAiKq] = useState(null); // phản hồi lỗi: hết lượt thì cần biết hạn mức nào
   const [luu, setLuu] = useState(null);
 
   useEffect(() => {
@@ -43,7 +44,7 @@ export default function POSelfEvaluation({ po, exerciseId, consigne, onXong }) {
     const { data, error } = await supabase.functions.invoke("cham-po", { body: { attemptId: po.attemptId } });
     let kq = data;
     if (error && error.context?.json) kq = await error.context.json().catch(() => null);
-    if (kq?.ok) { setAi(kq.goi_y); setAiTT(null); } else setAiTT(kq?.ma || "loi");
+    if (kq?.ok) { setAi(kq.goi_y); setAiTT(null); } else { setAiKq(kq); setAiTT(kq?.ma || "loi"); }
   };
 
   const ghi = async () => {
@@ -55,8 +56,8 @@ export default function POSelfEvaluation({ po, exerciseId, consigne, onXong }) {
   };
 
   const LOI_AI = {
-    HET_LUOT_VIP: loiTranVip(),
-    HET_LUOT: tr("Hết lượt AI gợi ý hôm nay (6 lượt / 24 giờ). VIP tới 100 lượt AI/ngày.", "Plus de suggestions IA aujourd'hui (6 / 24 h).", "No AI suggestions left today (6 per 24 h)."),
+    HET_LUOT_VIP: loiTranVip(aiKq),
+    HET_LUOT: aiKq?.nguon ? loiHetTuan(aiKq, false) : tr("Hết lượt AI gợi ý hôm nay (6 lượt / 24 giờ). Gói VIP có nhiều lượt hơn.", "Plus de suggestions IA aujourd'hui (6 / 24 h).", "No AI suggestions left today (6 per 24 h)."),
     CHUA_CO_BAN_GHI: tr("Chưa có bản ghi âm nào cho phần nói này.", "Aucun enregistrement pour cet oral.", "No recording for this speaking part."),
     KHONG_NGHE_RO: tr("AI không nghe ra lời nói nào trong bản ghi.", "L'IA n'entend aucune parole.", "The AI couldn't hear any speech."),
     DINH_DANG_KHONG_HO_TRO: tr("Định dạng ghi âm này (thường từ Firefox) AI chưa đọc được.", "Format non pris en charge.", "Unsupported recording format."),

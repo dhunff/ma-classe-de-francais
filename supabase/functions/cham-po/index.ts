@@ -37,6 +37,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.112.4";
 import { CORS, json } from "../_shared/cors.ts";
 import { tranVip } from "../_shared/tranVip.ts";
+import { dungLuotAi, voiHoanLuot } from "../_shared/hanMucAi.ts";
 import { GRILLE_PO, mucCuaTieuChi } from "../_shared/grillePO.js";
 // @ts-ignore — JS thuần, dùng chung với scripts/check-champo.mjs
 import { gopDiemPO } from "../_shared/gopDiemPO.js";
@@ -51,11 +52,11 @@ import { chepLuotThieu } from "../_shared/chepLuot.ts";
 import { locLoi, locTuNhien, LENH_TU_NHIEN } from "../_shared/loiViet.js";
 
 const KHO = "bai-noi";
-const HAN_MUC = 6;
+const HAN_MUC = 6; // chỉ dùng khi database chưa có migration 326
 const TRAN_BYTE = 25 * 1024 * 1024;
 const DUOI_NHAN = /\.(webm|mp3|mp4|m4a|wav|mpeg|mpga)$/i;
 
-Deno.serve(async (req) => {
+Deno.serve(voiHoanLuot(async (req, luotAi) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json(405, { ok: false, ma: "SAI_PHUONG_THUC" });
   const KHOA = Deno.env.get("OPENAI_API_KEY");
@@ -93,8 +94,13 @@ Deno.serve(async (req) => {
   const laVip = !!hs?.vip_den && new Date(hs.vip_den).getTime() > Date.now();
   const { count: daDung } = await admin.from("po_cham").select("attempt_id", { count: "exact", head: true })
     .eq("user_id", userId).gte("ai_luc", new Date(Date.now() - 24 * 3600_000).toISOString());
-  if (!laVip && (daDung ?? 0) >= HAN_MUC) return json(429, { ok: false, ma: "HET_LUOT", han_muc: HAN_MUC });
-  if (laVip) { const tran = await tranVip(admin, userId, "cham-po"); if (tran) return tran; }
+  /* Cùng khoá với giam-khao: đối đáp trong phòng thi rồi chấm bài đó là MỘT buổi Nói (26/12). */
+  const cua = await dungLuotAi(admin, userId, "noi", luotAi, { khoa: attemptId });
+  if (cua.chan) return cua.chan;
+  if (cua.cu) {
+    if (!laVip && (daDung ?? 0) >= HAN_MUC) return json(429, { ok: false, ma: "HET_LUOT", han_muc: HAN_MUC });
+    if (laVip) { const tran = await tranVip(admin, userId, "cham-po"); if (tran) return tran; }
+  }
 
   const { data: att } = await admin.from("attempts").select("exam_id, exercise_id").eq("id", attemptId).maybeSingle();
   if (!att?.exam_id) return json(404, { ok: false, ma: "KHONG_THAY_BAI_NOI" });
@@ -261,4 +267,4 @@ Deno.serve(async (req) => {
   };
   await admin.from("po_cham").update({ ai_goi_y: goiY, ai_luc: new Date().toISOString() }).eq("attempt_id", attemptId);
   return json(200, { ok: true, goi_y: goiY, diem: await ghiDiem(goiY) });
-});
+}));
