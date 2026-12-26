@@ -21,6 +21,9 @@ ca("một nguồn dữ liệu hỏng không làm kẹt màn chờ", /Promise\.al
 
 ca("mạng đứng vẫn vào được trang", /setTimeout\(\(\) => setLoading\(false\), \d+\)/.test(app));
 
+const hoi = app.match(/const hen = setTimeout\(\(\) => \{\s*if \(cancelled\)[\s\S]*?\}, \d+\);/)?.[0] ?? "";
+ca("kiểm tra đăng nhập treo vẫn vào được trang, không xoá phiên đã lưu", hoi.includes("setAuthChecked(true)") && hoi.includes("setSessionRaw(saved)") && !hoi.includes("removeItem"));
+
 const tb = doc("src/layout/Sidebar.jsx");
 ca("mục đang chọn: nền trắng, chữ xanh đậm trên cùng một thẻ", /isActive \? "bg-white font-bold text-\[#1E3A8A\]/.test(tb));
 ca("mục menu không chuyển màu dần", (() => { const m = tb.slice(tb.indexOf("active:scale-[0.98]"), tb.indexOf("<Label expanded")); return m.length > 500 && !/transition-colors|transition-\[[^\]]*color/.test(m); })());

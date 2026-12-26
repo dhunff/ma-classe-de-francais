@@ -172,9 +172,23 @@ function AppInner() {
        mật khẩu quay về: cả hai đều rơi xuống trang với token trên URL, được
        supabase-js nuốt vào rồi dựng thành phiên. Chỉ đọc localStorage thì
        người đăng nhập bằng Google quay lại và thấy màn đăng nhập trắng. */
+    /* Hỏi phiên có thể TREO (đang làm mới mã đăng nhập mà mạng đứng: không xong, không lỗi). Quá 4 giây thì mở bằng
+       phiên lưu trên máy, không có thì ra trang đăng nhập (26/12). KHÔNG xoá phiên lưu ở đây: chưa biết nó hỏng. Phiên này
+       chỉ quyết định vẽ gì, dữ liệu vẫn do máy chủ giữ; khi getSession trả lời thì đoạn dưới đặt lại cho đúng. */
+    let moTam = false;
+    const hen = setTimeout(() => {
+      if (cancelled) return;
+      try {
+        const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+        if (saved?.role) { moTam = true; setSessionRaw(saved); }
+      } catch {}
+      setAuthChecked(true);
+    }, 4000);
+
     (async () => {
       try {
         const { data } = await supabase.auth.getSession();
+        clearTimeout(hen);
         if (cancelled) return;
         if (data?.session?.user) {
           setSession(resolveRole(data.session.user, accounts));
@@ -185,8 +199,12 @@ function AppInner() {
         const saved = JSON.parse(raw);
         if (saved.role === "prof") setSessionRaw(saved);
         else if (saved.role === "eleve" && accounts.some((a) => a.name === saved.name)) setSessionRaw(saved);
-        else localStorage.removeItem(SESSION_KEY);
+        else {
+          localStorage.removeItem(SESSION_KEY);
+          if (moTam) setSessionRaw(null);
+        }
       } catch {} finally {
+        clearTimeout(hen);
         if (!cancelled) setAuthChecked(true);
       }
     })();
@@ -204,7 +222,7 @@ function AppInner() {
       }
     });
 
-    return () => { cancelled = true; sub?.subscription?.unsubscribe(); };
+    return () => { cancelled = true; clearTimeout(hen); sub?.subscription?.unsubscribe(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading]);
 
