@@ -122,13 +122,28 @@ export default function PaymentModal({ ex, student, config, onClose, onUnlocked 
     return () => { cancelled = true; clearInterval(id); };
   }, [paid, student, ex.id, onUnlocked, onClose, ex, vipLucMo]);
 
+  /* Chuyển khoản có mã QR: từ md trở lên chia hai cột (26/12) để cả hộp nằm gọn trong màn laptop cao 900px. */
+  const haiCot = !!qr && !(ex.laVip && cach === "momo");
+  const trangThai = paid ? (
+    <p role="status" className="m-0 flex items-center gap-2 rounded-md bg-ok-soft px-3 py-2.5 text-sm font-bold text-ok">
+      <CheckCircle2 size={18} className="shrink-0" />
+      {ex.laVip ? t("vip.unlocked") : t("pay.unlocked")}
+    </p>
+  ) : ex.laVip && cach === "momo" && !momo.ma ? null : (
+    /* Webhook SePay ghi quyền ngay khi tiền về, nên câu chữ nói đúng thứ đang xảy ra: máy đang chờ, không phải người. */
+    <p role="status" className="m-0 flex items-center gap-2 rounded-md bg-primary-soft px-3 py-2.5 text-sm font-semibold text-primary">
+      <Loader2 size={16} className="mcf-spin shrink-0" />
+      {t("pay.waiting")}
+    </p>
+  );
+
   return createPortal(
     <div className="mcf-float fixed inset-0 z-[9999] flex items-start justify-center overflow-y-auto bg-ink/50 p-4"
       onClick={onClose} role="dialog" aria-modal="true" aria-label={ex.laVip ? ex.title : t("pay.title")}>
       {xemGia ? <BangGiaVip onDangKy={() => setXemGia(false)} onClose={onClose} /> : (
       <div onClick={(e) => e.stopPropagation()}
-        className="my-auto w-full max-w-md rounded-3xl border border-solid border-line bg-surface shadow-md">
-        <div className="flex items-center justify-between gap-3 border-0 border-b border-solid border-line px-5 py-4">
+        className={`mcf-scroll my-auto max-h-[90vh] w-full overflow-y-auto rounded-3xl border border-solid border-line bg-surface shadow-md ${haiCot ? "max-w-md md:max-w-3xl" : "max-w-md"}`}>
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-0 border-b border-solid border-line bg-surface px-5 py-3">
           <div className="flex min-w-0 items-center gap-2">
             {ex.laVip && !ex.thangTra && !paid && (
               <button type="button" onClick={() => setXemGia(true)} aria-label={tr("Xem lại bảng giá", "Revoir le tarif", "Back to pricing")}
@@ -145,8 +160,10 @@ export default function PaymentModal({ ex, student, config, onClose, onUnlocked 
         </div>
 
         <div className="px-5 py-4">
-          <p className="mb-1 text-sm font-bold text-ink">{ex.title}</p>
-          <p className="mb-4 text-2xl font-extrabold tracking-tight text-primary">{fmtPrice(ex.price)}</p>
+          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <p className="m-0 text-sm font-bold text-ink">{ex.title}</p>
+            <p className="m-0 text-2xl font-extrabold tracking-tight text-primary">{fmtPrice(ex.price)}</p>
+          </div>
 
           {ex.laVip && (
             <div role="tablist" aria-label={tr("Cách thanh toán", "Moyen de paiement", "Payment method")} className="mb-4 grid grid-cols-2 gap-1 rounded-xl bg-surface2 p-1">
@@ -180,44 +197,33 @@ export default function PaymentModal({ ex, student, config, onClose, onUnlocked 
           ) : !qr ? (
             <p className="rounded-md bg-warn-soft px-3 py-2.5 text-sm text-warn">{t("pay.no_config")}</p>
           ) : (
-            <>
-              <p className="mb-3 text-sm text-soft">{t("pay.scan")}</p>
+            <div className="mb-3 grid gap-4 md:grid-cols-[264px_minmax(0,1fr)] md:gap-6">
               {/* 14/10: căn giữa. Preflight tắt nên <img> vẫn là inline và
                   mx-auto không có tác dụng: mã QR dạt sang trái. Bọc trong khung flex. */}
-              <div className="mb-4 flex justify-center">
+              <div className="flex flex-col items-center gap-3">
                 <div className="rounded-2xl border border-solid border-line bg-white p-3 shadow-sm">
                   <img src={qr} alt={t("pay.scan")} width={240} height={240}
                     className="block h-auto w-[min(240px,70vw)]" />
                 </div>
+                <p className="m-0 text-sm leading-snug text-soft">{t("pay.scan")}</p>
               </div>
-
-              <div className="mb-3">
-                <Row label={t("pay.bank")} value={config.bank} t={t} />
-                <Row label={t("pay.account")} value={config.account} copyable t={t} />
-                {config.accountName && <Row label={t("pay.holder")} value={config.accountName} t={t} />}
-                <Row label={t("pay.amount")} value={fmtPrice(ex.price)} t={t} />
-                <Row label={t("pay.memo")} value={memo} copyable t={t} />
+              <div className="flex min-w-0 flex-col gap-3">
+                <div>
+                  <Row label={t("pay.bank")} value={config.bank} t={t} />
+                  <Row label={t("pay.account")} value={config.account} copyable t={t} />
+                  {config.accountName && <Row label={t("pay.holder")} value={config.accountName} t={t} />}
+                  <Row label={t("pay.amount")} value={fmtPrice(ex.price)} t={t} />
+                  <Row label={t("pay.memo")} value={memo} copyable t={t} />
+                </div>
+                <p className="m-0 rounded-md bg-danger-soft px-3 py-2.5 text-sm font-semibold text-danger">
+                  {t("pay.memo_warning")}
+                </p>
+                {trangThai}
               </div>
-
-              <p className="mb-3 rounded-md bg-danger-soft px-3 py-2.5 text-sm font-semibold text-danger">
-                {t("pay.memo_warning")}
-              </p>
-            </>
+            </div>
           )}
 
-          {/* Trạng thái chờ. Webhook SePay ghi quyền ngay khi tiền về, nên câu
-              chữ nói đúng thứ đang xảy ra: máy đang chờ, không phải người. */}
-          {paid ? (
-            <p role="status" className="flex items-center gap-2 rounded-md bg-ok-soft px-3 py-3 text-sm font-bold text-ok">
-              <CheckCircle2 size={18} className="shrink-0" />
-              {ex.laVip ? t("vip.unlocked") : t("pay.unlocked")}
-            </p>
-          ) : ex.laVip && cach === "momo" && !momo.ma ? null : (
-            <p role="status" className="flex items-center gap-2 rounded-md bg-primary-soft px-3 py-3 text-sm font-semibold text-primary">
-              <Loader2 size={16} className="mcf-spin shrink-0" />
-              {t("pay.waiting")}
-            </p>
-          )}
+          {!haiCot && trangThai}
 
           {!(ex.laVip && cach === "momo") && (
             <p className="mt-3 flex items-start gap-2 rounded-md bg-surface2 px-3 py-2.5 text-sm leading-relaxed text-soft">

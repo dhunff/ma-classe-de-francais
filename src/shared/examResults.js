@@ -211,7 +211,7 @@ export async function loadMyExamResults() {
         /* TCF (14/11): Viết, Nói chấm bằng cham-tcf; `tcfCham` = phiếu đã lưu (null = chưa chấm). */
         laTcf: thongTinDe?.level === "TCF" || thongTinDe?.level === "TCF_TP",
         attemptDau: rs[0]?.id ?? null,
-        tcfCham: rs.map((r) => tcfTheoAttempt[r.id]).find((x) => x?.ket_qua) ?? null,
+        tcfCham: rs.map((r) => tcfTheoAttempt[r.id]).find((x) => x?.ket_qua || x?.diem != null) ?? null,
         /* Câu trả lời ngắn AI chấm (lô 43): câu hỏi, bài làm, điểm, nhận xét, đáp án mẫu. */
         cauNgan: rs.flatMap((r) => nganTheoAttempt[r.id] ?? [])
           .sort((a, b) => (a.questions?.ord ?? 0) - (b.questions?.ord ?? 0))

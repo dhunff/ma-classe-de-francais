@@ -27,7 +27,7 @@ function LuotCuaToi({ l, dang, tai, onNghe }) {
   return (
     <li className="ml-6 min-w-0 rounded-2xl bg-primary-soft p-3 sm:ml-10">
       <div className="flex min-h-8 items-center justify-between gap-2">
-        <span className="text-xs font-extrabold text-primary">{tr("Bạn", "Vous", "You")}</span>
+        <span className="text-xs font-extrabold text-primary">{tr("Bạn", "Vous", "You")}{l.go && <span className="font-bold text-soft"> ({tr("gõ bàn phím", "au clavier", "typed")})</span>}</span>
         {l.tep && (
           <button type="button" onClick={onNghe} data-nghe-luot
             className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border-0 bg-surface px-3 font-sans text-xs font-bold text-primary hover:bg-primary hover:text-on-primary">
@@ -87,6 +87,7 @@ export default function KichBanNoi({ cap, kichBan, loi, tuNhien, nghe = duongNgh
   return (
     <div data-kich-ban className="grid gap-4">
       {hong && <p role="alert" className="m-0 rounded-xl bg-warn-soft p-3 text-sm font-semibold text-warn">{tr("Chưa mở được bản ghi của lượt này. Thử lại sau, hoặc nghe bản ghi cả buổi.", "Enregistrement indisponible. Réessayez plus tard ou écoutez l'enregistrement complet.", "Can't open this recording. Try again later or play the full one.")}</p>}
+      {phan.some((p) => p.luot.some((l) => l.go)) && <p data-bao-go className="m-0 rounded-xl bg-surface2 p-3 text-sm text-ink">{tr("Bạn trả lời bằng bàn phím nên phần phát âm chưa được chấm thật. Muốn biết phát âm, hãy thi lại phần Nói với micro.", "Vous avez répondu au clavier : la prononciation n'a pas pu être évaluée. Repassez l'oral avec un micro pour la travailler.", "You typed your answers, so pronunciation wasn't really graded. Retake the speaking part with a mic to check it.")}</p>}
       {phan.map((p) => (
         <section key={p.so}>
           <h4 lang="fr" className="m-0 text-sm font-extrabold text-ink">{tenPhan(cap, p.so)}</h4>

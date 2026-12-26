@@ -654,7 +654,7 @@ function AudioGioiHan({ src, attemptId, questionId, luot = 2, xemThu = false, go
    22/12 (Phần 3, theo chủ dự án): thanh trên gọn (thoát, đồng hồ đổi màu, âm lượng, bút nhiều
    màu, đổi bố cục, « Aa »), chia đôi màn hình cho Đọc và Viết, bản đồ câu cố định ở đáy có cờ
    « Xem lại », hộp nộp phần liệt kê câu chưa làm và câu đánh dấu. Công cụ ở congCuThi.jsx. */
-export function PhanThi({ section, attemptId, attemptTheoBai = {}, answers, setAnswers, onDone, onBlur, onDoiBai, examId, onThoat, xemThu = false, khongGio = false, tenDe = "", cheDo = "thuong", liemChinh = null, apiGiamKhao, luuTep, khoLuot }) {
+export function PhanThi({ section, attemptId, attemptTheoBai = {}, answers, setAnswers, onDone, onBlur, onDoiBai, examId, onThoat, xemThu = false, khongGio = false, khongMic = false, tenDe = "", cheDo = "thuong", liemChinh = null, apiGiamKhao, luuTep, khoLuot }) {
   /* Phần nói: đồng hồ = thời gian thi + thời gian chuẩn bị (13/10, bocTham). */
   const phutChuanBi = section.code === "PO" ? Number((section.exercises ?? [section.exercise])[0]?.bocTham?.chuanBi) || 0 : 0;
   const tongPhut = section.minutes + phutChuanBi;
@@ -1299,7 +1299,7 @@ export function PhanThi({ section, attemptId, attemptTheoBai = {}, answers, setA
       {phongNoi ? (
         <div className={manRong ? "mcf-scroll flex min-h-0 flex-1 flex-col overflow-y-auto" : ""}>
           <OralExamStageController key={ex.id} ex={ex} cap={ex.level} khoa={`${examId}:${ex.id}`} examId={examId} attemptId={attemptTheoBai[ex.id] ?? attemptId}
-            xemThu={xemThu} giamSat={cheDo === "cuc_cang"} khongGio={khongGio} onGio={setGioNoi} nopRef={nopNoiRef} onHet={() => nopNgay(true)} zoom={zoom}
+            xemThu={xemThu} giamSat={cheDo === "cuc_cang"} khongGio={khongGio} khongMic={khongMic} onGio={setGioNoi} nopRef={nopNoiRef} onHet={() => nopNgay(true)} zoom={zoom}
             doRong={doRong} setDoRong={(v, luu) => { if (luu) { setChiaTam(null); setCfg({ chia: v }); } else setChiaTam(v); }}
             tenDe={tenDe}
             {...(apiGiamKhao ? { api: apiGiamKhao } : {})} {...(luuTep ? { luuTep } : {})} {...(khoLuot ? { khoLuot } : {})} />
@@ -1735,6 +1735,8 @@ export default function ExamMode({ name, loai = "delf", gioiThieu = null }) {
   const [kyNangLe, setKyNangLe] = useState(null);
   const [cheDo, setCheDo] = useState("thuong");
   const [khongGio, setKhongGio] = useState(false);
+  /* 26/12: vào thi không cần mic (chỉ Thi tiêu chuẩn): phần Nói mở sẵn ở chế độ gõ chữ. */
+  const [khongMic, setKhongMic] = useState(false);
   /* Báo cáo liêm chính của lượt đang làm: số lần rời tab, thoát toàn màn hình, bị tự nộp. */
   const [suCo, setSuCo] = useState({ roi_tab: 0, thoat_toan_man: 0, tu_nop: 0, giay_roi: 0, su_co_ngan: 0 });
   const cang = cheDo === "cuc_cang";
@@ -1778,7 +1780,7 @@ export default function ExamMode({ name, loai = "delf", gioiThieu = null }) {
 
   /* Trả về CHUỖI LỖI nếu không mở được, để hộp cảnh báo hiện tại chỗ. Lượt
      bị trừ ở máy chủ ngay đây; không có lượt thì không vào được bài. */
-  const batDau = async ({ kyNang = null, cheDo: cd = "thuong", khongGio: kg = false } = {}) => {
+  const batDau = async ({ kyNang = null, cheDo: cd = "thuong", khongGio: kg = false, khongMic: km = false } = {}) => {
     let { data, error } = await supabase.rpc("bat_dau_thi", { p_exam_id: paper?.id ?? null, p_ky_nang: kyNang, p_che_do: cd });
     /* Database chưa có migration 304 (PGRST202: không có hàm ba tham số). Thi cả đề lùi về hàm cũ;
        thi lẻ thì KHÔNG lùi, vì hàm cũ sẽ trừ lượt, trái luật « thi lẻ miễn phí lượt ». */
@@ -1792,7 +1794,7 @@ export default function ExamMode({ name, loai = "delf", gioiThieu = null }) {
       ? tr("Bạn đã dùng hết 2 lượt thi hôm nay. Hãy quay lại vào ngày mai.", "Vous avez utilisé vos 2 essais d'aujourd'hui. Revenez demain.", "You've used today's 2 attempts. Come back tomorrow.")
       : tr("Không mở được bài thi. Hãy đăng nhập lại.", "Impossible d'ouvrir l'examen. Reconnectez-vous.", "Couldn't open the exam. Please sign in again.");
     luotId.current = data.luot_id;
-    setKyNangLe(kyNang); setCheDo(cd); setKhongGio(!!kyNang && cd !== "cuc_cang" && kg);
+    setKyNangLe(kyNang); setCheDo(cd); setKhongGio(!!kyNang && cd !== "cuc_cang" && kg); setKhongMic(cd !== "cuc_cang" && km);
     setSuCo({ roi_tab: 0, thoat_toan_man: 0, tu_nop: 0, giay_roi: 0, su_co_ngan: 0 });
     suKienRef.current = []; demRoi.current = 0;
     daNopIdx.current = -1;
@@ -2147,7 +2149,7 @@ export default function ExamMode({ name, loai = "delf", gioiThieu = null }) {
       answers={answers} setAnswers={setAnswers} onDone={xongPhan}
       onDoiBai={setBaiHienTai}
       onThoat={() => setHopThoat(true)}
-      khongGio={khongGio} tenDe={paper?.title} cheDo={cheDo}
+      khongGio={khongGio} khongMic={khongMic} tenDe={paper?.title} cheDo={cheDo}
       liemChinh={cang ? (
         /* Pill Liêm chính ở giữa thanh trên (22/12, Phần 3), cạnh đồng hồ. */
         <div className="hidden items-center gap-1.5 rounded-full border border-solid border-line bg-surface px-2.5 py-1 font-sans text-[11px] font-extrabold text-ink sm:flex" role="status"

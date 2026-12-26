@@ -73,6 +73,23 @@ import { LeonChucMung } from './shared/leon.jsx'
 /* App.jsx chỉ còn ba việc: giữ state phiên + dữ liệu, định tuyến, và bắt lỗi.
    Mọi màn hình nằm ở src/screens/, mọi thứ dùng chung ở src/shared/. */
 /* ================= Root ================= */
+/* Màn chờ của mọi trang trong vỏ app. Quá 10 giây (mạng yếu, máy chủ không đáp) thì có nút tải lại, không để người
+   dùng ngồi trước một dòng chữ vô hạn. */
+function ManCho({ chu }) {
+  const [lau, setLau] = useState(false);
+  useEffect(() => { const h = setTimeout(() => setLau(true), 10000); return () => clearTimeout(h); }, []);
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center gap-3.5 bg-bg p-6 text-center">
+      <img src="/logo-fracile.webp" alt="FRACILE" width={72} height={72} className="object-contain" />
+      <p role="status" className="m-0 text-base font-bold text-ink">{chu}</p>
+      {lau && <>
+        <p className="m-0 text-[15px] text-soft">{tr("Trang tải lâu hơn bình thường. Kiểm tra mạng rồi tải lại.", "Le chargement est plus long que d'habitude. Vérifiez la connexion, puis rechargez.", "This is taking longer than usual. Check your connection, then reload.")}</p>
+        <button type="button" onClick={() => window.location.reload()} className="cursor-pointer rounded-full border-0 bg-primary px-6 py-3 font-sans text-[15px] font-bold text-on-primary">{tr("Tải lại trang", "Recharger la page", "Reload the page")}</button>
+      </>}
+    </div>
+  );
+}
+
 const SESSION_KEY = "mcf-session";
 const THEME_KEY = "mcf-theme";
 
@@ -112,16 +129,21 @@ function AppInner() {
     /* Bài nộp đọc qua loadSubmissions(): nó gộp bảng `submissions` với blob cũ
        trong giai đoạn chuyển tiếp, và RLS lo phần phạm vi — học sinh chỉ nhận
        dòng của mình, giáo viên nhận tất. Xem shared/submissions.js. */
-    const [ex, sub, ac, cl] = await Promise.all([
+    /* allSettled (26/12): một nguồn đọc hỏng thì ba nguồn kia vẫn dùng được. Promise.all ném lỗi là setLoading(false)
+       không bao giờ chạy, trang kẹt ở « Đang tải… » mãi. Nguồn hỏng giữ dữ liệu đang có, không ghi đè bằng rỗng. */
+    const [ex, sub, ac, cl] = (await Promise.allSettled([
       loadAssignments(), loadSubmissions(), loadRoster(), load("mcf-classes", []),
-    ]);
-    const cleanEx = (Array.isArray(ex) ? ex : []).map((e) => ({
+    ])).map((r) => (r.status === "fulfilled" ? r.value : undefined));
+    if (ex !== undefined) setExercises((Array.isArray(ex) ? ex : []).map((e) => ({
       ...e,
       questions: Array.isArray(e.questions) ? e.questions : [],
       level: e.level || "B1",
       title: e.title || "(Sans titre)",
-    }));
-    setExercises(cleanEx); setSubmissions(Array.isArray(sub) ? sub : []); setAccounts(Array.isArray(ac) ? ac : []); setClasses(Array.isArray(cl) ? cl : []); setLoading(false);
+    })));
+    if (sub !== undefined) setSubmissions(Array.isArray(sub) ? sub : []);
+    if (ac !== undefined) setAccounts(Array.isArray(ac) ? ac : []);
+    if (cl !== undefined) setClasses(Array.isArray(cl) ? cl : []);
+    setLoading(false);
   }, []);
   useEffect(() => { refresh(); }, [refresh]);
 
@@ -215,7 +237,7 @@ function AppInner() {
     const laNguPhap = duong === "/" || ["/ngu-phap", "/grille-delf", "/lich-thi-delf", "/faq", "/dieu-khoan", "/bao-mat"].some((d) => duong.startsWith(d));
     return (
       <div className={"mcf-root" + (dark ? " mcf-dark" : "")}>
-        {laNguPhap ? <KhungXuongCongKhai /> : <p className="p-8 text-center text-soft">{t("loading")}</p>}
+        {laNguPhap ? <KhungXuongCongKhai /> : <ManCho chu={t("loading")} />}
       </div>
     );
   }

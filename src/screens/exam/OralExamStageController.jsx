@@ -90,7 +90,7 @@ function GiayNhapNoi({ chu, setChu, cao }) {
   );
 }
 
-export default function OralExamStageController({ ex, cap, khoa, examId, attemptId, xemThu = false, giamSat = false, khongGio = false, onGio, nopRef, onHet, tenDe = "", zoom, doRong, setDoRong, api = goiMacDinh, luuTep, khoLuot }) {
+export default function OralExamStageController({ ex, cap, khoa, examId, attemptId, xemThu = false, giamSat = false, khongGio = false, khongMic = false, onGio, nopRef, onHet, tenDe = "", zoom, doRong, setDoRong, api = goiMacDinh, luuTep, khoLuot }) {
   const bt = ex.bocTham;
   const kh = useMemo(() => lapKeHoach(cap, bt), [cap, bt]);
   const k = khoaBoc(khoa);
@@ -151,10 +151,13 @@ export default function OralExamStageController({ ex, cap, khoa, examId, attempt
   const stRef = useRef(st); stRef.current = st;
   const daBu = useRef(new Set());
   const guiBu = () => Promise.all(Object.entries(stRef.current.phien ?? {}).map(async ([so, p]) => {
-    const tu = p.luot?.findIndex((l) => l.cb) ?? -1, tep = tu < 0 ? [] : p.luot.slice(tu).filter((l) => l.ai === "hs").map((l) => l.tep ?? null);
-    if (!tep.length || daBu.current.has(so) || !attemptId || xemThu) return;
+    const tu = p.luot?.findIndex((l) => l.cb) ?? -1, hs = tu < 0 ? [] : p.luot.slice(tu).filter((l) => l.ai === "hs");
+    /* Lượt gõ (26/12) đi riêng ở `chu`, `tep` chỉ có tên tệp. Không có tệp nào thì gửi [] : máy chủ bản cũ sẽ từ
+       chối, thay vì ghi các lượt gõ thành « im lặng ». */
+    const go = hs.some((l) => l.go), tep = go && !hs.some((l) => l.tep) ? [] : hs.map((l) => l.tep ?? null);
+    if (!hs.length || daBu.current.has(so) || !attemptId || xemThu) return;
     const q = phanSo(kh, Number(so));
-    const kq = await api({ viec: "bu", attemptId, phan: Number(so), tu: p.luot.slice(0, tu).filter((l) => l.ai === "hs").length, tep, ...(q.the ? { the: stRef.current.the } : q.bt == null ? {} : { ma: stRef.current.chon[q.bt] }) }).catch(() => null);
+    const kq = await api({ viec: "bu", attemptId, phan: Number(so), tu: p.luot.slice(0, tu).filter((l) => l.ai === "hs").length, tep, ...(go ? { chu: hs.map((l) => (l.go ? l.chu : null)) } : {}), ...(q.the ? { the: stRef.current.the } : q.bt == null ? {} : { ma: stRef.current.chon[q.bt] }) }).catch(() => null);
     if (kq?.ok) daBu.current.add(so);
   }));
   const [luu, setLuu] = useState("");   // "" · dang · loi
@@ -326,7 +329,7 @@ export default function OralExamStageController({ ex, cap, khoa, examId, attempt
   const nhanTiep = sau?.loai === "xong" ? tr("Kết thúc phần thi Nói", "Terminer l'épreuve orale", "Finish the speaking exam") : `${tr("Sang", "Passer à", "Go to")} ${sau?.phan.length ? tenPhan(phanSo(kh, sau.phan[0])) : ""}`;
   const phaiNoi = () => (
     <div className="grid gap-4">
-      <BanGiamKhao key={`${st.attempt ?? ""}:${phan.so}`} phan={phan} ten={tenPhan(phan)} con={con} giamSat={giamSat} de={phan.bt == null ? null : phan.the ? { the: st.the } : { ma: st.chon[phan.bt] }}
+      <BanGiamKhao key={`${st.attempt ?? ""}:${phan.so}`} phan={phan} ten={tenPhan(phan)} con={con} giamSat={giamSat} khongMic={khongMic} de={phan.bt == null ? null : phan.the ? { the: st.the } : { ma: st.chon[phan.bt] }}
         attemptId={attemptId} api={api} bang={bang} duPhong={duPhongCua(cap, phan, phan.bt == null || phan.the ? null : deCua(phan), xungHo(tenDe, ex.title))} daCo={st.phien[phan.so]} hetGio={het} xemThu={xemThu} onBan={onBan} onXong={xongPhan} nhanTiep={nhanTiep}
         onLuot={(v) => { if (v.luot.length) doi((s) => ({ ...s, phien: { ...s.phien, [phan.so]: v } })); }} />
     </div>

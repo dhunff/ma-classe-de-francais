@@ -27,7 +27,10 @@ const khuon = readFileSync("dist/index.html", "utf8");
 /* Trang chủ « / » cũng dựng sẵn (18/10): trước đó Google nhận một trang trắng ở đúng
    địa chỉ người ta tìm tên thương hiệu. Nhưng dist/index.html còn là bản dự phòng cho
    MỌI route SPA, nên giữ bản sạch ở dist/app.html và vercel.json rewrite về đó. */
-writeFileSync("dist/app.html", khuon);
+/* 26/12: màn chờ nằm sẵn trong HTML. Trước đó #root rỗng cho tới khi tải xong mã chính, nên F5 ở /etudiant/* trắng
+   trang cả giây, mạng chậm thì lâu hơn. React dựng xong là tự thay. Nút tải lại do public/khoi-dong.js bật. */
+const MAN_CHO = `<div id="mcf-khoi-dong" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:#F1F5F9;color:#1E3A8A;font-family:'Plus Jakarta Sans',system-ui,sans-serif;text-align:center"><img src="/logo-fracile.webp" alt="FRACILE" width="72" height="72" style="object-fit:contain"><p role="status" style="margin:0;font-weight:700;font-size:16px">Đang tải…</p><div data-nut hidden><p style="margin:0 0 12px;font-size:15px;color:#334155">Trang tải lâu hơn bình thường. Kiểm tra mạng rồi tải lại.</p><button type="button" style="border:0;border-radius:999px;background:#2563EB;color:#fff;font:700 15px 'Plus Jakarta Sans',system-ui,sans-serif;padding:12px 24px;cursor:pointer">Tải lại trang</button></div></div>`;
+writeFileSync("dist/app.html", khuon.replace('<div id="root"></div>', `<div id="root">${MAN_CHO}</div>`));
 if (!khuon.includes('<div id="root"></div>')) throw new Error("dist/index.html không có <div id=\"root\"></div>");
 
 const thoat = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

@@ -1,5 +1,5 @@
 import { supabase } from "../storageShim.js";
-import { tenTepLuot } from "../../supabase/functions/_shared/phanThiNoi.js";
+import { tenTepLuot, TIEN_TO_THI } from "../../supabase/functions/_shared/phanThiNoi.js";
 
 /* Bản ghi âm phần nói (Production orale).
  *
@@ -202,4 +202,19 @@ export async function aiNhanXet(duongDan) {
     }
     return data ?? { ok: false, ma: "MANG" };
   } catch { return { ok: false, ma: "MANG" }; }
+}
+
+/* Lượt thi Nói này có gì để chấm không: bản ghi cả buổi, hoặc hội thoại với giám khảo (26/12: người trả lời bằng bàn
+ * phím không có bản ghi nào). Hỏi TRƯỚC khi gọi máy chấm, để lượt bỏ trống không gọi ra lỗi 404. Không đọc được thì
+ * trả true: cứ gọi, máy chủ sẽ trả lời. */
+export async function coBaiNoi({ examId, exerciseId, attemptId }) {
+  const uid = (await supabase.auth.getSession()).data?.session?.user?.id;
+  if (!uid || !examId || !attemptId) return true;
+  const [tep, phien] = await Promise.all([
+    supabase.storage.from(KHO).list(`${uid}/${examId}`, { limit: 1000 }),
+    supabase.from("giam_khao_phien").select("luot").eq("user_id", uid).like("exercise_id", `${TIEN_TO_THI}${attemptId}~%`),
+  ]).catch(() => [{ error: true }, { error: true }]);
+  if (tep.error || phien.error) return true;
+  return (tep.data ?? []).some((f) => !exerciseId || f.name.startsWith(`${exerciseId}-`))
+    || (phien.data ?? []).some((p) => (p.luot ?? []).some((l) => l.ai === "hs" && (l.chu || l.tep)));
 }

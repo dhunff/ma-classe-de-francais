@@ -187,13 +187,14 @@ export function catTruocDuPhong(luot, n) {
   const k = (luot ?? []).findIndex((l) => l.ai === "hs" && ++dem > n);
   return k < 0 ? [...(luot ?? [])] : luot.slice(0, k);
 }
-/* Dựng lại đoạn hội thoại dự phòng từ danh sách tệp ghi âm các lượt (null = lượt không có tệp). */
+/* Dựng lại đoạn hội thoại dự phòng từ danh sách lượt của thí sinh: tên tệp ghi âm, { chu } nếu lượt đó được gõ
+   (Thi tiêu chuẩn), null = lượt không có gì. */
 export function dungDuPhong(dp, dau, tep) {
   const ra = [...dau];
   if (!ra.some((l) => l.chu) && !dp.moLoi) ra.push({ ai: "gk", ...boFin(cauDuPhong(dp, ra)), dp: true });
   if (ra.at(-1)?.ai === "hs") ra.push({ ai: "gk", ...boFin(cauDuPhong(dp, ra)), dp: true });
   for (const t of tep) {
-    ra.push({ ai: "hs", chu: "", dp: true, ...(t ? { tep: t } : {}) });
+    ra.push({ ai: "hs", chu: "", dp: true, ...(t?.chu ? { chu: t.chu, go: true } : t ? { tep: t } : {}) });
     ra.push({ ai: "gk", ...boFin(cauDuPhong(dp, ra)), dp: true });
   }
   return ra;
@@ -270,7 +271,7 @@ function soLieuPhan(cap, p) {
   const hs = (p.luot ?? []).filter((l) => l.ai === "hs"), q = QUY_CHE[cap]?.phan.find((x) => x.so === p.so);
   const giay = Math.round(hs.reduce((n, l) => n + (l.words?.length ? l.words[l.words.length - 1].end - (l.words[0].start ?? 0) : 0), 0));
   const the = p.luot?.[0]?.chon?.the;
-  return `(mesures de la machine : ${hs.some((l) => l.words?.length) ? `temps de parole du candidat ${Math.floor(giay / 60)} min ${giay % 60} s ; ` : ""}interventions ${hs.filter((l) => l.chu && !l.nhac).length}${q ? ` sur ${q.luot} prévues` : ""}${Array.isArray(the) && the.length ? ` ; cartes tirées : ${the.map(chu).join(", ")}` : ""})`;
+  return `(mesures de la machine : ${hs.some((l) => l.words?.length) ? `temps de parole du candidat ${Math.floor(giay / 60)} min ${giay % 60} s ; ` : ""}interventions ${hs.filter((l) => l.chu && !l.nhac).length}${q ? ` sur ${q.luot} prévues` : ""}${Array.isArray(the) && the.length ? ` ; cartes tirées : ${the.map(chu).join(", ")}` : ""}${hs.some((l) => l.go) ? " ; réponses tapées au clavier : ne rien supposer de la prononciation ni de la fluidité" : ""})`;
 }
 /* Tên phần thi để in lại ở phiếu chấm (đề giáo viên soạn có thể đặt tên khác, nhưng thứ tự là của quy chế). */
 const TEN_PHAN = {
@@ -283,7 +284,7 @@ const TEN_PHAN = {
 export const tenPhan = (cap, so) => TEN_PHAN[cap === "TCF_TP" ? "TCF" : cap]?.[so - 1] ?? `Partie ${so}`;
 /* Biên bản để xem lại: từng phần, từng lượt, kèm tệp ghi âm của lượt. */
 export const kichBan = (cap, phien) => [...(phien ?? [])].map((p) => ({ so: tachPhienThi(p.exercise_id)?.so ?? 0, luot: p.luot ?? [] })).sort((a, b) => a.so - b.so)
-  .map(({ so, luot }) => ({ so, luot: luot.filter((l) => l.chu || l.tep).map((l) => ({ ai: l.ai, chu: String(l.chu ?? "").slice(0, 12000), ...(l.tep ? { tep: l.tep } : {}) })) }))
+  .map(({ so, luot }) => ({ so, luot: luot.filter((l) => l.chu || l.tep).map((l) => ({ ai: l.ai, chu: String(l.chu ?? "").slice(0, 12000), ...(l.tep ? { tep: l.tep } : {}), ...(l.go ? { go: true } : {}) })) }))
   .filter((p) => p.luot.length);
 /* Phiên có lời thí sinh, và `du` = mọi phần đều có phiên đã khép lại. Chưa đủ (thiếu phần, hoặc phiên đứt giữa
    chừng rồi thí sinh ghi âm nốt) thì máy chấm phải nghe thêm bản ghi cả buổi. */

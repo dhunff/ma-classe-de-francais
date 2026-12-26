@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Headphones, PenLine, ShieldCheck, Ban, Maximize, Volume2, CheckCircle2, RotateCcw, Mic, Timer, Clock, Infinity as VoCuc, Crown, Gift } from "lucide-react";
+import { ArrowLeft, ArrowRight, Headphones, PenLine, ShieldCheck, Ban, Maximize, Volume2, CheckCircle2, RotateCcw, Mic, Timer, Clock, Infinity as VoCuc, Crown, Gift, Keyboard } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { Leon } from "../../shared/leon.jsx";
 import { phat } from "../../shared/amThanh.js";
@@ -190,8 +190,11 @@ export default function SanhThi({
   const traFs = () => { if (daXinFs.current && document.fullscreenElement) document.exitFullscreen?.().catch(() => {}); daXinFs.current = false; };
 
   const huy = () => { clearInterval(henDem.current); setDem(null); traFs(); phat("bam"); };
-  const bam = () => {
-    if (chan || dangDem) return;
+  /* 26/12: Thi tiêu chuẩn vào được khi chưa thử mic hay máy không có mic (thư viện, máy bàn): trả lời bằng bàn phím.
+     Phòng thi giám sát vẫn bắt buộc đạt mic. */
+  const duocGoChu = choMic && !cang;
+  const bam = (khongMic = false) => {
+    if (dangDem || (chan && !(khongMic === true && duocGoChu))) return;
     setLoi(""); setFsBiChan(false);
     if (cang) {
       const el = document.documentElement;
@@ -209,7 +212,7 @@ export default function SanhThi({
       n -= 1;
       if (n > 0) { setDem(n); phat("bam"); return; }
       clearInterval(henDem.current);
-      const l = await onVao({ cheDo, khongGio: coKhongGio && khongGio });
+      const l = await onVao({ cheDo, khongGio: coKhongGio && khongGio, khongMic: khongMic === true });
       if (l) { setLoi(l); setDem(null); traFs(); }
     }, 1000);
   };
@@ -285,7 +288,7 @@ export default function SanhThi({
               <div className="flex flex-wrap items-center gap-3">
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-fuchsia-500 to-purple-600 text-white"><Mic size={16} /></span>
                 <span className="min-w-0 flex-1 text-sm font-bold text-ink">{tr("Kiểm tra micro", "Tester le micro", "Test the microphone")}
-                  {!micOk && <span className="block text-xs font-medium text-soft">{tr("Cần đạt trước khi vào phòng thi.", "Obligatoire avant d'entrer.", "Required before entering.")}</span>}
+                  {!micOk && <span className="block text-xs font-medium text-soft">{cang ? tr("Cần đạt trước khi vào phòng thi.", "Obligatoire avant d'entrer.", "Required before entering.") : tr("Cần micro để trả lời bằng giọng nói.", "Nécessaire pour répondre à l'oral.", "Needed to answer by voice.")}</span>}
                 </span>
                 <KiemTraMic onKetQua={setMicOk} />
               </div>
@@ -301,8 +304,8 @@ export default function SanhThi({
 
         {/* ── Nút vào phòng thi ── */}
         <div className="mt-4 flex items-stretch gap-2">
-          <button type="button" onClick={bam} disabled={!!chan} aria-live="polite"
-            className={`relative flex min-h-[60px] flex-1 cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-2xl border-0 px-5 py-4 font-sans text-base font-extrabold uppercase tracking-wide shadow-lg transition-[transform,box-shadow,opacity] enabled:hover:-translate-y-0.5 enabled:active:scale-[0.99] ${chan
+          <button type="button" onClick={() => bam()} disabled={!!chan && !dangDem} aria-live="polite"
+            className={`relative flex min-h-[60px] flex-1 cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-2xl border-0 px-5 py-4 font-sans text-base font-extrabold uppercase tracking-wide shadow-lg transition-[transform,box-shadow,opacity] enabled:hover:-translate-y-0.5 enabled:active:scale-[0.99] ${chan && !dangDem
               ? "cursor-not-allowed bg-slate-200 text-slate-500 shadow-none dark:bg-slate-800 dark:text-slate-400"
               : cang
                 ? "bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#2563EB] text-white shadow-indigo-900/25"
@@ -318,6 +321,12 @@ export default function SanhThi({
               className="shrink-0 cursor-pointer rounded-2xl border border-solid border-line bg-surface px-4 font-sans text-sm font-bold text-ink hover:border-danger hover:text-danger">{tr("Huỷ", "Annuler", "Cancel")}</button>
           )}
         </div>
+        {duocGoChu && !dangDem && (
+          <button type="button" data-khong-mic onClick={() => bam(true)}
+            className="mt-2 flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-solid border-primary bg-surface px-4 py-3 font-sans text-[15px] font-bold text-primary transition-colors hover:bg-primary-soft">
+            <Keyboard size={18} className="shrink-0" aria-hidden /> {tr("Vào tự luyện không cần mic (gõ chữ / xem đề)", "S'entraîner sans micro (réponses au clavier)", "Practise without a mic (type your answers)")}
+          </button>
+        )}
         {fsBiChan && cang && (
           <p className="m-0 mt-2 text-xs font-semibold text-warn">{tr("Trình duyệt không cho bật toàn màn hình: bài thi vẫn chạy ở chế độ Phòng thi giám sát và vẫn ghi nhận rời tab.", "Le navigateur refuse le plein écran : la salle surveillée continue et les sorties d'onglet restent notées.", "The browser blocked full screen: the proctored room still runs and tab switches are still logged.")}</p>
         )}

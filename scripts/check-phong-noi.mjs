@@ -92,7 +92,15 @@ ca("phần phỏng vấn không in câu hỏi", /data-phong-van/.test(man));
 ca("nộp bài chờ bản ghi", /await nopNoiRef\.current\(\)/.test(de));
 ca("nộp xong thì dọn nháp và đề", /xoaPhongNoi\(khoa\)/.test(de));
 ca("lượt thi phải của người gọi, chưa nộp", /from\("attempts"\)[^;]*eq\("user_id", userId\)/.test(gk) && /!d\?\.mo/.test(gk));
-ca("phòng thi không nhận lời gõ", /typeof than\?\.chu === "string" && !thi/.test(gk));
+ca("lời gõ chỉ nhận ở Thi tiêu chuẩn, chế độ đọc ở máy chủ", /if \(thi && !\(await duocGo\(d\.examId\)\)\) return json\(403/.test(gk) && /from\("luot_thi"\)\.select\("che_do"\)\.eq\("user_id", userId\)/.test(gk) && /return !!data && data\.che_do !== "cuc_cang"/.test(gk) && /const goDuoc = [^;]*await duocGo\(d\.examId\)/.test(gk));
+ca("bàn giám khảo: phòng giám sát không gõ được", /const go = goBat && !giamSat;/.test(ban) && /\{!giamSat && tt === "nghe" && !tieng\.chan && \(\s*<label data-bat-go/.test(ban));
+{ const sanh = doc("src/screens/exam/SanhThi.jsx");
+  ca("sảnh: phòng giám sát bắt buộc đạt mic, tiêu chuẩn có lối gõ chữ", /const duocGoChu = choMic && !cang;/.test(sanh) && /chan && !\(khongMic === true && duocGoChu\)/.test(sanh) && /setKhongMic\(cd !== "cuc_cang" && km\)/.test(de)); }
+{ const dp = duPhongCua("B1", QUY_CHE.B1.phan[0], null, "vous"), ds = dungDuPhong(dp, [], [{ chu: "Je m'appelle Linh." }, "tep", null]).filter((l) => l.ai === "hs");
+  ca("lượt gõ khi hỏi tại chỗ giữ nguyên chữ", ds[0].chu === "Je m'appelle Linh." && ds[0].go === true && !ds[0].tep && ds[1].tep === "tep" && !ds[1].go && !ds[2].tep);
+  const p = [{ exercise_id: khoaPhienThi(U, 1), luot: [{ ai: "gk", chu: "Q" }, { ai: "hs", chu: "A", go: true }] }];
+  ca("bài gõ chữ thì báo máy chấm và biên bản", /tapées au clavier/.test(vanPhienThi("B1", p, undefined, true)) && kichBan("B1", p)[0].luot[1].go === true && /BÀN PHÍM: không có căn cứ chấm phát âm/.test(doc("supabase/functions/cham-po/index.ts")) && /data-bao-go/.test(doc("src/screens/exam/KichBanNoi.jsx"))); }
+ca("dò bài nói trước khi gọi máy chấm", /coBaiNoi\(/.test(doc("src/screens/student/ExamResults.jsx")) && /noi && !lanGoi \? coBaiNoi/.test(doc("src/screens/exam/NhanXetTCF.jsx")) && /x\?\.ket_qua \|\| x\?\.diem != null/.test(doc("src/shared/examResults.js")));
 ca("phiên thi không trừ vào lượt luyện tập", /not\("exercise_id", "like", TIEN_TO_THI/.test(gk));
 for (const f of ["cham-po", "cham-tcf"]) ca(`${f} chấm trên hội thoại phòng thi`, /tomPhienThi\(/.test(doc(`supabase/functions/${f}/index.ts`)) && /vanPhienThi\(/.test(doc(`supabase/functions/${f}/index.ts`)));
 

@@ -607,7 +607,8 @@ t("đầu vào null không làm nổ", gomTheoKyNang(null).length, 0);
   t("không tự gọi lại câu đã có điểm", nenTuChamPe({ ...pe("Je pense"), score: 10 }), false);
   const er = boChuThichJs(readFileSync(new URL("../src/screens/student/ExamResults.jsx", import.meta.url), "utf8"));
   t("trang kết quả lọc câu PE bằng nenTuChamPe trước khi gọi AI", /nenTuChamPe\(p\)/.test(er), true);
-  t("phần nói dò bản ghi trước khi gọi cham-po", /storage\.from\("bai-noi"\)\.list\(/.test(er), true);
+  t("phần nói dò bản ghi trước khi gọi cham-po", /if \(!\(await coBaiNoi\(\{[^}]*attemptId: k \}\)\)\)/.test(er)
+    && /storage\.from\(KHO\)\.list\([\s\S]*?from\("giam_khao_phien"\)/.test(readFileSync(new URL("../src/shared/baiNoi.js", import.meta.url), "utf8").split("export async function coBaiNoi")[1] ?? ""), true);
   t("khối PE trống thay cho phiếu từng câu", /if \(laPeTrong\(s\)\) return <KhoiPeTrong/.test(er), true);
   const bm = boChuThichJs(readFileSync(new URL("../src/screens/student/BaiVietMau.jsx", import.meta.url), "utf8"));
   t("nút AI nâng cấp khoá khi bài dưới 20 từ", /SO_TU_TOI_THIEU = 20/.test(bm) && /disabled=\{[^}]*quaNgan/.test(bm), true);

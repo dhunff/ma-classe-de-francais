@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Mic, Loader2, Volume2, AlertTriangle, Eye, EyeOff, ArrowRight, CornerDownLeft, PencilLine, X, MessageCircle } from "lucide-react";
+import { Mic, Loader2, Volume2, AlertTriangle, Eye, EyeOff, ArrowRight, CornerDownLeft, PencilLine, X, MessageCircle, Keyboard } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { coGiongPhap, docVaCho, dungDoc } from "../../shared/docCau.jsx";
 import { luotTinh, cauDuPhong } from "../../../supabase/functions/_shared/phanThiNoi.js";
@@ -20,6 +20,9 @@ import { luotTinh, cauDuPhong } from "../../../supabase/functions/_shared/phanTh
  * không gọi được cả máy chủ (mất mạng, hết lượt, quá hạn ở `HAN`), bàn chuyển sang HỎI TẠI CHỖ (`cb`): lấy câu
  * soạn sẵn kế tiếp (cauDuPhong, cùng hàm với máy chủ), đọc bằng giọng của máy, cất tệp ghi âm từng lượt. Cuối
  * phần, bộ điều phối báo máy chủ (`bu`) để các lượt đó vẫn được chép lời và chấm.
+ *
+ * GÕ CHỮ (26/12, `go`): chỉ ở Thi tiêu chuẩn, cho người không tiện nói hoặc máy không có mic. Lượt gõ gửi `chu`
+ * thay cho tiếng, máy chủ tự kiểm chế độ thi. Phòng thi giám sát chỉ nhận lời nói.
  *
  * Màu đen trắng cố định như tờ đề. */
 const NUT = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-none border-[1.5px] border-solid border-[#111] px-5 py-3 text-[14px] font-bold uppercase tracking-wide disabled:cursor-wait disabled:opacity-60";
@@ -130,7 +133,7 @@ function MocDocThoai({ giay, toiDa, nen }) {
 
 const oNhap = (el) => el?.closest?.("input, textarea, select, [contenteditable=true], a[href], [role=dialog]") || (el?.closest?.("button") && !el.closest("[data-mic]"));
 
-export default function BanGiamKhao({ phan, ten, con: conGio = null, de, attemptId, api, bang, daCo, onLuot, onBan, hetGio, onXong, nhanTiep, xemThu, giamSat = false, duPhong }) {
+export default function BanGiamKhao({ phan, ten, con: conGio = null, de, attemptId, api, bang, daCo, onLuot, onBan, hetGio, onXong, nhanTiep, xemThu, giamSat = false, khongMic = false, duPhong }) {
   const [luot, setLuot] = useState(daCo?.luot ?? []);
   const [phienId, setPhienId] = useState(daCo?.phienId ?? null);
   /* mo · nghe (tới lượt thí sinh) · ghi · gui · xong. `cb` = đang hỏi tại chỗ; các lượt đó mang cờ `cb`. */
@@ -139,14 +142,17 @@ export default function BanGiamKhao({ phan, ten, con: conGio = null, de, attempt
   const [dangMo, setDangMo] = useState(false);   // đang xin micro: lần đầu trình duyệt hỏi quyền, có khi vài giây
   const [loi, setLoi] = useState("");
   const [giay, setGiay] = useState(0);
-  const [hienChu, setHienChu] = useState(false);
+  const [hienChu, setHienChu] = useState(khongMic && !giamSat);
+  const [goBat, setGoBat] = useState(khongMic);
+  const go = goBat && !giamSat;
+  const [nhap, setNhap] = useState("");
   const tieng = useTieng();
   const con = useRef(true), daXong = useRef(false), daGoi = useRef(false), bamLuc = useRef(0), choGui = useRef(false);
   const ttRef = useRef(tt); ttRef.current = tt;
   const hetGioRef = useRef(false); hetGioRef.current = !!hetGio;
 
   useEffect(() => { con.current = true; return () => { con.current = false; }; }, []);
-  useEffect(() => { onLuot?.({ luot: luot.map(({ ai, chu, nhac, cb: c, tep }) => ({ ai, chu, ...(nhac ? { nhac } : {}), ...(c ? { cb: true, tep: tep ?? null } : {}) })), phienId, fin: tt === "xong" }); }, [luot, phienId, tt]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { onLuot?.({ luot: luot.map(({ ai, chu, nhac, cb: c, tep, go: g }) => ({ ai, chu, ...(nhac ? { nhac } : {}), ...(g ? { go: true } : {}), ...(c ? { cb: true, tep: tep ?? null } : {}) })), phienId, fin: tt === "xong" }); }, [luot, phienId, tt]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const soHs = luotTinh(luot);
   const loiGk = [...luot].reverse().find((l) => l.ai === "gk" && l.chu);
@@ -212,14 +218,14 @@ export default function BanGiamKhao({ phan, ten, con: conGio = null, de, attempt
     }
     if (kq?.ok) {
       const l = { ai: "gk", chu: kq.replique, audio: kq.audio };
-      setLuot([...ds, ...(than.tiep ? [] : [{ ai: "hs", chu: kq.chep_loi, ...(kq.nhac ? { nhac: true } : {}) }]), l]);
+      setLuot([...ds, ...(than.tiep ? [] : [{ ai: "hs", chu: kq.chep_loi, ...(than.chu ? { go: true } : {}), ...(kq.nhac ? { nhac: true } : {}) }]), l]);
       tieng.phat(l);
       setTt(kq.fin ? "xong" : "nghe");
       return;
     }
-    if (kq?.ma === "KHONG_NGHE_RO") { setLoi(tr("Giám khảo chưa nghe rõ. Nói lại gần micro hơn nhé.", "L'examinatrice n'a pas bien entendu. Répétez plus près du micro.", "The examiner didn't hear clearly. Repeat closer to the mic.")); setTt("nghe"); return; }
+    if (kq?.ma === "KHONG_NGHE_RO" && !than.chu) { setLoi(tr("Giám khảo chưa nghe rõ. Nói lại gần micro hơn nhé.", "L'examinatrice n'a pas bien entendu. Répétez plus près du micro.", "The examiner didn't hear clearly. Repeat closer to the mic.")); setTt("nghe"); return; }
     if (["PHIEN_DA_KET_THUC", "HET_LUOT_TRONG_PHIEN"].includes(kq?.ma)) { setTt("xong"); return; }
-    hoiTaiCho(ds, than.tiep ? null : { tep, ...(kq?.chep_loi ? { chu: kq.chep_loi } : {}) });
+    hoiTaiCho(ds, than.tiep ? null : { tep, ...(than.chu ? { chu: than.chu, go: true } : kq?.chep_loi ? { chu: kq.chep_loi } : {}) });
   };
 
   const gui = async () => {
@@ -232,6 +238,12 @@ export default function BanGiamKhao({ phan, ten, con: conGio = null, de, attempt
     const tep = await bang.catLuot({ blob, duoi: d.duoi, attemptId, so: phan.so });
     if (!con.current) return;
     if (cb) hoiTaiCho(luot, { tep }); else await dap(phienId, than, tep, luot);
+  };
+  const guiChu = async () => {
+    const chu = nhap.replace(/[ \t]+/g, " ").trim();
+    if (!chu || ttRef.current !== "nghe") return;
+    setNhap(""); setLoi(""); tieng.dung();
+    if (cb) hoiTaiCho(luot, { chu, go: true }); else await dap(phienId, { chu }, null, luot);
   };
   const huy = async () => {
     if (giamSat || phaA || ttRef.current !== "ghi") return;
@@ -252,9 +264,9 @@ export default function BanGiamKhao({ phan, ten, con: conGio = null, de, attempt
     noi();
   };
   const len = () => { const giu = choGui.current && Date.now() - bamLuc.current > GIU_MS; choGui.current = false; if (giu && !phaA && ttRef.current === "ghi") gui(); };
-  const phim = useRef({}); phim.current = { xuong, len, huy, gui, phaA };
+  const phim = useRef({}); phim.current = { xuong, len, huy, gui, phaA, go };
   useEffect(() => {
-    const dung = () => ["nghe", "ghi"].includes(ttRef.current);
+    const dung = () => ["nghe", "ghi"].includes(ttRef.current) && !phim.current.go;
     const kd = (e) => {
       if (e.key === "Escape" && !giamSat && ttRef.current === "ghi") { phim.current.huy(); return; }
       if (e.key === "Enter" && ttRef.current === "ghi" && !phim.current.phaA && !oNhap(e.target)) { e.preventDefault(); phim.current.gui(); return; }
@@ -292,6 +304,7 @@ export default function BanGiamKhao({ phan, ten, con: conGio = null, de, attempt
   useEffect(() => {
     if (!hetGio || tieng.dangNoi) return undefined;
     if (tt === "ghi") { gui(); return undefined; }
+    if (tt === "nghe" && go && nhap.trim()) { guiChu(); return undefined; }
     if (tt === "nghe") { khep(); return undefined; }
     if (tt !== "xong") { if (tt === "xem") roi(); return undefined; }
     const h = setTimeout(roi, loiGk && coChu(loiGk) ? 2500 : 400);   // chỉ có chữ thì để kịp đọc
@@ -306,7 +319,7 @@ export default function BanGiamKhao({ phan, ten, con: conGio = null, de, attempt
     : tieng.dangNoi ? tr("Đang nói", "Parle", "Speaking")
       : tt === "gui" ? (soHs === 0 && phan.docThoai ? tr("Đang xem lại ghi chép và soạn câu hỏi…", "Relit ses notes et prépare ses questions…", "Reviewing notes and preparing questions…") : tr("Đang suy nghĩ…", "Réfléchit…", "Thinking…"))
         : tt === "ghi" ? (phaA ? tr("Đang ghi chép", "Prend des notes", "Taking notes") : tr("Đang lắng nghe bạn", "Vous écoute", "Listening to you"))
-          : tt === "xong" ? tr("Phần này đã xong", "Cette partie est terminée", "This part is over") : tr("Chờ bạn nói", "Attend votre réponse", "Waiting for you");
+          : tt === "xong" ? tr("Phần này đã xong", "Cette partie est terminée", "This part is over") : tr("Chờ bạn trả lời", "Attend votre réponse", "Waiting for you");
 
   return (
     <div className="grid gap-4" data-ban-gk={tt}>
@@ -361,7 +374,8 @@ export default function BanGiamKhao({ phan, ten, con: conGio = null, de, attempt
 
       {cb && tt !== "xong" && (
         <p data-hoi-tai-cho className="m-0 border border-solid border-[#999] bg-[#f4f4f4] p-3 text-[14px] leading-snug text-[#333]">
-          {tr("Chưa kết nối được giám khảo AI: các câu hỏi tiếp theo lấy từ bộ câu soạn sẵn. Bạn cứ trả lời như bình thường, bài vẫn được ghi âm để chấm.", "L'examinatrice IA est injoignable : les questions suivantes sont préparées à l'avance. Répondez normalement, votre épreuve est enregistrée pour l'évaluation.", "Can't reach the AI examiner: the next questions come from a prepared list. Answer as usual; you're still recorded for grading.")}
+          {go ? tr("Chưa kết nối được giám khảo AI: các câu hỏi tiếp theo lấy từ bộ câu soạn sẵn. Bạn cứ trả lời như bình thường.", "L'examinatrice IA est injoignable : les questions suivantes sont préparées à l'avance. Répondez normalement.", "Can't reach the AI examiner: the next questions come from a prepared list. Answer as usual.")
+            : tr("Chưa kết nối được giám khảo AI: các câu hỏi tiếp theo lấy từ bộ câu soạn sẵn. Bạn cứ trả lời như bình thường, bài vẫn được ghi âm để chấm.", "L'examinatrice IA est injoignable : les questions suivantes sont préparées à l'avance. Répondez normalement, votre épreuve est enregistrée pour l'évaluation.", "Can't reach the AI examiner: the next questions come from a prepared list. Answer as usual; you're still recorded for grading.")}
         </p>
       )}
       {loi && <p role="alert" className="m-0 flex items-start gap-2 border-[1.5px] border-solid border-[#c00] bg-[#fff1f1] p-3 text-[14px] font-bold text-[#c00]"><AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden /> {loi}</p>}
@@ -392,8 +406,29 @@ export default function BanGiamKhao({ phan, ten, con: conGio = null, de, attempt
         </div>
       )}
 
+      {/* ── Trả lời bằng bàn phím (chỉ Thi tiêu chuẩn) ── */}
+      {!giamSat && tt === "nghe" && !tieng.chan && (
+        <label data-bat-go className="flex w-fit cursor-pointer items-center gap-2.5 text-[14.5px] text-[#222]">
+          <input type="checkbox" checked={goBat} onChange={(e) => { setGoBat(e.target.checked); setLoi(""); }} className="h-5 w-5 shrink-0 accent-[#111]" />
+          <Keyboard size={17} className="shrink-0" aria-hidden /> {tr("Trả lời bằng bàn phím khi không tiện nói", "Répondre au clavier si vous ne pouvez pas parler", "Type your answers when you can't speak")}
+        </label>
+      )}
+      {go && tt === "nghe" && !tieng.chan && (
+        <div data-go-chu className="grid gap-3 border-[1.5px] border-solid border-[#111] bg-white p-4">
+          <textarea lang="fr" value={nhap} onChange={(e) => setNhap(e.target.value)} rows={phaA ? 10 : 3} maxLength={phaA ? 6000 : 1500} spellCheck={false} autoFocus
+            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !phaA && !e.nativeEvent.isComposing) { e.preventDefault(); guiChu(); } }}
+            aria-label={tr("Câu trả lời của bạn", "Votre réponse", "Your answer")}
+            placeholder={phaA ? tr("Gõ bài trình bày của bạn bằng tiếng Pháp", "Écrivez votre exposé en français", "Type your talk in French") : tr("Gõ câu trả lời bằng tiếng Pháp", "Écrivez votre réponse en français", "Type your answer in French")}
+            className="box-border w-full resize-y rounded-none border-[1.5px] border-solid border-[#999] bg-white p-3 font-sans text-[16.5px] leading-relaxed text-[#111] outline-none focus:border-[#111]" />
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="m-0 text-[13.5px] text-[#555]">{tr("Bài gõ chữ không chấm được phát âm.", "La prononciation ne peut pas être évaluée au clavier.", "Pronunciation can't be graded from typed answers.")}</p>
+            <button type="button" onClick={guiChu} disabled={!nhap.trim()} className={`${NUT_DEN} disabled:cursor-not-allowed`}>{phaA ? tr("Tôi đã trình bày xong", "J'ai terminé", "I'm done") : tr("Gửi câu trả lời", "Envoyer la réponse", "Send answer")} <CornerDownLeft size={16} aria-hidden /></button>
+          </div>
+        </div>
+      )}
+
       {/* ── Nút mic lớn ── */}
-      {tt === "nghe" && !tieng.chan && (
+      {!go && tt === "nghe" && !tieng.chan && (
         <button type="button" data-mic disabled={tieng.dangNoi || dangMo} onPointerDown={(e) => { if (e.button === 0) xuong(); }}
           onClick={(e) => { if (e.detail === 0) { choGui.current = false; noi(); } }} onContextMenu={(e) => e.preventDefault()}
           className="flex w-full cursor-pointer touch-manipulation select-none flex-col items-center gap-3 rounded-none border-[1.5px] border-solid border-[#111] bg-[#f4f4f4] px-4 py-6 text-center text-[#111] hover:bg-[#ececec] disabled:cursor-default disabled:opacity-55">

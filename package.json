@@ -17,6 +17,7 @@
     "check:store": "node scripts/check-store-split.mjs",
     "check:parity": "node scripts/check-parity.mjs",
     "check:exam": "node scripts/check-exam.mjs",
+    "check:khoidong": "node scripts/check-khoi-dong.mjs",
     "check:nav": "node scripts/check-nav.mjs",
     "check:grille": "node scripts/check-grille.mjs",
     "check:identity": "node scripts/check-identity.mjs",

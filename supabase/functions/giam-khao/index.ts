@@ -19,8 +19,9 @@
  * Câu đáp quá 6 giây hoặc hỏng thì lấy câu soạn sẵn (cauDuPhong). Hết lượt, hoặc hết giờ (`het: true`), thì lời
  * đáp cuối được nối câu khép phần (cauKet) và `fin: true`. Hai việc riêng của phòng thi:
  *   · ket  { phienId, im }                    → khép phần khi hết giờ hoặc thí sinh sang phần sau
- *   · bu   { attemptId, phan, ma, the, tu, tep } → trình duyệt đã tự hỏi bằng câu soạn sẵn vì không gọi được
- *     hàm này: chỉ gửi TÊN các tệp ghi âm, máy chủ tự dựng lại câu hỏi; máy chấm chép lời các tệp đó sau.
+ *   · bu   { attemptId, phan, ma, the, tu, tep, chu } → trình duyệt đã tự hỏi bằng câu soạn sẵn vì không gọi được
+ *     hàm này: chỉ gửi TÊN các tệp ghi âm, máy chủ tự dựng lại câu hỏi; máy chấm chép lời các tệp đó sau. `chu` = các lượt
+ *     thí sinh GÕ (chỉ Thi tiêu chuẩn).
  *
  * ══ AN TOÀN ══
  * · Bài phải là bài luyện tập người gọi MỞ ĐƯỢC (can_open_exercise bằng chính JWT của họ), hoặc bài được
@@ -106,6 +107,12 @@ Deno.serve(async (req) => {
     const cap = String(de.level ?? "B1");
     const d = deCuaPhan({ cap, bocTham: ex.meta.bocTham, consigne: ex.consigne, tieuDe: ex.title, so, ma: chon.ma, the: chon.the, xung: xungHo(de.title, ex.title), hat: attemptId });
     return d ? { ...d, cap, examId: att.exam_id, mo: !att.finished_at } : null;
+  };
+
+  /* Chế độ của lượt thi đọc ở luot_thi (bat_dau_thi ghi), không tin client. Không có dòng nào thì không cho gõ. */
+  const duocGo = async (examId: string) => {
+    const { data } = await admin.from("luot_thi").select("che_do").eq("user_id", userId).eq("exam_id", examId).order("bat_dau", { ascending: false }).limit(1).maybeSingle();
+    return !!data && data.che_do !== "cuc_cang";
   };
 
   /* Giám khảo nghĩ câu đáp: gọi mô hình, kiểm, gọi lại MỘT lần nếu hỏng. `han` (ms) là hạn cho cả hai lần;
@@ -194,13 +201,19 @@ Deno.serve(async (req) => {
     const attemptId = String(than?.attemptId ?? ""), so = Number(than?.phan);
     const khoa = khoaPhienThi(attemptId, so);
     const tep: unknown[] = Array.isArray(than?.tep) ? than.tep.slice(0, TRAN_LUOT) : [];
-    if (!tachPhienThi(khoa) || !tep.length) return json(400, { ok: false, ma: "THIEU_THAM_SO" });
+    const go: unknown[] = Array.isArray(than?.chu) ? than.chu.slice(0, TRAN_LUOT) : [];
+    const n = Math.max(tep.length, go.length);
+    if (!tachPhienThi(khoa) || !n) return json(400, { ok: false, ma: "THIEU_THAM_SO" });
     const { data: cu } = await admin.from("giam_khao_phien").select("id, luot").eq("exercise_id", khoa).eq("user_id", userId).order("created_at").limit(1).maybeSingle();
     const chon = cu?.luot?.[0]?.chon ?? { ma: than?.ma == null ? undefined : String(than.ma).slice(0, 40), the: Array.isArray(than?.the) ? than.the.slice(0, 10).map((x: unknown) => String(x).slice(0, 60)) : undefined };
     const d: any = await docDeThi(attemptId, so, chon);
     if (!d?.mo) return json(403, { ok: false, ma: "KHONG_MO_DUOC_BAI" });
     const dau = cu ? catTruocDuPhong(cu.luot, Math.max(0, Number(than?.tu) || 0)) : [{ ai: "gk", chu: "", chon, bu: true }];
-    const luot = dungDuPhong(d.duPhong, dau, tep.map((x) => (tepLuotHopLe(x, userId, d.examId, attemptId, so) ? x : null)));
+    const goDuoc = go.some((x) => typeof x === "string" && x.trim()) && await duocGo(d.examId);
+    const luot = dungDuPhong(d.duPhong, dau, Array.from({ length: n }, (_, i) => {
+      const chu = goDuoc && typeof go[i] === "string" ? String(go[i]).replace(/\s+/g, " ").trim().slice(0, 6000) : "";
+      return chu ? { chu } : tepLuotHopLe(tep[i], userId, d.examId, attemptId, so) ? tep[i] : null;
+    }));
     const { error } = cu
       ? await admin.from("giam_khao_phien").update({ luot, trang_thai: "xong", cap_nhat: new Date().toISOString() }).eq("id", cu.id)
       : await admin.from("giam_khao_phien").insert({ user_id: userId, exercise_id: khoa, cap: d.cap, kieu: d.kieu, luot, trang_thai: "xong" });
@@ -304,8 +317,10 @@ Deno.serve(async (req) => {
       const gon = (x: string) => x.toLowerCase().replace(/[^\p{L}]/gu, "");
       if (gon(chu).includes(gon(GOI_Y_CHEP_TU_DEM))) chu = "";
       words = Array.isArray(kq?.words) ? kq.words.map((w: any) => ({ word: w.word, start: w.start, end: w.end })) : null;
-    } else if (typeof than?.chu === "string" && !thi) { // phòng thi chỉ nhận lời NÓI
-      chu = than.chu.replace(/\s+/g, " ").trim().slice(0, 1500);
+    } else if (typeof than?.chu === "string" && than.chu.trim()) {
+      /* Phòng thi giám sát chỉ nhận lời NÓI; Thi tiêu chuẩn cho gõ khi không có mic (26/12). */
+      if (thi && !(await duocGo(d.examId))) return json(403, { ok: false, ma: "CHI_NHAN_LOI_NOI" });
+      chu = than.chu.replace(/\s+/g, " ").trim().slice(0, thi ? 6000 : 1500);
       go = true;
     }
     /* Không nghe được gì: không tính là một lượt, để thí sinh nói lại. */

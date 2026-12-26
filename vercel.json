@@ -3,7 +3,7 @@
     { "source": "/gioi-thieu", "destination": "/", "permanent": true }
   ],
   "rewrites": [
-    { "source": "/(.*)", "destination": "/app.html" }
+    { "source": "/((?!assets/).*)", "destination": "/app.html" }
   ],
   "headers": [
     {

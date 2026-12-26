@@ -3,6 +3,7 @@ import { Sparkles, ChevronDown, Loader2, AlertTriangle, RotateCcw } from "lucide
 import { tr } from "../../shared/i18n.jsx";
 import KichBanNoi from "./KichBanNoi.jsx";
 import { chamTcf } from "../../shared/chamTcfAI.js";
+import { coBaiNoi } from "../../shared/baiNoi.js";
 
 /* Phiếu AI chấm Viết / Nói TCF (14/11): điểm /20, mức CECRL, NCLC (TCF Canada), mức từng tâche với
  * nhận xét theo ba nhóm tiêu chí của France Éducation international, lỗi, lời khuyên.
@@ -21,7 +22,7 @@ const NHOM = () => [
 ];
 
 /* `luyenTap` (16/11): lượt làm bài luyện Viết TCF ở màn Luyện tập, chỉ chấm các tâche bài có. */
-export default function NhanXetTCF({ attemptId, ban = null, tuDong = true, luyenTap = false, nghe = null }) {
+export default function NhanXetTCF({ attemptId, ban = null, tuDong = true, luyenTap = false, nghe = null, noi = null }) {
   const [kq, setKq] = useState(ban);
   const [dang, setDang] = useState(false);
   const [loi, setLoi] = useState("");
@@ -38,7 +39,9 @@ export default function NhanXetTCF({ attemptId, ban = null, tuDong = true, luyen
     if (!lanGoi && (!tuDong || khongCoBai(attemptId))) { if (khongCoBai(attemptId)) setMaLoi("KHONG_CO_BAI"); return; }
     let huy = false;
     setDang(true); setLoi(""); setMaLoi("");
-    chamTcf(attemptId, { luyenTap }).then((r) => {
+    /* 26/12: phần Nói thì dò trước xem có bài để chấm không (`noi`), khỏi gọi máy chấm chỉ để nhận 404. */
+    (noi && !lanGoi ? coBaiNoi({ ...noi, attemptId }) : Promise.resolve(true))
+      .then((co) => (co ? chamTcf(attemptId, { luyenTap }) : { ok: false, ma: "CHUA_CO_BAN_GHI" })).then((r) => {
       if (huy) return;
       setDang(false);
       if (r.ok) { setKq(r); return; }

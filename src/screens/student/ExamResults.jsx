@@ -1,3 +1,4 @@
+import { coBaiNoi } from "../../shared/baiNoi.js";
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ShieldCheck, Trophy, Clock, MessageSquare, ClipboardCheck, PenLine, ArrowLeft, SearchCheck, RotateCcw, ChevronDown, ChevronUp, LayoutGrid, Grid3x3, CalendarCheck, Medal, Target, EyeOff } from "lucide-react";
@@ -147,7 +148,8 @@ function NoiDungPhan({ s, onTuCham, onVietLai }) {
       {/* TCF (14/11): Viết, Nói chấm bằng AI theo thang /20 của FEI; chưa có phiếu thì tự chấm khi mở. */}
       {s.laTcf && (s.code === "PE" || s.code === "PO") && s.attemptDau && (
         <NhanXetTCF attemptId={s.attemptDau}
-          ban={s.tcfCham ? { ketQua: s.tcfCham.ket_qua, diem: s.tcfCham.diem, cap: s.tcfCham.cap, nclc: s.tcfCham.nclc, level: s.tcfCham.level } : null} />
+          ban={s.tcfCham ? { ketQua: s.tcfCham.ket_qua, diem: s.tcfCham.diem, cap: s.tcfCham.cap, nclc: s.tcfCham.nclc, level: s.tcfCham.level } : null}
+          noi={s.code === "PO" ? { examId: s.examId, exerciseId: s.exerciseId } : null} />
       )}
       {!s.laTcf && s.po && (
         <button type="button" onClick={() => onTuCham({ loai: "po", po: s.po, exerciseId: s.exerciseId, consigne: s.consigne })}
@@ -588,23 +590,11 @@ export default function ExamResults() {
     const datLoi = (k, v) => { if (con) ghiLoi(k, v); };
     const maTheoKq = (r) => (r.ok && r.daGhi ? null : r.ma === "HET_LUOT" ? "HET_LUOT" : MA_KHONG_CO_BAI.has(r.ma) ? "KHONG_CO_BAI" : "LOI");
     (async () => {
-      const uid = (await supabase.auth.getSession()).data?.session?.user?.id ?? null;
-      const tepTheoDe = new Map();
-      const coBanGhi = async (sec) => {
-        if (!uid || !sec.po?.examId) return true;
-        if (!tepTheoDe.has(sec.po.examId)) {
-          tepTheoDe.set(sec.po.examId, supabase.storage.from("bai-noi").list(`${uid}/${sec.po.examId}`, { limit: 1000 })
-            .then(({ data, error }) => (error || !Array.isArray(data) ? null : data.map((f) => f.name)), () => null));
-        }
-        const ten = await tepTheoDe.get(sec.po.examId);
-        /* Đọc thư mục không được thì cứ gọi, máy chủ sẽ trả lời. */
-        return ten == null || ten.some((n) => !sec.exerciseId || n.startsWith(sec.exerciseId));
-      };
       for (const st of sittings) for (const sec of st.sections) {
         if (!sec.po || sec.score != null || daGoi.current.has(sec.po.attemptId)) continue;
         const k = sec.po.attemptId;
         daGoi.current.add(k);
-        if (!(await coBanGhi(sec))) { datLoi(k, "KHONG_CO_BAI"); continue; }
+        if (!(await coBaiNoi({ examId: sec.po.examId, exerciseId: sec.exerciseId, attemptId: k }))) { datLoi(k, "KHONG_CO_BAI"); continue; }
         viec.push(supabase.functions.invoke("cham-po", { body: { attemptId: k, chinhThuc: true } })
           .then(async ({ data, error }) => {
             let than = data;

@@ -640,6 +640,7 @@ import { BaoCaoChanDoan, DongTongKet, TomTatLiemChinh } from "./screens/exam/Bao
 import { DanhSachKetQua, DaiDauKetQua } from "./screens/student/ExamResults.jsx";
 import { BangKetLuan } from "./screens/exam/KetQuaVisual.jsx";
 import PaymentModal from "./screens/student/PaymentModal.jsx";
+import SanhThi from "./screens/exam/SanhThi.jsx";
 import HoiLeon from "./shared/HoiLeon.jsx";
 import { goiVip } from "./shared/vip.js";
 import MungChuoi from "./screens/dashboard/MungChuoi.jsx";
@@ -1203,7 +1204,7 @@ const TIENG_THU = () => {
 };
 const apiPhongNoiThu = async (b) => {
   await new Promise((r) => setTimeout(r, 300));
-  window.__goiGk = [...(window.__goiGk ?? []), { viec: b.viec, phan: b.phan, ma: b.ma, the: b.the, coTieng: !!b.audio, tep: b.tep, tu: b.tu, het: b.het }];
+  window.__goiGk = [...(window.__goiGk ?? []), { viec: b.viec, phan: b.phan, ma: b.ma, the: b.the, coTieng: !!b.audio, chu: b.chu, tep: b.tep, tu: b.tu, het: b.het }];
   if (new URLSearchParams(window.location.search).get("gk") === "hong") return { ok: false, ma: "MANG" };
   const cap = new URLSearchParams(window.location.search).get("cap"), tiengThu = new URLSearchParams(window.location.search).get("tieng") === "0" ? "" : TIENG_THU();
   const thiSinhTruoc = { A1: [2, 3], B1: [2], TCF: [2] }[cap]?.includes(b.phan);
@@ -1212,7 +1213,7 @@ const apiPhongNoiThu = async (b) => {
   if (b.viec === "ket") return { ok: true, replique: "Merci. Nous passons à la partie suivante.", audio: tiengThu, fin: true };
   if (b.viec === "bu") return { ok: true };
   luotNoiThu += 1;
-  return { ok: true, chep_loi: "Je pense que c'est une bonne idée, parce que tout le monde peut participer.", replique: GK_NOI_THU[luotNoiThu], audio: tiengThu, fin: luotNoiThu >= 3 };
+  return { ok: true, chep_loi: typeof b.chu === "string" ? b.chu : "Je pense que c'est une bonne idée, parce que tout le monde peut participer.", replique: GK_NOI_THU[luotNoiThu], audio: tiengThu, fin: luotNoiThu >= 3 };
 };
 /* Xem lại bài Nói dạng hội thoại (25/12): ?tcf cho thẻ TCF. */
 const KB_THU = [
@@ -1228,10 +1229,16 @@ function XemLaiNoiThu() {
   }
   return <div className="mx-auto max-w-6xl py-6"><POSelfEvaluation po={{ attemptId: "xem-thu", cap: "A1", examId: "xem-thu", tuCham: {}, thu: true, nghe, aiGoiY: { diem: { }, ly_do: {}, tong_quat: "Bạn trả lời đủ các câu hỏi và mua được hàng.", loi: LOI_KB_THU, kich_ban: KB_THU, tu_nhien: TN_KB_THU } }} exerciseId="xem-thu" consigne="<p>Épreuve orale A1.</p>" /></div>;
 }
+/* Sảnh thi (26/12): xem hai chế độ khi chưa đạt mic; `window.__vao` giữ tuỳ chọn gửi đi khi vào phòng. */
+function SanhThu() {
+  const [mic, setMic] = useState(false);
+  return <div className="mx-auto max-w-3xl px-4 pb-10"><SanhThi nhanKyThi="DELF B1" tieuDe="DELF B1 · Đề 1" kyNang="PO" tenKyNang="Nói" phut={25} coNoi micOk={mic} setMicOk={setMic} mienLuot
+    chan={!mic} chanLyDo="Thử micro trước" choMic={!mic} onQuayLai={() => {}} onVao={async (o) => { window.__vao = o; return ""; }} /></div>;
+}
 function PhongNoiThu() {
   const cap = new URLSearchParams(window.location.search).get("cap") ?? "B2";
   return <PhanThi section={{ code: "PO", label: "Production orale", minutes: 20, points: 25, exercise: { id: `po-thu-${cap}`, level: cap, questions: [], consigne: "<p>Lisez bien le sujet avant de commencer.</p>", bocTham: BT_NOI_THU[cap] } }}
-    attemptId="luot-thu" answers={{}} setAnswers={() => {}} onDone={() => { window.__daNop = true; }} onBlur={() => {}} onThoat={() => {}} examId="xem-noi" tenDe={`${cap} · Đề thử`} cheDo={new URLSearchParams(window.location.search).get("giamsat") ? "cuc_cang" : "thuong"}
+    attemptId="luot-thu" answers={{}} setAnswers={() => {}} onDone={() => { window.__daNop = true; }} onBlur={() => {}} onThoat={() => {}} examId="xem-noi" tenDe={`${cap} · Đề thử`} cheDo={new URLSearchParams(window.location.search).get("giamsat") ? "cuc_cang" : "thuong"} khongMic={new URLSearchParams(window.location.search).has("khongmic")}
     apiGiamKhao={apiPhongNoiThu} luuTep={async (x) => { window.__luuNoi = [...(window.__luuNoi ?? []), x.blob.size]; return { ok: true }; }}
     khoLuot={{ dat: async ({ attemptId, so, duoi }) => `hs/xem-noi/gk/${attemptId}-${so}-${Date.now()}.${duoi}`, tai: async (ten) => { window.__luuLuot = [...(window.__luuLuot ?? []), ten]; return true; } }} />;
 }
@@ -1742,6 +1749,7 @@ function Preview() {
     ["/etudiant/tu-cham-noi", "Tự chấm Production orale"],
     ["/etudiant/tu-cham-noi-c1", "Tự chấm Production orale C1 (chưa chọn tiêu chí)"],
     ["/etudiant/boc-tham", "Phần nói: bốc thăm + chuẩn bị"],
+    ["/etudiant/sanh-thi", "Sảnh thi: phần Nói, chưa thử mic"],
     ["/etudiant/tham-tu", "Thám tử Léon (mức khó)"],
     ["/etudiant/mot-nam", "Một năm ở Paris"],
     ["/etudiant/do-vui", "Đố vui nước Pháp"],
@@ -2026,6 +2034,7 @@ function Preview() {
           <Route path="/etudiant/do-vui" element={<><Controls /><div className="mx-auto max-w-5xl"><DoVui muc={new URLSearchParams(window.location.search).get("muc") ?? "de"} he={{ gio: 1 }} onXong={(r) => { window.__doVui = r; }} /></div></>} />
           <Route path="/etudiant/mot-nam" element={<><Controls /><MotNam onXong={() => {}} kho={KHO_PN_GIA} /></>} />
           <Route path="/etudiant/tham-tu" element={<><Controls /><ThamTu muc="kho" onXong={() => {}} kho={KHO_TT_GIA} /></>} />
+          <Route path="/etudiant/sanh-thi" element={<><Controls /><SanhThu /></>} />
           <Route path="/etudiant/boc-tham" element={<><Controls /><PhongNoiThu /></>} />
           <Route path="/etudiant/tu-cham-noi-c1" element={<><Controls /><div className="mx-auto max-w-6xl py-6"><POSelfEvaluation po={{ attemptId: "xem-thu", cap: "C1", examId: "xem-thu", tuCham: { }, thu: true }} exerciseId="xem-thu" consigne="<p>Exposé…</p>" /></div></>} />
           <Route path="/etudiant/xem-lai-noi" element={<><Controls /><XemLaiNoiThu /></>} />

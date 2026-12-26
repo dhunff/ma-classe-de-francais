@@ -1,7 +1,6 @@
 ﻿import React, { useEffect, useRef } from "react";
 import { NavLink, Link, useLocation } from "react-router-dom";
 import { LogIn, X, ChevronLeft, ChevronRight } from "lucide-react";
-import { motion, MotionConfig } from "framer-motion";
 import { navTheoNhom } from "./navItems.js";
 import { tr } from "../shared/i18n.jsx";
 
@@ -38,9 +37,9 @@ function TieuNhom({ nhom, onBlue }) {
    riêng.
 
    Desktop: một phần tử flex bình thường cạnh tấm thẻ nội dung (xem
-   AppLayout). Rộng 16rem, thu còn 5.5rem. KHÔNG `fixed` nữa: mục đang chọn
-   phải chạm được vào mép tấm thẻ để trông như liền một khối, mà hai bên nằm
-   ở hai tầng khác nhau thì không làm được.
+   AppLayout). Rộng 16rem, thu còn 5.5rem. KHÔNG `fixed`. Mục đang chọn là
+   viên nền trắng, chữ và biểu tượng xanh đậm (26/12, chủ dự án), giống nhau ở
+   bản sáng và bản tối.
 
    Mobile: trượt vào từ trái kèm lớp phủ; luôn ở trạng thái mở rộng, vì thu
    gọn một ngăn kéo vốn đã chiếm hết màn hình thì chẳng để làm gì. Ngăn kéo
@@ -104,7 +103,6 @@ function Tip({ show, children }) {
 function NavList({ role, t, expanded, onNavigate, onBlue = true }) {
   const { pathname } = useLocation();   // mục có `khop` sáng lên ở nhiều đường dẫn
   return (
-    <MotionConfig reducedMotion="user">
     <nav className={`flex flex-1 flex-col ${onBlue ? "pl-3" : "px-3"}`} aria-label={t("nav.primary")}>
       {navTheoNhom(role).map(({ nhom, muc }, gi) => (
         <div key={nhom} className={nhom === "tro_giup" ? "mt-auto pb-2 pt-4" : nhom === "chinh" ? "mb-1" : gi ? "mt-4 [@media(max-height:760px)]:mt-2" : ""}>
@@ -122,30 +120,27 @@ function NavList({ role, t, expanded, onNavigate, onBlue = true }) {
                 onClick={onNavigate}
                 className={({ isActive: dung }) => { const isActive = dung || them; return [
                     "group relative flex items-center rounded-2xl py-1.5 text-sm no-underline outline-none [@media(max-height:760px)]:py-1",
-                    "transition-[color,background-color,transform] duration-200 ease-[cubic-bezier(.23,1,.32,1)] active:scale-[0.98]",
+                    "ease-[cubic-bezier(.23,1,.32,1)] active:scale-[0.98]",
+                    /* 26/12: mục đang chọn đổi nền và chữ CÙNG LÚC, không chuyển màu dần. Trước đó nền trắng hiện
+                       ngay còn chữ mất 0,2 giây mới rời màu trắng; tab chạy nền thì chuyển màu đứng hẳn, chữ
+                       trắng nằm lại trên nền trắng tới khi rê chuột. */
+                    isActive ? "transition-transform duration-200" : "transition-[color,background-color,transform] duration-200",
                     "focus-visible:ring-2 focus-visible:ring-white/60",
                     expanded ? "px-2" : "justify-center px-0",
                     onBlue ? "mr-3" : "",
                     onBlue
-                      ? isActive ? "font-bold text-primary" : "font-medium text-white/75 hover:bg-white/[0.08] hover:text-white"
-                      : isActive ? "font-bold text-primary" : "font-medium text-soft hover:bg-surface2/70 hover:text-ink",
+                      ? isActive ? "bg-white font-bold text-[#1E3A8A] shadow-sm" : "font-medium text-white/75 hover:bg-white/[0.08] hover:text-white"
+                      : isActive ? "bg-primary-soft font-bold text-primary" : "font-medium text-soft hover:bg-surface2/70 hover:text-ink",
                   ].join(" "); }}
               >
                 {({ isActive: dung }) => { const isActive = dung || them; return (
                   <>
-                    {/* 27/10: nền « đang chọn » trượt từ mục cũ sang mục mới (layoutId).
-                        Trên nền khung: bo trái, kéo -right-3 chạm mép tấm thẻ cho liền
-                        khối (xem chú thích đầu file). */}
-                    {isActive && (
-                      <motion.span aria-hidden layoutId={onBlue ? "nav-dang-chon" : "nav-dang-chon-m"}
-                        transition={{ type: "spring", stiffness: 500, damping: 40, mass: 0.8 }}
-                        className={onBlue ? "absolute inset-y-0 left-0 -right-3 rounded-l-2xl bg-bg" : "absolute inset-0 rounded-2xl bg-primary-soft"} />
-                    )}
-                    {/* Biểu tượng trong ô bo góc: đang chọn thì ô đặc màu chính, có quầng. */}
+                    {/* Biểu tượng trong ô bo góc: đang chọn thì ô xanh nhạt, nét xanh đậm. */}
                     <span className={[
-                      "relative grid h-9 w-9 shrink-0 place-items-center rounded-xl transition-[background-color,color,box-shadow] duration-200 ease-[cubic-bezier(.23,1,.32,1)]",
+                      "relative grid h-9 w-9 shrink-0 place-items-center rounded-xl",
+                      isActive ? "" : "transition-[background-color,color] duration-200 ease-[cubic-bezier(.23,1,.32,1)]",
                       isActive
-                        ? "bg-primary text-white shadow-[0_6px_16px_rgb(var(--mcf-primary-rgb)/0.35)]"
+                        ? onBlue ? "bg-[#1E3A8A]/10 text-[#1E3A8A]" : "bg-primary text-on-primary"
                         : onBlue ? "bg-white/[0.08] text-white/85 group-hover:bg-white/[0.16] group-hover:text-white" : "bg-surface2 group-hover:text-ink",
                     ].join(" ")}>
                       <Icon size={18} strokeWidth={isActive ? 2.25 : 1.85} className="transition-transform duration-200 ease-[cubic-bezier(.23,1,.32,1)] group-hover:-translate-y-px" />
@@ -160,7 +155,6 @@ function NavList({ role, t, expanded, onNavigate, onBlue = true }) {
         </div>
       ))}
     </nav>
-    </MotionConfig>
   );
 }
 
