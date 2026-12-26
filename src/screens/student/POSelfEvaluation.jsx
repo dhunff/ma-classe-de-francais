@@ -57,7 +57,7 @@ export default function POSelfEvaluation({ po, exerciseId, consigne, onXong }) {
 
   const LOI_AI = {
     HET_LUOT_VIP: loiTranVip(aiKq),
-    HET_LUOT: aiKq?.nguon ? loiHetTuan(aiKq, false) : tr("Hết lượt AI gợi ý hôm nay (6 lượt / 24 giờ). Gói VIP có nhiều lượt hơn.", "Plus de suggestions IA aujourd'hui (6 / 24 h).", "No AI suggestions left today (6 per 24 h)."),
+    HET_LUOT: loiHetTuan(aiKq, false),
     CHUA_CO_BAN_GHI: tr("Chưa có bản ghi âm nào cho phần nói này.", "Aucun enregistrement pour cet oral.", "No recording for this speaking part."),
     KHONG_NGHE_RO: tr("AI không nghe ra lời nói nào trong bản ghi.", "L'IA n'entend aucune parole.", "The AI couldn't hear any speech."),
     DINH_DANG_KHONG_HO_TRO: tr("Định dạng ghi âm này (thường từ Firefox) AI chưa đọc được.", "Format non pris en charge.", "Unsupported recording format."),

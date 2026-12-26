@@ -192,7 +192,7 @@ export default function SanhThi({
   const huy = () => { clearInterval(henDem.current); setDem(null); traFs(); phat("bam"); };
   /* 26/12: Thi tiêu chuẩn vào được khi chưa thử mic hay máy không có mic (thư viện, máy bàn): trả lời bằng bàn phím.
      Phòng thi giám sát vẫn bắt buộc đạt mic. */
-  const duocGoChu = choMic && !cang;
+  const duocGoChu = coNoi && !cang && (!chan || choMic);
   const bam = (khongMic = false) => {
     if (dangDem || (chan && !(khongMic === true && duocGoChu))) return;
     setLoi(""); setFsBiChan(false);
@@ -296,6 +296,13 @@ export default function SanhThi({
           </div>
         )}
 
+        {duocGoChu && (
+          <button type="button" data-khong-mic onClick={() => bam(true)}
+            className="mt-3 flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-solid border-primary bg-surface px-4 py-3 font-sans text-[15px] font-bold text-primary transition-colors hover:bg-primary-soft">
+            <Keyboard size={18} className="shrink-0" aria-hidden /> {tr("Vào tự luyện bằng bàn phím (không cần mic)", "S'entraîner au clavier (sans micro)", "Practise with the keyboard (no mic needed)")}
+          </button>
+        )}
+
         {canhBao}
 
         <p className="m-0 mt-4 flex items-center gap-2 text-xs text-soft"><Clock size={13} className="shrink-0" />
@@ -321,12 +328,6 @@ export default function SanhThi({
               className="shrink-0 cursor-pointer rounded-2xl border border-solid border-line bg-surface px-4 font-sans text-sm font-bold text-ink hover:border-danger hover:text-danger">{tr("Huỷ", "Annuler", "Cancel")}</button>
           )}
         </div>
-        {duocGoChu && !dangDem && (
-          <button type="button" data-khong-mic onClick={() => bam(true)}
-            className="mt-2 flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-solid border-primary bg-surface px-4 py-3 font-sans text-[15px] font-bold text-primary transition-colors hover:bg-primary-soft">
-            <Keyboard size={18} className="shrink-0" aria-hidden /> {tr("Vào tự luyện không cần mic (gõ chữ / xem đề)", "S'entraîner sans micro (réponses au clavier)", "Practise without a mic (type your answers)")}
-          </button>
-        )}
         {fsBiChan && cang && (
           <p className="m-0 mt-2 text-xs font-semibold text-warn">{tr("Trình duyệt không cho bật toàn màn hình: bài thi vẫn chạy ở chế độ Phòng thi giám sát và vẫn ghi nhận rời tab.", "Le navigateur refuse le plein écran : la salle surveillée continue et les sorties d'onglet restent notées.", "The browser blocked full screen: the proctored room still runs and tab switches are still logged.")}</p>
         )}

@@ -342,7 +342,7 @@ function ManCho({ dsDe, chon, paper, onStart, dangTai, lamPhanNoi, setLamPhanNoi
     const canhBao = <>
       {hetLuot && (
         <p className="m-0 mt-4 rounded-2xl bg-warn-soft px-4 py-3 text-sm text-ink">
-          <strong>{luotTuan ? tr("Bạn đã dùng hết 2 lượt thi cả đề của tuần này. Lượt mới mở lúc 0 giờ thứ Hai.", "Vos 2 essais complets de la semaine sont utilisés. Nouveaux essais lundi à minuit.", "You've used this week's 2 full-exam attempts. New ones unlock on Monday at midnight.") : tr("Bạn đã dùng hết 2 lượt thi cả đề hôm nay.", "Vos 2 essais complets du jour sont utilisés.", "You've used today's 2 full-exam attempts.")}</strong>{" "}
+          <strong>{tr("Bạn đã dùng hết 2 lượt thi cả đề của tuần này. Lượt mới mở lúc 0 giờ thứ Hai.", "Vos 2 essais complets de la semaine sont utilisés. Nouveaux essais lundi à minuit.", "You've used this week's 2 full-exam attempts. New ones unlock on Monday at midnight.")}</strong>{" "}
           {tr("Thi lẻ từng kỹ năng vẫn mở, không tính lượt.", "Les épreuves isolées restent ouvertes, sans essai.", "Single-skill sessions stay open and don't use attempts.")}{" "}
           <button type="button" onClick={() => setSanh(null)} className="cursor-pointer border-0 bg-transparent p-0 font-sans text-sm font-bold text-primary underline">{tr("Chọn kỹ năng", "Choisir une épreuve", "Pick a skill")}</button>
         </p>
@@ -1644,7 +1644,7 @@ function KetQuaTCF({ sections, blurCount, onLai, level = "TCF", baoCao = null })
               ) : (
                 /* 14/11: Viết, Nói chấm bằng AI theo thang 0..20 của FEI (cham-tcf). */
                 s.code === "PE" || s.code === "PO"
-                  ? <NhanXetTCF attemptId={s.attemptId} />
+                  ? <NhanXetTCF attemptId={s.attemptId} deThi={{ noi: s.code === "PO", examId: s.examId, exerciseId: s.exerciseId }} />
                   : <p className="m-0 mt-3 text-xs text-soft">{tr("Phần này chưa có điểm.", "Pas encore de note.", "No score yet.")}</p>
               )}
             </div>
@@ -1801,8 +1801,7 @@ export default function ExamMode({ name, loai = "delf", gioiThieu = null }) {
     if (error) return tr("Không kết nối được máy chủ, chưa mở được bài thi. Thử lại sau giây lát.", "Serveur injoignable, examen non ouvert. Réessayez dans un instant.", "Can't reach the server; exam not opened. Try again shortly.");
     if (data?.ma === "CAN_VIP") return tr("Đề này dành cho thành viên VIP. Tài khoản thường làm được Đề 1 của mỗi trình độ.", "Ce sujet est réservé aux membres VIP. Un compte standard peut passer le Sujet 1 de chaque niveau.", "This exam is for VIP members. A standard account can take Exam 1 of each level.");
     if (!data?.ok) return data?.ma === "HET_LUOT"
-      ? data.moc_moi ? tr("Bạn đã dùng hết 2 lượt thi cả đề của tuần này. Lượt mới mở lúc 0 giờ thứ Hai.", "Vous avez utilisé vos 2 essais complets de la semaine. Nouveaux essais lundi à minuit.", "You've used this week's 2 full-exam attempts. New ones unlock on Monday at midnight.")
-      : tr("Bạn đã dùng hết 2 lượt thi hôm nay. Hãy quay lại vào ngày mai.", "Vous avez utilisé vos 2 essais d'aujourd'hui. Revenez demain.", "You've used today's 2 attempts. Come back tomorrow.")
+      ? tr("Bạn đã dùng hết 2 lượt thi cả đề của tuần này. Lượt mới mở lúc 0 giờ thứ Hai.", "Vous avez utilisé vos 2 essais complets de la semaine. Nouveaux essais lundi à minuit.", "You've used this week's 2 full-exam attempts. New ones unlock on Monday at midnight.")
       : tr("Không mở được bài thi. Hãy đăng nhập lại.", "Impossible d'ouvrir l'examen. Reconnectez-vous.", "Couldn't open the exam. Please sign in again.");
     luotId.current = data.luot_id;
     luotTuanRef.current = data.ky === "tuan" ? { vip: !!data.khong_gioi_han } : null;
@@ -1947,7 +1946,7 @@ export default function ExamMode({ name, loai = "delf", gioiThieu = null }) {
     const tcfUocLuong = LA_TCF(paper?.level) && ["CO", "CE", "MS"].includes(k.code) ? diemUocLuongTCF(dungSai) : null;
 
     const ghi = {
-      code: k.code, points: k.points, exerciseId: k.exercises[0]?.id, attemptId: attemptDau,
+      code: k.code, points: k.points, examId: paper?.id ?? null, exerciseId: k.exercises[0]?.id, attemptId: attemptDau,
       /* 14/11: mọi lượt làm của phần này, cho « Xem lại bài thi ». */
       attemptIds: attemptPhan,
       /* Hai nhãn khác nhau, đừng gộp làm một: `label` là tên kỹ năng

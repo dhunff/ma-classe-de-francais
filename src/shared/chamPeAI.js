@@ -40,8 +40,7 @@ const CAU = {
   KHONG_GOI_DUOC: "Không kết nối được tới máy chấm. Kiểm tra mạng rồi thử lại.",
 };
 
-const noiHetLuot = (d) => (d?.nguon ? loiHetTuan(d, true)
-  : `Bạn đã dùng hết ${d?.han_muc ?? 3} lượt AI chấm hôm nay. Lượt mới mở lúc 0 giờ; gói VIP có nhiều lượt hơn.`);
+const noiHetLuot = (d) => loiHetTuan(d, true);
 
 /**
  * @returns {Promise<{ok:true, goiY, bo, model, daLuu, conLai}

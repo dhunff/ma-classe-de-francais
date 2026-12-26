@@ -122,5 +122,17 @@ ca("menu ảnh đại diện mở thẳng tab VIP", (am.match(/\/etudiant\/compt
 const nguon = [...new Set([...hm.matchAll(/v_nguon := '(\w+)'/g)].map((m) => m[1]))];
 ca("đủ chú thích cho mọi nguồn hạn mức", nguon.length === 5 && nguon.every((n) => new RegExp(`\\b${n}: tr\\(`).test(tk)));
 
+/* 10. Chữ giá và hạn mức (26/12): FAQ, dải mời, cửa sổ hết lượt, thanh bên đọc danh mục; không còn số của luật cũ. */
+const fq = boJs(doc("src/screens/public/TrangPhapLy.jsx")), hdap = fq.slice(fq.indexOf("const HOI_DAP ="), fq.indexOf("const HOI_DAP_BAN_QUYEN"));
+ca("FAQ: giá và hạn mức lấy từ danh mục", hdap.includes("dongGiaVip()") && hdap.includes("${q.noi} buổi Thi Nói AI") && hdap.includes("${w.thiCaDe} đề thi thử Full") && !/\b(29|79|99|199|499)[. ,]000/.test(hdap) && !/\d+ (lượt|buổi|bài)[^.]{0,20} mỗi (ngày|tuần)/.test(hdap));
+ca("FAQ: nói rõ lúc nào mới mất lượt thi", /nộp ít nhất 1 kỹ năng hoặc làm bài trên \$\{FREE\.phutTinhLuot\} phút: lỡ bấm vào rồi thoát ra ngay sẽ không bị mất lượt/.test(hdap));
+const dg = boJs(doc("src/shared/tenGoiVip.js"));
+ca("dòng giá đủ bốn gói, không gõ tay", ["VIP_7D", "VIP_30D", "VIP_90D", "VIP_365D"].every((g) => dg.split("export const dongGiaVip")[1].includes(g)) && !/\d{2,3}[. ]000/.test(dg));
+for (const f of ["src/screens/practice/VipBanner.jsx", "src/shared/HetLuot.jsx"]) ca(`${f} in dòng giá chung`, boJs(doc(f)).includes("dongGiaVip()"));
+for (const f of ["src/screens/exam/GhiAmBaiNoi.jsx", "src/screens/student/POSelfEvaluation.jsx", "src/shared/chamPeAI.js", "src/shared/chamTcfAI.js", "src/screens/exam/ExamMode.jsx", "src/shared/i18n.jsx"])
+  ca(`${f}: không còn hạn mức hay giá cũ`, !/6 lượt|2 lượt thi (cả đề )?hôm nay|99[. ]000|\{gia\}\/(tháng|mois|month)/.test(boJs(doc(f))));
+const tv = boJs(doc("src/layout/TheVip.jsx")), sb = boJs(doc("src/layout/Sidebar.jsx"));
+ca("thanh bên: chưa đọc được thì không mời mua, VIP không thấy thẻ mời", tv.indexOf("if (!tt) return null") > 0 && tv.indexOf("if (tt.vip)") < tv.indexOf('data-the-vip="moi"') && /signedIn && role === "eleve"/.test(sb) && (sb.match(/<TheVip /g) ?? []).length === 2);
+
 console.log(`\n${dat} đạt, ${hong} hỏng`);
 process.exit(hong ? 1 : 0);

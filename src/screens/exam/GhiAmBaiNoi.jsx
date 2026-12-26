@@ -330,7 +330,7 @@ function DiemCau({ nx, onLai }) {
 /* Hàm, không phải hằng: phải đọc ngôn ngữ lúc HIỂN THỊ, không lúc nạp file. */
 const LOI = (kq) => ({
   HET_LUOT_VIP: loiTranVip(kq),
-  HET_LUOT: kq?.nguon ? loiHetTuan(kq, false) : tr("Bạn đã dùng hết 6 lượt AI nhận xét trong 24 giờ. Gói VIP có nhiều lượt hơn.", "Vous avez utilisé vos 6 avis IA des dernières 24 h. Le VIP en offre davantage.", "You've used 6 AI feedbacks in 24 h. VIP gets more."),
+  HET_LUOT: loiHetTuan(kq, false),
   DINH_DANG_KHONG_HO_TRO: tr("Định dạng ghi âm này (thường từ Firefox) chưa nhận xét được, hãy ghi lại bằng Chrome hoặc Edge.", "Ce format (souvent Firefox) n'est pas pris en charge : réenregistrez avec Chrome ou Edge.", "This format (usually Firefox) isn't supported: record again with Chrome or Edge."),
   KHONG_NGHE_RO: tr("AI không nghe được lời nói nào trong bản ghi. Kiểm tra micro rồi ghi lại.", "L'IA n'entend aucune parole. Vérifiez le micro et réenregistrez.", "The AI heard no speech. Check your microphone and record again."),
   CHUA_CAU_HINH_KHOA: tr("Máy chủ chưa bật AI nhận xét, đây là việc của người quản trị.", "L'avis IA n'est pas activé sur le serveur (administrateur).", "AI feedback isn't enabled on the server (admin task)."),

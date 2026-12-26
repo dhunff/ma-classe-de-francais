@@ -1,8 +1,9 @@
-﻿import React, { useEffect, useRef } from "react";
+﻿import React, { useEffect, useRef, useState } from "react";
 import { NavLink, Link, useLocation } from "react-router-dom";
 import { LogIn, X, ChevronLeft, ChevronRight } from "lucide-react";
 import { navTheoNhom } from "./navItems.js";
 import { tr } from "../shared/i18n.jsx";
+import TheVip, { useVipThanhBen, HopMuaVip } from "./TheVip.jsx";
 
 /* Tên nhóm menu (13/10). Hàm, không hằng số: tr() phải chạy lúc dựng. */
 const tenNhom = (n) => ({
@@ -105,7 +106,7 @@ function NavList({ role, t, expanded, onNavigate, onBlue = true }) {
   return (
     <nav className={`flex flex-1 flex-col ${onBlue ? "pl-3" : "px-3"}`} aria-label={t("nav.primary")}>
       {navTheoNhom(role).map(({ nhom, muc }, gi) => (
-        <div key={nhom} className={nhom === "tro_giup" ? "mt-auto pb-2 pt-4" : nhom === "chinh" ? "mb-1" : gi ? "mt-4 [@media(max-height:760px)]:mt-2" : ""}>
+        <div key={nhom} className={nhom === "tro_giup" ? "mt-auto pb-2 pt-4" : nhom === "chinh" ? "mb-1" : gi ? "mt-4 [@media(max-height:900px)]:mt-2" : ""}>
           {/* Tên nhóm khi mở rộng; khi thu gọn thì một vạch ngắn ngăn nhóm. Nhóm « chinh » đứng riêng, không có tên. */}
           {expanded ? (
             nhom !== "chinh" && <TieuNhom nhom={nhom} onBlue={onBlue} />
@@ -119,7 +120,7 @@ function NavList({ role, t, expanded, onNavigate, onBlue = true }) {
                 to={to}
                 onClick={onNavigate}
                 className={({ isActive: dung }) => { const isActive = dung || them; return [
-                    "group relative flex items-center rounded-2xl py-1.5 text-sm no-underline outline-none [@media(max-height:760px)]:py-1",
+                    "group relative flex items-center rounded-2xl py-1.5 text-sm no-underline outline-none [@media(max-height:900px)]:py-1",
                     "ease-[cubic-bezier(.23,1,.32,1)] active:scale-[0.98]",
                     /* 26/12: KHÔNG chuyển màu dần ở menu. Trước đó nền trắng hiện ngay còn chữ mất 0,2 giây mới rời
                        màu trắng; trình duyệt cho hiệu ứng đứng lại (tab chạy nền, máy tiết kiệm pin) thì chữ trắng
@@ -263,9 +264,11 @@ function Footer({ t, signedIn, expanded, onNavigate, onBlue = true }) {
 
 export default function Sidebar({
   role, t, onLogout, open, onClose, signedIn = false, session,
-  expanded = true, onToggle, people = [],
+  expanded = true, onToggle, people = [], vipThu,
 }) {
   const panelRef = useRef(null);
+  const vip = useVipThanhBen(signedIn && role === "eleve", vipThu);
+  const [mua, setMua] = useState(false);
 
   // Esc đóng ngăn kéo; khoá cuộn nền khi ngăn kéo đang mở.
   useEffect(() => {
@@ -287,7 +290,7 @@ export default function Sidebar({
           bo góc — nó CHÍNH LÀ nền, tấm thẻ trắng bên phải mới là thứ nổi lên. */}
       <aside
         className={[
-          "mcf-rise relative hidden h-[100dvh] shrink-0 flex-col py-5 md:flex [@media(max-height:760px)]:py-3",
+          "mcf-rise relative hidden h-[100dvh] shrink-0 flex-col py-5 md:flex [@media(max-height:900px)]:py-3",
           "transition-[width] duration-300 ease-[cubic-bezier(.23,1,.32,1)]",
           expanded ? "w-64" : "w-[5.5rem]",
         ].join(" ")}
@@ -299,7 +302,7 @@ export default function Sidebar({
           <span className="absolute -bottom-20 left-6 h-48 w-48 rounded-full bg-sky-300/15 blur-3xl" />
         </span>
         {/* 31/10 (chủ dự án): tên web ở trên cùng, nút thu gọn nằm cùng hàng; thu gọn thì xếp dọc. */}
-        <div className={`relative flex shrink-0 pb-5 [@media(max-height:760px)]:pb-2 ${expanded ? "items-center justify-between pr-4" : "flex-col items-center gap-3"}`}>
+        <div className={`relative flex shrink-0 pb-5 [@media(max-height:900px)]:pb-2 ${expanded ? "items-center justify-between pr-4" : "flex-col items-center gap-3"}`}>
           <Brand expanded={expanded} />
           {onToggle && (
             <button
@@ -322,6 +325,7 @@ export default function Sidebar({
         {/* Khối « Lớp của bạn » gỡ 24/09 theo yêu cầu chủ dự án; PeopleCard
             còn đó nếu cần dựng lại. */}
 
+        <TheVip tt={vip} expanded={expanded} onMua={() => setMua(true)} />
         <Footer t={t} signedIn={signedIn} expanded={expanded} />
       </aside>
 
@@ -363,9 +367,11 @@ export default function Sidebar({
             pb theo safe-area để không nằm dưới thanh Home của iPhone. */}
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain pb-[max(1rem,env(safe-area-inset-bottom))]">
           <NavList role={role} t={t} expanded onNavigate={onClose} onBlue={false} />
+          <TheVip tt={vip} onBlue={false} onNavigate={onClose} onMua={() => { onClose(); setMua(true); }} />
           <Footer t={t} signedIn={signedIn} expanded onNavigate={onClose} onBlue={false} />
         </div>
       </aside>
+      <HopMuaVip mo={mua} onDong={() => setMua(false)} ten={session?.name} />
     </>
   );
 }

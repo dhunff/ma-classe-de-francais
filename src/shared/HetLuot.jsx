@@ -2,8 +2,9 @@ import React, { useEffect, useState } from "react";
 import { Crown, Check, X, Clock } from "lucide-react";
 import { tr, useT } from "./i18n.jsx";
 import { Leon } from "./leon.jsx";
-import { VIP, HAN_MUC, goiVip } from "./vip.js";
-import { fmtPrice, PAYMENT_KEY } from "./access.js";
+import { HAN_MUC, goiVip } from "./vip.js";
+import { dongGiaVip } from "./tenGoiVip.js";
+import { PAYMENT_KEY } from "./access.js";
 import { load } from "./storage.js";
 import PaymentModal from "../screens/student/PaymentModal.jsx";
 
@@ -87,7 +88,8 @@ export default function CuaHetLuot({ session }) {
           </div>
         </div>
         <div className="mt-5 rounded-2xl bg-warn-soft p-4">
-          <p className="m-0 flex items-center gap-1.5 text-sm font-extrabold text-ink"><Crown size={16} className="text-amber-500" /> {t("vip.title", { gia: fmtPrice(VIP.gia) })}</p>
+          <p className="m-0 flex items-center gap-1.5 text-sm font-extrabold text-ink"><Crown size={16} className="text-amber-500" /> {tr("Gói VIP", "Offre VIP", "VIP plans")}</p>
+          <p className="m-0 mt-1 text-[13px] font-bold leading-snug text-ink">{dongGiaVip()}</p>
           <ul className="m-0 mt-2 list-none space-y-1.5 p-0 text-sm text-ink">
             {LOI.map((l) => <li key={l} className="flex items-start gap-1.5"><Check size={14} className="mt-0.5 shrink-0 text-ok" />{l}</li>)}
           </ul>
@@ -99,7 +101,7 @@ export default function CuaHetLuot({ session }) {
         <div className="mt-5 flex flex-wrap gap-2">
           <button type="button" onClick={() => setMua("tra")} disabled={!session}
             className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border-0 bg-amber-500 px-5 py-3 font-sans text-sm font-extrabold text-white hover:bg-amber-600 disabled:opacity-60">
-            <Crown size={16} /> {t("vip.cta", { gia: fmtPrice(VIP.gia) })}
+            <Crown size={16} /> {t("vip.cta")}
           </button>
           <button type="button" onClick={() => setBao(null)}
             className="cursor-pointer rounded-xl border-0 bg-surface2 px-4 py-3 font-sans text-sm font-bold text-ink hover:bg-primary-soft">

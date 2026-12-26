@@ -1398,7 +1398,9 @@ const mockPendingTasks = [
 ];
 
 /* Dải VIP ở cây trình độ (19/12): chép câu chữ khoá vip.* của shared/i18n.jsx để xem bố cục. */
-const tVipThu = (k, v) => ({ "vip.title": `Gói VIP: ${v?.gia}/tháng`, "vip.b1": "Mở mọi bài trả phí", "vip.b2": "Mọi đề thi thử", "vip.b4": "Vào thẳng mọi kỹ năng nhỏ", "vip.b3": "30 ngày, gia hạn không mất ngày", "vip.cta": `Đăng ký VIP ${v?.gia}` }[k] || k);
+/* Ô VIP cuối thanh bên: mặc định đang VIP, &vip=0 là tài khoản thường. */
+const VIP_THU = { vip: !/[?&]vip=0/.test(window.location.search), den: "2027-03-25T00:00:00Z" };
+const tVipThu = (k, v) => ({ "vip.b1": "Mở mọi bài trả phí", "vip.b2": "Mọi đề thi thử", "vip.b4": "Vào thẳng mọi kỹ năng nhỏ", "vip.b3": "30 ngày, gia hạn không mất ngày", "vip.cta": `Đăng ký VIP ${v?.gia}` }[k] || k);
 import VipBanner from "./screens/practice/VipBanner.jsx";
 
 /* Tab « Gói VIP & Hạn mức » (26/12): ?man=/etudiant/tai-khoan-moi?tab=vip là VIP, thêm &vip=0 là tài khoản thường. */
@@ -1884,6 +1886,7 @@ function Preview() {
       dark={dark} onToggleDark={toggleDark} onLogout={() => {}} bell={null}
       conversations={empty ? [] : mockConversations}
       tips={empty ? [] : mockTips}
+      vipThu={VIP_THU}
     />
   );
 

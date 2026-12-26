@@ -206,10 +206,11 @@ export async function aiNhanXet(duongDan) {
 
 /* Lượt thi Nói này có gì để chấm không: bản ghi cả buổi, hoặc hội thoại với giám khảo (26/12: người trả lời bằng bàn
  * phím không có bản ghi nào). Hỏi TRƯỚC khi gọi máy chấm, để lượt bỏ trống không gọi ra lỗi 404. Không đọc được thì
- * trả true: cứ gọi, máy chủ sẽ trả lời. */
+ * trả true: cứ gọi, máy chủ sẽ trả lời. Lượt không gắn đề nào thì máy chấm chắc chắn trả 404 nên trả false. */
 export async function coBaiNoi({ examId, exerciseId, attemptId }) {
+  if (!examId || !attemptId) return false;
   const uid = (await supabase.auth.getSession()).data?.session?.user?.id;
-  if (!uid || !examId || !attemptId) return true;
+  if (!uid) return true;
   const [tep, phien] = await Promise.all([
     supabase.storage.from(KHO).list(`${uid}/${examId}`, { limit: 1000 }),
     supabase.from("giam_khao_phien").select("luot").eq("user_id", uid).like("exercise_id", `${TIEN_TO_THI}${attemptId}~%`),

@@ -147,7 +147,12 @@ function AppInner() {
     if (cl !== undefined) setClasses(Array.isArray(cl) ? cl : []);
     setLoading(false);
   }, []);
-  useEffect(() => { refresh(); }, [refresh]);
+  useEffect(() => {
+    refresh();
+    /* Mạng đứng thì lời gọi không xong mà cũng không báo lỗi: quá 12 giây vẫn vào trang, dữ liệu về sau tự điền (26/12). */
+    const hen = setTimeout(() => setLoading(false), 12000);
+    return () => clearTimeout(hen);
+  }, [refresh]);
 
   /* Auto-login: khôi phục phiên từ localStorage khi app khởi chạy.
 

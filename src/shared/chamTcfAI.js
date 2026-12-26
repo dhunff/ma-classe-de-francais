@@ -8,7 +8,7 @@ import { loiHetTuan, loiTranVip } from "./loiTranVip.js";
 const cau = (ma, than) => ({
   CHUA_DANG_NHAP: tr("Phiên đăng nhập đã hết hạn. Đăng nhập lại rồi thử lại.", "Session expirée. Reconnectez-vous puis réessayez.", "Session expired. Sign in again and retry."),
   CHUA_CAU_HINH_KHOA: tr("Máy chủ chưa bật AI chấm. Đây là việc của người quản trị, thử lại cũng vậy.", "La correction IA n'est pas activée sur le serveur.", "AI grading isn't enabled on the server."),
-  HET_LUOT: than?.nguon ? loiHetTuan(than) : tr(`Bạn đã dùng hết ${than?.han_muc ?? 6} lượt AI chấm TCF trong 24 giờ. Thử lại sau; gói VIP có nhiều lượt hơn.`, `Vous avez utilisé vos ${than?.han_muc ?? 6} corrections IA TCF sur 24 h.`, `You've used your ${than?.han_muc ?? 6} TCF AI gradings for 24 h.`),
+  HET_LUOT: loiHetTuan(than),
   HET_LUOT_VIP: loiTranVip(than),
   CHUA_CO_BAN_GHI: tr("Chưa có bản ghi âm nào cho phần nói này.", "Aucun enregistrement pour cette épreuve orale.", "No recording for this speaking part."),
   KHONG_NGHE_RO: tr("Bản ghi gần như không có tiếng nói nên chưa chấm được.", "L'enregistrement est presque silencieux.", "The recording is almost silent."),
@@ -18,13 +18,19 @@ const cau = (ma, than) => ({
   AI_TRA_LOI_LOI: tr("Máy chấm đang lỗi. Mở lại trang sau ít phút để thử lại.", "Le correcteur IA a échoué. Réessayez dans quelques minutes.", "The AI grader failed. Retry in a few minutes."),
 }[ma]);
 
+/* Máy chủ không có hàm chấm (404 không kèm mã của hàm): nhớ lại, cả phiên không gọi thêm lần nào nữa (26/12). */
+let khongCoHam = false;
+
 /** Chấm (hoặc lấy lại phiếu đã chấm) cho một lượt làm phần PE/PO của đề TCF. */
 export async function chamTcf(attemptId, { luyenTap = false } = {}) {
   if (!attemptId) return { ok: false, ma: "THIEU_THAM_SO", thongBao: tr("Phần này chưa được lưu nên chưa chấm được.", "Cette épreuve n'est pas enregistrée.", "This part isn't saved.") };
+  const chuaMo = { ok: false, ma: "KHONG_CO_HAM", thongBao: tr("Máy chủ chưa mở phần AI chấm TCF.", "La correction IA du TCF n'est pas encore ouverte.", "TCF AI grading isn't open on the server yet.") };
+  if (khongCoHam) return chuaMo;
   const { data, error } = await supabase.functions.invoke("cham-tcf", { body: luyenTap ? { attemptId, luyenTap: true } : { attemptId } });
   if (error) {
     let than = null;
     try { than = await error.context?.json?.(); } catch { /* không đọc được thì thôi */ }
+    if (error.context?.status === 404 && !than?.ma) { khongCoHam = true; return chuaMo; }
     const ma = than?.ma ?? "KHONG_RO";
     return { ok: false, ma, thongBao: cau(ma, than) ?? tr("Chưa chấm được lúc này. Mở lại trang sau ít phút.", "Correction impossible pour le moment.", "Can't grade right now.") };
   }

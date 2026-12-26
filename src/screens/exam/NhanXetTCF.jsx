@@ -22,7 +22,7 @@ const NHOM = () => [
 ];
 
 /* `luyenTap` (16/11): lượt làm bài luyện Viết TCF ở màn Luyện tập, chỉ chấm các tâche bài có. */
-export default function NhanXetTCF({ attemptId, ban = null, tuDong = true, luyenTap = false, nghe = null, noi = null }) {
+export default function NhanXetTCF({ attemptId, ban = null, tuDong = true, luyenTap = false, nghe = null, deThi = null }) {
   const [kq, setKq] = useState(ban);
   const [dang, setDang] = useState(false);
   const [loi, setLoi] = useState("");
@@ -39,8 +39,9 @@ export default function NhanXetTCF({ attemptId, ban = null, tuDong = true, luyen
     if (!lanGoi && (!tuDong || khongCoBai(attemptId))) { if (khongCoBai(attemptId)) setMaLoi("KHONG_CO_BAI"); return; }
     let huy = false;
     setDang(true); setLoi(""); setMaLoi("");
-    /* 26/12: phần Nói thì dò trước xem có bài để chấm không (`noi`), khỏi gọi máy chấm chỉ để nhận 404. */
-    (noi && !lanGoi ? coBaiNoi({ ...noi, attemptId }) : Promise.resolve(true))
+    /* 26/12: lượt thi (`deThi`) thì dò trước xem có gì để chấm không, khỏi gọi máy chấm chỉ để nhận 404: phải gắn
+       với một đề, phần Nói còn phải có bản ghi hoặc hội thoại. */
+    (!deThi || lanGoi ? Promise.resolve(true) : deThi.noi ? coBaiNoi({ ...deThi, attemptId }) : Promise.resolve(!!deThi.examId))
       .then((co) => (co ? chamTcf(attemptId, { luyenTap }) : { ok: false, ma: "CHUA_CO_BAN_GHI" })).then((r) => {
       if (huy) return;
       setDang(false);

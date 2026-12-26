@@ -19,6 +19,8 @@ if (existsSync("dist/app.html")) { const a = doc("dist/app.html"); ca("bản d�
 const app = doc("src/App.jsx");
 ca("một nguồn dữ liệu hỏng không làm kẹt màn chờ", /Promise\.allSettled\(\[\s*loadAssignments/.test(app));
 
+ca("mạng đứng vẫn vào được trang", /setTimeout\(\(\) => setLoading\(false\), \d+\)/.test(app));
+
 const tb = doc("src/layout/Sidebar.jsx");
 ca("mục đang chọn: nền trắng, chữ xanh đậm trên cùng một thẻ", /isActive \? "bg-white font-bold text-\[#1E3A8A\]/.test(tb));
 ca("mục menu không chuyển màu dần", (() => { const m = tb.slice(tb.indexOf("active:scale-[0.98]"), tb.indexOf("<Label expanded")); return m.length > 500 && !/transition-colors|transition-\[[^\]]*color/.test(m); })());

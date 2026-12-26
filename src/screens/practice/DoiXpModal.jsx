@@ -3,7 +3,7 @@ import { Star, X, Loader2, Lock } from "lucide-react";
 import { doiXpLayBai } from "../../shared/xp.js";
 import { giaXp, TRAN_XP } from "../../shared/premium.js";
 import { fmtPrice } from "../../shared/access.js";
-import { VIP } from "../../shared/vip.js";
+import { VIP_PLANS } from "../../shared/vip.js";
 
 /* Hộp xác nhận « Đổi XP để mở khoá bài » (26/09).
  *
@@ -68,7 +68,7 @@ export default function DoiXpModal({ ex, xp, t, onClose, onDone, onBuy, onVip })
             {onVip && (
               <button type="button" onClick={onVip}
                 className="mt-2 cursor-pointer border-0 bg-transparent p-0 font-sans text-xs font-bold text-primary underline">
-                {t("vip.from_xp", { gia: fmtPrice(VIP.gia) })}
+                {t("vip.from_xp", { gia: fmtPrice(VIP_PLANS.VIP_7D.gia) })}
               </button>
             )}
           </div>

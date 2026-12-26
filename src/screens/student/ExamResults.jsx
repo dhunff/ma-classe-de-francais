@@ -149,7 +149,7 @@ function NoiDungPhan({ s, onTuCham, onVietLai }) {
       {s.laTcf && (s.code === "PE" || s.code === "PO") && s.attemptDau && (
         <NhanXetTCF attemptId={s.attemptDau}
           ban={s.tcfCham ? { ketQua: s.tcfCham.ket_qua, diem: s.tcfCham.diem, cap: s.tcfCham.cap, nclc: s.tcfCham.nclc, level: s.tcfCham.level } : null}
-          noi={s.code === "PO" ? { examId: s.examId, exerciseId: s.exerciseId } : null} />
+          deThi={{ noi: s.code === "PO", examId: s.examId, exerciseId: s.exerciseId }} />
       )}
       {!s.laTcf && s.po && (
         <button type="button" onClick={() => onTuCham({ loai: "po", po: s.po, exerciseId: s.exerciseId, consigne: s.consigne })}

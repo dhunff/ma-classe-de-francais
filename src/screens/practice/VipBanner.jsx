@@ -1,7 +1,7 @@
 import React from "react";
 import { Crown } from "lucide-react";
-import { VIP, vipConHan } from "../../shared/vip.js";
-import { fmtPrice } from "../../shared/access.js";
+import { vipConHan } from "../../shared/vip.js";
+import { dongGiaVip } from "../../shared/tenGoiVip.js";
 import { tr } from "../../shared/i18n.jsx";
 
 /* Dải giới thiệu gói VIP ở Luyện thi (06/10) — chỉ học sinh.
@@ -26,8 +26,9 @@ export default function VipBanner({ vipDen, toanQuyen, onMua, t, className = "mb
         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-amber-500 text-white"><Crown size={18} /></span>
         <div className="min-w-0 flex-1">
           <p className="m-0 text-sm font-extrabold text-ink">
-            {con ? t("vip.active", { ngay: new Date(vipDen).toLocaleDateString("vi-VN") }) : t("vip.title", { gia: fmtPrice(VIP.gia) })}
+            {con ? t("vip.active", { ngay: new Date(vipDen).toLocaleDateString("vi-VN") }) : tr("Gói VIP", "Offre VIP", "VIP plans")}
           </p>
+          {!con && <p className="m-0 mt-0.5 text-[13px] font-bold leading-snug text-ink">{dongGiaVip()}</p>}
           <p className="m-0 mt-0.5 text-xs leading-snug text-soft">
             {["vip.b1", "vip.b2", "vip.b4", "vip.b3"].map((k) => t(k)).join(" · ")}
           </p>
