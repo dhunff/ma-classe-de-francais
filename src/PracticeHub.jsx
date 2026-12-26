@@ -50,7 +50,7 @@ import { HinhChim, THE_BAM } from "./shared/TheNoiDung.jsx";
 import HuyHieuHang from "./screens/practice/HuyHieuHang.jsx";
 import { hangTuTiLe } from "./shared/hangLuyenTap.js";
 import GoiYNguPhap from "./shared/GoiYNguPhap.jsx";
-import { PAYMENT_KEY, isPremium, hasAccess, fmtPrice, loadAccess } from "./shared/access.js";
+import { PAYMENT_KEY, isPremium, hasAccess, loadAccess } from "./shared/access.js";
 import ExerciseCard from "./screens/practice/ExerciseCard.jsx";
 import LoiNgheBai from "./screens/practice/LoiNgheBai.jsx";
 import { ghiSuKien, datBaiDangMo } from "./shared/suKien.js";
@@ -362,6 +362,14 @@ function PracticeHubInner({ role = "eleve", name = "", accounts = [], onRequireL
     setExercises(kho);
   };
 
+  const muaVip = () => { if (isGuest) return requireLogin(); setPayFor(goiVip(t("vip.pay_title"))); };
+  /* Bài trả phí: mở bằng vé / XP hoặc gói VIP, không còn bán lẻ bằng tiền (26/12). Hộp mở bài có cả hai lối. */
+  const moBai = (ex) => { if (isGuest) return requireLogin(); setDoiXp(ex); };
+  const hopMoBai = () => doiXp && <DoiXpModal ex={doiXp} xp={xp} t={t}
+    onClose={() => setDoiXp(null)}
+    onVip={() => { setDoiXp(null); muaVip(); }}
+    onDone={(soDu) => { setXp(soDu); setDoiXp(null); baoXpDoi(); sauKhiMoKhoa(); }} />;
+
   const moveTo = async (exId, folderId) => {
     /* Chỉ sửa `meta`, không chạm tới câu hỏi — xem patchExerciseMeta. */
     const r = await patchExerciseMeta(exId, { folderId: folderId || undefined });
@@ -510,8 +518,11 @@ ${r.error?.message ?? ""}`); return; }
     }
     const bịKhoá = ex && isPremium(ex) && (ex.questions?.length ?? 0) === 0;
     if (bịKhoá) {
-      return <PremiumLockCard ex={ex} onBack={back} onBuy={() => setPayFor(ex)}
-        price={ex.price ? fmtPrice(ex.price) : ""} />;
+      return (<>
+        {payFor && <PaymentModal ex={payFor} student={name} config={payCfg} onClose={() => setPayFor(null)} onUnlocked={sauKhiMoKhoa} />}
+        {hopMoBai()}
+        <PremiumLockCard ex={ex} onBack={back} onMo={() => moBai(ex)} onVip={muaVip} />
+      </>);
     }
 
     /* key: sang bài tiếp theo phải dựng màn làm bài mới, không mang theo đáp án, điểm của bài trước. */
@@ -534,7 +545,6 @@ ${r.error?.message ?? ""}`); return; }
     );
   }
 
-  const muaVip = () => { if (isGuest) return requireLogin(); setPayFor(goiVip(t("vip.pay_title"))); };
 
   /* Bấm một bước trên đường đi. Bước khoá không mở, nhưng nói rõ phải làm gì trước.
      VIP không bao giờ gặp bước khoá: duongKyLon trả "tuDo" thay cho "khoa". */
@@ -559,11 +569,7 @@ ${r.error?.message ?? ""}`); return; }
         {payFor && <PaymentModal ex={payFor} student={name} config={payCfg}
           onClose={() => setPayFor(null)}
           onUnlocked={sauKhiMoKhoa} />}
-        {doiXp && <DoiXpModal ex={doiXp} xp={xp} t={t}
-          onClose={() => setDoiXp(null)}
-          onBuy={() => { const e = doiXp; setDoiXp(null); setPayFor(e); }}
-          onVip={() => { setDoiXp(null); setPayFor(goiVip(t("vip.pay_title"))); }}
-          onDone={(soDu) => { setXp(soDu); setDoiXp(null); baoXpDoi(); sauKhiMoKhoa(); }} />}
+        {hopMoBai()}
         <ChiTietKyNho ma={view.ma} exercises={exercises} hist={hist} biKhoa={biKhoa} laVip={fullAccess} canhBao={canhBaoLt}
           onMuaVip={muaVip}
           onBack={() => { setCanhBaoLt(null); setView({ page: "home" }); }} onMoKyNho={moKyNho}
@@ -573,8 +579,7 @@ ${r.error?.message ?? ""}`); return; }
               typesLabel={[...new Set(ex.questions.map((q) => QTYPES[q.type]))].join(" + ")} folderLabel={null}
               onStart={() => { if (isGuest) return requireLogin(); setView({ page: "quiz", kyNho: view.ma, exId: ex.id }); }}
               onPickMaterial={(kind) => setMatModal({ exId: ex.id, kind })}
-              onBuy={() => { if (isGuest) return requireLogin(); setPayFor(ex); }}
-              onDoiXp={role === "eleve" ? () => setDoiXp(ex) : null}
+              onMo={() => moBai(ex)}
               teacherActions={null} />
           )} />
       </div>
@@ -594,11 +599,7 @@ ${r.error?.message ?? ""}`); return; }
         {payFor && <PaymentModal ex={payFor} student={name} config={payCfg}
           onClose={() => setPayFor(null)}
           onUnlocked={sauKhiMoKhoa} />}
-        {doiXp && <DoiXpModal ex={doiXp} xp={xp} t={t}
-          onClose={() => setDoiXp(null)}
-          onBuy={() => { const e = doiXp; setDoiXp(null); setPayFor(e); }}
-          onVip={() => { setDoiXp(null); setPayFor(goiVip(t("vip.pay_title"))); }}
-          onDone={(soDu) => { setXp(soDu); setDoiXp(null); baoXpDoi(); sauKhiMoKhoa(); }} />}
+        {hopMoBai()}
         <button style={{ ...S.btn(false), marginBottom: 16 }} onClick={() => setView({ page: "home" })}><ChevronLeft size={16} /> {t("practice.back")}</button>
         {/* 26/10 (chủ dự án): làm lại cho bớt đơn điệu. Banner màu như các mục kỹ năng,
             thư mục là thẻ màu xoay vòng kèm tiến độ đã làm, bài lẻ dùng chung ExerciseCard. */}
@@ -669,8 +670,7 @@ ${r.error?.message ?? ""}`); return; }
                       <ExerciseCard key={ex.id} ex={ex} premium={isPremium(ex)} locked={locked} best={hist[ex.id]} typesLabel={types} folderLabel={null} t={t}
                         onStart={() => { if (isGuest) return requireLogin(); setView({ page: "quiz", cat: "__autres__", exId: ex.id }); }}
                         onPickMaterial={(kind) => setMatModal({ exId: ex.id, kind })}
-                        onBuy={() => setPayFor(ex)}
-                        onDoiXp={role === "eleve" ? () => setDoiXp(ex) : null}
+                        onMo={() => moBai(ex)}
                         teacherActions={!teacher ? null : [
                           { label: "Modifier", icon: <Pencil size={16} />, onClick: () => { const c = JSON.parse(JSON.stringify(ex)); if (!c.skills || !c.skills.length) c.skills = c.skill ? [c.skill] : []; if (c.consigne === undefined) c.consigne = ""; if (!c.usageType) c.usageType = "practice"; setDraft(c); setView({ page: "builder" }); } },
                           { label: "Dupliquer", icon: <Copy size={16} />, onClick: () => duplicate(ex) },
@@ -741,11 +741,7 @@ ${r.error?.message ?? ""}`); return; }
         {payFor && <PaymentModal ex={payFor} student={name} config={payCfg}
           onClose={() => setPayFor(null)}
           onUnlocked={sauKhiMoKhoa} />}
-        {doiXp && <DoiXpModal ex={doiXp} xp={xp} t={t}
-          onClose={() => setDoiXp(null)}
-          onBuy={() => { const e = doiXp; setDoiXp(null); setPayFor(e); }}
-          onVip={() => { setDoiXp(null); setPayFor(goiVip(t("vip.pay_title"))); }}
-          onDone={(soDu) => { setXp(soDu); setDoiXp(null); baoXpDoi(); sauKhiMoKhoa(); }} />}
+        {hopMoBai()}
         <button style={{ ...S.btn(false), marginBottom: 16 }}
           onClick={() => setView(view.folder ? { page: "autres" } : { page: "home" })}><ChevronLeft size={16} /> {t("practice.back")}</button>
 
@@ -944,8 +940,7 @@ ${r.error?.message ?? ""}`); return; }
                   t={t}
                   onStart={() => { if (isGuest) return requireLogin(); setView({ page: "quiz", cat: view.cat, folder: view.folder, niveau, exId: ex.id }); }}
                   onPickMaterial={(kind) => setMatModal({ exId: ex.id, kind })}
-                  onBuy={() => setPayFor(ex)}
-                  onDoiXp={role === "eleve" ? () => setDoiXp(ex) : null}
+                  onMo={() => moBai(ex)}
                   teacherActions={!teacher ? null : [
                     { label: "Modifier", icon: <Pencil size={16} />, onClick: () => { const c = JSON.parse(JSON.stringify(ex)); if (!c.skills || !c.skills.length) c.skills = c.skill ? [c.skill] : []; if (c.consigne === undefined) c.consigne = ""; if (!c.usageType) c.usageType = "practice"; setDraft(c); setView({ page: "builder" }); } },
                     { label: "Dupliquer", icon: <Copy size={16} />, onClick: () => duplicate(ex) },

@@ -295,6 +295,8 @@ function ManCho({ dsDe, chon, paper, onStart, dangTai, lamPhanNoi, setLamPhanNoi
   const doiTab = (lv) => { if (lv !== tab) phat("tiep"); setTab(lv); };
   const MAU_KY = loai === "tcf" ? "from-rose-700 to-rose-500" : loai === "tcf_tp" ? "from-violet-700 to-purple-500" : "from-blue-600 to-indigo-600";
   const conLuot = luot && !luot.khong_gioi_han ? Math.max(0, luot.gioi_han - luot.da_dung) : null;
+  /* Hết lượt tuần mà túi còn vé mở khoá thì vẫn vào thi được: máy chủ giữ một vé, lượt không được tính thì trả lại (328). */
+  const conVe = conLuot === 0 && (luot?.ve ?? 0) > 0;
   const luotTuan = luot?.ky === "tuan"; // 326: hạn mức theo tuần; database cũ thì theo ngày
   const vaoSanh = (e, kyNang) => {
     phat("bam");
@@ -329,7 +331,7 @@ function ManCho({ dsDe, chon, paper, onStart, dangTai, lamPhanNoi, setLamPhanNoi
       phut = chuanTG.examMinutes - (lamNoi ? 0 : chuanTG.speakingMinutes) + (lamNoi ? chuanTG.speakingPrepMinutes : 0);
     } else phut = deDangChon ? tongPhut : null;
     const khoaVip = !!deSanh?.chi_vip && !coVip;
-    const hetLuot = !ky && conLuot === 0;
+    const hetLuot = !ky && conLuot === 0 && !conVe;
     const lyDoMic = tr("Thử micro trước", "Testez d'abord le micro", "Test the microphone first");
     const [chan, lyDo] = dangTai || !deDangChon ? [true, tr("Đang tải đề…", "Chargement du sujet…", "Loading exam…")]
       /* Không có phiên máy chủ thì không cho vào (phienMayChu.js): chưa hỏi xong và không có là hai câu khác nhau. */
@@ -340,6 +342,9 @@ function ManCho({ dsDe, chon, paper, onStart, dangTai, lamPhanNoi, setLamPhanNoi
       : lamNoi && !micOk ? [true, lyDoMic]
       : [false, ""];
     const canhBao = <>
+      {!ky && conVe && (
+        <p className="m-0 mt-4 rounded-2xl bg-primary-soft px-4 py-3 text-sm text-ink">{tr("Lượt miễn phí tuần này đã hết, lần thi này dùng một vé mở khoá. Thoát trong 5 phút đầu mà chưa nộp phần nào thì vé được trả lại.", "Vos essais gratuits de la semaine sont utilisés : cet examen utilise un ticket. Si vous sortez dans les 5 premières minutes sans rien rendre, il vous est rendu.", "This week's free attempts are used, so this exam uses one unlock ticket. Leave within 5 minutes without submitting anything and you get it back.")}</p>
+      )}
       {hetLuot && (
         <p className="m-0 mt-4 rounded-2xl bg-warn-soft px-4 py-3 text-sm text-ink">
           <strong>{tr("Bạn đã dùng hết 2 lượt thi cả đề của tuần này. Lượt mới mở lúc 0 giờ thứ Hai.", "Vos 2 essais complets de la semaine sont utilisés. Nouveaux essais lundi à minuit.", "You've used this week's 2 full-exam attempts. New ones unlock on Monday at midnight.")}</strong>{" "}

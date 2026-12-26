@@ -14,6 +14,9 @@ import { nhanHoSo } from "../../shared/nhanHoSo.js";
 import { Avatar } from "../../shared/avatars.jsx";
 import { supabase } from "../../storageShim.js";
 import { ChonAvatar, ONhapUsername } from "./DanhTinh.jsx";
+import KhungDanhHieu from "./KhungDanhHieu.jsx";
+import KhungAvatar, { useDeo } from "../../shared/KhungAvatar.jsx";
+import { capBacXp, tenCapBac, tenDanhHieu } from "../../shared/tiemQua.js";
 import TourGioiThieu from "../../shared/TourGioiThieu.jsx";
 import { loadDanhTinh, luuDanhTinh, usernameConTrong, baoDanhTinhDoi } from "../../shared/identity.js";
 import { chuanHoaUsername, kiemUsername, goiYUsername, TEN_HIEN_THI_TOI_DA }
@@ -98,7 +101,7 @@ function TabButton({ Icon, children, active, danger, onClick }) {
 
 const CAC_TAB = ["infos", "vip", "security", "mail"];
 
-export default function AccountPage({ name, role, email, emailVerified, onLogout, changePw, vipThu }) {
+export default function AccountPage({ name, role, email, emailVerified, onLogout, changePw, vipThu, deoThu }) {
   const t = useT();
   /* Tab nằm trên địa chỉ (?tab=vip) để menu ảnh đại diện mở thẳng được. */
   const [thamSo, datThamSo] = useSearchParams();
@@ -129,6 +132,8 @@ export default function AccountPage({ name, role, email, emailVerified, onLogout
      người vận hành đọc thông báo rồi đi chạy nhầm file. */
   const [chuaCoCotHoSo, setChuaCoCotHoSo] = useState(false);
   const [moChonAvatar, setMoChonAvatar] = useState(false);
+  const deoMay = useDeo(role !== "prof" && !deoThu);
+  const deo = deoThu ? { khung: deoThu.khung, danhHieu: deoThu.danh_hieu, tong: deoThu.lifetime_xp } : deoMay;
   /* Ảnh Google trong metadata của phiên — cho ô « Ảnh Google » ở khung chọn. */
   const [anhGoogle, setAnhGoogle] = useState(null);
   useEffect(() => {
@@ -334,7 +339,7 @@ export default function AccountPage({ name, role, email, emailVerified, onLogout
                 aria-label={t("identity.avatar_change")}
                 className="grid cursor-pointer place-items-center rounded-full border-0 bg-surface p-1 shadow-lg ring-4 ring-surface transition hover:opacity-90"
               >
-                <Avatar khoa={dt.avatar} ten={tenHienThi} size={96} />
+                <KhungAvatar khung={deo?.khung} size={96}><Avatar khoa={dt.avatar} ten={tenHienThi} size={96} /></KhungAvatar>
               </button>
               <span aria-hidden
                 className="pointer-events-none absolute bottom-0 right-0 grid h-8 w-8 place-items-center rounded-full bg-primary text-on-primary shadow-md">
@@ -348,6 +353,13 @@ export default function AccountPage({ name, role, email, emailVerified, onLogout
             {dt.username && <p className="m-0 mt-0.5 text-sm font-semibold text-primary">@{dt.username}</p>}
             <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-primary-soft px-3 py-1 text-xs font-bold text-primary"><GraduationCap size={13} /> {roleLabel}</span>
 
+            {deo && (
+              <p className="m-0 mt-2 text-sm font-semibold text-ink">
+                {tenDanhHieu(deo.danhHieu) && <span className="block text-primary">{tenDanhHieu(deo.danhHieu)}</span>}
+                {tr("Cấp XP: ", "Rang XP : ", "XP rank: ")}{tenCapBac(capBacXp(deo.tong))}
+              </p>
+            )}
+
             {/* Thanh hoàn thiện hồ sơ: số thật từ calculateProfileCompletion. */}
             <div id={pct < 100 ? "tour-pf-completion" : undefined} className="mt-5 w-full text-left">
               <div className="flex items-baseline justify-between text-xs font-bold">
@@ -359,6 +371,8 @@ export default function AccountPage({ name, role, email, emailVerified, onLogout
               </div>
             </div>
           </div>
+
+          {role !== "prof" && <KhungDanhHieu avatar={dt.avatar} ten={tenHienThi} thu={deoThu} />}
 
           <nav className="mt-6 flex flex-col gap-1">
             <TabButton Icon={User} active={tab === "infos"} onClick={() => setTab("infos")}>

@@ -2,7 +2,6 @@ import React, { useRef, useState } from "react";
 import { Lock, ChevronDown, Play, BookOpen, Lightbulb, FileCheck, Folder, Star, Trophy } from "lucide-react";
 import { FloatingLayer, KebabMenu } from "../../shared/ui.jsx";
 import { S } from "../../shared/tokens.js";
-import { fmtPrice } from "../../shared/access.js";
 import { giaXp as tinhGiaXp } from "../../shared/premium.js";
 import { anhMacDinh } from "../../shared/anhMacDinh.js";
 import { tr } from "../../shared/i18n.jsx";
@@ -109,8 +108,7 @@ export default function ExerciseCard({
   t,
   onStart,
   onPickMaterial,
-  onBuy,
-  onDoiXp = null,
+  onMo,
   teacherActions = null,
 }) {
   const giaXp = tinhGiaXp(ex);
@@ -142,11 +140,6 @@ export default function ExerciseCard({
             </span>
           ) : locked ? (
             <span className="inline-flex items-center gap-1 rounded-full bg-warn-soft px-2.5 py-0.5 text-[11px] font-bold text-warn">
-              <Lock size={11} /> {fmtPrice(ex.price)}
-            </span>
-          ) : null}
-          {premium && locked && giaXp ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-0.5 text-[11px] font-bold text-primary">
               <Star size={11} /> {giaXp} XP
             </span>
           ) : null}
@@ -165,10 +158,8 @@ export default function ExerciseCard({
             (ảnh thẻ đã cho biết loại bài); giáo viên (có teacherActions) vẫn thấy để quản lý kho bài. */}
         {(() => {
           const ds = [
-            /* 19/12: thay « Bài VIP » bằng cách mở bài; mua lẻ và đổi XP đều mở vĩnh viễn. */
-            locked && nQ === 0 ? (giaXp
-              ? tr("Mở vĩnh viễn bằng XP tích luỹ, hoặc mở cùng gói VIP", "Débloquez-le à vie avec vos XP, ou avec l'offre VIP", "Unlock it for good with your XP, or with the VIP plan")
-              : tr("Mua lẻ để mở vĩnh viễn, hoặc mở cùng gói VIP", "Achetez-le pour l'avoir à vie, ou passez VIP", "Buy it to keep it for good, or go VIP")) : null,
+            /* 26/12: bài trả phí không còn bán lẻ bằng tiền, chỉ mở bằng XP / vé hoặc gói VIP. */
+            locked && nQ === 0 ? tr("Mở vĩnh viễn bằng XP tích luỹ, hoặc mở cùng gói VIP", "Débloquez-le à vie avec vos XP, ou avec l'offre VIP", "Unlock it for good with your XP, or with the VIP plan") : null,
             teacherActions && !(locked && nQ === 0) ? `${nQ} ${tr("câu", "question", "question")}${nQ > 1 ? "s" : ""}` : null,
             teacherActions && typesLabel ? typesLabel : null,
             teacherActions && ex.audioUrl ? "🎧" : null,
@@ -185,19 +176,13 @@ export default function ExerciseCard({
         )}
 
         <div className="mt-auto flex items-stretch gap-2 pt-3">
-          {locked && giaXp && onDoiXp && (
-            <button type="button" onClick={onDoiXp}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border border-solid border-primary bg-transparent px-3 py-2 font-[inherit] text-[13px] font-bold text-primary transition-colors hover:bg-primary-soft">
-              <Star size={15} /> {t("xp.unlock_btn", { n: giaXp })}
-            </button>
-          )}
           {locked ? (
             <button
               type="button"
-              onClick={onBuy}
+              onClick={onMo}
               className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-2xl border-0 border-b-4 border-solid border-amber-700 bg-gradient-to-r from-amber-400 to-orange-500 px-4 py-2.5 font-[inherit] text-sm font-extrabold text-white shadow-[0_8px_18px_rgba(245,158,11,0.3)] transition-transform hover:-translate-y-0.5"
             >
-              <Lock size={15} /> {t("pay.buy")}
+              <Lock size={15} /> {tr("Mở khoá", "Débloquer", "Unlock")}
             </button>
           ) : (
             <TrainButton onStart={onStart} onPickMaterial={onPickMaterial} />

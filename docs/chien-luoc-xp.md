@@ -25,26 +25,31 @@ Vì sao 60/300: một buổi học thật (2–3 bài mới) cho khoảng 50–6
 đều đặn chạm trần ngày mà không thấy bị « phạt ». Trần tuần 300 < 7 × 60, để học
 5 ngày/tuần cũng gần đạt tối đa: không bắt học 7/7.
 
-## Giá đổi
+## Hai số XP (26/12/2026, migration 328)
 
-**Giá XP = giá tiền ÷ 100**, làm tròn tới chục, tối thiểu 100, tối đa 600 XP.
+- **Tổng đã kiếm** (`lifetime_xp`): chỉ tăng. Dùng cho cấp XP và bảng xếp hạng.
+- **Khả dụng** (`spendable_xp`): để đổi quà. Kiếm được bao nhiêu thì cộng vào cả hai.
 
-| Giá tiền | Giá XP | Thời gian kiếm (học đều, chạm trần) |
+Cấp XP: A0 Débutant 0 · A1 Explorateur 150 · A2 Voyageur 500 · B1 Parisien 1.200 · B2 Francophone 2.500 ·
+C1 Virtuose 5.000 · C2 Légende 9.000.
+
+## Đổi quà
+
+| Món | XP | Giới hạn |
 |---|---|---|
-| 10.000 đ | 100 XP | 2 ngày |
-| 20.000 đ | 200 XP | 4 ngày |
-| 30.000 đ | 300 XP | 5 ngày (≈ 1 tuần) |
-| 50.000 đ | 500 XP | gần 2 tuần |
-| ≥ 60.000 đ | 600 XP | 2 tuần |
+| Đá Đóng Băng | 120 | giữ tối đa 3 viên |
+| Khôi phục chuỗi vừa đứt (từ 5 ngày) | 350 | trong 24 giờ, 1 lần mỗi tháng |
+| Vé thi Nói AI | 180 | 2 lần mỗi tuần, tài khoản thường |
+| Vé chấm Viết AI | 150 | 2 lần mỗi tuần, tài khoản thường |
+| Vé mở 1 bài trả phí hoặc 1 lượt thi cả đề | 100 | 3 lần mỗi tuần, tài khoản thường |
+| Khung và danh hiệu | 400 / 800 / 1.500 / 3.000 | giữ vĩnh viễn |
 
-Giáo viên vẫn đặt riêng `xpCost` trong Builder được (≥ 50 XP; dưới 50 coi là số
-thử và bị bỏ qua). Muốn một bài **chỉ bán bằng tiền**: hiện chưa có công tắc
-riêng, xem « Việc tiếp theo ».
+XP không đổi ra tiền, gói VIP hay mã giảm giá. Từng bài không còn bán bằng tiền.
 
 ## Chỗ XP chuyển thành doanh thu
 
 - Hộp « Đổi XP » khi THIẾU XP hiện: thanh tiến độ, « còn thiếu N XP, ít nhất K
-  ngày học », cách kiếm XP, và nút **Mua ngay** dẫn thẳng tới thanh toán.
+  ngày học », cách kiếm XP, và nút mở gói VIP.
 - Nhãn XP trên thanh trên có vạch « hôm nay đã kiếm bao nhiêu / 60 ». Đầy thì
   rê chuột thấy « mai quay lại nhé », kéo người học trở lại hôm sau.
 
@@ -53,8 +58,7 @@ riêng, xem « Việc tiếp theo ».
 - Migration 117: mọi lần cộng đi qua MỘT hàm `cong_xp` (trigger nộp bài, lộ
   trình, điểm danh), nên không có đường cộng nào lách được trần. Sổ cái
   `xp_so_cai` ghi cả phần bị cắt (`bi_cat`).
-- `gia_xp(meta)` (SQL) và `giaXp(ex)` (`src/shared/premium.js`) phải giữ CÙNG
-  công thức. Máy chủ là bên trừ XP thật; số ở client chỉ để hiển thị.
+- Giá ở bảng `xp_mon` và `src/shared/tiemQua.js` phải giống nhau (check:tiemqua).
 - `get_xp_tong_quan()`: số dư, đã nhận hôm nay/tuần này, trần, chuỗi.
 
 ## Số liệu nên theo dõi (sau 2–4 tuần)
@@ -62,14 +66,13 @@ riêng, xem « Việc tiếp theo ».
 1. **Tỷ lệ chạm trần ngày**: nếu > 50% người hoạt động chạm trần mỗi ngày thì
    trần hơi thấp (hoặc bài quá ngắn). Nếu < 10% thì trần không có tác dụng.
 2. **Số lượt đổi XP / tuần** so với **số lượt mua**. Mục tiêu: đổi XP không lấn
-   át mua. Nếu đổi > 3 × mua, nâng giá XP (÷ 80 thay vì ÷ 100).
+   át mua.
 3. **Người học quay lại ngày hôm sau** sau khi chạm trần: đo tác dụng của « mai
    quay lại ».
 4. Số người giữ chuỗi 7 ngày.
 
 ## Việc tiếp theo có thể làm
 
-- Công tắc « chỉ bán bằng tiền » cho bài mới / bài quan trọng (đề thi thử đầy đủ).
 - Gói tháng (mở toàn bộ) bán qua SePay, đặt giá thấp hơn tổng giá lẻ để người
   học chăm chuyển sang trả theo tháng.
 - « Tuần nhân đôi XP » dịp ra mắt nội dung mới: tăng trần tạm thời, có hạn.

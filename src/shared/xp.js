@@ -2,9 +2,8 @@ import { supabase } from "../storageShim.js";
 
 /* XP + theo dõi — mọi phép tính ở máy chủ (migration 101).
  *
- * Không hàm nào ở đây GỬI số XP hay giá lên: số dư do trigger trên `attempts`
- * cộng, giá đổi do giáo viên đặt trong `exercises.meta.xpCost`. Client chỉ hỏi
- * và yêu cầu; máy chủ quyết định.
+ * Số XP do máy chủ cộng, giá đổi nằm ở bảng `xp_mon` (migration 328). Client chỉ hỏi
+ * và yêu cầu; máy chủ quyết định. `p_gia` gửi lên chỉ để TỪ CHỐI khi màn hình đang hiện giá cũ.
  *
  * Quy ước trả về như các kho khác: `null` = không hỏi được máy chủ (khác với
  * 0 XP hay danh sách rỗng — hai thứ đó là sự thật về người dùng). */
@@ -28,14 +27,60 @@ export async function docXp() {
   } catch { return null; }
 }
 
-/* → { ok, xp_balance?, gia?, da_mo_san?, loi? }
-   loi: chua_dang_nhap | khong_doi_duoc | khong_co_ho_so | khong_du_xp | mang */
-export async function doiXpLayBai(exerciseId) {
+/* Mở một bài trả phí: có vé mở khoá thì dùng vé, không thì trừ XP.
+   → { ok, xp_balance?, gia?, bang_ve?, da_mo_san?, loi? }
+   loi: chua_dang_nhap | khong_doi_duoc | khong_co_ho_so | khong_du_xp | vip_da_mo | het_luot_tuan | gia_da_doi | mang */
+export async function doiXpLayBai(exerciseId, gia) {
   try {
-    const { data, error } = await supabase.rpc("redeem_exercise_with_xp", { target_exercise_id: exerciseId });
+    const { data, error } = await supabase.rpc("redeem_exercise_with_xp", { target_exercise_id: exerciseId, p_gia: gia });
     if (error) return { ok: false, loi: "mang", chiTiet: error.message };
     return data ?? { ok: false, loi: "mang" };
   } catch (e) { return { ok: false, loi: "mang", chiTiet: String(e) }; }
+}
+
+/* ── Ví và Tiệm quà (migration 328) ── */
+export const SU_KIEN_DEO = "fracile:deo-doi";
+const baoDeoDoi = () => { try { window.dispatchEvent(new Event(SU_KIEN_DEO)); } catch { /* bỏ qua */ } };
+
+/* Mọi thứ trong ví: lifetime_xp, spendable_xp, cap_bac, streak_freezes, sua_chuoi, các loại vé, vip, khung, danh_hieu,
+   da_co (món giữ vĩnh viễn), da_mua (số lần đã mua trong kỳ). null = chưa hỏi được máy chủ. */
+export async function docViXp() {
+  try {
+    const { data, error } = await supabase.rpc("vi_xp_cua_toi");
+    return error ? null : data;
+  } catch { return null; }
+}
+
+/* → { ok, vi } | { ok: false, loi }. loi: chua_dang_nhap | mon_la | khong_co_ho_so | vip_da_mo | da_co | tui_day
+   | het_luot_tuan | het_luot_thang | khong_co_chuoi_de_sua | khong_du_xp | mang */
+export async function doiQua(ma) {
+  try {
+    const { data, error } = await supabase.rpc("redeem_xp_item", { p_item_code: ma });
+    if (error || !data) return { ok: false, loi: "mang", chiTiet: error?.message };
+    if (data.ok) baoXpDoi();
+    return data;
+  } catch (e) { return { ok: false, loi: "mang", chiTiet: String(e) }; }
+}
+
+/* cho: "khung" | "danh_hieu"; ma = null là tháo. */
+export async function deoQua(cho, ma) {
+  try {
+    const { data, error } = await supabase.rpc("equip_xp_item", { p_slot: cho, p_item_code: ma });
+    if (error || !data) return { ok: false, loi: "mang" };
+    if (data.ok) baoDeoDoi();
+    return data;
+  } catch { return { ok: false, loi: "mang" }; }
+}
+
+/* Khung, danh hiệu, tổng XP của mình. Đọc RIÊNG khỏi loadDanhTinh: thiếu cột thì chỉ mất khung, không mất tên. */
+export async function docDeo() {
+  try {
+    const { data: s } = await supabase.auth.getSession();
+    const uid = s?.session?.user?.id;
+    if (!uid) return null;
+    const { data, error } = await supabase.from("profiles").select("khung_deo, danh_hieu_deo, lifetime_xp").eq("id", uid).maybeSingle();
+    return error || !data ? null : { khung: data.khung_deo, danhHieu: data.danh_hieu_deo, tong: data.lifetime_xp };
+  } catch { return null; }
 }
 
 /* → { ok, loi? } — loi: chua_dang_nhap | khong_thay | chinh_minh | mang */
@@ -63,7 +108,8 @@ export async function docDangTheoDoi() {
 }
 
 /* Bảng xếp hạng XP: mình + những người mình theo dõi (migration 105).
-   → [{ hang, id, name, username, avatar, xp, la_toi }] | null */
+   Xếp theo TỔNG đã kiếm (328), đổi quà không tụt hạng.
+   → [{ hang, id, name, username, avatar, xp, la_toi, khung, danh_hieu, cap_bac }] | null */
 export async function docBangXepHang() {
   try {
     const { data, error } = await supabase.rpc("get_bang_xep_hang");

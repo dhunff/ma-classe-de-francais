@@ -5,6 +5,7 @@ import { SoanGhepCap, SoanPhieu, AnhPhuongAn, moiGhepCap, moiPhieu } from "./Soa
 import { SKILLS, exSkills } from "../../shared/exercises.js";
 import { uid, stripHtml, autoQ, tableauCells, fillAccepted } from "../../shared/questions.js";
 import { useT, tr } from "../../shared/i18n.jsx";
+import { GIA_XP_BAI } from "../../shared/premium.js";
 import RichTextEditor from "../../editor/RichTextEditor.jsx";
 import SoanBocTham from "./SoanBocTham.jsx";
 import { Image as ImageIcon, X, Trash2, FileText, Target, Users, Check, Copy } from "lucide-react";
@@ -460,24 +461,17 @@ function Builder({ draft, setDraft, publish, cancel, accounts, classes = [] }) {
               placeholder="∞" onChange={(e) => setDraft({ ...draft, timeLimit: e.target.value })} />
           </div>
 
-          {/* Bài trả phí. Giá chỉ hiện khi đã bật, để không ai vô tình đặt giá
-              cho một bài đang miễn phí. */}
+          {/* Bài trả phí: đồng giá XP, không còn ô giá tiền từng bài (26/12). `price` cũ của bài giữ nguyên. */}
           <div>
             <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-ink">
               <input type="checkbox" checked={!!draft.isPremium}
-                onChange={(e) => setDraft({ ...draft, isPremium: e.target.checked, price: e.target.checked ? draft.price : "" })} />
+                onChange={(e) => setDraft({ ...draft, isPremium: e.target.checked })} />
               {t("pay.premium")}
             </label>
             {draft.isPremium && (
-              <input type="number" min="0" step="1000" style={{ ...S.input, marginTop: 6, width: 150 }}
-                value={draft.price || ""} placeholder={t("pay.price")}
-                onChange={(e) => setDraft({ ...draft, price: e.target.value })} />
-            )}
-            {draft.isPremium && (
-              /* Để trống = bài này KHÔNG đổi bằng XP được, chỉ mua. */
-              <input type="number" min="1" step="10" style={{ ...S.input, marginTop: 6, width: 150 }}
-                value={draft.xpCost || ""} placeholder={t("xp.cost_ph")}
-                onChange={(e) => setDraft({ ...draft, xpCost: e.target.value === "" ? undefined : Math.max(1, Math.round(Number(e.target.value))) })} />
+              <p className="m-0 mt-1 text-xs text-soft">
+                {tr(`Học sinh mở bằng ${GIA_XP_BAI} XP hoặc gói VIP.`, `Les élèves l'ouvrent avec ${GIA_XP_BAI} XP ou l'offre VIP.`, `Students unlock it with ${GIA_XP_BAI} XP or a VIP plan.`)}
+              </p>
             )}
           </div>
         </div>

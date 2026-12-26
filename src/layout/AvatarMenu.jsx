@@ -19,6 +19,8 @@ function HuyHieuVip({ size }) {
 }
 import { Avatar } from "../shared/avatars.jsx";
 import { loadDanhTinh, SU_KIEN_DANH_TINH } from "../shared/identity.js";
+import KhungAvatar, { useDeo } from "../shared/KhungAvatar.jsx";
+import { tenDanhHieu } from "../shared/tiemQua.js";
 import { tr } from "../shared/i18n.jsx";
 
 /* Menu bật ra từ ảnh đại diện — cửa duy nhất tới cài đặt, đổi nền và đăng
@@ -74,6 +76,7 @@ export default function AvatarMenu({ session, t, dark, onToggleDark, onLogout })
     window.addEventListener(SU_KIEN_DANH_TINH, nghe);
     return () => { con = false; window.removeEventListener(SU_KIEN_DANH_TINH, nghe); };
   }, []);
+  const deo = useDeo(session?.role === "eleve");
   const [vip, setVip] = useState(null);   // { vip, vip_den } | null
   useEffect(() => {
     if (session?.role !== "eleve") return;
@@ -117,7 +120,7 @@ export default function AvatarMenu({ session, t, dark, onToggleDark, onLogout })
         className="grid h-10 w-10 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 ring-0 ring-primary/30 transition-all duration-300 hover:ring-4 focus:outline-none focus:ring-4"
       >
         <span className="relative inline-flex">
-          <Avatar khoa={avatar} ten={name} size={40} dungYen />
+          <KhungAvatar khung={deo?.khung} size={40}><Avatar khoa={avatar} ten={name} size={40} dungYen /></KhungAvatar>
           {laVip && <HuyHieuVip size={40} />}
         </span>
       </button>
@@ -138,12 +141,13 @@ export default function AvatarMenu({ session, t, dark, onToggleDark, onLogout })
                 className="group flex items-center gap-3 rounded-xl p-2 no-underline transition-colors duration-200 hover:bg-surface2"
               >
                 <span className="relative inline-flex">
-                  <Avatar khoa={avatar} ten={name} size={48} dungYen />
+                  <KhungAvatar khung={deo?.khung} size={48}><Avatar khoa={avatar} ten={name} size={48} dungYen /></KhungAvatar>
                   {laVip && <HuyHieuVip size={48} />}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-bold text-ink">{name}</span>
                   <span className={`block truncate text-xs ${laVip ? "font-bold text-warn" : "text-soft"}`}>{roleLabel}</span>
+                  {tenDanhHieu(deo?.danhHieu) && <span className="block truncate text-xs font-semibold text-soft">{tenDanhHieu(deo.danhHieu)}</span>}
                   {sangLap && (
                     <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[11px] font-extrabold ${sangLap === "vang" ? "bg-warn-soft text-warn" : "bg-primary-soft text-primary"}`}>
                       {sangLap === "vang" ? tr("Founding Member Vàng", "Founding Member Or", "Gold Founding Member") : "Founding Member"}

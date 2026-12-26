@@ -69,7 +69,7 @@ const hm = ham("_han_muc_ai"), bd = ham("bat_dau_thi");
 ca("quà tân thủ khớp SQL", FREE.tanThu.viet === FREE.tanThu.noi && hm.includes(`v_da < ${FREE.tanThu.viet} then`) && hm.includes(`v_nguon := 'tan_thu'; v_tran := ${FREE.tanThu.viet};`));
 ca("hạn mức tuần khớp SQL", FREE.tuan.viet === FREE.tuan.noi && hm.includes(`v_nguon := 'tuan'; v_tran := ${FREE.tuan.viet};`));
 ca("lượt thi tuần khớp SQL", bd.includes(`da >= ${FREE.tuan.thiCaDe} `) && bd.includes("_luot_thi_tuan"));
-ca("mốc phút tính lượt khớp SQL", ham("_luot_thi_tuan").includes(`interval '${FREE.phutTinhLuot} minutes'`));
+ca("mốc phút tính lượt khớp SQL", ham("_luot_thi_tuan").includes("_luot_thi_tinh(l)") && cacMig.map((s) => s.match(/create (?:or replace )?function public\._luot_thi_tinh\([\s\S]*?\n\$\$;/)?.[0]).filter(Boolean).at(-1).includes(`interval '${FREE.phutTinhLuot} minutes'`));
 ca("bảng giá in đúng danh mục", HAN_MUC.vip === VIP_PLANS.VIP_30D.tran && HAN_MUC.tuan === FREE.tuan);
 for (const h of ["cham-pe", "cham-po", "cham-tcf", "giam-khao", "nhan-xet-noi"]) {
   const s = boJs(doc(`supabase/functions/${h}/index.ts`));
@@ -120,7 +120,7 @@ ca("trang thôi hứa khi hết suất", (bg.match(/conHuaSangLap\(\)/g) ?? []).
 const tk = boJs(doc("src/screens/account/GoiVipCuaToi.jsx")), ap = boJs(doc("src/screens/account/AccountPage.jsx")), am = boJs(doc("src/layout/AvatarMenu.jsx"));
 ca("menu ảnh đại diện mở thẳng tab VIP", (am.match(/\/etudiant\/compte\?tab=vip/g) ?? []).length >= 2 && /CAC_TAB = \[[^\]]*"vip"/.test(ap) && ap.includes("<GoiVipCuaToi"));
 const nguon = [...new Set([...hm.matchAll(/v_nguon := '(\w+)'/g)].map((m) => m[1]))];
-ca("đủ chú thích cho mọi nguồn hạn mức", nguon.length === 5 && nguon.every((n) => new RegExp(`\\b${n}: tr\\(`).test(tk)));
+ca("đủ chú thích cho mọi nguồn hạn mức", nguon.length === 6 && nguon.every((n) => new RegExp(`\\b${n}: tr\\(`).test(tk)));
 
 /* 10. Chữ giá và hạn mức (26/12): FAQ, dải mời, cửa sổ hết lượt, thanh bên đọc danh mục; không còn số của luật cũ. */
 const fq = boJs(doc("src/screens/public/TrangPhapLy.jsx")), hdap = fq.slice(fq.indexOf("const HOI_DAP ="), fq.indexOf("const HOI_DAP_BAN_QUYEN"));

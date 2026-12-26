@@ -162,14 +162,14 @@ export default function StreakWidget({ t, fixture, ten = "" }) {
                     ? tr(<><em>C'est super !</em> Hôm nay xong rồi.</>, <><em>C'est super !</em> C'est fait pour aujourd'hui.</>, <><em>C'est super !</em> Done for today.</>)
                     : conLaiBang > 0
                       ? tr(<><em>Allez !</em> Hôm nay chưa học đó.</>, <><em>Allez !</em> Pas encore étudié aujourd'hui.</>, <><em>Allez !</em> No study yet today.</>)
-                      : tr(<><em>Ohlala !</em> Hết đóng băng, học ngay kẻo tắt chuỗi!</>, <><em>Ohlala !</em> Plus de gel : étudie vite pour garder ta série !</>, <><em>Ohlala !</em> No freezes left: study now to save your streak!</>)}
+                      : tr(<><em>Ohlala !</em> Hết Đá Đóng Băng, học ngay kẻo tắt chuỗi!</>, <><em>Ohlala !</em> Plus de Pierre de gel : étudie vite pour garder ta série !</>, <><em>Ohlala !</em> No Freeze Stones left: study now to save your streak!</>)}
                 </p>
               </div>
             )}
             {d.conLaiBang != null && (
-              <div className={`px-4 pb-4 pt-3 ${coLeon ? "border-0 border-t border-solid border-primary/15" : ""}`} title={tr("Ngày không học (bài tập, thi thử, Flashcard, Thách đấu, Lộ trình, Nghe & Nói, Ngữ pháp) được tự đóng băng để giữ chuỗi. Lỡ quá 5 ngày trong một tháng thì chuỗi đứt.", "Un jour sans activité (exercice, examen, flashcards, défi, parcours, écoute, grammaire) est gelé automatiquement. Au-delà de 5 par mois, la série s'arrête.", "A day without any activity (exercise, exam, flashcards, duel, path, listening, grammar) is frozen automatically. More than 5 in a month and the streak ends.")}>
+              <div className={`px-4 pb-4 pt-3 ${coLeon ? "border-0 border-t border-solid border-primary/15" : ""}`} title={tr("Lỡ một ngày thì một viên Đá Đóng Băng tự dùng để giữ chuỗi. Túi chứa tối đa 3 viên. Đầu tháng mà túi trống thì bạn nhận lại 1 viên.", "Un jour manqué utilise automatiquement une Pierre de gel pour garder la série. Trois au maximum. Si vous n'en avez plus, une est offerte au début du mois.", "A missed day automatically uses one Freeze Stone to keep your streak. You can hold up to 3. If you run out, you get 1 back at the start of the month.")}>
                 <p className="m-0 text-xs font-bold text-ink">
-                  {tr(`Đóng băng: còn ${conLaiBang}/${d.bangMoiThang}`, `Gel : ${conLaiBang}/${d.bangMoiThang}`, `Freezes: ${conLaiBang}/${d.bangMoiThang}`)}
+                  {tr(`Đá Đóng Băng: ${conLaiBang}/${d.bangMoiThang}`, `Pierres de gel : ${conLaiBang}/${d.bangMoiThang}`, `Freeze Stones: ${conLaiBang}/${d.bangMoiThang}`)}
                 </p>
                 <span className="mt-2 flex gap-1.5" aria-hidden>
                   {Array.from({ length: d.bangMoiThang ?? 0 }, (_, i) => (

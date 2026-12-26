@@ -1,6 +1,7 @@
 import React from "react";
-import { Lock, ShieldCheck, NotebookPen, Lightbulb, Infinity as InfinityIcon } from "lucide-react";
+import { Lock, Star, ShieldCheck, NotebookPen, Lightbulb, Infinity as InfinityIcon } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
+import { GIA_XP_BAI } from "../../shared/premium.js";
 
 /* Thẻ hiện thay cho bài tập khi học sinh chưa có quyền mở bài trả phí.
  *
@@ -35,7 +36,7 @@ const LOI_ICH = [
   { icon: InfinityIcon, get text() { return tr("Không giới hạn số lần làm bài và chấm điểm tự động.", "Exercices et correction automatique illimités.", "Unlimited attempts and automatic grading."); } },
 ];
 
-export default function PremiumLockCard({ ex, onBuy, onBack, price }) {
+export default function PremiumLockCard({ ex, onMo, onVip, onBack }) {
   return (
     <div className="mx-auto max-w-2xl py-10">
       {/* Siêu dữ liệu vẫn hiện được vì RLS CỐ Ý mở bảng `exercises` — chỉ
@@ -77,11 +78,14 @@ export default function PremiumLockCard({ ex, onBuy, onBack, price }) {
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <button
               type="button"
-              onClick={onBuy}
+              onClick={onMo}
               className="inline-flex items-center gap-2 rounded-full border-0 bg-primary px-6 py-3 text-sm font-bold text-white shadow-lg transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
             >
-              {tr("Nâng cấp gói học ngay", "Passer à l'offre supérieure", "Upgrade now")}
-              {price ? <span className="opacity-80">· {price}</span> : null}
+              <Star size={16} aria-hidden /> {tr(`Mở bằng ${GIA_XP_BAI} XP`, `Débloquer pour ${GIA_XP_BAI} XP`, `Unlock for ${GIA_XP_BAI} XP`)}
+            </button>
+            <button type="button" onClick={onVip}
+              className="cursor-pointer rounded-full border border-solid border-primary bg-transparent px-6 py-3 font-sans text-sm font-bold text-primary hover:bg-primary-soft">
+              {tr("Xem gói VIP", "Voir l'offre VIP", "See VIP plans")}
             </button>
 
             {onBack && (
