@@ -432,5 +432,110 @@ export const BAI_TAP_A2 = {
   },
   "a2-cd4-kiem-tra": [
     "gta2cd4kt"
+  ],
+  "a2-cd5-tv-phuong-tien": [
+    "gta2cd5tv1"
+  ],
+  "a2-cd5-tv-dat-ve": [
+    "gta2cd5tv2"
+  ],
+  "a2-cd5-tv-thoi-tiet": [
+    "gta2cd5tv3"
+  ],
+  "a2-cd5-tv-thien-nhien": [
+    "gta2cd5tv4"
+  ],
+  "a2-cd5-tv-truc-trac": [
+    "gta2cd5tv5"
+  ],
+  "a2-cd5-tv-khach-san": [
+    "gta2cd5tv6"
+  ],
+  "a2-cd5-tv-tu-tuc": [
+    "gta2cd5tv7"
+  ],
+  "a2-cd5-tv-gia-dinh-di": [
+    "gta2cd5tv8"
+  ],
+  "a2-cd5-tv-da-ngoai": [
+    "gta2cd5tv9"
+  ],
+  "a2-cd5-np-futur-simple": [
+    "gta2cd5np11",
+    "gta2cd5np12",
+    "gta2cd5np13",
+    "gta2cd5np14"
+  ],
+  "a2-cd5-np-futur-bat-quy-tac": [
+    "gta2cd5np21",
+    "gta2cd5np22",
+    "gta2cd5np23",
+    "gta2cd5np24"
+  ],
+  "a2-cd5-np-gioi-tu-noi": [
+    "gta2cd5np31",
+    "gta2cd5np32",
+    "gta2cd5np33",
+    "gta2cd5np34"
+  ],
+  "a2-cd5-np-quand-futur": [
+    "gta2cd5np41",
+    "gta2cd5np42",
+    "gta2cd5np43",
+    "gta2cd5np44"
+  ],
+  "a2-cd5-np-khoang-thoi-gian": [
+    "gta2cd5np51",
+    "gta2cd5np52",
+    "gta2cd5np53",
+    "gta2cd5np54"
+  ],
+  "a2-cd5-giao-tiep": {
+    "TP": [
+      "gta2cd5ht1tp",
+      "gta2cd5ht2tp",
+      "gta2cd5gt1"
+    ],
+    "JR": [
+      "gta2cd5ht3jr",
+      "gta2cd5ht4jr",
+      "gta2cd5gt1"
+    ]
+  },
+  "a2-cd5-ngu-am": [
+    "gta2cd5na1"
+  ],
+  "a2-cd5-doc-hieu": {
+    "TP": [
+      "gta2cd5dh2tp",
+      "gta2cd5dh1"
+    ],
+    "JR": [
+      "gta2cd5dh2jr",
+      "gta2cd5dh1"
+    ]
+  },
+  "a2-cd5-de-nghe-1": {
+    "TP": [
+      "gta2cd5ng2tp",
+      "gta2cd5ng1"
+    ],
+    "JR": [
+      "gta2cd5ng2jr",
+      "gta2cd5ng1"
+    ]
+  },
+  "a2-cd5-de-viet-1": {
+    "TP": [
+      "gta2cd5vi2tp",
+      "gta2cd5vi1"
+    ],
+    "JR": [
+      "gta2cd5vi2jr",
+      "gta2cd5vi1"
+    ]
+  },
+  "a2-cd5-kiem-tra": [
+    "gta2cd5kt"
   ]
 };
