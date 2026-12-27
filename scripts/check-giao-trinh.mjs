@@ -289,7 +289,7 @@ ca("mọi chỗ đọc bằng giọng trình duyệt đi qua chuoiDoc", (() => {
   ca("A2: khối đúng loại, đối tượng hợp lệ, không đè đối tượng của bài", khoi.every(({ b, k }) => LOAI_KHOI.includes(k.loai) && [undefined, "TP", "JR"].includes(k.doiTuong) && (!b.doiTuong || !k.doiTuong || b.doiTuong === k.doiTuong)));
   ca("A2: hội thoại có lượt lời, bảng có hàng và đủ cột", khoi.every(({ k }) => (k.loai !== "hoiThoai" || k.luot.length > 0) && (k.loai !== "bang" || (k.hang.length > 0 && k.hang.every((h) => h.length === k.cot.length)))));
   ca("A2: lọc theo bản thì hết nhãn [TP], [JR]", ["TP", "JR"].every((dt) => ds.every((b) => !/\[(TP|JR)\]/.test(JSON.stringify(locKhoiTheoBan(b.khoi.filter((k) => !k.doiTuong || k.doiTuong === dt), dt).khoi)))));
-  ca("A2: hai bản đều đi hết Chủ đề 1 có bài Nói, Nghe, Đọc", ["TP", "JR"].every((dt) => ["a2-cd1-giao-tiep", "a2-cd1-doc-hieu", "a2-cd1-de-noi-1", "a2-cd1-de-nghe-4", "a2-cd1-kiem-tra"].every((m) => idBaiTap(ds.find((x) => x.ma === m), dt).length > 0)));
+  ca("A2: hai bản đều có bài tập ở giao tiếp, đọc, luyện đề, kiểm tra của Chủ đề 1 và 2", ["TP", "JR"].every((dt) => ["a2-cd1-giao-tiep", "a2-cd1-doc-hieu", "a2-cd1-de-noi-1", "a2-cd1-de-nghe-4", "a2-cd1-kiem-tra", "a2-cd2-giao-tiep", "a2-cd2-doc-hieu", "a2-cd2-de-viet-1", "a2-cd2-de-noi-2", "a2-cd2-de-doc-2", "a2-cd2-kiem-tra"].every((m) => idBaiTap(ds.find((x) => x.ma === m), dt).length > 0)));
   const sql = fs.readdirSync("supabase/migrations").filter((f) => f.endsWith(".sql")).map((f) => fs.readFileSync(`supabase/migrations/${f}`, "utf8")).join("\n");
   const idBai = (x) => [...new Set([...idBaiTap(x, "TP"), ...idBaiTap(x, "JR")])], ids = ds.flatMap(idBai);
   const vai = khoi.filter(({ k }) => k.loai === "dongVaiAI").map(({ k }) => k.id);
@@ -309,8 +309,8 @@ ca("mọi chỗ đọc bằng giọng trình duyệt đi qua chuoiDoc", (() => {
       if (!h || qua.includes(h.bai.ma)) break;
       qua.push(h.bai.ma); daDoc.add(h.bai.ma); for (const id of idBaiTap(h.bai, dt)) hist[id] = { best: 9, max: 10, tries: 1, at: i + 1 };
     }
-    const can = chuDe[0].bai.filter((b) => !b.doiTuong || b.doiTuong === dt).map((b) => b.ma), sot = can.filter((m) => !qua.includes(m));
-    ca(`A2 ${dt}: đi hết Chủ đề 1 không ngõ cụt${sot.length ? " (sót: " + sot.join(", ") + ")" : ""}`, can.length > 10 && !sot.length);
+    const can = GIAO_TRINH_A2.chang[0].chuDe.flatMap((c) => c.bai).filter((b) => !b.doiTuong || b.doiTuong === dt).map((b) => b.ma), sot = can.filter((m) => !qua.includes(m));
+    ca(`A2 ${dt}: đi hết các chủ đề đã soạn của Chặng 1 không ngõ cụt${sot.length ? " (sót: " + sot.join(", ") + ")" : ""}`, can.length > 30 && !sot.length);
   }
   ca("A2: cờ phát hành là boolean, màn Luyện thi đọc cờ", typeof MO_GIAO_TRINH_A2 === "boolean" && /A2: MO_GIAO_TRINH_A2/.test(fs.readFileSync("src/screens/practice/LuyenTheoCap.jsx", "utf8")));
   ca("A2: chưa soạn xong Chặng 1 thì chưa mở cho học sinh", !MO_GIAO_TRINH_A2 || (GIAO_TRINH_A2.chang[0].chuDe.every((c) => c.bai.length) && idBai(GIAO_TRINH_A2.chang[0].kiemTra).length > 0));

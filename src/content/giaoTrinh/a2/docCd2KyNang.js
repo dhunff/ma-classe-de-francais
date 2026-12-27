@@ -1,0 +1,225 @@
+/* Chủ đề 2 Giáo trình A2, nửa sau: giao tiếp, ngữ âm, đọc hiểu, luyện dạng đề, tổng kết (27/12/2026).
+ * HOI_THOAI và BAI_DOC xuất riêng vì scripts/nhap/gtA2/cd2.mjs lấy làm văn bản của bài tập. */
+import { doan, bang, luuY, hoiThoai } from "./khoi.js";
+
+export const HOI_THOAI = {
+  ht1: hoiThoai("Hội thoại 1: des retrouvailles au marché", [
+    "Hélène | Excusez-moi... Vous n'êtes pas Minh, de l'école des Tilleuls ? | Xin lỗi... Anh có phải Minh, trường Tilleuls không?",
+    "Minh | Si, c'est moi. Attends... Hélène ? | Đúng, tôi đây. Khoan đã... Hélène à?",
+    "Hélène | Oui ! Ça fait au moins vingt ans ! | Đúng rồi! Phải hai mươi năm rồi ấy!",
+    "Minh | Incroyable ! Tu n'as pas changé. | Không thể tin nổi! Bạn chẳng thay đổi gì.",
+    "Hélène | Menteur ! À l'époque, j'avais les cheveux longs et des lunettes énormes. | Nói dối! Hồi đó mình tóc dài và đeo cái kính to đùng.",
+    "Minh | C'est vrai. Et moi, j'étais assis derrière toi et je copiais sur ton cahier. | Đúng thế. Còn mình ngồi sau bạn và chép vở bạn.",
+    "Hélène | Je m'en souviens très bien ! Un jour, la maîtresse t'a vu. | Mình nhớ rõ lắm! Có hôm cô giáo bắt gặp bạn.",
+    "Minh | Oui, et j'ai dû apprendre un poème de trente vers par cœur. | Ừ, và mình phải học thuộc bài thơ ba mươi câu.",
+    "Hélène | Tu le connais encore ? | Giờ còn thuộc không?",
+    "Minh | Seulement le début ! Et toi, qu'est-ce que tu es devenue ? | Chỉ đoạn đầu thôi! Còn bạn, dạo này thế nào?",
+    "Hélène | Je suis partie à Lille pour mes études et je suis revenue il y a six mois. | Mình đi Lille học rồi về lại đây sáu tháng trước.",
+    "Minh | Et tu travailles où ? | Bạn làm ở đâu?",
+    "Hélène | Tu ne vas pas me croire : je suis maîtresse aux Tilleuls ! | Bạn sẽ không tin đâu: mình là cô giáo ở trường Tilleuls!",
+    "Minh | Non ! Ma fille entre dans cette école en septembre. | Không thể nào! Con gái mình vào trường đó tháng chín này.",
+    "Hélène | Alors dis-lui de ne pas copier sur ses voisins ! | Thế thì dặn cháu đừng chép bài của bạn nhé!",
+  ], "TP"),
+  ht2: hoiThoai("Hội thoại 2: raconter un mariage", [
+    "Julien | Tu as l'air fatiguée, Mai. Tu as passé un bon week-end ? | Trông chị mệt thế, Mai. Cuối tuần vui không?",
+    "Mai | Excellent, mais court ! Je suis allée au mariage de ma cousine, à Strasbourg. | Vui lắm, mà ngắn! Tôi đi đám cưới em họ ở Strasbourg.",
+    "Julien | Ah, c'était bien ? | Ồ, có hay không?",
+    "Mai | Très émouvant. Elle portait la robe de sa grand-mère. | Rất xúc động. Nó mặc chiếc váy của bà.",
+    "Julien | Quelle belle idée ! Vous étiez nombreux ? | Ý hay quá! Có đông không?",
+    "Mai | Une centaine de personnes. Il y avait des invités de cinq pays ! | Khoảng một trăm người. Có khách từ năm nước!",
+    "Julien | Et tout s'est bien passé ? | Mọi chuyện suôn sẻ chứ?",
+    "Mai | Presque. Pendant le repas, la lumière s'est éteinte dans toute la salle. | Gần như vậy. Đang ăn thì cả phòng mất điện.",
+    "Julien | Oh là là ! Qu'est-ce que vous avez fait ? | Ôi trời! Mọi người làm sao?",
+    "Mai | On a allumé des bougies et mon oncle a joué de la guitare. | Mọi người thắp nến và chú tôi chơi đàn ghi ta.",
+    "Julien | C'était romantique, finalement ! | Rốt cuộc lại lãng mạn!",
+    "Mai | Oui, c'était le meilleur moment de la soirée. | Đúng, đó là lúc hay nhất buổi tối.",
+    "Julien | Et tu es rentrée quand ? | Chị về khi nào?",
+    "Mai | Ce matin, avec le premier train. J'ai dormi trois heures... | Sáng nay, chuyến tàu đầu tiên. Tôi ngủ được ba tiếng...",
+    "Julien | Alors, je t'offre un café. Un grand ! | Thế để tôi mời chị cà phê. Cốc to!",
+  ], "TP"),
+  ht3: hoiThoai("Hội thoại 3: les photos de mamie", [
+    "Zoé | Mamie, c'est toi sur cette photo ? | Bà ơi, bà trong ảnh này à?",
+    "Mamie | Oui, j'avais douze ans. Comme toi ! | Ừ, hồi đó bà mười hai tuổi. Bằng cháu bây giờ!",
+    "Zoé | Tu portais un uniforme ? | Bà mặc đồng phục ạ?",
+    "Mamie | Bien sûr. Une jupe bleue et une chemise blanche, tous les jours. | Tất nhiên. Váy xanh và áo trắng, ngày nào cũng vậy.",
+    "Zoé | Et qui est ce garçon à côté de toi ? | Thế cậu bé đứng cạnh bà là ai?",
+    "Mamie | C'est Marcel, mon voisin. On allait à l'école ensemble, à pied. | Marcel, hàng xóm của bà. Ông bà đi bộ đến trường cùng nhau.",
+    "Zoé | C'était loin ? | Có xa không ạ?",
+    "Mamie | Quatre kilomètres ! En hiver, on avait très froid. | Bốn cây số! Mùa đông lạnh lắm.",
+    "Zoé | Et vous faisiez des bêtises ? | Thế ông bà có nghịch dại không?",
+    "Mamie | Un jour, nous sommes allés à la rivière au lieu d'aller en classe. | Có hôm ông bà ra sông thay vì đến lớp.",
+    "Zoé | Mamie ! Et alors ? | Bà! Rồi sao ạ?",
+    "Mamie | Marcel est tombé dans l'eau et je l'ai aidé à sortir. | Marcel ngã xuống nước và bà kéo ông ấy lên.",
+    "Zoé | Vos parents vous ont grondés ? | Bố mẹ có mắng không ạ?",
+    "Mamie | Oh oui ! Mais depuis ce jour-là, nous sommes inséparables. | Có chứ! Nhưng từ hôm đó ông bà như hình với bóng.",
+    "Zoé | Attends... Marcel, c'est papi ? | Khoan... Marcel là ông ạ?",
+    "Mamie | Eh oui, ma chérie. C'est papi ! | Đúng rồi, cháu yêu. Là ông đấy!",
+  ], "JR"),
+  ht4: hoiThoai("Hội thoại 4: le spectacle du collège", [
+    "Tom | Salut Vy ! Tu n'étais pas au spectacle hier soir ? | Chào Vy! Tối qua bạn không đi xem diễn à?",
+    "Vy | Non, j'étais malade. C'était comment ? | Không, tớ ốm. Thế nào?",
+    "Tom | Génial, mais il y a eu un gros problème ! | Tuyệt, nhưng có một sự cố to!",
+    "Vy | Raconte ! | Kể đi!",
+    "Tom | D'abord, Sarah a chanté. Elle avait le trac, mais elle a très bien chanté. | Đầu tiên Sarah hát. Bạn ấy run nhưng hát rất hay.",
+    "Vy | Et ensuite ? | Rồi sao?",
+    "Tom | Ensuite, on a joué notre pièce. Moi, j'étais le roi. | Rồi bọn tớ diễn kịch. Tớ đóng vai vua.",
+    "Vy | Avec la couronne en carton ? | Đội cái vương miện bằng bìa ấy à?",
+    "Tom | Oui ! Je parlais à la reine quand la couronne est tombée sur mes yeux. | Ừ! Tớ đang nói với hoàng hậu thì vương miện sụp xuống mắt.",
+    "Vy | Oh non ! Et tu as continué ? | Ôi không! Bạn có diễn tiếp không?",
+    "Tom | Je ne voyais plus rien et j'ai parlé au rideau pendant une minute ! | Tớ chẳng thấy gì nữa và nói chuyện với tấm màn suốt một phút!",
+    "Vy | Ha ha ! Les gens ont ri ? | Ha ha! Mọi người có cười không?",
+    "Tom | Toute la salle ! Au début, j'avais honte. Après, j'ai ri aussi. | Cả hội trường! Lúc đầu tớ xấu hổ. Sau tớ cũng cười.",
+    "Vy | Quelqu'un a filmé ? | Có ai quay phim không?",
+    "Tom | Mon père. Viens chez moi samedi, on va le regarder ensemble. | Bố tớ. Thứ bảy sang nhà tớ, mình cùng xem.",
+    "Vy | Avec plaisir. J'apporte du pop-corn ! | Đồng ý ngay. Tớ mang bỏng ngô!",
+  ], "JR"),
+};
+
+export const BAI_DOC = {
+  d1: { tieuDe: "Bài đọc 1: La boîte à biscuits", dt: null, van: [
+    "La semaine dernière, Lucie et son frère Théo ont aidé leur grand-père à ranger son grenier. Il y avait de vieux meubles, des livres et beaucoup de poussière. Derrière une armoire, Lucie a trouvé une boîte à biscuits. Elle était rouillée et très lourde.",
+    "Dans la boîte, il n'y avait pas de biscuits. Il y avait une montre cassée, trois billes et une lettre. « Je me souviens ! a crié le grand-père. J'avais dix ans et je voulais partir en Amérique avec mon ami Georges. Nous avons caché notre trésor ici. »",
+    "La lettre commençait ainsi : « Chers parents, ne vous inquiétez pas, nous sommes partis sur un bateau. » Mais les deux garçons ne sont pas allés très loin : ils ont pris le mauvais bus et ils sont rentrés à l'heure du dîner. Personne n'a lu la lettre pendant soixante-cinq ans.",
+    "Lucie a réparé la montre et elle l'a offerte à son grand-père pour son anniversaire. Georges était parmi les invités. Il a lu la lettre à voix haute et toute la famille a ri.",
+  ] },
+  d2tp: { tieuDe: "Bài đọc 2: Mon premier jour à Nantes", dt: "TP", van: [
+    "Je m'appelle Hải et je suis arrivé à Nantes il y a quatre ans, un dimanche de novembre. Il faisait froid et toutes les boutiques étaient fermées. J'avais deux valises, une adresse sur un papier et très faim.",
+    "J'ai cherché ma rue pendant une heure. Mon téléphone n'avait plus de batterie et je n'osais pas parler aux gens : mon français était mauvais. Finalement, une dame qui promenait son chien s'est arrêtée. Elle a regardé mon papier et elle a souri : « C'est de l'autre côté de la ville ! »",
+    "Elle s'appelait Mme Guérin. Elle ne m'a pas seulement montré le chemin. Elle m'a emmené chez elle, elle m'a préparé une omelette, puis son mari m'a conduit à mon appartement. J'étais très ému.",
+    "Depuis ce jour-là, je dîne chez eux un dimanche par mois. Je leur ai appris à faire des rouleaux de printemps. Aujourd'hui, je parle bien français et, quand je vois quelqu'un avec une valise et un papier à la main, je m'arrête toujours.",
+  ] },
+  d2jr: { tieuDe: "Bài đọc 2: Ma première compétition", dt: "JR", van: [
+    "Je fais de la natation depuis trois ans, mais je n'avais pas envie de faire de compétition. J'avais trop peur de perdre. En mars, mon entraîneuse m'a inscrite sans me demander mon avis. J'étais furieuse !",
+    "Le jour de la course, je n'ai rien mangé le matin. Dans le bus, les autres chantaient et moi, je regardais par la fenêtre. À la piscine, il y avait beaucoup de monde et beaucoup de bruit. Mes parents étaient assis au premier rang avec une grande pancarte : « Allez Linh ! » J'avais un peu honte...",
+    "Je suis montée sur le plongeoir. Mes jambes tremblaient. Puis j'ai plongé et je n'ai plus entendu de bruit. J'ai nagé, c'est tout. Quand j'ai touché le mur, j'ai regardé le tableau : j'étais cinquième sur huit.",
+    "Je n'ai pas gagné de médaille, mais j'ai battu mon record de deux secondes. Mon entraîneuse m'a dit : « Alors, tu es toujours en colère ? » J'ai répondu : « Oui. C'est quand, la prochaine course ? »",
+  ] },
+};
+const doc = (k) => { const d = BAI_DOC[k]; return doan(`<h3>${d.tieuDe}</h3>${d.van.map((p) => `<p><em>${p}</em></p>`).join("")}`, d.dt); };
+
+export const KHOI_CD2_KY_NANG = {
+  "a2-cd2-giao-tiep": [
+    HOI_THOAI.ht1, HOI_THOAI.ht2, HOI_THOAI.ht3, HOI_THOAI.ht4,
+    doan("<h3>Mẫu câu chức năng</h3>"),
+    bang(["Chức năng", "Mẫu câu", "Ghi chú"], [
+      ["Mời ai kể", "Raconte ! / Racontez-moi !", ""],
+      ["Hỏi về một buổi đã qua", "C'était comment ? / Ça s'est bien passé ?", ""],
+      ["Hỏi có chuyện gì xảy ra", "Qu'est-ce qui t'est arrivé ?", ""],
+      ["Mở đầu một kỷ niệm", "Je me souviens d'un jour où...", ""],
+      ["Đặt bối cảnh", "C'était en 2018, j'avais seize ans.", "imparfait"],
+      ["Kể việc xảy ra", "Ce jour-là, nous sommes partis à l'aube.", "passé composé"],
+      ["Tạo bất ngờ", "Et tout à coup, la porte s'est ouverte !", ""],
+      ["Giữ người kể nói tiếp", "Et alors ? / Et ensuite ?", ""],
+      ["Tỏ ra ngạc nhiên", "Non ! / Ce n'est pas vrai ! / Incroyable !", ""],
+      ["Tỏ ra thông cảm", "Oh, mon pauvre ! / Ma pauvre !", "theo người nghe: nam, nữ"],
+      ["Nêu cảm nhận", "C'était émouvant. / J'étais très ému(e).", ""],
+      ["Nói mình thích", "Ça m'a beaucoup plu.", ""],
+      ["Nói mình thất vọng", "J'étais un peu déçu(e).", ""],
+      ["Hỏi thăm sau nhiều năm", "Qu'est-ce que tu es devenu(e) ?", ""],
+      ["Kết câu chuyện", "Finalement, c'était une belle journée.", ""],
+      ["Nói mình không quên", "Je ne vais jamais oublier ce moment.", ""],
+    ]),
+    doan("<h3>Đóng vai với AI</h3><p>Bạn giữ một vai, AI giữ vai còn lại và nói tiếng Pháp với bạn. Đọc kỹ vai của mình, bấm « Bắt đầu », rồi ghi âm từng lượt (không tiện nói thì gõ). Xong phiên, AI nhận xét theo tiêu chí phần Nói DELF A2.</p>"),
+    { loai: "dongVaiAI", id: "gtdv-a2cd2-1", ten: "1. Gặp lại bạn học cũ", vai: "Bạn tình cờ gặp lại một người bạn học cũ. Nhắc lại hai kỷ niệm ở trường, kể bạn đã làm gì từ đó tới nay, hỏi thăm bạn ấy và hẹn gặp lại.", ai: "Người bạn học cũ, vui vẻ nhưng nhớ nhầm một vài chuyện.", doiTuong: "TP", dt: "TP" },
+    { loai: "dongVaiAI", id: "gtdv-a2cd2-2", ten: "2. Kể về một bữa tiệc gia đình", vai: "Sáng thứ hai, kể cho đồng nghiệp nghe bữa tiệc gia đình cuối tuần: dịp gì, ở đâu, có ai, chuyện bất ngờ nào đã xảy ra và cảm nhận của bạn.", ai: "Một đồng nghiệp tò mò, hỏi nhiều chi tiết.", doiTuong: "TP", dt: "TP" },
+    { loai: "dongVaiAI", id: "gtdv-a2cd2-3", ten: "1. Phỏng vấn bà về tuổi thơ", vai: "Bạn làm bài tập về cuộc sống ngày xưa. Hỏi bà (hàng xóm người Pháp) về trường học, trò chơi, quần áo và một kỷ niệm, rồi so với cuộc sống của bạn.", ai: "Một bà cụ hiền, thích kể chuyện và hay hỏi lại.", doiTuong: "JR", dt: "JR" },
+    { loai: "dongVaiAI", id: "gtdv-a2cd2-4", ten: "2. Kể lại buổi sinh nhật", vai: "Bạn của bạn bị ốm nên không đến dự sinh nhật bạn. Kể lại buổi tiệc theo thứ tự, một chuyện buồn cười đã xảy ra, và nói bạn thấy thế nào.", ai: "Người bạn bị ốm, tiếc vì không đến được.", doiTuong: "JR", dt: "JR" },
+  ],
+
+  "a2-cd2-ngu-am": [
+    doan("<h3>1. [e] và [ɛ] ở cuối động từ</h3><p>Kể chuyện quá khứ mà đọc lẫn hai âm này thì người nghe không biết việc <strong>đã xong</strong> hay <strong>đang diễn ra</strong>.</p>"),
+    bang(["Âm", "Thì", "Ví dụ"], [
+      ["[e] như « ê »", "passé composé: phân từ -é", "j'ai parl<strong>é</strong>, il a mang<strong>é</strong>, elle est all<strong>ée</strong>"],
+      ["[ɛ] như « e »", "imparfait: -ais, -ait, -aient", "je parl<strong>ais</strong>, il mange<strong>ait</strong>, ils all<strong>aient</strong>"],
+    ]),
+    doan("<p>Các đuôi <strong>-ais, -ait, -aient</strong> đọc <strong>giống hệt nhau</strong>. Các đuôi <strong>-é, -ée, -és, -ées</strong> cũng đọc giống hệt nhau. Phải nhìn chủ ngữ để viết đúng.</p>"),
+    doan("<h3>2. « je » và « j'ai »</h3><ul><li><em><strong>Je</strong> mange</em>: môi tròn, âm [ə]. <em><strong>J'ai</strong> mangé</em>: miệng mở ngang, âm [e].</li><li>Luyện cặp: <em>je dis, j'ai dit ; je finis, j'ai fini ; je fais, j'ai fait</em>. Ở cặp đầu, chỉ <strong>je</strong> hay <strong>j'ai</strong> cho biết là hiện tại hay quá khứ.</li></ul>"),
+    doan("<h3>3. Nối âm với être và avoir</h3><ul><li>Bắt buộc sau đại từ: <em>nous‿avons</em> [z], <em>vous‿êtes</em> [z], <em>ils‿ont</em> [z], <em>elles‿étaient</em> [z].</li><li>Nghe kỹ: <em>ils‿<strong>ont</strong></em> [ilz ɔ̃] là « họ có », <em>ils <strong>sont</strong></em> [il sɔ̃] là « họ là ». Âm [z] và [s] đổi cả động từ.</li></ul>"),
+    doan("<h3>4. Từ luyện và câu luyện</h3><ul><li><em>j'ai chanté, je chantais ; il a joué, il jouait ; j'ai dansé, je dansais</em></li><li><em>Ils ont adoré, ils sont arrivés.</em></li><li><em>Je dormais quand le téléphone a sonné.</em></li><li><em>Elles étaient fatiguées, mais elles ont dansé.</em></li></ul>"),
+    doan("<h3>5. Chính tả: ai hay é, ait hay aient?</h3><ul><li>Có <strong>ai, as, a, est, sont...</strong> đứng trước thì viết <strong>-é</strong>: <em>il <strong>a</strong> dans<strong>é</strong></em>. Không có trợ động từ thì viết <strong>-ait</strong>: <em>il dans<strong>ait</strong></em>.</li><li>Chủ ngữ số nhiều: <em>mes cousins jou<strong>aient</strong></em>. Chủ ngữ <em>on</em>: <em>on jou<strong>ait</strong></em>.</li></ul>"),
+    doan("<h3>6. Câu đọc nhanh</h3><p><em>L'été, Aimée dansait et René chantait ; un été, Aimée a chanté et René a dansé.</em></p>"),
+    luuY("Mẹo của Léon", "Đặt ngón tay lên khoé miệng. Đọc <em>j'ai chanté</em> thì khoé miệng kéo ngang, đọc <em>je chantais</em> thì hàm hạ xuống một chút. Cảm thấy khác nhau là bạn đang đọc đúng."),
+  ],
+
+  "a2-cd2-doc-hieu": [
+    doan("<p>Truyện kể không phải lúc nào cũng đi theo thứ tự thời gian. Khi đọc, ghi nhanh bên lề: <strong>bây giờ</strong> hay <strong>ngày xưa</strong>, rồi mới trả lời câu hỏi.</p>"),
+    doc("d1"), doc("d2tp"), doc("d2jr"),
+    luuY("Chiến lược rút ra", "Động từ ở <strong>passé composé</strong> cho bạn <strong>các việc chính</strong>. Muốn tóm tắt truyện, chỉ cần gom các động từ ấy lại.", "Mốc thời gian là chìa khoá: <em>il y a quatre ans, ce jour-là, depuis</em>. Câu hỏi « Quand ? » gần như luôn nằm ở đó."),
+  ],
+
+  "a2-cd2-de-viet-1": [
+    luuY("Format", "Bài 1 của phần Viết A2: <strong>kể một sự kiện hoặc một trải nghiệm</strong> và <strong>nêu cảm nhận</strong>, dưới dạng thư cho bạn, nhật ký hoặc bài đăng. Tối thiểu <strong>60 từ</strong>, chấm <strong>12,5 điểm</strong>. Cả hai bài viết làm trong 45 phút, nên dành khoảng 20 phút cho bài này."),
+    doan("<h3>a) Đề mẫu</h3><p><em>Vous avez participé à une fête de quartier. Vous écrivez à un ami français. Vous racontez ce que vous avez fait et vous donnez vos impressions. (60 mots minimum)</em></p>"),
+    doan("<h3>b) Tiêu chí chấm</h3>"),
+    bang(["Tiêu chí", "Điểm tối đa", "Giám khảo kiểm tra"], [
+      ["Réalisation de la tâche", "2,5", "Đủ các ý đề đòi: đã làm gì, thấy thế nào ; đủ độ dài"],
+      ["Cohérence et cohésion", "2,5", "Có thứ tự, có từ nối: d'abord, ensuite, mais, parce que"],
+      ["Adéquation sociolinguistique", "2,5", "Đúng kiểu thư, chào và kết hợp với người nhận"],
+      ["Lexique", "2,5", "Đủ từ về sự kiện và cảm xúc"],
+      ["Morphosyntaxe", "2,5", "Phân biệt passé composé và imparfait"],
+    ]),
+    doan("<h3>c) Làm bài từng bước</h3><ol><li><strong>Gạch chân</strong> trong đề: viết cho ai, sự kiện gì, phải nói mấy ý.</li><li><strong>Ghi năm câu trả lời</strong>: quoi, quand, où, avec qui, impressions.</li><li><strong>Mở bài</strong>: chào và nói lý do viết. <em>Salut Léa ! Je t'écris pour te raconter ma journée de samedi.</em></li><li><strong>Bối cảnh</strong> bằng imparfait, một hoặc hai câu: <em>Il faisait beau et il y avait beaucoup de monde.</em></li><li><strong>Chuyện xảy ra</strong> bằng passé composé, ba hoặc bốn câu có <em>d'abord, ensuite, à la fin</em>.</li><li><strong>Cảm nhận</strong> kèm lý do: <em>J'ai adoré l'ambiance parce que...</em></li><li><strong>Kết</strong>: hỏi lại hoặc chào. <em>Et toi, tu as passé un bon week-end ? Bises.</em></li><li><strong>Đếm từ</strong> và soát phân từ.</li></ol>"),
+    doan("<h3>d) Bài mẫu</h3><p><em>Salut Léa !</em></p><p><em>Samedi, j'ai participé à la fête de mon quartier. Il faisait beau et il y avait de la musique dans toutes les rues. D'abord, j'ai aidé mes voisins à installer les tables. Ensuite, nous avons mangé ensemble : chacun avait un plat à partager. À la fin, tout le monde a dansé, même M. Durand, qui a quatre-vingts ans ! C'était génial parce que j'ai enfin rencontré mes voisins. Et toi, tu as passé un bon week-end ?</em></p><p><em>Bises, Hoa</em></p>"),
+    doan("<h3>e) Bẫy thường gặp</h3><ul><li><strong>Quên cảm nhận.</strong> Đề đòi hai việc, thiếu một là mất điểm nặng ở tiêu chí đầu tiên.</li><li><strong>Kể toàn bằng hiện tại.</strong> Sự kiện đã xong thì phải có passé composé.</li><li><strong>Dưới 60 từ.</strong> Từ 29 từ trở xuống thì cả bài được 0 điểm.</li><li><strong>Sai kiểu thư.</strong> Viết cho bạn thì <em>Salut, tu, bises</em>, không dùng <em>Cordialement</em>.</li></ul>"),
+    luuY("Mẹo của Léon", "Bí ý thì bịa! Giám khảo không kiểm tra chuyện có thật hay không. Chọn câu chuyện nào mà bạn <strong>có đủ từ</strong> để kể."),
+  ],
+
+  "a2-cd2-de-noi-2": [
+    luuY("Format", "Phần 2 của bài Nói A2: <strong>monologue suivi</strong>, khoảng <strong>2 phút</strong>. Bạn bốc <strong>hai đề, chọn một</strong>, và chuẩn bị trước (10 phút chuẩn bị dùng chung cho phần 2 và phần 3). Nói xong, giám khảo có thể hỏi thêm vài câu."),
+    doan("<h3>a) Đề mẫu</h3><p><em>Un souvenir d'enfance. Racontez un bon souvenir de votre enfance. Où étiez-vous ? Avec qui ? Qu'est-ce qui s'est passé ? Pourquoi est-ce un bon souvenir ?</em></p>"),
+    doan("<h3>b) Làm bài từng bước</h3><ol><li><strong>Chọn đề</strong> trong 30 giây: đề nào có nhiều từ hơn thì lấy.</li><li><strong>Ghi từ khoá</strong>, không viết câu trọn vẹn: mỗi câu hỏi của đề hai, ba từ.</li><li><strong>Mở đầu</strong>: <em>Je vais vous parler d'un souvenir d'enfance.</em></li><li><strong>Thân bài</strong> theo các câu hỏi của đề: bối cảnh (imparfait), rồi chuyện xảy ra (passé composé).</li><li><strong>Kết</strong>: cảm nhận bây giờ. <em>C'est un bon souvenir parce que... Voilà, j'ai terminé.</em></li></ol>"),
+    doan("<h3>c) Phiếu ghi chú mẫu</h3>"),
+    bang(["Câu hỏi", "Từ khoá", "Thì"], [
+      ["Où ? Quand ?", "chez mon oncle, été, 9 ans", "imparfait"], ["Avec qui ?", "cousins, chien", "imparfait"],
+      ["Quoi ?", "bateau, tomber, rire", "passé composé"], ["Pourquoi ?", "ensemble, liberté", "c'était... parce que"],
+    ]),
+    doan("<h3>d) Bài mẫu</h3><p><em>Je vais vous parler d'un souvenir d'enfance. J'avais neuf ans et je passais mes vacances chez mon oncle, au bord d'une rivière. Il y avait aussi mes deux cousins et leur chien, Miki. Un matin, nous avons construit un petit bateau avec du bois et des bouteilles. D'abord, tout s'est bien passé. Mais au milieu de la rivière, Miki a sauté sur le bateau et nous sommes tous tombés dans l'eau ! Mon oncle nous regardait et il riait beaucoup. L'après-midi, nous avons mangé des bananes grillées pour nous réchauffer. C'est un bon souvenir parce que nous étions libres et toujours ensemble. Aujourd'hui, mes cousins habitent loin, mais nous parlons encore de ce bateau. Voilà, j'ai terminé.</em></p>"),
+    doan("<h3>e) Câu giám khảo hay hỏi thêm</h3><ol><li>Vous voyez encore vos cousins ?</li><li>Vous retournez souvent dans cet endroit ?</li><li>Est-ce que les enfants d'aujourd'hui jouent comme vous ?</li><li>Quel était votre jeu préféré ?</li></ol>", "TP"),
+    doan("<h3>e) Câu giám khảo hay hỏi thêm</h3><ol><li>Tu vois encore tes cousins ?</li><li>Tu retournes souvent dans cet endroit ?</li><li>Quel était ton jeu préféré quand tu étais petit ?</li><li>Tu as un souvenir avec ton école ?</li></ol>", "JR"),
+    luuY("Mẹo của Léon", "Quên từ giữa chừng thì nói vòng: không nhớ <em>griller</em> thì nói <em>cuire sur le feu</em>. Im lặng năm giây mất điểm hơn một từ chưa chính xác."),
+  ],
+
+  "a2-cd2-de-doc-2": [
+    luuY("Format", "Bài 2 của phần Đọc A2: đọc <strong>một bức thư hoặc email</strong> cá nhân rồi trả lời câu hỏi trắc nghiệm, <strong>6 điểm</strong>. Cả phần Đọc có 30 phút cho bốn bài, nên dành khoảng 7 phút cho bài này."),
+    doan("<h3>Làm bài từng bước</h3><ol><li><strong>Nhìn khung thư trước</strong>: ai gửi, gửi ai, ngày nào, tiêu đề là gì.</li><li><strong>Đọc câu hỏi</strong> trước khi đọc kỹ. Gạch chân từ hỏi: <em>pourquoi, où, quand, que propose</em>.</li><li><strong>Đọc thư một lượt</strong>, dừng ở mỗi đoạn và tự nói: đoạn này để <strong>kể</strong>, để <strong>hỏi</strong> hay để <strong>rủ</strong>?</li><li><strong>Trả lời theo thứ tự.</strong> Câu hỏi thường đi theo thứ tự của thư.</li><li><strong>Câu « Pourquoi écrit-il ? »</strong>: để lại cuối cùng, vì mục đích hay nằm ở đoạn cuối.</li></ol>"),
+    doan("<h3>Thư viết để làm gì?</h3>"),
+    bang(["Mục đích trong đề", "Nghĩa", "Câu hay gặp trong thư"], [
+      ["raconter", "kể", "Je t'écris pour te raconter mes vacances."], ["inviter", "mời", "Tu veux venir avec nous ?"], ["remercier", "cảm ơn", "Merci encore pour ton cadeau."],
+      ["demander un service", "nhờ giúp", "Est-ce que tu peux garder mon chat ?"], ["donner des nouvelles", "báo tin", "Ici, tout va bien."], ["s'excuser", "xin lỗi", "Je suis désolé de répondre si tard."],
+    ]),
+    doan("<h3>Bẫy thường gặp</h3><ul><li><strong>Nhầm người:</strong> thư nói về nhiều người. Hỏi « Qui a cassé la tasse ? » thì phải tìm đúng chủ ngữ.</li><li><strong>Nhầm thời gian:</strong> <em>l'année dernière</em> và <em>cette année</em> hay đứng cạnh nhau.</li><li><strong>Phương án dùng lại từ của thư</strong> nhưng đổi ý. Đáp án đúng thường <strong>nói lại bằng từ khác</strong>.</li></ul>"),
+    luuY("Mẹo của Léon", "Đọc kỹ câu cuối trước lời chào. Lời mời hoặc lời nhờ gần như luôn nằm ở đó."),
+  ],
+
+  "a2-cd2-kiem-tra": [
+    doan("<p>Bài kiểm tra gồm bốn phần: từ vựng, ngữ pháp, đọc và viết. Đạt từ một nửa số điểm là hoàn thành chủ đề. Trước khi làm, bạn <strong>đọc lại những bài còn chưa chắc</strong>, nhất là bài phối hợp hai thì quá khứ.</p>"),
+  ],
+
+  "a2-cd2-tu-danh-gia": [
+    { loai: "tuDanhGia", muc: [
+      ["Je peux parler de mon enfance et de mon ancienne école.", "Tôi nói được về tuổi thơ và trường cũ."],
+      ["Je peux raconter une fête de famille.", "Tôi kể được một buổi lễ gia đình."],
+      ["Je peux raconter un événement au passé composé.", "Tôi kể được một sự kiện bằng passé composé."],
+      ["Je peux décrire un lieu et une habitude à l'imparfait.", "Tôi tả được một nơi và một thói quen bằng imparfait."],
+      ["Je peux utiliser les deux temps dans la même histoire.", "Tôi dùng được cả hai thì trong một câu chuyện."],
+      ["Je peux utiliser il y a et depuis.", "Tôi dùng được il y a và depuis."],
+      ["Je peux donner mes impressions et dire pourquoi.", "Tôi nêu được cảm nhận và lý do."],
+      ["Je peux écrire 60 mots pour raconter une expérience.", "Tôi viết được 60 từ kể một trải nghiệm."],
+      ["Je peux parler deux minutes d'un souvenir.", "Tôi nói được hai phút về một kỷ niệm."],
+    ].map(([fr, vi], i) => ({ ma: `m${i + 1}`, fr, vi })) },
+  ],
+
+  "a2-cd2-tong-ket": [
+    { loai: "tomTat", muc: [
+      { ten: "Tuổi thơ, trường cũ", y: [["Quand j'étais petit, je jouais à cache-cache.", "mở đầu một kỷ niệm"], ["J'ai passé l'examen et je l'ai réussi.", "passer là đi thi, réussir là đỗ"]] },
+      { ten: "Sự kiện, cảm nhận", y: [["Tout s'est bien passé.", "mọi chuyện suôn sẻ"], ["La fête m'a plu.", "plaire à: tôi thích bữa tiệc"], ["C'était émouvant, j'étais ému.", "vật và người dùng hai từ"]] },
+      { ten: "Passé composé", y: [["Elle est partie, elle a pris le train.", "être thì hợp, avoir thì không"], ["Je n'ai rien vu.", "phủ định ôm trợ động từ"]] },
+      { ten: "Phản thân, hợp phân từ", y: [["Elles se sont amusées.", "luôn đi với être"], ["Elle s'est lavé les mains.", "bổ ngữ đứng sau: không hợp"], ["Les photos ? Je les ai prises.", "bổ ngữ đứng trước: hợp"]] },
+      { ten: "Imparfait", y: [["nous fais-ons, je faisais", "gốc của nous + -ais, -ais, -ait, -ions, -iez, -aient"], ["Il y avait du monde.", "tả khung cảnh"]] },
+      { ten: "Phối hợp hai thì", y: [["Je dormais quand tu as appelé.", "nền và việc cắt ngang"]] },
+      { ten: "Il y a, depuis", y: [["Il est parti il y a un an.", "đã xong"], ["Il vit ici depuis un an.", "còn tiếp: hiện tại"]] },
+      { ten: "Viết bài 1", y: [["Quoi, quand, où, avec qui, impressions", "60 từ trở lên, nhớ nêu cảm nhận"]] },
+      { ten: "Nói phần 2", y: [["Je vais vous parler de...", "khoảng 2 phút, ghi từ khoá, không viết câu"]] },
+    ] },
+  ],
+};

@@ -8,13 +8,15 @@
 import { KHOI_P0 } from "./docP0.js";
 import { KHOI_CD1 } from "./docCd1.js";
 import { KHOI_CD1_KY_NANG } from "./docCd1KyNang.js";
+import { KHOI_CD2 } from "./docCd2.js";
+import { KHOI_CD2_KY_NANG } from "./docCd2KyNang.js";
 import { BAI_TAP_A2 } from "./baiTapA2.js";
 
 /* Chưa phát hành: chỉ mở khi Chặng 1 soạn xong và chủ dự án duyệt. Đang false thì học sinh vẫn thấy cây
    kỹ năng A2 như cũ. */
 export const MO_GIAO_TRINH_A2 = false;
 
-const KHOI = { ...KHOI_P0, ...KHOI_CD1, ...KHOI_CD1_KY_NANG };
+const KHOI = { ...KHOI_P0, ...KHOI_CD1, ...KHOI_CD1_KY_NANG, ...KHOI_CD2, ...KHOI_CD2_KY_NANG };
 const b = (ma, nhom, ten, them = {}) => ({ ma, nhom, ten, khoi: KHOI[ma] || [], baiTap: BAI_TAP_A2[ma] || [], doiTuong: null, ...them });
 const kiemTraChang = (n) => b(`a2-c${n}-kiem-tra`, "tongKet", `Kiểm tra giữa chặng ${n}`, { loai: "kiemTra", nguongDat: 0.5, nguongKyNang: 0.2, soKyNang: 4 });
 
@@ -45,6 +47,31 @@ const CD1 = {
     b("a2-cd1-tong-ket", "tongKet", "Phiếu tổng kết"),
   ],
 };
+const CD2 = {
+  ma: "a2-cd2", ten: "Souvenirs", tenVi: "Kỷ niệm",
+  bai: [
+    b("a2-cd2-tv-tuoi-tho", "hoc", "Tuổi thơ"),
+    b("a2-cd2-tv-truong-cu", "hoc", "Trường cũ"),
+    b("a2-cd2-tv-le-gia-dinh", "hoc", "Lễ và tiệc gia đình"),
+    b("a2-cd2-tv-su-kien", "hoc", "Sự kiện đáng nhớ"),
+    b("a2-cd2-tv-cam-nhan", "hoc", "Cảm nhận và ấn tượng"),
+    b("a2-cd2-tv-moc-thoi-gian", "hoc", "Mốc thời gian trong quá khứ"),
+    b("a2-cd2-np-pc", "hoc", "Passé composé với avoir và être"),
+    b("a2-cd2-np-hop-phan-tu", "hoc", "Động từ phản thân ở quá khứ, hợp phân từ"),
+    b("a2-cd2-np-imparfait", "hoc", "Imparfait: tả cảnh và thói quen ngày trước"),
+    b("a2-cd2-np-phoi-hop", "hoc", "Phối hợp passé composé và imparfait"),
+    b("a2-cd2-np-il-y-a-depuis", "hoc", "Il y a, depuis, depuis que"),
+    b("a2-cd2-giao-tiep", "hoc", "Giao tiếp: hội thoại, mẫu câu, đóng vai"),
+    b("a2-cd2-ngu-am", "hoc", "Ngữ âm và chính tả"),
+    b("a2-cd2-doc-hieu", "hoc", "Đọc hiểu theo chủ đề"),
+    b("a2-cd2-de-viet-1", "luyenDe", "Viết bài 1: kể một sự kiện, nêu cảm nhận"),
+    b("a2-cd2-de-noi-2", "luyenDe", "Nói phần 2: Monologue suivi"),
+    b("a2-cd2-de-doc-2", "luyenDe", "Đọc bài 2: thư và email"),
+    b("a2-cd2-kiem-tra", "tongKet", "Bài kiểm tra cuối chủ đề", { loai: "kiemTra", nguongDat: 0.5 }),
+    b("a2-cd2-tu-danh-gia", "tongKet", "Tự đánh giá"),
+    b("a2-cd2-tong-ket", "tongKet", "Phiếu tổng kết"),
+  ],
+};
 const dangSoan = (n, ten, tenVi) => ({ ma: `a2-cd${n}`, ten, tenVi, bai: [] });
 
 export const GIAO_TRINH_A2 = {
@@ -63,7 +90,7 @@ export const GIAO_TRINH_A2 = {
   },
   chang: [
     { ma: "a2-c1", ten: "Chặng 1", tenVi: "Kể về mình", kiemTra: kiemTraChang(1),
-      chuDe: [CD1, dangSoan(2, "Souvenirs", "Kỷ niệm"), dangSoan(3, "Chez moi et en ville", "Nơi ở và thành phố")] },
+      chuDe: [CD1, CD2, dangSoan(3, "Chez moi et en ville", "Nơi ở và thành phố")] },
     { ma: "a2-c2", ten: "Chặng 2", tenVi: "Xoay xở trong đời sống", kiemTra: kiemTraChang(2),
       chuDe: [dangSoan(4, "Cuisine et achats", "Nấu ăn và mua sắm"), dangSoan(5, "Voyages", "Du lịch"), dangSoan(6, "Santé et sport", "Sức khoẻ và thể thao")] },
     { ma: "a2-c3", ten: "Chặng 3", tenVi: "Tham gia vào xã hội", kiemTra: kiemTraChang(3),
