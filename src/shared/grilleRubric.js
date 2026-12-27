@@ -1,4 +1,4 @@
-import { GRILLE } from "../screens/exam/delfGrille.js";
+import { GRILLE, GRILLE_CU } from "../screens/exam/delfGrille.js";
 import { BAREME, NHOM_CUA, THU_TU_NHOM } from "./peBareme.js";
 
 const lamTron = (n) => Math.round(n * 2) / 2;
@@ -41,6 +41,9 @@ const lamTron = (n) => Math.round(n * 2) / 2;
 export function chuanHoaGrille(g, level) {
   if (!g || !Array.isArray(g.criteria)) return g ?? null;
   const lv = g.level ?? level;
+  /* Đề còn lưu BẢN CHÉP NGUYÊN của thang chuẩn trước 27/12 (giáo viên chưa sửa gì) thì dùng thang chuẩn hiện hành.
+     Đã đổi dù chỉ nửa điểm thì là thang của giáo viên: giữ nguyên. */
+  if (GRILLE_CU[lv] && khopThang(g, rubricCu(lv))) return grilleToRubric(lv);
   const theoId = new Map(grilleToRubric(lv).criteria.map((c) => [c.id, c]));
 
   const criteria = g.criteria.map((c) => {
@@ -59,9 +62,10 @@ export function chuanHoaGrille(g, level) {
   return { ...g, criteria, official: giongThangChuan({ ...g, criteria }, lv) };
 }
 
-export function giongThangChuan(g, level) {
+export const giongThangChuan = (g, level) => khopThang(g, grilleToRubric(level));
+
+function khopThang(g, chuan) {
   if (!g || !Array.isArray(g.criteria)) return false;
-  const chuan = grilleToRubric(level);
   if (g.criteria.length !== chuan.criteria.length) return false;
 
   const theoId = new Map(chuan.criteria.map((c) => [c.id, c]));
@@ -145,10 +149,21 @@ export function grilleLuuDuoc(g) {
  * grille. `category` lạ → xếp vào `pragmatique`, vì rơi ra ngoài mọi nhóm nghĩa
  * là biến mất khỏi màn hình và không ai biết mình đang chấm thiếu tiêu chí.
  */
-export function grilleToRubric(level) {
-  const g = GRILLE[level] ?? GRILLE.B1;
-  const barLevel = BAREME[level] ?? {};
+export const grilleToRubric = (level) => dungRubric(GRILLE[level] ?? GRILLE.B1, BAREME[level] ?? {}, level);
+/* Thang B1, B2 trước 27/12, không có mốc: chỉ để đọc phiếu cũ. */
+const rubricCu = (level) => dungRubric(GRILLE_CU[level], {}, level);
 
+/* Thang để HIỆN một phiếu đã chấm. Phiếu cũ mang mã tiêu chí của thang cũ: hiện nó bằng thang mới thì mất tiêu chí
+   và « 2/2 » thành « 2/5 ». `rubric` (thang của đề hoặc thang chuẩn) thắng khi nó có đủ mã trong phiếu. */
+export function rubricCuaPhieu(level, tieuChi, rubric = grilleToRubric(level)) {
+  const ma = Object.keys(tieuChi ?? {});
+  const du = (x) => ma.every((id) => x.criteria.some((c) => c.id === id));
+  if (!rubric?.criteria || du(rubric) || !GRILLE_CU[level]) return rubric;
+  const cu = rubricCu(level);
+  return du(cu) ? cu : rubric;
+}
+
+function dungRubric(g, barLevel, level) {
   const criteria = g.criteres.map((c, i) => ({
     /* `id` ở đây trùng `key` vì `GRILLE` chưa có UUID. Vẫn tách hai trường:
        khi thang chuyển sang cột jsonb, `id` thành UUID còn `key` giữ nguyên,

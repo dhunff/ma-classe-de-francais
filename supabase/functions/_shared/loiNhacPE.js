@@ -13,10 +13,41 @@ import { bocJSON } from "./goiYPE.js";
 export const KY_VONG = {
   A1: "A1 : phrases simples et isolées, vocabulaire élémentaire du quotidien, informations personnelles. Ne pas exiger de connecteurs complexes ; valoriser la communication réussie. Grille officielle de l'exercice 2 : chaque critère vaut 0, 0,5, 2 ou 3 uniquement (non répondu, en dessous de A1, A1, A1+). Manque de matière évaluable : si le texte compte 19 mots ou moins, attribuer 0 à tous les critères de l'exercice 2.",
   A2: "A2 : phrases simples reliées par et, mais, parce que ; décrire, raconter un événement au passé composé, inviter, remercier, s'excuser. Grille officielle : chaque exercice vaut 12,5 points, cinq critères à 0, 0,5, 1,5 ou 2,5 chacun (non répondu, en dessous de A2, A2, A2+). Le barème donné additionne les deux exercices, donc chaque critère va de 0 à 5 : note chaque exercice séparément, puis additionne. S'il n'y a qu'un seul exercice dans la copie et dans le sujet, double sa note (0, 1, 3 ou 5). Manque de matière évaluable : un exercice de 29 mots ou moins vaut 0 à tous les critères.",
-  B1: "B1 : texte articulé, exprimer et justifier une opinion, raconter une expérience ; passé composé / imparfait, connecteurs courants.",
-  B2: "B2 : argumentation structurée et nuancée (introduction, arguments illustrés, conclusion), registre adapté, phrases complexes, vocabulaire précis.",
+  B1: "B1 : texte articulé et linéaire ; raconter des faits, des événements, des expériences avec des détails simples, donner et justifier une opinion ou un conseil ; phrases complexes courantes, temps variés, conditionnel pour conseiller. Ne pas exiger un nombre de connecteurs ; ne pas pénaliser une erreur sur un mot ou une structure au-dessus du niveau B1.",
+  B2: "B2 : faits précis et argumentation structurée, nuancée (concession, pour et contre), illustrée d'exemples ; registre formel tenu, connecteurs logiques variés, lexique au-delà de la vie quotidienne, phrases complexes, modes et concordance des temps. Les mots des niveaux inférieurs sont censés être maîtrisés.",
   C1: "C1 : texte clair, bien structuré, argumentation développée, registre soutenu maîtrisé, grande précision lexicale et syntaxique.",
 };
+
+/* Grille chính thức B1, B2 (FEI, từ 09/2022): năm tiêu chí × 5, bốn mức 0 / 1 / 3 / 5. Luật dưới đây chỉ áp khi thang
+   gửi lên ĐÚNG là thang đó: đề có thang giáo viên tự soạn, hay tab còn chạy bản web cũ, thì chấm theo thang của họ. */
+export const SO_TU_FEI = { B1: 160, B2: 250 };
+const MA_FEI = "coherence,consigne,lexique,morpho,sociolang";
+export const laThangFEI = (capDo, rubric) => !!SO_TU_FEI[capDo]
+  && rubric.criteria.map((c) => c.id).sort().join() === MA_FEI
+  && rubric.criteria.every((c) => Number(c.max_score) === 5);
+
+/* « Manque de matière évaluable »: dưới 50 % số từ thì 0 ở mọi tiêu chí (B1 từ 79, B2 từ 124 từ trở xuống). Trả số từ
+   lớn nhất còn bị 0, hoặc null khi không áp. Luyện tập có bài ngắn hơn đề thi nên tính theo số từ CHÍNH đề đó đòi. */
+export function nguongQuaNgan({ capDo, rubric, luyenTap = false, kt }) {
+  if (!laThangFEI(capDo, rubric)) return null;
+  const doi = luyenTap ? kt?.toi_thieu : SO_TU_FEI[capDo];
+  return doi ? Math.ceil(doi / 2) - 1 : null;
+}
+export const laQuaNgan = (x) => { const n = nguongQuaNgan(x); return n != null && x.kt.so_tu <= n; };
+
+function luatFEI(x) {
+  if (!laThangFEI(x.capDo, x.rubric)) return [];
+  const n = nguongQuaNgan(x);
+  return [
+    `RÈGLES DE LA GRILLE OFFICIELLE ${x.capDo} :`,
+    `- Chaque critère vaut 0, 1, 3 ou 5 UNIQUEMENT (0 non répondu ou insuffisant, 1 en dessous de ${x.capDo}, 3 au niveau ${x.capDo}, 5 ${x.capDo}+). Jamais 2, 4 ni de demi-point.`,
+    "- Hors-sujet thématique : pas de 5 pour consigne ni lexique.",
+    "- Hors-sujet discursif (mauvais type de texte) : ni 3 ni 5 pour consigne et coherence.",
+    "- Hors-sujet complet (thème et type de texte) : 0 pour consigne, coherence et sociolang ; ni 3 ni 5 pour lexique et morpho.",
+    ...(n != null ? [`- Manque de matière évaluable : ${n} mots ou moins = 0 à TOUS les critères.` + (x.kt.so_tu <= n ? ` C'est le cas de cette copie (${x.kt.so_tu} mots) : mets 0 partout, dis dans tong_quat que le texte est trop court pour être évalué, puis donne quand même des conseils utiles.` : "")] : []),
+    "",
+  ];
+}
 
 /* Số từ máy đếm, đưa vào lời nhắc như một SỰ THẬT đã đo để mô hình khỏi tự đếm (và đếm sai). */
 export function dongKiemTra(kt) {
@@ -29,18 +60,20 @@ export function dongKiemTra(kt) {
    ĐIỂM (barème) đúng trình độ: AI phải xếp bài vào một mốc rồi mới cho điểm, thay vì đoán một
    con số. Thang lấy thẳng từ rubric đang hiện cho học sinh. */
 export function dungLoiNhac({ capDo, rubric, luyenTap = false, kt, deBai, copie, tenBai = "" }) {
+  const fei = laThangFEI(capDo, rubric);
+  const LUAT = luatFEI({ capDo, rubric, luyenTap, kt });
   const bangTieuChi = rubric.criteria.map((c) => {
     const moc = Array.isArray(c.bareme) && c.bareme.length
       ? "\n  Barème : " + c.bareme.map((b) => `${b[0]} = ${String(b[1]).slice(0, 120)}`).join(" | ")
       : "";
-    return `- id: "${c.id}" | ${c.name_fr ?? c.name} (« ${c.name} ») | sur ${c.max_score}, pas de ${c.step ?? 0.5}`
+    return `- id: "${c.id}" | ${c.name_fr ?? c.name} (« ${c.name} ») | sur ${c.max_score}, ${fei ? "notes possibles : 0, 1, 3 ou 5" : `pas de ${c.step ?? 0.5}`}`
       + (c.description_fr || c.description ? `\n  Descripteur : ${String(c.description_fr ?? c.description).slice(0, 300)}` : "")
       + moc;
   }).join("\n");
 
   const PHUONG_PHAP = [
     "MÉTHODE :",
-    "1. Pour chaque critère, situe la copie dans UNE ligne du barème, puis attribue la note correspondante (dans les bornes, au pas indiqué).",
+    "1. Pour chaque critère, situe la copie dans UNE ligne du barème, puis attribue la note correspondante (dans les bornes, parmi les notes permises).",
     "2. Juge la copie par rapport aux attentes du niveau ${capDo}, ni plus ni moins exigeant.",
     "3. Ne jamais inventer d'erreur. Si un critère est réussi, dis-le.",
     "4. Si la consigne n'est pas respectée (hors sujet, nombre de mots insuffisant), applique-le au critère concerné.",
@@ -74,6 +107,7 @@ export function dungLoiNhac({ capDo, rubric, luyenTap = false, kt, deBai, copie,
     "GRILLE (ne rien ajouter, ne rien retirer) :",
     bangTieuChi,
     "",
+    ...LUAT,
     ...PHUONG_PHAP,
     "",
     "RÉDACTION DES COMMENTAIRES (en VIETNAMIEN, ton professionnel d'examinateur, vouvoiement « bạn ») :",
@@ -111,6 +145,7 @@ export function dungLoiNhac({ capDo, rubric, luyenTap = false, kt, deBai, copie,
     "GRILLE (ne rien ajouter, ne rien retirer) :",
     bangTieuChi,
     "",
+    ...LUAT,
     ...PHUONG_PHAP,
     "",
     dongKiemTra(kt),

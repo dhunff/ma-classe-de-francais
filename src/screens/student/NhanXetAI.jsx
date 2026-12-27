@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Award, ListChecks, PenLine } from "lucide-react";
 import { docGoiYAI } from "../../shared/chamPeAI.js";
+import { rubricCuaPhieu } from "../../shared/grilleRubric.js";
 import { tr } from "../../shared/i18n.jsx";
 import { LeonNoi } from "../../shared/leon.jsx";
 import { BaiVietCoLoi, KhoiYeuCau, TieuChi } from "../practice/LoiVietAI.jsx";
@@ -26,7 +27,7 @@ export default function NhanXetAI({ answerId, rubric, level, feedback, mau, baiL
   if (!g) {
     return feedback ? <p className="m-0 whitespace-pre-line rounded-lg bg-surface p-3 text-xs leading-relaxed text-ink">{feedback}</p> : null;
   }
-  const tc = (rubric?.criteria ?? []).filter((c) => g.tieu_chi?.[c.id]);
+  const tc = (rubricCuaPhieu(level, g.tieu_chi, rubric)?.criteria ?? []).filter((c) => g.tieu_chi?.[c.id]);
   return (
     <section className="overflow-hidden rounded-2xl border border-solid border-line bg-surface">
       <header className="flex items-center gap-3 border-0 border-b border-solid border-line bg-primary-soft/50 px-4 py-3">

@@ -3,7 +3,7 @@ import { Loader2, Mic, PenLine, ShieldAlert, ShieldCheck, Sparkles } from "lucid
 import { tr } from "../../shared/i18n.jsx";
 import { stripHtml } from "../../shared/questions.js";
 import { duongNghe } from "../../shared/baiNoi.js";
-import { grilleToRubric } from "../../shared/grilleRubric.js";
+import { rubricCuaPhieu } from "../../shared/grilleRubric.js";
 import { GRILLE_PO } from "../../../supabase/functions/_shared/grillePO.js";
 import { chiaDoan, chuThuan } from "../../../supabase/functions/_shared/loiViet.js";
 import { goiLop, ngayGio, TEN_KY } from "../../shared/kenhLop.js";
@@ -39,7 +39,7 @@ function GiamSat({ g, batBuoc }) {
 const gop = (diem) => (diem && typeof diem === "object" ? Object.values(diem).reduce((n, x) => n + (Number(x) || 0), 0) : diem);
 const phieuViet = (ai, cap) => {
   if (!ai) return null;
-  const r = Object.fromEntries((/^(A1|A2|B1|B2|C1)$/.test(cap ?? "") ? grilleToRubric(cap).criteria : []).map((c) => [c.id, c]));
+  const r = Object.fromEntries((/^(A1|A2|B1|B2|C1)$/.test(cap ?? "") ? rubricCuaPhieu(cap, ai.tieu_chi).criteria : []).map((c) => [c.id, c]));
   return { tong: ai.tong, max: ai.tong_toi_da ?? 25, tq: ai.tong_quat, loi: ai.loi, muc: Object.entries(ai.tieu_chi ?? {}).map(([id, t]) => ({ id, ten: tr(r[id]?.name, r[id]?.name_fr, r[id]?.name_fr) ?? id, diem: t.diem, max: r[id]?.max_score, ly: t.nhan_xet || t.can_cai_thien || t.diem_manh })) };
 };
 const phieuNoi = (ai, cap, diem) => {

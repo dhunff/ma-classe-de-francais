@@ -1,4 +1,4 @@
-import { GRILLE } from "../screens/exam/delfGrille.js";
+import { GRILLE, GRILLE_CU } from "../screens/exam/delfGrille.js";
 import { GRILLE_PO } from "../../supabase/functions/_shared/grillePO.js";
 
 /* Chỉ số học tập (Phần A bước 6, migration 247). HÀM THUẦN: check:chiso import thẳng.
@@ -40,7 +40,7 @@ export function datPhanDelf(o) {
 export function tenTieuChi(id, loai) {
   const ds = loai === "noi"
     ? Object.values(GRILLE_PO).flatMap((g) => g?.criteres ?? g?.tieuChi ?? [])
-    : Object.values(GRILLE).flatMap((g) => g?.criteres ?? []);
+    : [...Object.values(GRILLE_CU), ...Object.values(GRILLE)].flatMap((g) => g?.criteres ?? []);
   // Tìm từ trình độ CAO xuống: nhãn A1 của thang Nói là cả câu mô tả, nhãn B1–C1 gọn hơn.
   const c = [...ds].reverse().find((x) => x.id === id);
   if (!c) return { vi: id, fr: id };

@@ -6,7 +6,7 @@ import { supabase } from "../../storageShim.js";
 import { docBaiThi } from "../../shared/xemLaiThi.js";
 import { chanDoan, keHoach7Ngay, DANG, NGUONG_YEU } from "../../shared/chanDoanThi.js";
 import { chonBaiNguPhap } from "../../shared/GoiYNguPhap.jsx";
-import { grilleToRubric, chuanHoaGrille } from "../../shared/grilleRubric.js";
+import { grilleToRubric, chuanHoaGrille, rubricCuaPhieu } from "../../shared/grilleRubric.js";
 import { nclcTCF, capTcfTP } from "../../shared/tcfCanada.js";
 import { diemTcfTuXemLai, laTcf, ketLuanDelf } from "../../shared/ketQuaThi.js";
 
@@ -121,7 +121,7 @@ export function useChanDoan(s, { bat = true, duLieu = null } = {}) {
           for (const p of sec.pe) {
             const tc = moi[p.answerId]?.ket_qua?.tieu_chi;
             if (!tc) continue;
-            for (const c of rubric?.criteria ?? []) {
+            for (const c of rubricCuaPhieu(sec.level, tc, rubric)?.criteria ?? []) {
               const d = Number(tc[c.id]?.diem);
               if (Number.isFinite(d) && c.max_score) ra.push({ id: c.id, ten: c.name ?? c.id, diem: d, max: Number(c.max_score), ky: "PE" });
             }

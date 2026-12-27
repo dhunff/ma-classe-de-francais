@@ -5,7 +5,7 @@ import {
   BookOpen, ChevronDown, ChevronUp, AlertTriangle, Loader2,
 } from "lucide-react";
 import { supabase } from "../../storageShim.js";
-import { grilleToRubric, chuanHoaGrille } from "../../shared/grilleRubric.js";
+import { grilleToRubric, chuanHoaGrille, rubricCuaPhieu } from "../../shared/grilleRubric.js";
 import { TEN_NHOM, THU_TU_NHOM } from "../../shared/peBareme.js";
 import { xinGoiYAI, docGoiYAI } from "../../shared/chamPeAI.js";
 import { BaiVietCoLoi } from "../practice/LoiVietAI.jsx";
@@ -272,8 +272,9 @@ export default function PESelfEvaluation({
   const [diem, setDiem] = useState(() => {
     const d = {};
     for (const c of rubric.criteria) {
-      const cu = daCo?.[c.id]?.note;
-      if (cu != null) d[c.id] = Number(cu);
+      const cu = daCo?.[c.id];
+      /* Bản tự chấm theo thang trước 27/12: cùng mã mà khác điểm tối đa thì chấm lại, đừng đọc 2/2 thành 2/5. */
+      if (cu?.note != null && (cu.max == null || Number(cu.max) === c.max_score)) d[c.id] = Number(cu.note);
     }
     return d;
   });
@@ -306,10 +307,12 @@ export default function PESelfEvaluation({
       /* `undefined` từ `docGoiYAI` nghĩa là KHÔNG ĐỌC ĐƯỢC. Giữ nguyên
          `undefined` ở đây để giao diện nói đúng chuyện đó thay vì im lặng
          hiện nút như thể chưa ai xin bao giờ. */
-      setGoiY(v === undefined ? undefined : (v?.goiY ?? null));
+      /* Gợi ý theo thang cũ không dùng được cho thang đang hiện: coi như chưa có, học sinh xin lại được. */
+      const cu = v?.goiY && rubricCuaPhieu(level, v.goiY.tieu_chi, rubric) !== rubric;
+      setGoiY(v === undefined ? undefined : (cu ? null : v?.goiY ?? null));
     });
     return () => { con = false; };
-  }, [answerId, xemThu, goiYThu]);
+  }, [answerId, xemThu, goiYThu, level, rubric]);
 
   const xinGoiY = async () => {
     if (xemThu || dangXin) return;

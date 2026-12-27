@@ -4,7 +4,7 @@ import { supabase } from "../../storageShim.js";
 import { tr } from "../../shared/i18n.jsx";
 import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
 import { THE_NEN, OMau, MAU_O, VachCho, TheTrong, DaiLoc } from "../../shared/TheNoiDung.jsx";
-import { grilleToRubric } from "../../shared/grilleRubric.js";
+import { grilleToRubric, rubricCuaPhieu } from "../../shared/grilleRubric.js";
 import { BaiVietCoLoi, thangLuyen } from "../practice/LoiVietAI.jsx";
 import { chuThuan } from "../../../supabase/functions/_shared/loiViet.js";
 import { GRILLE_PO, mucCuaTieuChi } from "../../../supabase/functions/_shared/grillePO.js";
@@ -30,8 +30,8 @@ const TRANG_THAI = {
 
 function thangCua(r) {
   const goc = r.che_do === "exam" ? grilleToRubric(r.level || "B1") : thangLuyen(r.level || "B1");
-  const theoId = new Map(goc.criteria.map((c) => [c.id, c]));
   const tc = r.ket_qua?.tieu_chi ?? {};
+  const theoId = new Map(rubricCuaPhieu(r.level || "B1", tc, goc).criteria.map((c) => [c.id, c]));
   return Object.keys(tc).map((id) => {
     const c = theoId.get(id);
     return c ? { id, name: c.name, name_fr: c.name_fr, max_score: c.max_score, step: c.step ?? 0.5 }

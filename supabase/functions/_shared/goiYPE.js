@@ -212,6 +212,8 @@ export function kiemChamLuyen(tho, rubric, van) {
  * không phải số thì lượt đó coi như không chấm tiêu chí ấy (cùng nguyên tắc với kiemGoiY). */
 export const LECH_TIEU_CHI = 1;
 export const LECH_TONG = 2.5;
+/* Thang bốn mức 5 / 3 / 1 / 0 (A2, B1, B2): hai mức kề nhau cách nhau 2 điểm, nên « quá một mốc » là quá 2. */
+const lechChoPhep = (c) => (Array.isArray(c.bareme) && c.bareme.map((b) => b[0]).join() === "5,3,1,0" ? 2 : LECH_TIEU_CHI);
 
 function diemCuaLuot(tho, rubric) {
   const nguon = tho?.tieu_chi ?? tho?.criteria ?? tho ?? {};
@@ -240,8 +242,8 @@ export function gopDiemNhieuLuot(rubric, dsTho) {
       : ds[Math.floor(ds.length / 2)];
     const lech = ds[ds.length - 1] - ds[0];
     lech_lon_nhat = Math.max(lech_lon_nhat, lech);
-    if (lech > LECH_TIEU_CHI) lechTieuChi = true;
-    if (ds.length >= 3 && !ds.some((x, i) => i > 0 && x - ds[i - 1] <= LECH_TIEU_CHI)) khongCapNao = true;
+    if (lech > lechChoPhep(c)) lechTieuChi = true;
+    if (ds.length >= 3 && !ds.some((x, i) => i > 0 && x - ds[i - 1] <= lechChoPhep(c))) khongCapNao = true;
   }
   const tong_cac_luot = luot.map((l) => lamTronBuoc(Object.values(l).reduce((n, x) => n + x, 0), 0.5));
   const tt = [...tong_cac_luot].sort((a, b) => a - b);
@@ -256,6 +258,14 @@ export function gopDiemNhieuLuot(rubric, dsTho) {
     chua_chac: luot.length >= 3 && (khongCapNao || tongKhongCap),
   };
 }
+
+/* Bài quá ngắn theo grille chính thức: 0 ở MỌI tiêu chí, bất kể mô hình cho gì (luật ở loiNhacPE.js › laQuaNgan). */
+export const diemKhong = (rubric) => Object.fromEntries(rubric.criteria.map((c) => [c.id, 0]));
+
+/* Grille chính thức B1, B2 chỉ có bốn mức 0 / 1 / 3 / 5: trung bình hai lượt rơi vào giữa thì về mức GẦN NHẤT, hoà lấy
+   mức cao, như phần Nói (gopDiemPO.js). A2 KHÔNG đi qua đây: điểm A2 là tổng hai bài nên 2 hay 4 là hợp lệ. */
+export const veMuc = (diem) => Object.fromEntries(Object.entries(diem).map(([id, d]) =>
+  [id, [5, 3, 1, 0].reduce((g, m) => (Math.abs(m - d) < Math.abs(g - d) ? m : g))]));
 
 /* Đặt điểm đã gộp vào JSON của lượt 1 (lượt có nhận xét), để kiemGoiY / kiemChamLuyen kiểm và
    cộng như mọi khi. Nhận xét của lượt 1 giữ nguyên; tiêu chí lượt 1 bỏ trống mà lượt khác có điểm

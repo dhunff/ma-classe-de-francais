@@ -30,9 +30,9 @@ Ngày viết: 27/12/2026. Trạng thái: **chờ chủ dự án duyệt**. Chưa
 - Điều kiện đỗ: 50/100, không phần nào dưới 5/25.
 - **Độ dài theo FEI:** hội thoại bài 1 từ 250 đến 300 từ; radio 300 đến 350 từ; tài liệu bài Đọc 1 khoảng 100 từ mỗi tài liệu; bài báo 300 đến 350 từ. Giáo trình bám các số này. Đề thi thử B1 trên web (Đề 3 đến 6) đang dài và khó hơn theo yêu cầu trước đây, nên Phần 0 cần nói rõ điều đó với học sinh.
 
-### Cần sửa trước: thang Viết B1 trên website đang là bản cũ
+### Thang Viết B1 trên website: đã đổi ngày 27/12
 
-Website và máy chấm AI đang chấm Viết B1 theo 10 tiêu chí (2 + 4 + 4 + 3 + 2 + 2 + 1 + 2 + 2 + 3). Đây là thang trước 09/2022; FEI đã thay bằng thang 5 tiêu chí ở trên. A1 và A2 đã đổi, B1 chưa. **B2 cũng vậy:** thang chính thức hiện hành là 5 × 5, mức `0 / 1 / 3 / 5`, từ 124 từ trở xuống được 0 điểm. Lỗi này ảnh hưởng cả đề thi thử và bài luyện viết đang chạy, không riêng giáo trình.
+Website và máy chấm AI trước đây chấm Viết B1, B2 theo thang cũ (10 và 11 tiêu chí). Mã nguồn đã chuyển sang thang 5 × 5 ở trên cho cả hai trình độ; bài đã chấm trước đó giữ nguyên điểm và thang cũ.
 
 ## 3. Phần 0. Découvrir le DELF B1
 
@@ -95,12 +95,12 @@ Phủ đủ 16 bài B1 của mục « Học ngữ pháp »: hiện tại (1), qu
 ## 8. Việc chủ dự án cần quyết
 
 1. **Duyệt 9 chủ đề** và thứ tự ngữ pháp ở mục 4.
-2. **Đổi thang Viết B1 và B2** sang thang chính thức hiện hành. Đề xuất: làm ngay, trước khi soạn giáo trình, vì đang ảnh hưởng điểm của học sinh.
+2. **Đổi thang Viết B1 và B2** sang thang chính thức hiện hành. Đã làm ngày 27/12.
 3. **Miễn phí hay VIP.** A1 và A2 miễn phí toàn bộ. Đề xuất cho B1: Phần 0 và Chặng 1 miễn phí, từ Chặng 2 là VIP. Chỉ cần chốt trước khi mở cho học sinh.
 
 ## 9. Thứ tự làm
 
-1. Đổi thang Viết B1 và B2 (web, máy chấm AI, trang thang chấm công khai).
+1. ~~Đổi thang Viết B1 và B2 (web, máy chấm AI, trang thang chấm công khai).~~ Xong 27/12.
 2. Mở khung chạy cho B1: bảng quy đổi xếp lớp, câu nền A2, hình 9 chủ đề, cờ phát hành (tắt).
 3. Soạn Phần 0 và Chủ đề 1, xem thử trên web, duyệt làm mẫu.
 4. Soạn các chủ đề còn lại; kiểm tra giữa chặng sau mỗi ba chủ đề; rồi Khối B, Khối C.

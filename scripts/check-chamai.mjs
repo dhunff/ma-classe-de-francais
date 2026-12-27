@@ -25,10 +25,10 @@ import { execSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { dungLoiNhac, goiMoHinh, laOpenAI } from "../supabase/functions/_shared/loiNhacPE.js";
-import { gopDiemNhieuLuot, lamTronBuoc } from "../supabase/functions/_shared/goiYPE.js";
+import { dungLoiNhac, goiMoHinh, laOpenAI, laQuaNgan, laThangFEI } from "../supabase/functions/_shared/loiNhacPE.js";
+import { gopDiemNhieuLuot, diemKhong, veMuc, lamTronBuoc } from "../supabase/functions/_shared/goiYPE.js";
 import { chuThuan, kiemTraCoDinh } from "../supabase/functions/_shared/loiViet.js";
-import { grilleToRubric } from "../src/shared/grilleRubric.js";
+import { rubricCuaPhieu } from "../src/shared/grilleRubric.js";
 
 const GOC = join(dirname(fileURLToPath(import.meta.url)), "..");
 const thamSo = process.argv.slice(2);
@@ -93,7 +93,8 @@ if (!khoa) {
 
 /* ── Thang cho một bài: luyện tập bỏ « fiche » như máy chủ; chỉ giữ tiêu chí người đã chấm ── */
 function thangCho(level, cheDo, ids) {
-  const r = grilleToRubric(String(level || "B1").slice(0, 2).toUpperCase());
+  // Bài chấm trước 27/12 ở B1, B2 mang điểm theo thang cũ: chấm lại bằng đúng thang đó mới so được.
+  const r = rubricCuaPhieu(String(level || "B1").slice(0, 2).toUpperCase(), Object.fromEntries((ids ?? []).map((i) => [i, 1])));
   const criteria = r.criteria.filter((c) => (cheDo === "exam" || c.id !== "fiche") && (!ids || ids.includes(c.id)));
   return { ...r, criteria };
 }
@@ -155,6 +156,8 @@ for (const b of chon) {
     const l3 = await goi(heThongDiem, 600);
     if (l3.ok) { cacLuot.push(l3.tho); tokVao += l3.vao; tokRa += l3.ra; gop = gopDiemNhieuLuot(rubric, cacLuot); }
   }
+  if (gop.so_luot && laQuaNgan({ capDo, rubric, luyenTap: b.che_do !== "exam", kt })) gop = { ...gop, diem: diemKhong(rubric) };
+  else if (gop.so_luot && laThangFEI(capDo, rubric)) gop = { ...gop, diem: veMuc(gop.diem) };
   if (!gop.so_luot) { console.log(`  ✗ ${b.ten}: AI không trả điểm (${l1?.ma ?? "?"})`); continue; }
   const tongAi = lamTronBuoc(Object.values(gop.diem).reduce((n, x) => n + x, 0), 0.5);
   const tongNg = Object.values(b.nguoi).reduce((n, x) => n + Number(x || 0), 0);

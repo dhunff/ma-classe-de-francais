@@ -116,139 +116,70 @@ export const BAREME = {
     ],
   },
 
+  /* B1, B2, 27/12: bốn mức của grille chính thức (non répondu / en dessous / au niveau / niveau +). */
   B1: {
     consigne: [
-      [2, "Đúng loại văn bản, đúng người nhận, đủ độ dài"],
-      [1, "Đúng loại nhưng thiếu độ dài rõ rệt, hoặc quên hình thức bắt buộc"],
-      [0.5, "Chỉ lờ mờ nhận ra đây là loại văn bản gì"],
-      [0, "Sai loại văn bản, hoặc quá ngắn để đánh giá"],
-    ],
-    faits: [
-      [4, "Sự việc rõ ràng, có chi tiết, người đọc theo được từ đầu"],
-      [3, "Hiểu được nhưng vài chỗ phải đoán, chi tiết thưa"],
-      [2, "Chỉ hiểu đại ý, thiếu thông tin cụ thể"],
-      [1, "Rời rạc, người đọc phải tự ghép"],
-      [0, "Không trình bày được sự việc nào"],
-    ],
-    pensee: [
-      [4, "Quan điểm rõ, có lý do, có ví dụ, có cả cảm nhận cá nhân"],
-      [3, "Có quan điểm và lý do, nhưng thiếu ví dụ hoặc lý do hơi mỏng"],
-      [2, "Có nói ý kiến nhưng chưa giải thích"],
-      [1, "Chỉ thấy thích hoặc không thích, không có gì thêm"],
-      [0, "Không thể hiện quan điểm nào"],
+      [5, "Sự việc có chi tiết rõ ràng, ý kiến hoặc lời khuyên có lý do và ví dụ, đáp ứng trọn đề"],
+      [3, "Kể được sự việc và nêu được ý kiến, đúng việc đề yêu cầu, chi tiết còn đơn giản"],
+      [1, "Thiếu một phần lớn của đề, hoặc chỉ liệt kê vài ý ngắn như ở A2"],
+      [0, "Không làm, lạc đề hẳn, hoặc từ 79 từ trở xuống"],
     ],
     coherence: [
-      [3, "Bố cục rõ, đoạn mạch lạc, connecteurs đa dạng và dùng đúng"],
-      [2, "Có bố cục, connecteurs đúng nhưng lặp lại vài loại quen thuộc"],
-      [1, "Ý nối rời rạc, chủ yếu et/mais, chia đoạn tuỳ tiện"],
-      [0.5, "Không thấy bố cục"],
-      [0, "Các câu không liên hệ gì với nhau"],
+      [5, "Ý sắp xếp rõ, chuyển ý tự nhiên, chia đoạn và dấu câu dẫn người đọc"],
+      [3, "Các ý nối nhau theo mạch thẳng, đọc theo được từ đầu đến cuối"],
+      [1, "Câu gần như rời nhau, chỉ nối bằng et, mais; ý nhảy"],
+      [0, "Không làm, lạc đề hẳn, hoặc quá ngắn để chấm"],
     ],
-    etendue_lex: [
-      [2, "Vốn từ đủ rộng, biết biến đổi để tránh lặp"],
-      [1, "Đủ dùng nhưng lặp thấy rõ"],
-      [0.5, "Rất hẹp, phải nói vòng"],
-      [0, "Không đủ để diễn đạt chủ đề"],
+    sociolang: [
+      [5, "Giọng văn hợp người nhận và giữ đều cả bài, lời mở và lời kết tự nhiên"],
+      [3, "Có lời mở và lời kết phù hợp, tu hoặc vous nhìn chung đúng"],
+      [1, "Lẫn tu và vous, hoặc thiếu lời mở, lời kết"],
+      [0, "Không làm, lạc đề hẳn, hoặc quá ngắn để chấm"],
     ],
-    maitrise_lex: [
-      [2, "Hầu như không lỗi, không lỗi nào gây khó hiểu"],
-      [1, "Có nhầm lẫn nhưng vẫn hiểu được"],
-      [0.5, "Lỗi từ vựng gây hiểu sai"],
-      [0, "Dùng từ sai liên tục"],
-    ],
-    orthographe: [
-      [1, "Chính tả và dấu câu tương đối chuẩn"],
-      [0.5, "Lỗi rải rác nhưng đọc vẫn trôi"],
-      [0, "Lỗi dày tới mức cản việc đọc"],
-    ],
-    phrases: [
-      [2, "Trộn được câu đơn và phức, nhiều kiểu cấu trúc"],
-      [1, "Có câu phức nhưng lặp một kiểu"],
-      [0.5, "Gần như toàn câu đơn"],
-      [0, "Cấu trúc câu không kiểm soát được"],
-    ],
-    temps: [
-      [2, "Kiểm soát tốt, lỗi không hệ thống"],
-      [1, "Đúng ở thì cơ bản, sai khi cấu trúc phức tạp"],
-      [0.5, "Dùng gần như chỉ présent"],
-      [0, "Không kiểm soát được thì"],
+    lexique: [
+      [5, "Từ đa dạng và chính xác cho chủ đề, ít lặp, ít lỗi chính tả"],
+      [3, "Đủ từ để nói về chủ đề quen, đôi khi nói vòng, còn vài lỗi"],
+      [1, "Từ nghèo và lặp, nhiều chỗ người đọc phải đoán"],
+      [0, "Không làm hoặc quá ngắn để chấm"],
     ],
     morpho: [
-      [3, "Kiểm soát tốt, lỗi lẻ tẻ"],
-      [2, "Đúng ở cấu trúc quen, sai khi phức tạp"],
-      [1, "Lỗi hợp giống–số thường xuyên"],
-      [0.5, "Lỗi dày tới mức cản việc đọc"],
-      [0, "Không kiểm soát được"],
+      [5, "Câu phức thường gặp dùng chắc, thì và thức đa dạng, ít lỗi hợp giống số"],
+      [3, "Câu đơn và câu phức quen đúng, còn lỗi nhưng ý vẫn rõ"],
+      [1, "Chủ yếu câu đơn, sai thì hoặc sai chia động từ thường xuyên"],
+      [0, "Không làm hoặc quá ngắn để chấm"],
     ],
   },
 
   B2: {
     consigne: [
-      [2, "Đúng loại văn bản, đúng người nhận, đủ độ dài"],
-      [1, "Đúng loại nhưng thiếu độ dài rõ rệt, hoặc quên hình thức bắt buộc"],
-      [0.5, "Chỉ lờ mờ nhận ra đây là loại văn bản gì"],
-      [0, "Sai loại văn bản, hoặc quá ngắn để đánh giá"],
-    ],
-    sociolang: [
-      [2, "Registre đúng và giữ đều cả bài; công thức mở và kết phù hợp"],
-      [1, "Đúng về cơ bản nhưng lệch vài chỗ"],
-      [0.5, "Lẫn lộn tu/vous, hoặc registre trôi giữa bài"],
-      [0, "Sai hẳn registre so với người nhận"],
-    ],
-    faits: [
-      [3, "Rõ ràng và chính xác, người đọc theo được"],
-      [2, "Rõ nhưng thiếu độ chính xác, chi tiết thưa"],
-      [1, "Mơ hồ, người đọc phải đoán"],
-      [0, "Không trình bày được sự việc nào"],
-    ],
-    argumenter: [
-      [4, "2–3 luận điểm phát triển đầy đủ, có ví dụ, có phản biện, có kết luận"],
-      [3, "Lập luận rõ và có ví dụ, nhưng không đụng tới ý kiến ngược"],
-      [2, "Có luận điểm nhưng phát triển nông, ví dụ thiếu"],
-      [1, "Chỉ liệt kê ý, không phát triển"],
-      [0, "Không có lập luận, chỉ mô tả"],
+      [5, "Sự việc chính xác, luận điểm phát triển đủ, có ví dụ và có nhượng bộ hoặc phản biện, thuyết phục người nhận"],
+      [3, "Có sự việc và luận điểm rõ, có ví dụ, bảo vệ được lập trường"],
+      [1, "Kể hoặc nêu ý kiến như ở B1, gần như không lập luận"],
+      [0, "Không làm, lạc đề hẳn, hoặc từ 124 từ trở xuống"],
     ],
     coherence: [
-      [3, "Bố cục rõ, đoạn mạch lạc, connecteurs đa dạng và dùng đúng"],
-      [2, "Có bố cục, connecteurs đúng nhưng lặp lại vài loại quen thuộc"],
-      [1, "Ý nối rời rạc, chủ yếu et/mais, chia đoạn tuỳ tiện"],
-      [0.5, "Không thấy bố cục"],
-      [0, "Các câu không liên hệ gì với nhau"],
+      [5, "Bố cục hiện rõ, từ nối logic đa dạng và đúng chỗ, bài đọc trôi chảy"],
+      [3, "Có mở, thân, kết; từ nối đúng nhưng còn lặp vài loại quen"],
+      [1, "Ý nối tiếp nhau nhưng không thành lập luận, chia đoạn tuỳ tiện"],
+      [0, "Không làm, lạc đề hẳn, hoặc quá ngắn để chấm"],
     ],
-    etendue_lex: [
-      [2, "Vốn từ đủ rộng, biết biến đổi để tránh lặp"],
-      [1, "Đủ dùng nhưng lặp thấy rõ"],
-      [0.5, "Rất hẹp, phải nói vòng"],
-      [0, "Không đủ để diễn đạt chủ đề"],
+    sociolang: [
+      [5, "Giọng trang trọng giữ trọn bài, sắc thái lịch sự kể cả khi phản đối"],
+      [3, "Đúng khung trang trọng, công thức mở và kết phù hợp, lệch vài chỗ nhỏ"],
+      [1, "Lẫn giọng thân mật với trang trọng, công thức sai hoặc thiếu"],
+      [0, "Không làm, lạc đề hẳn, hoặc quá ngắn để chấm"],
     ],
-    maitrise_lex: [
-      [2, "Hầu như không lỗi, không lỗi nào gây khó hiểu"],
-      [1, "Có nhầm lẫn nhưng vẫn hiểu được"],
-      [0.5, "Lỗi từ vựng gây hiểu sai"],
-      [0, "Dùng từ sai liên tục"],
-    ],
-    orthographe: [
-      [1, "Chính tả và dấu câu tương đối chuẩn"],
-      [0.5, "Lỗi rải rác nhưng đọc vẫn trôi"],
-      [0, "Lỗi dày tới mức cản việc đọc"],
-    ],
-    phrases: [
-      [2, "Trộn được câu đơn và phức, nhiều kiểu cấu trúc"],
-      [1, "Có câu phức nhưng lặp một kiểu"],
-      [0.5, "Gần như toàn câu đơn"],
-      [0, "Cấu trúc câu không kiểm soát được"],
-    ],
-    temps: [
-      [2, "Kiểm soát tốt, lỗi không hệ thống"],
-      [1, "Đúng ở thì cơ bản, sai khi cấu trúc phức tạp"],
-      [0.5, "Dùng gần như chỉ présent"],
-      [0, "Không kiểm soát được thì"],
+    lexique: [
+      [5, "Vốn từ rộng, chính xác, có từ riêng của chủ đề, diễn đạt lại khéo"],
+      [3, "Đủ từ để lập luận, đôi chỗ thiếu chính xác nhưng không gây hiểu sai"],
+      [1, "Chỉ dùng từ đời thường, lặp nhiều hoặc sai nghĩa"],
+      [0, "Không làm hoặc quá ngắn để chấm"],
     ],
     morpho: [
-      [2, "Lỗi hiếm và không gây hiểu nhầm"],
-      [1, "Lỗi đều đặn nhưng vẫn hiểu được"],
-      [0.5, "Lỗi cản việc đọc"],
-      [0, "Không kiểm soát được"],
+      [5, "Cấu trúc đa dạng, kiểm soát tốt thì, thức và hoà hợp thì, lỗi hiếm"],
+      [3, "Câu phức dùng được, lỗi có nhưng không gây hiểu nhầm"],
+      [1, "Cấu trúc đơn giản, sai thì và thức ngay ở câu phức quen"],
+      [0, "Không làm hoặc quá ngắn để chấm"],
     ],
   },
   /* C1 (02/10) — mốc cho thang PHỎNG THEO ở delfGrille.js. Bài essai DALF C1. */
@@ -311,7 +242,7 @@ export const BAREME = {
 /* Xếp tiêu chí vào ba khối của grille chính thức.
  *
  * Phủ khoá của CẢ BỐN trình độ, kể cả `fiche`/`informer` (A1) và
- * `raconter`/`impressions` (A2 trước 27/12, còn trong bài đã chấm) — thiếu một khoá thì tiêu chí đó rơi ra ngoài
+ * `raconter`/`impressions` (A2) và `faits`/`pensee`/`temps`… (B1, B2) của thang trước 27/12, còn trong bài đã chấm — thiếu một khoá thì tiêu chí đó rơi ra ngoài
  * mọi nhóm và biến mất khỏi màn hình, im lặng. `check:bareme` canh chỗ này. */
 export const NHOM_CUA = {
   consigne: "pragmatique",

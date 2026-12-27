@@ -4,7 +4,10 @@
  * có gì đỏ, chỉ có điểm sai gửi tới học sinh. Cộng lại là việc máy làm được,
  * nên để máy làm.
  */
-import { GRILLE, tongDiem } from "../src/screens/exam/delfGrille.js";
+import { GRILLE, GRILLE_CU, tongDiem } from "../src/screens/exam/delfGrille.js";
+import { BAREME } from "../src/shared/peBareme.js";
+import { chuanHoaGrille, grilleToRubric, rubricCuaPhieu } from "../src/shared/grilleRubric.js";
+import { tenTieuChi } from "../src/shared/chiSo.js";
 
 let pass = 0, fail = 0;
 const no = (m) => { fail++; console.log("  ✗ " + m); };
@@ -52,18 +55,41 @@ for (const lv of ["A1","A2","B1","B2"]) {
 for (const lv of ["A1","A2","B1","B2"]) {
   if (GRILLE[lv] && GRILLE[lv].adapted) no(lv + ": KHÔNG được gắn cờ adapted, thang bám grille chính thức"); else pass++;
 }
-/* A2: năm tiêu chí × 5 (hai bài × 2,5). */
-if (GRILLE.A2.criteres.map((c) => c.id + c.max).join() !== "consigne5,coherence5,sociolang5,lexique5,morpho5") no("A2: phải là năm tiêu chí × 5 điểm theo grille chính thức"); else pass++;
+/* A2 (hai bài × 2,5), B1, B2: năm tiêu chí × 5 theo grille FEI hiện hành. */
+for (const lv of ["A2","B1","B2"]) {
+  if (GRILLE[lv].criteres.map((c) => c.id + c.max).join() !== "consigne5,coherence5,sociolang5,lexique5,morpho5") no(lv + ": phải là năm tiêu chí × 5 điểm theo grille chính thức"); else pass++;
+}
 
-/* Hai trình độ phải khác nhau thật — B2 đòi lập luận, B1 thì không. */
-if (JSON.stringify(GRILLE.B1.criteres.map((c) => c.id))
-    === JSON.stringify(GRILLE.B2.criteres.map((c) => c.id))) {
-  no("B1 và B2 có cùng bộ tiêu chí — nhiều khả năng copy nhầm");
-} else pass++;
+/* Cùng bộ tiêu chí nhưng kỳ vọng khác nhau: mô tả và mốc điểm không được chép từ trình độ này sang trình độ kia. */
+for (const [a, b] of [["A2","B1"],["B1","B2"],["A2","B2"]]) {
+  for (const c of GRILLE[a].criteres) {
+    const d = GRILLE[b].criteres.find((x) => x.id === c.id);
+    if (c.aide === d.aide || c.aide_vi === d.aide_vi || BAREME[a][c.id][1][1] === BAREME[b][c.id][1][1]) no(`${a} và ${b}: « ${c.id} » giống hệt nhau, nhiều khả năng chép nhầm`); else pass++;
+  }
+}
+for (const lv of ["B1","B2"]) {
+  for (const [id, moc] of Object.entries(BAREME[lv])) {
+    if (moc.map((m) => m[0]).join() !== "5,3,1,0") no(`${lv}/${id}: mốc phải là 5, 3, 1, 0`); else pass++;
+  }
+}
 
-if (!GRILLE.B2.criteres.some((c) => c.id === "argumenter")) {
-  no("B2 thiếu tiêu chí « argumenter » — đó là điểm phân biệt chính với B1");
-} else pass++;
+/* Thang cũ: phiếu đã chấm phải đọc bằng đúng thang của nó; đề lưu bản chép nguyên của thang cũ thì lên thang mới, thang
+   giáo viên đã sửa thì giữ nguyên. */
+const la = (dk, m) => { if (dk) pass++; else no(m); };
+for (const lv of ["B1","B2"]) {
+  const cu = GRILLE_CU[lv].criteres;
+  la(cu.reduce((n, c) => n + c.max, 0) === 25, lv + ": thang cũ phải giữ nguyên (cộng 25)");
+  const phieuCu = Object.fromEntries(cu.map((c) => [c.id, { diem: 1 }]));
+  const r = rubricCuaPhieu(lv, phieuCu);
+  la(r.criteria.length === cu.length && r.criteria.every((c, i) => c.max_score === cu[i].max), lv + ": phiếu cũ phải hiện theo thang cũ");
+  const moi = grilleToRubric(lv);
+  la(rubricCuaPhieu(lv, { consigne: 1, lexique: 1 }, moi) === moi, lv + ": phiếu mới phải hiện theo thang mới");
+  const ban = { level: lv, criteria: r.criteria.map((c) => ({ ...c, name: c.name_fr })), total: 25, official: true };
+  la(chuanHoaGrille(ban, lv).criteria.length === 5, lv + ": đề lưu bản chép thang cũ phải lên thang mới");
+  const sua = { ...ban, criteria: ban.criteria.map((c, i) => (i ? c : { ...c, max_score: c.max_score - 0.5 })) };
+  la(chuanHoaGrille(sua, lv).criteria.length === cu.length && !chuanHoaGrille(sua, lv).official, lv + ": thang giáo viên đã sửa phải giữ nguyên");
+  la(cu.every((c) => tenTieuChi(c.id).vi !== c.id), lv + ": tiêu chí cũ phải còn tên ở hồ sơ học tập");
+}
 
 console.log(fail ? `\n${pass} đạt, ${fail} hỏng` : `\n${pass} đạt, 0 hỏng`);
 process.exit(fail ? 1 : 0);

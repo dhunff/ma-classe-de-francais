@@ -186,7 +186,9 @@ begin
   -- N1 ----------------------------------------------------------------------
   with p as (
     select row_number() over () as i, tc, cap from (
-      select g.ket_qua->'tieu_chi' as tc, upper(left(coalesce(x.level, ''), 2)) as cap
+      select g.ket_qua->'tieu_chi' as tc, upper(left(coalesce(x.level, ''), 2))
+               || case when g.ket_qua->'tieu_chi' ?| array['faits', 'maitrise_lex', 'phrases', 'temps']
+                        and upper(left(x.level, 2)) in ('B1', 'B2') then '_cu' else '' end as cap
         from public.pe_ai_goi_y g
         join public.answers a on a.id = g.answer_id
         join public.attempts t on t.id = a.attempt_id

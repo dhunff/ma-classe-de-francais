@@ -46,9 +46,9 @@ import { CORS, json } from "../_shared/cors.ts";
 import { tranVip } from "../_shared/tranVip.ts";
 import { dungLuotAi, voiHoanLuot } from "../_shared/hanMucAi.ts";
 // @ts-ignore — JS thuần, cố ý không có khai báo kiểu
-import { kiemGoiY, kiemChamLuyen, gopDiemNhieuLuot, ganDiemGop } from "../_shared/goiYPE.js";
+import { kiemGoiY, kiemChamLuyen, gopDiemNhieuLuot, ganDiemGop, diemKhong, veMuc } from "../_shared/goiYPE.js";
 // @ts-ignore — JS thuần, dùng chung với scripts/check-chamai.mjs
-import { dungLoiNhac, goiMoHinh, laOpenAI } from "../_shared/loiNhacPE.js";
+import { dungLoiNhac, goiMoHinh, laOpenAI, laQuaNgan, laThangFEI } from "../_shared/loiNhacPE.js";
 // @ts-ignore — JS thuần, dùng chung với trình duyệt
 import { chuThuan, kiemTraCoDinh } from "../_shared/loiViet.js";
 
@@ -282,7 +282,9 @@ Deno.serve(voiHoanLuot(async (req, luotAi) => {
      hỏng thì lùi về số lượt còn lại, không làm hỏng cả lượt chấm. Xem goiYPE.js › gopDiemNhieuLuot. */
   const effort = Deno.env.get("PE_AI_EFFORT") || "low";
   const goi = (h: string, maxTok: number) => goiMoHinh({ model, khoa: KHOA, heThong: h, nguoiDung, maxTok, effort });
-  const [l1, l2]: any[] = await Promise.all([goi(heThong, cheDoLuyen ? 4000 : 2000), goi(heThongDiem, 600)]);
+  /* Dưới một nửa số từ thì grille chính thức cho 0 cả bài: không cần giám khảo thứ hai, chỉ xin lời nhận xét. */
+  const quaNgan = laQuaNgan({ capDo, rubric, luyenTap: cheDoLuyen, kt });
+  const [l1, l2]: any[] = await Promise.all([goi(heThong, cheDoLuyen ? 4000 : 2000), quaNgan ? { ok: false } : goi(heThongDiem, 600)]);
   if (!l1.ok) return json(502, { ok: false, ma: l1.ma, trang_thai: l1.trang_thai, chi_tiet: l1.chi_tiet });
   const cacLuot: any[] = [l1.tho];
   let tokVao = l1.vao, tokRa = l1.ra;
@@ -292,6 +294,8 @@ Deno.serve(voiHoanLuot(async (req, luotAi) => {
     const l3: any = await goi(heThongDiem, 600);
     if (l3.ok) { cacLuot.push(l3.tho); tokVao += l3.vao; tokRa += l3.ra; gop = gopDiemNhieuLuot(rubric, cacLuot); }
   }
+  if (quaNgan) gop = { ...gop, diem: diemKhong(rubric), tong_cac_luot: [0], lech_lon_nhat: 0, chua_chac: false };
+  else if (laThangFEI(capDo, rubric)) gop = { ...gop, diem: veMuc(gop.diem) };
   const tho = ganDiemGop(l1.tho, gop.diem);
 
   /* ── Kiểm khuôn TRƯỚC khi ghi ──

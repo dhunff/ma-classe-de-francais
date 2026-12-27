@@ -11,7 +11,9 @@
  * để trôi khỏi nhau. Đây chính là lý do file đó là JS thuần chứ không nằm lẫn
  * trong index.ts.
  */
-import { kiemGoiY, kiemNhanXetLuyen, kiemChamLuyen, bocJSON, lamTronBuoc, gonLoiLeon, gopDiemNhieuLuot, ganDiemGop } from "../supabase/functions/_shared/goiYPE.js";
+import { nguongQuaNgan, laQuaNgan, laThangFEI, dungLoiNhac } from "../supabase/functions/_shared/loiNhacPE.js";
+import { grilleToRubric } from "../src/shared/grilleRubric.js";
+import { kiemGoiY, kiemNhanXetLuyen, kiemChamLuyen, bocJSON, lamTronBuoc, gonLoiLeon, gopDiemNhieuLuot, ganDiemGop, diemKhong, veMuc } from "../supabase/functions/_shared/goiYPE.js";
 import { chuThuan, demTu, soTuDeBai, kiemTraCoDinh, locLoi, locYeuCau, chiaDoan } from "../supabase/functions/_shared/loiViet.js";
 import { gomHoSoLoi, baiChoLoi, capTuHoSo, soSanhBanViet } from "../src/shared/hoSoLoi.js";
 
@@ -232,6 +234,24 @@ la(bocJSON("") === null && bocJSON(null) === null, "rỗng/null phải ra null")
   const gd = ganDiemGop({ tong_quat: "Ổn", tieu_chi: { consigne: { diem: 2, nhan_xet: "Đủ ý" }, lexique: 3 } }, { consigne: 1.5, lexique: 3.5, morpho: 4 });
   la(gd.tieu_chi.consigne.diem === 1.5 && gd.tieu_chi.consigne.nhan_xet === "Đủ ý" && gd.tieu_chi.morpho.diem === 4 && gd.tong_quat === "Ổn", "ganDiemGop: thay điểm, giữ nhận xét lượt 1");
   la(kiemGoiY(gd, RUBRIC, van).goiY.tong === 9, "ganDiemGop: kiemGoiY cộng đúng điểm đã gộp");
+
+  /* 27/12: grille chính thức B1, B2. */
+  for (const [capDo, n] of [["B1", 79], ["B2", 124]]) {
+    const rubric = grilleToRubric(capDo);
+    const x = (so_tu, luyenTap = false, toi_thieu = null) => ({ capDo, rubric, luyenTap, kt: { so_tu, toi_thieu } });
+    la(nguongQuaNgan(x(0)) === n && laQuaNgan(x(n)) && !laQuaNgan(x(n + 1)), `${capDo}: từ ${n} từ trở xuống là 0 cả bài, ${n + 1} từ thì chấm`);
+    la(!laQuaNgan(x(10, true)) && laQuaNgan(x(29, true, 60)) && !laQuaNgan(x(30, true, 60)), `${capDo}: Luyện tập tính theo số từ của chính đề`);
+    const nhac = (r, so_tu) => dungLoiNhac({ capDo, rubric: r, kt: { so_tu, loi: [] }, deBai: "x", copie: "y" });
+    la(/0, 1, 3 ou 5/.test(nhac(rubric, 200).heThong) && /0, 1, 3 ou 5/.test(nhac(rubric, 200).heThongDiem) && !/\$\{/.test(nhac(rubric, 200).heThong.match(/RÈGLES[\s\S]*?\n\n/)[0]), `${capDo}: hai lời nhắc nói rõ bốn mức`);
+    const rieng = { ...rubric, criteria: rubric.criteria.map((c, i) => (i ? c : { ...c, max_score: 4 })) };
+    la(!laThangFEI(capDo, rieng) && !laQuaNgan({ ...x(5), rubric: rieng }) && !/RÈGLES DE LA GRILLE/.test(nhac(rieng, 5).heThong), `${capDo}: thang giáo viên tự soạn không bị áp luật chính thức`);
+    la(Object.values(diemKhong(rubric)).join() === "0,0,0,0,0", `${capDo}: bài quá ngắn được 0 ở cả năm tiêu chí`);
+    const luot = (o) => ({ tieu_chi: { consigne: 3, coherence: 3, sociolang: 3, lexique: 3, morpho: 3, ...o } });
+    la(!gopDiemNhieuLuot(rubric, [luot(), luot({ lexique: 5 })]).can_luot_ba && gopDiemNhieuLuot(rubric, [luot({ consigne: 5 }), luot({ lexique: 0, morpho: 5 })]).can_luot_ba,
+      `${capDo}: lệch một mức chưa cần lượt ba, lệch hơn một mức thì cần`);
+  }
+  la(JSON.stringify(veMuc({ a: 4, b: 2, c: 0.5, d: 3, e: 0 })) === '{"a":5,"b":3,"c":1,"d":3,"e":0}', "veMuc: về mức gần nhất, hoà lấy mức cao");
+  la(!laThangFEI("A2", grilleToRubric("A2")), "A2 không áp luật của B1, B2 (điểm A2 là tổng hai bài)");
 
   /* Giai đoạn 3: hồ sơ lỗi, nối bài ngữ pháp, so bản viết lại. */
   const BAY_GIO = Date.parse("2026-11-09T12:00:00Z");
