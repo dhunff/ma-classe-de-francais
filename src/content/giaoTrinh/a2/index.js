@@ -12,12 +12,13 @@ import { KHOI_CD2 } from "./docCd2.js";
 import { KHOI_CD2_KY_NANG } from "./docCd2KyNang.js";
 import { KHOI_CD3 } from "./docCd3.js";
 import { KHOI_CD3_KY_NANG } from "./docCd3KyNang.js";
+import { KHOI_KT1 } from "./docKt1.js";
 import { BAI_TAP_A2 } from "./baiTapA2.js";
 
 /* Cờ phát hành đặt ở ../phatHanh.js. Đang false thì học sinh vẫn thấy cây kỹ năng A2 như cũ. */
 export { MO_GIAO_TRINH_A2 } from "../phatHanh.js";
 
-const KHOI = { ...KHOI_P0, ...KHOI_CD1, ...KHOI_CD1_KY_NANG, ...KHOI_CD2, ...KHOI_CD2_KY_NANG, ...KHOI_CD3, ...KHOI_CD3_KY_NANG };
+const KHOI = { ...KHOI_P0, ...KHOI_CD1, ...KHOI_CD1_KY_NANG, ...KHOI_CD2, ...KHOI_CD2_KY_NANG, ...KHOI_CD3, ...KHOI_CD3_KY_NANG, ...KHOI_KT1 };
 const b = (ma, nhom, ten, them = {}) => ({ ma, nhom, ten, khoi: KHOI[ma] || [], baiTap: BAI_TAP_A2[ma] || [], doiTuong: null, ...them });
 const kiemTraChang = (n) => b(`a2-c${n}-kiem-tra`, "tongKet", `Kiểm tra giữa chặng ${n}`, { loai: "kiemTra", nguongDat: 0.5, nguongKyNang: 0.2, soKyNang: 4 });
 

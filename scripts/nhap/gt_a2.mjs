@@ -12,6 +12,7 @@ import p0 from "./gtA2/p0.mjs";
 import cd1 from "./gtA2/cd1.mjs";
 import cd2 from "./gtA2/cd2.mjs";
 import cd3 from "./gtA2/cd3.mjs";
+import kt1 from "./gtA2/kt1.mjs";
 import { DONG_VAI } from "./gtA2/dongVai.mjs";
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -43,7 +44,7 @@ const g = (prompt, items, choix, dap) => {
 
 const BAI = [];
 const them = (b) => { exId = b.id; soCau = 0; BAI.push({ ...b, questions: b.cau() }); };
-for (const nap of [p0, cd1, cd2, cd3]) nap({ them, q, d, v, g });
+for (const nap of [p0, cd1, cd2, cd3, kt1]) nap({ them, q, d, v, g });
 export { BAI };
 
 const KHUNG = await import("../../src/content/giaoTrinh/a2/index.js");
@@ -104,13 +105,15 @@ if (process.argv.includes("--xem")) {
   for (const [i, b] of BAI.entries()) {
     if (!chi.some((c) => b.bai.startsWith(c + "-"))) continue;
     const chiViet = b.questions.every((x) => x.type === "open");
-    const { exRow, qRows } = toRows({ ...chung, id: b.id, title: `[NHÁP] ${b.ten}`, skills: [b.ghiAm ? "Production orale" : chiViet ? "Production écrite" : b.van ? "Lecture" : "Grammaire"],
+    const { exRow, qRows } = toRows({ ...chung, id: b.id, title: `[NHÁP] ${b.ten}`, skills: [b.audio ? "Écoute" : b.ghiAm ? "Production orale" : chiViet ? "Production écrite" : b.van ? "Lecture" : "Grammaire"],
       consigne: `<p>${b.consigne[0]}</p>`, readingText: b.van || "", questions: b.questions, assignedTo: ["__nhap__"], createdAt: moc + i * 1000,
-      giaoTrinh: { cap: "A2", maBai: b.bai, doiTuong: b.dt || null }, ...(b.ghiAm ? { ghiAm: true } : {}) }, "assignment");
+      giaoTrinh: { cap: "A2", maBai: b.bai, doiTuong: b.dt || null }, ...(b.ghiAm ? { ghiAm: true } : {}), ...(b.bocThe ? { bocThe: b.bocThe } : {}), ...(b.timeLimit ? { timeLimit: b.timeLimit } : {}), ...(b.audio ? { audioUrl: b.audio } : {}) }, "assignment");
+    if (b.audio) exRow.meta.audioGoc = b.audio;   // file đã có lời dẫn: đừng ghép thêm
     if (exRow.meta.giaoTrinh?.maBai !== b.bai) throw new Error("meta.giaoTrinh bị rơi");
     const [cot, gt] = hang(exRow);
     ra.push(`insert into public.exercises (${cot}) values (${gt}) on conflict (id) do nothing;`);
     ra.push(`insert into public.questions (id, exercise_id, ord, type, prompt, payload, answer_key, explanation) values\n  ${qRows.map((x) => `(${s(x.id)}, ${s(x.exercise_id)}, ${x.ord}, ${s(x.type)}, ${s(x.prompt)}, ${j(x.payload)}, ${j(x.answer_key)}, ${s(x.explanation)})`).join(",\n  ")}\non conflict (id) do nothing;`);
+    if (b.loiNghe) ra.push(`insert into public.loi_nghe (exercise_id, loi) values (${s(b.id)}, ${j(b.loiNghe.map(([giong, chu]) => ({ giong, chu })))}) on conflict (exercise_id) do nothing;`);
     nB++; nC += qRows.length;
   }
   for (const [i, b] of DONG_VAI.entries()) {

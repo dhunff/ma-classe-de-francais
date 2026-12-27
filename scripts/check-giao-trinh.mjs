@@ -321,6 +321,14 @@ ca("mọi chỗ đọc bằng giọng trình duyệt đi qua chuoiDoc", (() => {
     ca("A2: cờ còn tắt thì bài A2 bị coi là chưa mở, A1 và bài thường thì không", giaoTrinhChuaMo({ cap: "A2" }) === !MO_GIAO_TRINH_A2 && !giaoTrinhChuaMo({ cap: "A1" }) && !giaoTrinhChuaMo(undefined));
     ca("A2: kho bản nhẹ và ô tìm kiếm của học sinh lọc bài giáo trình chưa mở", /filter\(\(e\) => !giaoTrinhChuaMo\(e\.giaoTrinh\)\)/.test(boCT(fs.readFileSync("src/shared/exerciseStore.js", "utf8"))) && /filter\(\(e\) => !giaoTrinhChuaMo\(e\.gt\)\)/.test(boCT(fs.readFileSync("src/shared/timKiem.js", "utf8"))));
   }
+  {
+    /* Kiểm tra giữa chặng 1 (27/12): đủ Nghe, Đọc, Viết, Nói ở cả hai bản; bảng « Ôn lại » trỏ đúng tên bài học. */
+    const kt = ds.find((x) => x.ma === "a2-c1-kiem-tra"), b1 = kt.khoi.filter((k) => k.traCuu)[0], ten = ds.map((x) => x.ten);
+    ca("A2: Kiểm tra giữa chặng 1 có đủ bốn kỹ năng theo thứ tự Nghe, Đọc, Viết, Nói ở cả hai bản", ["TP", "JR"].every((dt) => idBaiTap(kt, dt).join() === ["nghe", "doc", "viet", "noi"].map((k) => `gta2kt1${k}${dt.toLowerCase()}`).join()));
+    ca("A2: bài Nghe của kiểm tra chặng có file âm thanh và lời chép", ["tp", "jr"].every((k) => sql.includes(`/nghe/kb-gta2kt1nghe${k}.mp3'`) && sql.includes(`insert into public.loi_nghe (exercise_id, loi) values ('gta2kt1nghe${k}'`)));
+    const lac = (b1?.hang || []).flatMap((h) => h[2].split(" • ").map((x) => x.replace(/^(Chủ đề \d|Phần 0): /, ""))).filter((x) => { let s = x; for (const t of [...ten].sort((a, b) => b.length - a.length)) s = s.split(t).join(""); return s.replace(/[,\s]/g, "") !== ""; });
+    ca(`A2: bảng « Ôn lại » chỉ trỏ tên bài học có thật${lac.length ? " (lạc: " + lac.join(" | ") + ")" : ""}`, (b1?.hang.length || 0) > 0 && !lac.length);
+  }
   ca("A2: chưa soạn xong Chặng 1 thì chưa mở cho học sinh", !MO_GIAO_TRINH_A2 || (GIAO_TRINH_A2.chang[0].chuDe.every((c) => c.bai.length) && idBai(GIAO_TRINH_A2.chang[0].kiemTra).length > 0));
 }
 
