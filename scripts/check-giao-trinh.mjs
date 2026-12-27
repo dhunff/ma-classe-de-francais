@@ -314,6 +314,19 @@ ca("mọi chỗ đọc bằng giọng trình duyệt đi qua chuoiDoc", (() => {
     const can = GIAO_TRINH_A2.chang.flatMap((c) => c.chuDe).flatMap((c) => c.bai).filter((b) => !b.doiTuong || b.doiTuong === dt).map((b) => b.ma), sot = can.filter((m) => !qua.includes(m));
     ca(`A2 ${dt}: đi hết các chủ đề đã soạn không ngõ cụt${sot.length ? " (sót: " + sot.join(", ") + ")" : ""}`, can.length > 66 && !sot.length);
   }
+  {
+    /* 27/12, mở khi Chủ đề 3 trở đi còn là nháp: đọc không thôi thì không được tính xong; xuất bản rồi thì chặn lại như thường. */
+    const di = (co, dt) => {
+      const ex = ids.filter(co).map((id) => ({ id })), hist = {}, daDoc = new Set();
+      const tinh = () => tienTrinhGiaoTrinh(GIAO_TRINH_A2, { exercises: ex, hist, daDoc, doiTuong: dt, batDauTu: "a2-cd1", kiemTraThi: {}, biKhoa: () => false, laVip: false });
+      for (let i = 0; i < 200; i++) { const h = tinh().hienTai; if (!h) break; if (daDoc.has(h.bai.ma)) return null; daDoc.add(h.bai.ma); for (const id of idBaiTap(h.bai, dt)) hist[id] = { best: 9, max: 10, tries: 1, at: i + 1 }; }
+      return tinh();
+    };
+    const tt = (r) => r && [...r.chang.flatMap((c) => c.chuDe.map((x) => x.tt)), r.chang[0].kiemTra.tt].join();
+    ca("A2: chủ đề và bài kiểm tra còn là nháp thì « Đang soạn », không chặn, không tính xong vì chỉ đọc", ["TP", "JR"].every((dt) =>
+      tt(di((id) => /^gta2(p0|cd[12])/.test(id), dt)) === ["xong", "xong", ...Array(7).fill("sapCo"), "sapCo"].join()
+      && tt(di((id) => /^gta2(p0|cd[1-3])/.test(id), dt)) === ["xong", "xong", "xong", ...Array(6).fill("sapCo"), "sapCo"].join()));
+  }
   ca("A2: cờ phát hành là boolean, màn Luyện thi đọc cờ", typeof MO_GIAO_TRINH_A2 === "boolean" && /A2: MO_GIAO_TRINH_A2/.test(fs.readFileSync("src/screens/practice/LuyenTheoCap.jsx", "utf8")));
   {
     /* 27/12: 91 bài A2 xuất bản xong là hiện ở tìm kiếm và thư viện dù giáo trình còn ẩn. */

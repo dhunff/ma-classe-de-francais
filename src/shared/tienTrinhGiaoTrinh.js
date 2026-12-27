@@ -55,6 +55,9 @@ export function tinhBai(bai, ctx) {
   }
   const baiTap = idBaiTap(bai, doiTuong).map((id) => theoId.get(id)).filter(Boolean);
   const coTheLam = baiTap.filter((e) => !biKhoa(e));
+  /* Giáo trình mở khi bài tập còn là nháp (`gt.choXuatBan`, 27/12): bài học có khai bài tập mà kho chưa có bài nào
+     thì là « Đang soạn », không được tính xong chỉ nhờ bấm đọc (kể cả bài kiểm tra). Xuất bản là tự mở. */
+  if (!baiTap.length && ctx.choXuatBan && theoId.size && idBaiTap(bai, doiTuong).length) return { xong: false, sapCo: true, baiTap, tl: null, nhap: true };
   if (!baiTap.length) {
     const coDoc = (bai.khoi || []).length > 0;
     return { xong: coDoc && daDoc.has(bai.ma), sapCo: !coDoc, baiTap, tl: null };
@@ -85,7 +88,7 @@ const laCong = (bai) => bai.loai === "kiemTra" || bai.loai === "xepLop";
    ctx: { exercises, hist, daDoc: Set<ma>, doiTuong: "TP"|"JR", batDauTu, kiemTraThi, biKhoa, laVip }
    Mỗi bài trả thêm `tt`: "xong" | "hienTai" | "mo" | "khoa" | "sapCo". */
 export function tienTrinhGiaoTrinh(gt, ctx) {
-  const c = { ...ctx, theoId: new Map((ctx.exercises || []).map((e) => [e.id, e])), daDoc: ctx.daDoc || new Set(), hist: ctx.hist || {} };
+  const c = { ...ctx, theoId: new Map((ctx.exercises || []).map((e) => [e.id, e])), daDoc: ctx.daDoc || new Set(), hist: ctx.hist || {}, choXuatBan: !!gt.choXuatBan };
   const loc = (ds) => (ds || []).filter((b) => hopDoiTuong(b, c.doiTuong));
   const chuoi = [];
   const them = (bai, noi) => { const o = { bai, noi, ...tinhBai(bai, c) }; chuoi.push(o); return o; };
@@ -109,6 +112,8 @@ export function tienTrinhGiaoTrinh(gt, ctx) {
     const chuDe = ch.chuDe.map((cd) => {
       const boQua = maChuDe.indexOf(cd.ma) < viTriBatDau;
       const bai = loc(cd.bai).map((b) => them(b, { phan: "chuDe", chuDe: cd.ma, chang: ch.ma, boQua }));
+      /* Chủ đề chưa xuất bản bài tập nào: cả chủ đề « Đang soạn », không mở lẻ Tự đánh giá, Phiếu tổng kết. */
+      if (bai.some((o) => o.nhap) && !bai.some((o) => o.baiTap.length)) for (const o of bai) { o.sapCo = true; o.xong = false; }
       const kd = cd.dauVao?.length ? tinhBai({ ma: `${cd.ma}-dau-vao`, baiTap: cd.dauVao }, c) : null;
       const hocNhanh = !boQua && !!kd?.xong && kd.tl !== null && kd.tl + 1e-9 >= NGUONG_HOC_NHANH;
       if (hocNhanh) for (const o of bai) if (o.bai.loai !== "kiemTra") o.noi.hocNhanh = true;

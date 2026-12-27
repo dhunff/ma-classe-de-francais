@@ -17,7 +17,7 @@ import { KHOI_CD4_KY_NANG } from "./docCd4KyNang.js";
 import { KHOI_KT1 } from "./docKt1.js";
 import { BAI_TAP_A2 } from "./baiTapA2.js";
 
-/* Cờ phát hành đặt ở ../phatHanh.js. Đang false thì học sinh vẫn thấy cây kỹ năng A2 như cũ. */
+/* Cờ phát hành đặt ở ../phatHanh.js. Tắt thì học sinh thấy lại cây kỹ năng A2 như cũ. */
 export { MO_GIAO_TRINH_A2 } from "../phatHanh.js";
 
 const KHOI = { ...KHOI_P0, ...KHOI_CD1, ...KHOI_CD1_KY_NANG, ...KHOI_CD2, ...KHOI_CD2_KY_NANG, ...KHOI_CD3, ...KHOI_CD3_KY_NANG, ...KHOI_CD4, ...KHOI_CD4_KY_NANG, ...KHOI_KT1 };
@@ -131,6 +131,7 @@ const dangSoan = (n, ten, tenVi) => ({ ma: `a2-cd${n}`, ten, tenVi, bai: [] });
 
 export const GIAO_TRINH_A2 = {
   cap: "A2",
+  choXuatBan: true, // bài tập còn nháp thì bài học hiện « Đang soạn » (tienTrinhGiaoTrinh.js)
   phan0: {
     ma: "a2-p0", ten: "Découvrir le DELF A2", tenVi: "Làm quen với kỳ thi",
     bai: [

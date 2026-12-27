@@ -1788,6 +1788,7 @@ function GiaoTrinhA2Thu() {
   const [kieu, setKieu] = useState("dang");
   const [jr, setJr] = useState(false);
   const [vip, setVip] = useState(false);
+  const [nhap, setNhap] = useState(false);   // 27/12: Chủ đề 3 trở đi còn là nháp
   const p0 = GIAO_TRINH_A2.phan0.bai.map((b) => b.ma), dt = jr ? "JR" : "TP";
   const du = {
     chua: { hocVien: null, daDoc: new Set(), tuDanhGia: {} },
@@ -1800,8 +1801,9 @@ function GiaoTrinhA2Thu() {
         {[["chua", "Chưa chọn bản"], ["dang", "Đang học Chủ đề 1"], ["yeu", "Hổng nền A1"]].map(([k, ten]) => <label key={k} className="flex items-center gap-1.5"><input type="radio" checked={kieu === k} onChange={() => { try { sessionStorage.removeItem("mcf-gt-a2"); } catch { /* bỏ qua */ } setKieu(k); }} /> {ten}</label>)}
         <label className="flex items-center gap-1.5"><input type="checkbox" checked={jr} onChange={(e) => setJr(e.target.checked)} /> Junior</label>
         <label className="flex items-center gap-1.5"><input type="checkbox" checked={vip} onChange={(e) => setVip(e.target.checked)} /> VIP</label>
+        <label className="flex items-center gap-1.5"><input type="checkbox" checked={nhap} onChange={(e) => setNhap(e.target.checked)} /> Chủ đề 3 trở đi còn nháp</label>
       </div>
-      <GiaoTrinhA1 key={kieu + dt + vip} gt={GIAO_TRINH_A2} exercises={BT_GT_A2} hist={kieu === "chua" ? {} : { gta2p0xl: { best: 14, max: 40, tries: 1, at: 1 }, gta2p01: { best: 5, max: 5, tries: 1, at: 1 }, gta2p02: { best: 5, max: 5, tries: 1, at: 1 } }} biKhoa={() => false} laVip={vip} onMoBai={() => alert("Mở bài tập")} onMoCap={(c) => alert(`Mở giáo trình ${c}`)} duLieu={du} />
+      <GiaoTrinhA1 key={kieu + dt + vip + nhap} gt={GIAO_TRINH_A2} exercises={nhap ? BT_GT_A2.filter((e) => /^gta2(p0|cd[12])/.test(e.id)) : BT_GT_A2} hist={kieu === "chua" ? {} : { gta2p0xl: { best: 14, max: 40, tries: 1, at: 1 }, gta2p01: { best: 5, max: 5, tries: 1, at: 1 }, gta2p02: { best: 5, max: 5, tries: 1, at: 1 } }} biKhoa={() => false} laVip={vip} onMoBai={() => alert("Mở bài tập")} onMoCap={(c) => alert(`Mở giáo trình ${c}`)} duLieu={du} />
     </div>
   );
 }
