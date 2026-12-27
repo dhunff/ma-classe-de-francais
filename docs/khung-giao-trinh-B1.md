@@ -57,7 +57,7 @@ Website và máy chấm AI đang chấm Viết B1 theo 10 tiêu chí (2 + 4 + 4 
 
 | Chủ đề | Từ vựng | Ngữ pháp | Dạng đề trọng tâm | Phụ |
 |---|---|---|---|---|
-| 4. Études et travail (Học tập và công việc) | Kỹ năng, tuyển dụng, điều kiện làm việc; [TP] làm từ xa, đổi nghề, cân bằng cuộc sống; [JR] hướng nghiệp, thực tập, điểm số | Subjonctif: cách chia, dùng sau ý muốn và sự cần thiết; giả thiết si + imparfait, conditionnel | Nghe bài 2: radio về nghề nghiệp, giáo dục | Viết: thư, email trang trọng |
+| 4. Études et travail (Học tập và công việc) | Kỹ năng, tuyển dụng, điều kiện làm việc; [TP] làm từ xa, đổi nghề, cân bằng cuộc sống; [JR] hướng nghiệp, thực tập, điểm số | Subjonctif: cách chia, dùng sau ý muốn và sự cần thiết; điều kiện và giả thiết: si + hiện tại, si + imparfait với conditionnel | Nghe bài 2: radio về nghề nghiệp, giáo dục | Viết: thư, email trang trọng |
 | 5. Santé et bien-être (Sức khoẻ và cân bằng) | Giấc ngủ, căng thẳng, ăn uống, vận động, phòng bệnh; [TP] sức khoẻ nơi làm việc; [JR] áp lực học, màn hình | Subjonctif sau cảm xúc và nghi ngờ; phân biệt je pense que với je ne pense pas que; gérondif | Viết: bài diễn đàn nêu ý kiến và lời khuyên | Nói phần 2: khuyên và thuyết phục |
 | 6. Médias et numérique (Truyền thông và công nghệ số) | Tin tức, tin giả, mạng xã hội, dữ liệu cá nhân, trí tuệ nhân tạo trong đời sống | Câu gián tiếp ở hiện tại; tính từ và đại từ bất định; các dạng phủ định, ne... que và kết hợp nhiều phủ định | Đọc bài 2: bài báo có ý kiến | Nói phần 3: tìm vấn đề của tài liệu, lập dàn ý |
 
@@ -81,7 +81,7 @@ Mỗi chặng kết thúc bằng một bài kiểm tra bốn kỹ năng, 100 đi
 
 ## 6. Đối chiếu ngữ pháp
 
-Phủ đủ 16 bài B1 của mục « Học ngữ pháp »: hiện tại (1), quá khứ (1), tương lai (3), câu hỏi (1), phủ định (6), đại từ bổ ngữ (2), đại từ quan hệ (7), bất định (6), tính từ (3, 9), conditionnel (2, 4), subjonctif (4, 5), bị động (7, 8), gérondif (5), thời gian (3), câu gián tiếp (6), quan hệ logic (8, 9).
+Phủ đủ 16 bài B1 của mục « Học ngữ pháp »: hiện tại (1), quá khứ (1), tương lai (3), câu hỏi (1), phủ định (6), đại từ bổ ngữ (2), đại từ quan hệ (7), bất định (6), tính từ (3, 9), conditionnel (2, 4), subjonctif (4, 5), bị động (7, 8), gérondif (5), thời gian (3), câu gián tiếp (6), quan hệ logic (điều kiện ở 4; nguyên nhân, hệ quả, mục đích ở 8; đối lập, nhượng bộ ở 9).
 
 Để lại cho B2: subjonctif passé, conditionnel passé, si + plus-que-parfait, câu gián tiếp ở quá khứ, đại từ quan hệ kép (auquel, duquel), bien que + subjonctif chỉ giới thiệu để nhận ra khi đọc.
 
