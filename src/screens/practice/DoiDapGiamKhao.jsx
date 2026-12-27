@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Mic, Square, Loader2, Volume2, Keyboard, Send, RotateCcw, AlertTriangle, GraduationCap, Eye, EyeOff } from "lucide-react";
+import { Mic, Square, Loader2, Volume2, Keyboard, Send, RotateCcw, AlertTriangle, GraduationCap, Eye, EyeOff, Sparkles } from "lucide-react";
 import { supabase } from "../../storageShim.js";
 import { tr } from "../../shared/i18n.jsx";
 import { loiHetTuan, loiTranVip } from "../../shared/loiTranVip.js";
 import { KhoiTroiChay } from "../exam/GhiAmBaiNoi.jsx";
+import NutKhoe from "../../shared/NutKhoe.jsx";
+import { theTuPhieu } from "../../shared/theChiaSe.js";
 import { tieuChiPhien, kieuCuaBai } from "../../../supabase/functions/_shared/giamKhao.js";
 
 /* ĐỐI ĐÁP VỚI GIÁM KHẢO AI (10/12, chủ dự án). Nằm ở cột phải màn chia đôi của bài Nói (PracticeHub),
@@ -241,7 +243,7 @@ export default function DoiDapGiamKhao({ ex, mau = "var(--mcf-primary)", api = g
         </button>
       )}
       {trangThai === "cham" && <p className="m-0 flex items-center gap-2 text-sm font-semibold text-soft"><Loader2 size={16} className="mcf-spin" aria-hidden /> {tr("Hai giám khảo đang chấm độc lập…", "Deux examinateurs évaluent séparément…", "Two examiners are grading independently…")}</p>}
-      {ketQua && <PhieuPhien kq={ketQua} cap={cap} kieu={phien?.kieu ?? kieuBai} mau={mau} />}
+      {ketQua && <PhieuPhien kq={ketQua} cap={cap} de={ex.title} kieu={phien?.kieu ?? kieuBai} mau={mau} />}
       {(trangThai === "ket_qua" || (trangThai === "xong" && loi)) && (
         <button type="button" onClick={batDau} className="flex h-10 w-fit cursor-pointer items-center gap-2 rounded-xl border border-solid border-line bg-surface px-4 font-sans text-sm font-bold text-ink hover:bg-surface2">
           <RotateCcw size={15} aria-hidden /> {tr("Đối đáp lại", "Recommencer", "Start again")}
@@ -253,12 +255,18 @@ export default function DoiDapGiamKhao({ ex, mau = "var(--mcf-primary)", api = g
 }
 
 
-function PhieuPhien({ kq, cap, kieu, mau }) {
+function PhieuPhien({ kq, cap, de, kieu, mau }) {
   const ds = tieuChiPhien(cap, kieu);
+  /* Tên ngắn để in lên thẻ; tiêu chí còn lại là phần nhiệm vụ, tên trên grille dài cả câu. */
+  const tenNgan = { lexique: tr("Từ vựng", "Lexique", "Vocabulary"), morpho: tr("Ngữ pháp", "Morphosyntaxe", "Grammar"), phono: tr("Phát âm", "Phonologie", "Pronunciation") };
+  /* Phiên TCF chỉ có mức ước lượng, không có điểm: không có gì đúng để in lên thẻ nên không có nút. */
+  const the = theTuPhieu({ code: "PO", level: cap, de, diem: kq.tong?.tong, thang: kq.tong?.toiDa, loi: kq.tong_quat,
+    chiSo: ds.map((c) => ({ ten: tenNgan[c.id] ?? tr("Đối đáp", "Interaction", "Interaction"), diem: kq.diem?.[c.id], toiDa: c.max })) });
   return (
     <div className="rounded-2xl border border-solid border-line bg-surface p-5">
       <p className="m-0 text-base font-extrabold text-ink">{tr("Phiếu chấm phiên đối đáp", "Évaluation de la séance", "Session evaluation")}</p>
       {kq.tong && <p className="m-0 mt-1 text-2xl font-extrabold tabular-nums" style={{ color: mau }}>{String(kq.tong.tong).replace(".", ",")} <span className="text-base text-soft">/ {kq.tong.toiDa}</span></p>}
+      <div className="mt-2 empty:hidden"><NutKhoe icon={Sparkles} the={the}>{tr("Tạo thẻ khoe điểm Story", "Créer ma carte story", "Create a story card")}</NutKhoe></div>
       {kq.muc && <p className="m-0 mt-1 text-sm font-bold text-ink">{tr("Mức ước lượng:", "Niveau estimé :", "Estimated level:")} {kq.muc}</p>}
       {kq.cham_doi?.chua_chac && <p className="m-0 mt-2 text-xs font-semibold text-warn">{tr("Hai giám khảo AI chấm lệch nhau nhiều: điểm này chỉ nên xem để tham khảo.", "Les deux examinateurs IA divergent fortement : note indicative.", "The two AI examiners disagreed a lot: treat this as indicative.")}</p>}
       {kq.co_go && <p className="m-0 mt-2 text-xs font-semibold text-soft">{tr("Có lượt bạn gõ chữ thay vì nói: phần phát âm chỉ tính trên các lượt nói.", "Certaines réponses ont été tapées : la phonologie ne porte que sur les réponses orales.", "Some answers were typed: pronunciation only covers the spoken ones.")}</p>}
