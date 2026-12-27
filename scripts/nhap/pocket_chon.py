@@ -1,13 +1,13 @@
 """Chọn lượt đọc tốt nhất cho từng mảnh: chép lại bằng whisper để so lời, rồi ưu tiên lượt có ngữ điệu.
-  python pocket_chon.py <thư mục làm việc> [--mau=small] [--chi=ten1,ten2] [--phan=0/3]
+  python pocket_chon.py <thư mục làm việc> [--mau=small] [--chi=ten1,ten2] [--phan=0/3] [--cham=1]
   --phan chia việc cho nhiều tiến trình (mỗi phần ghi chon_<i>.json), xong chạy lại không có --phan để gộp.
-Ghi manh/<ten>.mp3 (cân âm lượng, chậm lại cho A1) và chon.json; in các mảnh khớp lời dưới 0.9 để nghe lại."""
+Ghi manh/<ten>.mp3 (cân âm lượng; giữ tốc độ gốc, --cham=0.88 là đọc chậm lại) và chon.json; in các mảnh khớp lời dưới 0.9 để nghe lại."""
 import difflib, glob, json, os, re, subprocess, sys
 import numpy as np
 from faster_whisper import WhisperModel
 D = sys.argv[1]
 co = lambda t, m="": next((x.split("=", 1)[1] for x in sys.argv if x.startswith(f"--{t}=")), m)
-CHI, CHAM = set(filter(None, co("chi").split(","))), 0.88
+CHI, CHAM = set(filter(None, co("chi").split(","))), float(co("cham", "1"))
 wm = WhisperModel(co("mau", "small"), device="cpu", compute_type="int8", cpu_threads=2 if co("phan") else 4)
 
 DV = "zéro un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize dix-sept dix-huit dix-neuf".split()
