@@ -1,6 +1,7 @@
 import React from "react";
 import { Clock, UserRound, MessageCircleQuestion, Info, Lightbulb, Quote, Link2, LifeBuoy, Mic, PenLine, Headphones, BookOpen, FileText } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
+import { useCapGT } from "./capGT.js";
 import { NutNghe } from "../../shared/docCau.jsx";
 import { OMau, MAU_O } from "../../shared/TheNoiDung.jsx";
 
@@ -46,8 +47,9 @@ function DongPill({ html }) {
   );
 }
 
-/* Hàng nhãn dưới tiêu đề bài: kỹ năng + cấp, và « Phần n/3 » với bài Nói (DELF A1 Nói có ba phần). */
+/* Hàng nhãn dưới tiêu đề bài: kỹ năng + cấp, và « Phần n/3 » với bài Nói (DELF A1, A2 Nói có ba phần). */
 export function MetaLuyenDe({ ten }) {
+  const cap = useCapGT();
   const ky = [[/^nói/i, Mic, tr("Kỹ năng Nói", "Production orale", "Speaking")], [/^viết/i, PenLine, tr("Kỹ năng Viết", "Production écrite", "Writing")],
     [/^nghe/i, Headphones, tr("Kỹ năng Nghe", "Compréhension orale", "Listening")], [/^đọc/i, BookOpen, tr("Kỹ năng Đọc", "Compréhension écrite", "Reading")]]
     .find(([re]) => re.test(ten || ""));
@@ -56,7 +58,7 @@ export function MetaLuyenDe({ ten }) {
   const Icon = ky[1];
   return (
     <div className="-mt-1 mb-5 flex flex-wrap items-center gap-2">
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-xs font-extrabold text-primary"><Icon size={13} />{ky[2]} · DELF A1</span>
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-xs font-extrabold text-primary"><Icon size={13} />{ky[2]} · DELF {cap}</span>
       {phan && <span className="inline-flex items-center rounded-full border border-solid border-line bg-surface px-3 py-1 text-xs font-extrabold text-ink">{tr(`Phần ${phan[1]}/3`, `Partie ${phan[1]}/3`, `Part ${phan[1]}/3`)}</span>}
     </div>
   );

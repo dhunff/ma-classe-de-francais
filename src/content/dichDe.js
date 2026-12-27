@@ -4,6 +4,9 @@
    câu đó mất bản dịch và nút tự ẩn (không dịch máy). Sinh từ bảng exercises ngày 19/12/2026. */
 export const chuanDe = (h) => String(h || "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/[\u2019]/g, "'").replace(/\s+/g, " ").trim();
 
+/* Lời dẫn của Giáo trình A2 nằm ở file riêng do máy dựng sinh. */
+import { CAP_A2 } from "./dichDeA2.js";
+
 const CAP = [
   ["Lisez ce message, puis répondez aux questions.", "Đọc tin nhắn này rồi trả lời câu hỏi."],
   ["Lisez ce courriel, puis répondez aux questions.", "Đọc email này rồi trả lời câu hỏi."],
@@ -221,7 +224,7 @@ const CAP = [
   ["Lisez le message, puis répondez aux questions.", "Đọc tin nhắn rồi trả lời câu hỏi."],
 ];
 
-const BANG = new Map(CAP);
+const BANG = new Map([...CAP_A2.map(([fr, vi]) => [chuanDe(fr), vi]), ...CAP]);
 /* Bản dịch của một consigne (HTML hoặc chữ), hoặc null. */
 export function dichDe(consigne) {
   return BANG.get(chuanDe(consigne)) || null;

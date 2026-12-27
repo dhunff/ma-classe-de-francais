@@ -81,68 +81,38 @@ export const BAREME = {
     ],
   },
 
-  /* A2 — 60 từ: kể một việc đã làm và nói cảm nhận. */
+  /* A2, 27/12: grille chính thức, hai bài gộp lại (mỗi bài 0 / 0,5 / 1,5 / 2,5 một tiêu chí). Bốn mốc dưới
+     là khi hai bài ngang mức nhau; hai bài lệch mức thì điểm rơi vào giữa hai mốc. */
   A2: {
     consigne: [
-      [2, "Đúng tình huống, đúng loại tin nhắn, đủ độ dài"],
-      [1, "Đúng loại nhưng thiếu độ dài hoặc lệch tình huống"],
-      [0.5, "Chỉ lờ mờ nhận ra đây là loại tin nhắn gì"],
-      [0, "Sai loại, hoặc quá ngắn để đánh giá"],
-    ],
-    raconter: [
-      [4, "Kể rõ việc đã làm, có thời gian và chi tiết"],
-      [3, "Kể được nhưng thiếu chi tiết cụ thể"],
-      [2, "Chỉ nêu sự việc, chưa kể được diễn biến"],
-      [1, "Rời rạc, người đọc phải tự ghép"],
-      [0, "Không kể được việc gì"],
-    ],
-    impressions: [
-      [3, "Nói rõ mình thấy thế nào và vì sao"],
-      [2, "Có nói cảm nhận nhưng chưa giải thích"],
-      [1, "Chỉ nói thích hoặc không thích"],
-      [0, "Không nói cảm nhận nào"],
+      [5, "Đủ mọi ý của đề, có chi tiết và lý do"],
+      [3, "Trả lời phần lớn các ý bằng câu đơn giản, đúng việc đề yêu cầu"],
+      [1, "Chỉ chạm tới một ý, hoặc lệch loại bài"],
+      [0, "Không làm, lạc đề hẳn, hoặc từ 29 từ trở xuống"],
     ],
     coherence: [
-      [2, "Nối câu bằng et, mais, parce que một cách hợp lý"],
-      [1, "Có nối nhưng lặp lại một hai từ"],
-      [0.5, "Các câu gần như đứng rời nhau"],
-      [0, "Không có liên kết nào giữa các câu"],
+      [5, "Có trình tự rõ, nối câu đa dạng: d'abord, ensuite, parce que, alors"],
+      [3, "Nối được bằng et, mais, parce que; đọc theo được"],
+      [1, "Câu gần như rời nhau, ý nhảy"],
+      [0, "Không làm hoặc quá ngắn để chấm"],
     ],
-    etendue_lex: [
-      [2, "Đủ từ cho các tình huống đời thường"],
-      [1, "Đủ dùng nhưng lặp thấy rõ"],
-      [0.5, "Rất hẹp, phải nói vòng mới diễn đạt được"],
-      [0, "Không đủ từ để diễn đạt"],
+    sociolang: [
+      [5, "Lời chào, lời kết và giọng văn hợp người nhận từ đầu đến cuối"],
+      [3, "Có chào và kết đơn giản, xưng hô nhìn chung đúng"],
+      [1, "Lẫn tu và vous, thiếu chào hoặc kết"],
+      [0, "Không làm hoặc quá ngắn để chấm"],
     ],
-    maitrise_lex: [
-      [2, "Dùng từ đúng nghĩa, người đọc hiểu đúng ý"],
-      [1, "Còn nhầm từ nhưng vẫn hiểu được"],
-      [0.5, "Nhầm từ khiến người đọc hiểu sai"],
-      [0, "Dùng từ sai liên tục"],
-    ],
-    orthographe: [
-      [2, "Viết đúng chính tả các từ quen và cụm ngắn"],
-      [1, "Sai rải rác nhưng đọc vẫn trôi"],
-      [0.5, "Sai dày, phải đoán mới đọc được"],
-      [0, "Lỗi chính tả khiến bài khó đọc"],
-    ],
-    phrases: [
-      [2, "Viết câu đơn, thỉnh thoảng nối được hai câu"],
-      [1, "Chỉ toàn câu đơn rất ngắn"],
-      [0.5, "Câu chưa thành câu hoàn chỉnh"],
-      [0, "Không kiểm soát được câu"],
-    ],
-    temps: [
-      [3, "Dùng présent và passé composé nhìn chung đúng"],
-      [2, "Đúng présent, còn lúng túng với quá khứ"],
-      [1, "Gần như chỉ dùng présent"],
-      [0, "Không kiểm soát được thì"],
+    lexique: [
+      [5, "Từ đa dạng, đúng chủ đề, ít lỗi chính tả"],
+      [3, "Đủ từ cho chuyện thường ngày, còn lặp hoặc sai chính tả"],
+      [1, "Rất ít từ, người đọc phải đoán"],
+      [0, "Không làm hoặc quá ngắn để chấm"],
     ],
     morpho: [
-      [3, "Hợp giống–số cơ bản đúng, mạo từ dùng đúng"],
-      [2, "Đúng ở cấu trúc quen, sai khi phức tạp hơn"],
-      [1, "Sai hợp giống–số thường xuyên"],
-      [0, "Không kiểm soát được"],
+      [5, "Présent và quá khứ dùng đúng, câu có mệnh đề nối, ít lỗi"],
+      [3, "Câu quen đúng, còn sai thì hoặc hợp giống số nhưng ý vẫn rõ"],
+      [1, "Sai thường xuyên, người đọc phải tự ghép nghĩa"],
+      [0, "Không làm hoặc quá ngắn để chấm"],
     ],
   },
 
@@ -341,7 +311,7 @@ export const BAREME = {
 /* Xếp tiêu chí vào ba khối của grille chính thức.
  *
  * Phủ khoá của CẢ BỐN trình độ, kể cả `fiche`/`informer` (A1) và
- * `raconter`/`impressions` (A2) — thiếu một khoá thì tiêu chí đó rơi ra ngoài
+ * `raconter`/`impressions` (A2 trước 27/12, còn trong bài đã chấm) — thiếu một khoá thì tiêu chí đó rơi ra ngoài
  * mọi nhóm và biến mất khỏi màn hình, im lặng. `check:bareme` canh chỗ này. */
 export const NHOM_CUA = {
   consigne: "pragmatique",

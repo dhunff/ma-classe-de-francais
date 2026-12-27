@@ -1,0 +1,78 @@
+/* Giáo trình ôn DELF A2 (27/12/2026, docs/khung-giao-trinh-A2.md). Cùng khuôn với a1/index.js; khác A1 ở
+ * chỗ soạn THẲNG cho web, không qua file Word: phần đọc ở docP0.js, docCdN.js; bài tập ở
+ * scripts/nhap/gtA2/*.mjs (máy dựng scripts/nhap/gt_a2.mjs, `--ids` sinh baiTapA2.js).
+ *
+ * Bài học: { ma, nhom, ten, loai?, khoi, baiTap: [id] | { TP, JR }, doiTuong: null | "TP" | "JR", nguongDat? }
+ * `ma` là khoá lưu tiến độ: KHÔNG đổi sau khi phát hành. Chủ đề chưa có bài là « Đang soạn », không chặn
+ * đường đi. Nội dung học không dùng « — »; check:giaotrinh canh. */
+import { KHOI_P0 } from "./docP0.js";
+import { KHOI_CD1 } from "./docCd1.js";
+import { KHOI_CD1_KY_NANG } from "./docCd1KyNang.js";
+import { BAI_TAP_A2 } from "./baiTapA2.js";
+
+/* Chưa phát hành: chỉ mở khi Chặng 1 soạn xong và chủ dự án duyệt. Đang false thì học sinh vẫn thấy cây
+   kỹ năng A2 như cũ. */
+export const MO_GIAO_TRINH_A2 = false;
+
+const KHOI = { ...KHOI_P0, ...KHOI_CD1, ...KHOI_CD1_KY_NANG };
+const b = (ma, nhom, ten, them = {}) => ({ ma, nhom, ten, khoi: KHOI[ma] || [], baiTap: BAI_TAP_A2[ma] || [], doiTuong: null, ...them });
+const kiemTraChang = (n) => b(`a2-c${n}-kiem-tra`, "tongKet", `Kiểm tra giữa chặng ${n}`, { loai: "kiemTra", nguongDat: 0.5, nguongKyNang: 0.2, soKyNang: 4 });
+
+const CD1 = {
+  ma: "a2-cd1", ten: "Portraits et rencontres", tenVi: "Con người và gặp gỡ",
+  bai: [
+    b("a2-cd1-tv-tinh-cach", "hoc", "Tính cách"),
+    b("a2-cd1-tv-cam-xuc", "hoc", "Cảm xúc và tâm trạng"),
+    b("a2-cd1-tv-quan-he", "hoc", "Các mối quan hệ"),
+    b("a2-cd1-tv-cuoc-doi", "hoc", "Các giai đoạn cuộc đời", { doiTuong: "TP" }),
+    b("a2-cd1-tv-dong-nghiep", "hoc", "Đồng nghiệp và công sở", { doiTuong: "TP" }),
+    b("a2-cd1-tv-lam-quen", "hoc", "Làm quen", { doiTuong: "TP" }),
+    b("a2-cd1-tv-ban-than", "hoc", "Bạn thân ở trường", { doiTuong: "JR" }),
+    b("a2-cd1-tv-trai-he", "hoc", "Trại hè", { doiTuong: "JR" }),
+    b("a2-cd1-tv-than-tuong", "hoc", "Thần tượng", { doiTuong: "JR" }),
+    b("a2-cd1-np-bat-quy-tac", "hoc", "Hiện tại của động từ đuôi -ir, -re, -oir"),
+    b("a2-cd1-np-phan-than", "hoc", "Động từ phản thân ở hiện tại"),
+    b("a2-cd1-np-venir-de", "hoc", "Đang làm, vừa mới làm: être en train de, venir de"),
+    b("a2-cd1-np-cau-hoi", "hoc", "Ba kiểu câu hỏi; qui, que, qu'est-ce qui"),
+    b("a2-cd1-np-tinh-tu", "hoc", "Tính từ: giống, số và vị trí"),
+    b("a2-cd1-giao-tiep", "hoc", "Giao tiếp: hội thoại, mẫu câu, đóng vai"),
+    b("a2-cd1-ngu-am", "hoc", "Ngữ âm và chính tả"),
+    b("a2-cd1-doc-hieu", "hoc", "Đọc hiểu theo chủ đề"),
+    b("a2-cd1-de-noi-1", "luyenDe", "Nói phần 1: Entretien dirigé"),
+    b("a2-cd1-de-nghe-4", "luyenDe", "Nghe bài 4: ghép hội thoại với tình huống"),
+    b("a2-cd1-kiem-tra", "tongKet", "Bài kiểm tra cuối chủ đề", { loai: "kiemTra", nguongDat: 0.5 }),
+    b("a2-cd1-tu-danh-gia", "tongKet", "Tự đánh giá"),
+    b("a2-cd1-tong-ket", "tongKet", "Phiếu tổng kết"),
+  ],
+};
+const dangSoan = (n, ten, tenVi) => ({ ma: `a2-cd${n}`, ten, tenVi, bai: [] });
+
+export const GIAO_TRINH_A2 = {
+  cap: "A2",
+  phan0: {
+    ma: "a2-p0", ten: "Découvrir le DELF A2", tenVi: "Làm quen với kỳ thi",
+    bai: [
+      b("a2-p0-khac-a1", "hoc", "Từ A1 lên A2: khác gì?"),
+      b("a2-p0-cau-truc", "hoc", "Cấu trúc đề thi"),
+      b("a2-p0-cham-diem", "hoc", "Cách chấm điểm, cách tính đậu"),
+      b("a2-p0-nghe-doc", "hoc", "Chiến lược Nghe và Đọc"),
+      b("a2-p0-viet-noi", "hoc", "Chiến lược Viết và Nói"),
+      b("a2-p0-ngay-thi", "hoc", "Ngày thi"),
+      b("a2-p0-xep-lop", "tongKet", "Bài kiểm tra xếp lớp", { loai: "xepLop" }),
+    ],
+  },
+  chang: [
+    { ma: "a2-c1", ten: "Chặng 1", tenVi: "Kể về mình", kiemTra: kiemTraChang(1),
+      chuDe: [CD1, dangSoan(2, "Souvenirs", "Kỷ niệm"), dangSoan(3, "Chez moi et en ville", "Nơi ở và thành phố")] },
+    { ma: "a2-c2", ten: "Chặng 2", tenVi: "Xoay xở trong đời sống", kiemTra: kiemTraChang(2),
+      chuDe: [dangSoan(4, "Cuisine et achats", "Nấu ăn và mua sắm"), dangSoan(5, "Voyages", "Du lịch"), dangSoan(6, "Santé et sport", "Sức khoẻ và thể thao")] },
+    { ma: "a2-c3", ten: "Chặng 3", tenVi: "Tham gia vào xã hội", kiemTra: kiemTraChang(3),
+      chuDe: [dangSoan(7, "Études et travail", "Học tập và công việc"), dangSoan(8, "Culture et médias", "Văn hoá và truyền thông"), dangSoan(9, "Planète et projets", "Môi trường và dự định")] },
+  ],
+  khoiB: { ma: "a2-kb", ten: "Khối B", tenVi: "Luyện sâu từng kỹ năng", bai: [] },
+  khoiC: { ma: "a2-kc", ten: "Khối C", tenVi: "Đề thi thử", bai: [] },
+};
+
+export function moiBai(gt = GIAO_TRINH_A2) {
+  return [...gt.phan0.bai, ...gt.chang.flatMap((ch) => [...ch.chuDe.flatMap((cd) => cd.bai), ch.kiemTra]), ...gt.khoiB.bai, ...gt.khoiC.bai];
+}

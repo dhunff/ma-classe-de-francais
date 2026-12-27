@@ -48,14 +48,12 @@ for (const lv of ["A1","A2","B1","B2"]) {
   if (!GRILLE[lv]) no("thiếu grille " + lv); else pass++;
 }
 
-/* A2 là bản phỏng theo — cờ đó phải CÓ, vì giao diện dựa vào nó để nói rõ
-   với người học rằng thang này không sao y bản chính thức. */
-for (const lv of ["A2"]) {
-  if (GRILLE[lv] && GRILLE[lv].adapted !== true) no(lv + ": thiếu cờ adapted"); else pass++;
+/* Từ 27/12 cả bốn trình độ bám grille chính thức: cờ `adapted` (thang phỏng theo) không được còn ở đâu. */
+for (const lv of ["A1","A2","B1","B2"]) {
+  if (GRILLE[lv] && GRILLE[lv].adapted) no(lv + ": KHÔNG được gắn cờ adapted, thang bám grille chính thức"); else pass++;
 }
-for (const lv of ["A1","B1","B2"]) {
-  if (GRILLE[lv] && GRILLE[lv].adapted) no(lv + ": KHÔNG được gắn cờ adapted — bám grille chính thức"); else pass++;
-}
+/* A2: năm tiêu chí × 5 (hai bài × 2,5). */
+if (GRILLE.A2.criteres.map((c) => c.id + c.max).join() !== "consigne5,coherence5,sociolang5,lexique5,morpho5") no("A2: phải là năm tiêu chí × 5 điểm theo grille chính thức"); else pass++;
 
 /* Hai trình độ phải khác nhau thật — B2 đòi lập luận, B1 thì không. */
 if (JSON.stringify(GRILLE.B1.criteres.map((c) => c.id))

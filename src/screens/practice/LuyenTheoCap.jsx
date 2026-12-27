@@ -11,7 +11,8 @@ import { CAP_DO, CAP_TCF, KY_LON, tongCap, duongKyLon, baiCuaKyNang, dsBaiKyNho,
 import { hangBai, hangKyNho, hangSau, tinhKyLon } from "../../shared/hangLuyenTap.js";
 import HuyHieuHang from "./HuyHieuHang.jsx";
 import GiaoTrinhA1, { khungCuon } from "../giaoTrinh/GiaoTrinhA1.jsx";
-import { MO_GIAO_TRINH_A1 } from "../../content/giaoTrinh/a1/index.js";
+import { GIAO_TRINH_A1, MO_GIAO_TRINH_A1 } from "../../content/giaoTrinh/a1/index.js";
+import { GIAO_TRINH_A2, MO_GIAO_TRINH_A2 } from "../../content/giaoTrinh/a2/index.js";
 import { duBaiOnKyNang } from "../../shared/tienTrinhGiaoTrinh.js";
 import { KY_NANG } from "../../content/luyenTap/kyNang.js";
 
@@ -167,8 +168,10 @@ export function LuyenTheoCap({ cap, capHoSo, onDoiCap, onDoiKyThi, exercises, hi
   /* Giáo trình A1 (08/12, docs/thiet-ke-giao-trinh-A1.md): A1 đi theo giáo trình thay cho cây kỹ năng.
      « Ôn theo kỹ năng » chỉ hiện khi mọi kỹ năng nhỏ A1 có ít nhất `duKien` bài (chủ dự án 08/12).
      MO_GIAO_TRINH_A1 còn false thì học sinh thấy cây như cũ; preview.html bật bằng `giaoTrinhThu`. */
-  const coGiaoTrinh = cap === "A1" && (MO_GIAO_TRINH_A1 || !!giaoTrinhThu);
-  const duOnKyNang = useMemo(() => duBaiOnKyNang(KY_NANG.A1, (kn) => baiCuaKyNang(kn, exercises).length), [exercises]);
+  const gt = { A1: GIAO_TRINH_A1, A2: GIAO_TRINH_A2 }[cap] || null;
+  const coGiaoTrinh = !!gt && ({ A1: MO_GIAO_TRINH_A1, A2: MO_GIAO_TRINH_A2 }[cap] || !!giaoTrinhThu);
+  /* A2: các bài theo kỹ năng có từ trước giáo trình, không được biến mất khi mở giáo trình nên lối ôn luôn hiện. */
+  const duOnKyNang = useMemo(() => cap !== "A1" || duBaiOnKyNang(KY_NANG.A1, (kn) => baiCuaKyNang(kn, exercises).length), [cap, exercises]);
   /* 19/12: cách học do PracticeHub giữ (trên URL) để quay ra từ một kỹ năng vẫn đúng tab; trang xem thử tự giữ. */
   const [onKyNangTrong, setOnKyNangTrong] = useState(false);
   const onKyNang = onKyNangNgoai ?? onKyNangTrong;
@@ -253,7 +256,7 @@ export function LuyenTheoCap({ cap, capHoSo, onDoiCap, onDoiKyThi, exercises, hi
       )}
 
       {laGiaoTrinh ? (
-        <GiaoTrinhA1 exercises={exercises} hist={hist} biKhoa={biKhoa} laVip={laVip} onMoBai={onMoBaiGiaoTrinh} duLieu={giaoTrinhThu}
+        <GiaoTrinhA1 key={cap} gt={gt} exercises={exercises} hist={hist} biKhoa={biKhoa} laVip={laVip} onMoBai={onMoBaiGiaoTrinh} onMoCap={onDoiCap} duLieu={giaoTrinhThu}
           onOnKyNang={duOnKyNang ? () => { setOnKyNang(true); khungCuon().scrollTo({ top: 0, behavior: "smooth" }); } : null} />
       ) : (<>
       {dangVip}

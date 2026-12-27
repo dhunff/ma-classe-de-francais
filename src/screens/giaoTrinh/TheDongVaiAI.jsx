@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Drama, Bot, User, Play } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
+import { useCapGT } from "./capGT.js";
 import { supabase } from "../../storageShim.js";
 import DoiDapGiamKhao from "../practice/DoiDapGiamKhao.jsx";
 
@@ -12,6 +13,7 @@ import DoiDapGiamKhao from "../practice/DoiDapGiamKhao.jsx";
  * Khối: { loai: "dongVaiAI", id, ten, dt?: "TP"|"JR", vai (HTML: việc của bạn), ai (AI đóng ai), them? (HTML, ví dụ bảng khuôn mặt) } */
 
 export function TheDongVaiAI({ k }) {
+  const cap = useCapGT();
   const [mo, setMo] = useState(false);
   const [dangNhap, setDangNhap] = useState(true);
   useEffect(() => {
@@ -44,7 +46,7 @@ export function TheDongVaiAI({ k }) {
             <Play size={15} /> {tr("Bắt đầu đóng vai với AI", "Commencer le jeu de rôle avec l'IA", "Start the role-play with the AI")}
           </button>
         ) : (
-          <DoiDapGiamKhao ex={{ id: k.id, level: "A1", title: k.ten, meta: { giamKhao: "nhap_vai" } }} dangNhap={dangNhap} />
+          <DoiDapGiamKhao ex={{ id: k.id, level: cap, title: k.ten, meta: { giamKhao: "nhap_vai" } }} dangNhap={dangNhap} />
         )}
       </div>
     </section>

@@ -13,20 +13,9 @@
  * bỏ hàm đó — một bản duy nhất thì không có gì để trôi khỏi nhau.
  */
 
-/* 20/12: A1 nay theo grille CHÍNH THỨC (xem ngay trên mục A1); đoạn dưới còn đúng cho A2.
- *
- * ⚠️ A1 và A2 là bản PHỎNG THEO, quy về thang 25 — nói rõ để không ai tưởng
- * đây là bản sao y grille chính thức.
- *
- * Đề thi thật ở hai trình độ này chia Production écrite thành HAI bài tập với
- * thang riêng (A1: điền phiếu 10đ + viết câu 15đ; A2: hai bài ~12–13đ). Hệ
- * thống của ta coi mỗi phần thi là một khối 25 điểm, nên giữ nguyên cấu trúc
- * đó sẽ không khớp.
- *
- * Với việc TỰ CHẤM thì phỏng theo là đủ và đúng mục đích: giá trị nằm ở chỗ
- * người học đọc lại bài mình theo từng tiêu chí, không nằm ở con số cuối. B1 và
- * B2 thì bám sát grille chính thức vì đó là hai trình độ hệ thống nhắm tới.
- */
+/* Mọi trình độ nay theo grille CHÍNH THỨC: A1 từ 20/12/2026, A2 từ 27/12/2026 (xem ghi chú ngay trên từng
+ * mục). Đề thật A1, A2 chia phần Viết thành hai bài; hệ thống coi mỗi phần thi là một khối 25 điểm, nên A2
+ * gộp hai bài vào cùng tiêu chí. */
 export const GRILLE = {
   /* A1 (20/12): theo grille CHÍNH THỨC « Nouvelles grilles » (delfdalf.ch, Grille_PE_A1.pdf):
      bài 1 điền phiếu 10 điểm (chấm từng ô, ở đây gộp thành một tiêu chí) + bài 2 năm tiêu chí
@@ -64,51 +53,35 @@ export const GRILLE = {
         aide_vi: "Bài 2: chia động từ hiện tại, hợp giống số, câu đơn giản; còn sai nhưng vẫn hiểu được." },
     ],
   },
+  /* A2 (27/12): theo grille CHÍNH THỨC của France Éducation International (« grille pe a2 »): hai bài × 12,5
+     điểm, mỗi bài năm tiêu chí × 2,5, mỗi tiêu chí bốn mức 0 / 0,5 / 1,5 / 2,5; bài từ 29 từ trở xuống được 0.
+     Ở đây gộp hai bài: mỗi tiêu chí tối đa 5. Luyện tập chỉ có một bài thì vẫn chấm trên thang này. Phải khớp
+     _thang_pe (migration 337). */
   A2: {
     minWords: 60,
-    consigne: "Décrire un événement ou une expérience, et écrire un message simple (invitation, remerciement, excuse).",
-    adapted: true,
+    consigne: "Exercice 1 : décrire un événement ou une expérience personnelle (60 mots minimum). Exercice 2 : écrire pour inviter, remercier, s'excuser, demander, informer ou féliciter (60 mots minimum).",
+    adapted: false,
     criteres: [
-      { id: "consigne",     max: 2, label: "Respect de la consigne",
+      { id: "consigne",  max: 5, label: "Réalisation de la tâche",
         label_vi: "Bám sát đề bài",
-        aide: "Respecte la situation, le type de message et la longueur demandée.",
-        aide_vi: "Đúng tình huống, đúng loại tin nhắn, và đủ độ dài đề yêu cầu." },
-      { id: "raconter",     max: 4, label: "Capacité à raconter et à décrire",
-        label_vi: "Kể lại và mô tả",
-        aide: "Décrit des activités passées ou des expériences personnelles.",
-        aide_vi: "Kể lại được việc đã làm hoặc một trải nghiệm của mình." },
-      { id: "impressions",  max: 3, label: "Capacité à donner ses impressions",
-        label_vi: "Nói cảm nhận của mình",
-        aide: "Communique sommairement ce qu'il ou elle a ressenti.",
-        aide_vi: "Nói được sơ lược mình thấy thế nào — thích hay không thích, vì sao." },
-      { id: "coherence",    max: 2, label: "Cohérence et cohésion",
+        aide: "Raconte, décrit et donne ses impressions, ou écrit la lettre demandée, en répondant à tous les points du sujet.",
+        aide_vi: "Trả lời đủ các ý của đề: kể, tả, nói cảm nhận, hoặc viết đúng loại thư được yêu cầu; đủ 60 từ mỗi bài." },
+      { id: "coherence", max: 5, label: "Cohérence et cohésion",
         label_vi: "Mạch lạc và liên kết",
-        aide: "Relie des énoncés avec des connecteurs simples : et, mais, parce que.",
-        aide_vi: "Nối các câu bằng connecteur đơn giản: et, mais, parce que." },
-      { id: "etendue_lex",  max: 2, label: "Étendue du vocabulaire",
-        label_vi: "Vốn từ rộng",
-        aide: "Vocabulaire suffisant pour les situations de la vie quotidienne.",
-        aide_vi: "Vốn từ đủ dùng cho các tình huống đời thường." },
-      { id: "maitrise_lex", max: 2, label: "Maîtrise du vocabulaire",
-        label_vi: "Dùng từ chính xác",
-        aide: "Contrôle restreint mais suffisant pour être compris.",
-        aide_vi: "Còn nhầm từ, nhưng người đọc vẫn hiểu đúng ý." },
-      { id: "orthographe",  max: 2, label: "Orthographe lexicale",
-        label_vi: "Chính tả và dấu câu",
-        aide: "Copie correctement de courtes expressions et des mots courants.",
-        aide_vi: "Viết đúng chính tả các từ quen thuộc và cụm ngắn." },
-      { id: "phrases",      max: 2, label: "Degré d'élaboration des phrases",
-        label_vi: "Cấu trúc câu",
-        aide: "Produit des phrases simples, parfois reliées.",
-        aide_vi: "Viết câu đơn, thỉnh thoảng nối được hai câu với nhau." },
-      { id: "temps",        max: 3, label: "Choix des temps et des modes",
-        label_vi: "Thì và thức",
-        aide: "Emploie le présent et le passé composé de façon globalement correcte.",
-        aide_vi: "Dùng présent và passé composé nhìn chung đúng." },
-      { id: "morpho",       max: 3, label: "Morphosyntaxe",
+        aide: "Relie les énoncés avec les articulations les plus fréquentes : et, mais, parce que, d'abord, ensuite.",
+        aide_vi: "Ý theo thứ tự dễ theo dõi, nối câu bằng et, mais, parce que, d'abord, ensuite." },
+      { id: "sociolang", max: 5, label: "Adéquation sociolinguistique",
+        label_vi: "Chọn đúng giọng văn",
+        aide: "Utilise les registres de langue et les formules adaptés au destinataire et au contexte.",
+        aide_vi: "Lời chào, lời kết và cách xưng tu hay vous hợp với người nhận; bài kể giữ một giọng phù hợp." },
+      { id: "lexique",   max: 5, label: "Lexique",
+        label_vi: "Vốn từ và mặt chữ",
+        aide: "Possède un vocabulaire suffisant pour les situations courantes ; orthographie correctement les mots familiers.",
+        aide_vi: "Đủ từ cho các tình huống đời thường, dùng đúng nghĩa và viết đúng chính tả từ quen." },
+      { id: "morpho",    max: 5, label: "Morphosyntaxe",
         label_vi: "Hợp giống–số và chia động từ",
-        aide: "Accords simples, déterminants, formes verbales apprises.",
-        aide_vi: "Hợp giống–số cơ bản, mạo từ, và các dạng động từ đã học." },
+        aide: "Utilise des structures et des formes simples ; des erreurs restent possibles, mais le sens général est clair.",
+        aide_vi: "Câu đơn giản đúng, dùng được présent và passé composé, hợp giống số cơ bản; còn sai nhưng ý vẫn rõ." },
     ],
   },
   B1: {

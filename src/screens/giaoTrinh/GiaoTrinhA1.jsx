@@ -10,22 +10,25 @@ import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
 import { DauThe, MAU_O, OMau, THE_BAM, THE_NEN } from "../../shared/TheNoiDung.jsx";
 import { NutNghe } from "../../shared/docCau.jsx";
 import { GIAO_TRINH_A1 } from "../../content/giaoTrinh/a1/index.js";
-import { tienTrinhGiaoTrinh, moDuoc, baiKeSau, batDauTuDiem, goiYKyNang, kyKiemTra } from "../../shared/tienTrinhGiaoTrinh.js";
+import { tienTrinhGiaoTrinh, moDuoc, baiKeSau, batDauTuDiem, goiYKyNang, kyKiemTra, nenOnA1 } from "../../shared/tienTrinhGiaoTrinh.js";
 import { tiLe } from "../../shared/tienTrinhLuyenTap.js";
-import { docGiaoTrinh, datDoiTuong, datBatDau, danhDauDoc, luuTuDanhGia, docDiemViet } from "../../shared/giaoTrinhDuLieu.js";
+import { docGiaoTrinh, datDoiTuong, datBatDau, danhDauDoc, luuTuDanhGia, docDiemViet, docNenA1 } from "../../shared/giaoTrinhDuLieu.js";
 import { NoiDungGT, luuYGT } from "./KhoiGiaoTrinh.jsx";
 import PhieuTongKet from "./PhieuTongKet.jsx";
 import { MungXongA1 } from "./ChungNhanA1.jsx";
 import { gomLuyenDe, MetaLuyenDe } from "./LuyenDeGT.jsx";
 import ManDoc from "../practice/ManDoc.jsx";
 import { locKhoiTheoBan } from "../../shared/locBan.js";
+import { CapGT, useCapGT, capCuaMa } from "./capGT.js";
 
-/* Giáo trình DELF A1 trong Luyện thi (08/12/2026, docs/thiet-ke-giao-trinh-A1.md).
+/* Giáo trình DELF A1, A2 trong Luyện thi (08/12/2026, docs/thiet-ke-giao-trinh-A1.md; A2 từ 27/12/2026,
+ * docs/khung-giao-trinh-A2.md). MỘT màn cho mọi trình độ: `gt` là khung nội dung, `gt.cap` là trình độ.
  * Bản đồ chặng → trang chủ đề → trang bài học. Luật mở bài ở shared/tienTrinhGiaoTrinh.js.
  * KHÔNG hiện số đếm (quy tắc chung): tiến độ chủ đề chỉ là một thanh, không chữ số (chủ dự án 08/12).
  * `duLieu` (chỉ dùng ở preview.html) thay cho phần đọc máy chủ; khi đó các lệnh ghi chỉ đổi state tại chỗ. */
 
-const KHOA_VI_TRI = "mcf-gt-a1";
+/* Vị trí đang xem nhớ riêng từng trình độ, không lẫn A1 với A2. */
+const khoaViTri = (cap) => `mcf-gt-${cap.toLowerCase()}`;
 /* 19/12: nút « Bài tiếp theo » ở màn kết quả của bài tập cuối trong một bài học. Giáo trình mở lại ở phần
    sau của cùng chủ đề (tính lúc dựng, khi đã có điểm mới), không phải ở bản đồ. Xoá vị trí cuộn cũ để
    PracticeHub không kéo trang về chỗ của bài vừa xong. */
@@ -59,7 +62,7 @@ function useCuonVeMuc(khoa) {
 }
 export function diTiepGiaoTrinh(maBai) {
   try {
-    sessionStorage.setItem(KHOA_VI_TRI, JSON.stringify({ trang: "tiep", tu: maBai }));
+    sessionStorage.setItem(khoaViTri(capCuaMa(maBai)), JSON.stringify({ trang: "tiep", tu: maBai }));
     const m = JSON.parse(sessionStorage.getItem("mcf-lt-cuon") || "{}");
     delete m.home;
     sessionStorage.setItem("mcf-lt-cuon", JSON.stringify(m));
@@ -86,6 +89,15 @@ const CHU_DE_HINH = {
   "a1-cd7": { mau: "from-fuchsia-500 to-purple-600", hinh: [["12203", "đàn ghi-ta"], ["CEik28xST8XJ", "rạp phim"], ["16897", "bóng đá"]] },
   "a1-cd8": { mau: "from-red-500 to-rose-600", hinh: [["16596", "áo sơ mi"], ["14843", "nhiệt kế"], ["17618", "giày"]] },
   "a1-cd9": { mau: "from-cyan-500 to-sky-600", hinh: [["17622", "va li"], ["21023", "máy bay"], ["13781", "bản đồ"]] },
+  "a2-cd1": { mau: "from-sky-500 to-blue-600", hinh: [["19964", "thẻ tên"], ["12208", "bắt tay"], ["16424", "trái tim"]] },
+  "a2-cd2": { mau: "from-rose-500 to-pink-600", hinh: [["12776", "lịch"], ["13075", "máy ảnh"], ["107438", "bánh sinh nhật"]] },
+  "a2-cd3": { mau: "from-amber-500 to-orange-600", hinh: [["12279", "chìa khoá"], ["13246", "toà nhà"], ["21563", "ga métro"]] },
+  "a2-cd4": { mau: "from-emerald-500 to-green-600", hinh: [["12865", "cà rốt"], ["v5qj37MWkW09", "cái nồi"], ["13014", "xe đẩy siêu thị"]] },
+  "a2-cd5": { mau: "from-indigo-500 to-violet-600", hinh: [["12350", "khách sạn"], ["21023", "máy bay"], ["13781", "bản đồ"]] },
+  "a2-cd6": { mau: "from-teal-500 to-cyan-600", hinh: [["14844", "thuốc"], ["14867", "ống nghe"], ["16936", "chạy bộ"]] },
+  "a2-cd7": { mau: "from-fuchsia-500 to-purple-600", hinh: [["45390", "ba lô"], ["102552", "máy tính"], ["12987", "hồ sơ"]] },
+  "a2-cd8": { mau: "from-red-500 to-rose-600", hinh: [["13616", "điện thoại"], ["CEik28xST8XJ", "rạp phim"], ["4CvT2ue9OxHQ", "podcast"]] },
+  "a2-cd9": { mau: "from-cyan-500 to-sky-600", hinh: [["13099", "tái chế"], ["63766", "hành tinh"], ["19209", "bóng đèn"]] },
 };
 const MAC_DINH = { mau: "from-blue-500 to-indigo-600", hinh: [] };
 const hinhCua = (ma) => CHU_DE_HINH[ma] || MAC_DINH;
@@ -131,7 +143,7 @@ function NenTrangTri() {
  * Mục vừa mở (chủ đề, kiểm tra giữa chặng, khối B/C) so với danh sách ĐÃ MỪNG lưu trên máy
  * (localStorage). Lần đầu chưa có danh sách thì ghi lặng lẽ, không mừng mọi thứ đang mở sẵn. Mỗi
  * mục mừng một lần trên một máy; chỉ là tiện ích hiển thị, không phải hàng rào tiến trình. */
-const KHOA_DA_MO = "mcf-gt-a1-da-mo";
+const khoaDaMo = (cap) => `mcf-gt-${cap.toLowerCase()}-da-mo`;
 const dsDangMo = (r) => [
   ...r.chang.flatMap((ch) => [
     ...ch.chuDe.filter((x) => x.tt !== "khoa" && x.tt !== "sapCo").map((x) => `cd:${x.cd.ma}`),
@@ -140,6 +152,7 @@ const dsDangMo = (r) => [
   ...[r.khoiB, r.khoiC].filter((k) => k && k.tt === "mo").map((k) => `k:${k.ma}`),
 ];
 function useVuaMo(r) {
+  const KHOA_DA_MO = khoaDaMo(useCapGT());
   const hien = dsDangMo(r);
   const khoa = hien.join("|");
   const [vuaMo, setVuaMo] = useState(null);
@@ -271,6 +284,7 @@ function ThanhTienDo({ x, nen = "bg-surface2", mau = "bg-primary" }) {
 }
 
 function ChonDoiTuong({ onChon, dangLuu, loi }) {
+  const cap = useCapGT();
   const o = [
     ["TP", tr("Tout public", "Tout public", "Tout public"), tr("Người lớn, sinh viên, người đi làm: bối cảnh công việc, du lịch, đời sống.", "Adultes : travail, voyages, vie quotidienne.", "Adults: work, travel, daily life."), Users],
     ["JR", tr("Junior", "Junior", "Junior"), tr("Học sinh 12 đến 17 tuổi: bối cảnh trường lớp, gia đình, bạn bè.", "Collégiens et lycéens : école, famille, amis.", "Teenagers: school, family, friends."), GraduationCap],
@@ -280,7 +294,7 @@ function ChonDoiTuong({ onChon, dangLuu, loi }) {
       <div className="flex items-center gap-3">
         <Leon cam="chao" size={64} className="shrink-0" />
         <div>
-          <h2 className="m-0 text-xl font-extrabold text-ink">{tr("Bạn ôn DELF A1 bản nào?", "Quelle version du DELF A1 ?", "Which DELF A1 version?")}</h2>
+          <h2 className="m-0 text-xl font-extrabold text-ink">{tr(`Bạn ôn DELF ${cap} bản nào?`, `Quelle version du DELF ${cap} ?`, `Which DELF ${cap} version?`)}</h2>
           <p className="m-0 mt-1 text-sm text-soft">{tr("Hai bản cùng khung đề, khác bối cảnh. Bạn đổi lại được sau.", "Même examen, contextes différents. Modifiable plus tard.", "Same exam, different contexts. You can change it later.")}</p>
         </div>
       </div>
@@ -289,7 +303,7 @@ function ChonDoiTuong({ onChon, dangLuu, loi }) {
           <button key={ma} type="button" disabled={dangLuu} onClick={() => { phat("bam"); onChon(ma); }}
             className="flex cursor-pointer items-start gap-3 rounded-2xl border border-solid border-line bg-surface p-4 text-left font-sans transition-colors hover:border-primary">
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary"><Icon size={22} /></span>
-            <span><span className="block text-base font-extrabold text-ink">DELF A1 {ten}</span><span className="mt-0.5 block text-sm text-soft">{mo}</span></span>
+            <span><span className="block text-base font-extrabold text-ink">DELF {cap} {ten}</span><span className="mt-0.5 block text-sm text-soft">{mo}</span></span>
           </button>
         ))}
       </div>
@@ -401,10 +415,11 @@ function DuongNoi() {
   );
 }
 
-function BanDo({ r, doiTuong, onDoiDoiTuong, onMoChuDe, onMoBai, onMoKhoi, onOnKyNang, onThiThu }) {
+function BanDo({ r, onOnA1, doiTuong, onDoiDoiTuong, onMoChuDe, onMoBai, onMoKhoi, onOnKyNang, onThiThu }) {
+  const cap = useCapGT(), khoaLamQuen = cap === "A1" ? "mcf-gt-lam-quen" : `mcf-gt-lam-quen-${cap}`;
   const tiep = r.hienTai;
   /* « Làm quen kỳ thi » mở hay đóng: nhớ trong phiên, để mở một bài rồi quay ra vẫn còn mở (19/12). */
-  const [moLamQuen, setMoLamQuen] = useState(() => { try { return sessionStorage.getItem("mcf-gt-lam-quen") === "1"; } catch { return false; } });
+  const [moLamQuen, setMoLamQuen] = useState(() => { try { return sessionStorage.getItem(khoaLamQuen) === "1"; } catch { return false; } });
   const [vuaMo, xongMung] = useVuaMo(r);
   const [loaiMo, maMo] = vuaMo ? [vuaMo.split(":")[0], vuaMo.slice(vuaMo.indexOf(":") + 1)] : [];
   const cdMo = loaiMo === "cd" ? r.chang.flatMap((c) => c.chuDe).find((x) => x.cd.ma === maMo) : null;
@@ -417,11 +432,11 @@ function BanDo({ r, doiTuong, onDoiDoiTuong, onMoChuDe, onMoBai, onMoKhoi, onOnK
         <NenTrangTri />
         {/* Ba hình bay nhẹ phía phải, lấy từ ba chủ đề đầu (trang trí). */}
         <span aria-hidden className="pointer-events-none absolute inset-y-0 right-4 hidden w-56 sm:block">
-          {["a1-cd1", "a1-cd4", "a1-cd7"].map((ma, j) => (
+          {[1, 4, 7].map((n) => `${cap.toLowerCase()}-cd${n}`).filter((ma) => hinhCua(ma).hinh.length).map((ma, j) => (
             <motion.span key={ma} className={`absolute grid h-14 w-14 place-items-center rounded-2xl bg-white shadow-lg ${["right-36 top-5", "right-16 top-14", "right-2 top-3"][j]}`}
               initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: 1, y: [0, -8, 0], rotate: [j % 2 ? -6 : 6, j % 2 ? 4 : -4, j % 2 ? -6 : 6] }}
               transition={{ opacity: { duration: 0.4, delay: 0.2 + j * 0.1 }, scale: { ...LO_XO, delay: 0.2 + j * 0.1 }, y: { duration: 3.4 + j * 0.6, repeat: Infinity, ease: "easeInOut" }, rotate: { duration: 5 + j, repeat: Infinity, ease: "easeInOut" } }}>
-              <img src={I8(CHU_DE_HINH[ma].hinh[1][0])} alt="" className="h-9 w-9" />
+              <img src={I8(hinhCua(ma).hinh[1][0])} alt="" className="h-9 w-9" />
             </motion.span>
           ))}
         </span>
@@ -429,8 +444,10 @@ function BanDo({ r, doiTuong, onDoiDoiTuong, onMoChuDe, onMoBai, onMoKhoi, onOnK
           <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-extrabold backdrop-blur">{doiTuong === "JR" ? "Junior" : "Tout public"}</span>
           <button type="button" onClick={onDoiDoiTuong} className="cursor-pointer rounded-full border-0 bg-transparent px-2 py-1 font-sans text-xs font-bold text-white/90 underline-offset-2 hover:underline">{tr("Đổi bản", "Changer", "Switch")}</button>
         </div>
-        <h2 className="relative m-0 mt-1.5 text-xl font-extrabold sm:text-2xl">{tr("Giáo trình DELF A1", "Parcours DELF A1", "DELF A1 course")}</h2>
-        <p className="relative m-0 mt-1 max-w-md text-sm text-white/85">{tr("Đi từng bước, từ câu chào đầu tiên tới ngày thi.", "Pas à pas, du premier bonjour jusqu'à l'examen.", "Step by step, from your first hello to exam day.")}</p>
+        <h2 className="relative m-0 mt-1.5 text-xl font-extrabold sm:text-2xl">{tr(`Giáo trình DELF ${cap}`, `Parcours DELF ${cap}`, `DELF ${cap} course`)}</h2>
+        <p className="relative m-0 mt-1 max-w-md text-sm text-white/85">{cap === "A1"
+          ? tr("Đi từng bước, từ câu chào đầu tiên tới ngày thi.", "Pas à pas, du premier bonjour jusqu'à l'examen.", "Step by step, from your first hello to exam day.")
+          : tr("Kể chuyện đã qua, xoay xở trong đời sống, nói về dự định, tới ngày thi.", "Raconter, se débrouiller au quotidien, parler de ses projets, jusqu'à l'examen.", "Tell stories, handle everyday life, talk about plans, all the way to exam day.")}</p>
         {tiep ? (
           <motion.button type="button" onClick={() => onMoBai(tiep)} whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }} transition={LO_XO}
             className="group relative mt-3 flex w-full max-w-xl cursor-pointer flex-wrap items-center gap-3 rounded-2xl border-0 bg-white px-3 py-2 text-left font-sans text-ink shadow-lg">
@@ -446,6 +463,17 @@ function BanDo({ r, doiTuong, onDoiDoiTuong, onMoChuDe, onMoBai, onMoKhoi, onOnK
         ) : null}
       </motion.div>
 
+      {onOnA1 && (
+        <div className="flex flex-wrap items-center gap-3 rounded-3xl border border-solid border-line bg-warn-soft p-4 text-sm text-ink">
+          <Leon cam="suy-nghi" size={44} className="shrink-0" />
+          <span className="min-w-[14rem] flex-1">
+            <span className="block font-extrabold">{tr("Nên ôn lại A1 một chút", "Revoyez un peu le A1", "Review a little A1 first")}</span>
+            <span className="block">{tr("Bài xếp lớp cho thấy vài kiến thức nền A1 chưa chắc. Ôn nhanh Chặng 3 và Khối B của giáo trình A1 rồi quay lại, bạn sẽ học A2 nhẹ hơn. Bạn vẫn có thể học A2 ngay.", "Le test montre que certaines bases du A1 sont fragiles. Revoyez l'étape 3 et le bloc B du parcours A1. Vous pouvez aussi commencer le A2 tout de suite.", "The placement test shows some A1 basics are shaky. Review Stage 3 and Block B of the A1 course first. You can also start A2 right away.")}</span>
+          </span>
+          <button type="button" onClick={onOnA1} className="cursor-pointer rounded-xl border-0 bg-primary px-4 py-2.5 font-sans text-sm font-extrabold text-on-primary">{tr("Mở giáo trình A1", "Ouvrir le parcours A1", "Open the A1 course")}</button>
+        </div>
+      )}
+
       {/* 17/12: xong mọi chủ đề và mọi bài kiểm tra chặng thì mừng bằng poster Léon + chứng nhận cả giáo trình. */}
       {r.chang.length > 0 && r.chang.every((ch) => ch.chuDe.every((x) => x.tt === "xong") && (!ch.kiemTra || ch.kiemTra.tt === "xong")) && (
         <MungXongA1 chuDe={r.chang.flatMap((ch) => ch.chuDe.map((x) => ({ ma: x.cd.ma, ten: x.cd.ten, tenVi: x.cd.tenVi })))} />
@@ -453,12 +481,12 @@ function BanDo({ r, doiTuong, onDoiDoiTuong, onMoChuDe, onMoBai, onMoKhoi, onOnK
 
       {/* « Làm quen kỳ thi » (Phần 0) LUÔN thu một dòng, bấm mới mở (10/12, chủ dự án: « đừng để phần 0,
           để thành làm quen kỳ thi thôi, ấn vào mới hiện »). Chưa xếp lớp thì lời nhắc nằm ngay dưới tên. */}
-      <details open={moLamQuen} onToggle={(e) => { const mo = e.currentTarget.open; setMoLamQuen(mo); try { sessionStorage.setItem("mcf-gt-lam-quen", mo ? "1" : "0"); } catch { /* bỏ qua */ } }}
+      <details open={moLamQuen} onToggle={(e) => { const mo = e.currentTarget.open; setMoLamQuen(mo); try { sessionStorage.setItem(khoaLamQuen, mo ? "1" : "0"); } catch { /* bỏ qua */ } }}
         className="group rounded-3xl border border-solid border-line bg-surface p-4">
         <summary className="flex cursor-pointer list-none items-center gap-2 text-base font-extrabold text-ink">
           {r.daXepLop && <span className="grid h-7 w-7 place-items-center rounded-full bg-ok text-white"><Check size={14} strokeWidth={3} /></span>}
           <span className="min-w-0 flex-1">
-            {tr("Làm quen kỳ thi", "Découvrir le DELF A1", "Getting to know the exam")}
+            {tr("Làm quen kỳ thi", `Découvrir le DELF ${cap}`, "Getting to know the exam")}
             {!r.daXepLop && <span className="mt-0.5 block text-xs font-semibold text-soft">{tr("Làm bài kiểm tra xếp lớp để mở các chủ đề.", "Faites le test de positionnement pour ouvrir les thèmes.", "Take the placement test to open the topics.")}</span>}
           </span>
           <ChevronLeft size={18} className="-rotate-90 text-soft transition-transform group-open:rotate-90" />
@@ -619,7 +647,7 @@ function TrangChuDe({ x, onBack, onMoBai }) {
   return (
     <div className="grid gap-4">
       <button type="button" onClick={onBack} className={`${nutPhu} justify-self-start`}><ChevronLeft size={17} /> {tr("Giáo trình", "Parcours", "Course")}</button>
-      <DaiDauTrang kieu={x.cd.ma.replace("a1-", "gt_")} gon cam={null} nhan={tenVi(x.cd)} tieuDe={<span lang="fr">{x.cd.ten}</span>}
+      <DaiDauTrang kieu={x.cd.ma.replace(/^a\d-/, "gt_")} gon cam={null} nhan={tenVi(x.cd)} tieuDe={<span lang="fr">{x.cd.ten}</span>}
         phai={(
           <motion.div initial="nghi" animate="nghi" whileHover="mo" className="hidden items-end sm:flex">
             <div className="w-56"><QuatHinh ma={x.cd.ma} to /></div>
@@ -712,14 +740,15 @@ function GoiYKyNang({ g, onMoBai }) {
 }
 
 function TrangKhoi({ k, goiY = null, onBack, onMoBai, onOnKyNang }) {
+  const cap = useCapGT();
   const ky = KY_KHOI().map(([ma, ...x]) => [ma, ...x, k.bai.filter((o) => o.bai.ma.startsWith(`${k.ma}-${ma}-`))]);
   const co = ky.filter((x) => x[4].length), cho = ky.filter((x) => !x[4].length);
   return (
     <div className="grid gap-4">
       <button type="button" onClick={onBack} className={`${nutPhu} justify-self-start`}><ChevronLeft size={17} /> {tr("Giáo trình", "Parcours", "Course")}</button>
       <DaiDauTrang kieu="gt_cd9" gon cam={null} nhan={k.ten} tieuDe={tenVi(k)}>
-        <p className="m-0 max-w-xl text-sm font-semibold">{tr("Luyện theo từng dạng bài của đề DELF A1. Bạn chọn kỹ năng nào trước cũng được; học xong các bài của một kỹ năng thì làm bài đo.",
-          "Entraînez-vous par type d'exercice du DELF A1. Commencez par la compétence de votre choix, puis mesurez-vous.", "Practise each DELF A1 task type. Start with any skill, then take its timed test.")}</p>
+        <p className="m-0 max-w-xl text-sm font-semibold">{tr(`Luyện theo từng dạng bài của đề DELF ${cap}. Bạn chọn kỹ năng nào trước cũng được; học xong các bài của một kỹ năng thì làm bài đo.`,
+          `Entraînez-vous par type d'exercice du DELF ${cap}. Commencez par la compétence de votre choix, puis mesurez-vous.`, `Practise each DELF ${cap} task type. Start with any skill, then take its timed test.`)}</p>
       </DaiDauTrang>
       {k.tt !== "mo" && (
         <p className="m-0 flex items-center gap-2.5 rounded-2xl bg-warn-soft p-4 text-sm text-ink"><Lock size={17} className="shrink-0 text-warn" />
@@ -750,7 +779,7 @@ function TrangKhoi({ k, goiY = null, onBack, onMoBai, onOnKyNang }) {
           <OMau mau={MAU_O.xanh} Icon={Layers} className="h-11 w-11 shrink-0 [&>svg]:h-5 [&>svg]:w-5" />
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-extrabold text-ink">{tr("Ôn theo kỹ năng", "Révision par compétence", "Practise by skill")}</span>
-            <span className="block text-xs text-soft">{tr("Muốn luyện thêm: các bài A1 xếp theo từng kỹ năng nhỏ.", "Pour aller plus loin : les exercices A1 classés par compétence.", "For more practice: A1 exercises sorted by skill.")}</span>
+            <span className="block text-xs text-soft">{tr(`Muốn luyện thêm: các bài ${cap} xếp theo từng kỹ năng nhỏ.`, `Pour aller plus loin : les exercices ${cap} classés par compétence.`, `For more practice: ${cap} exercises sorted by skill.`)}</span>
           </span>
           <ArrowRight size={17} className="shrink-0 text-primary" />
         </button>
@@ -760,6 +789,7 @@ function TrangKhoi({ k, goiY = null, onBack, onMoBai, onOnKyNang }) {
 }
 
 function TrangBai({ o, hist, du, doiTuong, chuDe, soCd, luu, onBack, onMoBai, onDaDoc, onLuuTuDanhGia, onTiep }) {
+  const cap = useCapGT();
   const [dangGhi, setDangGhi] = useState(false);
   const [moPhieu, setMoPhieu] = useState(false);
   // Bài « Phiếu tổng kết » của chủ đề: tải bản PDF, kèm chứng nhận khi đã xong cả chủ đề (PhieuTongKet.jsx).
@@ -901,7 +931,7 @@ function TrangBai({ o, hist, du, doiTuong, chuDe, soCd, luu, onBack, onMoBai, on
   /* Portal ra body: khung giáo trình nằm trong phần tử có transform (framer-motion) nên `fixed` bị kẹt trong thẻ. */
   return createPortal(
     <ManDoc ex={{ id: `gt:${o.bai.ma}`, title: o.bai.ten }} luu={luu} motTrang tenPhan="" giuaChan={giuaChan}
-      tieuDeGiua={chuDe?.cd?.ten ?? tr("Giáo trình A1", "Parcours A1", "A1 course")}
+      tieuDeGiua={chuDe?.cd?.ten ?? tr(`Giáo trình ${cap}`, `Parcours ${cap}`, `${cap} course`)}
       onThoat={onBack} moTaThoat={tr("Về giáo trình. Bài đã học vẫn được lưu.", "Retour au parcours. Votre progression est gardée.", "Back to the course. Your progress is kept.")}
       nutPhai={nutTiep} deTrai={<>
         {laLuyenDe && <MetaLuyenDe ten={o.bai.ten} />}
@@ -964,14 +994,18 @@ function MeoLeon({ k }) {
   );
 }
 
-export default function GiaoTrinhA1({ gt = GIAO_TRINH_A1, exercises, hist, biKhoa, laVip, onMoBai, duLieu, kiemTraThi, onOnKyNang = null }) {
+export default function GiaoTrinhA1({ gt = GIAO_TRINH_A1, ...p }) {
+  return <CapGT.Provider value={gt.cap}><ManGiaoTrinh key={gt.cap} gt={gt} {...p} /></CapGT.Provider>;
+}
+
+function ManGiaoTrinh({ gt, exercises, hist, biKhoa, laVip, onMoBai, duLieu, kiemTraThi, onMoCap = null, onOnKyNang = null }) {
   const [du, setDu] = useState(duLieu || null);
   const [loiDoc, setLoiDoc] = useState(null);
   const [dangLuu, setDangLuu] = useState(false);
   const [loiLuu, setLoiLuu] = useState(false);
   const [doiBan, setDoiBan] = useState(false);
-  const [viTri, setViTri] = useState(() => { try { return JSON.parse(sessionStorage.getItem(KHOA_VI_TRI)) || { trang: "banDo" }; } catch { return { trang: "banDo" }; } });
-  const di = (v) => { setViTri(v); try { sessionStorage.setItem(KHOA_VI_TRI, JSON.stringify(v)); } catch { /* bỏ qua */ } };
+  const [viTri, setViTri] = useState(() => { try { return JSON.parse(sessionStorage.getItem(khoaViTri(gt.cap))) || { trang: "banDo" }; } catch { return { trang: "banDo" }; } });
+  const di = (v) => { setViTri(v); try { sessionStorage.setItem(khoaViTri(gt.cap), JSON.stringify(v)); } catch { /* bỏ qua */ } };
   const dieuHuong = useNavigate();
   /* Bấm mục còn khoá (19/12): thông báo nổi ở đáy màn, rung nhẹ, gọi tên bài phải học trước. Trước đây
      dải cảnh báo nằm ở đầu trang nên học sinh đang cuộn ở Chặng 1 không thấy gì. */
@@ -1012,6 +1046,16 @@ export default function GiaoTrinhA1({ gt = GIAO_TRINH_A1, exercises, hist, biKho
   const xl = r?.phan0.bai.find((o) => o.bai.loai === "xepLop");
   const canGhiBatDau = !!(xl?.xong && du?.hocVien && !du.hocVien.bat_dau_tu);
 
+  /* A2: hổng nền A1 thì gợi ý ôn (không chặn). */
+  const [nenA1, setNenA1] = useState(duLieu?.nenA1 ?? null);
+  const exXl = gt.cap === "A2" && du?.hocVien?.bat_dau_tu === "a2-cd1" ? xl?.baiTap[0]?.id : null;
+  useEffect(() => {
+    if (duLieu || !exXl) return undefined;
+    let con = true;
+    docNenA1(exXl).then((n) => { if (con) setNenA1(n); });
+    return () => { con = false; };
+  }, [duLieu, exXl]);
+
   /* « Bài tiếp theo » từ màn kết quả (diTiepGiaoTrinh): bài ngay sau trong giáo trình (baiKeSau). */
   useEffect(() => {
     if (viTri.trang !== "tiep" || !r) return;
@@ -1022,7 +1066,7 @@ export default function GiaoTrinhA1({ gt = GIAO_TRINH_A1, exercises, hist, biKho
   useEffect(() => {
     if (!canGhiBatDau) return;
     const ex = xl.baiTap[0];
-    const batDau = batDauTuDiem(ex ? tiLe(hist[ex.id]) : null);
+    const batDau = batDauTuDiem(ex ? tiLe(hist[ex.id]) : null, gt.cap);
     const ghi = duLieu ? Promise.resolve({ bat_dau_tu: batDau }) : datBatDau(gt.cap, batDau);
     ghi.then((h) => setDu((d) => ({ ...d, hocVien: { ...d.hocVien, bat_dau_tu: h.bat_dau_tu } }))).catch(() => {});
   }, [canGhiBatDau]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -1075,7 +1119,7 @@ export default function GiaoTrinhA1({ gt = GIAO_TRINH_A1, exercises, hist, biKho
     di({ trang: "bai", ma: r.hienTai.bai.ma, tu: r.hienTai.noi.chuDe || null });
     khungCuon().scrollTo({ top: 0, behavior: "smooth" });
   };
-  const propBanDo = { r, doiTuong, onDoiDoiTuong: () => setDoiBan(true), onMoChuDe: moChuDe, onMoBai: moBai, onMoKhoi: (k) => di({ trang: "khoi", ma: k.ma }), onOnKyNang, onThiThu: () => dieuHuong("/etudiant/examen") };
+  const propBanDo = { r, onOnA1: onMoCap && nenOnA1(gt.cap, du.hocVien?.bat_dau_tu, nenA1) ? () => onMoCap("A1") : null, doiTuong, onDoiDoiTuong: () => setDoiBan(true), onMoChuDe: moChuDe, onMoBai: moBai, onMoKhoi: (k) => di({ trang: "khoi", ma: k.ma }), onOnKyNang, onThiThu: () => dieuHuong("/etudiant/examen") };
 
   let noiDung;
   if (viTri.trang === "chuDe" && timChuDe(viTri.ma)) {

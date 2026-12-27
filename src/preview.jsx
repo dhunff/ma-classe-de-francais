@@ -675,6 +675,9 @@ import GiaoTrinhA1 from "./screens/giaoTrinh/GiaoTrinhA1.jsx";
 import { MungXongA1 } from "./screens/giaoTrinh/ChungNhanA1.jsx";
 import { GIAO_TRINH_A1 } from "./content/giaoTrinh/a1/index.js";
 import { NoiDungGT } from "./screens/giaoTrinh/KhoiGiaoTrinh.jsx";
+import { GIAO_TRINH_A2, moiBai as moiBaiA2 } from "./content/giaoTrinh/a2/index.js";
+import { locKhoiTheoBan } from "./shared/locBan.js";
+import { CapGT } from "./screens/giaoTrinh/capGT.js";
 import { KHOI_CD1 } from "./content/giaoTrinh/a1/docCd1.js";
 import { KHOI_CD2 } from "./content/giaoTrinh/a1/docCd2.js";
 import { KHOI_CD3 } from "./content/giaoTrinh/a1/docCd3.js";
@@ -1747,9 +1750,11 @@ function gtThu() {
 }
 /* Xem thẳng phần đọc của một bài, không qua khoá tiến trình (bài từ vựng có tranh Gemini 17/12). */
 function BaiDocThu() {
-  const [ma, setMa] = useState("a1-cd2-tv-vat-nuoi");
+  const [ma, setMa] = useState(() => new URLSearchParams(window.location.search).get("bai") || "a1-cd2-tv-vat-nuoi");
+  const [jr, setJr] = useState(false);
   const cd = Number(ma.slice(5, 6));
-  const khoi = KHOI_KT2[ma] || KHOI_KT3[ma] || ({ 1: KHOI_CD1, 2: KHOI_CD2, 3: KHOI_CD3, 4: KHOI_CD4, 5: KHOI_CD5, 6: KHOI_CD6, 7: KHOI_CD7, 8: KHOI_CD8, 9: KHOI_CD9 })[cd][ma] || [];
+  const a2 = ma.startsWith("a2-") ? moiBaiA2().find((b) => b.ma === ma) : null, dt = jr ? "JR" : "TP";
+  const khoi = a2 ? locKhoiTheoBan(a2.khoi.filter((k) => !k.doiTuong || k.doiTuong === dt), dt).khoi : KHOI_KT2[ma] || KHOI_KT3[ma] || ({ 1: KHOI_CD1, 2: KHOI_CD2, 3: KHOI_CD3, 4: KHOI_CD4, 5: KHOI_CD5, 6: KHOI_CD6, 7: KHOI_CD7, 8: KHOI_CD8, 9: KHOI_CD9 })[cd]?.[ma] || [];
   const ds = [
     ["a1-cd2-tv-vat-nuoi", "TV vật nuôi"], ["a1-cd4-tv-rau-qua", "TV rau quả"],
     ["a1-cd4-tv-do-uong", "TV đồ uống"], ["a1-cd5-tv-phuong-tien", "TV phương tiện"],
@@ -1764,7 +1769,39 @@ function BaiDocThu() {
       <div className="mb-3 flex flex-wrap gap-3 text-sm font-bold text-ink">
         {ds.map(([m, t]) => <label key={m} className="flex items-center gap-1.5"><input type="radio" checked={ma === m} onChange={() => setMa(m)} /> {t}</label>)}
       </div>
-      <div className="grid gap-4"><NoiDungGT khoi={khoi} ma={ma} tuVung={/-tv-/.test(ma)} /></div>
+      {/* 27/12: mọi bài Giáo trình A2 trong một danh sách; ?bai=a2-cd1-np-tinh-tu mở thẳng một bài. */}
+      <div className="mb-3 flex flex-wrap items-center gap-3 text-sm font-bold text-ink">
+        <label className="flex items-center gap-1.5">Bài A2 <select className="w-56 min-w-0" value={a2 ? ma : ""} onChange={(e) => setMa(e.target.value || "a1-cd2-tv-vat-nuoi")}>
+          <option value="">(đang xem A1)</option>
+          {moiBaiA2().filter((b) => b.khoi.length).map((b) => <option key={b.ma} value={b.ma}>{b.ma} {b.ten}</option>)}
+        </select></label>
+        <label className="flex items-center gap-1.5"><input type="checkbox" checked={jr} onChange={(e) => setJr(e.target.checked)} /> Junior</label>
+      </div>
+      <CapGT.Provider value={a2 ? "A2" : "A1"}><div className="grid gap-4"><NoiDungGT key={ma + dt} khoi={khoi} ma={ma} tuVung={/-tv-/.test(ma)} /></div></CapGT.Provider>
+    </div>
+  );
+}
+
+/* Giáo trình A2 (27/12): khung thật, bài tập chỉ có tên (id thật) để xem luật mở bài và hộp gợi ý ôn A1. */
+const BT_GT_A2 = moiBaiA2().flatMap((b) => (Array.isArray(b.baiTap) ? b.baiTap : [...b.baiTap.TP, ...b.baiTap.JR])).map((id) => ({ id, level: "A2", title: `Bài tập ${id}`, questions: [{}, {}, {}] }));
+function GiaoTrinhA2Thu() {
+  const [kieu, setKieu] = useState("dang");
+  const [jr, setJr] = useState(false);
+  const [vip, setVip] = useState(false);
+  const p0 = GIAO_TRINH_A2.phan0.bai.map((b) => b.ma), dt = jr ? "JR" : "TP";
+  const du = {
+    chua: { hocVien: null, daDoc: new Set(), tuDanhGia: {} },
+    dang: { hocVien: { doi_tuong: dt, bat_dau_tu: "a2-cd1" }, daDoc: new Set(p0), tuDanhGia: {}, nenA1: 10 },
+    yeu: { hocVien: { doi_tuong: dt, bat_dau_tu: "a2-cd1" }, daDoc: new Set(p0), tuDanhGia: {}, nenA1: 5 },
+  }[kieu];
+  return (
+    <div className="mx-auto max-w-5xl p-4">
+      <div className="mb-4 flex flex-wrap gap-3 text-sm font-bold text-ink">
+        {[["chua", "Chưa chọn bản"], ["dang", "Đang học Chủ đề 1"], ["yeu", "Hổng nền A1"]].map(([k, ten]) => <label key={k} className="flex items-center gap-1.5"><input type="radio" checked={kieu === k} onChange={() => { try { sessionStorage.removeItem("mcf-gt-a2"); } catch { /* bỏ qua */ } setKieu(k); }} /> {ten}</label>)}
+        <label className="flex items-center gap-1.5"><input type="checkbox" checked={jr} onChange={(e) => setJr(e.target.checked)} /> Junior</label>
+        <label className="flex items-center gap-1.5"><input type="checkbox" checked={vip} onChange={(e) => setVip(e.target.checked)} /> VIP</label>
+      </div>
+      <GiaoTrinhA1 key={kieu + dt + vip} gt={GIAO_TRINH_A2} exercises={BT_GT_A2} hist={kieu === "chua" ? {} : { gta2p0xl: { best: 14, max: 40, tries: 1, at: 1 }, gta2p01: { best: 5, max: 5, tries: 1, at: 1 }, gta2p02: { best: 5, max: 5, tries: 1, at: 1 } }} biKhoa={() => false} laVip={vip} onMoBai={() => alert("Mở bài tập")} onMoCap={(c) => alert(`Mở giáo trình ${c}`)} duLieu={du} />
     </div>
   );
 }
@@ -1921,6 +1958,7 @@ function Preview() {
     ["/etudiant/ngu-phap", "Học ngữ pháp"],
     ["/etudiant/luyen-cap", "Luyện tập theo trình độ"],
     ["/etudiant/giao-trinh-a1", "Giáo trình DELF A1"],
+    ["/etudiant/giao-trinh-a2", "Giáo trình DELF A2"],
     ["/etudiant/gt-bai-doc", "Giáo trình: phần đọc của bài"],
     ["/admin/theo-doi-thu", "Giáo viên: theo dõi học sinh (31 HS)"],
     ["/admin/soan-bai-thu", "Giáo viên: soạn bài (Builder)"],
@@ -2122,6 +2160,7 @@ function Preview() {
           <Route path="/etudiant/neo" element={<><Controls /><NeoThu /></>} />
           <Route path="/etudiant/luyen-cap" element={<><Controls /><LuyenCapThu /></>} />
           <Route path="/etudiant/giao-trinh-a1" element={<><Controls /><GiaoTrinhThu /></>} />
+          <Route path="/etudiant/giao-trinh-a2" element={<><Controls /><GiaoTrinhA2Thu /></>} />
           <Route path="/etudiant/gt-bai-doc" element={<><Controls /><BaiDocThu /></>} />
           <Route path="/admin/chon-doan" element={<><Controls /><ChonDoanThu /></>} />
           <Route path="/etudiant/ngu-phap" element={<><Controls /><NguPhap /></>} />

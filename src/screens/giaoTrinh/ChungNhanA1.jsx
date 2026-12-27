@@ -5,6 +5,7 @@ import { Download, X, Award, PartyPopper } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { OTenChungNhan, useTenChungNhan } from "./TenChungNhan.jsx";
 import QRCode from "qrcode";
+import { useCapGT } from "./capGT.js";
 
 /* « 68 giờ 30 phút ». Số phút do máy chủ tính (cap_chung_nhan, migration 291). */
 export const dinhGio = (phut) => {
@@ -24,6 +25,7 @@ const POSTER = "/leon/poster-a1.webp";
 
 /* Thẻ chúc mừng trên bản đồ giáo trình. `chuDe`: [{ ma, ten, tenVi }] của mọi chủ đề đã xong. */
 export function MungXongA1({ chuDe, thu }) {
+  const cap = useCapGT();
   const [mo, setMo] = useState(false);
   return (
     <>
@@ -33,7 +35,7 @@ export function MungXongA1({ chuDe, thu }) {
           <img src={POSTER} alt={tr("Léon chúc mừng bạn", "Léon vous félicite", "Léon congratulates you")} className="block h-64 w-full object-cover object-top sm:h-full" />
           <div className="flex flex-col justify-center gap-3 p-5 sm:p-7">
             <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-extrabold"><PartyPopper size={14} />{tr("Hoàn thành giáo trình", "Parcours terminé", "Course completed")}</span>
-            <h2 className="m-0 text-2xl font-extrabold leading-tight sm:text-3xl">{tr("Chúc mừng! Bạn đã xong toàn bộ Giáo trình DELF A1", "Bravo ! Vous avez terminé tout le parcours DELF A1", "Congratulations! You finished the whole DELF A1 course")}</h2>
+            <h2 className="m-0 text-2xl font-extrabold leading-tight sm:text-3xl">{tr(`Chúc mừng! Bạn đã xong toàn bộ Giáo trình DELF ${cap}`, `Bravo ! Vous avez terminé tout le parcours DELF ${cap}`, `Congratulations! You finished the whole DELF ${cap} course`)}</h2>
             <p className="m-0 max-w-lg text-sm text-white/90">{tr("Từ câu chào đầu tiên tới bài kiểm tra cuối cùng, bạn đã đi hết chặng đường. Léon gửi bạn tấm chứng nhận mang tên bạn.", "Du premier bonjour à la dernière évaluation, vous avez fait tout le chemin. Léon vous offre votre certificat.", "From your first hello to the last test, you made it all the way. Léon has a certificate with your name on it.")}</p>
             <button type="button" onClick={() => setMo(true)}
               className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-2xl border-0 bg-white px-5 py-3 font-sans text-sm font-extrabold text-[#1565C0] shadow-lg transition-transform hover:-translate-y-0.5">
@@ -56,20 +58,20 @@ export function MungXongA1({ chuDe, thu }) {
 const gioAnh = (phut) => `${Math.floor(phut / 60)} h ${phut % 60} min`;
 const ngayAnh = () => new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
-function TrangChungNhanA1({ ten, cn, qr }) {
+function TrangChungNhanA1({ cap, ten, cn, qr }) {
   const ngay = ngayAnh();
   return (
     <section className="mcf-pk-trang mcf-cnb">
       <p className="mcf-cnb-logo">FRACILE</p>
-      <p className="mcf-cnb-a1">A1</p>
+      <p className="mcf-cnb-a1">{cap}</p>
       <p className="mcf-cnb-bravo">BRAVO !</p>
       <img className="mcf-cnb-leon" src="/leon/bravo-a1.webp" alt="" />
       <div className="mcf-cnb-to">
         <p className="mcf-cnb-tieu">Certificate</p>
-        <p className="mcf-cnb-phu">DELF A1 course completed</p>
+        <p className="mcf-cnb-phu">DELF {cap} course completed</p>
         <p className="mcf-cnb-xac">This certifies that</p>
         <p className="mcf-cnb-ten">{ten || " "}</p>
-        <p className="mcf-cnb-xac lon">has successfully completed the full A1 French course at Fracile.</p>
+        <p className="mcf-cnb-xac lon">has successfully completed the full {cap} French course at Fracile.</p>
         <p className="mcf-cnb-bravo2" lang="fr">Bravo pour tes progrès !</p>
         <div className="mcf-cnb-chan">
           <div className="mcf-cnb-tt">
@@ -92,9 +94,10 @@ function TrangChungNhanA1({ ten, cn, qr }) {
 }
 
 export default function ChungNhanA1({ chuDe, onDong, thu }) {
+  const cap = useCapGT();
   /* Tên chốt một lần ở máy chủ, cùng lúc nhận mã và giờ học (trang tra cứu hiện đúng tên này).
      `thu` (chỉ preview.jsx) thay lời gọi máy chủ. */
-  const q = useTenChungNhan("A1", !!thu);
+  const q = useTenChungNhan(cap, !!thu);
   const ten = q.tenIn;
   const cn = thu ? (q.daChot ? thu : null) : q.cn;
   const [qr, setQr] = useState(null);
@@ -119,18 +122,18 @@ export default function ChungNhanA1({ chuDe, onDong, thu }) {
   }, [onDong]);
   const taiPdf = () => {
     const cu = document.title;
-    document.title = `FRACILE - Chung nhan Giao trinh DELF A1${ten ? ` - ${ten}` : ""}`;
+    document.title = `FRACILE - Chung nhan Giao trinh DELF ${cap}${ten ? ` - ${ten}` : ""}`;
     const traLai = () => { document.title = cu; window.removeEventListener("afterprint", traLai); };
     window.addEventListener("afterprint", traLai);
     window.print();
   };
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={tr("Chứng nhận Giáo trình A1", "Certificat du parcours A1", "A1 course certificate")}
+    <div role="dialog" aria-modal="true" aria-label={tr(`Chứng nhận Giáo trình ${cap}`, `Certificat du parcours ${cap}`, `${cap} course certificate`)}
       className="mcf-in-phieu mcf-float fixed inset-0 z-[9999] flex flex-col items-center gap-3 overflow-y-auto bg-ink/60 p-3 sm:p-6">
       <div className="mcf-phieu-nut w-full max-w-3xl rounded-3xl bg-surface p-4 shadow-xl">
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
-            <p className="m-0 text-base font-extrabold text-ink">{tr("Chứng nhận hoàn thành Giáo trình DELF A1", "Certificat du parcours DELF A1", "DELF A1 course certificate")}</p>
+            <p className="m-0 text-base font-extrabold text-ink">{tr(`Chứng nhận hoàn thành Giáo trình DELF ${cap}`, `Certificat du parcours DELF ${cap}`, `DELF ${cap} course certificate`)}</p>
             <p className="m-0 mt-0.5 text-sm text-soft">{tr("Bấm « Tải PDF » rồi chọn « Lưu dưới dạng PDF » ở ô máy in.", "Cliquez « Télécharger » puis choisissez « Enregistrer au format PDF ».", "Click « Download PDF » then choose « Save as PDF ».")}</p>
           </div>
           <button type="button" onClick={onDong} aria-label={tr("Đóng", "Fermer", "Close")}
@@ -146,7 +149,7 @@ export default function ChungNhanA1({ chuDe, onDong, thu }) {
       </div>
       <div ref={khungRef} className="mcf-phieu-khung w-full max-w-3xl">
         <div className="mcf-phieu-giay" style={{ zoom }}>
-          <TrangChungNhanA1 ten={ten} cn={cn} qr={qr} />
+          <TrangChungNhanA1 cap={cap} ten={ten} cn={cn} qr={qr} />
         </div>
       </div>
     </div>,

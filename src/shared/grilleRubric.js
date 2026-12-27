@@ -172,7 +172,7 @@ export function grilleToRubric(level) {
   return {
     schema_version: 1,
     level,
-    official: !g.adapted,   // A1/A2 là bản phỏng theo — nói ra, đừng để tưởng là chính thức
+    official: !g.adapted,   // bản phỏng theo (nay chỉ còn C1) thì nói ra, đừng để tưởng là chính thức
     adapted: !!g.adapted,
     total: criteria.reduce((n, c) => n + c.max_score, 0),
     min_words: g.minWords ?? null,

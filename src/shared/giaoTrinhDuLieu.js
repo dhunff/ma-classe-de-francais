@@ -2,6 +2,7 @@
  * với máy chủ. Mọi hàm ghi đối chiếu dòng máy chủ TRẢ VỀ trước khi báo xong (bài học 091: một lệnh ghi
  * « không lỗi » chưa chứng minh đã lưu). */
 import { supabase } from "../storageShim.js";
+import { demNenA1 } from "./tienTrinhGiaoTrinh.js";
 
 /* { hocVien: { doi_tuong, bat_dau_tu } | null, daDoc: Set<ma>, tuDanhGia: { ma: muc } } ; ném lỗi khi
    không đọc được (giao diện hiện trạng thái lỗi, không đoán). */
@@ -43,6 +44,21 @@ export async function docDiemViet(ids) {
     }
     return kq;
   } catch { return {}; }
+}
+
+/* Bài xếp lớp A2 mở đầu bằng 12 câu nền A1 (27/12): số câu đúng ở LẦN NỘP ĐẦU, để gợi ý ôn A1.
+   Không đọc được thì null (không gợi ý), đừng coi là 0. */
+export async function docNenA1(exId) {
+  try {
+    const { data: s } = await supabase.auth.getSession();
+    const uid = s?.session?.user?.id;
+    if (!uid) return null;
+    const { data, error } = await supabase.from("attempts").select("id, answers(question_id, correct)")
+      .eq("user_id", uid).eq("exercise_id", exId).not("finished_at", "is", null)
+      .order("finished_at", { ascending: true }).order("id").limit(1);
+    if (error || !data?.length || !data[0].answers?.length) return null;
+    return demNenA1(exId, data[0].answers);
+  } catch { return null; }
 }
 
 const rpc = async (ten, thamSo) => {

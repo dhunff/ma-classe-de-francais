@@ -272,5 +272,49 @@ ca("mọi chỗ đọc bằng giọng trình duyệt đi qua chuoiDoc", (() => {
   ca("ô danh mục: viết liền không dấu thì không nhận", tachDanhMuc("grand(e) cao • petit(e) thấp • mince thon thả") === null);
 }
 
+/* ── Giáo trình A2 (27/12, docs/khung-giao-trinh-A2.md): khung, nội dung, xếp lớp. Chủ đề chưa soạn thì `bai: []`. ── */
+{
+  const { GIAO_TRINH_A2, moiBai: moiBaiA2, MO_GIAO_TRINH_A2 } = await import("../src/content/giaoTrinh/a2/index.js");
+  const { demNenA1, nenOnA1 } = await import("../src/shared/tienTrinhGiaoTrinh.js");
+  const { dichDe } = await import("../src/content/dichDe.js");
+  const { CAP_A2 } = await import("../src/content/dichDeA2.js");
+  const ds = moiBaiA2(), khoi = ds.flatMap((b) => b.khoi.map((k) => ({ b, k }))), chuDe = GIAO_TRINH_A2.chang.flatMap((c) => c.chuDe);
+  const chu = JSON.stringify(GIAO_TRINH_A2);
+  ca("A2: mã bài đúng dạng, không trùng", new Set(ds.map((x) => x.ma)).size === ds.length && ds.every((x) => /^a2-[a-z0-9-]+$/.test(x.ma)));
+  ca("A2: nhóm, loại, đối tượng hợp lệ", ds.every((x) => ["hoc", "luyenDe", "tongKet"].includes(x.nhom) && (!x.loai || ["kiemTra", "xepLop"].includes(x.loai)) && [null, undefined, "TP", "JR"].includes(x.doiTuong)));
+  ca("A2: một bài xếp lớp, chín chủ đề theo thứ tự, chặng nào cũng có kiểm tra", GIAO_TRINH_A2.phan0.bai.filter((x) => x.loai === "xepLop").length === 1 && chuDe.map((c) => c.ma).join() === [1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => `a2-cd${i}`).join() && GIAO_TRINH_A2.chang.every((c) => c.kiemTra?.loai === "kiemTra"));
+  ca("A2: chủ đề đã soạn có đúng một bài kiểm tra, có tự đánh giá và phiếu tổng kết", chuDe.filter((c) => c.bai.length).every((c) => c.bai.filter((x) => x.loai === "kiemTra").length === 1 && ["tu-danh-gia", "tong-ket"].every((s) => c.bai.some((x) => x.ma === `${c.ma}-${s}`))));
+  ca("A2: bài nào của chủ đề đã soạn cũng có phần đọc", [...GIAO_TRINH_A2.phan0.bai, ...chuDe.flatMap((c) => c.bai)].every((b) => b.loai === "xepLop" || b.khoi.length > 0));
+  ca("A2: không « — », không chỗ dành cho người soạn", !/—|\[HÌNH|\[AUDIO|CẦN KIỂM TRA/.test(chu));
+  ca("A2: khối đúng loại, đối tượng hợp lệ, không đè đối tượng của bài", khoi.every(({ b, k }) => LOAI_KHOI.includes(k.loai) && [undefined, "TP", "JR"].includes(k.doiTuong) && (!b.doiTuong || !k.doiTuong || b.doiTuong === k.doiTuong)));
+  ca("A2: hội thoại có lượt lời, bảng có hàng và đủ cột", khoi.every(({ k }) => (k.loai !== "hoiThoai" || k.luot.length > 0) && (k.loai !== "bang" || (k.hang.length > 0 && k.hang.every((h) => h.length === k.cot.length)))));
+  ca("A2: lọc theo bản thì hết nhãn [TP], [JR]", ["TP", "JR"].every((dt) => ds.every((b) => !/\[(TP|JR)\]/.test(JSON.stringify(locKhoiTheoBan(b.khoi.filter((k) => !k.doiTuong || k.doiTuong === dt), dt).khoi)))));
+  ca("A2: hai bản đều đi hết Chủ đề 1 có bài Nói, Nghe, Đọc", ["TP", "JR"].every((dt) => ["a2-cd1-giao-tiep", "a2-cd1-doc-hieu", "a2-cd1-de-noi-1", "a2-cd1-de-nghe-4", "a2-cd1-kiem-tra"].every((m) => idBaiTap(ds.find((x) => x.ma === m), dt).length > 0)));
+  const sql = fs.readdirSync("supabase/migrations").filter((f) => f.endsWith(".sql")).map((f) => fs.readFileSync(`supabase/migrations/${f}`, "utf8")).join("\n");
+  const idBai = (x) => [...new Set([...idBaiTap(x, "TP"), ...idBaiTap(x, "JR")])], ids = ds.flatMap(idBai);
+  const vai = khoi.filter(({ k }) => k.loai === "dongVaiAI").map(({ k }) => k.id);
+  const thieu = [...ids, ...vai].filter((id) => !sql.includes(`values ('${id}', 'assignment'`));
+  ca(`A2: bài tập và thẻ đóng vai có thật trong migration${thieu.length ? " (thiếu: " + thieu.join(", ") + ")" : ""}`, ids.length > 0 && !thieu.length);
+  ca("A2: một bài tập không nằm ở hai bài học", new Set(ids).size === ids.length);
+  ca("A2: bài xếp lớp có đúng 40 câu trong migration", (sql.match(/\('gta2p0xlq\d\d', 'gta2p0xl'/g) || []).length === 40);
+  ca("A2: lời dẫn nào cũng có bản dịch", CAP_A2.length > 0 && CAP_A2.every(([fr]) => !!dichDe(`<p>${fr}</p>`)));
+  ca("A2: bảng quy đổi xếp lớp vào đầu một chặng", [[0, "a2-cd1"], [18, "a2-cd1"], [19, "a2-cd4"], [27, "a2-cd4"], [28, "a2-cd7"], [34, "a2-cd7"], [35, "khoi"], [40, "khoi"]].every(([d, m]) => batDauTuDiem(d / 40, "A2") === m) && batDauTuDiem(null, "A2") === "a2-cd1");
+  const tl = Array.from({ length: 40 }, (_, i) => ({ question_id: `gta2p0xlq${String(i + 1).padStart(2, "0")}`, correct: i < 5 || i >= 12 }));
+  ca("A2: đếm nền A1 chỉ trong 12 câu đầu, từ 6 trở xuống mới gợi ý ôn, không đọc được thì im", demNenA1("gta2p0xl", tl) === 5 && nenOnA1("A2", "a2-cd1", 6) && !nenOnA1("A2", "a2-cd1", 7) && !nenOnA1("A2", "a2-cd4", 3) && !nenOnA1("A2", "a2-cd1", null) && !nenOnA1("A1", "a1-cd1", 0));
+  /* Không ngõ cụt: học lần lượt bài đang chờ thì phải đi hết những gì đã soạn, ở cả hai bản. */
+  for (const dt of ["TP", "JR"]) {
+    const ex = ids.map((id) => ({ id })), hist = {}, daDoc = new Set(), qua = [];
+    for (let i = 0; i < 200; i++) {
+      const h = tienTrinhGiaoTrinh(GIAO_TRINH_A2, { exercises: ex, hist, daDoc, doiTuong: dt, batDauTu: "a2-cd1", kiemTraThi: {}, biKhoa: () => false, laVip: false }).hienTai;
+      if (!h || qua.includes(h.bai.ma)) break;
+      qua.push(h.bai.ma); daDoc.add(h.bai.ma); for (const id of idBaiTap(h.bai, dt)) hist[id] = { best: 9, max: 10, tries: 1, at: i + 1 };
+    }
+    const can = chuDe[0].bai.filter((b) => !b.doiTuong || b.doiTuong === dt).map((b) => b.ma), sot = can.filter((m) => !qua.includes(m));
+    ca(`A2 ${dt}: đi hết Chủ đề 1 không ngõ cụt${sot.length ? " (sót: " + sot.join(", ") + ")" : ""}`, can.length > 10 && !sot.length);
+  }
+  ca("A2: cờ phát hành là boolean, màn Luyện thi đọc cờ", typeof MO_GIAO_TRINH_A2 === "boolean" && /A2: MO_GIAO_TRINH_A2/.test(fs.readFileSync("src/screens/practice/LuyenTheoCap.jsx", "utf8")));
+  ca("A2: chưa soạn xong Chặng 1 thì chưa mở cho học sinh", !MO_GIAO_TRINH_A2 || (GIAO_TRINH_A2.chang[0].chuDe.every((c) => c.bai.length) && idBai(GIAO_TRINH_A2.chang[0].kiemTra).length > 0));
+}
+
 console.log(`check:giaotrinh: ${dau} đạt, ${rot} rớt`);
 process.exit(rot ? 1 : 0);

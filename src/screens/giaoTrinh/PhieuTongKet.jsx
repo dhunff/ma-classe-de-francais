@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Download, X, Award, Lock } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
+import { capCuaMa } from "./capGT.js";
 import { OTenChungNhan, useTenChungNhan } from "./TenChungNhan.jsx";
 
 /* Phiếu tổng kết in thành PDF (10/12/2026, chủ dự án: « phiếu này cho học sinh, làm bản pdf đẹp, có chứng
@@ -20,10 +21,11 @@ const RONG_A4 = 794;   // 210 mm ở 96 dpi: khung xem trước co tờ giấy t
 const tachY = (o) => String(o ?? "").split(/\s*•\s*/).map((s) => s.trim()).filter(Boolean);
 
 function DauTrang({ soCd, cd }) {
+  const cap = capCuaMa(cd.ma);
   return (
     <div className="mcf-pk-dau">
       <div className="mcf-pk-logo"><img src="/logo-fracile.webp" alt="" width={34} height={34} />FRACILE</div>
-      <p className="mcf-pk-nhan">{tr(`Giáo trình DELF A1 · Chủ đề ${soCd}`, `Parcours DELF A1 · Thème ${soCd}`, `DELF A1 course · Topic ${soCd}`)}</p>
+      <p className="mcf-pk-nhan">{tr(`Giáo trình DELF ${cap} · Chủ đề ${soCd}`, `Parcours DELF ${cap} · Thème ${soCd}`, `DELF ${cap} course · Topic ${soCd}`)}</p>
       <h1 lang="fr">{cd.ten}</h1>
       {cd.tenVi && <p className="mcf-pk-phu">{cd.tenVi}</p>}
     </div>
@@ -65,6 +67,7 @@ function TrangPhieu({ soCd, cd, khoi, ten, ngay }) {
 }
 
 function TrangChungNhan({ soCd, cd, ten, ngay, dsBai }) {
+  const cap = capCuaMa(cd.ma);
   return (
     <section className="mcf-pk-trang mcf-pk-cn">
       <div className="mcf-pk-cn-khung" />
@@ -76,7 +79,7 @@ function TrangChungNhan({ soCd, cd, ten, ngay, dsBai }) {
         <div className="mcf-pk-gach" />
         <p className="mcf-pk-cn-xac">{tr("Chứng nhận rằng", "Ce certificat atteste que", "This certifies that")}</p>
         <p className="mcf-pk-cn-ten">{ten || " "}</p>
-        <p className="mcf-pk-cn-xac">{tr(`đã hoàn thành đầy đủ Chủ đề ${soCd} của Giáo trình DELF A1`, `a terminé l'intégralité du thème ${soCd} du parcours DELF A1`, `has fully completed Topic ${soCd} of the DELF A1 course`)}</p>
+        <p className="mcf-pk-cn-xac">{tr(`đã hoàn thành đầy đủ Chủ đề ${soCd} của Giáo trình DELF ${cap}`, `a terminé l'intégralité du thème ${soCd} du parcours DELF ${cap}`, `has fully completed Topic ${soCd} of the DELF ${cap} course`)}</p>
         <p className="mcf-pk-cn-cd" lang="fr">{cd.ten}</p>
         {cd.tenVi && <p className="mcf-pk-cn-vi">{cd.tenVi}</p>}
         <div className="mcf-pk-cn-ds">

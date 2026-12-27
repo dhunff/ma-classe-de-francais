@@ -26,14 +26,22 @@ export const idBaiTap = (bai, doiTuong) => (Array.isArray(bai.baiTap) ? bai.baiT
 export const hopDoiTuong = (bai, doiTuong) => !bai.doiTuong || bai.doiTuong === doiTuong;
 
 /* Bảng quy đổi điểm bài xếp lớp (Phần 0, mục 8.6, thang 40) → nơi bắt đầu. Nhận tỉ lệ 0..1. */
-export function batDauTuDiem(tl) {
-  if (tl === null || tl === undefined || Number.isNaN(tl)) return "a1-cd1";
+export function batDauTuDiem(tl, cap = "A1") {
+  if (tl === null || tl === undefined || Number.isNaN(tl)) return `${cap.toLowerCase()}-cd1`;
   const d = Math.round(tl * 40);
+  /* A2 (docs/khung-giao-trinh-A2.md, mục 3): vào đầu một chặng, không vào giữa chặng. */
+  if (cap === "A2") return d <= 18 ? "a2-cd1" : d <= 27 ? "a2-cd4" : d <= 34 ? "a2-cd7" : "khoi";
   if (d <= 20) return "a1-cd1";
   if (d <= 30) return "a1-cd3";
   if (d <= 36) return "a1-cd5";
   return "khoi";
 }
+
+/* 12 câu nền A1 đứng đầu bài xếp lớp A2 (id …q01 đến …q12). Đúng từ 6 câu trở xuống thì nên ôn lại A1. */
+export const NEN_A1 = 12;
+export const demNenA1 = (exId, traLoi) => traLoi.filter((a) => a.correct && String(a.question_id).startsWith(`${exId}q`)
+  && Number(String(a.question_id).slice(exId.length + 1)) <= NEN_A1).length;
+export const nenOnA1 = (cap, batDauTu, dung) => cap === "A2" && batDauTu === "a2-cd1" && dung != null && dung <= 6;
 
 /* Trạng thái riêng một bài học, CHƯA xét vị trí trên đường đi.
    { xong, sapCo, baiTap (đối tượng bài tập đang có), tl (tỉ lệ trung bình hoặc null) } */
@@ -190,7 +198,7 @@ export function baiKeSau(r, ma) {
 }
 
 /* Khối B: gợi ý kỹ năng nên luyện trước (25/12/2026), từ điểm các bài kiểm tra giữa chặng.
-   Kỹ năng đọc từ mã bài tập (gta1kt<chặng><kỹ năng><bản>). Đọc: máy chấm; Nói: điểm nhận xét AI, máy chủ đã
+   Kỹ năng đọc từ mã bài tập (gta<cấp>kt<chặng><kỹ năng><bản>). Đọc: máy chấm; Nói: điểm nhận xét AI, máy chủ đã
    cộng vào `hist`; Viết: `diemViet` { exId: tỉ lệ } đọc riêng từ phiếu chấm AI, vì `hist` không có.
    Mỗi kỹ năng lấy trung bình các chặng có điểm. Cần ít nhất hai kỹ năng có điểm mới so được; chênh dưới
    `CHENH_KY_NANG` thì coi như ngang nhau, không gọi tên kỹ năng nào yếu. Kỹ năng đã học hết bài trong khối
@@ -198,7 +206,7 @@ export function baiKeSau(r, ma) {
    Trả { tt: "goiY" | "deu" | "thieu" | "het", ky, bai, chuaCo: [kỹ năng chưa có điểm] }. */
 export const KY_NANG_DELF = ["nghe", "doc", "viet", "noi"];
 export const CHENH_KY_NANG = 0.05;
-export const kyKiemTra = (id) => /^gta1kt\d(nghe|doc|viet|noi)/.exec(id)?.[1] || null;
+export const kyKiemTra = (id) => /^gta[12]kt\d(nghe|doc|viet|noi)/.exec(id)?.[1] || null;
 export function goiYKyNang(r, hist, diemViet = {}) {
   const gom = Object.fromEntries(KY_NANG_DELF.map((k) => [k, []]));
   for (const c of r.chang) for (const e of c.kiemTra?.baiTap || []) {

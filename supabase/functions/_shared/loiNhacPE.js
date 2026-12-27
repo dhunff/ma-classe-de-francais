@@ -12,7 +12,7 @@ import { bocJSON } from "./goiYPE.js";
 
 export const KY_VONG = {
   A1: "A1 : phrases simples et isolées, vocabulaire élémentaire du quotidien, informations personnelles. Ne pas exiger de connecteurs complexes ; valoriser la communication réussie. Grille officielle de l'exercice 2 : chaque critère vaut 0, 0,5, 2 ou 3 uniquement (non répondu, en dessous de A1, A1, A1+). Manque de matière évaluable : si le texte compte 19 mots ou moins, attribuer 0 à tous les critères de l'exercice 2.",
-  A2: "A2 : phrases simples reliées par et, mais, parce que ; décrire, raconter un événement au passé composé, inviter, remercier, s'excuser.",
+  A2: "A2 : phrases simples reliées par et, mais, parce que ; décrire, raconter un événement au passé composé, inviter, remercier, s'excuser. Grille officielle : chaque exercice vaut 12,5 points, cinq critères à 0, 0,5, 1,5 ou 2,5 chacun (non répondu, en dessous de A2, A2, A2+). Le barème donné additionne les deux exercices, donc chaque critère va de 0 à 5 : note chaque exercice séparément, puis additionne. S'il n'y a qu'un seul exercice dans la copie et dans le sujet, double sa note (0, 1, 3 ou 5). Manque de matière évaluable : un exercice de 29 mots ou moins vaut 0 à tous les critères.",
   B1: "B1 : texte articulé, exprimer et justifier une opinion, raconter une expérience ; passé composé / imparfait, connecteurs courants.",
   B2: "B2 : argumentation structurée et nuancée (introduction, arguments illustrés, conclusion), registre adapté, phrases complexes, vocabulaire précis.",
   C1: "C1 : texte clair, bien structuré, argumentation développée, registre soutenu maîtrisé, grande précision lexicale et syntaxique.",
