@@ -43,7 +43,8 @@ const ghiChuAi = (h, loai) => ({
   tuan: tr(`Lượt của tuần này. Lượt mới mở lúc 0 giờ thứ Hai ${h.moc_moi ? ngay(h.moc_moi) : ""}.`, `Pour cette semaine. Nouveaux essais lundi ${h.moc_moi ? ngay(h.moc_moi) : ""} à minuit.`, `For this week. New uses unlock at midnight on Monday ${h.moc_moi ? ngay(h.moc_moi) : ""}.`),
   ve: tr("Vé đổi bằng XP, dùng khi đã hết lượt miễn phí của tuần. Không hết hạn.", "Tickets obtenus avec vos XP, utilisés après les essais gratuits de la semaine. Sans date limite.", "Tickets bought with XP, used once this week's free uses are gone. They don't expire."),
   ngay: tr("Lượt của hôm nay. Lượt mới mở lúc 0 giờ.", "Pour aujourd'hui. Nouveaux essais à minuit.", "For today. New uses unlock at midnight."),
-  goi_7n: tr("Tính cho cả gói 7 ngày.", "Pour toute la durée de l'offre 7 jours.", "For the whole 7-day plan."),
+  goi_7n: h.goi === "GT_3N" ? tr("Tính cho đợt VIP tặng đang chạy.", "Pour la période VIP offerte en cours.", "For the current gifted VIP period.")
+    : tr("Tính cho cả gói 7 ngày.", "Pour toute la durée de l'offre 7 jours.", "For the whole 7-day plan."),
   cu: tr("Dùng chung cho mọi việc AI trong hôm nay. Lượt mới mở lúc 0 giờ.", "Partagé entre toutes les fonctions IA du jour. Nouveaux essais à minuit.", "Shared by every AI feature today. New uses unlock at midnight."),
 }[h.nguon]);
 

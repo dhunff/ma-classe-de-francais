@@ -43,6 +43,8 @@ import GrilleDelf from './screens/public/GrilleDelf.jsx'
 import LichThiDelf from './screens/public/LichThiDelf.jsx'
 import BangGia from './screens/public/BangGia.jsx'
 import DoiTacGiaoVien from './screens/public/DoiTacGiaoVien.jsx'
+import LoiMoiBan, { DuongDangKy, DuongMoiBan } from './screens/public/LoiMoiBan.jsx'
+import { ghiNhanLoiMoi } from './shared/moiBan.js'
 import { veLopCho, veSauDangNhap } from './shared/veSauDangNhap.js'
 import ExamResults from './screens/student/ExamResults.jsx'
 
@@ -230,6 +232,8 @@ function AppInner() {
       if (sess?.user) {
         setSession(resolveRole(sess.user, accounts));
         /* Ảnh Facebook: chép về kho rồi báo AvatarMenu đổi ngay, không đợi tải lại. */
+        /* Lời mời của bạn học (336). setTimeout: gọi supabase ngay trong hàm báo này có thể tự khoá phiên. */
+        setTimeout(() => ghiNhanLoiMoi(sess.user, (h, ts) => supabase.rpc(h, ts)).then((r) => r && window.dispatchEvent(new CustomEvent("mcf-co-ban-moi"))), 0);
         dongBoAnhFacebook(sess.user, () => loadDanhTinh().then((dt) => dt && baoDanhTinhDoi(dt)).catch(() => {}));
       }
     });
@@ -340,6 +344,7 @@ function AppInner() {
         <NhipTim bat={session?.role === "eleve" && session.vaiThat === "eleve"} />
         <PhienCongKhai.Provider value={session}>
         <BrowserRouter>
+          <LoiMoiBan khach={!session} />
           <Routes>
             {/* Bản thiết kế Soft UI — màn hình độc lập, tự dựng sidebar và
                 chiếm trọn màn hình nên KHÔNG lồng vào shell của AppLayout. */}
@@ -516,6 +521,8 @@ function AppInner() {
             <Route path="/" element={session && new URLSearchParams(window.location.search).get("nguon") === "pwa"
               ? <Navigate to={ROLE_HOME[session.role] || "/login"} replace />
               : <TrangChu lang={lang} langs={LANGS} onLang={setLang} />} />
+            <Route path="/r/:username" element={<DuongMoiBan session={session} />} />
+            <Route path="/register" element={session ? <Navigate to="/login" replace /> : <DuongDangKy />} />
             <Route path="/gioi-thieu" element={<Navigate to="/" replace />} />
             {/* Hai trang pháp lý — công khai, ngoài vỏ app, không cần đăng nhập:
                 người đọc chúng thường là người CHƯA có tài khoản và đang quyết

@@ -81,6 +81,11 @@ export default function FollowingStreakWidget({ t, fixture, bxhFixture }) {
     goiYBan().then(setGoiY);
   };
   useEffect(nap, [fixture]); // eslint-disable-line react-hooks/exhaustive-deps
+  /* Vừa nhận lời mời (336): máy chủ đã nối hai người, nạp lại để thấy nhau ngay. */
+  useEffect(() => {
+    window.addEventListener("mcf-co-ban-moi", nap);
+    return () => window.removeEventListener("mcf-co-ban-moi", nap);
+  }, [fixture]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const bo = async (id) => {
     setDs((x) => (Array.isArray(x) ? x.filter((n) => n.id !== id) : x));

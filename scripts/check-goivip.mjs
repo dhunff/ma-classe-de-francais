@@ -120,7 +120,7 @@ ca("trang thôi hứa khi hết suất", (bg.match(/conHuaSangLap\(\)/g) ?? []).
 const tk = boJs(doc("src/screens/account/GoiVipCuaToi.jsx")), ap = boJs(doc("src/screens/account/AccountPage.jsx")), am = boJs(doc("src/layout/AvatarMenu.jsx"));
 ca("menu ảnh đại diện mở thẳng tab VIP", (am.match(/\/etudiant\/compte\?tab=vip/g) ?? []).length >= 2 && /CAC_TAB = \[[^\]]*"vip"/.test(ap) && ap.includes("<GoiVipCuaToi"));
 const nguon = [...new Set([...hm.matchAll(/v_nguon := '(\w+)'/g)].map((m) => m[1]))];
-ca("đủ chú thích cho mọi nguồn hạn mức", nguon.length === 6 && nguon.every((n) => new RegExp(`\\b${n}: tr\\(`).test(tk)));
+ca("đủ chú thích cho mọi nguồn hạn mức", nguon.length === 6 && nguon.every((n) => new RegExp(`\\b${n}: (?:h\\.goi === "GT_3N" \\? )?tr\\(`).test(tk)));
 
 /* 10. Chữ giá và hạn mức (26/12): FAQ, dải mời, cửa sổ hết lượt, thanh bên đọc danh mục; không còn số của luật cũ. */
 const fq = boJs(doc("src/screens/public/TrangPhapLy.jsx")), hdap = fq.slice(fq.indexOf("const HOI_DAP ="), fq.indexOf("const HOI_DAP_BAN_QUYEN"));

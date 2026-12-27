@@ -2251,6 +2251,7 @@ function ThongBaoThu() {
 
   const gio = (phut) => Date.now() - phut * 60000;
   const day = [
+    { id: "q1", loai: "qua", chuaDoc: true, ts: gio(1), text: "🎁 Bạn và @minhanh vừa nhận được +3 ngày VIP & +100 XP vì đã cùng bắt đầu luyện tập trên FRACILE!" },
     { id: "f1", loai: "follow", chuaDoc: true, ts: gio(2), text: "Nguyễn Minh Anh đã bắt đầu theo dõi bạn.",
       actor: { name: "Nguyễn Minh Anh (giả)", username: "minhanh", avatar: "" } },
     { id: "a1", loai: "annonce", chuaDoc: true, ts: gio(3),

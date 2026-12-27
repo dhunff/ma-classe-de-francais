@@ -83,7 +83,7 @@ ca("nhãn XP trò chơi đúng máy chủ", tro.includes(`least(${XP_CHOI.troCho
 ca("nhãn XP Lộ trình đúng máy chủ", man.includes(`then ${XP_CHOI.tramCuoi} else ${XP_CHOI.tram} end, 'qua_man_lo_trinh'`), man.slice(0, 60));
 const bxh = ham("get_bang_xep_hang"), nhan = ham("_xp_da_nhan");
 ca("xếp hạng tuần cùng số với ví XP", /_xp_da_nhan\(p\.id, public\._dau_tuan_vn\(\)\)/.test(bxh) && /order by t\.tuan desc/.test(bxh));
-ca("mọi nguồn trừ mốc chuỗi tính vào trần", /ly_do <> 'moc_chuoi'/.test(nhan) && !/ly_do in/.test(nhan));
+ca("mọi nguồn trừ mốc chuỗi và quà mời bạn (336) tính vào trần", /ly_do not in \('moc_chuoi', 'gioi_thieu'\)/.test(nhan) && !/ly_do in/.test(nhan));
 const fw = boJs(doc("src/screens/dashboard/FollowingStreakWidget.jsx"));
 ca("tab tuần mở sẵn, máy chủ cũ thì không vẽ số 0", /useState\("tuan"\)/.test(fw) && /Number\.isInteger\(n\.tuan\)/.test(fw));
 ca("nhãn XP mở bảng, không nhảy trang", !/<Link|title=/.test(boJs(doc("src/layout/XPBadge.jsx"))) && /tour-xp-badge/.test(doc("src/layout/XPBadge.jsx")));

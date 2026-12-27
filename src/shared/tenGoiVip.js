@@ -7,6 +7,7 @@ export const TEN_GOI = () => ({
   VIP_30D: tr("VIP Luyện Tập (30 Ngày)", "VIP Entraînement (30 jours)", "VIP Practice (30 days)"),
   VIP_90D: tr("VIP Mùa Thi (90 Ngày)", "VIP Session d'examen (90 jours)", "VIP Exam Season (90 days)"),
   VIP_365D: tr("VIP Cả Năm (365 Ngày)", "VIP Année (365 jours)", "VIP Full Year (365 days)"),
+  GT_3N: tr("VIP quà mời bạn (3 Ngày)", "VIP parrainage (3 jours)", "Invite gift VIP (3 days)"),   // không bán, 336
 });
 
 /* Tên ngắn cho ô chọn gói: [tên, thời hạn]. */

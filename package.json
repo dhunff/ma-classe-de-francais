@@ -27,6 +27,7 @@
     "check:momo": "node scripts/check-momo.mjs",
     "check:goivip": "node scripts/check-goivip.mjs",
     "check:kenhgv": "node scripts/check-kenhgv.mjs",
+    "check:moiban": "node scripts/check-moiban.mjs",
     "check:tiemqua": "node scripts/check-tiemqua.mjs",
     "check:cors": "node scripts/check-cors.mjs",
     "check:hmac": "node scripts/check-hmac.mjs",

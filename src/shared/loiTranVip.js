@@ -5,8 +5,8 @@ import { tr } from "./i18n.jsx";
 export const loiTranVip = (d) => {
   const n = d?.han_muc, viet = d?.loai === "viet";
   if (d?.nguon === "goi_7n") return viet
-    ? tr(`Bạn đã dùng hết ${n} lượt AI chấm bài Viết của gói VIP 7 ngày.`, `Vous avez utilisé les ${n} corrections IA de l'écrit de l'offre 7 jours.`, `You've used all ${n} AI writing reviews of the 7-day plan.`)
-    : tr(`Bạn đã dùng hết ${n} buổi Nói với AI của gói VIP 7 ngày.`, `Vous avez utilisé les ${n} séances d'oral IA de l'offre 7 jours.`, `You've used all ${n} AI speaking sessions of the 7-day plan.`);
+    ? tr(`Bạn đã dùng hết ${n} lượt AI chấm bài Viết của gói VIP đang dùng.`, `Vous avez utilisé les ${n} corrections IA de l'écrit de votre offre VIP en cours.`, `You've used all ${n} AI writing reviews of your current VIP plan.`)
+    : tr(`Bạn đã dùng hết ${n} buổi Nói với AI của gói VIP đang dùng.`, `Vous avez utilisé les ${n} séances d'oral IA de votre offre VIP en cours.`, `You've used all ${n} AI speaking sessions of your current VIP plan.`);
   if (d?.nguon === "ngay") return viet
     ? tr(`Bạn đã dùng hết ${n} lượt AI chấm bài Viết hôm nay. Lượt mới mở lúc 0 giờ.`, `Vous avez utilisé vos ${n} corrections IA de l'écrit du jour. Nouvelles à minuit.`, `You've used today's ${n} AI writing reviews. New ones unlock at midnight.`)
     : tr(`Bạn đã dùng hết ${n} buổi Nói với AI hôm nay. Buổi mới mở lúc 0 giờ.`, `Vous avez utilisé vos ${n} séances d'oral IA du jour. Nouvelles à minuit.`, `You've used today's ${n} AI speaking sessions. New ones unlock at midnight.`);

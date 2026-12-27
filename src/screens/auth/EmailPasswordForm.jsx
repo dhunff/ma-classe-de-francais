@@ -5,6 +5,7 @@ import { signInWithGoogle, signInWithFacebook } from "../../shared/googleAuth.js
 import { useT } from "../../shared/i18n.jsx";
 import { resolveRole } from "../../shared/authRole.js";
 import { veSauDangNhap } from "../../shared/veSauDangNhap.js";
+import { nguoiMoi } from "../../shared/moiBan.js";
 
 /* Form xác thực — ba chế độ dùng chung một khung: đăng nhập, đăng ký, quên
    mật khẩu.
@@ -171,7 +172,7 @@ export default function EmailPasswordForm({ accounts = [], onLogin, mode = "logi
                được, nên ai cũng có thể tự phong mình làm giáo viên. Để trống
                thì resolveRole rơi về "eleve"; giáo viên phải được cấp quyền
                từ Dashboard bằng service role. */
-            data: { name: name.trim() },
+            data: { name: name.trim(), ...(nguoiMoi() ? { ref: nguoiMoi() } : {}) },   // ref: người mời (336), máy chủ tự kiểm lại
             /* Đang mua gói VIP dở (26/12) thì link xác nhận email mang theo gói đã chọn. */
             emailRedirectTo: `${window.location.origin}/login${veSauDangNhap(window.location.search) ? window.location.search : ""}`,
           },
