@@ -117,7 +117,7 @@ export function Ngan({ tieuDe, phu, onDong, rong = "max-w-3xl", chan, children }
 }
 
 /* Mã QR vẽ ngay trên máy, luôn đen trên trắng để máy chiếu và điện thoại quét được cả ở bản tối. */
-export function MaQR({ url, className = "h-40 w-40" }) {
+export function MaQR({ url, nhan, className = "h-40 w-40" }) {
   const [svg, setSvg] = useState("");
   useEffect(() => {
     let con = true;
@@ -125,5 +125,5 @@ export function MaQR({ url, className = "h-40 w-40" }) {
     return () => { con = false; };
   }, [url]);
   if (svg === null) return <p className="m-0 text-sm text-soft">{tr("Không vẽ được mã QR. Hãy dùng link mời.", "QR indisponible, utilisez le lien.", "Couldn't draw the QR code. Use the link.")}</p>;
-  return <div role="img" aria-label={tr("Mã QR mời vào lớp", "QR code d'invitation", "Class invite QR code")} className={`shrink-0 overflow-hidden rounded-2xl bg-white p-2 [&>svg]:block [&>svg]:h-full [&>svg]:w-full ${className}`} dangerouslySetInnerHTML={{ __html: svg }} />;
+  return <div role="img" aria-label={nhan ?? tr("Mã QR mời vào lớp", "QR code d'invitation", "Class invite QR code")} className={`shrink-0 overflow-hidden rounded-2xl bg-white p-2 [&>svg]:block [&>svg]:h-full [&>svg]:w-full ${className}`} dangerouslySetInnerHTML={{ __html: svg }} />;
 }

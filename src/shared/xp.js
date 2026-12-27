@@ -1,4 +1,5 @@
 import { supabase } from "../storageShim.js";
+import { tr } from "./i18n.jsx";
 
 /* XP + theo dõi — mọi phép tính ở máy chủ (migration 101).
  *
@@ -70,6 +71,16 @@ export async function deoQua(cho, ma) {
     if (data.ok) baoDeoDoi();
     return data;
   } catch { return { ok: false, loi: "mang" }; }
+}
+
+/* Mời bạn học (336): link riêng, ngày VIP đã nhận, bạn đã mời. Hỏng thì { ok: false, thongBao }. */
+export async function docMoiBan() {
+  const hong = { ok: false, thongBao: tr("Chưa đọc được link mời. Kiểm tra mạng rồi thử lại.", "Lien de parrainage indisponible. Vérifiez la connexion.", "Couldn't load your invite link. Check your connection.") };
+  try {
+    const { data, error } = await supabase.rpc("get_my_referral_summary");
+    if (error) return hong;
+    return data ?? { ok: false, thongBao: tr("Link mời chỉ dành cho tài khoản học viên.", "Le parrainage est réservé aux comptes élèves.", "Invite links are for student accounts only.") };
+  } catch { return hong; }
 }
 
 /* Khung, danh hiệu, tổng XP của mình. Đọc RIÊNG khỏi loadDanhTinh: thiếu cột thì chỉ mất khung, không mất tên. */

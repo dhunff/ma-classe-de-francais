@@ -1,7 +1,7 @@
 import { coBaiNoi } from "../../shared/baiNoi.js";
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ShieldCheck, Trophy, Clock, MessageSquare, ClipboardCheck, PenLine, ArrowLeft, SearchCheck, RotateCcw, ChevronDown, ChevronUp, LayoutGrid, Grid3x3, CalendarCheck, Medal, Target, EyeOff } from "lucide-react";
+import { ShieldCheck, Trophy, Clock, MessageSquare, ClipboardCheck, PenLine, ArrowLeft, SearchCheck, RotateCcw, ChevronDown, ChevronUp, LayoutGrid, Grid3x3, CalendarCheck, Medal, Target, EyeOff, Sparkles } from "lucide-react";
 import PESelfEvaluation from "./PESelfEvaluation.jsx";
 import POSelfEvaluation from "./POSelfEvaluation.jsx";
 import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
@@ -25,6 +25,8 @@ import NutTieng from "../../shared/NutTieng.jsx";
 import { BangKetLuan, BangKetQuaTcf, ThanhPhan } from "../exam/KetQuaVisual.jsx";
 import { laPeTrong, nenTuChamPe, MA_KHONG_CO_BAI, laTcf, tieuDeLuot, nhanKyThi, nhomKyThi, laLuotBoDo, thongKeKetQua, tomTatTcf, ketLuanDelf, leonKetQua } from "../../shared/ketQuaThi.js";
 import { nclcTCF, capTcfTP } from "../../shared/tcfCanada.js";
+import NutKhoe from "../../shared/NutKhoe.jsx";
+import { theTuLuotThi, theTuPhieu } from "../../shared/theChiaSe.js";
 import GoiYNguPhap from "../../shared/GoiYNguPhap.jsx";
 
 /* Gợi ý ôn ngữ pháp theo câu SAI của buổi thi (17/10): answers.correct = false và
@@ -128,7 +130,7 @@ function KhoiPeTrong({ s }) {
   );
 }
 
-function NoiDungPhan({ s, onTuCham, onVietLai }) {
+function NoiDungPhan({ s, onTuCham, onVietLai, khoe = null }) {
   if (laPeTrong(s)) return <KhoiPeTrong s={s} />;
   return (
     <>
@@ -147,7 +149,7 @@ function NoiDungPhan({ s, onTuCham, onVietLai }) {
       {/* Phần nói (12/10): tự chấm theo grille PO chính thức, AI gợi ý. */}
       {/* TCF (14/11): Viết, Nói chấm bằng AI theo thang /20 của FEI; chưa có phiếu thì tự chấm khi mở. */}
       {s.laTcf && (s.code === "PE" || s.code === "PO") && s.attemptDau && (
-        <NhanXetTCF attemptId={s.attemptDau}
+        <NhanXetTCF attemptId={s.attemptDau} khoe={khoe}
           ban={s.tcfCham ? { ketQua: s.tcfCham.ket_qua, diem: s.tcfCham.diem, cap: s.tcfCham.cap, nclc: s.tcfCham.nclc, level: s.tcfCham.level } : null}
           deThi={{ noi: s.code === "PO", examId: s.examId, exerciseId: s.exerciseId }} />
       )}
@@ -319,10 +321,11 @@ export function Luot({ s, onTuCham, i = 0, liemChinh = false, luot = null, mo = 
   const kl = laTcf(s.level) ? null : ketLuanDelf(s, { laLe, nguongPhan: NGUONG_PHAN });
   const coBai = s.attemptIds?.length > 0 || !!duLieuThu;
   const moStudio = (o) => setXemLai(o ?? {});
+  const khoe = theTuLuotThi(s);
   const studio = (
     <>
       {xemLai && <XemLaiBaiThi attemptIds={s.attemptIds} duLieu={duLieuThu} tieuDe={tieuDeLuot(s.title, s.level)}
-        moTai={xemLai.baiIdx != null ? xemLai : null} onDong={() => setXemLai(null)} />}
+        khoe={khoe} moTai={xemLai.baiIdx != null ? xemLai : null} onDong={() => setXemLai(null)} />}
       {vietLai && <VietLaiPE p={vietLai.p} s={vietLai.sec} onDong={() => setVietLai(null)} />}
     </>
   );
@@ -349,7 +352,8 @@ export function Luot({ s, onTuCham, i = 0, liemChinh = false, luot = null, mo = 
             </span>
             <DiemNoiBat s={s} />
           </button>
-          <span className="flex shrink-0 items-center gap-1.5">
+          <span className="flex shrink-0 items-center gap-1.5 max-sm:w-full max-sm:justify-end">
+            <NutKhoe the={khoe} className="!bg-surface2 !text-ink hover:!text-primary">{tr("Khoe kết quả", "Partager", "Share result")}</NutKhoe>
             {coBai && (
               <button type="button" onClick={() => moStudio({})}
                 className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-xl border-0 bg-primary-soft px-3 py-1.5 font-sans text-xs font-extrabold text-primary hover:bg-primary/15">
@@ -390,6 +394,7 @@ export function Luot({ s, onTuCham, i = 0, liemChinh = false, luot = null, mo = 
         <BangKetQuaTcf tt={tomTatTcf(s.sections, s.level)} tieuDe={tieuDeLuot(s.title, s.level)} phu={ngay(s.at)}
           pill={laLe ? tr("Luyện lẻ 1 kỹ năng", "Une seule compétence", "Single-skill practice") : null}>
           <DongTongKet s={s} nguongPhan={NGUONG_PHAN} kl={{}} />
+          <div className="mt-3 empty:hidden"><NutKhoe kieu="trang" the={khoe} /></div>
           <TomTatLiemChinh luot={luot} huyHieu={liemChinh} />
         </BangKetQuaTcf>
       ) : (
@@ -398,6 +403,7 @@ export function Luot({ s, onTuCham, i = 0, liemChinh = false, luot = null, mo = 
           pill={laLe ? tr("Luyện lẻ 1 kỹ năng", "Une seule compétence", "Single-skill practice") : null}
           tieuDe={tieuDeLuot(s.title, s.level)} phu={ngay(s.at)}>
           <DongTongKet s={s} nguongPhan={NGUONG_PHAN} kl={kl} />
+          <div className="mt-3 empty:hidden"><NutKhoe kieu="trang" the={khoe} /></div>
           <TomTatLiemChinh luot={luot} huyHieu={liemChinh} />
         </BangKetLuan>
       )}
@@ -431,8 +437,14 @@ export function Luot({ s, onTuCham, i = 0, liemChinh = false, luot = null, mo = 
             </ul>
             {coPhieu.map((x) => (
               <section key={x.code + x.exerciseId} className="mt-4 rounded-2xl border border-solid border-line bg-bg p-4">
-                <h3 className="m-0 text-sm font-extrabold text-ink">{tr("Phiếu nhận xét", "Évaluation", "Feedback")} · {TEN_PHAN()[x.code] ?? x.code}</h3>
-                <NoiDungPhan s={x} onTuCham={onTuCham} onVietLai={onVietLai} />
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="m-0 text-sm font-extrabold text-ink">{tr("Phiếu nhận xét", "Évaluation", "Feedback")} · {TEN_PHAN()[x.code] ?? x.code}</h3>
+                  {/* Thi lẻ thì nút ở băng kết quả đã là thẻ của đúng phần này. Phiếu TCF tự có nút vì điểm có thể vừa mới về. */}
+                  {!laLe && !x.laTcf && (x.code === "PE" || x.code === "PO") && (
+                    <NutKhoe icon={Sparkles} the={theTuPhieu({ code: x.code, level: s.level, de: s.title, diem: x.score, thang: x.points, at: s.at })}>{tr("Tạo thẻ khoe điểm Story", "Créer ma carte story", "Create a story card")}</NutKhoe>
+                  )}
+                </div>
+                <NoiDungPhan s={x} onTuCham={onTuCham} onVietLai={onVietLai} khoe={!laLe || x.score == null ? { code: x.code, de: s.title, at: s.at } : null} />
               </section>
             ))}
             <GoiYThi attemptIds={s.attemptIds} level={s.level} />

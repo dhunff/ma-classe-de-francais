@@ -77,8 +77,9 @@ export default function ShareCardModal({ the, nguoi: san, onDong }) {
     catch { setBao({ loi: true, chu: `${tr("Chưa sao chép được. Link của bạn:", "Copie impossible. Votre lien :", "Couldn't copy. Your link:")} ${nd.link}` }); }
   };
 
+  /* Sự kiện React nổi qua portal lên trang mở hộp: chặn lại, nếu không bấm trong thẻ sẽ đóng luôn màn mừng chuỗi bên dưới. */
   return createPortal(
-    <div className="fixed inset-0 z-[120] grid place-items-center bg-black/60 font-sans sm:p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) onDong(); }}>
+    <div className="fixed inset-0 z-[460] grid place-items-center bg-black/60 font-sans sm:p-4" onClick={(e) => e.stopPropagation()} onMouseDown={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) onDong(); }}>
       <div ref={o} role="dialog" aria-modal="true" aria-label={tr("Thẻ chia sẻ thành tích", "Carte à partager", "Share card")} tabIndex={-1}
         className="flex h-full max-h-full w-full flex-col overflow-hidden bg-surface text-ink shadow-2xl outline-none sm:h-auto sm:max-h-[94dvh] sm:max-w-[860px] sm:rounded-3xl">
         <div className="flex shrink-0 items-center gap-3 border-0 border-b border-solid border-line px-5 py-3">

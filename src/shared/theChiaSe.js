@@ -39,6 +39,22 @@ export function gonTrich(s, toiDa = 150) {
   return `${cat.slice(0, i > toiDa * 0.6 ? i : toiDa).replace(/[\s,;:.]+$/, "")}…`;
 }
 
+/* ── Từ kết quả sang `the` ── Chưa có điểm nào trên 0, hoặc bài không lưu được, thì trả null: không có nút khoe.
+ * Chỉ chép mã, điểm, thang của từng phần: mọi thứ khác của lượt thi (kể cả chế độ thi) dừng lại ở đây. */
+export function theTuLuotThi({ title, level, at, sections }) {
+  const phan = (sections ?? []).filter((x) => TEN_PHAP[x.code] && !x.khongCham && Number(x.points) > 0)
+    .map((x) => ({ code: x.code, score: x.score == null ? null : Number(x.score), points: laTcf(level) ? (["PE", "PO"].includes(x.code) ? 20 : 699) : Number(x.points) }));
+  if (!level || !phan.some((x) => x.score > 0) || (sections ?? []).some((x) => x.luuDuoc === false)) return null;
+  const chung = { de: title || undefined, level, ngay: at || undefined };
+  return phan.length === 1 ? { variant: "single_skill", ...chung, ...phan[0] } : { variant: laTcf(level) ? "tcf_exam" : "delf_full", ...chung, sections: phan };
+}
+/* Một phiếu chấm Viết / Nói. Lời AI chỉ lên thẻ khi bài từ nửa thang điểm: dưới đó lời nhận xét toàn chỗ cần sửa. */
+export function theTuPhieu({ code, level, de, diem, thang, loi, chiSo, at }) {
+  const d = diem == null ? null : Number(diem);
+  if (!level || !TEN_PHAP[code] || !(d > 0) || !(Number(thang) > 0)) return null;
+  return { variant: "single_skill", de: de || undefined, level, code, score: d, points: Number(thang), ngay: at || undefined, trich: d / thang >= 0.5 ? loi || undefined : undefined, chiSo };
+}
+
 const khich = (tr) => ({ tot: false, chu: tr("Đang bứt phá tới mục tiêu", "En route vers l'objectif", "Closing in on the goal") });
 const cho = (tr) => ({ tot: false, cho: true, chu: tr("Đã nộp bài, đang chờ chấm", "Copie rendue, note en attente", "Submitted, awaiting marks") });
 

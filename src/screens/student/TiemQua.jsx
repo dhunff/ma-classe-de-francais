@@ -4,6 +4,7 @@ import { Check, ChevronDown, Crown, Gift, HeartPulse, Mic, PenLine, FileText, Pa
 import KhungAvatar, { VienDanhHieu } from "../../shared/KhungAvatar.jsx";
 import { Avatar } from "../../shared/avatars.jsx";
 import { Leon } from "../../shared/leon.jsx";
+import NutKhoe from "../../shared/NutKhoe.jsx";
 import { loadDanhTinh } from "../../shared/identity.js";
 import { tr } from "../../shared/i18n.jsx";
 import { deoQua, docXpTongQuan, doiQua, SU_KIEN_XP } from "../../shared/xp.js";
@@ -262,6 +263,7 @@ export default function TiemQua({ name = "", thu }) {
             </div>
           </div>
           <div className="mt-5">{viecKhung(mau, true)}</div>
+          {coKhung(mau) && <div className="mt-2 flex flex-wrap items-center justify-center gap-2"><NutKhoe the={{ variant: "milestone", kieu: "khung", ma: mau, tong: vi.lifetime_xp }} className="!bg-transparent !py-2 !text-sm hover:underline">{tr("Khoe danh hiệu lên Story", "Partager mon titre en story", "Share my title to a story")}</NutKhoe></div>}
           {loiDeo && <p role="alert" className="m-0 mt-3 text-sm font-semibold text-danger">{loiDeo}</p>}
         </div>
 

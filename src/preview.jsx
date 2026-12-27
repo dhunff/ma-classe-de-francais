@@ -503,7 +503,7 @@ const GOI_Y_AI_THU = {
     + "kiểu bài B2 cần. Việc nên sửa trước tiên là độ dài câu — cắt đôi những "
     + "câu trên 40 từ thì người đọc theo được mạch mà không mất gì.",
 };
-import { PhanThi, KetQua as KetQuaThi } from "./screens/exam/ExamMode.jsx";
+import { PhanThi, KetQua as KetQuaThi, KetQuaTCF } from "./screens/exam/ExamMode.jsx";
 import POSelfEvaluation from "./screens/student/POSelfEvaluation.jsx";
 import HoanThienHoSo from "./shared/HoanThienHoSo.jsx";
 import AccountPage from "./screens/account/AccountPage.jsx";
@@ -703,7 +703,6 @@ import HoiLeon from "./shared/HoiLeon.jsx";
 import { goiVip } from "./shared/vip.js";
 import MungChuoi from "./screens/dashboard/MungChuoi.jsx";
 import MungHoanThanh from "./screens/practice/MungHoanThanh.jsx";
-import { taoAnhChuoi } from "./shared/anhChuoi.js";
 import ShareCardModal from "./shared/ShareCardModal.jsx";
 
 const VI = {
@@ -1235,20 +1234,12 @@ function MungBaiThu() {
 }
 function MungChuoiThu() {
   const [moc, setMoc] = useState(0);
-  const [anh, setAnh] = useState([]);
-  const veAnh = async () => {
-    const ds = [];
-    for (const m of [3, 10, 30, 100, 200, 300]) ds.push(URL.createObjectURL(await taoAnhChuoi(m, "Nguyễn Thu Hà")));
-    setAnh(ds);
-  };
   return (
     <div className="mx-auto flex max-w-xl flex-wrap gap-2 py-6">
       {[3, 10, 30, 100, 200, 300, 400].map((m) => (
         <button key={m} type="button" onClick={() => setMoc(m)}
           className="cursor-pointer rounded-full border-0 bg-primary px-4 py-2 font-sans text-sm font-bold text-on-primary">{m} ngày</button>
       ))}
-      <button type="button" onClick={veAnh} className="cursor-pointer rounded-full border border-solid border-line bg-surface px-4 py-2 font-sans text-sm font-bold text-ink">Xem ảnh story</button>
-      <div className="grid w-full grid-cols-3 gap-2">{anh.map((u) => <img key={u} src={u} alt="" className="w-full rounded-xl" />)}</div>
       {moc > 0 && <MungChuoi moc={moc} onDong={() => setMoc(0)} />}
     </div>
   );
@@ -2044,6 +2035,7 @@ function Preview() {
               practiceHistory={empty ? {} : mockPracticeHistory}
               bxhFixture={empty ? [] : [{ hang: 1, id: "a", name: "Minh Anh", avatar: "chouette", xp: 3200, tuan: 95, hang_tuan: 3, khung: "FRAME_LEGENDE", danh_hieu: "FRAME_LEGENDE" }, { hang: 2, id: "me", name: "Linh", avatar: "", xp: 1850, tuan: 135, hang_tuan: 2, la_toi: true, khung: "FRAME_MAITRE", danh_hieu: "FRAME_LAUREAT" }, { hang: 3, id: "b", name: "Tuấn", avatar: "", xp: 900, tuan: 210, hang_tuan: 1, khung: "FRAME_BERET" }, { hang: 4, id: "c", name: "Mai", avatar: "renard", xp: 820, tuan: 0, hang_tuan: 4, khung: "FRAME_LAUREAT" }]}
               gioHocFixture={empty ? { co_du_lieu: false } : { co_du_lieu: true, tong_phut: 185, ngay: [["2026-09-21",20],["2026-09-22",0],["2026-09-23",45],["2026-09-24",30],["2026-09-25",0],["2026-09-26",60],["2026-09-27",30]].map(([d, phut]) => ({ d, phut })) }}
+              moiFixture={{ referral_url: "https://www.fracile.vn/r/linh_delf", pending_friends_count: 1, rewarded_friends_count: 2, vip_days_earned: 6, vip_friends_left: 8, xp_earned: 200, friends: [{ id: "a", name: "Minh Anh", username: "minh_anh", avatar: "chouette", status: "rewarded" }, { id: "b", name: "Tuấn", username: "tuan_b1", avatar: "", status: "pending" }] }}
               theoDoiFixture={empty ? [] : [{ id: "a", name: "Minh Anh", username: "minh_anh", avatar: "chouette", has_studied_today: true }, { id: "b", name: "Tuấn", username: "tuan_b1", avatar: "", has_studied_today: false }]}
               chuoiFixture={empty ? { chuoi: 0, tuan: Array(7).fill(false), homNay: 4 } : { chuoi: 4, tuan: [false, false, true, true, true, false, false], bang: [false, true, false, false, false, false, false], homNay: 5, conLaiBang: 1, bangMoiThang: 3 }}
               profile={{ goal: "DELF B1" }} t={t} /></>
@@ -2160,9 +2152,10 @@ function Preview() {
           <Route path="/etudiant/tai-khoan-moi" element={<><Controls /><AccountPage vipThu={VIP_TK_THU()} deoThu={{ khung: "FRAME_LEGENDE", danh_hieu: "FRAME_MAITRE", lifetime_xp: 1850, da_co: ["FRAME_BERET", "FRAME_LAUREAT", "FRAME_MAITRE", "FRAME_LEGENDE"] }} name="Linh" role="eleve" email="linh@example.com" emailVerified onLogout={() => {}} changePw={() => {}} /></>} />
           <Route path="/etudiant/bao-cao-liem-chinh" element={<><Controls />
             {/* Hai báo cáo: sạch (có huy hiệu) và có sự cố. Dữ liệu giả chỉ để xem bố cục. */}
-            <KetQuaThi sections={[{ code: "CO", label: "Compréhension orale", score: 18, points: 25 }, { code: "CE", label: "Compréhension écrite", score: 20, points: 25 }, { code: "PE", label: "Production écrite", score: 15, points: 25 }]}
+            <KetQuaTCF de="TCF Canada · Đề 1" level="TCF" onLai={() => {}} blurCount={0} sections={[{ code: "CO", label: "Compréhension orale", score: 520, points: 699 }, { code: "CE", label: "Compréhension écrite", score: 480, points: 699 }]} />
+            <KetQuaThi de="DELF B1 · Đề 2" level="B1" sections={[{ code: "CO", label: "Compréhension orale", score: 18, points: 25 }, { code: "CE", label: "Compréhension écrite", score: 20, points: 25 }, { code: "PE", label: "Production écrite", score: 15, points: 25 }]}
               blurCount={0} onLai={() => {}} baoCao={{ mode: "strict", tabSwitches: 0, fullscreenExits: 1, autoSubmits: 0, totalAwaySeconds: 2, shortIncidents: 1, caDe: true, isClean: true }} />
-            <KetQuaThi sections={[{ code: "CE", label: "Compréhension écrite", score: 12, points: 25 }]} motKyNang
+            <KetQuaThi de="DELF B1 · Đề 2" level="B1" sections={[{ code: "CE", label: "Compréhension écrite", score: 12, points: 25 }]} motKyNang
               blurCount={2} onLai={() => {}} baoCao={{ mode: "strict", tabSwitches: 2, fullscreenExits: 1, autoSubmits: 1, totalAwaySeconds: 74, shortIncidents: 0, caDe: false, isClean: false }} />
           </>} />
           <Route path="/etudiant/hoan-ho-so" element={<><Controls /><HoanThienHoSo fixture={{ prenom: "Linh" }} /></>} />

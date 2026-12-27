@@ -4,6 +4,8 @@ import { tr } from "../../shared/i18n.jsx";
 import { LeonNoi } from "../../shared/leon.jsx";
 import { xinNhanXetLuyen } from "../../shared/chamPeAI.js";
 import { grilleToRubric } from "../../shared/grilleRubric.js";
+import NutKhoe from "../../shared/NutKhoe.jsx";
+import { theTuPhieu } from "../../shared/theChiaSe.js";
 import KhieuNaiDiem, { GhiChuChamDoi } from "../student/KhieuNaiDiem.jsx";
 import { soSanhBanViet } from "../../shared/hoSoLoi.js";
 import { chuThuan, chiaDoan, LOAI_LOI } from "../../../supabase/functions/_shared/loiViet.js";
@@ -336,6 +338,13 @@ export function NhanXetVietLuyen({ attemptId, questionId, baiLam, level, thu, th
             <CircleCheck size={16} className="shrink-0" />
             {tr("Bạn đã nộp bản sửa. Bài viết này đã hoàn thành.", "Version revue rendue : l'exercice est terminé.", "Revised version submitted: this task is done.")}
           </p>
+        )}
+        {/* Bản đầu của bài bắt buộc viết lại thì chưa xong, chưa mời khoe. */}
+        {!(batBuoc && kq.lanThu === 1) && (
+          <div className="flex flex-wrap items-center gap-2 empty:hidden">
+            <NutKhoe icon={Sparkles} the={theTuPhieu({ code: "PE", level, diem: g.tong, thang: g.tong_toi_da, loi: g.loi_leon || g.tong_quat, chiSo: tc.map((c) => ({ ten: c.name, diem: g.tieu_chi[c.id].diem, toiDa: c.max_score })) })}>
+              {tr("Tạo thẻ khoe điểm Story", "Créer ma carte story", "Create a story card")}</NutKhoe>
+          </div>
         )}
         {banTruoc?.goiY && <SoVoiBanTruoc ss={soSanhBanViet(banTruoc, baiLam, g)} />}
         {(g.tong_quat || g.nhan_dinh_trinh_do) && (

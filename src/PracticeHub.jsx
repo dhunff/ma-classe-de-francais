@@ -1874,7 +1874,7 @@ export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, cha
             {graded && !laNoi && !chiVipAi && LA_VIET_TCF(ex) && luotId && q.id === ex.questions.filter((x) => x.type === "open").at(-1)?.id && (
               <div className="mt-3 rounded-2xl border border-solid border-line px-4 py-3">
                 <p className="m-0 text-sm font-extrabold text-ink">{tr("AI chấm theo tiêu chí TCF", "Correction IA selon les critères du TCF", "AI marking with TCF criteria")}</p>
-                <NhanXetTCF key={luotId} attemptId={luotId} luyenTap />
+                <NhanXetTCF key={luotId} attemptId={luotId} luyenTap khoe={{ code: "PE", de: ex.title }} />
               </div>
             )}
             {graded && !laNoi && !chiVipAi && !LA_VIET_TCF(ex) && luotId && stripHtml(a) !== "" && (

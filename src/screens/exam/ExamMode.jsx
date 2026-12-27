@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import TaiLieuCau from "../../shared/TaiLieuCau.jsx";
 import { createPortal } from "react-dom";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { Timer, ShieldCheck, CheckCircle2, AlertTriangle, Clock, Volume2, Trophy, LogOut, ChevronLeft, ChevronRight, Check, Crown, Headphones, BookOpen, PenLine, Mic, Puzzle, SearchCheck, Gift, Maximize, X } from "lucide-react";
+import { Timer, ShieldCheck, CheckCircle2, AlertTriangle, Clock, Volume2, Trophy, LogOut, ChevronLeft, ChevronRight, Check, Crown, Headphones, BookOpen, PenLine, Mic, Puzzle, SearchCheck, PartyPopper, Gift, Maximize, X } from "lucide-react";
 import NutTieng from "../../shared/NutTieng.jsx";
 import { BangKetLuan, ThanhPhan, PhaoGiayLon } from "./KetQuaVisual.jsx";
 import { supabase } from "../../storageShim.js";
@@ -26,6 +26,8 @@ import { chanDan } from "../../shared/chanDan.js";
 import { deDuocGiao, phaiGiamSat, useLopCuaToi } from "../../shared/kenhLop.js";
 import { GhepCap, DienPhieu, AnhLuaChon } from "../student/dangMoi.jsx";
 import NhanXetTCF from "./NhanXetTCF.jsx";
+import NutKhoe from "../../shared/NutKhoe.jsx";
+import { theTuLuotThi } from "../../shared/theChiaSe.js";
 import XemLaiBaiThi from "./XemLaiBaiThi.jsx";
 import { nhomTheoTrinhDo } from "../../shared/trinhDoDe.js";
 import { HopThoat, useGiuPhongThi, gioPhut } from "./LuotThi.jsx";
@@ -1498,7 +1500,7 @@ function BaoCaoLiemChinh({ bc }) {
   );
 }
 
-export function KetQua({ sections, blurCount, onLai, motKyNang = false, baoCao = null }) {
+export function KetQua({ sections, blurCount, onLai, motKyNang = false, baoCao = null, de = "", level = null }) {
   const [xemLai, setXemLai] = useState(false);
   const idsXemLai = sections.flatMap((s) => s.attemptIds ?? []);
   /* Có phần nào KHÔNG lưu được lên máy chủ không.
@@ -1533,6 +1535,7 @@ export function KetQua({ sections, blurCount, onLai, motKyNang = false, baoCao =
             {tr("Còn", "Encore", "There are")} {v.pending.map((p) => p.code).join(", ")} {tr("chưa có điểm. AI sẽ chấm bài viết; phần nói bạn tự chấm (có AI gợi ý) ở « Kết quả thi ».", "n'a pas de note. L'écrit est corrigé par l'IA ; l'oral s'auto-évalue dans « Mes résultats ».", "has no score yet. Writing is AI-graded; you self-assess speaking in « My results ».")}
           </p>
         )}
+        <div className="mt-3 empty:hidden"><NutKhoe kieu="trang" icon={PartyPopper} the={theTuLuotThi({ title: de, level, sections })}>{tr("Tạo thẻ khoe điểm Story", "Créer ma carte story", "Create a story card")}</NutKhoe></div>
       </BangKetLuan>
 
       {mat && (
@@ -1602,7 +1605,9 @@ export function KetQua({ sections, blurCount, onLai, motKyNang = false, baoCao =
    (shared/tcfCanada.js). Viết, Nói: hệ thống chưa chấm theo thang TCF, nên nói thẳng là chưa có
    điểm thay vì đưa một con số (quy tắc 1). Không có « đạt / trượt »: TCF không có ngưỡng đạt,
    người thi cần đúng mức NCLC mà chương trình định cư của mình đòi. */
-function KetQuaTCF({ sections, blurCount, onLai, level = "TCF", baoCao = null }) {
+export function KetQuaTCF({ sections, blurCount, onLai, level = "TCF", baoCao = null, de = "" }) {
+  /* Điểm Viết, Nói do AI trả về sau: gom vào đây để thẻ chia sẻ có đủ phần. */
+  const [diemAi, setDiemAi] = useState({});
   const [xemLai, setXemLai] = useState(false);
   const idsXemLai = sections.flatMap((s) => s.attemptIds ?? []);
   const tp = level === "TCF_TP";
@@ -1653,13 +1658,14 @@ function KetQuaTCF({ sections, blurCount, onLai, level = "TCF", baoCao = null })
               ) : (
                 /* 14/11: Viết, Nói chấm bằng AI theo thang 0..20 của FEI (cham-tcf). */
                 s.code === "PE" || s.code === "PO"
-                  ? <NhanXetTCF attemptId={s.attemptId} deThi={{ noi: s.code === "PO", examId: s.examId, exerciseId: s.exerciseId }} />
+                  ? <NhanXetTCF attemptId={s.attemptId} deThi={{ noi: s.code === "PO", examId: s.examId, exerciseId: s.exerciseId }} onKetQua={(r) => setDiemAi((c) => ({ ...c, [s.code]: r.diem }))} />
                   : <p className="m-0 mt-3 text-xs text-soft">{tr("Phần này chưa có điểm.", "Pas encore de note.", "No score yet.")}</p>
               )}
             </div>
           );
         })}
       </div>
+      <div className="mt-4 flex flex-wrap justify-center empty:hidden"><NutKhoe kieu="vien" icon={PartyPopper} the={theTuLuotThi({ title: de, level, sections: sections.map((s) => ({ ...s, score: s.score ?? diemAi[s.code] ?? null })) })}>{tr("Tạo thẻ khoe điểm Story", "Créer ma carte story", "Create a story card")}</NutKhoe></div>
       <BaoCaoLiemChinh bc={baoCao} />
       {blurCount > 0 && !baoCao && (
         <p className="m-0 mt-3 text-xs text-soft">
@@ -2191,8 +2197,8 @@ export default function ExamMode({ name, loai = "delf", gioiThieu = null }) {
     </div>, document.body);
   }
   const baoCao = cang ? baoCaoLiemChinh(cheDo, suCo, !kyNangLe) : null;
-  if (LA_TCF(paper?.level)) return <KetQuaTCF sections={ketQua} blurCount={blurCount} level={paper.level} baoCao={baoCao}
+  if (LA_TCF(paper?.level)) return <KetQuaTCF sections={ketQua} blurCount={blurCount} level={paper.level} de={paper.title} baoCao={baoCao}
     onLai={() => { setPaper(null); setBuoc("cho"); }} />;
-  return <KetQua sections={ketQua} blurCount={blurCount} motKyNang={!!kyNangLe} baoCao={baoCao}
+  return <KetQua sections={ketQua} blurCount={blurCount} motKyNang={!!kyNangLe} de={paper?.title} level={paper?.level} baoCao={baoCao}
     onLai={() => { setPaper(null); setBuoc("cho"); }} />;
 }

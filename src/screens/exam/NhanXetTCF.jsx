@@ -4,6 +4,8 @@ import { tr } from "../../shared/i18n.jsx";
 import KichBanNoi from "./KichBanNoi.jsx";
 import { chamTcf } from "../../shared/chamTcfAI.js";
 import { coBaiNoi } from "../../shared/baiNoi.js";
+import NutKhoe from "../../shared/NutKhoe.jsx";
+import { theTuPhieu } from "../../shared/theChiaSe.js";
 
 /* Phiếu AI chấm Viết / Nói TCF (14/11): điểm /20, mức CECRL, NCLC (TCF Canada), mức từng tâche với
  * nhận xét theo ba nhóm tiêu chí của France Éducation international, lỗi, lời khuyên.
@@ -21,8 +23,9 @@ const NHOM = () => [
   ["sociolinguistique", tr("Phù hợp tình huống", "Sociolinguistique", "Appropriateness")],
 ];
 
-/* `luyenTap` (16/11): lượt làm bài luyện Viết TCF ở màn Luyện tập, chỉ chấm các tâche bài có. */
-export default function NhanXetTCF({ attemptId, ban = null, tuDong = true, luyenTap = false, nghe = null, deThi = null }) {
+/* `khoe` = { code, de, at }: hiện nút tạo thẻ chia sẻ dưới điểm. `onKetQua(kq)`: báo phiếu vừa về cho màn tổng kết.
+ * `luyenTap` (16/11): lượt làm bài luyện Viết TCF ở màn Luyện tập, chỉ chấm các tâche bài có. */
+export default function NhanXetTCF({ attemptId, ban = null, tuDong = true, luyenTap = false, nghe = null, deThi = null, khoe = null, onKetQua = null }) {
   const [kq, setKq] = useState(ban);
   const [dang, setDang] = useState(false);
   const [loi, setLoi] = useState("");
@@ -45,7 +48,7 @@ export default function NhanXetTCF({ attemptId, ban = null, tuDong = true, luyen
       .then((co) => (co ? chamTcf(attemptId, { luyenTap }) : { ok: false, ma: "CHUA_CO_BAN_GHI" })).then((r) => {
       if (huy) return;
       setDang(false);
-      if (r.ok) { setKq(r); return; }
+      if (r.ok) { setKq(r); onKetQua?.(r); return; }
       if (MA_KHONG_BAI.has(r.ma)) { nhoKhongCoBai(attemptId); setMaLoi("KHONG_CO_BAI"); }
       else { setMaLoi(r.ma); setLoi(r.thongBao); }
     });
@@ -92,6 +95,11 @@ export default function NhanXetTCF({ attemptId, ban = null, tuDong = true, luyen
           )}
         </div>
       </div>
+      {khoe && (
+        <div className="mt-3 flex flex-wrap items-center gap-2 empty:hidden">
+          <NutKhoe icon={Sparkles} the={theTuPhieu({ ...khoe, level: kq.level, diem: kq.diem, thang: 20, loi: k.tong_quat })}>{tr("Tạo thẻ khoe điểm Story", "Créer ma carte story", "Create a story card")}</NutKhoe>
+        </div>
+      )}
       {k.cham_doi?.chua_chac && (
         <p className="m-0 mt-2 text-xs text-warn">{tr("Các lượt AI chấm lệch nhau khá xa, điểm này chưa chắc.", "Les corrections IA divergent : note incertaine.", "AI gradings disagree: this score is uncertain.")}</p>
       )}

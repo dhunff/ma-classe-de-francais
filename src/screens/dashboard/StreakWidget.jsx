@@ -27,7 +27,7 @@ import { TuiDa } from "../../shared/MonQua.jsx";
  * `fixture` chỉ để preview.jsx bơm dữ liệu vào. */
 
 
-export default function StreakWidget({ t, fixture, ten = "" }) {
+export default function StreakWidget({ t, fixture }) {
   const [d, setD] = useState(undefined);
   /* 14/11: mừng mốc chuỗi 3, 10, 30, 100, 200… (MungChuoi.jsx). Chỉ với số THẬT từ máy chủ,
      không với dữ liệu giả của preview (preview có màn riêng để xem hiệu ứng). */
@@ -66,7 +66,7 @@ export default function StreakWidget({ t, fixture, ten = "" }) {
 
   return (
     <>
-    {mung > 0 && <MungChuoi moc={mung} ten={ten} onDong={() => { ghiDaMung(mung); setMung(0); }} />}
+    {mung > 0 && <MungChuoi moc={mung} onDong={() => { ghiDaMung(mung); setMung(0); }} />}
     <section className="isolate w-full overflow-hidden rounded-[24px] border border-solid border-line bg-surface font-sans shadow-sm transition-colors duration-300">
       {/* Mảng đầu (23/12): nền xanh có lưới như dải đầu các trang, ngọn lửa bên phải; chưa có chuỗi thì
           nền nhạt và lửa tắt. Nền xanh, chữ trắng cố định là ngoại lệ màu có chủ ý như sân khấu trang chủ. */}
@@ -98,7 +98,7 @@ export default function StreakWidget({ t, fixture, ten = "" }) {
             )}
             {d.chuoi > 0 && (
               <div className="relative mt-4">
-                <NutChiaSeChuoi so={d.chuoi} ten={ten} toi gon trai />
+                <NutChiaSeChuoi so={d.chuoi} tuan={d.tuan} />
               </div>
             )}
           </>

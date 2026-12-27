@@ -107,5 +107,25 @@ ca("nút chia sẻ chỉ hiện khi máy gửi được tệp", /canShare\?\.\(\
 ca("nền vàng chỉ gợi ý, mặc định Royal", /useState\("royal"\)/.test(hop) && /nd\?\.goiY === k/.test(hop));
 ca("hộp không gửi gì lên máy chủ", !/supabase|fetch\(|\.rpc\(/.test(hop + ve));
 
+/* Từ kết quả sang thẻ, và chỗ gắn (Prompt 3/3) */
+const lt = (level, sections, o = {}) => T.theTuLuotThi({ title: "Đề 2", level, at: "2026-12-27T10:00:00", sections, ...o });
+x = lt("B2", [s("CO", 18), s("CE", 4.5), s("PE", 16), s("PO", null)]);
+ca("đủ phần DELF: thẻ cả đề, điểm nguyên vẹn, phần chờ chấm giữ là null", x.variant === "delf_full" && x.sections.map((k) => k.score).join() === "18,4.5,16," && x.sections[3].score === null && x.de === "Đề 2");
+x = lt("TCF", [s("CO", 470, 699), s("PE", 11, 25)]);
+ca("TCF: thẻ TCF, thang 699 và 20", x.variant === "tcf_exam" && x.sections.map((k) => k.points).join() === "699,20");
+ca("một phần: thẻ một kỹ năng, bỏ mã « — » và phần không chấm", (() => { const k = lt("B1", [s("CE", 9), s("—", 3), s("PO", null, 0)]); return k.variant === "single_skill" && k.code === "CE" && k.score === 9; })());
+ca("0 điểm, chưa chấm, không trình độ hoặc không lưu được thì không có nút", [lt("B1", [s("CO", 0), s("CE", 0)]), lt("B1", [s("PE", null)]), lt(null, [s("CO", 20)]), lt("B1", [{ ...s("CO", 20), luuDuoc: false }, s("CE", 20)]), lt("B1", undefined)].every((k) => k === null));
+ca("dữ liệu giám sát của lượt thi không đi theo thẻ", !/roi_tab|liem|cheDo|blur/i.test(JSON.stringify(lt("B2", [{ ...s("CO", 20), blur: 3 }, s("CE", 20)], { roi_tab: 2, liemChinh: true, cheDo: "cuc_cang" }))));
+const ph = (o) => T.theTuPhieu({ code: "PE", level: "B2", diem: 18, thang: 25, loi: "Bài rõ ý.", ...o });
+ca("phiếu chấm: điểm và lời AI", ph().score === 18 && ph().trich === "Bài rõ ý." && ph({ diem: 0 }) === null && ph({ diem: null }) === null);
+ca("bài dưới nửa thang thì không trích lời AI lên thẻ", ph({ diem: 9 }).trich === undefined);
+const kq = ma("src/screens/student/ExamResults.jsx"), exam = ma("src/screens/exam/ExamMode.jsx"), nut = ma("src/shared/NutKhoe.jsx");
+ca("trang kết quả: hàng thu gọn, hai băng điểm, màn chữa đề đều dùng thẻ của đúng lượt đó", /const khoe = theTuLuotThi\(s\);/.test(kq) && (kq.match(/<NutKhoe[^>]*the=\{khoe\}/g) ?? []).length === 3 && /<XemLaiBaiThi[\s\S]{0,300}khoe=\{khoe\}/.test(kq));
+ca("vừa thi xong: cả DELF lẫn TCF có nút, TCF gom điểm AI về sau", (exam.match(/theTuLuotThi\(\{ title: de, level/g) ?? []).length === 2 && /s\.score \?\? diemAi\[s\.code\]/.test(exam) && (exam.match(/ de=\{paper/g) ?? []).length === 2);
+ca("phiếu AI Viết ở Luyện tập có nút", /theTuPhieu\(/.test(ma("src/screens/practice/LoiVietAI.jsx")) && /theTuPhieu\(/.test(ma("src/screens/exam/NhanXetTCF.jsx")) && /luyenTap khoe=/.test(ma("src/PracticeHub.jsx")));
+ca("chuỗi ngày và Tiệm Quà mở cùng một thẻ, khung chưa mở thì không khoe", /<NutKhoe[^>]*kieu: "chuoi", so, tuan/.test(ma("src/screens/dashboard/MungChuoi.jsx")) && /coKhung\(mau\) && [^\n]*<NutKhoe[^\n]*kieu: "khung", ma: mau/.test(ma("src/screens/student/TiemQua.jsx")));
+ca("nút khoe: không có thẻ thì không hiện, chốt thẻ lúc bấm, nạp hỏng thì báo", /if \(!the\) return null/.test(nut) && /setMo\(the\)/.test(nut) && /catch \{ setHong\(true\)/.test(nut));
+ca("hộp thẻ nằm trên màn mừng chuỗi và không để cú bấm lọt xuống", Number(hop.match(/fixed inset-0 z-\[(\d+)\]/)?.[1]) > 400 && /onClick=\{\(e\) => e\.stopPropagation\(\)\}/.test(hop));
+
 console.log(`\ncheck:thechiase: ${dat} đạt, ${hong} hỏng`);
 process.exit(hong ? 1 : 0);

@@ -43,7 +43,7 @@ import { khoaThuTu } from "../../shared/tienTrinhLuyenTap.js";
 /* `practice` và `practiceHistory` chỉ để preview.jsx bơm fixture vào; lúc
    chạy thật bỏ trống và các khối tự nạp từ kho. */
 export default function StudentDashboard({
-  name, exercises, submissions, profile, t, onOpen, practice, practiceHistory, chuoiFixture, theoDoiFixture, bxhFixture, gioHocFixture,
+  name, exercises, submissions, profile, t, onOpen, practice, practiceHistory, chuoiFixture, theoDoiFixture, bxhFixture, moiFixture, gioHocFixture,
 }) {
   const navigate = useNavigate();
   const { assigned, done, todo } = studentWorkload(exercises, submissions, name);
@@ -203,13 +203,13 @@ export default function StudentDashboard({
         <div className="flex flex-col gap-4">
 
           <Rise id="tour-tc-chuoi" delay={80}>
-            <StreakWidget t={t} fixture={chuoi} ten={name} />
+            <StreakWidget t={t} fixture={chuoi} />
           </Rise>
 
           {/* 14/11 (chủ dự án): BỎ ô « Giờ học » khỏi trang chủ, đưa « Đang theo dõi » lên ngay dưới
               chuỗi ngày học. GioHocWidget + RPC get_gio_hoc vẫn còn, dựng lại chỉ cần một khối. */}
           <Rise id="tour-tc-theo-doi" delay={100}>
-            <FollowingStreakWidget t={t} fixture={theoDoiFixture} bxhFixture={bxhFixture} />
+            <FollowingStreakWidget t={t} fixture={theoDoiFixture} bxhFixture={bxhFixture} moiFixture={moiFixture} />
           </Rise>
 
           {/* 23/10 (theo chủ dự án): ô nhỏ ở cột phải. */}

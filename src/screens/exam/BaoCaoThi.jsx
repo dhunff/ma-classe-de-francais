@@ -72,7 +72,7 @@ export function DongTongKet({ s, nguongPhan, kl = null }) {
         </p>
       )}
       {ll && (ll.kieu === "liet" || ll.ds.length > 0 || ll.kieu === "tong") && (
-        <p className="m-0 mt-2 flex items-start gap-1.5 rounded-xl bg-white/95 px-3 py-2 text-xs font-bold text-ink">
+        <p className="m-0 mt-2 flex items-start gap-1.5 rounded-xl bg-white/95 px-3 py-2 text-xs font-bold text-slate-900">
           <AlertTriangle size={14} className="mt-0.5 shrink-0 text-warn" />
           <span>{ll.kieu === "liet"
             ? <>{tr("Điểm liệt:", "Note éliminatoire :", "Eliminatory score:")} {ll.ds.join(", ")} {tr(`dưới ${nguongPhan}/25, nên CHƯA ĐẠT dù tổng điểm đã từ 50 % trở lên.`, `sous ${nguongPhan}/25 : échec malgré un total d'au moins 50 %.`, `below ${nguongPhan}/25: not passed even though the total reached 50%.`)}</>

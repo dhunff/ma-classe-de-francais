@@ -9,6 +9,7 @@ import { themTu } from "../../shared/soTu.js";
 import { useTuyChinhThi, thuocTinhBan, useManRong, ThanhBut, PopoverAa, VachKeo, CO_GOC } from "./congCuThi.jsx";
 import { toVung, xoaTrong } from "./VanBanToSang.jsx";
 import { BangOuiNon } from "./ToDe.jsx";
+import NutKhoe from "../../shared/NutKhoe.jsx";
 
 /* « Xem lại bài thi » (14/11, chủ dự án): sau khi thi (DELF, DALF, TCF) xem lại từng câu: mình chọn gì,
  * đúng hay sai, đáp án đúng, VÌ SAO (lời giải CỐ ĐỊNH của đề). 14/11 (chủ dự án): trắc nghiệm, điền từ KHÔNG
@@ -578,7 +579,7 @@ function TrangBai({ b, soPhan, dauPhan, soBai, chiSai, trang, tongTrang, tieuDe,
 
 /* `duLieu`: dữ liệu đã đọc sẵn (trang Kết quả đã gọi rpc cho báo cáo) hoặc dữ liệu giả của /preview.html.
    `moTai`: { baiIdx, so } để mở thẳng tới một câu. */
-export default function XemLaiBaiThi({ attemptIds, tieuDe = "", onDong, duLieu = null, moTai = null }) {
+export default function XemLaiBaiThi({ attemptIds, tieuDe = "", onDong, duLieu = null, moTai = null, khoe = null }) {
   const [bai, setBai] = useState(duLieu);
   const [loi, setLoi] = useState("");
   const [chiSai, setChiSai] = useState(false);
@@ -684,6 +685,7 @@ export default function XemLaiBaiThi({ attemptIds, tieuDe = "", onDong, duLieu =
               <BookmarkPlus size={14} /> {tr("Lưu vào Sổ từ", "Ajouter au carnet", "Save word")}
             </button>
           </div>
+          <NutKhoe the={khoe} className="!h-8 !rounded-md !bg-[#111] !px-2.5 !text-[12px] !text-white"><span className="max-sm:sr-only">{tr("Khoe kết quả", "Partager", "Share result")}</span></NutKhoe>
           <PopoverAa cfg={cfg} setCfg={setCfg} but={but} setBut={setBut} coBut />
         </div>
         {ds.length > 1 && (

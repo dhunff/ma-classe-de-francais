@@ -1,17 +1,18 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, useReducedMotion, animate } from "framer-motion";
-import { Download, Share2, Loader2 } from "lucide-react";
+import { Share2 } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { phat } from "../../shared/amThanh.js";
-import { mocGanNhat, mauCua, loiMung, taoAnhChuoi, luuAnh, chiaSeAnh } from "../../shared/anhChuoi.js";
+import { mocGanNhat, mauCua, loiMung } from "../../shared/anhChuoi.js";
 import { Leon } from "../../shared/leon.jsx";
+import NutKhoe from "../../shared/NutKhoe.jsx";
 import NgonLua, { LUA_BUNG } from "./NgonLua.jsx";
 
 /* Ăn mừng mốc chuỗi ngày học (14/11, chủ dự án): 3, 10, 30, 100 rồi mỗi 100 ngày (200, 300…).
  * 23/12 làm lại cho đồng bộ với trang chủ (chủ dự án): nền xanh có lưới, dấu tiếng Pháp mờ, sóng ở chân,
  * ngọn lửa uốn lượn, nhóm lên từ tia lửa nhỏ (NgonLua.jsx), mang số ngày đếm lên, Léon đứng cạnh, pháo giấy.
- * Nút lưu / chia sẻ ẢNH STORY (anhChuoi.js, 1080 × 1920) vẽ cùng ngọn lửa đó.
+ * Nút chia sẻ mở thẻ dùng chung (NutKhoe.jsx, ShareCardModal.jsx), vẽ cùng ngọn lửa đó.
  *
  * Mỗi mốc chỉ mừng MỘT lần trong một chuỗi, trên mỗi máy (localStorage `mcf-mung-chuoi`): lưu mốc và
  * ngày đã mừng. Chuỗi đứt rồi lên lại mốc cũ thì mừng lại. Chỉ mừng khi vừa qua mốc tối đa 3 ngày. Đây là
@@ -36,50 +37,17 @@ export function ghiDaMung(moc) {
   try { localStorage.setItem(KHOA, JSON.stringify({ moc, ngay: homNay() })); } catch { /* bỏ qua */ }
 }
 
-/* Hai nút lưu / chia sẻ ảnh story. Dùng ở lớp phủ và ở ô chuỗi (StreakWidget). `toi`: nền tối. */
-export function NutChiaSeChuoi({ so, ten = "", toi = false, gon = false, trai = false }) {
-  const [dang, setDang] = useState("");
-  const [bao, setBao] = useState("");
-  const lam = async (kieu, e) => {
-    e?.stopPropagation();
-    if (dang) return;
-    setDang(kieu); setBao("");
-    try {
-      const blob = await taoAnhChuoi(so, ten);
-      if (!blob) throw new Error("no blob");
-      if (kieu === "luu") { luuAnh(blob, so); setBao(tr("Đã lưu ảnh. Mở Instagram hoặc Facebook để đăng story.", "Image enregistrée. Publiez-la en story.", "Image saved. Post it to your story.")); }
-      else {
-        const kq = await chiaSeAnh(blob, so);
-        if (kq === "da_tai") setBao(tr("Máy này chưa chia sẻ trực tiếp được nên ảnh đã được lưu về. Mở Instagram hoặc Facebook để đăng story.", "Partage direct indisponible : l'image a été enregistrée.", "Direct sharing isn't available: the image was saved."));
-      }
-    } catch { setBao(tr("Chưa tạo được ảnh, thử lại nhé.", "Impossible de créer l'image.", "Couldn't create the image.")); }
-    setDang("");
-  };
-  const nut = toi
-    ? "border-white/40 bg-white/10 text-white hover:bg-white/20"
-    : "border-line bg-surface text-ink hover:border-primary hover:text-primary";
-  return (
-    <div className={gon ? "" : "mt-4"} onClick={(e) => e.stopPropagation()}>
-      <div className={`flex flex-wrap gap-2 ${trai ? "justify-start" : "justify-center"}`}>
-        <button type="button" onClick={(e) => lam("chia_se", e)} disabled={!!dang}
-          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-solid px-3.5 py-2 font-sans text-xs font-bold transition-colors disabled:cursor-wait ${nut}`}>
-          {dang === "chia_se" ? <Loader2 size={14} className="animate-spin" /> : <Share2 size={14} />} {tr("Chia sẻ story", "Partager en story", "Share to story")}
-        </button>
-        <button type="button" onClick={(e) => lam("luu", e)} disabled={!!dang}
-          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-solid px-3.5 py-2 font-sans text-xs font-bold transition-colors disabled:cursor-wait ${nut}`}>
-          {dang === "luu" ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />} {tr("Lưu ảnh", "Enregistrer l'image", "Save image")}
-        </button>
-      </div>
-      {bao && <p className={`m-0 mt-2 text-xs ${trai ? "text-left" : "text-center"} ${toi ? "text-white/90" : "text-soft"}`}>{bao}</p>}
-    </div>
-  );
+/* Nút mở thẻ chia sẻ chuỗi ngày. Dùng ở lớp phủ và ở ô chuỗi (StreakWidget), cả hai đều trên nền xanh.
+   `tuan`: bảy ô T2 đến CN, chỉ truyền khi số ngày là chuỗi hiện tại. */
+export function NutChiaSeChuoi({ so, tuan }) {
+  return <NutKhoe kieu="kinh" icon={Share2} the={{ variant: "milestone", kieu: "chuoi", so, tuan }}>{tr("Chia sẻ story / Lưu ảnh", "Partager / Enregistrer l'image", "Share story / Save image")}</NutKhoe>;
 }
 
 /* Dấu tiếng Pháp mờ, cùng kiểu với sân khấu trang chủ. */
 const DAU = [["é", "9%", "22%", 64, -10], ["ç", "86%", "17%", 60, 12], ["à", "7%", "66%", 54, 10], ["ê", "90%", "60%", 52, -8], ["«", "24%", "9%", 46, 0], ["»", "73%", "8%", 46, 0]];
 
 /* Nền xanh, chữ trắng: NGOẠI LỆ màu có chủ ý, cùng dải với sân khấu trang chủ (chữ luôn trắng ở cả hai bản). */
-export default function MungChuoi({ moc, ten = "", onDong }) {
+export default function MungChuoi({ moc, onDong }) {
   const giam = useReducedMotion();
   const mau = mauCua(moc);
   const [so, setSo] = useState(giam ? moc : 0);
@@ -143,7 +111,7 @@ export default function MungChuoi({ moc, ten = "", onDong }) {
             className="mt-6 cursor-pointer rounded-2xl border-0 bg-white px-8 py-3.5 font-sans text-base font-extrabold text-[#1D4ED8] shadow-lg transition-transform hover:-translate-y-0.5">
             {tr("Tiếp tục giữ lửa", "Garder la flamme", "Keep the flame going")}
           </button>
-          <NutChiaSeChuoi so={moc} ten={ten} toi />
+          <div className="mt-4 flex flex-wrap justify-center gap-2"><NutChiaSeChuoi so={moc} /></div>
         </motion.div>
       </div>
     </motion.div>,

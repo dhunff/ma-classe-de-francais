@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { UserPlus, Users, UserMinus, Star, ChevronDown } from "lucide-react";
+import { Handshake, UserPlus, Users, UserMinus, Star, ChevronDown, ChevronRight } from "lucide-react";
 import { AvatarOnline, NhanOnline } from "./ChamOnline.jsx";
 import { Avatar } from "../../shared/avatars.jsx";
 import KhungAvatar, { VienDanhHieu } from "../../shared/KhungAvatar.jsx";
@@ -8,6 +8,8 @@ import { docDangTheoDoi, docNguoiTheoDoiToi, boTheoDoi, docBangXepHang, goiYBan,
 import TimBan, { DongBan, LY_DO } from "./TimBan.jsx";
 import { tr } from "../../shared/i18n.jsx";
 import NetworkManager from "./NetworkManager.jsx";
+import MoiBanHoc from "../../shared/MoiBanHoc.jsx";
+import { MOI_BAN } from "../../shared/moiBan.js";
 import { Leon } from "../../shared/leon.jsx";
 import { LuaNho } from "./NgonLua.jsx";
 import { mauCua, MAU_TAT } from "../../shared/anhChuoi.js";
@@ -25,10 +27,11 @@ import { mauCua, MAU_TAT } from "../../shared/anhChuoi.js";
 /* Nút kính trên nền xanh, như « Chia sẻ story » ở ô chuỗi. */
 const NUT_KINH = "inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-solid border-white/30 bg-white/10 px-3.5 py-2 font-sans text-xs font-bold text-white transition-colors hover:bg-white/20";
 
-export default function FollowingStreakWidget({ t, fixture, bxhFixture }) {
+export default function FollowingStreakWidget({ t, fixture, bxhFixture, moiFixture }) {
   const [ds, setDs] = useState(undefined);   // undefined = đang tải, null = lỗi
   const [mo, setMo] = useState(false);
   const [moMang, setMoMang] = useState(false);
+  const [moMoi, setMoMoi] = useState(false);
   /* 23/10 (theo chủ dự án): mặc định THU GỌN thành một dòng tóm tắt; bấm mới mở bảng đầy đủ. */
   const [moRong, setMoRong] = useState(false);
   /* Link kết bạn (19/10): /etudiant/dashboard?ket_ban=<username> mở sẵn khung tìm
@@ -184,6 +187,15 @@ export default function FollowingStreakWidget({ t, fixture, bxhFixture }) {
               </ol>
             )}
           {tab === "tuan" && xepHang && <p className="m-0 mt-2 text-xs text-soft">{tr("Bảng tuần bắt đầu lại vào mỗi thứ Hai.", "Le classement de la semaine repart chaque lundi.", "The weekly ranking resets every Monday.")}</p>}
+          {tab === "tuan" && xepHang && (
+            <button type="button" onClick={() => setMoMoi(true)} aria-haspopup="dialog"
+              className="mt-3 flex w-full cursor-pointer items-center gap-2.5 rounded-2xl border-0 bg-primary-soft px-3.5 py-2.5 text-left font-sans text-primary transition-shadow hover:ring-2 hover:ring-inset hover:ring-primary/30">
+              <Handshake size={20} className="shrink-0" aria-hidden />
+              <span className="min-w-0 flex-1"><span className="block text-sm font-extrabold">{tr("Mời bạn cùng lớp đua Top", "Défiez un camarade au classement", "Invite a classmate to compete")}</span>
+                <span className="block text-xs font-semibold text-ink">{tr(`Nhận đôi +${MOI_BAN.ngayVip} ngày VIP`, `+${MOI_BAN.ngayVip} jours VIP pour vous deux`, `+${MOI_BAN.ngayVip} VIP days for you both`)}</span></span>
+              <ChevronRight size={18} className="shrink-0" aria-hidden />
+            </button>
+          )}
           {Array.isArray(bxh) && bxh.length <= 1 && <p className="m-0 mt-2 text-xs text-soft">{t("follow.rank_hint")}</p>}
         </div>
       ) : (
@@ -238,6 +250,7 @@ export default function FollowingStreakWidget({ t, fixture, bxhFixture }) {
       </div>
 
       {moMang && <NetworkManager t={t} tabDau={typeof moMang === "string" ? moMang : undefined} dong={() => setMoMang(false)} onDoi={nap} />}
+      {moMoi && <MoiBanHoc onDong={() => setMoMoi(false)} thu={moiFixture} />}
       {mo && <TimBan tuKhoaDau={tuKhoa} onDoi={nap} dong={() => { setMo(false); setTuKhoa(""); nap(); }} />}
     </section>
   );
