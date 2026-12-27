@@ -62,7 +62,7 @@ export const NHOE_LUA = [0, 0.35, 0.5, 2.2, 0.3];  // độ nhoè mép từng l�
 
 /* Bản đứng yên thành chuỗi SVG, để vẽ lên canvas (không có số: phông web không vào được ảnh SVG; quầng sáng do
    canvas vẽ bằng bóng đổ). Máy nào bỏ qua bộ lọc nhoè trong ảnh SVG thì mép chỉ sắc hơn, hình vẫn đúng. */
-function svgLua(mau, rong) {
+export function svgLua(mau, rong) {
   const [x, y, w, h] = LUA_KHUNG, d = hinhLua(1, null);
   const to = (k) => `<path d="${d[k]}" fill="url(#s${k})" filter="url(#n${k})"/>`;
   const vien = (k, sac, day, mo) => `<g clip-path="url(#c0)"><path d="${d[k]}" fill="none" stroke="${sac}" stroke-width="${day}" opacity="${mo}" filter="url(#n3)"/></g>`;

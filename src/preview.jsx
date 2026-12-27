@@ -704,6 +704,7 @@ import { goiVip } from "./shared/vip.js";
 import MungChuoi from "./screens/dashboard/MungChuoi.jsx";
 import MungHoanThanh from "./screens/practice/MungHoanThanh.jsx";
 import { taoAnhChuoi } from "./shared/anhChuoi.js";
+import ShareCardModal from "./shared/ShareCardModal.jsx";
 
 const VI = {
   /* Phải khớp đủ các khoá mà navItems.js dùng. Thiếu khoá nào thì t() trả về
@@ -1191,6 +1192,36 @@ function TheLatThu() {
 }
 
 /* Màn mừng khi nộp xong bài Giáo trình: thử từng mức điểm; XP tới sau như trên trang thật. */
+/* Thẻ chia sẻ (27/12): mọi loại thẻ, dữ liệu giả. &the=<khoá> mở thẳng một thẻ, &nguoi=1..3 đổi học viên. */
+const THE_THU = {
+  delf: { variant: "delf_full", de: "DELF B2 · Đề 2", level: "B2", sections: [{ code: "CO", score: 21.5, points: 25 }, { code: "CE", score: 19, points: 25 }, { code: "PE", score: 17.5, points: 25 }, { code: "PO", score: 18.5, points: 25 }] },
+  chua: { variant: "delf_full", de: "DELF B1 · Đề 4", level: "B1", sections: [{ code: "CO", score: 11, points: 25 }, { code: "CE", score: 14.5, points: 25 }, { code: "PE", score: 4, points: 25 }, { code: "PO", score: null, points: 25 }] },
+  tcf: { variant: "tcf_exam", de: "TCF Canada · Đề 1", level: "TCF", sections: [{ code: "CO", score: 512, points: 699 }, { code: "CE", score: 487, points: 699 }, { code: "PE", score: 12, points: 20 }, { code: "PO", score: 13, points: 20 }] },
+  tcfthap: { variant: "tcf_exam", de: "TCF Canada · Đề 1", level: "TCF", sections: [{ code: "CO", score: 312, points: 699 }, { code: "CE", score: 280, points: 699 }] },
+  tcftp: { variant: "tcf_exam", de: "TCF Pháp · Đề 1", level: "TCF_TP", sections: [{ code: "CO", score: 534, points: 699 }, { code: "MS", score: 498, points: 699 }, { code: "CE", score: 561, points: 699 }, { code: "PE", score: 14, points: 20 }, { code: "PO", score: 15, points: 20 }] },
+  noi: { variant: "single_skill", de: "DELF B2 · Đề 3", level: "B2", code: "PO", score: 19.5, points: 25, trich: "Bạn trình bày luận điểm rõ ràng, chuyển ý tự nhiên bằng « en revanche » và « par ailleurs », phản hồi giám khảo nhanh, giữ được nhịp nói đều cho tới hết phần tranh luận.", chiSo: [{ ten: "Từ vựng", diem: 4, toiDa: 5 }, { ten: "Ngữ pháp", diem: 3.5, toiDa: 5 }, { ten: "Phát âm", diem: 4, toiDa: 5 }, { ten: "Mạch lạc", diem: 4.5, toiDa: 5 }] },
+  noitcf: { variant: "single_skill", de: "TCF Canada · Đề 1", level: "TCF", code: "PO", score: 13, points: 20, trich: "Phát âm rõ, tốc độ ổn định, biết đặt câu hỏi lại cho người đối thoại." },
+  nghe: { variant: "single_skill", de: "DELF A2 · Đề 1", level: "A2", code: "CO", score: 10, points: 25 },
+  chuoi: { variant: "milestone", kieu: "chuoi", so: 14, tuan: [true, true, true, true, true, true, false] },
+  khung: { variant: "milestone", kieu: "khung", ma: "FRAME_MAITRE" },
+  cap: { variant: "milestone", kieu: "cap", tong: 1240 },
+};
+const NGUOI_THE_THU = [
+  { ten: "Nguyễn Hoàng Bảo Quỳnh", username: "baoquynh", avatar: "chien", khung: "FRAME_LAUREAT", danhHieu: "FRAME_LAUREAT", tong: 2860 },
+  { ten: "Trần Thị Ngọc Ánh Dương Đỗ Phương", username: "tranthingocanhduong1", avatar: "panda", khung: "FRAME_LEGENDE", danhHieu: "FRAME_LEGENDE", tong: 12450 },
+  { ten: "Zoé Lefèvre", username: null, avatar: null, khung: null, danhHieu: null, tong: 40 },
+  { ten: "Minh", username: "minh", avatar: "canard", khung: "FRAME_BERET", danhHieu: "FRAME_MAITRE", tong: 700 },
+];
+function TheChiaSeThu() {
+  window.__THE = { the: THE_THU, nguoi: NGUOI_THE_THU }; // để script soát ảnh gọi thẳng veThe()
+  const [k, setK] = useState(THAM_XT.get("the"));
+  return (
+    <div className="flex flex-wrap gap-2 p-4">
+      {Object.keys(THE_THU).map((x) => <button key={x} type="button" onClick={() => setK(x)}>{x}</button>)}
+      {THE_THU[k] && <ShareCardModal the={THE_THU[k]} nguoi={NGUOI_THE_THU[Number(THAM_XT.get("nguoi")) || 0]} onDong={() => setK(null)} />}
+    </div>
+  );
+}
 function MungBaiThu() {
   const MUC = [["Trọn vẹn", 12, 12, "S", 27], ["Tốt", 8, 10, "B", 14], ["Chưa đạt", 3, 12, "F", 0], ["Bài viết", 0, 0, null, 10]];
   const [m, setM] = useState(null);
@@ -1870,6 +1901,7 @@ function Preview() {
     ["/etudiant/hoi-leon-ls", "Hỏi Léon: có lịch sử"],
     ["/etudiant/hoi-leon-nut", "Hỏi Léon: nút mở và bóng thoại chào"],
     ["/etudiant/mung-chuoi", "Mừng mốc chuỗi"],
+    ["/etudiant/the-chia-se", "Thẻ chia sẻ thành tích"],
     ["/etudiant/mung-bai", "Mừng nộp xong bài Giáo trình"],
     ["/etudiant/nhan-xet-ngan", "Nhận xét AI câu trả lời ngắn"],
     ["/etudiant/nhan-xet-ai", "Phiếu nhận xét AI"],
@@ -2049,6 +2081,7 @@ function Preview() {
           ] }} /></>} />
           <Route path="/etudiant/mua-vip" element={<><Controls /><PaymentModal ex={goiVip("Gói VIP 1 tháng")} student="Hoc Sinh Thu" config={{ bank: "MB", account: "0000000000", accountName: "FRACILE" }} onClose={() => {}} /></>} />
           <Route path="/etudiant/mung-chuoi" element={<><Controls /><MungChuoiThu /></>} />
+          <Route path="/etudiant/the-chia-se" element={<><Controls /><TheChiaSeThu /></>} />
           <Route path="/etudiant/mung-bai" element={<><Controls /><MungBaiThu /></>} />
           {/* 14/11: xem lại bài thi (dữ liệu giả). */}
           {/* 22/12 (Phần 4): báo cáo chẩn đoán + kế hoạch 7 ngày + Studio, cùng dữ liệu giả. */}
