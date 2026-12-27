@@ -119,5 +119,8 @@ ca("màn quản trị không nhận IP người gửi đơn", /to_jsonb\(a\) - '
 ca("mã gợi ý từ họ tên luôn đúng dạng", ["Nguyễn Thị Lan Anh", "Đỗ Đức", "An", "", "李", "Quang A", "Marie-Claire D'Arc"].every((t) => /^[A-Z0-9]{3,20}$/.test(maTuTen(t)) && !maTuTen(t).startsWith("QUA")) && maTuTen("Nguyễn Thị Lan Anh") === "LANANH" && sachMa("cô anh-1") === "CANH1");
 ca("trang mời có route, dựng sẵn HTML, sitemap, chân trang và bảng giá", /path="\/doi-tac-giao-vien"/.test(src["src/App.jsx"]) && (doc("src/prerender.jsx").match(/"\/doi-tac-giao-vien"/g) ?? []).length === 2 && doc("public/sitemap.xml").includes("/doi-tac-giao-vien<") && /"\/doi-tac-giao-vien"/.test(src["src/screens/public/KhungCongKhai.jsx"]) && /"\/doi-tac-giao-vien"/.test(bg));
 ca("chính sách bảo mật có mục đơn giáo viên", /Đơn đăng ký giáo viên đối tác/.test(src["src/screens/public/TrangPhapLy.jsx"]));
+const gb = boJs(doc("src/screens/giaoVien/GiaoBai.jsx")), mucLuc = boJs(doc("src/content/giaoTrinh/mucLucGT.js"));
+ca("giao bài lọc được theo giáo trình: đọc e.giaoTrinh, có nút, ô chọn chủ đề, tìm theo tên chủ đề", /from "\.\.\/\.\.\/content\/giaoTrinh\/mucLucGT\.js"/.test(gb) && /gt: gtCua\(e\.giaoTrinh\)/.test(gb) && /khopGT\(x\.gt, loc\)/.test(gb) && /doi\("gt"\)/.test(gb) && /dsMucLocGT\(loc\.cap, tr\)/.test(gb) && /x\.chuGT \?\? ""/.test(gb));
+ca("giao bài không kéo cả giáo trình về, mục lục chạy được bằng Node", !/giaoTrinh\/a[12]\//.test(gb + mucLuc) && !/\.jsx"|from "\.\/a[12]\//.test(mucLuc));
 console.log(`check:kenhgv: ${dat} đạt, ${hong} hỏng`);
 process.exit(hong ? 1 : 0);

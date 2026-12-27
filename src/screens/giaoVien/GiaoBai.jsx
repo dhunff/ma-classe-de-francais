@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, BookOpen, Check, ClipboardList, Eye, FileText, Headphones, Loader2, Mic, PenLine, Plus, Search, Send, Settings, ShieldCheck, SpellCheck, Timer, Undo2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Check, ClipboardList, Eye, FileText, GraduationCap, Headphones, Loader2, Mic, PenLine, Plus, Search, Send, Settings, ShieldCheck, SpellCheck, Timer, Undo2 } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import DaiDauTrang, { NUT_DAI_CHINH } from "../../shared/DaiDauTrang.jsx";
 import { DaiLoc, MAU_O, OMau, TheTrong } from "../../shared/TheNoiDung.jsx";
@@ -9,6 +9,7 @@ import ChonGio from "../../shared/ChonGio.jsx";
 import { goiLop, ngayGio, TEN_CHE_DO, TEN_KY } from "../../shared/kenhLop.js";
 import { loadPracticeNhe } from "../../shared/exerciseStore.js";
 import { loadExams } from "../../shared/examStore.js";
+import { doiLoc, dsMucLocGT, hienThanhGT, khopGT, LOC_TRONG, mucCuaMaBai, nhanBaiGT, thuTuMuc } from "../../content/giaoTrinh/mucLucGT.js";
 import { AnhHs, Bao, Cho, docLop, Hong, Hop, Ngan, Nhan, NUT, NUT_PHU, O_NHAP, THE, useDoc } from "./chung.jsx";
 import XemTruocBai from "./XemTruocBai.jsx";
 
@@ -20,11 +21,14 @@ const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate(
 const hm = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const sauNgay = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d; };
 
-/* ── Kho: gộp ba nguồn về một dạng { loai, id, ten, cap, thi, ky[], phu } để lọc chung ── */
+/* ── Kho: gộp ba nguồn về một dạng { loai, id, ten, cap, thi, ky[], phu, gt? } để lọc chung. gt: bài của Giáo trình A1, A2 ── */
 const KY_BAI = { "Écoute": "CO", Lecture: "CE", "Production écrite": "PE", "Écriture": "PE", "Production orale": "PO", Grammaire: "NP" };
 const thiCua = (cap) => (/^TCF/.test(cap) ? "TCF" : /^C/.test(cap) ? "DALF" : "DELF");
+const gtCua = (g) => (g ? { cap: g.cap, muc: mucCuaMaBai(g.maBai), maBai: g.maBai, doiTuong: g.doiTuong ?? null } : null);
+/* Số đứng riêng phải khớp trọn số: tìm « chủ đề 2 » không được ra mọi bài « A2 ». */
+const khopChu = (chu, t) => (/^\d+$/.test(t) ? new RegExp(`(^|[^a-z0-9])${t}(?![a-z0-9])`).test(chu) : chu.includes(t));
 const napKho = {
-  bai: async () => (await loadPracticeNhe()).map((e) => ({ loai: "bai", id: e.id, ten: e.title, cap: e.level, thi: thiCua(e.level), ky: [...new Set((e.skills ?? []).map((s) => KY_BAI[s]).filter(Boolean))], goc: e })),
+  bai: async () => (await loadPracticeNhe()).map((e) => ({ loai: "bai", id: e.id, ten: e.title, cap: e.level, thi: thiCua(e.level), ky: [...new Set((e.skills ?? []).map((s) => KY_BAI[s]).filter(Boolean))], gt: gtCua(e.giaoTrinh), chuGT: nhanBaiGT(gtCua(e.giaoTrinh), tr), goc: e })),
   ngu_phap: async () => (await import("../../content/nguPhap/index.js")).TAT_CA.map((b) => ({ loai: "ngu_phap", id: b.ma, ten: tr(b.ten, b.tenFr, b.tenFr), cap: b.cap, thi: thiCua(b.cap), ky: ["NP"], phu: tr(b.tenFr, b.ten, b.ten), goc: b })),
   de: async () => (await loadExams()).filter((e) => e.is_published).map((e) => ({ loai: "de", id: e.id, ten: e.title, cap: e.level, thi: thiCua(e.level), ky: ["DE"], phan: [...new Set(e.sections.map((s) => s.code))] })),
 };
@@ -241,7 +245,7 @@ const MOI_LAN = 40;
 function KhoBai({ bat, chon, onChon, onXem }) {
   const [kho, setKho] = useState(null);     // null = đang tải; { ds, hong: [loại không tải được] }
   const [lan, setLan] = useState(0);
-  const [loc, setLoc] = useState({ thi: "", cap: "", ky: "" });
+  const [loc, setLoc] = useState(LOC_TRONG);
   const [tim, setTim] = useState("");
   const [so, setSo] = useState(MOI_LAN);
   const canNap = bat || !!kho;
@@ -251,23 +255,35 @@ function KhoBai({ bat, chon, onChon, onXem }) {
     Promise.allSettled(Object.values(napKho).map((f) => f())).then((r) => { if (con) setKho({ ds: r.flatMap((x) => x.value ?? []), hong: r.some((x) => x.status === "rejected") }); });
     return () => { con = false; };
   }, [canNap, lan]);
-  const doi = (k, v) => { setLoc((l) => ({ ...l, [k]: l[k] === v ? "" : v })); setSo(MOI_LAN); };
+  const doi = (k, v) => { setLoc((l) => doiLoc(l, k, v)); setSo(MOI_LAN); };
+  /* Mục chưa có bài nào trong kho (Khối B của A2) thì không cho chọn, khỏi rơi vào danh sách rỗng. */
+  const mucCo = useMemo(() => new Set((kho?.ds ?? []).filter((x) => x.gt).map((x) => `${x.gt.cap}:${x.gt.muc}`)), [kho]);
   const hien = useMemo(() => {
     const q = bo(tim).trim().split(/\s+/).filter(Boolean);
-    return (kho?.ds ?? []).filter((x) => (!loc.thi || x.thi === loc.thi) && (!loc.cap || String(x.cap).startsWith(loc.cap)) && (!loc.ky || x.ky.includes(loc.ky) || (loc.ky !== "DE" && x.phan?.length === 1 && x.phan[0] === loc.ky)) && q.every((t) => bo(`${x.ten} ${x.phu ?? ""}`).includes(t)))
-      .sort((a, b) => String(a.cap).localeCompare(String(b.cap)) || a.ten.localeCompare(b.ten, "vi", { numeric: true }));
+    return (kho?.ds ?? []).filter((x) => khopGT(x.gt, loc) && (!loc.thi || x.thi === loc.thi) && (!loc.cap || String(x.cap).startsWith(loc.cap)) && (!loc.ky || x.ky.includes(loc.ky) || (loc.ky !== "DE" && x.phan?.length === 1 && x.phan[0] === loc.ky)) && q.every((t) => khopChu(bo(`${x.ten} ${x.phu ?? ""} ${x.chuGT ?? ""}`), t)))
+      .sort((a, b) => String(a.cap).localeCompare(String(b.cap)) || (loc.gt ? thuTuMuc(a.gt.muc) - thuTuMuc(b.gt.muc) : 0) || a.ten.localeCompare(b.ten, "vi", { numeric: true }));
   }, [kho, tim, loc]);
   const nut = (co) => `min-h-9 cursor-pointer rounded-full border border-solid px-3.5 py-1.5 font-sans text-sm font-bold ${co ? "border-primary bg-primary text-on-primary" : "border-line bg-surface text-soft hover:border-primary/50 hover:text-ink"}`;
   return (
     <>
       <div className="grid gap-3">
         <label className="relative block"><Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-soft" aria-hidden />
-          <input value={tim} onChange={(e) => { setTim(e.target.value); setSo(MOI_LAN); }} aria-label={tr("Tìm bài", "Rechercher", "Search")} placeholder={tr("Tìm theo tên bài", "Rechercher un titre", "Search by title")} className={`${O_NHAP} !bg-surface !pl-10`} /></label>
+          <input value={tim} onChange={(e) => { setTim(e.target.value); setSo(MOI_LAN); }} aria-label={tr("Tìm bài", "Rechercher", "Search")} placeholder={tr("Tìm theo tên bài hoặc chủ đề", "Rechercher un titre ou un thème", "Search by title or topic")} className={`${O_NHAP} !bg-surface !pl-10`} /></label>
         <div role="group" aria-label={tr("Kỳ thi và trình độ", "Examen et niveau", "Exam and level")} className="flex flex-wrap gap-2">
           {["DELF", "DALF", "TCF"].map((x) => <button key={x} type="button" aria-pressed={loc.thi === x} onClick={() => doi("thi", x)} className={nut(loc.thi === x)}>{x}</button>)}
           <span aria-hidden className="mx-1 w-px self-stretch bg-line" />
           {["A1", "A2", "B1", "B2", "C1"].map((x) => <button key={x} type="button" aria-pressed={loc.cap === x} onClick={() => doi("cap", x)} className={nut(loc.cap === x)}>{x}</button>)}
+          <span aria-hidden className="mx-1 w-px self-stretch bg-line" />
+          <button type="button" aria-pressed={loc.gt} onClick={() => doi("gt")} className={`inline-flex items-center gap-1.5 ${nut(loc.gt)}`}><GraduationCap size={16} aria-hidden /> {tr("Theo Giáo trình", "Parcours", "Course units")}</button>
         </div>
+        {hienThanhGT(loc) && (
+          <div role="group" aria-label={tr("Lọc theo giáo trình", "Filtrer par parcours", "Filter by course")} className="flex flex-wrap items-center gap-2 rounded-2xl border border-solid border-line bg-surface p-2.5">
+            <select value={loc.muc} onChange={(e) => doi("muc", e.target.value)} aria-label={tr("Chủ đề giáo trình", "Thème du parcours", "Course topic")} className={`${O_NHAP} min-w-0 sm:!w-auto sm:max-w-sm sm:flex-1`}>
+              <option value="">{tr("Mọi chủ đề giáo trình", "Tous les thèmes", "All course topics")}</option>
+              {dsMucLocGT(loc.cap, tr).map(([m, t]) => { const rong = !!kho && !mucCo.has(m); return <option key={m} value={m} disabled={rong}>{t}{rong && ` (${tr("chưa có bài", "bientôt", "coming soon")})`}</option>; })}
+            </select>
+            {[["", tr("Cả TP & JR", "TP et JR", "TP & JR")], ["TP", "Tout public [TP]"], ["JR", "Junior [JR]"]].map(([m, t]) => <button key={m} type="button" aria-pressed={loc.gt && loc.dt === m} onClick={() => doi("dt", m)} className={nut(loc.gt && loc.dt === m)}>{t}</button>)}
+          </div>)}
         <div role="group" aria-label={tr("Kỹ năng", "Compétence", "Skill")} className="flex flex-wrap gap-2">{KY_LOC().slice(1).map(([k, t]) => <button key={k} type="button" aria-pressed={loc.ky === k} onClick={() => doi("ky", k)} className={nut(loc.ky === k)}>{t}</button>)}</div>
       </div>
       {!kho ? <Cho /> : (
@@ -278,7 +294,7 @@ function KhoBai({ bat, chon, onChon, onXem }) {
               <li key={x.loai + x.id} className={`flex items-center gap-2 rounded-2xl border-2 border-solid bg-surface pr-3 ${co ? "border-primary" : "border-line hover:border-primary/50"}`}>
                 <button type="button" onClick={() => onChon(x)} aria-pressed={co} className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 border-0 bg-transparent p-3 text-left font-sans">
                   <OMau mau={mau} Icon={co ? Check : Icon} className="h-10 w-10 [&>svg]:h-5 [&>svg]:w-5" />
-                  <span className="min-w-0"><b className="block text-sm leading-snug text-ink">{x.ten}</b><span className="block text-xs text-soft">{[tenCap(x.cap), x.phu ?? x.ky.map((k) => KY_LOC().find(([m]) => m === k)?.[1]).filter(Boolean).join(", ")].filter(Boolean).join(", ")}</span></span>
+                  <span className="min-w-0"><b className="block text-sm leading-snug text-ink">{x.ten}</b><span className="block text-xs text-soft">{[tenCap(x.cap), x.phu ?? x.ky.map((k) => KY_LOC().find(([m]) => m === k)?.[1]).filter(Boolean).join(", ")].filter(Boolean).join(", ")}</span>{x.chuGT && <span className="mt-0.5 block text-xs font-semibold text-primary">{x.chuGT}</span>}</span>
                 </button>
                 <button type="button" onClick={() => onXem(x)} className="inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border-0 bg-surface2 px-3.5 font-sans text-sm font-bold text-ink hover:text-primary" aria-label={`${tr("Xem trước đề", "Aperçu", "Preview")} : ${x.ten}`}><Eye size={15} /><span className="max-sm:hidden">{tr("Xem trước đề", "Aperçu", "Preview")}</span></button>
               </li>); })}</ul>)}

@@ -347,5 +347,31 @@ ca("mọi chỗ đọc bằng giọng trình duyệt đi qua chuoiDoc", (() => {
   ca("A2: chưa soạn xong Chặng 1 thì chưa mở cho học sinh", !MO_GIAO_TRINH_A2 || (GIAO_TRINH_A2.chang[0].chuDe.every((c) => c.bai.length) && idBai(GIAO_TRINH_A2.chang[0].kiemTra).length > 0));
 }
 
+/* Mục lục nhẹ của màn giao bài (28/12): tên không được lệch với giáo trình thật, bài nào cũng nhận ra mục, bộ lọc không tự rơi vào chỗ rỗng. */
+{
+  const M = await import("../src/content/giaoTrinh/mucLucGT.js");
+  const A2 = await import("../src/content/giaoTrinh/a2/index.js");
+  for (const [cap, G, ds] of [["A1", GIAO_TRINH_A1, tat], ["A2", A2.GIAO_TRINH_A2, A2.moiBai()]]) {
+    const that = [["p0", G.phan0], ...G.chang.flatMap((c) => c.chuDe).map((c) => [c.ma.slice(3), c]), ["kb", { ten: M.CHU_DE_GT[cap].kb.ten, tenVi: G.khoiB.tenVi }]];
+    const lech = that.filter(([m, x]) => M.CHU_DE_GT[cap][m]?.ten !== x.ten || M.CHU_DE_GT[cap][m]?.tenVi !== x.tenVi).map(([m]) => m);
+    ca(`mục lục giao bài ${cap}: tên Phần 0, chín chủ đề, Khối B khớp giáo trình${lech.length ? " (lệch: " + lech.join(", ") + ")" : ""}`, that.length === 11 && !lech.length);
+    ca(`mục lục giao bài ${cap}: đúng 12 mục theo thứ tự học`, Object.keys(M.CHU_DE_GT[cap]).join() === "p0,cd1,cd2,cd3,cd4,cd5,cd6,cd7,cd8,cd9,kt,kb" && M.dsMucLocGT(cap).length === 12);
+    const cho = (b) => (G.phan0.bai.includes(b) ? "p0" : G.khoiB.bai.includes(b) ? "kb" : G.chang.some((c) => c.kiemTra === b) ? "kt" : G.chang.flatMap((c) => c.chuDe).find((c) => c.bai.includes(b))?.ma.slice(3));
+    const sot = ds.filter((b) => !M.mucCuaMaBai(b.ma) || M.mucCuaMaBai(b.ma) !== cho(b)).map((b) => b.ma);
+    ca(`mục lục giao bài ${cap}: mọi bài học về đúng mục${sot.length ? " (sai: " + sot.join(", ") + ")" : ""}`, ds.length > 0 && !sot.length);
+  }
+  ca("mục lục giao bài: trình độ đã mở khớp hai cờ phát hành", M.capCoGiaoTrinh().join() === [MO_GIAO_TRINH_A1 && "A1", A2.MO_GIAO_TRINH_A2 && "A2"].filter(Boolean).join());
+  ca("mục lục giao bài: mã lạ thì không đoán", [null, undefined, "", "b1-cd1-x", "a1-cd10-x", "a1-c4-kiem-tra"].every((x) => M.mucCuaMaBai(x) === null));
+  ca("mục lục giao bài: nhãn bài và nhãn ô chọn", M.nhanBaiGT({ cap: "A2", maBai: "a2-cd2-tv-tuoi-tho", doiTuong: "TP" }) === "Giáo trình A2 · Chủ đề 2: Kỷ niệm · [TP]" && M.dsMucLocGT("").length === 12 * M.capCoGiaoTrinh().length && M.dsMucLocGT("")[0][1].startsWith("A1 · ") && M.dsMucLocGT("A1")[0][1] === "Phần 0: Làm quen kỳ thi");
+  const loc = (...b) => b.reduce((l, [k, v]) => M.doiLoc(l, k, v), M.LOC_TRONG), tatGT = (l) => !l.gt && !l.muc && !l.dt && !M.hienThanhGT(l);
+  const chon = [["gt"], ["muc", "A2:cd2"], ["dt", "TP"]];
+  ca("lọc giao bài: DALF, TCF, trình độ chưa có giáo trình và Đề Full đều tắt lọc giáo trình", [["thi", "DALF"], ["thi", "TCF"], ["cap", "B1"], ["ky", "DE"]].every((b) => tatGT(loc(...chon, b))));
+  ca("lọc giao bài: DELF và kỹ năng thì giữ chủ đề, đổi A2 sang A1 thì bỏ chủ đề A2", loc(...chon, ["thi", "DELF"], ["ky", "CO"]).muc === "A2:cd2" && loc(...chon, ["cap", "A2"]).muc === "A2:cd2" && loc(...chon, ["cap", "A1"]).muc === "" && loc(...chon, ["cap", "A1"]).gt);
+  ca("lọc giao bài: bật Theo Giáo trình thì gỡ lọc đang chặn, bấm lại thì tắt", (() => { const l = loc(["thi", "TCF"], ["cap", "B2"], ["ky", "DE"], ["gt"]); return l.gt && !l.thi && !l.cap && !l.ky && tatGT(M.doiLoc(l, "gt")); })());
+  ca("lọc giao bài: chọn A1 thì hiện thanh lọc nhưng chưa bó vào giáo trình", M.hienThanhGT(loc(["cap", "A1"])) && M.khopGT(null, loc(["cap", "A1"])));
+  const g = (doiTuong) => ({ cap: "A2", muc: "cd2", doiTuong });
+  ca("lọc giao bài: TP gồm bài dùng chung và bài TP, không có JR; bài thường không lọt", M.khopGT(g(null), loc(...chon)) && M.khopGT(g("TP"), loc(...chon)) && !M.khopGT(g("JR"), loc(...chon)) && !M.khopGT(null, loc(...chon)) && !M.khopGT({ ...g(null), cap: "A1" }, loc(...chon)));
+}
+
 console.log(`check:giaotrinh: ${dau} đạt, ${rot} rớt`);
 process.exit(rot ? 1 : 0);
