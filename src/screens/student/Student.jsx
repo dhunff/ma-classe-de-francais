@@ -23,7 +23,7 @@ import { BarChart, Bar, LineChart, Line, RadarChart, Radar, PolarGrid, PolarAngl
 import PracticeHub from "../../PracticeHub.jsx";
 import Taking from "./Taking.jsx";
 import NeoCauHoi from "./NeoCauHoi.jsx";
-import { ChuCoSticker, Leon } from "../../shared/leon.jsx";
+import { ChuCoSticker } from "../../shared/leon.jsx";
 import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
 import { HinhChim } from "../../shared/TheNoiDung.jsx";
 import NutTieng from "../../shared/NutTieng.jsx";
@@ -409,7 +409,7 @@ function Student({ name, exercises, submissions, setSubmissions, accounts, setAc
       {tab === "todo" && (
         todo.length === 0
           ? soTodo > 0 ? null : <div className="flex w-full items-center gap-4 rounded-3xl border border-solid border-line bg-surface px-5 py-4">
-              <Leon cam="yeah" size={64} className="mcf-nay shrink-0" />
+              <span aria-hidden className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-ok-soft text-ok"><CheckCircle size={24} /></span>
               <div className="min-w-0">
                 <p className="m-0 text-base font-extrabold text-ink">{t("todo.empty_title")}</p>
                 <p className="m-0 mt-0.5 text-sm text-soft">{t("todo.empty_body")}</p>
@@ -438,7 +438,7 @@ function Student({ name, exercises, submissions, setSubmissions, accounts, setAc
       )}
       {tab === "done" && (
         doneList.length === 0
-          ? lopXong > 0 ? null : <div className="flex items-center gap-4 rounded-3xl border border-solid border-line bg-surface px-5 py-4 text-sm text-soft"><Leon cam="buon-ngu" size={64} className="shrink-0" />{t("empty.no_submission")}</div>
+          ? lopXong > 0 ? null : <div className="flex items-center gap-4 rounded-3xl border border-solid border-line bg-surface px-5 py-4 text-sm text-soft"><span aria-hidden className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-surface2 text-soft"><Clock size={24} /></span>{t("empty.no_submission")}</div>
           : <div className="grid gap-3.5">{doneList.map((ex, i) => <Card key={ex.id} ex={ex} i={i} />)}</div>
       )}
 

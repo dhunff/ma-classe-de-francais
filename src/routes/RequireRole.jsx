@@ -2,7 +2,7 @@ import React, { useEffect } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { ROLE_HOME } from "../layout/navItems.js";
 import { vaoDuoc } from "../shared/authRole.js";
-import { dangNhapRoiVaoLop } from "../shared/veSauDangNhap.js";
+import { dangNhapRoiVaoLop, maLopTuDiaChi, nhoMaLop } from "../shared/veSauDangNhap.js";
 
 /* Chặn route theo vai trò.
 
@@ -19,6 +19,10 @@ export default function RequireRole({ session, role, onDoiGoc, children }) {
   const duoc = !!session && vaoDuoc(session.vaiThat ?? session.role, role);
   const lech = duoc && session.role !== role;
   useEffect(() => { if (lech) onDoiGoc?.(role); }, [lech, role]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /* Link mời vào lớp mà chưa đăng nhập: nhớ mã trên máy, phòng khi địa chỉ rơi mất ở bước xác nhận email. */
+  const lopCho = !session && dangNhapRoiVaoLop(location) ? maLopTuDiaChi(location.search) : null;
+  useEffect(() => { if (lopCho) nhoMaLop(lopCho); }, [lopCho]);
 
   // Chưa đăng nhập → về cổng chung, nhớ nơi định tới để quay lại sau.
   if (!session) {

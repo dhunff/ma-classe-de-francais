@@ -95,6 +95,7 @@ import QuanLyGiaoVienThu from "./screens/teacher/QuanLyGiaoVien.jsx";
   const tt = (o) => ({ xong: false, dang_lam: false, luc: null, diem: null, tong: null, muon: false, ...o });
   const ma = { code: "COLANANH", teacher: "Cô Lan Anh", discount_percent: 15, bonus_days: 7 };
   const giao = { id: "g1", loai: "de", exam_id: "d1", ky_nang: "PE", title: "DELF B2 · Đề 2 : Viết", teacher_note: "Đọc kỹ yêu cầu, viết từ 250 từ và có ba lập luận.", due_at: t(4), recommended_mode: "giam_sat", is_active: true, created_at: t(-2) };
+  const LOP_THU = new URLSearchParams(window.location.search).get("lop");   // &lop=0: học viên chưa vào lớp nào
   datKenhThu({
     gv_ds_lop: { ok: true, ds: lop },
     gv_hs_lop: { ok: true, ds: [
@@ -124,9 +125,11 @@ import QuanLyGiaoVienThu from "./screens/teacher/QuanLyGiaoVien.jsx";
       hoa_hong: [{ goi: "VIP_90D", nguon: "ma", so_tien: 169150, percent: 25, amount: 42287, status: "ghi", available_at: t(5), created_at: t(-2) }, { goi: "VIP_365D", nguon: "lop", so_tien: 499000, percent: 25, amount: 124750, status: "ghi", available_at: t(-10), created_at: t(-17) }],
       chi: [{ kieu: "doi", amount: 20000, status: "da_chuyen", created_at: t(-3) }], qua: [{ code: "QUAMAU12345", goi: "VIP_7D", used_at: null, created_at: t(-3) }] },
     qt_kenh_giao_vien: { ok: true, don: [{ id: "x1", ho_ten: "Người mẫu", email: "mau@example.com", dien_thoai: "0900000000", noi_day: "Trung tâm mẫu", gioi_thieu: "Dạy B1, B2.", status: "cho", co_tai_khoan: true, created_at: t(-1) }], doi_tac: [{ user_id: "u1", ten: ma.teacher, username: "colananh", status: "active", code: ma.code, commission_percent: 25, so_lop: 2, so_hs: 3, pending_balance: 42287, available_balance: 212075 }], rut: [{ id: "r1", ten: ma.teacher, amount: 200000, status: "cho", bank_name: "MB", bank_account: "0000000000", bank_holder: "TEN MAU", created_at: t(-1) }] },
-    lop_cua_toi: [{ class_id: "l1", name: lop[0].name, target_exam: "DELF B2", teacher: ma.teacher, status: "active", joined_at: t(-15) }, { class_id: "l9", name: "Luyện nói B1", teacher: "Thầy Nam", status: "invited", joined_at: null }],
-    bai_giao_cua_toi: [{ ...giao, level: "B2", teacher: ma.teacher, lop: lop[0].name, con_han: true, tt: tt({}), nhan_xet: null }, { ...giao, id: "g2", loai: "bai", exercise_id: "e1", title: "Nghe B2 : le télétravail", teacher_note: "", level: "B2", teacher: ma.teacher, lop: lop[0].name, due_at: t(-1), con_han: false, tt: tt({ xong: true, diem: 5, tong: 7 }), nhan_xet: { teacher_feedback: "Làm tốt. Nghe lại đoạn hai nhé.", teacher_override_score: null } }],
-    xem_ma_lop: { ok: true, class_id: "l1", name: lop[0].name, teacher: ma.teacher, status: null },
+    lop_cua_toi: LOP_THU === "0" ? [] : [{ class_id: "l1", name: lop[0].name, target_exam: "DELF B2", teacher: ma.teacher, status: "active", joined_at: t(-15) }, { class_id: "l9", name: "Luyện nói B1", teacher: "Thầy Nam", status: "invited", joined_at: null }],
+    bai_giao_cua_toi: LOP_THU === "0" ? [] : [{ ...giao, ky: "PE", phan: [], level: "B2", teacher: ma.teacher, lop: lop[0].name, con_han: true, tt: tt({}), nhan_xet: null }, { ...giao, id: "g2", loai: "bai", exercise_id: "e1", title: "Nghe B2 : le télétravail", teacher_note: "", level: "B2", teacher: ma.teacher, lop: lop[0].name, due_at: t(-1), con_han: false, ky: "CO", phan: [{ code: "CO", diem: 5, tong: 7, ai: false }], tt: tt({ xong: true, diem: 5, tong: 7 }), nhan_xet: { teacher_feedback: "Làm tốt. Nghe lại đoạn hai nhé.", teacher_override_score: null } },
+      { ...giao, id: "g4", title: "DELF B2 · Đề 3 : Viết", level: "B2", ky: "PE", phan: [{ code: "PE", diem: 16.5, tong: 25, ai: true }], teacher: ma.teacher, lop: lop[0].name, due_at: t(-3), con_han: false, tt: tt({ xong: true, luc: t(-4) }), nhan_xet: { teacher_feedback: "Lập luận thứ hai cần một ví dụ cụ thể.", teacher_override_score: 17.5, teacher_override_max: 25 } }],
+    xem_ma_lop: { ok: true, class_id: "l1", name: "Lớp DELF B2 Tối T3-T5", target_exam: "DELF B2", teacher: ma.teacher, status: null },
+    join_class_by_code: { ok: true, name: "Lớp DELF B2 Tối T3-T5" },
     ma_gv_cua_toi: ma,
   });
 }

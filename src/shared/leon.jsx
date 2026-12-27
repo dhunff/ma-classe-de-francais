@@ -172,7 +172,7 @@ const LOI_TRANG = () => [
   ["/admin", "chao", tr("Bonjour ! Léon hỗ trợ bạn quản lý lớp.", "Bonjour ! Léon vous aide à gérer la classe.", "Bonjour! Léon helps you run the class.")],
 ];
 export function LeonTheoTrang({ path, className = "" }) {
-  if (path === "/etudiant/dashboard" || path === "/etudiant/boutique-xp" || path.startsWith("/professeur")) return null;   // các trang này có Léon riêng
+  if (path === "/etudiant/dashboard" || path === "/etudiant/boutique-xp" || path === "/etudiant/devoirs" || path.startsWith("/professeur")) return null;   // các trang này có Léon riêng
   const hit = LOI_TRANG().find(([p]) => path === p || path.startsWith(p + "/") || path.startsWith(p));
   if (!hit) return null;
   return <LeonNoi cam={hit[1]} size={56} className={className}>{hit[2]}</LeonNoi>;

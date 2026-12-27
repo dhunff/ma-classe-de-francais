@@ -89,5 +89,20 @@ ca("mọi lối trong cổng giáo viên có route", tro.length >= 4 && tro.ever
 const { maGioiThieuTuDiaChi } = await import("../src/shared/maThayCo.js").catch(() => ({}));
 if (maGioiThieuTuDiaChi) ca("link giới thiệu chỉ nhận chữ và số", maGioiThieuTuDiaChi("?ma=cogiaoan") === "COGIAOAN" && maGioiThieuTuDiaChi("?ma=<b>x</b>") === null && maGioiThieuTuDiaChi("?ma=ab") === null);
 else ca("link giới thiệu chỉ nhận chữ và số", /\^\[A-Z0-9\]\{3,20\}\$/.test(mtc));
+
+/* 5. Phía học viên (27/12, migration 334) */
+const lct = src["src/screens/student/LopCuaToi.jsx"], ttv = src["src/screens/student/ThanhToanVip.jsx"], bg = src["src/screens/public/BangGia.jsx"];
+ca("hộp xác nhận nói rõ giáo viên xem được gì", (lct.match(/\{THAY_XEM\(\)\}/g) ?? []).length >= 2 && /kieu: "xem"/.test(lct));
+ca("mã nhớ trên máy chỉ mở hộp hỏi", /maLink \|\| maLopCho\(\)/.test(lct) && /quenMaLop\(\)/.test(lct) && !/join_class_by_code/.test(src["src/shared/veSauDangNhap.js"] + src["src/routes/RequireRole.jsx"] + src["src/App.jsx"]));
+ca("chưa đăng nhập thì nhớ mã", /nhoMaLop\(lopCho\)/.test(src["src/routes/RequireRole.jsx"]) && /veLopCho\(\)/.test(src["src/App.jsx"]));
+ca("trang bài tập không có Léon thứ hai", /\/etudiant\/devoirs"\s*\|\|/.test(src["src/shared/leon.jsx"].match(/function LeonTheoTrang[\s\S]*?return null/)?.[0] ?? ""));
+ca("banner mã thầy cô lấy số từ máy chủ", /laMaThay/.test(ttv) && /uuDaiMa\(/.test(ttv) && /uuDaiMa\(thay\)/.test(bg) && ![ttv, bg, lct].some((s) => /15\s*%|7 ngày VIP/.test(s)));
+ca("học viên đọc được điểm từng phần", /'phan'/.test(than("bai_giao_cua_toi")) && /_diem_phan\(a\.id, \(select auth\.uid\(\)\)\)/.test(than("bai_giao_cua_toi")) && !/answer_key/.test(than("bai_giao_cua_toi")));
+ca("điểm Nói tự chấm không mang nhãn AI", /c\.nguon = 'ai'/.test(than("_diem_phan")));
+const { conLai, diemHien } = await import("../src/shared/hanNop.js");
+const L0 = Date.parse("2026-12-27T10:00:00Z"), con = (g) => { const c = conLai(new Date(L0 + g * 36e5), L0); return c.loai + (c.n ?? ""); };
+ca("đếm ngược hạn nộp làm tròn xuống", [con(49), con(47), con(23.5), con(0.5), con(0.001), con(0), con(-1)].join() === "ngay2,ngay1,gio23,phut30,phut1,qua,qua", [con(49), con(47), con(23.5), con(0.5), con(0.001), con(0), con(-1)].join());
+ca("nhãn điểm theo người chấm", diemHien({ phan: [{ code: "PE", diem: 1, tong: 25, ai: true }, { code: "PO", diem: 0, tong: 25, ai: false }, { code: "CO", diem: 3, tong: 7, ai: false }] }).map((d) => d.kieu).join() === "ai,ghi,may");
+ca("máy chủ chưa có 334 vẫn hiện điểm cũ, không có điểm thì để trống", diemHien({ tt: { diem: 5, tong: 7 } })[0]?.diem === 5 && diemHien({ tt: { diem: null, tong: null } }).length === 0);
 console.log(`check:kenhgv: ${dat} đạt, ${hong} hỏng`);
 process.exit(hong ? 1 : 0);

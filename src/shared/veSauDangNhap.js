@@ -17,6 +17,14 @@ export const dangNhapRoiVaoLop = ({ pathname, search }) => {
   return ma ? `/login?redirect=/etudiant/devoirs&join=${ma}` : null;
 };
 
+/* Địa chỉ có thể rơi mất dọc đường (xác nhận email, đăng nhập Google, Facebook), nên mã còn nằm trên máy một ngày.
+ * Chỉ để MỞ hộp hỏi, không bao giờ tự vào lớp. */
+const KHOA_LOP = "mcf-lop-cho", HAN_LOP = 864e5;
+export function nhoMaLop(ma) { try { localStorage.setItem(KHOA_LOP, JSON.stringify({ ma, luc: Date.now() })); } catch { /* máy chặn lưu: còn địa chỉ */ } }
+export function maLopCho() { try { const x = JSON.parse(localStorage.getItem(KHOA_LOP)); return x && Date.now() - x.luc < HAN_LOP ? maLopTuDiaChi(`?join=${x.ma}`) : null; } catch { return null; } }
+export function quenMaLop() { try { localStorage.removeItem(KHOA_LOP); } catch { /* như trên */ } }
+export const veLopCho = () => { const ma = maLopCho(); return ma ? `/etudiant/devoirs?join=${ma}` : null; };
+
 export const goiTuDiaChi = (search) => {
   const g = new URLSearchParams(search || "").get("plan");
   return Object.hasOwn(VIP_PLANS, g ?? "") ? g : null;

@@ -42,7 +42,7 @@ const TraCuuChungNhan = React.lazy(() => import('./screens/public/TraCuuChungNha
 import GrilleDelf from './screens/public/GrilleDelf.jsx'
 import LichThiDelf from './screens/public/LichThiDelf.jsx'
 import BangGia from './screens/public/BangGia.jsx'
-import { veSauDangNhap } from './shared/veSauDangNhap.js'
+import { veLopCho, veSauDangNhap } from './shared/veSauDangNhap.js'
 import ExamResults from './screens/student/ExamResults.jsx'
 
 import { C } from './shared/tokens.js'
@@ -351,7 +351,7 @@ function AppInner() {
               path="/login"
               element={
                 session ? (
-                  <Navigate to={veSauDangNhap(window.location.search) || ROLE_HOME[session.role] || "/login"} replace />
+                  <Navigate to={veSauDangNhap(window.location.search) || (session.role === "eleve" && veLopCho()) || ROLE_HOME[session.role] || "/login"} replace />
                 ) : (
                   <LoginSplit
                     accounts={accounts}

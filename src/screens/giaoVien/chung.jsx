@@ -30,14 +30,14 @@ export function NutChep({ chu, children, className = NUT_PHU }) {
   return <button type="button" onClick={chep} className={className}>{xong ? <Check size={15} /> : <Copy size={15} />} {xong ? tr("Đã chép", "Copié", "Copied") : children}</button>;
 }
 
-export function Hop({ tieuDe, onDong, rong = "max-w-lg", children }) {
+export function Hop({ tieuDe, onDong, rong = "max-w-lg", lop = "z-[80]", children }) {
   useEffect(() => {
     const esc = (e) => { if (e.key === "Escape") onDong(); };
     document.addEventListener("keydown", esc);
     return () => document.removeEventListener("keydown", esc);
   }, [onDong]);
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={tieuDe} className="fixed inset-0 z-[80] grid place-items-center bg-black/50 p-3 font-sans sm:p-4">
+    <div role="dialog" aria-modal="true" aria-label={tieuDe} className={`fixed inset-0 grid place-items-center bg-black/50 p-3 font-sans sm:p-4 ${lop}`}>
       <div className={`flex max-h-[92vh] w-full flex-col rounded-3xl bg-surface text-ink shadow-2xl ${rong}`}>
         <div className="flex items-center gap-3 border-0 border-b border-solid border-line px-5 py-3.5">
           <h2 className="m-0 min-w-0 flex-1 text-lg font-extrabold">{tieuDe}</h2>

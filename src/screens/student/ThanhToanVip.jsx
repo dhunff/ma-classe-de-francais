@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { X, Loader2, CheckCircle2, Wallet, Landmark, ExternalLink, Check, Tag, AlertTriangle } from "lucide-react";
+import { GraduationCap, X, Loader2, CheckCircle2, Wallet, Landmark, ExternalLink, Check, Tag, AlertTriangle } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { taoDonMoMo, kiemDonMoMo } from "../../shared/momo.js";
 import { fmtPrice, vietQrUrl } from "../../shared/access.js";
@@ -8,7 +8,7 @@ import { VIP_PLANS, GOI_MAC_DINH, noiDungCk } from "../../shared/vip.js";
 import { taiDanhMucGoi, taoDonVip, loiGoiVip } from "../../shared/goiVipMay.js";
 import { TEN_GOI, TEN_GOI_NGAN } from "../../shared/tenGoiVip.js";
 import { goiLop, taiMaThayCo } from "../../shared/kenhLop.js";
-import { maGioiThieu, maThayCo, quenMaGioiThieu } from "../../shared/maThayCo.js";
+import { maGioiThieu, maThayCo, quenMaGioiThieu, uuDaiMa } from "../../shared/maThayCo.js";
 import DongCk from "./dongChuyenKhoan.jsx";
 
 /* Bước thanh toán của gói VIP (26/12, chủ dự án « Prompt 3/4 »), dựng trong PaymentModal.
@@ -99,6 +99,8 @@ export default function ThanhToanVip({ ex, student, config, onClose, onUnlocked,
   };
 
   const uuDai = don?.goi === goi ? don : null;
+  /* Mã của thầy cô đang dạy: khối riêng, nói rõ mã tự vào chứ không bắt người học đoán vì sao giá đổi. */
+  const thay = maThayCo(), laMaThay = !!uuDai && thay?.code === uuDai.code;
   const gia = uuDai?.final_amount ?? g.gia;
   const soNgay = uuDai?.total_days ?? g.ngay;
   const memo = noiDungCk(student, g.maCk);
@@ -266,11 +268,20 @@ export default function ThanhToanVip({ ex, student, config, onClose, onUnlocked,
               </p>
             </div>
 
-            {uuDai ? (
+            {laMaThay ? (
+              <div className="flex items-start justify-between gap-3 rounded-2xl bg-teal-700 px-4 py-3 text-white">
+                <p role="status" className="m-0 flex min-w-0 items-start gap-2.5 text-sm leading-snug">
+                  <GraduationCap size={20} aria-hidden className="shrink-0" />
+                  <span className="min-w-0 break-words"><b>{tr(`Ưu đãi học viên lớp ${thay.teacher}`, `Offre des élèves de ${thay.teacher}`, `Offer for ${thay.teacher}'s students`)}</b>
+                    <span className="block">{tuMa.current ? tr("Đã tự động áp mã", "Code appliqué automatiquement :", "Code applied automatically:") : tr("Đã áp mã", "Code appliqué :", "Code applied:")} <b>{uuDai.code}</b>: {uuDaiMa({ ...thay, bonus_days: uuDai.bonus_days })}.</span></span>
+                </p>
+                <button type="button" onClick={boMa} className="shrink-0 cursor-pointer whitespace-nowrap border-0 bg-transparent p-1 font-sans text-sm font-bold text-white underline focus:outline-none focus-visible:ring-2 focus-visible:ring-white">{tr("Đổi mã", "Changer", "Change")}</button>
+              </div>
+            ) : uuDai ? (
               <div className="flex items-center justify-between gap-3 rounded-xl bg-ok-soft px-3 py-2">
                 <p role="status" className="m-0 flex min-w-0 items-center gap-2 text-sm font-bold text-ok">
                   <Tag size={15} aria-hidden className="shrink-0" />
-                  <span className="break-words">{maThayCo()?.code === uuDai.code ? tr(`Mã của ${maThayCo().teacher}, ${uuDai.code}`, `Code de ${maThayCo().teacher}, ${uuDai.code}`, `${maThayCo().teacher}'s code, ${uuDai.code}`) : uuDai.code}: {[uuDai.discount > 0 && tr(`giảm ${fmtPrice(uuDai.discount)}`, `-${fmtPrice(uuDai.discount)}`, `${fmtPrice(uuDai.discount)} off`),
+                  <span className="break-words">{uuDai.code}: {[uuDai.discount > 0 && tr(`giảm ${fmtPrice(uuDai.discount)}`, `-${fmtPrice(uuDai.discount)}`, `${fmtPrice(uuDai.discount)} off`),
                     uuDai.bonus_days > 0 && tr(`tặng ${uuDai.bonus_days} ngày`, `+${uuDai.bonus_days} jours`, `+${uuDai.bonus_days} days`)].filter(Boolean).join(", ")}</span>
                 </p>
                 <button type="button" onClick={boMa} className="shrink-0 cursor-pointer border-0 bg-transparent p-1 font-sans text-sm font-bold text-ink underline">{tr("Bỏ mã", "Retirer", "Remove")}</button>
@@ -286,6 +297,7 @@ export default function ThanhToanVip({ ex, student, config, onClose, onUnlocked,
                     {dangMa && <Loader2 size={14} className="mcf-spin" />} {tr("Áp dụng", "Appliquer", "Apply")}
                   </button>
                 </div>
+                {goi === "VIP_7D" && thay && oMa === thay.code && <p className="m-0 mt-1 text-sm leading-snug text-soft">{tr(`Mã của ${thay.teacher} dùng cho gói từ 30 ngày: ${uuDaiMa(thay)}.`, `Le code de ${thay.teacher} vaut dès l'offre 30 jours : ${uuDaiMa(thay)}.`, `${thay.teacher}'s code works from the 30-day plan up: ${uuDaiMa(thay)}.`)}</p>}
                 {loiMa && <p role="alert" className="m-0 mt-1 text-sm font-semibold text-danger">{loiMa}</p>}
               </form>
             ) : (
