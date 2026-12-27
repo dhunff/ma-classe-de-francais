@@ -537,5 +537,110 @@ export const BAI_TAP_A2 = {
   },
   "a2-cd5-kiem-tra": [
     "gta2cd5kt"
+  ],
+  "a2-cd6-tv-co-the": [
+    "gta2cd6tv1"
+  ],
+  "a2-cd6-tv-trieu-chung": [
+    "gta2cd6tv2"
+  ],
+  "a2-cd6-tv-thoi-quen": [
+    "gta2cd6tv3"
+  ],
+  "a2-cd6-tv-mon-the-thao": [
+    "gta2cd6tv4"
+  ],
+  "a2-cd6-tv-tai-nan": [
+    "gta2cd6tv5"
+  ],
+  "a2-cd6-tv-kham-benh": [
+    "gta2cd6tv6"
+  ],
+  "a2-cd6-tv-hieu-thuoc": [
+    "gta2cd6tv7"
+  ],
+  "a2-cd6-tv-phong-y-te": [
+    "gta2cd6tv8"
+  ],
+  "a2-cd6-tv-cau-lac-bo": [
+    "gta2cd6tv9"
+  ],
+  "a2-cd6-np-menh-lenh": [
+    "gta2cd6np11",
+    "gta2cd6np12",
+    "gta2cd6np13",
+    "gta2cd6np14"
+  ],
+  "a2-cd6-np-loi-khuyen": [
+    "gta2cd6np21",
+    "gta2cd6np22",
+    "gta2cd6np23",
+    "gta2cd6np24"
+  ],
+  "a2-cd6-np-coi": [
+    "gta2cd6np31",
+    "gta2cd6np32",
+    "gta2cd6np33",
+    "gta2cd6np34"
+  ],
+  "a2-cd6-np-hai-dai-tu": [
+    "gta2cd6np41",
+    "gta2cd6np42",
+    "gta2cd6np43",
+    "gta2cd6np44"
+  ],
+  "a2-cd6-np-trang-tu": [
+    "gta2cd6np51",
+    "gta2cd6np52",
+    "gta2cd6np53",
+    "gta2cd6np54"
+  ],
+  "a2-cd6-giao-tiep": {
+    "TP": [
+      "gta2cd6ht1tp",
+      "gta2cd6ht2tp",
+      "gta2cd6gt1"
+    ],
+    "JR": [
+      "gta2cd6ht3jr",
+      "gta2cd6ht4jr",
+      "gta2cd6gt1"
+    ]
+  },
+  "a2-cd6-ngu-am": [
+    "gta2cd6na1"
+  ],
+  "a2-cd6-doc-hieu": {
+    "TP": [
+      "gta2cd6dh2tp",
+      "gta2cd6dh1"
+    ],
+    "JR": [
+      "gta2cd6dh2jr",
+      "gta2cd6dh1"
+    ]
+  },
+  "a2-cd6-de-doc-3": {
+    "TP": [
+      "gta2cd6doc2tp",
+      "gta2cd6doc1"
+    ],
+    "JR": [
+      "gta2cd6doc2jr",
+      "gta2cd6doc1"
+    ]
+  },
+  "a2-cd6-de-nghe-2": {
+    "TP": [
+      "gta2cd6ng2tp",
+      "gta2cd6ng1"
+    ],
+    "JR": [
+      "gta2cd6ng2jr",
+      "gta2cd6ng1"
+    ]
+  },
+  "a2-cd6-kiem-tra": [
+    "gta2cd6kt"
   ]
 };
