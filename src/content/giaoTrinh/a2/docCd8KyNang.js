@@ -1,0 +1,218 @@
+/* Chủ đề 8 Giáo trình A2, nửa sau: giao tiếp, ngữ âm, đọc hiểu, luyện dạng đề, tổng kết (28/12/2026).
+ * HOI_THOAI và BAI_DOC xuất riêng vì scripts/nhap/gtA2/cd8.mjs lấy làm văn bản của bài tập. */
+import { doan, bang, luuY, hoiThoai } from "./khoi.js";
+
+export const HOI_THOAI = {
+  ht1: hoiThoai("Hội thoại 1: deux places pour ce soir", [
+    "La caissière | Bonsoir, monsieur. | Chào anh.",
+    "Kiên | Bonsoir. Je voudrais deux places pour la pièce de ce soir. | Chào chị. Tôi muốn hai chỗ xem vở kịch tối nay.",
+    "La caissière | Celle de dix-neuf heures ou celle de vingt et une heures ? | Suất 19 giờ hay suất 21 giờ ạ?",
+    "Kiên | Celle de dix-neuf heures. | Suất 19 giờ.",
+    "La caissière | Désolée, il ne reste qu'une place à dix-neuf heures. | Rất tiếc, suất 19 giờ chỉ còn một chỗ.",
+    "Kiên | Ah... Et à vingt et une heures ? | À... Thế suất 21 giờ?",
+    "La caissière | Il y en a encore douze. Vous avez une carte de réduction ? | Còn mười hai chỗ. Anh có thẻ giảm giá không?",
+    "Kiên | Ma femme est étudiante. | Vợ tôi là sinh viên.",
+    "La caissière | Alors, dix-huit euros pour vous et onze pour elle. | Vậy của anh 18 euro, của chị ấy 11 euro.",
+    "Kiên | D'accord. La pièce dure longtemps ? | Vâng. Vở kịch có dài không chị?",
+    "La caissière | Trois heures. Moi, je trouve qu'elle est un peu longue... | Ba tiếng. Tôi thì thấy hơi dài...",
+    "Kiên | Trois heures ! Il y a une pause, au moins ? | Ba tiếng! Ít ra cũng có nghỉ giữa giờ chứ?",
+    "La caissière | Oui, et c'est à la pause que les gens s'en vont ! | Có, và đúng lúc nghỉ thì người ta bỏ về!",
+    "Kiên | Euh... Vous avez aussi des places pour la comédie de demain ? | Ờ... Thế chị còn vé vở hài ngày mai không?",
+  ], "TP"),
+  ht2: hoiThoai("Hội thoại 2: le journal ou le téléphone ?", [
+    "Diễm | Tu as vu l'article sur notre rue ? | Anh xem bài báo về phố mình chưa?",
+    "Laurent | Non, je ne lis que les titres. | Chưa, tôi chỉ đọc tít thôi.",
+    "Diễm | Que les titres ? Mais tu ne comprends rien à l'histoire ! | Chỉ tít thôi á? Thế thì anh có hiểu gì đâu!",
+    "Laurent | À mon avis, on perd trop de temps avec les infos. | Theo tôi, mình mất quá nhiều thời gian vào tin tức.",
+    "Diễm | Et tes deux heures par jour sur les réseaux sociaux ? | Thế hai tiếng mỗi ngày anh lướt mạng thì sao?",
+    "Laurent | Ce n'est pas pareil. Je parle avec mes amis. | Khác chứ. Tôi nói chuyện với bạn bè.",
+    "Diễm | Quels amis ? Ceux que tu n'as jamais rencontrés ? | Bạn nào? Những người anh chưa gặp bao giờ ấy à?",
+    "Laurent | Bon, d'accord, tu as un peu raison. | Thôi được, em nói cũng có phần đúng.",
+    "Diễm | Je te propose une chose : samedi, on ne prend pas nos téléphones. | Em đề nghị thế này: thứ bảy mình không mang điện thoại.",
+    "Laurent | Toute la journée ? | Cả ngày á?",
+    "Diễm | Toute la journée. On ira voir l'exposition de photos. | Cả ngày. Mình đi xem triển lãm ảnh.",
+    "Laurent | Et comment est-ce que je ferai des photos des photos ? | Thế tôi chụp ảnh mấy bức ảnh bằng gì?",
+    "Diễm | Avec tes yeux ! | Bằng mắt!",
+    "Laurent | Bon, je note le rendez-vous... dans mon téléphone. | Thôi, tôi ghi lịch hẹn... vào điện thoại đây.",
+  ], "TP"),
+  ht3: hoiThoai("Hội thoại 1: le film du club", [
+    "Nhi | Le club de cinéma choisit un film aujourd'hui. Tu as une idée ? | Hôm nay câu lạc bộ điện ảnh chọn phim. Bạn có ý gì không?",
+    "Maxime | Oui, celui avec les zombies ! | Có, phim có xác sống ấy!",
+    "Nhi | Il est interdit aux moins de seize ans. | Phim đó cấm dưới mười sáu tuổi.",
+    "Maxime | Dommage. Et un dessin animé ? | Tiếc nhỉ. Thế phim hoạt hình?",
+    "Nhi | Lequel ? Celui qu'on a vu en décembre ? | Phim nào? Phim mình xem hồi tháng mười hai à?",
+    "Maxime | Non, un nouveau. C'est l'histoire d'un ours qui veut devenir pâtissier. | Không, phim mới. Chuyện một con gấu muốn làm thợ bánh ngọt.",
+    "Nhi | Un ours pâtissier ? Je trouve que c'est pour les petits. | Gấu làm bánh á? Mình thấy đó là phim cho trẻ con.",
+    "Maxime | Je ne suis pas d'accord ! Mon père a pleuré à la fin. | Mình không đồng ý! Bố mình khóc ở đoạn cuối đấy.",
+    "Nhi | Ton père pleure aussi devant la météo. | Bố bạn xem dự báo thời tiết còn khóc mà.",
+    "Maxime | C'est vrai... Alors, on vote ? | Cũng đúng... Vậy bỏ phiếu nhé?",
+    "Nhi | D'accord. Qui est pour l'ours ? | Được. Ai chọn phim con gấu?",
+    "Maxime | Neuf, dix, onze... Tout le monde, sauf toi ! | Chín, mười, mười một... Tất cả, trừ bạn!",
+    "Nhi | Bon. C'est l'ours qui gagne. | Thôi được. Con gấu thắng.",
+    "Maxime | Et c'est moi qui apporte les gâteaux ! | Và chính mình mang bánh ngọt tới!",
+  ], "JR"),
+  ht4: hoiThoai("Hội thoại 2: une heure d'écran", [
+    "La mère | Khải, tu joues depuis quand ? | Khải, con chơi từ bao giờ thế?",
+    "Khải | Depuis dix minutes. | Mười phút ạ.",
+    "La mère | Dix minutes ? Le dîner était à dix-neuf heures. Il est vingt et une heures ! | Mười phút? Bữa tối lúc bảy giờ. Giờ là chín giờ rồi!",
+    "Khải | Ah bon ? À mon avis, l'horloge ne marche pas. | Thế ạ? Theo con thì đồng hồ hỏng rồi.",
+    "La mère | Très drôle. Je te demande de ne pas jouer plus d'une heure par jour. | Vui tính quá. Mẹ yêu cầu con không chơi quá một tiếng mỗi ngày.",
+    "Khải | Une heure ? Mes copains, eux, jouent trois heures ! | Một tiếng? Các bạn con chơi ba tiếng cơ!",
+    "La mère | Je ne suis pas la mère de tes copains. | Mẹ không phải mẹ của các bạn con.",
+    "Khải | Et le week-end ? Deux heures ? | Thế cuối tuần? Hai tiếng nhé mẹ?",
+    "La mère | D'accord, mais seulement après les devoirs. | Được, nhưng chỉ sau khi làm bài tập.",
+    "Khải | Et toi, maman, tu regardes ta série combien de temps ? | Thế mẹ xem phim bộ bao lâu ạ?",
+    "La mère | Moi ? Euh... un épisode. | Mẹ á? Ờ... một tập.",
+    "Khải | Hier, tu en as vu quatre. C'est papa qui me l'a dit ! | Hôm qua mẹ xem bốn tập. Chính bố nói với con!",
+    "La mère | Bon. Ce soir, on éteint tous les écrans et on joue aux cartes. | Thôi. Tối nay tắt hết màn hình, cả nhà chơi bài.",
+    "Khải | D'accord ! Mais celui qui perd fait la vaisselle. | Đồng ý! Nhưng ai thua phải rửa bát.",
+  ], "JR"),
+};
+
+export const BAI_DOC = {
+  d1: { tieuDe: "Bài đọc 1: Le cinéma des chaises pliantes", dt: null, van: [
+    "À Saint-Aubin, neuf cents habitants, le cinéma le plus proche est à quarante kilomètres. Alors, il y a cinq ans, Odile, une boulangère, a eu une idée : c'est le cinéma qui viendra au village ! Elle a acheté un vieux projecteur et elle a demandé la salle des fêtes au maire.",
+    "La première séance n'a attiré que huit personnes, et le son est tombé en panne. « J'ai voulu tout arrêter », raconte Odile. « Mais un monsieur m'a dit : mon dernier film au cinéma, c'était en 1987. Merci ! C'est lui qui m'a donné envie de continuer. »",
+    "Aujourd'hui, on projette un film tous les premiers vendredis du mois. L'entrée coûte trois euros, et ceux qui apportent un gâteau ne paient pas. Résultat : il y a parfois plus de gâteaux que de spectateurs ! Chacun vient avec sa chaise pliante et son coussin.",
+    "Après le film, personne ne part tout de suite. On discute, on n'est pas d'accord, on rit. « À mon avis, le film n'est qu'une excuse », dit le maire. « Les gens viennent surtout pour se retrouver. » Le mois prochain, ce sont les enfants qui choisiront le film.",
+  ] },
+  d2tp: { tieuDe: "Bài đọc 2: Trente jours sans réseaux sociaux", dt: "TP", van: [
+    "En janvier, j'ai supprimé toutes les applications de mon téléphone, sauf la météo et la carte du métro. Mes collègues ont ri. « Tu ne tiendras que trois jours », m'a dit Fanny. Nous avons parié un repas au restaurant.",
+    "La première semaine a été difficile. Dans le bus, je prenais mon téléphone toutes les deux minutes, pour rien. J'ai même lu la météo de villes que je ne connais pas ! Je savais qu'il neigeait à Oslo, mais je ne savais plus quoi faire de mes mains.",
+    "Puis j'ai retrouvé un vieux roman avec un ticket de 2021 à la page dix. Je l'ai fini en une semaine. J'ai aussi téléphoné à mes amis. Certains étaient inquiets : « Tu m'appelles ? Il y a un problème ? » Pour l'anniversaire de ma sœur, j'ai écrit une vraie carte. Elle l'a accrochée dans sa cuisine.",
+    "Le trente et unième jour, j'ai rouvert un seul compte, celui de mon club de marche. Les autres ne me manquent pas. Je trouve que les réseaux sociaux ne sont pas mauvais ; c'est moi qui les utilisais mal. Et Fanny m'a invité dans un très bon restaurant. Elle a publié une photo de nos assiettes.",
+  ] },
+  d2jr: { tieuDe: "Bài đọc 2: Radio Récré, bonjour !", dt: "JR", van: [
+    "Au collège Marie-Curie, c'est une ancienne salle de ménage qui sert de studio. Elle ne fait que six mètres carrés, il n'y a pas de fenêtre et ça sent encore un peu le savon. Mais tous les jeudis à midi, douze élèves y préparent leur émission : Radio Récré.",
+    "Chacun a son rôle. Samir s'occupe du son, Jade écrit les questions et Tuấn présente les infos du collège. « Au début, je parlais trop vite », dit-il. « Le prof de musique m'a conseillé de ne pas regarder ma feuille et d'imaginer un ami en face de moi. »",
+    "L'émission préférée des élèves est celle du mois de mars. La directrice est venue répondre à des questions surprises. On a appris qu'elle jouait de la batterie dans un groupe de rock à vingt ans ! Le lendemain, toute l'école lui a demandé un concert.",
+    "Bien sûr, il y a des problèmes. Une fois, Samir a oublié d'éteindre un micro, et tout le collège l'a entendu chanter sous le casque. « Je ne savais que le refrain », explique-t-il en riant. Depuis, on l'appelle « la star ».",
+  ] },
+};
+const doc = (k) => { const d = BAI_DOC[k]; return doan(`<h3>${d.tieuDe}</h3>${d.van.map((p) => `<p><em>${p}</em></p>`).join("")}`, d.dt); };
+
+export const KHOI_CD8_KY_NANG = {
+  "a2-cd8-giao-tiep": [
+    HOI_THOAI.ht1, HOI_THOAI.ht2, HOI_THOAI.ht3, HOI_THOAI.ht4,
+    doan("<h3>Mẫu câu chức năng</h3>"),
+    bang(["Chức năng", "Mẫu câu", "Ghi chú"], [
+      ["Rủ đi chơi", "Ça te dit d'aller au cinéma samedi ?", "ça vous dit de... ? với vous"],
+      ["Đề nghị", "Je te propose d'aller voir une exposition.", "proposer de"],
+      ["Hỏi về phim, sách", "De quoi parle le film ?", ""],
+      ["Kể ngắn nội dung", "C'est l'histoire d'un ours qui veut devenir pâtissier.", ""],
+      ["Nêu ý kiến", "Je trouve que c'est trop long.", "trouver que + câu"],
+      ["Hỏi ý kiến", "Qu'est-ce que tu en penses ?", "học thuộc cả câu"],
+      ["Đồng ý", "Je suis d'accord avec toi. / Tu as raison.", ""],
+      ["Không đồng ý", "Je ne suis pas d'accord, parce que...", "luôn kèm lý do"],
+      ["Chọn trong nhiều thứ", "Celui-ci ou celui-là ?", ""],
+      ["Mua vé", "Je voudrais deux places pour la séance de vingt heures.", ""],
+      ["Nói hết, chỉ còn", "C'est complet. Il ne reste qu'une place.", ""],
+      ["Nhận lời", "Avec plaisir ! À quelle heure on se retrouve ?", ""],
+      ["Từ chối khéo", "C'est gentil, mais je ne suis pas libre ce soir-là.", ""],
+      ["Yêu cầu đừng làm", "Je te demande de ne pas filmer.", "ne pas + nguyên mẫu"],
+    ]),
+    doan("<h3>Đóng vai với AI</h3><p>Bạn giữ một vai, AI giữ vai còn lại và nói tiếng Pháp với bạn. Đọc kỹ vai của mình, bấm « Bắt đầu », rồi ghi âm từng lượt (không tiện nói thì gõ). Xong phiên, AI nhận xét theo tiêu chí phần Nói DELF A2.</p>"),
+    { loai: "dongVaiAI", id: "gtdv-a2cd8-1", ten: "1. Mua vé nhà hát", vai: "Bạn muốn hai vé xem kịch cuối tuần này. Hỏi vở diễn nói về gì, giờ diễn, giá vé, rồi chọn suất phù hợp.", ai: "Người bán vé, vui vẻ, nhưng tối thứ bảy đã hết chỗ.", doiTuong: "TP", dt: "TP" },
+    { loai: "dongVaiAI", id: "gtdv-a2cd8-2", ten: "2. Rủ đồng nghiệp đi chơi", vai: "Bạn rủ một đồng nghiệp đi xem triển lãm hoặc nghe hoà nhạc. Giới thiệu buổi đi chơi, nói vì sao đáng đi và hẹn giờ.", ai: "Đồng nghiệp thân, thích xem phim bộ ở nhà hơn, cần được thuyết phục.", doiTuong: "TP", dt: "TP" },
+    { loai: "dongVaiAI", id: "gtdv-a2cd8-3", ten: "1. Chọn phim với bạn", vai: "Tối thứ bảy bạn xem phim cùng một người bạn. Đề nghị một phim, kể ngắn nội dung, nêu ý kiến và cùng chọn.", ai: "Bạn cùng lớp, thích phim khác thể loại với bạn.", doiTuong: "JR", dt: "JR" },
+    { loai: "dongVaiAI", id: "gtdv-a2cd8-4", ten: "2. Khách mời của đài phát thanh trường", vai: "Bạn được đài phát thanh của trường phỏng vấn về sở thích: âm nhạc, sách, trò chơi, mạng xã hội. Trả lời và nêu lý do.", ai: "Bạn học sinh dẫn chương trình, hào hứng, hỏi nhiều.", doiTuong: "JR", dt: "JR" },
+  ],
+
+  "a2-cd8-ngu-am": [
+    doan("<h3>1. Ce, ceux, ces</h3><p>Ba chữ ngắn, ba âm khác nhau. Âm sai là nghĩa đổi từ số ít sang số nhiều.</p>"),
+    bang(["Viết", "Âm", "Cách đặt miệng"], [
+      ["ce", "[sə]", "như « sơ » đọc rất ngắn, nhẹ"],
+      ["ceux", "[sø]", "môi tròn, đưa ra trước, giữ dài hơn"],
+      ["ces", "[se]", "như « xê », miệng kéo ngang"],
+    ]),
+    doan("<h3>2. Celui, celle, celles</h3><ul><li><strong>celui</strong>: e đầu đọc rất nhẹ, khi nói nhanh gần như « xlui ».</li><li><strong>celle</strong> và <strong>celles</strong> đọc <strong>giống hệt nhau</strong>: [sɛl], cũng giống <em>sel</em> (muối).</li><li>Vì vậy khi nghe, bạn phải bám vào <strong>động từ</strong>: <em>celle qui chante</em>, <em>celles qui chantent</em> đọc như nhau, nhưng <em>celle qui est, celles qui sont</em> thì khác.</li></ul>"),
+    doan("<h3>3. Chữ x đọc thế nào?</h3>"),
+    bang(["Trường hợp", "Âm", "Ví dụ"], [
+      ["ex + nguyên âm", "[ɛgz]", "examen, exemple, exercice"],
+      ["ex + phụ âm", "[ɛks]", "exposition, texte, excellent"],
+      ["cuối từ", "thường câm", "prix, ceux, deux"],
+      ["nối âm", "[z]", "deux‿acteurs"],
+    ]),
+    doan("<h3>4. Khi nói, ne hay rơi</h3><p>Người Pháp nói nhanh thường bỏ <strong>ne</strong>: <em>J'ai que deux euros</em>, <em>C'est pas mal</em>. Nghe thì phải hiểu, nhưng <strong>khi viết và khi thi</strong> bạn giữ đủ <strong>ne</strong>.</p>"),
+    doan("<h3>5. Ngữ điệu khi nhấn mạnh</h3><ul><li><em>C'est <strong>LUcas</strong> qui a gagné</em>: lên giọng ở phần được nhấn, rồi hạ dần tới hết câu.</li><li>Nối âm trong <em>c'est‿elle, c'est‿à moi, c'est‿ici</em>: chữ t đọc thành [t].</li></ul>"),
+    doan("<h3>6. Câu luyện</h3><ul><li><em>Ce livre, ces livres et ceux de Paul.</em></li><li><em>C'est elle qui aime cette exposition.</em></li><li><em>Ceux qui ont deux places passent les premiers.</em></li></ul>"),
+    luuY("Chính tả hay sai", "<strong>quelle</strong> (nào) khác <strong>qu'elle</strong> (mà cô ấy): <em><strong>Quelle</strong> chanson ? La chanson <strong>qu'elle</strong> chante.</em>", "<strong>ce, se</strong> đọc như nhau: <em><strong>ce</strong> film</em> đứng trước danh từ, <em>il <strong>se</strong> lève</em> đứng trước động từ. <strong>celle, selle, sel</strong> cũng đọc giống nhau."),
+    luuY("Mẹo của Léon", "Âm [ø] của <em>ceux</em>: đặt miệng như sắp huýt sáo rồi đọc « xê ». Giữ nguyên môi tròn, đừng cười! Cười là thành <em>ces</em> ngay."),
+  ],
+
+  "a2-cd8-doc-hieu": [
+    doan("<p>Bài đọc về văn hoá hay trộn <strong>sự việc</strong> (chuyện gì đã xảy ra) với <strong>ý kiến</strong> (người ta nghĩ gì). Khi đọc, gạch một gạch dưới sự việc, hai gạch dưới ý kiến.</p>"),
+    doc("d1"), doc("d2tp"), doc("d2jr"),
+    luuY("Chiến lược rút ra", "Gặp <strong>ne... que</strong>, dừng lại một giây: đó là « <strong>chỉ</strong> », không phải « không ». <em>La séance n'a attiré que huit personnes</em>: <strong>có</strong> tám người đến.", "Gặp <strong>celui, celle, ceux</strong>, tìm danh từ được thay ở ngay trước. <em>Un seul compte, celui de mon club</em>: celui = le compte."),
+  ],
+
+  "a2-cd8-de-nghe-3": [
+    luuY("Format", "Bài 3 của phần Nghe A2: một <strong>đoạn phát thanh</strong> (tin ngắn, phỏng vấn ngắn, giới thiệu một sự kiện) và <strong>6 câu hỏi chọn A, B, C</strong>, tổng <strong>6 điểm</strong>. Được nghe <strong>hai lần</strong>."),
+    doan("<h3>a) Khuôn của một đoạn phát thanh</h3>"),
+    bang(["Phần", "Câu hay nghe", "Đề hay hỏi"], [
+      ["Giới thiệu", "Bonjour à tous ! Aujourd'hui, nous recevons Nadia Belkacem.", "Quel est le thème ? Qui est l'invitée ?"],
+      ["Nghề, dự án", "Vous avez ouvert une librairie sur un bateau.", "Que fait-elle ?"],
+      ["Lý do", "J'ai eu cette idée quand...", "Pourquoi ?"],
+      ["Con số", "Nous recevons deux cents visiteurs par mois.", "Combien ? Quand ?"],
+      ["Ý kiến", "Je trouve que les gens lisent encore beaucoup.", "Que pense-t-elle de... ?"],
+      ["Thông tin cuối", "Rendez-vous samedi, de dix heures à midi.", "Quand ? Où ? Combien ça coûte ?"],
+    ]),
+    doan("<h3>b) Làm bài từng bước</h3><ol><li><strong>Đọc sáu câu hỏi trước</strong> và gạch chân từ để hỏi: <em>qui, où, quand, pourquoi, combien</em>.</li><li><strong>Lần 1:</strong> bắt chủ đề và ai đang nói. Có hai giọng thì <strong>người dẫn hỏi, khách trả lời</strong>: đáp án gần như luôn ở lời khách.</li><li><strong>Lần 2:</strong> bắt con số, lý do và ý kiến còn thiếu.</li><li><strong>Không bỏ trống</strong> câu nào: sai không bị trừ điểm.</li></ol>"),
+    doan("<h3>c) Ví dụ có lời giải</h3><p><em>« Radio Rivage, bonjour ! Ce matin, je suis avec Denis Morvan. Denis, vous êtes plombier, mais le soir, vous racontez des histoires dans les hôpitaux. » « Oui, tous les jeudis, depuis trois ans. C'est ma fille qui m'a donné l'idée. Elle était malade et elle s'ennuyait beaucoup. » « Et ça plaît aux enfants ? » « Je crois que ce sont surtout les parents qui aiment ça ! »</em></p><ul><li><strong>Quel est le métier de Denis ?</strong> Plombier. Kể chuyện chỉ là việc buổi tối.</li><li><strong>Qui lui a donné l'idée ?</strong> Sa fille: nghe ngay sau <em>c'est... qui</em>.</li><li><strong>Selon Denis, qui aime le plus les histoires ?</strong> Les parents: từ <em>surtout</em> báo ý chính.</li></ul>"),
+    doan("<h3>d) Bẫy thường gặp</h3><ul><li><strong>Câu hỏi của người dẫn không phải là câu trả lời:</strong> <em>« Vous êtes musicien ? » « Non, je suis dessinateur. »</em></li><li><strong>ne... que:</strong> <em>Le musée n'ouvre que le week-end</em>, tức là thứ hai đóng cửa.</li><li><strong>Trước kia và bây giờ:</strong> <em>avant, au début</em> đi với imparfait. Đề hỏi về hiện tại thì đừng chọn chuyện cũ.</li><li><strong>surtout, mais, en fait</strong>: thông tin quan trọng đến ngay sau ba chữ này.</li></ul>"),
+    luuY("Cách luyện", "Bài tập bên dưới cho bạn <strong>đọc lời đoạn phát thanh</strong> để quen khuôn và quen bẫy. Muốn luyện tai, che phần chữ và nhờ hai người đọc to: một người dẫn, một khách mời."),
+    luuY("Mẹo của Léon", "Lời giới thiệu ở đầu thường cho sẵn <strong>hai đáp án</strong>: chủ đề và khách mời là ai. Vểnh tai ngay từ chữ <em>Bonjour</em>, đừng đợi « vào chuyện » mới nghe!"),
+  ],
+
+  "a2-cd8-de-viet-2": [
+    luuY("Format", "Bài 2 của phần Viết A2: ít nhất <strong>60 từ</strong>, <strong>12,5 điểm</strong>. Ở Chủ đề 7 bạn đã học khung thư. Lần này là dạng gặp nhiều nhất: bạn nhận <strong>một lời mời</strong> và phải trả lời, <strong>nhận lời</strong> hoặc <strong>từ chối có lý do</strong>."),
+    doan("<h3>a) Đề mẫu</h3><p><em>Vous avez reçu ce message : « Bonjour ! Le 21 juin, c'est la fête de la musique. Je joue du saxophone avec mon groupe, place du Marché, à 20 h. Vous venez ? Après, on dînera tous ensemble. Pascal ». Vous répondez à Pascal : vous le remerciez, vous refusez, vous expliquez pourquoi et vous proposez une autre rencontre. (60 mots minimum)</em></p>", "TP"),
+    doan("<h3>a) Đề mẫu</h3><p><em>Tu as reçu ce message : « Coucou ! Samedi prochain, je vais au festival de la BD avec mon père. Il y a une place dans la voiture ! Tu veux venir ? On part à 9 h. Clara ». Tu réponds à Clara : tu la remercies, tu acceptes, tu dis pourquoi ça te plaît et tu poses des questions pratiques. (60 mots minimum)</em></p>", "JR"),
+    doan("<h3>b) Hai khung trả lời</h3>"),
+    bang(["Bước", "Nhận lời", "Từ chối"], [
+      ["1. Cảm ơn", "Merci beaucoup pour ton invitation !", "C'est très gentil de penser à moi."],
+      ["2. Trả lời rõ", "J'accepte avec plaisir.", "Malheureusement, je ne pourrai pas venir."],
+      ["3. Lý do", "J'adore la BD et je n'ai jamais vu de festival.", "Ce soir-là, je travaille jusqu'à vingt-deux heures."],
+      ["4. Thêm một ý", "Est-ce que je dois apporter quelque chose ?", "On pourrait se voir le week-end suivant."],
+      ["5. Kết", "J'ai hâte d'y être ! À samedi !", "Amuse-toi bien ! À bientôt !"],
+    ]),
+    doan("<h3>c) Lý do từ chối nghe thật</h3><ul><li><em>Je suis déjà pris : c'est l'anniversaire de ma mère.</em></li><li><em>Je garde les enfants de ma sœur ce jour-là.</em></li><li><em>J'ai un examen le lendemain et je dois réviser.</em></li><li><em>Je serai en déplacement à Lyon toute la semaine.</em></li></ul><p>Một lý do <strong>cụ thể</strong> được điểm hơn ba lý do chung chung như <em>je suis occupé</em>.</p>"),
+    doan("<h3>d) Bài mẫu</h3><p><em>Bonjour Pascal,</em></p><p><em>Merci beaucoup pour votre invitation ! Je ne savais pas que vous jouiez du saxophone, bravo ! Malheureusement, je ne pourrai pas venir le 21 juin. Ce soir-là, c'est moi qui garde les enfants de ma sœur, et le plus petit n'a que six mois. Je suis vraiment désolée, parce que j'adore cette fête. On pourrait dîner ensemble la semaine suivante ? Mon mari prépare un très bon canard à l'orange. Apportez votre saxophone, les voisins sont en vacances !</em></p><p><em>Bonne fête de la musique,<br />Phương</em></p>", "TP"),
+    doan("<h3>d) Bài mẫu</h3><p><em>Coucou Clara,</em></p><p><em>Merci pour ton invitation, c'est génial ! Bien sûr, j'accepte. J'adore les BD, surtout celles qui parlent d'animaux, et je ne suis jamais allé à un festival. J'ai quelques questions. Combien coûte l'entrée ? Est-ce que les auteurs signent leurs livres ? Je voudrais apporter mon vieil album de Tintin. À quelle heure est-ce qu'on rentrera ? Ma mère veut le savoir. Elle prépare des sandwichs pour nous trois. Dis merci à ton père !</em></p><p><em>À samedi, Đức</em></p>", "JR"),
+    doan("<h3>e) Bẫy thường gặp</h3><ul><li><strong>Trả lời lưng chừng:</strong> <em>peut-être, je ne sais pas</em>. Đề bảo nhận thì nhận, bảo từ chối thì từ chối.</li><li><strong>Chép lại lời mời:</strong> nhắc một chi tiết là đủ, đừng chép cả câu của đề.</li><li><strong>tu hay vous?</strong> Nhìn cách người ta viết cho bạn: họ dùng <em>vous</em> thì bạn cũng <em>vous</em>.</li><li><strong>Từ chối mà quên đề nghị khác</strong> khi đề có đòi.</li></ul>"),
+    luuY("Mẹo của Léon", "Viết xong, đọc lại lời mời và hỏi: người bạn này đọc thư mình có biết <strong>mình đến hay không</strong>, <strong>vì sao</strong>, và <strong>tiếp theo làm gì</strong> không? Đủ ba điều là thư đạt."),
+  ],
+
+  "a2-cd8-kiem-tra": [
+    doan("<p>Bài kiểm tra gồm bốn phần: từ vựng, ngữ pháp, đọc và viết. Đạt từ một nửa số điểm là hoàn thành chủ đề. Trước khi làm, bạn <strong>đọc lại những bài còn chưa chắc</strong>, nhất là <strong>celui, celle</strong> và chỗ đứng của <strong>ne... que</strong>, <strong>ne pas</strong>.</p>"),
+  ],
+
+  "a2-cd8-tu-danh-gia": [
+    { loai: "tuDanhGia", muc: [
+      ["Je peux parler d'un film, d'un livre ou d'une chanson.", "Tôi nói được về một bộ phim, cuốn sách hoặc bài hát."],
+      ["Je peux donner mon avis et dire pourquoi.", "Tôi nêu được ý kiến và lý do."],
+      ["Je peux dire que je suis d'accord ou pas d'accord.", "Tôi nói được mình đồng ý hay không."],
+      ["Je peux utiliser celui, celle, ceux et celles.", "Tôi dùng được celui, celle, ceux, celles."],
+      ["Je peux comprendre et utiliser ne... que.", "Tôi hiểu và dùng được ne... que."],
+      ["Je peux insister avec c'est... qui et c'est... que.", "Tôi nhấn mạnh được bằng c'est... qui, c'est... que."],
+      ["Je peux acheter un billet ou proposer une sortie.", "Tôi mua được vé hoặc rủ được người khác đi chơi."],
+      ["Je peux répondre à une invitation par écrit.", "Tôi viết được thư trả lời một lời mời."],
+      ["Je peux comprendre une courte interview à la radio.", "Tôi hiểu được một đoạn phỏng vấn ngắn trên đài."],
+    ].map(([fr, vi], i) => ({ ma: `m${i + 1}`, fr, vi })) },
+  ],
+
+  "a2-cd8-tong-ket": [
+    { loai: "tomTat", muc: [
+      { ten: "Phim, sách, nhạc", y: [["C'est l'histoire d'un homme qui...", "kể ngắn nội dung"], ["jouer du piano, jouer aux cartes", "nhạc cụ: de ; trò chơi: à"]] },
+      { ten: "Đi chơi", y: [["une séance, un billet, complet, un tarif réduit", "mua vé"], ["Ça te dit d'aller au concert ?", "rủ bạn"]] },
+      { ten: "Mạng và đồ công nghệ", y: [["publier, partager, supprimer, télécharger", "làm gì trên mạng"], ["allumer, éteindre, en panne, réparer", "đồ công nghệ"]] },
+      { ten: "Nêu ý kiến", y: [["Je trouve que c'est drôle.", "que + câu đầy đủ"], ["À mon avis, c'est trop long.", "không có que"]] },
+      { ten: "Celui, celle", y: [["celui de Paul, celle qui chante, ceux-ci", "không bao giờ đứng trơ một mình"]] },
+      { ten: "Ne... que", y: [["Je n'ai que deux euros.", "nghĩa là « chỉ » ; mạo từ giữ nguyên"]] },
+      { ten: "Ne pas + nguyên mẫu", y: [["Merci de ne pas filmer.", "hai chữ đi liền, trước động từ"]] },
+      { ten: "Nhấn mạnh", y: [["C'est moi qui ai gagné.", "động từ chia theo moi"], ["C'est à toi que je parle.", "giới từ theo sau c'est"]] },
+      { ten: "Nghe bài 3", y: [["Người dẫn hỏi, khách trả lời", "đáp án nằm ở lời khách"]] },
+      { ten: "Viết bài 2", y: [["Cảm ơn, trả lời rõ, lý do, thêm một ý, kết", "nhận lời hoặc từ chối"]] },
+    ] },
+  ],
+};
