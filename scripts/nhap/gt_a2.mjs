@@ -19,6 +19,7 @@ import cd7 from "./gtA2/cd7.mjs";
 import cd8 from "./gtA2/cd8.mjs";
 import cd9 from "./gtA2/cd9.mjs";
 import kt1 from "./gtA2/kt1.mjs";
+import kt2 from "./gtA2/kt2.mjs";
 import { DONG_VAI } from "./gtA2/dongVai.mjs";
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -50,7 +51,7 @@ const g = (prompt, items, choix, dap) => {
 
 const BAI = [];
 const them = (b) => { exId = b.id; soCau = 0; BAI.push({ ...b, questions: b.cau() }); };
-for (const nap of [p0, cd1, cd2, cd3, kt1, cd4, cd5, cd6, cd7, cd8, cd9]) nap({ them, q, d, v, g });
+for (const nap of [p0, cd1, cd2, cd3, kt1, cd4, cd5, cd6, cd7, cd8, cd9, kt2]) nap({ them, q, d, v, g });
 export { BAI };
 
 const KHUNG = await import("../../src/content/giaoTrinh/a2/index.js");

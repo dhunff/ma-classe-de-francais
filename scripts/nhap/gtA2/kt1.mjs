@@ -3,8 +3,8 @@
  * Viết hai bài 60 từ. Nói ba phần (phần 2 bốc một đề). Chỉ dùng kiến thức đã học tới Chủ đề 3. */
 import { KT1_NGHE, KHO_NGHE, LOI_NGHE } from "./kt1Nghe.mjs";
 
-const BAI = "a2-c1-kiem-tra", TEN = { TP: "Tout public", JR: "Junior" };
-const thu = (de, tu, den, ...p) => `<p><strong>${de}</strong></p><p><strong>De :</strong> ${tu}<br /><strong>À :</strong> ${den}</p>${p.map((x) => `<p>${x}</p>`).join("")}`;
+const TEN = { TP: "Tout public", JR: "Junior" };
+export const thu = (de, tu, den, ...p) => `<p><strong>${de}</strong></p><p><strong>De :</strong> ${tu}<br /><strong>À :</strong> ${den}</p>${p.map((x) => `<p>${x}</p>`).join("")}`;
 const phan = (n, chu) => `<p><strong>Document ${n}.</strong> <em>${chu}</em></p>`;
 
 const RAO = {
@@ -132,22 +132,29 @@ const NOI = {
   ],
 };
 
-export default ({ them, q, v, g }) => {
+/* Khuôn chung của các bài Kiểm tra giữa chặng (kt2.mjs dùng lại): n là số chặng, NGHE là đề Nghe,
+ * DAN là câu dẫn của tài liệu 2 và 3 cho từng bản. */
+export const deKiemTra = ({ n, NGHE, LOI, DAN, RAO, THU, QUY_DINH, BAO, CAU_DOC, CAU_BAO, VIET, NOI }) => ({ them, q, v, g }) => {
   for (const dt of ["TP", "JR"]) {
-    const k = dt.toLowerCase(), chung = { bai: BAI, dt }, id = `gta2kt1nghe${k}`, b4 = KT1_NGHE.bai4;
-    them({ ...chung, id, ten: `Kiểm tra giữa chặng 1, Nghe (${TEN[dt]})`, timeLimit: 25, audio: `${KHO_NGHE}kb-${id}.mp3`, loiNghe: LOI_NGHE[id],
+    const k = dt.toLowerCase(), chung = { bai: `a2-c${n}-kiem-tra`, dt }, ma = `gta2kt${n}`, id = `${ma}nghe${k}`, b4 = NGHE.bai4;
+    them({ ...chung, id, ten: `Kiểm tra giữa chặng ${n}, Nghe (${TEN[dt]})`, timeLimit: 25, audio: `${KHO_NGHE}kb-${id}.mp3`, loiNghe: LOI[id],
       consigne: ["Écoutez l'enregistrement une seule fois, sans pause : chaque document est lu deux fois. Répondez aux questions.", "Bấm nghe một lần rồi để chạy đến hết, không dừng: mỗi tài liệu được đọc hai lần. Trả lời các câu hỏi."],
-      cau: () => [...KT1_NGHE[dt].flatMap((x, i) => x.cau.map(([de, dung, sai, chu]) => q(`Exercice ${i + 1}. ${de}`, dung, sai, chu))),
+      cau: () => [...NGHE[dt].flatMap((x, i) => x.cau.map(([de, dung, sai, chu]) => q(`Exercice ${i + 1}. ${de}`, dung, sai, chu))),
         g("Exercice 4. Quelle situation correspond à chaque dialogue ?", b4.thoai.map((_, i) => `Dialogue ${i + 1}`), b4.tinhHuong, b4.dap)] });
-    them({ ...chung, id: `gta2kt1doc${k}`, ten: `Kiểm tra giữa chặng 1, Đọc (${TEN[dt]})`, timeLimit: 30,
+    them({ ...chung, id: `${ma}doc${k}`, ten: `Kiểm tra giữa chặng ${n}, Đọc (${TEN[dt]})`, timeLimit: 30,
       consigne: ["Vous avez trente minutes pour lire quatre documents et répondre aux questions.", "Bạn có ba mươi phút để đọc bốn tài liệu và trả lời câu hỏi. Các tin rao của tài liệu 1 nằm ngay trong câu ghép."],
-      van: phan(1, "Vous lisez six petites annonces.") + "<p>Les annonces sont dans la question 1.</p>" + phan(2, dt === "TP" ? "Vous lisez le message d'un ancien collègue." : "Tu lis le message d'un ami.") + THU[dt] + phan(3, dt === "TP" ? "Vous lisez ces informations dans l'entrée de votre immeuble." : "Vous lisez ces informations à la bibliothèque.") + QUY_DINH[dt] + phan(4, "Vous lisez cet article dans un journal.") + BAO,
+      van: phan(1, "Vous lisez six petites annonces.") + "<p>Les annonces sont dans la question 1.</p>" + phan(2, DAN[dt][0]) + THU[dt] + phan(3, DAN[dt][1]) + QUY_DINH[dt] + phan(4, "Vous lisez cet article dans un journal.") + BAO,
       cau: () => [g("Document 1. Quelle personne correspond à chaque annonce ? Attention : il y a huit personnes, mais seulement six annonces.", RAO[dt].docs, RAO[dt].nguoi, RAO[dt].dap), ...CAU_DOC[dt](q), ...CAU_BAO(q)] });
-    them({ ...chung, id: `gta2kt1viet${k}`, ten: `Kiểm tra giữa chặng 1, Viết (${TEN[dt]})`, timeLimit: 45,
+    them({ ...chung, id: `${ma}viet${k}`, ten: `Kiểm tra giữa chặng ${n}, Viết (${TEN[dt]})`, timeLimit: 45,
       consigne: ["Vous avez quarante-cinq minutes pour écrire les deux textes. Chaque texte fait soixante mots minimum.", "Bạn có bốn mươi lăm phút để viết cả hai bài. Mỗi bài ít nhất sáu mươi từ."],
       cau: () => VIET[dt].map(([de, mau]) => v(de, mau)) });
-    them({ ...chung, id: `gta2kt1noi${k}`, ten: `Kiểm tra giữa chặng 1, Nói (${TEN[dt]})`, ghiAm: true, bocThe: { tien: "Partie 2.", so: 1 },
+    them({ ...chung, id: `${ma}noi${k}`, ten: `Kiểm tra giữa chặng ${n}, Nói (${TEN[dt]})`, ghiAm: true, bocThe: { tien: "Partie 2.", so: 1 },
       consigne: ["Partie 1 : répondez aux questions sur vous. Partie 2 : parlez seul pendant deux minutes environ. Partie 3 : jouez la scène avec l'examinateur.", "Phần 1: trả lời câu hỏi về bản thân. Phần 2: bốc một đề, nói một mình khoảng hai phút. Phần 3: đóng vai cùng giám khảo."],
       cau: () => NOI[dt].map(([de, mau]) => v(de, mau)) });
   }
 };
+
+export default deKiemTra({
+  n: 1, NGHE: KT1_NGHE, LOI: LOI_NGHE, RAO, THU, QUY_DINH, BAO, CAU_DOC, CAU_BAO, VIET, NOI,
+  DAN: { TP: ["Vous lisez le message d'un ancien collègue.", "Vous lisez ces informations dans l'entrée de votre immeuble."], JR: ["Tu lis le message d'un ami.", "Vous lisez ces informations à la bibliothèque."] },
+});

@@ -120,8 +120,8 @@ export const KT1_NGHE = {
 /* Kịch bản âm thanh: [giọng, lời] | số giây lặng. Mỗi bài nghe hai lần, có giờ đọc câu hỏi như phòng thi. */
 const d = (chu) => ["sage", chu];
 const SO = ["un", "deux", "trois", "quatre"];
-const kichBan = (dt) => {
-  const bai = KT1_NGHE[dt], b4 = KT1_NGHE.bai4;
+export const kichBan = (dt, de = KT1_NGHE) => {
+  const bai = de[dt], b4 = de.bai4;
   const nghe = (x) => (x.phan.length === 1 ? x.phan[0] : x.phan.flatMap((p, i) => [d(`Annonce ${SO[i]}.`), 1, ...p, 5]));
   const noi = b4.thoai.flatMap((t, i) => [d(`Dialogue ${SO[i]}.`), 1, ...t, 6]);
   return [
@@ -133,4 +133,5 @@ const kichBan = (dt) => {
 };
 export const AM_THANH = { gta2kt1nghetp: kichBan("TP"), gta2kt1nghejr: kichBan("JR") };
 /* Lời nghe chép lại (bảng loi_nghe, chỉ xem sau khi nộp): bỏ lời giám thị và lượt nghe thứ hai. */
-export const LOI_NGHE = Object.fromEntries(["TP", "JR"].map((dt) => [`gta2kt1nghe${dt.toLowerCase()}`, [...KT1_NGHE[dt].flatMap((x) => x.phan.flat()), ...KT1_NGHE.bai4.thoai.flat()]]));
+export const loiNghe = (tien, de) => Object.fromEntries(["TP", "JR"].map((dt) => [`${tien}${dt.toLowerCase()}`, [...de[dt].flatMap((x) => x.phan.flat()), ...de.bai4.thoai.flat()]]));
+export const LOI_NGHE = loiNghe("gta2kt1nghe", KT1_NGHE);

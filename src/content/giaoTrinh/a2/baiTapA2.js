@@ -959,5 +959,19 @@ export const BAI_TAP_A2 = {
   },
   "a2-cd9-kiem-tra": [
     "gta2cd9kt"
-  ]
+  ],
+  "a2-c2-kiem-tra": {
+    "TP": [
+      "gta2kt2nghetp",
+      "gta2kt2doctp",
+      "gta2kt2viettp",
+      "gta2kt2noitp"
+    ],
+    "JR": [
+      "gta2kt2nghejr",
+      "gta2kt2docjr",
+      "gta2kt2vietjr",
+      "gta2kt2noijr"
+    ]
+  }
 };
