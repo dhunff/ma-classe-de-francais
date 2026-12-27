@@ -18,13 +18,15 @@ import { KHOI_CD5 } from "./docCd5.js";
 import { KHOI_CD5_KY_NANG } from "./docCd5KyNang.js";
 import { KHOI_CD6 } from "./docCd6.js";
 import { KHOI_CD6_KY_NANG } from "./docCd6KyNang.js";
+import { KHOI_CD7 } from "./docCd7.js";
+import { KHOI_CD7_KY_NANG } from "./docCd7KyNang.js";
 import { KHOI_KT1 } from "./docKt1.js";
 import { BAI_TAP_A2 } from "./baiTapA2.js";
 
 /* Cờ phát hành đặt ở ../phatHanh.js. Tắt thì học sinh thấy lại cây kỹ năng A2 như cũ. */
 export { MO_GIAO_TRINH_A2 } from "../phatHanh.js";
 
-const KHOI = { ...KHOI_P0, ...KHOI_CD1, ...KHOI_CD1_KY_NANG, ...KHOI_CD2, ...KHOI_CD2_KY_NANG, ...KHOI_CD3, ...KHOI_CD3_KY_NANG, ...KHOI_CD4, ...KHOI_CD4_KY_NANG, ...KHOI_CD5, ...KHOI_CD5_KY_NANG, ...KHOI_CD6, ...KHOI_CD6_KY_NANG, ...KHOI_KT1 };
+const KHOI = { ...KHOI_P0, ...KHOI_CD1, ...KHOI_CD1_KY_NANG, ...KHOI_CD2, ...KHOI_CD2_KY_NANG, ...KHOI_CD3, ...KHOI_CD3_KY_NANG, ...KHOI_CD4, ...KHOI_CD4_KY_NANG, ...KHOI_CD5, ...KHOI_CD5_KY_NANG, ...KHOI_CD6, ...KHOI_CD6_KY_NANG, ...KHOI_CD7, ...KHOI_CD7_KY_NANG, ...KHOI_KT1 };
 const b = (ma, nhom, ten, them = {}) => ({ ma, nhom, ten, khoi: KHOI[ma] || [], baiTap: BAI_TAP_A2[ma] || [], doiTuong: null, ...them });
 const kiemTraChang = (n) => b(`a2-c${n}-kiem-tra`, "tongKet", `Kiểm tra giữa chặng ${n}`, { loai: "kiemTra", nguongDat: 0.5, nguongKyNang: 0.2, soKyNang: 4 });
 
@@ -185,6 +187,34 @@ const CD6 = {
     b("a2-cd6-tong-ket", "tongKet", "Phiếu tổng kết"),
   ],
 };
+const CD7 = {
+  ma: "a2-cd7", ten: "Études et travail", tenVi: "Học tập và công việc",
+  bai: [
+    b("a2-cd7-tv-thu-tu", "hoc", "Thư từ, email"),
+    b("a2-cd7-tv-nghe", "hoc", "Nghề nghiệp", { doiTuong: "TP" }),
+    b("a2-cd7-tv-tim-viec", "hoc", "Tìm việc", { doiTuong: "TP" }),
+    b("a2-cd7-tv-cong-so", "hoc", "Ở công sở", { doiTuong: "TP" }),
+    b("a2-cd7-tv-hen-gap", "hoc", "Hẹn gặp", { doiTuong: "TP" }),
+    b("a2-cd7-tv-truong", "hoc", "Trường học", { doiTuong: "JR" }),
+    b("a2-cd7-tv-mon-hoc", "hoc", "Môn học", { doiTuong: "JR" }),
+    b("a2-cd7-tv-huong-nghiep", "hoc", "Nghề mơ ước", { doiTuong: "JR" }),
+    b("a2-cd7-tv-xin-phep", "hoc", "Xin phép thầy cô", { doiTuong: "JR" }),
+    b("a2-cd7-np-lich-su", "hoc", "Conditionnel lịch sự: je voudrais, pourriez-vous"),
+    b("a2-cd7-np-que", "hoc", "Đại từ quan hệ que; ôn qui, où"),
+    b("a2-cd7-np-cau-hoi", "hoc", "Quel, lequel và đảo ngữ"),
+    b("a2-cd7-np-ce-mon", "hoc", "Ce, cet, cette; mon, son, leur"),
+    b("a2-cd7-np-le-mien", "hoc", "Đại từ sở hữu: le mien, la tienne"),
+    b("a2-cd7-giao-tiep", "hoc", "Giao tiếp: hội thoại, mẫu câu, đóng vai"),
+    b("a2-cd7-ngu-am", "hoc", "Ngữ âm và chính tả"),
+    b("a2-cd7-doc-hieu", "hoc", "Đọc hiểu theo chủ đề"),
+    b("a2-cd7-de-viet-2", "luyenDe", "Viết bài 2: mời, cảm ơn, xin lỗi, trả lời"),
+    b("a2-cd7-de-noi-2", "luyenDe", "Nói phần 2: công việc, trường lớp"),
+    b("a2-cd7-de-doc-2", "luyenDe", "Đọc bài 2: email công việc, nhà trường"),
+    b("a2-cd7-kiem-tra", "tongKet", "Bài kiểm tra cuối chủ đề", { loai: "kiemTra", nguongDat: 0.5 }),
+    b("a2-cd7-tu-danh-gia", "tongKet", "Tự đánh giá"),
+    b("a2-cd7-tong-ket", "tongKet", "Phiếu tổng kết"),
+  ],
+};
 const dangSoan = (n, ten, tenVi) => ({ ma: `a2-cd${n}`, ten, tenVi, bai: [] });
 
 export const GIAO_TRINH_A2 = {
@@ -208,7 +238,7 @@ export const GIAO_TRINH_A2 = {
     { ma: "a2-c2", ten: "Chặng 2", tenVi: "Xoay xở trong đời sống", kiemTra: kiemTraChang(2),
       chuDe: [CD4, CD5, CD6] },
     { ma: "a2-c3", ten: "Chặng 3", tenVi: "Tham gia vào xã hội", kiemTra: kiemTraChang(3),
-      chuDe: [dangSoan(7, "Études et travail", "Học tập và công việc"), dangSoan(8, "Culture et médias", "Văn hoá và truyền thông"), dangSoan(9, "Planète et projets", "Môi trường và dự định")] },
+      chuDe: [CD7, dangSoan(8, "Culture et médias", "Văn hoá và truyền thông"), dangSoan(9, "Planète et projets", "Môi trường và dự định")] },
   ],
   khoiB: { ma: "a2-kb", ten: "Khối B", tenVi: "Luyện sâu từng kỹ năng", bai: [] },
   khoiC: { ma: "a2-kc", ten: "Khối C", tenVi: "Đề thi thử", bai: [] },
