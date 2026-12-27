@@ -33,9 +33,12 @@ for (const h of [...new Set([...moi.matchAll(/function public\.(gv_\w+|qt_\w+)\(
   ca(`${h}: tự kiểm quyền`, h.startsWith("qt_") ? /la_quan_tri\(\)/.test(t) : /la_doi_tac\(\)|_la_gv\(\)|_lop_cua_gv\(|_bai_cua_gv\(|la_quan_tri\(\)/.test(t));
 }
 const anon = [...moi.matchAll(/[^;]*grant [^;]* to [^;]*\banon\b[^;]*;/g)].map((m) => m[0]);
-ca("khách chưa đăng nhập chỉ gọi được gui_don_giao_vien", anon.length === 1 && /gui_don_giao_vien/.test(anon[0]), String(anon.length));
-const tran = [...moi.matchAll(/percent (?:not )?between 0 and (\d+)/g)].map((m) => +m[1]);
-ca("hoa hồng không quá 25% ở mọi chỗ chặn", tran.length >= 3 && tran.every((n) => n === 25), tran.join(", "));
+ca("khách chưa đăng nhập chỉ gọi được gui_don_giao_vien", anon.length >= 1 && anon.every((x) => /if f\.n = 'gui_don_giao_vien' then/.test(x)), String(anon.length));
+/* Trần hoa hồng (335: 40 %, để dành mức riêng cho KOL): bản CUỐI của hai CHECK và ba hàm phải cùng một số với web. */
+const { DOI_TAC, QUY_MO, maTuTen, sachMa } = await import("../src/shared/doiTac.js");
+const chot = (ten) => +([...moi.matchAll(new RegExp(`add constraint ${ten} check \\(\\w+ between 0 and (\\d+)\\)`, "g"))].at(-1)?.[1] ?? 0);
+const tran = [chot("teacher_partner_profiles_commission_percent_check"), chot("teacher_commissions_percent_check"), ...["qt_dat_doi_tac", "qt_duyet_don"].map((h) => +(ham(h).than.match(/p_percent not between 0 and (\d+)/)?.[1] ?? 0))];
+ca("trần hoa hồng giống nhau ở CHECK, hàm và web", tran.every((n) => n === DOI_TAC.tranHoaHong), tran.join(", "));
 ca("hoa hồng hỏng không chặn việc cấp VIP", /_ghi_hoa_hong[\s\S]*?exception when others/.test(ham("nhan_tien_vip")?.than ?? ""));
 
 /* 2. Web gọi gì thì máy chủ có nấy */
@@ -53,7 +56,7 @@ for (const [p, h, ts] of goi) {
   ca(`${h}: tham số khớp`, gui.every((g) => can.some(([c]) => c === g)) && can.every(([c, d]) => d || gui.includes(c)), `web ${gui} · SQL ${can.map(([c]) => c)}`);
 }
 const kl = src["src/shared/kenhLop.js"];
-const maSql = [...new Set([...tat.filter(([n]) => n >= 331 && n <= 333).map(([, s]) => s).join("\n").matchAll(/create or replace function public\.((?:gv|qt)_\w+|_cap_giao_vien|xem_ma_lop|join_class_by_code|tra_loi_moi_lop|roi_lop|dung_ma_qua)\([\s\S]*?\$\$;/g)].flatMap((m) => [...m[0].matchAll(/'ma', '([A-Z_0-9]+)'/g)].map((x) => x[1])))];
+const maSql = [...new Set([...tat.filter(([n]) => n >= 331).map(([, s]) => s).join("\n").matchAll(/create or replace function public\.((?:gv|qt)_\w+|_cap_giao_vien|xem_ma_lop|join_class_by_code|tra_loi_moi_lop|roi_lop|dung_ma_qua|gui_don_giao_vien)\([\s\S]*?\$\$;/g)].flatMap((m) => [...m[0].matchAll(/'ma', '([A-Z_0-9]+)'/g)].map((x) => x[1])))];
 for (const m of maSql) if (m !== "CHI_GIAO_VIEN") ca(`có lời báo cho lỗi ${m}`, new RegExp(`\\b${m}:`).test(kl));
 
 /* 3. Luật ở màn hình */
@@ -104,5 +107,17 @@ const L0 = Date.parse("2026-12-27T10:00:00Z"), con = (g) => { const c = conLai(n
 ca("đếm ngược hạn nộp làm tròn xuống", [con(49), con(47), con(23.5), con(0.5), con(0.001), con(0), con(-1)].join() === "ngay2,ngay1,gio23,phut30,phut1,qua,qua", [con(49), con(47), con(23.5), con(0.5), con(0.001), con(0), con(-1)].join());
 ca("nhãn điểm theo người chấm", diemHien({ phan: [{ code: "PE", diem: 1, tong: 25, ai: true }, { code: "PO", diem: 0, tong: 25, ai: false }, { code: "CO", diem: 3, tong: 7, ai: false }] }).map((d) => d.kieu).join() === "ai,ghi,may");
 ca("máy chủ chưa có 334 vẫn hiện điểm cũ, không có điểm thì để trống", diemHien({ tt: { diem: 5, tong: 7 } })[0]?.diem === 5 && diemHien({ tt: { diem: null, tong: null } }).length === 0);
+/* 6. Trang mời giáo viên và duyệt đơn (27/12, migration 335) */
+const dt = src["src/screens/public/DoiTacGiaoVien.jsx"], qlg = src["src/screens/teacher/QuanLyGiaoVien.jsx"], cap = than("_cap_giao_vien");
+ca("điều kiện hợp tác trên web khớp SQL", cap.includes(`(v_ma, ${DOI_TAC.giam}, ${DOI_TAC.tangNgay},`) && new RegExp(`commission_percent int not null default ${DOI_TAC.hoaHong}\\b`).test(moi) && moi.includes(`>= ${DOI_TAC.soLop} then`) && moi.includes(`interval '${DOI_TAC.choNgay} days'`) && moi.includes(`amount >= ${DOI_TAC.rutTu}`));
+ca("trang mời không gõ tay con số của chương trình", !/\b(15|25|40)\s?%/.test(dt) && !/80\s?%/.test(dt));
+ca("trang mời không hứa « không giới hạn »", !/không giới hạn|illimité|unlimited/i.test(dt));
+ca("quy mô lớp web ↔ SQL", QUY_MO.every((q) => than("gui_don_giao_vien").includes(`'${q}'`) && dt.includes(q) && qlg.includes(q)));
+ca("đang đăng nhập thì đơn lấy email của tài khoản", /from auth\.users where id = auth\.uid\(\)\), lower\(btrim/.test(than("gui_don_giao_vien")));
+ca("đơn thứ hai không đè mã đang dùng", /if not public\._la_doi_tac\(v\) then\s*k := public\._cap_giao_vien/.test(than("qt_duyet_don")));
+ca("màn quản trị không nhận IP người gửi đơn", /to_jsonb\(a\) - 'ip'/.test(than("qt_kenh_giao_vien")));
+ca("mã gợi ý từ họ tên luôn đúng dạng", ["Nguyễn Thị Lan Anh", "Đỗ Đức", "An", "", "李", "Quang A", "Marie-Claire D'Arc"].every((t) => /^[A-Z0-9]{3,20}$/.test(maTuTen(t)) && !maTuTen(t).startsWith("QUA")) && maTuTen("Nguyễn Thị Lan Anh") === "LANANH" && sachMa("cô anh-1") === "CANH1");
+ca("trang mời có route, dựng sẵn HTML, sitemap, chân trang và bảng giá", /path="\/doi-tac-giao-vien"/.test(src["src/App.jsx"]) && (doc("src/prerender.jsx").match(/"\/doi-tac-giao-vien"/g) ?? []).length === 2 && doc("public/sitemap.xml").includes("/doi-tac-giao-vien<") && /"\/doi-tac-giao-vien"/.test(src["src/screens/public/KhungCongKhai.jsx"]) && /"\/doi-tac-giao-vien"/.test(bg));
+ca("chính sách bảo mật có mục đơn giáo viên", /Đơn đăng ký giáo viên đối tác/.test(src["src/screens/public/TrangPhapLy.jsx"]));
 console.log(`check:kenhgv: ${dat} đạt, ${hong} hỏng`);
 process.exit(hong ? 1 : 0);

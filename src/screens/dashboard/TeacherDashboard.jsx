@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Users, BookOpen, Inbox } from "lucide-react";
 import { EmptyState, Rise } from "./parts.jsx";
@@ -6,6 +6,7 @@ import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
 import { THE_NEN, THE_BAM, HinhChim, OMau, ChanThe } from "../../shared/TheNoiDung.jsx";
 import { tr } from "../../shared/i18n.jsx";
 import { totalScore, fmtDate } from "../../shared/exercises.js";
+import { goiLop } from "../../shared/kenhLop.js";
 
 /* Trang chủ giáo viên.
 
@@ -26,6 +27,18 @@ import { totalScore, fmtDate } from "../../shared/exercises.js";
    Muốn biết bài nào chưa có điểm thì danh sách « Bài nộp gần đây » ngay bên
    dưới vẫn ghi rõ từng dòng. */
 
+/* Đơn đăng ký giáo viên chờ duyệt (27/12): quản trị không có chuông mà trang công khai hứa trả lời trong 24 giờ. Đọc không được thì thôi. */
+function DonGiaoVienCho() {
+  const [ds, setDs] = useState([]);
+  useEffect(() => { let con = true; goiLop("qt_kenh_giao_vien").then((r) => { if (con && r.ok) setDs((r.don ?? []).filter((a) => a.status === "cho")); }); return () => { con = false; }; }, []);
+  if (!ds.length) return null;
+  return (
+    <Link to="/admin/giao-vien" className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-warn-soft px-5 py-4 text-sm font-bold text-ink no-underline">
+      <span>{tr("Đơn đăng ký giáo viên chờ duyệt:", "Candidatures de professeurs à valider :", "Teacher applications to review:")} {ds.slice(0, 3).map((a) => a.ho_ten).join(", ")}{ds.length > 3 && "…"}</span>
+      <span className="text-primary">{tr("Mở để duyệt", "Ouvrir", "Review")}</span>
+    </Link>);
+}
+
 export default function TeacherDashboard({ exercises, submissions, accounts, t, onOpen }) {
   const navigate = useNavigate();
   const exById = new Map(exercises.map((ex) => [ex.id, ex]));
@@ -39,6 +52,8 @@ export default function TeacherDashboard({ exercises, submissions, accounts, t, 
     <div className="mx-auto max-w-6xl pb-10">
         <DaiDauTrang kieu="gv_chu" cam="chao" gon nhan={t("dash.hello")} tieuDe={t("header.teacher")}
           moTa={tr("Bài tập, học sinh và những bài vừa nộp.", "Vos exercices, vos élèves et les derniers rendus.", "Your exercises, your students and the latest submissions.")} />
+
+        <DonGiaoVienCho />
 
         {/* Hai ô, nên `sm:grid-cols-2`: để `grid-cols-3` thì chừa một khoảng trống bên phải. */}
         <Rise delay={80} className="grid gap-4 sm:grid-cols-2">

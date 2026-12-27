@@ -42,6 +42,7 @@ const TraCuuChungNhan = React.lazy(() => import('./screens/public/TraCuuChungNha
 import GrilleDelf from './screens/public/GrilleDelf.jsx'
 import LichThiDelf from './screens/public/LichThiDelf.jsx'
 import BangGia from './screens/public/BangGia.jsx'
+import DoiTacGiaoVien from './screens/public/DoiTacGiaoVien.jsx'
 import { veLopCho, veSauDangNhap } from './shared/veSauDangNhap.js'
 import ExamResults from './screens/student/ExamResults.jsx'
 
@@ -270,7 +271,7 @@ function AppInner() {
     /* Trang công khai (trang chủ, Ngữ pháp, Grille, Lịch thi, FAQ, pháp lý): khung xương thay cho dòng « Đang tải… »
        (21/12), để lúc chờ kiểm phiên trang không chớp trắng. */
     const duong = typeof window !== "undefined" ? window.location.pathname : "";
-    const laNguPhap = duong === "/" || ["/ngu-phap", "/grille-delf", "/lich-thi-delf", "/bang-gia", "/faq", "/dieu-khoan", "/bao-mat"].some((d) => duong.startsWith(d));
+    const laNguPhap = duong === "/" || ["/ngu-phap", "/grille-delf", "/lich-thi-delf", "/bang-gia", "/doi-tac-giao-vien", "/faq", "/dieu-khoan", "/bao-mat"].some((d) => duong.startsWith(d));
     return (
       <div className={"mcf-root" + (dark ? " mcf-dark" : "")}>
         {laNguPhap ? <KhungXuongCongKhai /> : <ManCho chu={t("loading")} />}
@@ -530,6 +531,7 @@ function AppInner() {
             <Route path="/grille-delf" element={<GrilleDelf lang={lang} langs={LANGS} onLang={setLang} />} />
             <Route path="/lich-thi-delf" element={<LichThiDelf lang={lang} langs={LANGS} onLang={setLang} />} />
             <Route path="/bang-gia" element={<BangGia lang={lang} langs={LANGS} onLang={setLang} />} />
+            <Route path="/doi-tac-giao-vien" element={<DoiTacGiaoVien lang={lang} langs={LANGS} onLang={setLang} />} />
             <Route path="/ngu-phap" element={<NguPhap congKhai lang={lang} langs={LANGS} onLang={setLang} />} />
             <Route path="/ngu-phap/:ma" element={<NguPhap congKhai lang={lang} langs={LANGS} onLang={setLang} />} />
 

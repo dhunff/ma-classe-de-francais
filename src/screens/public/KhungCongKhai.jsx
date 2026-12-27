@@ -78,7 +78,7 @@ export function ChanTrangCongKhai() {
       {/* Dải phân cách mềm phía trên chân trang */}
       <div aria-hidden className="mx-auto mt-24 h-px max-w-5xl bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
       <footer className="mt-10 bg-primary px-6 pb-8 pt-12 text-white dark:bg-[#0e1526]">
-        <div className="mx-auto grid max-w-6xl gap-8 md:grid-cols-[1.4fr_1fr_1fr]">
+        <div className="mx-auto grid max-w-6xl gap-8 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
           <div>
             <span className="flex items-center gap-2 text-xl font-extrabold"><img src="/logo-fracile.webp" alt="" width={36} height={36} className="h-9 w-9 object-contain" />FRACILE</span>
             <p className="m-0 mt-3 max-w-sm text-sm leading-relaxed text-blue-100">{tr("Học tiếng Pháp và luyện thi DELF, DALF, TCF bằng tiếng Việt.", "Apprendre le français et préparer le DELF, le DALF, le TCF, en vietnamien.", "Learn French and prepare for the DELF, DALF and TCF, in Vietnamese.")}</p>
@@ -96,6 +96,10 @@ export function ChanTrangCongKhai() {
             {[["/bang-gia", tr("Bảng giá & Quyền lợi VIP", "Tarifs et avantages VIP", "Pricing & VIP benefits")], ["/faq", tr("Câu hỏi thường gặp", "Questions fréquentes", "FAQ")], vao ? [vao.nha, vao.chu] : ["/login", tr("Đăng nhập", "Connexion", "Sign in")], ["/dieu-khoan", tr("Điều khoản sử dụng", "Conditions d'utilisation", "Terms of use")], ["/bao-mat", tr("Chính sách bảo mật", "Politique de confidentialité", "Privacy policy")]].map(([to, ten]) => (
               <Link key={to} to={to} className="text-white no-underline hover:text-blue-100">{ten}</Link>
             ))}
+          </div>
+          <div className="grid content-start gap-2 text-sm">
+            <p className="m-0 text-xs font-extrabold uppercase tracking-wider text-blue-200">{tr("Hợp tác", "Partenariat", "Partnership")}</p>
+            <Link to="/doi-tac-giao-vien" className="text-white no-underline hover:text-blue-100">{tr("Dành cho Giáo viên", "Espace enseignants", "For teachers")}</Link>
           </div>
         </div>
         <p className="m-0 mx-auto mt-10 max-w-6xl border-0 border-t border-solid border-white/15 pt-6 text-sm text-blue-100">© 2026 FRACILE</p>

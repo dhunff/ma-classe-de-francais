@@ -284,6 +284,7 @@ export default function BangGia({ lang, langs, onLang }) {
               </details>
             ))}
           </div>
+          <p className="m-0 mt-8 text-sm text-soft">{tr("Bạn dạy tiếng Pháp hoặc phụ trách CLB?", "Vous enseignez le français ou animez un club ?", "Do you teach French or run a club?")} <Link to="/doi-tac-giao-vien" className="font-bold text-primary">{tr("Mở lớp miễn phí trên FRACILE", "Ouvrez vos classes gratuitement", "Open free classes on FRACILE")}</Link></p>
         </section>
       </main>
       {hop}

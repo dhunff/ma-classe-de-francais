@@ -5,6 +5,7 @@ import TrangChu from "./screens/public/TrangChu.jsx";
 import GrilleDelf from "./screens/public/GrilleDelf.jsx";
 import LichThiDelf from "./screens/public/LichThiDelf.jsx";
 import BangGia from "./screens/public/BangGia.jsx";
+import DoiTacGiaoVien from "./screens/public/DoiTacGiaoVien.jsx";
 import NguPhap from "./screens/student/NguPhap.jsx";
 import { TrangFAQ, TrangDieuKhoan, TrangBaoMat } from "./screens/public/TrangPhapLy.jsx";
 import { TAT_CA, BAI_CONG_KHAI } from "./content/nguPhap/index.js";
@@ -14,7 +15,7 @@ import { TAT_CA, BAI_CONG_KHAI } from "./content/nguPhap/index.js";
  * main.jsx vẫn createRoot và dựng lại từ đầu (không hydrate), nên lệch giữa bản
  * chụp và bản chạy không làm hỏng gì. Danh sách route PHẢI khớp App.jsx. */
 export const DUONG_DAN = [
-  "/", "/ngu-phap", "/grille-delf", "/lich-thi-delf", "/bang-gia", "/faq", "/dieu-khoan", "/bao-mat",
+  "/", "/ngu-phap", "/grille-delf", "/lich-thi-delf", "/bang-gia", "/doi-tac-giao-vien", "/faq", "/dieu-khoan", "/bao-mat",
   ...TAT_CA.filter((b) => BAI_CONG_KHAI.has(b.ma)).map((b) => `/ngu-phap/${b.ma}`),
 ];
 
@@ -27,6 +28,7 @@ export function render(url) {
         <Route path="/grille-delf" element={<GrilleDelf />} />
         <Route path="/lich-thi-delf" element={<LichThiDelf />} />
         <Route path="/bang-gia" element={<BangGia />} />
+        <Route path="/doi-tac-giao-vien" element={<DoiTacGiaoVien />} />
         <Route path="/faq" element={<TrangFAQ />} />
         <Route path="/dieu-khoan" element={<TrangDieuKhoan />} />
         <Route path="/bao-mat" element={<TrangBaoMat />} />

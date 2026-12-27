@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "../storageShim.js";
 import { tr } from "./i18n.jsx";
 import { datMaThayCo } from "./maThayCo.js";
+import { DOI_TAC } from "./doiTac.js";
 
 /* Kênh giáo viên đối tác (26/12, migration 330 đến 332): lớp, bài giao, đại sứ. Mọi quyền do hàm SQL giữ; ở đây chỉ gọi
  * và dịch mã lỗi. */
@@ -44,7 +45,10 @@ const LOI = () => ({
   THIEU_TEN: tr("Hãy điền tên hiển thị.", "Indiquez un nom.", "Enter a display name."),
   KHONG_THAY_DON: tr("Không tìm thấy đơn này.", "Demande introuvable.", "Application not found."),
   KHONG_THAY_DOI_TAC: tr("Không tìm thấy giáo viên này.", "Professeur introuvable.", "Teacher not found."),
-  PHAN_TRAM: tr("Hoa hồng từ 0 đến 25%.", "Commission entre 0 et 25 %.", "Commission must be 0 to 25%."),
+  PHAN_TRAM: tr(`Hoa hồng từ 0 đến ${DOI_TAC.tranHoaHong}%.`, `Commission entre 0 et ${DOI_TAC.tranHoaHong} %.`, `Commission must be 0 to ${DOI_TAC.tranHoaHong}%.`),
+  EMAIL_SAI: tr("Email chưa đúng. Kiểm lại giúp nhé.", "Adresse e-mail invalide.", "That email doesn't look right."),
+  THIEU_NOI_DAY: tr("Hãy điền nơi giảng dạy và chọn quy mô lớp.", "Indiquez où vous enseignez et l'effectif.", "Tell us where you teach and pick a class size."),
+  GUI_QUA_NHIEU: tr("Bạn đã gửi nhiều đơn rồi. FRACILE đang xem, mai hãy thử lại nếu cần.", "Trop de demandes envoyées. Réessayez demain.", "You've sent several applications already. Try again tomorrow if needed."),
 });
 export const loiLop = (ma) => LOI()[ma] ?? (ma === "PGRST202"
   ? tr("Phần này đang được mở trên máy chủ. Thử lại sau ít phút.", "Cette partie est en cours d'activation. Réessayez bientôt.", "This part is being switched on. Try again shortly.")

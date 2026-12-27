@@ -47,8 +47,8 @@ ca("chốt chuỗi bằng luật cũ trước khi thay hàm", tu328.indexOf("per
 
 /* 4. Quyền */
 const thu = [...tu328.matchAll(/revoke all on function ([\s\S]*?)\s+from public, anon, authenticated;/g)].map((m) => m[1]).join(" ");
-/* 330 đến 334 (kênh giáo viên) cấp quyền bằng vòng lặp, check:kenhgv lo riêng. */
-const capQ = [...cac.filter(([n]) => n >= 328 && !(n >= 330 && n <= 334)).map(([, s]) => s).join("\n").matchAll(/grant execute on function ([\s\S]*?) to ([^;]*);/g)];
+/* 330 đến 335 (kênh giáo viên) cấp quyền bằng vòng lặp, check:kenhgv lo riêng. */
+const capQ = [...cac.filter(([n]) => n >= 328 && !(n >= 330 && n <= 335)).map(([, s]) => s).join("\n").matchAll(/grant execute on function ([\s\S]*?) to ([^;]*);/g)];
 const moi = [...tu328.matchAll(/create function public\.(\w+)\(/g)].map((m) => m[1]).filter((h) => h !== "xp_cap_bac");
 for (const h of moi) ca(`${h} thu quyền`, thu.includes(`public.${h}(`));
 ca("hàm nội bộ không mở cho trình duyệt", !capQ.some((m) => /public\._|cong_xp|ai_dung|ai_hoan/.test(m[1]) || /anon/.test(m[2])));
