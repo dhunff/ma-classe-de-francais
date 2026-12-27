@@ -1,5 +1,6 @@
 import { supabase } from "../storageShim.js";
 import { fromRows, toRows } from "./exerciseMap.js";
+import { giaoTrinhChuaMo } from "../content/giaoTrinh/phatHanh.js";
 
 /* Lớp truy cập ngân hàng đề — bảng `exercises` + `questions` (migration 010).
  *
@@ -100,7 +101,8 @@ export async function loadExercises(store, { nhe = false } = {}) {
   const rows = qRes.rows;
   if (nhe) {
     for (const r of rows) r.payload = { __nhe: true };
-    return fromRows(exRes.rows, rows).map((e) => ({ ...e, __nhe: true }));
+    /* Bản nhẹ là của học sinh, khách, giáo viên đối tác: bài của giáo trình chưa phát hành không ra ngoài. */
+    return fromRows(exRes.rows, rows).filter((e) => !giaoTrinhChuaMo(e.giaoTrinh)).map((e) => ({ ...e, __nhe: true }));
   }
   if (await laGiaoVien()) {
     const ids = exRes.rows.map((e) => e.id);

@@ -313,6 +313,12 @@ ca("mọi chỗ đọc bằng giọng trình duyệt đi qua chuoiDoc", (() => {
     ca(`A2 ${dt}: đi hết các chủ đề đã soạn của Chặng 1 không ngõ cụt${sot.length ? " (sót: " + sot.join(", ") + ")" : ""}`, can.length > 30 && !sot.length);
   }
   ca("A2: cờ phát hành là boolean, màn Luyện thi đọc cờ", typeof MO_GIAO_TRINH_A2 === "boolean" && /A2: MO_GIAO_TRINH_A2/.test(fs.readFileSync("src/screens/practice/LuyenTheoCap.jsx", "utf8")));
+  {
+    /* 27/12: 91 bài A2 xuất bản xong là hiện ở tìm kiếm và thư viện dù giáo trình còn ẩn. */
+    const { giaoTrinhChuaMo } = await import("../src/content/giaoTrinh/phatHanh.js");
+    ca("A2: cờ còn tắt thì bài A2 bị coi là chưa mở, A1 và bài thường thì không", giaoTrinhChuaMo({ cap: "A2" }) === !MO_GIAO_TRINH_A2 && !giaoTrinhChuaMo({ cap: "A1" }) && !giaoTrinhChuaMo(undefined));
+    ca("A2: kho bản nhẹ và ô tìm kiếm của học sinh lọc bài giáo trình chưa mở", /filter\(\(e\) => !giaoTrinhChuaMo\(e\.giaoTrinh\)\)/.test(boCT(fs.readFileSync("src/shared/exerciseStore.js", "utf8"))) && /filter\(\(e\) => !giaoTrinhChuaMo\(e\.gt\)\)/.test(boCT(fs.readFileSync("src/shared/timKiem.js", "utf8"))));
+  }
   ca("A2: chưa soạn xong Chặng 1 thì chưa mở cho học sinh", !MO_GIAO_TRINH_A2 || (GIAO_TRINH_A2.chang[0].chuDe.every((c) => c.bai.length) && idBai(GIAO_TRINH_A2.chang[0].kiemTra).length > 0));
 }
 

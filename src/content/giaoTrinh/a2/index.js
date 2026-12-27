@@ -12,9 +12,8 @@ import { KHOI_CD2 } from "./docCd2.js";
 import { KHOI_CD2_KY_NANG } from "./docCd2KyNang.js";
 import { BAI_TAP_A2 } from "./baiTapA2.js";
 
-/* Chưa phát hành: chỉ mở khi Chặng 1 soạn xong và chủ dự án duyệt. Đang false thì học sinh vẫn thấy cây
-   kỹ năng A2 như cũ. */
-export const MO_GIAO_TRINH_A2 = false;
+/* Cờ phát hành đặt ở ../phatHanh.js. Đang false thì học sinh vẫn thấy cây kỹ năng A2 như cũ. */
+export { MO_GIAO_TRINH_A2 } from "../phatHanh.js";
 
 const KHOI = { ...KHOI_P0, ...KHOI_CD1, ...KHOI_CD1_KY_NANG, ...KHOI_CD2, ...KHOI_CD2_KY_NANG };
 const b = (ma, nhom, ten, them = {}) => ({ ma, nhom, ten, khoi: KHOI[ma] || [], baiTap: BAI_TAP_A2[ma] || [], doiTuong: null, ...them });

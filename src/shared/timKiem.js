@@ -1,3 +1,4 @@
+import { giaoTrinhChuaMo } from "../content/giaoTrinh/phatHanh.js";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../storageShim.js";
 import { tr } from "./i18n.jsx";
@@ -20,7 +21,7 @@ async function docBai(gv) {
     const { data, error } = await q.order("id").range(tu, tu + TRANG - 1);
     if (error) throw new Error(error.message);
     ra.push(...data);
-    if (data.length < TRANG) return ra;
+    if (data.length < TRANG) return gv ? ra : ra.filter((e) => !giaoTrinhChuaMo(e.gt));
   }
 }
 
