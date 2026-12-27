@@ -129,8 +129,8 @@ export const KHOI_CD2_KY_NANG = {
   "a2-cd2-ngu-am": [
     doan("<h3>1. [e] và [ɛ] ở cuối động từ</h3><p>Kể chuyện quá khứ mà đọc lẫn hai âm này thì người nghe không biết việc <strong>đã xong</strong> hay <strong>đang diễn ra</strong>.</p>"),
     bang(["Âm", "Thì", "Ví dụ"], [
-      ["[e] như « ê »", "passé composé: phân từ -é", "j'ai parl<strong>é</strong>, il a mang<strong>é</strong>, elle est all<strong>ée</strong>"],
-      ["[ɛ] như « e »", "imparfait: -ais, -ait, -aient", "je parl<strong>ais</strong>, il mange<strong>ait</strong>, ils all<strong>aient</strong>"],
+      ["[e] như « ê »", "passé composé: phân từ -é", "j'ai parlé, il a mangé, elle est allée"],
+      ["[ɛ] như « e »", "imparfait: -ais, -ait, -aient", "je parlais, il mangeait, ils allaient"],
     ]),
     doan("<p>Các đuôi <strong>-ais, -ait, -aient</strong> đọc <strong>giống hệt nhau</strong>. Các đuôi <strong>-é, -ée, -és, -ées</strong> cũng đọc giống hệt nhau. Phải nhìn chủ ngữ để viết đúng.</p>"),
     doan("<h3>2. « je » và « j'ai »</h3><ul><li><em><strong>Je</strong> mange</em>: môi tròn, âm [ə]. <em><strong>J'ai</strong> mangé</em>: miệng mở ngang, âm [e].</li><li>Luyện cặp: <em>je dis, j'ai dit ; je finis, j'ai fini ; je fais, j'ai fait</em>. Ở cặp đầu, chỉ <strong>je</strong> hay <strong>j'ai</strong> cho biết là hiện tại hay quá khứ.</li></ul>"),
