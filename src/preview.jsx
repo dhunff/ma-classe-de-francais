@@ -1578,12 +1578,14 @@ const BAI_DOC_DAI = {
   ],
 };
 /* Bài đọc nhiều tài liệu (17/12): mỗi Document một thẻ ở cột trái ManDoc. */
+/* 28/12: ?bang=1 đổi bài « nhiều tài liệu » thành bảng OUI / NON (Đọc bài 1 của B1). */
+const BANG_THU = typeof window !== "undefined" && new URLSearchParams(window.location.search).has("bang");
 const BAI_DOC_TL = {
   ...BAI_DOC_DAI, id: "thu-bai-doc-tl", title: "Chặng 1 · Kiểm tra giữa chặng: Đọc (tout public)", level: "A1",
-  readingText: "<p><strong>Document 1.</strong> <em>Vous recevez ce courriel d'une amie française.</em></p><p>Salut ! Je suis maintenant à Bordeaux pour mon nouveau travail : je suis professeure d'anglais dans un lycée. J'habite avec mon copain, Romain. Il est italien, il est cuisinier dans un restaurant. Bises, Camille</p>"
+  readingText: (BANG_THU ? "<p>Vous cherchez une activité pour votre famille. Vous n'avez pas de voiture et vous êtes libre le samedi.</p>" : "") + "<p><strong>Document 1.</strong> <em>Vous recevez ce courriel d'une amie française.</em></p><p>Salut ! Je suis maintenant à Bordeaux pour mon nouveau travail : je suis professeure d'anglais dans un lycée. J'habite avec mon copain, Romain. Il est italien, il est cuisinier dans un restaurant. Bises, Camille</p>"
     + "<p><strong>Document 2.</strong> <em>Vous recevez ce message.</em></p><p>Bonjour, c'est Martine, votre voisine. Je suis à l'hôpital jusqu'à jeudi. Mon fils Julien arrive de Marseille demain à 16 h 50, gare Saint-Jean. Merci beaucoup ! Martine</p><p><img src=\"/images/gt-a1/kb-plan-tp.svg\" alt=\"Plan du quartier\" /></p>"
     + "<p><strong>Document 3.</strong> <em>Vous lisez cette affiche dans votre quartier.</em></p><p>Centre sportif « Forme et Santé ».<br>Horaires :<br>du lundi au vendredi de 6 h 30 à 22 h<br>le samedi de 8 h à 20 h<br>fermé le dimanche.</p><p>Abonnement : 35 € par mois. Première séance gratuite !</p>",
-  questions: [
+  questions: BANG_THU ? [{ id: "tlb", type: "tableau", prompt: "Cochez OUI ou NON pour chaque critère et chaque document.", colonnes: [1, 2, 3, 4].map((n) => ({ id: `d${n}`, titre: `Document ${n}` })), criteres: ["Moins de 100 euros la nuit pour quatre", "Accessible sans voiture", "Activité pour les enfants sur place", "Annulation gratuite la veille"].map((texte, k) => ({ id: `c${k}`, texte })) }] : [
     { id: "tl1", type: "qcm", prompt: "Document 1. Camille est :", options: ["étudiante", "professeure", "cuisinière"] },
     { id: "tl2", type: "fill", prompt: "Document 1. Quelle est la nationalité de Romain ? ______", accepted: "italien" },
     { id: "tl2b", type: "qcm", prompt: "Document 2. Quel est le bon chemin ?", options: ["A", "B", "C"], heSo: 2, optionImages: ["a", "b", "c"].map((x) => `/images/gt-a1/kb-plan-tp-${x}.svg`) },

@@ -11,6 +11,7 @@ import { themBienThe } from "./bienTheGT.mjs";
 import p0 from "./gtB1/p0.mjs";
 import cd1 from "./gtB1/cd1.mjs";
 import cd2 from "./gtB1/cd2.mjs";
+import cd3 from "./gtB1/cd3.mjs";
 import { DONG_VAI } from "./gtB1/dongVai.mjs";
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -40,9 +41,19 @@ const g = (prompt, items, choix, dap) => {
   return { id, type: "apparier", prompt, items: I, choix: C, answers: Object.fromEntries(I.map((x, k) => [x.id, C[dap[k]].id])) };
 };
 
+/* Bảng OUI/NON (Đọc bài 1 của DELF B1): cột = tài liệu, hàng = tiêu chí; dapAn là một chuỗi O/N cho mỗi tài liệu. */
+const b = (prompt, taiLieu, tieuChi, dapAn, chu) => {
+  const id = qid();
+  if (dapAn.length !== taiLieu.length || dapAn.some((x) => x.length !== tieuChi.length || /[^ON]/.test(x))) throw new Error("Bảng lệch: " + id);
+  const colonnes = taiLieu.map((titre, i) => ({ id: `d${i + 1}`, titre })), criteres = tieuChi.map((texte, i) => ({ id: `c${i + 1}`, texte }));
+  const answers = {};
+  criteres.forEach((cr, r) => colonnes.forEach((co, k) => { answers[`${cr.id}_${co.id}`] = dapAn[k][r] === "O" ? "OUI" : "NON"; }));
+  return { id, type: "tableau", prompt, colonnes, criteres, answers, explanation: chu };
+};
+
 const BAI = [];
 const them = (b) => { exId = b.id; soCau = 0; BAI.push({ ...b, questions: b.cau() }); };
-for (const nap of [p0, cd1, cd2]) nap({ them, q, d, v, g });
+for (const nap of [p0, cd1, cd2, cd3]) nap({ them, q, d, v, g, b });
 export { BAI };
 
 const KHUNG = await import("../../src/content/giaoTrinh/b1/index.js");

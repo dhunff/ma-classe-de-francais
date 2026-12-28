@@ -1,6 +1,6 @@
 # Khung Giáo trình DELF B1
 
-Ngày viết: 27/12/2026. Trạng thái: chủ dự án cho soạn theo khung này ngày 28/12/2026. Đã có **Phần 0, Chủ đề 1** (mẫu, đã duyệt) và **Chủ đề 2**; Chủ đề 3 đến 9, ba bài kiểm tra giữa chặng, Khối B, C chưa soạn.
+Ngày viết: 27/12/2026. Trạng thái: chủ dự án cho soạn theo khung này ngày 28/12/2026. Đã có **Phần 0, Chủ đề 1** (mẫu, đã duyệt) và **Chủ đề 2, 3**; Chủ đề 4 đến 9, ba bài kiểm tra giữa chặng, Khối B, C chưa soạn.
 
 ## 1. Giữ nguyên từ giáo trình A1, A2
 

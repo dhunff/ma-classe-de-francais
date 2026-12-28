@@ -10,12 +10,14 @@ import { KHOI_CD1 } from "./docCd1.js";
 import { KHOI_CD1_KY_NANG } from "./docCd1KyNang.js";
 import { KHOI_CD2 } from "./docCd2.js";
 import { KHOI_CD2_KY_NANG } from "./docCd2KyNang.js";
+import { KHOI_CD3 } from "./docCd3.js";
+import { KHOI_CD3_KY_NANG } from "./docCd3KyNang.js";
 import { BAI_TAP_B1 } from "./baiTapB1.js";
 
 /* Cờ phát hành đặt ở ../phatHanh.js. Tắt thì học sinh thấy cây kỹ năng B1 như cũ. */
 export { MO_GIAO_TRINH_B1 } from "../phatHanh.js";
 
-const KHOI = { ...KHOI_P0, ...KHOI_CD1, ...KHOI_CD1_KY_NANG, ...KHOI_CD2, ...KHOI_CD2_KY_NANG };
+const KHOI = { ...KHOI_P0, ...KHOI_CD1, ...KHOI_CD1_KY_NANG, ...KHOI_CD2, ...KHOI_CD2_KY_NANG, ...KHOI_CD3, ...KHOI_CD3_KY_NANG };
 const b = (ma, nhom, ten, them = {}) => ({ ma, nhom, ten, khoi: KHOI[ma] || [], baiTap: BAI_TAP_B1[ma] || [], doiTuong: null, ...them });
 const kiemTraChang = (n) => b(`b1-c${n}-kiem-tra`, "tongKet", `Kiểm tra giữa chặng ${n}`, { loai: "kiemTra", nguongDat: 0.5, nguongKyNang: 0.2, soKyNang: 4 });
 const chuaSoan = (n, ten, tenVi) => ({ ma: `b1-cd${n}`, ten, tenVi, bai: [] });
@@ -74,6 +76,31 @@ const CD2 = {
   ],
 };
 
+const CD3 = {
+  ma: "b1-cd3", ten: "Voyager autrement", tenVi: "Du lịch kiểu khác",
+  bai: [
+    b("b1-cd3-tv-luu-tru", "hoc", "Chỗ ở khi đi xa"),
+    b("b1-cd3-tv-co-trach-nhiem", "hoc", "Du lịch có trách nhiệm"),
+    b("b1-cd3-tv-khac-biet", "hoc", "Khác biệt văn hoá"),
+    b("b1-cd3-tv-su-co", "hoc", "Sự cố và khiếu nại"),
+    b("b1-cd3-tv-tu-to-chuc", "hoc", "Tự tổ chức chuyến đi", { doiTuong: "TP" }),
+    b("b1-cd3-tv-trao-doi", "hoc", "Trao đổi học sinh", { doiTuong: "JR" }),
+    b("b1-cd3-np-tuong-lai", "hoc", "Futur proche và futur simple"),
+    b("b1-cd3-np-futur-anterieur", "hoc", "Futur antérieur: việc sẽ xong trước"),
+    b("b1-cd3-np-thoi-gian", "hoc", "Giới từ và liên từ chỉ thời gian"),
+    b("b1-cd3-np-tinh-tu", "hoc", "Vị trí tính từ và tính từ đổi nghĩa"),
+    b("b1-cd3-lap-luan", "hoc", "Nói và viết có lập luận: so hai lựa chọn"),
+    b("b1-cd3-giao-tiep", "hoc", "Giao tiếp: hội thoại, mẫu câu, đóng vai"),
+    b("b1-cd3-ngu-am", "hoc", "Ngữ âm và chính tả"),
+    b("b1-cd3-doc-hieu", "hoc", "Đọc hiểu theo chủ đề"),
+    b("b1-cd3-de-doc-1", "luyenDe", "Đọc bài 1: bảng OUI, NON"),
+    b("b1-cd3-de-viet", "luyenDe", "Viết: thư khiếu nại, email kể chuyến đi"),
+    b("b1-cd3-kiem-tra", "tongKet", "Bài kiểm tra cuối chủ đề", { loai: "kiemTra", nguongDat: 0.5 }),
+    b("b1-cd3-tu-danh-gia", "tongKet", "Tự đánh giá"),
+    b("b1-cd3-tong-ket", "tongKet", "Phiếu tổng kết"),
+  ],
+};
+
 export const GIAO_TRINH_B1 = {
   cap: "B1",
   choXuatBan: true, // bài tập còn nháp thì bài học hiện « Đang soạn » (tienTrinhGiaoTrinh.js)
@@ -91,7 +118,7 @@ export const GIAO_TRINH_B1 = {
   },
   chang: [
     { ma: "b1-c1", ten: "Chặng 1", tenVi: "Kể lại và xử lý tình huống", kiemTra: kiemTraChang(1),
-      chuDe: [CD1, CD2, chuaSoan(3, "Voyager autrement", "Du lịch kiểu khác")] },
+      chuDe: [CD1, CD2, CD3] },
     { ma: "b1-c2", ten: "Chặng 2", tenVi: "Nêu ý kiến", kiemTra: kiemTraChang(2),
       chuDe: [chuaSoan(4, "Études et travail", "Học tập và công việc"), chuaSoan(5, "Santé et bien-être", "Sức khoẻ và cân bằng"), chuaSoan(6, "Médias et numérique", "Truyền thông và công nghệ số")] },
     { ma: "b1-c3", ten: "Chặng 3", tenVi: "Lập luận", kiemTra: kiemTraChang(3),
