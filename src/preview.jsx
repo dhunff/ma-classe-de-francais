@@ -320,6 +320,23 @@ const BAO_LOI_BAI_MAU = {
     "q-a2ce-4-1": { so: 1, prompt: "Où Marie va-t-elle le samedi soir ?" },
   },
 };
+/* Bài nháp chờ duyệt (28/12): bài thường, bài Giáo trình, bài có audio và một bài THIẾU ĐÁP ÁN (phải bị khoá). */
+const NHAP_MAU = [
+  ["n1", "A1", "À la boulangerie", ["CE"], null, true], ["n2", "A2", "Faire ses courses au marché", ["CE"], { cap: "A2", maBai: "a2-cd4-doc-marche", doiTuong: "TP" }, true],
+  ["n3", "A2", "Une recette de famille à préparer pour toute la semaine avec les enfants", ["CO"], { cap: "A2", maBai: "a2-cd4-nghe-recette" }, true],
+  ["n4", "B1", "Le télétravail : pour ou contre ?", ["CE"], { cap: "B1", maBai: "b1-cd4-doc-teletravail" }, false], ["n5", "B2", "Les villes sans voitures", ["CE"], null, true],
+].map(([id, level, ten, skills, giaoTrinh, du]) => ({
+  id, level, title: `[NHÁP] ${ten}`, skills, giaoTrinh, consigne: "<p>Lisez le document et répondez.</p>",
+  ...(skills[0] === "CO" ? { audioUrl: "x.mp3" } : { readingText: "<p>Tous les samedis, Camille va au marché avec son père. Ils achètent des légumes et du fromage.</p>" }),
+  questions: [
+    { id: `${id}q1`, type: "qcm", prompt: "Quand Camille va-t-elle au marché ?", options: ["Le samedi", "Le dimanche", "Tous les jours"], ...(du ? { answer: 0 } : {}), explanation: "« Tous les samedis »." },
+    { id: `${id}q2`, type: "fill", prompt: "Ils achètent des ______ .", ...(du ? { accepted: "légumes" } : {}) },
+  ],
+}));
+const BAO_LOI_NP_MAU = [0, 1, 2].map((i) => {
+  const b = NP_TAT_CA[i * 5], c = b.baiTap[0];
+  return { id: 100 + i, ma_bai: b.ma, cau: i === 2 ? "Câu cũ đã được viết lại ______ ." : c.de, ghi_chu: ["Em nghĩ đáp án phải khác.", "", "Câu này thiếu dữ kiện."][i], tao_luc: new Date(Date.now() - (i + 1) * 36e5).toISOString(), da_xu_ly: false };
+});
 const GOI_Y_GV_MAU = [
   { question_id: "gv1", trang_thai: "nhap", nguon: "ai_nhap", type: "fill", prompt: "Mes parents ______ une petite maison.", answer_key: { accepted: "ont" }, explanation: "avoir: ils ont.", title: "Être ou avoir ?", level: "A1",
     buoc: ["Câu này nói về việc SỞ HỮU (có một ngôi nhà), không miêu tả trạng thái của chủ ngữ.", "Sở hữu thì dùng động từ avoir. « Mes parents » thay được bằng đại từ « ils ».", "Chia avoir với « ils »: dạng đúng là ont."] },
@@ -427,7 +444,7 @@ const CHI_SO_MAU = {
 /* Những đường dẫn trang xem thử tự dựng màn hình THẬT (không phải Stub).
    Danh sách này là lý do duy nhất một mục menu được phép không sinh Stub. */
 const PREVIEW_CO_SAN = [  "/admin/giao-vien","/admin/dashboard", "/admin/carnet",
-  "/etudiant/dashboard", "/etudiant/calendrier", "/etudiant/tien-bo", "/admin/khieu-nai-diem", "/admin/goi-y", "/admin/nhan-cau", "/admin/tang-truong", "/etudiant/tcf-canada", "/etudiant/examen", "/etudiant/devoirs", "/etudiant/tcf-phap"];
+  "/etudiant/dashboard", "/etudiant/calendrier", "/etudiant/tien-bo", "/admin/khieu-nai-diem", "/admin/goi-y", "/admin/duyet-nhap", "/admin/bao-loi-ngu-phap", "/admin/nhan-cau", "/admin/tang-truong", "/etudiant/tcf-canada", "/etudiant/examen", "/etudiant/devoirs", "/etudiant/tcf-phap"];
 import StudentDashboard from "./screens/dashboard/StudentDashboard.jsx";
 import QuanLyVip from "./screens/teacher/QuanLyVip.jsx";
 import ThongKe from "./screens/teacher/ThongKe.jsx";
@@ -591,6 +608,8 @@ import XemKhieuNai from "./screens/teacher/XemKhieuNai.jsx";
 import DuyetGoiY from "./screens/teacher/DuyetGoiY.jsx";
 import BaoLoiBaiLuyen from "./screens/teacher/BaoLoiBaiLuyen.jsx";
 import DuyetNhanCau from "./screens/teacher/DuyetNhanCau.jsx";
+import DuyetNhap from "./screens/teacher/DuyetNhap.jsx";
+import BaoLoiNguPhap from "./screens/teacher/BaoLoiNguPhap.jsx";
 import TangTruong from "./screens/teacher/TangTruong.jsx";
 import HoSoHocTap from "./screens/teacher/HoSoHocTap.jsx";
 import OnHomNay from "./screens/student/OnHomNay.jsx";
@@ -2176,6 +2195,8 @@ function Preview() {
           <Route path="/etudiant/on-hom-nay-xong" element={<><Controls /><OnHomNay key="trong" duLieu={{ muc: [], conNua: false }} api={ON_API_GIA} /></>} />
           <Route path="/admin/ho-so-hoc-tap" element={<><Controls /><div className="mx-auto max-w-4xl py-6"><HoSoHocTap duLieu={CHI_SO_MAU} /></div></>} />
           <Route path="/admin/bao-loi-bai" element={<><Controls /><div className="mx-auto max-w-4xl px-4 py-6"><BaoLoiBaiLuyen thu={BAO_LOI_BAI_MAU} /></div></>} />
+          <Route path="/admin/duyet-nhap" element={<><Controls /><DuyetNhap thu={NHAP_MAU} /></>} />
+          <Route path="/admin/bao-loi-ngu-phap" element={<><Controls /><BaoLoiNguPhap thu={{ nguPhap: BAO_LOI_NP_MAU, bai: BAO_LOI_BAI_MAU }} /></>} />
           <Route path="/admin/goi-y" element={<><Controls /><DuyetGoiY thu={GOI_Y_GV_MAU} /></>} />
           <Route path="/admin/nhan-cau" element={<><Controls /><DuyetNhanCau thu={NHAN_CAU_MAU} /></>} />
           <Route path="/admin/khieu-nai-diem" element={<><Controls /><XemKhieuNai thu={[

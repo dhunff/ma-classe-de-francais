@@ -83,3 +83,22 @@ export function O_TimNhanh({ value = "", onChange, placeholder, className = "" }
     </label>
   );
 }
+
+/* Phương án trắc nghiệm xếp ngang, đáp án đúng nền xanh. */
+export function PhuongAnGon({ ds, dung }) {
+  return (
+    <ul lang="fr" className="m-0 mt-1.5 flex list-none flex-wrap gap-1.5 p-0">
+      {ds.map((o, j) => (
+        <li key={j} className={`rounded-lg px-2 py-0.5 text-xs ${j === dung ? "bg-ok-soft font-bold text-ok" : "bg-surface2 text-soft"}`}>{String.fromCharCode(65 + j)}. {o}</li>
+      ))}
+    </ul>
+  );
+}
+
+/* Các trình độ CÓ trong danh sách, theo thứ tự học, cho DaiLoc: [["", « Tất cả (N) »], ["A1", "A1"], …]. */
+const THU_TU_CAP = ["A0", "A1", "A2", "B1", "B2", "B2+", "C1", "C2", "TCF", "TCF_TP"];
+const viTri = (c) => { const i = THU_TU_CAP.indexOf(c); return i < 0 ? 99 : i; };
+export const mucCap = (ds) => [
+  ["", tr(`Tất cả (${ds.length})`, `Tous (${ds.length})`, `All (${ds.length})`)],
+  ...[...new Set(ds.map((x) => x.level).filter(Boolean))].sort((a, b) => viTri(a) - viTri(b)).map((c) => [c, c.replace("_", " ")]),
+];
