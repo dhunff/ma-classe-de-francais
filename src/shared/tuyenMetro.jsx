@@ -66,7 +66,7 @@ function ToaTau({ mau, nguoc }) {
 
 function Tram({ m, p, mau, doc, rongNhan, laCuoi, i, onMo, nhanKhoa }) {
   const [rung, setRung] = useState(0);
-  const khoa = m.trangThai === "khoa", dang = m.trangThai === "hienTai";
+  const khoa = m.trangThai === "khoa", dang = m.trangThai === "hienTai" || m.trangThai === "mo";
   const r = laCuoi ? R_CUOI : R;
   const Hinh = khoa ? Lock : laCuoi ? Crown : dang ? Play : Check;
   const kieu = khoa ? { background: "rgb(var(--mcf-surface-rgb))", borderColor: `color-mix(in srgb, ${mau} 34%, rgb(var(--mcf-surface-rgb)))` }
@@ -80,7 +80,7 @@ function Tram({ m, p, mau, doc, rongNhan, laCuoi, i, onMo, nhanKhoa }) {
         className={`group block border-0 bg-transparent p-0 font-sans outline-none ${khoa ? `cursor-not-allowed ${rung ? "mcf-rung" : ""}` : "cursor-pointer"}`}>
         <span className={`relative grid place-items-center border-[5px] border-solid transition-transform duration-200 motion-reduce:transition-none group-focus-visible:ring-4 group-focus-visible:ring-primary/50 ${laCuoi ? "rounded-[1.1rem]" : "rounded-full"} ${khoa ? "text-soft" : "shadow-[0_4px_10px_rgba(27,32,51,0.25)] group-hover:scale-110 group-active:scale-95"}`}
           style={{ width: r * 2, height: r * 2, ...kieu, "--vong": `color-mix(in srgb, ${mau} 55%, transparent)` }}>
-          {dang && <span aria-hidden className={`mcf-vong-sang pointer-events-none absolute -inset-1 ${laCuoi ? "rounded-[1.1rem]" : "rounded-full"}`} />}
+          {m.trangThai === "hienTai" && <span aria-hidden className={`mcf-vong-sang pointer-events-none absolute -inset-1 ${laCuoi ? "rounded-[1.1rem]" : "rounded-full"}`} />}
           <Hinh size={laCuoi ? 28 : khoa ? 17 : 20} strokeWidth={khoa ? 2.4 : 3} fill={dang && !laCuoi ? "currentColor" : "none"} />
         </span>
         {/* Bảng tên trạm: men xanh đen khi đã tới, để trống màu khi còn khoá. */}

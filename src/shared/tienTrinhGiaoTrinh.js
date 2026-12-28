@@ -88,7 +88,8 @@ export function tinhBai(bai, ctx) {
 const laCong = (bai) => bai.loai === "kiemTra" || bai.loai === "xepLop";
 
 /* Toàn bộ đường đi.
-   ctx: { exercises, hist, daDoc: Set<ma>, doiTuong: "TP"|"JR", batDauTu, kiemTraThi, biKhoa, laVip }
+   ctx: { exercises, hist, daDoc: Set<ma>, doiTuong: "TP"|"JR", batDauTu, kiemTraThi, biKhoa, laVip, moHet }
+   `moHet` (quản trị, 28/12): mọi bài đã soạn đều mở, không xét thứ tự hay cổng kiểm tra.
    Mỗi bài trả thêm `tt`: "xong" | "hienTai" | "mo" | "khoa" | "sapCo". */
 export function tienTrinhGiaoTrinh(gt, ctx) {
   const c = { ...ctx, theoId: new Map((ctx.exercises || []).map((e) => [e.id, e])), daDoc: ctx.daDoc || new Set(), hist: ctx.hist || {}, choXuatBan: !!gt.choXuatBan };
@@ -133,7 +134,7 @@ export function tienTrinhGiaoTrinh(gt, ctx) {
   for (const o of chuoi) {
     if (o.sapCo) { o.tt = "sapCo"; continue; }
     if (o.xong) { o.tt = "xong"; continue; }
-    if (o.noi.boQua || o.noi.hocNhanh) { o.tt = "mo"; continue; }
+    if (o.noi.boQua || o.noi.hocNhanh || (c.moHet && hienTai)) { o.tt = "mo"; continue; }
     if (!hienTai) {
       o.tt = "hienTai"; hienTai = o;
       vipConLuot = !!c.laVip && !laCong(o.bai);
@@ -159,7 +160,7 @@ export function tienTrinhGiaoTrinh(gt, ctx) {
 
   const duongXong = !chuoi.some((o) => o.tt === "hienTai" || o.tt === "khoa");
   const ktCuoi = changTom[changTom.length - 1]?.kiemTra;
-  const moKhoi = batDau === "khoi" || (duongXong && !!ktCuoi && ktCuoi.tt === "xong");
+  const moKhoi = !!c.moHet || batDau === "khoi" || (duongXong && !!ktCuoi && ktCuoi.tt === "xong");
   const khoi = (k) => k && { ...k, tt: moKhoi ? "mo" : "khoa", bai: loc(k.bai).map((b) => {
     /* Trong khối luyện tự do: bài nào cũng mở cùng lúc, không có « bài đang tới lượt ». */
     const o = { bai: b, noi: { phan: "khoi", khoi: k.ma }, ...tinhBai(b, c) };

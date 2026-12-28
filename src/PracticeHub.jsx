@@ -13,7 +13,7 @@ import { load, save } from "./shared/storage.js";
 import { docTienDo } from "./shared/tienDoLuyenTap.js";
 import { docDoKho, kyCuaLuot } from "./shared/duLieuDoKho.js";
 import { kyDangVuot } from "./shared/doKho.js";
-import { loadPractice, loadPracticeNhe, taiCauHoiBai, loadExercises, saveExercise, deleteExercise, patchExerciseMeta, clearFolder } from "./shared/exerciseStore.js";
+import { loadPractice, taiCauHoiBai, loadExercises, saveExercise, deleteExercise, patchExerciseMeta, clearFolder } from "./shared/exerciseStore.js";
 import { exSkills } from "./shared/exercises.js";
 import { WrongExplanation } from "./shared/ui.jsx";
 import { useT, tr } from "./shared/i18n.jsx";
@@ -36,6 +36,8 @@ import PaymentModal from "./screens/student/PaymentModal.jsx";
 import VipBanner from "./screens/practice/VipBanner.jsx";
 import { VIP, goiVip, vipConHan } from "./shared/vip.js";
 import { conHan, moHetTheoVai, useLopCuaToi } from "./shared/kenhLop.js";
+import { useMoHet } from "./shared/moHet.js";
+import { loadKhoHoc } from "./shared/khoQuanTri.js";
 import PremiumLockCard from "./screens/student/PremiumLockCard.jsx";
 import DoiXpModal from "./screens/practice/DoiXpModal.jsx";
 import { docXp, baoXpDoi, docXpVuaNhan } from "./shared/xp.js";
@@ -170,7 +172,8 @@ function PracticeHubInner({ role = "eleve", name = "", accounts = [], onRequireL
   /* Bài lớp giao còn hạn (331): mở được dù trả phí hay chưa tới lượt. */
   const { bai: baiLop } = useLopCuaToi(!teacher && !!name);
   const duocGiao = useCallback((id) => (baiLop ?? []).some((b) => b.exercise_id === id && conHan(b)), [baiLop]);
-  const fullAccess = toanQuyen || vipConHan(vipDen);
+  const moHet = useMoHet();   // quản trị xem góc nhìn học viên: không khoá gì
+  const fullAccess = moHet || toanQuyen || vipConHan(vipDen);
   /* Luyện theo trình độ (01/11): học sinh và khách vào cây trình độ, giáo viên giữ màn cũ.
      « Thư viện bài » là bài bổ sung, tách hẳn khỏi cây: học sinh chỉ thấy bài không thuộc cây. */
   const [capHoSo, setCapHoSo] = useState(null);
@@ -190,7 +193,7 @@ function PracticeHubInner({ role = "eleve", name = "", accounts = [], onRequireL
   const doiCap = (c) => { setCapChon(c); setCanhBaoLt(null); try { localStorage.setItem("mcf-luyen-cap", c); } catch { /* bỏ qua */ } };
   const biKhoa = useCallback((ex) => !teacher && !fullAccess && isPremium(ex) && !hasAccess(access, name, ex.id) && !duocGiao(ex.id), [teacher, fullAccess, access, name, duocGiao]);
   /* Thứ tự của cây áp cho cả Thư viện và mọi đường mở thẳng. Giáo viên không bị chặn. */
-  const khoaBai = (ex) => (teacher ? null : khoaThuTu(ex, exercises, hist, biKhoa, fullAccess));
+  const khoaBai = (ex) => (teacher || moHet ? null : khoaThuTu(ex, exercises, hist, biKhoa, fullAccess));
   const baiThuVien = useMemo(() => (teacher ? exercises : exercises.filter((e) => !kyNhoCuaBai(e))), [teacher, exercises]);
   const napHoSo = () => Promise.all([supabase.from("profiles").select("has_premium_access, vip_den, level").limit(1).maybeSingle(), moHetTheoVai()])
     .then(([{ data }, mo]) => { setToanQuyen(!!data?.has_premium_access || mo); setVipDen(data?.vip_den ?? null); setCapHoSo(data?.level === "Débutant" ? "A1" : data?.level ?? null); })
@@ -244,7 +247,7 @@ function PracticeHubInner({ role = "eleve", name = "", accounts = [], onRequireL
          lược đồ (migration 010). Bài hỏng không lọt tới đây được nữa. */
       /* 10/12: bốn lần đọc chạy SONG SONG (trước đây nối đuôi nhau, màn « Luyện thi » chờ lâu). */
       const [kho, rawCats, rawFolders, tienDo] = await Promise.all([
-        teacher ? loadPractice() : loadPracticeNhe(), load("mcf-custom-cats", []), load("mcf-folders", []),
+        teacher ? loadPractice() : loadKhoHoc({ moHet }), load("mcf-custom-cats", []), load("mcf-folders", []),
         /* 06/12: đọc bảng luyen_tap_luot qua RPC, blob chỉ là nhánh lùi (shared/tienDoLuyenTap.js). */
         name ? docTienDo({ name }) : null,
       ]);
@@ -361,7 +364,7 @@ function PracticeHubInner({ role = "eleve", name = "", accounts = [], onRequireL
   const sauKhiMoKhoa = async () => {
     napHoSo();
     window.dispatchEvent(new Event("fracile:vip-doi"));   // huy hiệu VIP ở ảnh đại diện
-    const [acc, kho] = await Promise.all([loadAccess(), teacher ? loadPractice() : loadPracticeNhe({ moi: true })]);
+    const [acc, kho] = await Promise.all([loadAccess(), teacher ? loadPractice() : loadKhoHoc({ moHet, moi: true })]);
     setAccess(acc);
     setExercises(kho);
   };

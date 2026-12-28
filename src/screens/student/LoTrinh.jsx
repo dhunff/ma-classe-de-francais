@@ -12,6 +12,7 @@ import { amThanhBat, datAmThanh } from "../../shared/amThanh.js";
 import TroChoiMan from "./TroChoiMan.jsx";
 import { coGiongPhap } from "../../shared/docCau.jsx";
 import HocTapTab from "./HocTapTab.jsx";
+import { useMoHet } from "../../shared/moHet.js";
 
 /* Lộ trình học tập — THEO CHỦ ĐỀ XÃ HỘI (06/10), không theo kỹ năng nữa.
  *
@@ -37,6 +38,7 @@ const KHUNG = "rounded-[1.75rem] border border-solid border-line bg-surface shad
 /* `thu` = { lt, ketQua } chỉ dành cho /preview.html: không gọi mạng, không ghi. */
 export default function LoTrinh({ thu }) {
   const t = useT();
+  const moHet = useMoHet();
   const [lt, setLt] = useState(null);           // null = đang tải, false = lỗi
   const [ketQua, setKetQua] = useState(new Map());
   const [chon, setChon] = useState(null);       // id chủ đề đang xem
@@ -91,7 +93,7 @@ export default function LoTrinh({ thu }) {
           if (sao > 0) { truocDaQua = true; return "xong"; }
           if (truocDaQua && !daGapHienTai) { daGapHienTai = true; truocDaQua = false; return "hienTai"; }
           truocDaQua = false;
-          return "khoa";
+          return moHet ? "mo" : "khoa";
         };
         const man = c.man.filter((m) => m.bat && m.tu.length >= 4 && (m.chuong ?? 1) === so).map((m) => {
           const sao = ketQua.get("man:" + m.id) || 0;
@@ -100,14 +102,14 @@ export default function LoTrinh({ thu }) {
         const khoaTrum = so === 1 ? "trum:" + c.id : `trum:${c.id}:${so}`;
         const saoTrum = ketQua.get(khoaTrum) || 0;
         const trum = { maMan: khoaTrum, sao: saoTrum, trangThai: trangThai(saoTrum), the: man.flatMap((m) => m.the) };
-        const daMo = moChuong;
+        const daMo = moChuong || moHet;
         moChuong = saoTrum > 0;
         return { so, man, trum, daMo, caps: [...new Set(man.map((m) => m.cap))] };
       });
       const cuoi = cacChuong[cacChuong.length - 1];
       return { ma: c.id, so: viTri + 1, ten: c.tenVi, tenFr: c.tenFr, mau: c.mau, cacChuong, man: cacChuong.flatMap((x) => x.man), trum: cuoi?.trum ?? { sao: 0 } };
     }).filter((c) => c.man.length);
-  }, [lt, ketQua]);
+  }, [lt, ketQua, moHet]);
 
   /* Mặc định mở chủ đề đầu tiên chưa hạ thử thách. */
   const dangXem = chuongs.find((c) => c.ma === chon) || chuongs.find((c) => !(c.trum.sao > 0)) || chuongs[0];

@@ -416,5 +416,22 @@ ca("mọi chỗ đọc bằng giọng trình duyệt đi qua chuoiDoc", (() => {
   ca("lọc giao bài: TP gồm bài dùng chung và bài TP, không có JR; bài thường không lọt", M.khopGT(g(null), loc(...chon)) && M.khopGT(g("TP"), loc(...chon)) && !M.khopGT(g("JR"), loc(...chon)) && !M.khopGT(null, loc(...chon)) && !M.khopGT({ ...g(null), cap: "A1" }, loc(...chon)));
 }
 
+/* Quản trị ở góc nhìn học viên mở được mọi bài (28/12); học viên và VIP vẫn theo thứ tự. */
+{
+  const { GIAO_TRINH_A2 } = await import("../src/content/giaoTrinh/a2/index.js");
+  const { GIAO_TRINH_B1 } = await import("../src/content/giaoTrinh/b1/index.js");
+  for (const G of [GIAO_TRINH_A1, GIAO_TRINH_A2, GIAO_TRINH_B1]) for (const doiTuong of ["TP", "JR"]) {
+    const gom = (o) => (Array.isArray(o) ? o : Object.values(o ?? {})).flatMap((x) => (x && typeof x === "object" ? gom(x) : x));
+    const dsBai = [...G.phan0.bai, ...G.chang.flatMap((c) => [...c.chuDe.flatMap((x) => x.bai), c.kiemTra]), ...(G.khoiB?.bai ?? []), ...(G.khoiC?.bai ?? [])].filter(Boolean);
+    const exercises = [...new Set(dsBai.flatMap((b) => gom(b.baiTap)))].map((id) => ({ id }));
+    const tt = (them) => { const r = tienTrinhGiaoTrinh(G, { exercises, hist: {}, daDoc: new Set(), doiTuong, ...them });
+      return [...r.phan0.bai, ...r.chang.flatMap((c) => [...c.chuDe.flatMap((x) => x.bai), ...(c.kiemTra ? [c.kiemTra] : [])]), ...(r.khoiB?.bai ?? []), ...(r.khoiC?.bai ?? [])].map((o) => o.tt); };
+    ca(`${G.cap} ${doiTuong}: quản trị không gặp bài khoá nào, học viên VIP vẫn theo thứ tự`, !tt({ moHet: true }).includes("khoa") && tt({ laVip: true }).includes("khoa"));
+  }
+  const d = (f) => boCT(fs.readFileSync(f, "utf8"));
+  ca("mở hết đọc vai thật và chỉ dành cho quản trị", /laMoHet = \(phien\) => phien\?\.vaiThat === "admin"/.test(d("src/shared/moHet.js")));
+  ca("kho nháp chỉ tải khi mở hết", /if \(!moHet\) return loadPracticeNhe\(tuyChon\)/.test(d("src/shared/khoQuanTri.js")) && !/docKhoQuanTri/.test(d("src/PracticeHub.jsx")));
+}
+
 console.log(`check:giaotrinh: ${dau} đạt, ${rot} rớt`);
 process.exit(rot ? 1 : 0);

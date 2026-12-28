@@ -1,5 +1,6 @@
 import { supabase } from "../storageShim.js";
 import { NGUONG_THUOC } from "./hocThe.js";
+import { moHetTheoVai } from "./kenhLop.js";
 
 /* Bộ thẻ do GIÁO VIÊN soạn — đường đọc của học sinh.
  *
@@ -107,11 +108,13 @@ export async function docTheTrongBo(boId) {
 
 /* Bộ trả phí (128): người này mở được bộ nào? VIP mở hết; còn lại theo the_bo_quyen. */
 export async function docQuyenBoCuaToi() {
-  const [{ data: vip }, { data: q }] = await Promise.all([
+  /* moHetTheoVai: toi_la_vip không tính quản trị, mà RLS (co_quyen_bo) thì cho đọc mọi bộ (28/12). */
+  const [{ data: vip }, { data: q }, mo] = await Promise.all([
     supabase.rpc("toi_la_vip"),
     supabase.from("the_bo_quyen").select("bo_id"),
+    moHetTheoVai(),
   ]);
-  return { vip: !!vip?.vip, bo: new Set((q ?? []).map((r) => r.bo_id)) };
+  return { vip: mo || !!vip?.vip, bo: new Set((q ?? []).map((r) => r.bo_id)) };
 }
 
 /* Vài từ đầu của mỗi bộ, để vẽ trên thẻ chọn bộ (22/12): Map bo_id → [chữ mặt trước]. Bộ trả phí chưa mở thì RLS

@@ -2053,6 +2053,7 @@ function Preview() {
   );
 
   return (
+    <PhienThu.Provider value={THAM_XT.has("that") ? session : null}>
     <MemoryRouter initialEntries={[MAN_DAU_XT && !daDoiVai.current ? MAN_DAU_XT : home ? "/decouvrir" : ROLE_HOME[role]]} key={`${role}-${home}`}>
       <Routes>
         <Route element={shell}>
@@ -2250,6 +2251,7 @@ function Preview() {
         </Route>
       </Routes>
     </MemoryRouter>
+    </PhienThu.Provider>
   );
 }
 

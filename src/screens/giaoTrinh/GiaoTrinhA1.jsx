@@ -20,6 +20,7 @@ import { gomLuyenDe, MetaLuyenDe } from "./LuyenDeGT.jsx";
 import ManDoc from "../practice/ManDoc.jsx";
 import { locKhoiTheoBan } from "../../shared/locBan.js";
 import { CapGT, useCapGT, capCuaMa } from "./capGT.js";
+import { useMoHet } from "../../shared/moHet.js";
 
 /* Giáo trình DELF A1, A2 trong Luyện thi (08/12/2026, docs/thiet-ke-giao-trinh-A1.md; A2 từ 27/12/2026,
  * docs/khung-giao-trinh-A2.md). MỘT màn cho mọi trình độ: `gt` là khung nội dung, `gt.cap` là trình độ.
@@ -1012,6 +1013,7 @@ export default function GiaoTrinhA1({ gt = GIAO_TRINH_A1, ...p }) {
 }
 
 function ManGiaoTrinh({ gt, exercises, hist, biKhoa, laVip, onMoBai, duLieu, kiemTraThi, onMoCap = null, onOnKyNang = null }) {
+  const moHet = useMoHet();
   const [du, setDu] = useState(duLieu || null);
   const [loiDoc, setLoiDoc] = useState(null);
   const [dangLuu, setDangLuu] = useState(false);
@@ -1037,8 +1039,8 @@ function ManGiaoTrinh({ gt, exercises, hist, biKhoa, laVip, onMoBai, duLieu, kie
   }, [duLieu, gt.cap]);
 
   const doiTuong = du?.hocVien?.doi_tuong || null;
-  const r = useMemo(() => (du && doiTuong ? tienTrinhGiaoTrinh(gt, { exercises, hist, daDoc: du.daDoc, doiTuong, batDauTu: du.hocVien?.bat_dau_tu, kiemTraThi, biKhoa, laVip }) : null),
-    [gt, exercises, hist, du, doiTuong, kiemTraThi, biKhoa, laVip]);
+  const r = useMemo(() => (du && doiTuong ? tienTrinhGiaoTrinh(gt, { exercises, hist, daDoc: du.daDoc, doiTuong, batDauTu: du.hocVien?.bat_dau_tu, kiemTraThi, biKhoa, laVip, moHet }) : null),
+    [gt, exercises, hist, du, doiTuong, kiemTraThi, biKhoa, laVip, moHet]);
 
   /* Gợi ý kỹ năng của Khối B: điểm Viết đọc riêng, chỉ khi mở trang khối. null = đang đọc, chưa hiện gì. */
   const [diemViet, setDiemViet] = useState(duLieu ? duLieu.diemViet || {} : null);
@@ -1144,7 +1146,7 @@ function ManGiaoTrinh({ gt, exercises, hist, biKhoa, laVip, onMoBai, duLieu, kie
     const ve = () => { nhoCuon(viTri.ma); di(o.noi.khoi ? { trang: "khoi", ma: o.noi.khoi } : viTri.tu ? { trang: "chuDe", ma: viTri.tu } : { trang: "banDo" }); };
     noiDung = moDuoc(o) || o.tt === "sapCo"
       ? <TrangBai o={o} hist={hist} du={du} doiTuong={doiTuong} chuDe={o.noi.chuDe ? timChuDe(o.noi.chuDe) : null} soCd={dsChuDe.findIndex((x) => x.cd.ma === o.noi.chuDe) + 1} luu={!duLieu} onBack={ve} onMoBai={(ex) => onMoBai?.(ex, o.bai.ma, o.baiTap.map((e) => e.id))} onDaDoc={daDoc} onLuuTuDanhGia={luuTdg}
-          onTiep={() => { const sau = baiKeSau(tienTrinhGiaoTrinh(gt, { exercises, hist, daDoc: new Set([...du.daDoc, o.bai.ma]), doiTuong, batDauTu: du.hocVien?.bat_dau_tu, kiemTraThi, biKhoa, laVip }), o.bai.ma); di(sau ? { trang: "bai", ma: sau.bai.ma, tu: sau.noi.chuDe || null } : o.noi.khoi ? { trang: "khoi", ma: o.noi.khoi } : { trang: "banDo" }); }} />
+          onTiep={() => { const sau = baiKeSau(tienTrinhGiaoTrinh(gt, { exercises, hist, daDoc: new Set([...du.daDoc, o.bai.ma]), doiTuong, batDauTu: du.hocVien?.bat_dau_tu, kiemTraThi, biKhoa, laVip, moHet }), o.bai.ma); di(sau ? { trang: "bai", ma: sau.bai.ma, tu: sau.noi.chuDe || null } : o.noi.khoi ? { trang: "khoi", ma: o.noi.khoi } : { trang: "banDo" }); }} />
       : <BanDo {...propBanDo} />;
   } else {
     noiDung = <BanDo {...propBanDo} />;

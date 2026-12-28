@@ -14,6 +14,7 @@ import { HO_TRONG, KHANG_CAO, capBac, capKe, soThang, vuMo, luatDaMo, gopHoSo, g
 import { UY_TIN_DAU, SO_BOI_THAM, PHIEU_THANG, DIEM_NHAT, DIEM_UY_TIN, THUONG_THANG, SO_HOI, DIEM_MAU, gioConLai, taoBoiTham, apSuKien, demPhieu, laThuan, laLoiHop, dapCorbeau, giayCorbeau, dongHien, trinhDung, chuongCo, tachDong, viTriLoi, dongDaSua, chamDung, chonTuDe, chonLuat, chonSua, khopSua, giayDoc, thangToa, diemCuoi } from "./luat.js";
 
 import { ngauNhien } from "../../../shared/ngauNhien.js";
+import { useMoHet } from "../../../shared/moHet.js";
 /* Phiên toà (31/10): tranh tụng theo nhịp. Nhân chứng khai từng dòng, người chơi hô OBJECTION rồi đi ba nhát:
    chỉ từ sai, viện điều luật, sửa lại. Hỏi thêm làm lộ dòng khai ẩn, trình tang vật phá mâu thuẫn; cả hai không bắt buộc nhưng thêm phiếu.
    Sau mỗi nhân chứng Maître Corbeau phản đối ngược, cuối phiên là bài biện hộ rồi bảy bồi thẩm bỏ phiếu.
@@ -58,6 +59,7 @@ const BoiTham = ({ bt }) => {
 /* `dau` (15/11, PvP): { vu } = vụ của người thách, đối thủ vào thẳng vụ đó; {} = người thách tự chọn
    (không có vụ kháng cáo: vụ đó dựng từ lỗi riêng nên đối thủ không chơi lại được). Không đọc/ghi phiên dở. */
 export default function PhienToa({ muc = "vua", he, onXong, kho, dau = null }) {
+  const moHet = useMoHet();
   const dsVu = useMemo(() => VU_TOA.filter((v) => v.muc === muc), [muc]);
   const [vu, setVu] = useState(dsVu[0]);
   const [buoc, setBuoc] = useState("chonVu");       // chonVu | mo | khai | phan | tang | boLuat | luat | sua | sauLoi | corbeau | chuyen | bienHo | bauPhieu | ket
@@ -351,7 +353,7 @@ export default function PhienToa({ muc = "vua", he, onXong, kho, dau = null }) {
         <p className="m-0 mt-4 text-xs font-bold uppercase tracking-[0.2em] text-amber-300">{tr("Hồ sơ trên bàn", "Affaires au rôle", "Cases on the docket")}</p>
         <div className="mt-2 grid gap-3">
           {dsVu.map((v, k) => {
-            const mo = vuMo(v, ho), kq_ = ho.vu[v.id];
+            const mo = moHet || vuMo(v, ho), kq_ = ho.vu[v.id];
             return (
               <button key={v.id} type="button" disabled={!mo} onClick={() => moVu(v)} className={`mcf-cau-vao flex items-center gap-3 rounded-xl border-2 border-solid border-[#a08868] bg-[#fbf6ea] p-3 text-left font-sans text-[#2a1020] ${mo ? "cursor-pointer hover:-translate-y-0.5" : "cursor-not-allowed opacity-55"}`} style={{ animationDelay: `${k * 0.08}s` }}>
                 {mo ? <FileText size={22} className="shrink-0 text-[#7f1d1d]" /> : <Lock size={22} className="shrink-0 text-[#6b5a45]" />}

@@ -11,6 +11,7 @@ import { CAP_DO, CAP_TCF, KY_LON, tongCap, duongKyLon, baiCuaKyNang, dsBaiKyNho,
 import { hangBai, hangKyNho, hangSau, tinhKyLon } from "../../shared/hangLuyenTap.js";
 import HuyHieuHang from "./HuyHieuHang.jsx";
 import GiaoTrinhA1, { khungCuon } from "../giaoTrinh/GiaoTrinhA1.jsx";
+import { useMoHet } from "../../shared/moHet.js";
 import { GIAO_TRINH_A1, MO_GIAO_TRINH_A1 } from "../../content/giaoTrinh/a1/index.js";
 import { GIAO_TRINH_A2, MO_GIAO_TRINH_A2 } from "../../content/giaoTrinh/a2/index.js";
 import { GIAO_TRINH_B1, MO_GIAO_TRINH_B1 } from "../../content/giaoTrinh/b1/index.js";
@@ -170,7 +171,8 @@ export function LuyenTheoCap({ cap, capHoSo, onDoiCap, onDoiKyThi, exercises, hi
      « Ôn theo kỹ năng » chỉ hiện khi mọi kỹ năng nhỏ A1 có ít nhất `duKien` bài (chủ dự án 08/12).
      MO_GIAO_TRINH_A1 còn false thì học sinh thấy cây như cũ; preview.html bật bằng `giaoTrinhThu`. */
   const gt = { A1: GIAO_TRINH_A1, A2: GIAO_TRINH_A2, B1: GIAO_TRINH_B1 }[cap] || null;
-  const coGiaoTrinh = !!gt && ({ A1: MO_GIAO_TRINH_A1, A2: MO_GIAO_TRINH_A2, B1: MO_GIAO_TRINH_B1 }[cap] || !!giaoTrinhThu);
+  const moHet = useMoHet();   // quản trị xem được cả giáo trình chưa phát hành
+  const coGiaoTrinh = !!gt && (moHet || { A1: MO_GIAO_TRINH_A1, A2: MO_GIAO_TRINH_A2, B1: MO_GIAO_TRINH_B1 }[cap] || !!giaoTrinhThu);
   /* A2: các bài theo kỹ năng có từ trước giáo trình, không được biến mất khi mở giáo trình nên lối ôn luôn hiện. */
   const duOnKyNang = useMemo(() => cap !== "A1" || duBaiOnKyNang(KY_NANG.A1, (kn) => baiCuaKyNang(kn, exercises).length), [cap, exercises]);
   /* 19/12: cách học do PracticeHub giữ (trên URL) để quay ra từ một kỹ năng vẫn đúng tab; trang xem thử tự giữ. */
@@ -424,13 +426,14 @@ function DauBai({ tt, stt, hang }) {
    đứng trước, bài VIP đứng sau. Thẻ chưa tới lượt vẫn nhìn thấy, nhưng che lại và nói rõ
    cần làm gì trước. */
 export function ChiTietKyNho({ ma, exercises, hist, biKhoa, onBack, onMoKyNho, canhBao, laVip, onMuaVip, onLam, renderThe }) {
+  const moHet = useMoHet();
   const f = timKyNho(ma);
   if (!f) return null;
   const m = KY()[f.ky];
   const duong = duongKyLon(f.cap, f.ky, exercises, hist, biKhoa, laVip);
   const i = duong.findIndex((o) => o.kn.ma === ma);
   const o = duong[i];
-  const ds = dsBaiKyNho(o, hist, biKhoa);
+  const ds = dsBaiKyNho(o, hist, biKhoa).map((b) => (moHet && b.tt === "khoa" ? { ex: b.ex, tt: "mo" } : b));
   const truoc = duong[i - 1], sau = duong[i + 1];
   const tiep = ds.find((b) => b.tt === "tiepTheo");
   const pct = o.tb === null ? null : Math.round(o.tb * 100);
