@@ -11,10 +11,11 @@ import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { AM_THANH as KT1 } from "./gtA2/kt1Nghe.mjs";
 import { AM_THANH as KT2 } from "./gtA2/kt2Nghe.mjs";
+import { AM_THANH as KT3 } from "./gtA2/kt3Nghe.mjs";
 
 const co = (t) => process.argv.find((x) => x.startsWith(`--${t}=`))?.slice(t.length + 3);
 /* --chi=gta2kt2 chỉ làm các bài có id bắt đầu như vậy (đừng tạo hay tải lại bài đã lên kho). */
-const AM_THANH = Object.fromEntries(Object.entries({ ...KT1, ...KT2 }).filter(([id]) => id.startsWith(co("chi") || "")));
+const AM_THANH = Object.fromEntries(Object.entries({ ...KT1, ...KT2, ...KT3 }).filter(([id]) => id.startsWith(co("chi") || "")));
 const ten = (x) => `kb-manh-${createHash("sha1").update(x.join("|")).digest("hex").slice(0, 10)}`;
 const docEnv = (t) => { try { return Object.fromEntries(readFileSync(t, "utf8").split(/\r?\n/).filter((l) => l.includes("=")).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1).replace(/^["']|["']$/g, "").trim()])); } catch { return {}; } };
 const env = { ...docEnv(".env"), ...docEnv(".env.local") }, TOKEN = process.env.TTS_ADMIN_TOKEN || env.TTS_ADMIN_TOKEN;

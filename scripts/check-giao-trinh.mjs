@@ -335,8 +335,8 @@ ca("mọi chỗ đọc bằng giọng trình duyệt đi qua chuoiDoc", (() => {
     ca("A2: kho bản nhẹ và ô tìm kiếm của học sinh lọc bài giáo trình chưa mở", /filter\(\(e\) => !giaoTrinhChuaMo\(e\.giaoTrinh\)\)/.test(boCT(fs.readFileSync("src/shared/exerciseStore.js", "utf8"))) && /filter\(\(e\) => !giaoTrinhChuaMo\(e\.gt\)\)/.test(boCT(fs.readFileSync("src/shared/timKiem.js", "utf8"))));
   }
   {
-    /* Kiểm tra giữa chặng 1 (27/12), chặng 2 (28/12): đủ Nghe, Đọc, Viết, Nói ở cả hai bản; bảng « Ôn lại » trỏ đúng tên bài học. */
-    for (const n of [1, 2]) {
+    /* Kiểm tra giữa chặng 1 (27/12), chặng 2, 3 (28/12): đủ Nghe, Đọc, Viết, Nói ở cả hai bản; bảng « Ôn lại » trỏ đúng tên bài học. */
+    for (const n of [1, 2, 3]) {
     const kt = ds.find((x) => x.ma === `a2-c${n}-kiem-tra`), b1 = kt.khoi.filter((k) => k.traCuu)[0], ten = ds.map((x) => x.ten);
     ca(`A2: Kiểm tra giữa chặng ${n} có đủ bốn kỹ năng theo thứ tự Nghe, Đọc, Viết, Nói ở cả hai bản`, ["TP", "JR"].every((dt) => idBaiTap(kt, dt).join() === ["nghe", "doc", "viet", "noi"].map((k) => `gta2kt${n}${k}${dt.toLowerCase()}`).join()));
     ca(`A2: bài Nghe của kiểm tra chặng ${n} có file âm thanh và lời chép`, ["tp", "jr"].every((k) => sql.includes(`/nghe/kb-gta2kt${n}nghe${k}.mp3'`) && sql.includes(`insert into public.loi_nghe (exercise_id, loi) values ('gta2kt${n}nghe${k}'`)));
