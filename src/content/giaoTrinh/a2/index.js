@@ -27,13 +27,22 @@ import { KHOI_CD9_KY_NANG } from "./docCd9KyNang.js";
 import { KHOI_KT1 } from "./docKt1.js";
 import { KHOI_KT2 } from "./docKt2.js";
 import { KHOI_KT3 } from "./docKt3.js";
+import { KHOI_KB_DOC } from "./docKhoiB.js";
 import { BAI_TAP_A2 } from "./baiTapA2.js";
 
 /* Cờ phát hành đặt ở ../phatHanh.js. Tắt thì học sinh thấy lại cây kỹ năng A2 như cũ. */
 export { MO_GIAO_TRINH_A2 } from "../phatHanh.js";
 
-const KHOI = { ...KHOI_P0, ...KHOI_CD1, ...KHOI_CD1_KY_NANG, ...KHOI_CD2, ...KHOI_CD2_KY_NANG, ...KHOI_CD3, ...KHOI_CD3_KY_NANG, ...KHOI_CD4, ...KHOI_CD4_KY_NANG, ...KHOI_CD5, ...KHOI_CD5_KY_NANG, ...KHOI_CD6, ...KHOI_CD6_KY_NANG, ...KHOI_CD7, ...KHOI_CD7_KY_NANG, ...KHOI_CD8, ...KHOI_CD8_KY_NANG, ...KHOI_CD9, ...KHOI_CD9_KY_NANG, ...KHOI_KT1, ...KHOI_KT2, ...KHOI_KT3 };
+const KHOI = { ...KHOI_P0, ...KHOI_CD1, ...KHOI_CD1_KY_NANG, ...KHOI_CD2, ...KHOI_CD2_KY_NANG, ...KHOI_CD3, ...KHOI_CD3_KY_NANG, ...KHOI_CD4, ...KHOI_CD4_KY_NANG, ...KHOI_CD5, ...KHOI_CD5_KY_NANG, ...KHOI_CD6, ...KHOI_CD6_KY_NANG, ...KHOI_CD7, ...KHOI_CD7_KY_NANG, ...KHOI_CD8, ...KHOI_CD8_KY_NANG, ...KHOI_CD9, ...KHOI_CD9_KY_NANG, ...KHOI_KT1, ...KHOI_KT2, ...KHOI_KT3, ...KHOI_KB_DOC };
 const b = (ma, nhom, ten, them = {}) => ({ ma, nhom, ten, khoi: KHOI[ma] || [], baiTap: BAI_TAP_A2[ma] || [], doiTuong: null, ...them });
+
+/* Bài học Khối B: `coSan` = bài MIỄN PHÍ có sẵn của cây « Ôn theo kỹ năng » A2, đứng trước bài soạn riêng.
+   Mã bắt buộc là a2-kb-<ky>-…: TrangKhoi và goiYKyNang đọc theo tiền tố này. */
+const bKb = (ma, ten, coSan) => {
+  const rieng = BAI_TAP_A2[ma];
+  const baiTap = rieng && !Array.isArray(rieng) ? { TP: [...coSan, ...rieng.TP], JR: [...coSan, ...rieng.JR] } : [...coSan, ...(rieng || [])];
+  return b(ma, "luyenDe", ten, { baiTap });
+};
 const kiemTraChang = (n) => b(`a2-c${n}-kiem-tra`, "tongKet", `Kiểm tra giữa chặng ${n}`, { loai: "kiemTra", nguongDat: 0.5, nguongKyNang: 0.2, soKyNang: 4 });
 
 const CD1 = {
@@ -297,7 +306,14 @@ export const GIAO_TRINH_A2 = {
     { ma: "a2-c3", ten: "Chặng 3", tenVi: "Tham gia vào xã hội", kiemTra: kiemTraChang(3),
       chuDe: [CD7, CD8, CD9] },
   ],
-  khoiB: { ma: "a2-kb", ten: "Khối B", tenVi: "Luyện sâu từng kỹ năng", bai: [] },
+  khoiB: { ma: "a2-kb", ten: "Khối B", tenVi: "Luyện sâu từng kỹ năng", bai: [
+    /* 28/12, docs/dan-y-khoi-B-A2.md: Đọc làm trước, rồi Viết, Nói, Nghe. */
+    bKb("a2-kb-doc-1", "Đọc bài 1: ghép người với thông tin", ["lo25mvg3fe85026", "a2ce051sw03p"]),
+    bKb("a2-kb-doc-2", "Đọc bài 2: thư và email", ["nhapmuof28x103u", "lo25mvg3fe8101y", "lo25mvg3fe86027", "a2ce121sy03w"]),
+    bKb("a2-kb-doc-3", "Đọc bài 3: hướng dẫn, nội quy", ["lo25mvg3fe85023", "lo25mvg3fe8401z", "lo25mvg3fe84021"]),
+    bKb("a2-kb-doc-4", "Đọc bài 4: bài báo, Vrai / Faux", ["lo25mvg3fe84022", "lo25mvg3fe85025", "a2ce131sy03x"]),
+    b("a2-kb-doc-do", "tongKet", "Bài đo Đọc: 30 phút, 25 điểm", { loai: "kiemTra", nguongDat: 0.5 }),
+  ] },
   khoiC: { ma: "a2-kc", ten: "Khối C", tenVi: "Đề thi thử", bai: [] },
 };
 

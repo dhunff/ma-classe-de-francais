@@ -112,6 +112,7 @@ export const CAP_A2 = [
   ["Mettez le verbe au présent ou au futur simple.","Chia động từ ở hiện tại hoặc tương lai đơn."],
   ["Faites une phrase avec « si » : présent, puis futur simple. Gardez l'ordre.","Viết một câu với « si »: hiện tại, rồi tương lai đơn. Giữ thứ tự."],
   ["Lisez l'article, puis répondez aux six questions. Durée conseillée : 9 minutes.","Đọc bài báo rồi trả lời sáu câu hỏi. Thời gian nên dùng: 9 phút."],
+  ["Lisez l'article, puis répondez aux questions.","Đọc bài báo rồi trả lời câu hỏi."],
   ["C'est votre premier jour de travail. Saluez un collègue, présentez-vous et posez des questions sur l'équipe, la directrice et la pause de midi.","Hôm nay là ngày đầu đi làm. Chào một đồng nghiệp, tự giới thiệu, hỏi về nhóm, giám đốc và giờ nghỉ trưa."],
   ["Vous ne connaissez personne à cette soirée. Faites connaissance avec un invité, trouvez un point commun et proposez de vous revoir.","Bạn không quen ai ở bữa tiệc này. Làm quen với một vị khách, tìm một điểm chung và đề nghị gặp lại."],
   ["Un nouvel élève arrive dans ta classe. Salue-le, présente ta bande de copains, pose des questions sur ses goûts et invite-le à manger avec vous.","Một bạn mới vào lớp. Chào bạn ấy, giới thiệu nhóm bạn, hỏi sở thích và rủ bạn ấy ăn cùng."],

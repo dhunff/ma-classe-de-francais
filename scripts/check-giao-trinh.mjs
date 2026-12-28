@@ -295,8 +295,24 @@ ca("mọi chỗ đọc bằng giọng trình duyệt đi qua chuoiDoc", (() => {
   const sql = fs.readdirSync("supabase/migrations").filter((f) => f.endsWith(".sql")).map((f) => fs.readFileSync(`supabase/migrations/${f}`, "utf8")).join("\n");
   const idBai = (x) => [...new Set([...idBaiTap(x, "TP"), ...idBaiTap(x, "JR")])], ids = ds.flatMap(idBai);
   const vai = khoi.filter(({ k }) => k.loai === "dongVaiAI").map(({ k }) => k.id);
-  const thieu = [...ids, ...vai].filter((id) => !sql.includes(`values ('${id}', 'assignment'`));
+  /* Khối B dùng lại bài có sẵn của cây (không phải gta2…): chỉ bài tập soạn riêng mới nằm ở migration của giáo trình. */
+  const thieu = [...ids.filter((id) => id.startsWith("gta2")), ...vai].filter((id) => !sql.includes(`values ('${id}', 'assignment'`));
   ca(`A2: bài tập và thẻ đóng vai có thật trong migration${thieu.length ? " (thiếu: " + thieu.join(", ") + ")" : ""}`, ids.length > 0 && !thieu.length);
+  {
+    /* 28/12: Khối B của A2. Mỗi kỹ năng đã soạn đủ 4 bài + 1 bài đo; bài có sẵn chỉ được dùng ở đây; nhãn cây chỉ gắn cho bài tập ngắn. */
+    const kb = GIAO_TRINH_A2.khoiB.bai, kyKb = [...new Set(kb.map((x) => x.ma.split("-")[2]))];
+    ca("A2: Khối B có mã a2-kb-<ky>-1..4 và -do, đủ bài, TP và JR cùng số bài tập", kyKb.length > 0 && kyKb.every((k) => ["doc", "viet", "noi", "nghe"].includes(k)
+      && kb.filter((x) => x.ma.startsWith(`a2-kb-${k}-`)).map((x) => x.ma).join() === ["1", "2", "3", "4", "do"].map((s) => `a2-kb-${k}-${s}`).join())
+      && kb.every((x) => (x.loai === "kiemTra") === x.ma.endsWith("-do") && x.khoi.length > 0 && idBaiTap(x, "TP").length > 0 && idBaiTap(x, "TP").length === idBaiTap(x, "JR").length));
+    ca("A2: bài có sẵn chỉ dùng ở Khối B", ds.filter((x) => !kb.includes(x)).flatMap(idBai).every((id) => id.startsWith("gta2")));
+    const dong = (id) => sql.split("\n").find((l) => l.includes(`values ('${id}', 'assignment'`)) || "";
+    ca("A2: Khối B, bài tập ngắn có kyNang của cây, đề đo thì không", kb.flatMap((x) => idBai(x).filter((id) => id.startsWith("gta2")).map((id) => [x, dong(id)])).every(([x, l]) => l && (x.ma === "a2-kb-noi-4" || /"kyNang":"A2-(CO|CE|PE|PO)-\d"/.test(l) === !x.ma.endsWith("-do"))));
+    ca("A2: Khối B, bài đọc nào cũng có bài làm mẫu và bẫy cho cả hai bản", kb.filter((x) => x.loai !== "kiemTra").every((x) => ["TP", "JR"].every((dt) => x.khoi.some((k) => k.doiTuong === dt) && JSON.stringify(x.khoi).includes(`[${dt}]`))));
+    const lac = kb.flatMap((x) => x.khoi.filter((k) => k.traCuu && /[Ôô]n lại|học lại/.test(k.cot.at(-1))).flatMap((k) => k.hang.flatMap((h) => h.at(-1).split(" • ")))).filter((s) => {
+      const m = /^(?:Chủ đề (\d)|(Phần 0)|(Khối B)): (.+)$/.exec(s), cho = !m ? [] : m[1] ? chuDe[m[1] - 1].bai : m[2] ? GIAO_TRINH_A2.phan0.bai : kb;
+      return !cho.some((x) => x.ten === m[4]); });
+    ca(`A2: Khối B, bảng « Ôn lại » trỏ đúng tên bài ở đúng chủ đề${lac.length ? " (lạc: " + lac.join(" | ") + ")" : ""}`, !lac.length);
+  }
   ca("A2: một bài tập không nằm ở hai bài học", new Set(ids).size === ids.length);
   ca("A2: bài xếp lớp có đúng 40 câu trong migration", (sql.match(/\('gta2p0xlq\d\d', 'gta2p0xl'/g) || []).length === 40);
   ca("A2: lời dẫn nào cũng có bản dịch", CAP_A2.length > 0 && CAP_A2.every(([fr]) => !!dichDe(`<p>${fr}</p>`)));

@@ -21,6 +21,7 @@ import cd9 from "./gtA2/cd9.mjs";
 import kt1 from "./gtA2/kt1.mjs";
 import kt2 from "./gtA2/kt2.mjs";
 import kt3 from "./gtA2/kt3.mjs";
+import khoiBDoc from "./gtA2/khoiBDoc.mjs";
 import { DONG_VAI } from "./gtA2/dongVai.mjs";
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -52,7 +53,7 @@ const g = (prompt, items, choix, dap) => {
 
 const BAI = [];
 const them = (b) => { exId = b.id; soCau = 0; BAI.push({ ...b, questions: b.cau() }); };
-for (const nap of [p0, cd1, cd2, cd3, kt1, cd4, cd5, cd6, cd7, cd8, cd9, kt2, kt3]) nap({ them, q, d, v, g });
+for (const nap of [p0, cd1, cd2, cd3, kt1, cd4, cd5, cd6, cd7, cd8, cd9, kt2, kt3, khoiBDoc]) nap({ them, q, d, v, g });
 export { BAI };
 
 const KHUNG = await import("../../src/content/giaoTrinh/a2/index.js");
@@ -66,6 +67,8 @@ for (const b of BAI) {
   if (!bh) loi.push(`${b.id}: không có bài học ${b.bai}`);
   else if (bh.doiTuong && bh.doiTuong !== b.dt) loi.push(`${b.id}: đối tượng khác bài học`);
   if (!Array.isArray(b.consigne) || b.consigne.length !== 2) loi.push(b.id + ": consigne phải có [Pháp, Việt]");
+  if (b.kyNang && !/^A2-(CO|CE|PE|PO)-\d$/.test(b.kyNang)) loi.push(b.id + ": kyNang lạ");
+  if (/-kb-.*-do$/.test(b.bai) && b.kyNang) loi.push(b.id + ": đề đo Khối B không gắn kyNang");
   if (JSON.stringify(b).includes("—")) loi.push(b.id + ": có « — »");
   if (b.ghiAm && b.questions.some((x) => x.type !== "open")) loi.push(b.id + ": bài ghi âm có câu không phải open");
   const de = new Set();
@@ -115,7 +118,8 @@ if (process.argv.includes("--xem")) {
     const chiViet = b.questions.every((x) => x.type === "open");
     const { exRow, qRows } = toRows({ ...chung, id: b.id, title: `[NHÁP] ${b.ten}`, skills: [b.audio ? "Écoute" : b.ghiAm ? "Production orale" : chiViet ? "Production écrite" : b.van ? "Lecture" : "Grammaire"],
       consigne: `<p>${b.consigne[0]}</p>`, readingText: b.van || "", questions: b.questions, assignedTo: ["__nhap__"], createdAt: moc + i * 1000,
-      giaoTrinh: { cap: "A2", maBai: b.bai, doiTuong: b.dt || null }, ...(b.ghiAm ? { ghiAm: true } : {}), ...(b.bocThe ? { bocThe: b.bocThe } : {}), ...(b.timeLimit ? { timeLimit: b.timeLimit } : {}), ...(b.audio ? { audioUrl: b.audio } : {}) }, "assignment");
+      giaoTrinh: { cap: "A2", maBai: b.bai, doiTuong: b.dt || null }, ...(b.ghiAm ? { ghiAm: true } : {}), ...(b.bocThe ? { bocThe: b.bocThe } : {}), ...(b.timeLimit ? { timeLimit: b.timeLimit } : {}), ...(b.audio ? { audioUrl: b.audio } : {}), ...(b.kyNang ? { kyNang: b.kyNang, thuTu: b.thuTu } : {}) }, "assignment");
+    if (b.kyNang && (exRow.meta.kyNang !== b.kyNang || !exRow.meta.thuTu)) throw new Error("meta.kyNang, thuTu bị rơi");
     if (b.audio) exRow.meta.audioGoc = b.audio;   // file đã có lời dẫn: đừng ghép thêm
     if (exRow.meta.giaoTrinh?.maBai !== b.bai) throw new Error("meta.giaoTrinh bị rơi");
     const [cot, gt] = hang(exRow);
