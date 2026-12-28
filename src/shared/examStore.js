@@ -13,8 +13,8 @@ import { giongThangChuan } from "./grilleRubric.js";
 /* Cột phải LIỆT KÊ, không dùng `*`.
    Từ migration 022, `answer_key` không cấp SELECT cho anon/authenticated, và
    PostgREST khai triển `*` thành mọi cột rồi trả 401 nguyên câu — không phải
-   trả về ít cột hơn. `check:store` canh chỗ này. */
-const Q_COLS = "id, exercise_id, ord, type, prompt, payload, explanation, competence, point_gram";
+   trả về ít cột hơn. `check:store` canh chỗ này. `explanation` cũng khoá (353). */
+const Q_COLS = "id, exercise_id, ord, type, prompt, payload, competence, point_gram";
 const EX_COLS = "*";   // bảng exercises không có cột bị khoá
 
 

@@ -36,13 +36,13 @@ export async function batDauKiemTra(cap) {
   }
 }
 
-/* Tải các bài đã rút (đề + câu hỏi, KHÔNG có đáp án: answer_key không cấp SELECT cho học sinh). */
+/* Tải các bài đã rút (đề + câu hỏi, KHÔNG có đáp án, lời giải: hai cột đó không cấp SELECT). */
 export async function taiBaiKiemTra(ids) {
   if (!ids?.length) return [];
   const [ex, q] = await Promise.all([
     supabase.from("exercises").select("*").in("id", ids),
     supabase.from("questions")
-      .select("id, exercise_id, ord, type, prompt, payload, explanation, competence, point_gram")
+      .select("id, exercise_id, ord, type, prompt, payload, competence, point_gram")
       .in("exercise_id", ids).order("ord", { ascending: true }).order("id", { ascending: true }),
   ]);
   if (ex.error || q.error) return null;

@@ -255,5 +255,68 @@ for (const [tep, phep] of Object.entries(DUOC_PHEP)) {
       && st.indexOf("try { ({ exRow, qRows } = toRows(") < st.indexOf(GHI), true);
 }
 
+/* ══ LỜI GIẢI CHỈ TỚI SAU KHI MÁY CHỦ CHẤM (28/12, migration 352 + 353) ══
+   Nhiều lời giải ghi thẳng « Đáp án: … », mà khoá anon đọc được cột này trước khi làm bài. Nay cột khoá: trình
+   duyệt mà còn liệt kê nó trong select thì PostgREST từ chối cả câu truy vấn, bài nào cũng trắng. */
+{
+  const { readdirSync, existsSync } = await import("node:fs");
+  const goc = new URL("../src/", import.meta.url);
+  const la = [];
+  let soTruyVan = 0;
+  for (const f of readdirSync(goc, { recursive: true })) {
+    if (!/\.jsx?$/.test(f)) continue;
+    const tep = "src/" + f.replace(/\\/g, "/");
+    const s = doc(tep);
+    for (const m of s.matchAll(/from\(\s*["'`]questions["'`]\s*\)/g)) {
+      soTruyVan++;
+      /* Tới hết câu lệnh; cột có thể nằm trong hằng (Q_COLS), nên thay hằng cùng tệp vào trước khi soi. */
+      let doan = s.slice(m.index, s.indexOf(";", m.index));
+      for (const [, ten, gt] of s.matchAll(/const (\w+) = ("[^"]*");/g)) doan = doan.replaceAll(ten, gt);
+      if (/explanation|answer_key|evidence|select\(\s*(["'`]\*|\))/.test(doan)) la.push(tep);
+    }
+    if (/questions\s*(!\w+)?\s*\([^)]*(explanation|\*)/.test(s)) la.push(tep + " (nhúng questions(...))");
+  }
+  t("không truy vấn nào của web đọc cột bị khoá của questions", la, []);
+  t("bộ quét truy vấn questions có thấy truy vấn thật", soTruyVan >= 6, true);
+
+  const ph = doc("src/PracticeHub.jsx"), ln = doc("src/screens/practice/LoiNgheBai.jsx"), st = doc("src/shared/exerciseStore.js");
+  const hs = doc("src/screens/student/Student.jsx"), gr = doc("supabase/functions/grade/index.ts");
+  t("Luyện tập, Giáo trình: lời giải lấy từ kết quả chấm của máy chủ",
+    /const loiGiaiCau = \(q\) => remote\?\.\[q\.id\]\?\.explanation \|\|/.test(ph) && /<WrongExplanation show=\{graded && [^\n]*explanation=\{loiGiaiCau\(q\)/.test(ph), true);
+  t("grade trả lời giải cho câu làm sai", /explanation: !ok && daLam \? \(row\.explanation \?\? ""\) : ""/.test(gr), true);
+  t("Lời nghe: chỉ hỏi lời giải khi đã nộp", /const canLoiGiai = thu === undefined && !truocNop && !!kq\?\.loi;/.test(ln) && /if \(!canLoiGiai\) return undefined;/.test(ln), true);
+  t("Bài đã chữa: lời giải qua LoiGiaiCau", /<LoiGiaiCau exerciseId=\{ex\.id\} questionId=\{q\.id\}/.test(hs), true);
+
+  t("quản trị nhận lời giải khi mở bài", /supabase\.rpc\("loi_giai_quan_tri"/.test(st) && /r\.explanation = lg\.data\[r\.id\];/.test(st), true);
+  t("tải thiếu MỘT câu cũng chặn Lưu (thiếu là lưu mất lời giải)",
+    /const du = !lg\.error && lg\.data && rows\.every\(\(r\) => r\.id in lg\.data\);/.test(st) && /\} else \{[\s\S]{0,260}thieuDuLieuAn = thieuDuLieuAn \? thieuDuLieuAn \+ " và lời giải" : "lời giải";/.test(st), true);
+  t("đọc câu hỏi hỏng cũng chặn Lưu", /if \(qRes\.error\) \{[\s\S]{0,160}thieuDuLieuAn = "câu hỏi";/.test(st), true);
+
+  const { fromRows, toRows } = await import("../src/shared/exerciseMap.js");
+  const vong = toRows(fromRows([{ id: "x", title: "t", level: "B1", skills: ["g"] }],
+    [{ id: "q", exercise_id: "x", ord: 1, type: "fill", prompt: "p", payload: { accepted: "a" }, explanation: "Vì sao" }])[0], "practice").qRows[0];
+  t("mở bài rồi Lưu giữ nguyên lời giải", vong.explanation, "Vì sao");
+  t("lời giải không lọt vào payload (anon đọc được payload)", JSON.stringify(vong.payload).includes("Vì sao"), false);
+
+  const sqlSach = (p) => doc(p).split("\n").map((d) => d.replace(/--.*$/, "")).join("\n");
+  const s352 = sqlSach("supabase/migrations/352_loi_giai_sau_khi_nop.sql");
+  const ham = (ten) => s352.match(new RegExp("function public\\." + ten + "\\([\\s\\S]*?end \\$\\$;"))?.[0] ?? "";
+  t("352: hàm quản trị tự kiểm quyền và ném lỗi", /if not public\.is_teacher\(\) then\s*raise exception/.test(ham("loi_giai_quan_tri")), true);
+  t("352: học sinh chỉ đọc bài CHÍNH MÌNH đã nộp", /a\.user_id = u and a\.exercise_id = p_exercise_id and a\.finished_at is not null/.test(ham("loi_giai_bai")), true);
+  t("352: nhánh bài nộp tay chỉ mở cho kho assignment", /s\.user_id = u and s\.exercise_id = p_exercise_id and s\.graded and x\.store = 'assignment'/.test(ham("loi_giai_bai")), true);
+  t("352: thu quyền gọi hàm khỏi anon", (s352.match(/revoke all on function public\.loi_giai_\w+\([^)]*\)\s+from public, anon, authenticated;/g) ?? []).length, 2);
+  t("352: Lưu 0 câu lên bài đang có câu hỏi bị từ chối", /jsonb_array_length\(p_rows\) = 0\s+and exists/.test(ham("luu_cau_hoi")), true);
+
+  const p353 = ["supabase/migrations/353_khoa_loi_giai.sql", "supabase/cho-chay/353_khoa_loi_giai.sql"]
+    .find((p) => existsSync(new URL("../" + p, import.meta.url)));
+  const s353 = sqlSach(p353);
+  t("353: thu mức bảng trước, rồi cấp lại từng cột", s353.indexOf("revoke select on public.questions") > -1
+    && s353.indexOf("revoke select on public.questions") < s353.indexOf("grant select ("), true);
+  t("353: không cấp lại cột bị khoá", /grant select \([^)]*(explanation|answer_key|evidence)/.test(s353), false);
+  const cap = (s353.match(/grant select \(([^)]*)\)/)?.[1] ?? "").split(",").map((x) => x.trim());
+  t("353: mọi cột web cần đều được cấp",
+    ["id", "exercise_id", "ord", "type", "prompt", "payload", "competence", "point_gram"].filter((c) => !cap.includes(c)), []);
+}
+
 console.log(fail ? `\n${pass} đạt, ${fail} hỏng` : `\n${pass} đạt, 0 hỏng`);
 process.exit(fail ? 1 : 0);

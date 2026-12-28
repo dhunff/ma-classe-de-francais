@@ -75,11 +75,13 @@ export async function loadExercises(store, { nhe = false } = {}) {
      * về ít cột hơn". Toàn bộ thư viện bài tập trắng xoá.
      *
      * Đã dính đúng một lần, ngay sau khi chạy 022. Bài học: khi khoá quyền ở
-     * mức CỘT thì mọi `select("*")` trên bảng đó thành quả bom hẹn giờ. */
+     * mức CỘT thì mọi `select("*")` trên bảng đó thành quả bom hẹn giờ.
+     *
+     * `explanation` cũng khoá từ 353 (nhiều lời giải ghi thẳng đáp án): đừng thêm lại vào danh sách cột. */
     /* Chỉ câu của bài thuộc kho này (10/12): trước đây đọc HẾT bảng questions (5 600 câu, cả thi thử)
        cho mọi kho. `exercises!inner(store)` lọc ở máy chủ; khoá `exercises` thừa trên mỗi dòng bị bỏ qua. */
     layHet((o) => supabase.from("questions")
-      .select(nhe ? "id, exercise_id, ord, type, exercises!inner(store)" : "id, exercise_id, ord, type, prompt, payload, explanation, competence, point_gram, exercises!inner(store)", o)
+      .select(nhe ? "id, exercise_id, ord, type, exercises!inner(store)" : "id, exercise_id, ord, type, prompt, payload, competence, point_gram, exercises!inner(store)", o)
       .eq("exercises.store", store)
       .order("ord", { ascending: true }).order("id", { ascending: true })),
   ]);
@@ -99,6 +101,11 @@ export async function loadExercises(store, { nhe = false } = {}) {
    * Học sinh không gọi RPC này. Không phải vì hàm sẽ trả 0 dòng (nó có trả),
    * mà để khỏi tốn một vòng mạng cho mỗi lần mở thư viện. */
   const rows = qRes.rows;
+  /* Đọc câu hỏi hỏng thì bài hiện 0 câu; lưu lúc đó là xoá sạch câu hỏi của bài. */
+  if (qRes.error) {
+    console.error("[exercises] không đọc được câu hỏi:", qRes.error.message);
+    thieuDuLieuAn = "câu hỏi";
+  }
   if (nhe) {
     for (const r of rows) r.payload = { __nhe: true };
     /* Bản nhẹ là của học sinh, khách, giáo viên đối tác: bài của giáo trình chưa phát hành không ra ngoài. */
@@ -144,6 +151,19 @@ export async function loadExercises(store, { nhe = false } = {}) {
           const ev = theoCau.get(r.id);
           if (ev && typeof ev === "object") (r.payload ?? (r.payload = {})).evidence = ev;
         }
+      }
+
+      /* ══ LỜI GIẢI CŨNG VẬY (352, 353) ══
+       * Cột `explanation` không cấp SELECT cho trình duyệt nữa. Hàm trả MỌI câu, câu chưa có lời giải là null;
+       * câu vắng mặt nghĩa là tải thiếu, và lưu lúc đó là xoá lời giải, nên cũng chặn. */
+      const lg = await supabase.rpc("loi_giai_quan_tri", { p_exercise_ids: ids });
+      const du = !lg.error && lg.data && rows.every((r) => r.id in lg.data);
+      if (du) {
+        for (const r of rows) r.explanation = lg.data[r.id];
+      } else {
+        console.error("[exercises] không lấy đủ lời giải cho quản trị:", lg.error?.message ?? "thiếu câu",
+          "— ĐỪNG sửa và lưu bài lúc này, lời giải sẽ mất.");
+        thieuDuLieuAn = thieuDuLieuAn ? thieuDuLieuAn + " và lời giải" : "lời giải";
       }
     }
   }
@@ -203,7 +223,7 @@ export async function loadPracticeNhe({ moi = false } = {}) {
    Mảng rỗng với bài trả phí = RLS chặn, màn làm bài hiện tường phí như trước. */
 export async function taiCauHoiBai(exId) {
   const { data, error } = await supabase.from("questions")
-    .select("id, exercise_id, ord, type, prompt, payload, explanation, competence, point_gram")
+    .select("id, exercise_id, ord, type, prompt, payload, competence, point_gram")
     .eq("exercise_id", exId).order("ord", { ascending: true }).order("id", { ascending: true });
   if (error) return null;
   for (const r of data ?? []) if (r.type === "ordre") (r.payload ?? (r.payload = {})).__daXao = true;

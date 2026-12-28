@@ -1642,6 +1642,10 @@ export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, cha
     return cuc == null ? "" : String(cuc);
   };
 
+  /* Lời giải do máy chủ trả sau khi chấm (học sinh không đọc được cột explanation, 353). `q.explanation` chỉ có ở
+     bài quản trị đang soạn và dữ liệu xem thử. */
+  const loiGiaiCau = (q) => remote?.[q.id]?.explanation || q.explanation || "";
+
   /* Đáp án đúng của câu trắc nghiệm, cho khung lời giải trong lời nghe (04/11). Như ô tô xanh ở
      trên: làm đúng thì ô học sinh chọn là đáp án, làm sai thì lấy `expected` máy chủ gửi kèm. */
   const dapAnQcm = (q) => {
@@ -1899,7 +1903,7 @@ export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, cha
             {!dienTrongCau(q) && <OTraLoi {...oGo} dapAn={dapAnDien} />}
             {/* Lời giải thích chỉ hiện khi sai — đó là lúc nó có việc để làm. */}
             {/* 17/12 (chủ dự án): lời giải chỉ gồm « Đáp án: … » nhắc lại đúng ô « Đáp án đúng » ngay bên cạnh, bỏ. */}
-            <WrongExplanation show={graded && good === false && !(dapAnFill(q) && /^\s*Đáp án\s*:[^\n]*$/.test(String(q.explanation || "")))} explanation={q.explanation || q.explication || ex.explications} />
+            <WrongExplanation show={graded && good === false && !(dapAnFill(q) && /^\s*Đáp án\s*:[^\n]*$/.test(String(loiGiaiCau(q))))} explanation={loiGiaiCau(q) || q.explication || ex.explications} />
           </>
         )}
       </DongCau>

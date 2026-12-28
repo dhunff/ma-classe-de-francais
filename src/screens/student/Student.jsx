@@ -12,7 +12,7 @@ import { SKILLS, fmtDate, isLate, exSkills, assignedTo, totalScore } from "../..
 import { uid, norm, stripHtml, wordCount, vfOk, fillAccepted, fillOk, autoQ, ordreOk, tableauCells, tableauOk, isQuestionAnswered, getUnansweredQuestionsCount, laBanGhi } from "../../shared/questions.js";
 import { BanGhiNop } from "../exam/GhiAmBaiNoi.jsx";
 import { AVA_COLORS, avaColor, fmtDateFR, fmtDuration, targetedAccounts, fileNameFromUrl, formatLastSeen } from "../../shared/display.js";
-import { FloatingLayer, KebabMenu, WrongExplanation } from "../../shared/ui.jsx";
+import { FloatingLayer, KebabMenu } from "../../shared/ui.jsx";
 import { PROFILE_FIELDS, LEVELS_PROFILE, GOALS_PROFILE, emptyProfile, calculateProfileCompletion, validateProfile } from "../../shared/profile.js";
 import { OrdreChip, OrdreBlocks, TableauCompare, ConfirmSubmitModal } from "./answers.jsx";
 import { DienPhieu, tomTatDangMoi } from "./dangMoi.jsx";
@@ -23,6 +23,7 @@ import { BarChart, Bar, LineChart, Line, RadarChart, Radar, PolarGrid, PolarAngl
 import PracticeHub from "../../PracticeHub.jsx";
 import Taking from "./Taking.jsx";
 import NeoCauHoi from "./NeoCauHoi.jsx";
+import LoiGiaiCau from "./LoiGiaiCau.jsx";
 import { ChuCoSticker } from "../../shared/leon.jsx";
 import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
 import { HinhChim } from "../../shared/TheNoiDung.jsx";
@@ -320,7 +321,7 @@ function Student({ name, exercises, submissions, setSubmissions, accounts, setAc
                       </div>
                       {/* Lời giải thích chỉ hiện khi sai — đó là lúc nó có việc
                           để làm. Người trả lời đúng không cần đọc lại lý do. */}
-                      <WrongExplanation show={!good} explanation={q.explanation || q.explication || ex?.explications} />
+                      {!good && <LoiGiaiCau exerciseId={ex.id} questionId={q.id} duPhong={q.explanation || q.explication || ex?.explications} />}
                       {/* Chỉ neo khi SAI: người trả lời đúng không cần ai chỉ
                           lại chỗ chứa đáp án. */}
                       {!good && <NeoCauHoi exerciseId={ex.id} questionId={q.id}

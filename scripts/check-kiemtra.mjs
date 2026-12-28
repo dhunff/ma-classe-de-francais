@@ -100,7 +100,7 @@ la(!/from\("kiem_tra_/.test(JS + MAN) && !/_kiem_tra_nop_bai/.test(JS + MAN), "t
 
 /* ── 4. Không lộ đáp án trước khi nộp ── */
 la(!/answer_key|get_answer_keys|get_model_answer/.test(JS + MAN), "trình duyệt không đọc answer_key / đáp án");
-la(/select\("id, exercise_id, ord, type, prompt, payload, explanation, competence, point_gram"\)/.test(JS), "taiBaiKiemTra liệt kê cột, không select *  trên questions");
+la(/select\("id, exercise_id, ord, type, prompt, payload, competence, point_gram"\)/.test(JS), "taiBaiKiemTra liệt kê cột, không select *  trên questions");
 la(/kq=\{null\}/.test(MAN), "lúc làm bài, câu hỏi không nhận kết quả");
 la(/kq\[x\.exercise_id\]/.test(MAN) && /kiemTra\b|r\.results/.test(MAN), "đáp án / lời giải chỉ dựng từ kết quả grade sau khi nộp");
 la(/a\.finished_at >= v_l\.bat_dau/.test(nop) && /'da_lam_o_luyen_tap'/.test(nop), "nộp bài ở Luyện tập trong lúc làm thì lượt không nhận");

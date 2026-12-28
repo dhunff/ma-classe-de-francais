@@ -3,6 +3,7 @@ import { ghiSuKien } from "../../shared/suKien.js";
 import { Headphones, Crown, Loader2, ChevronDown } from "lucide-react";
 import { supabase } from "../../storageShim.js";
 import { tr } from "../../shared/i18n.jsx";
+import { docLoiGiaiBai } from "../../shared/loiGiaiBai.js";
 
 /* Lời nghe và phân tích bài nghe ở màn kết quả (04/11, theo chủ dự án: chỉ VIP).
  *
@@ -72,7 +73,7 @@ const boThe = (h) => (h || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").tri
 /* `thu`: dữ liệu dựng sẵn cho trang xem thử (preview.html), bỏ qua rpc. `cau`: câu hỏi của bài, để tô đáp án. */
 /* `truocNop` (09/12, màn Nghe chia đôi): cột trái hiện chỗ dành cho lời nghe từ lúc làm bài. Khi đó KHÔNG
    bao giờ in lời nghe (giáo viên đọc được cả trước khi nộp), chỉ báo bài có lời nghe và ai xem được. */
-export default function LoiNgheBai({ exId, onMuaVip, thu, cau, dapAn, truocNop = false, chiaDoi = false }) {
+export default function LoiNgheBai({ exId, onMuaVip, thu, cau: cauGoc, dapAn, truocNop = false, chiaDoi = false }) {
   const [kq, setKq] = useState(thu);
   const [mo, setMo] = useState(null); // { p: số đoạn, so: [số câu] }
   useEffect(() => {
@@ -81,6 +82,16 @@ export default function LoiNgheBai({ exId, onMuaVip, thu, cau, dapAn, truocNop =
     supabase.rpc("xem_loi_nghe", { p_ex: exId }).then(({ data, error }) => { if (!huy) setKq(error ? null : data ?? null); });
     return () => { huy = true; };
   }, [exId, thu]);
+  /* Lời giải chỉ tới sau khi nộp (353): chỗ tô xanh trong lời nghe dò theo chúng. */
+  const [loiGiai, setLoiGiai] = useState(null);
+  const canLoiGiai = thu === undefined && !truocNop && !!kq?.loi;
+  useEffect(() => {
+    if (!canLoiGiai) return undefined;
+    let huy = false;
+    docLoiGiaiBai(exId).then((x) => { if (!huy) setLoiGiai(x); });
+    return () => { huy = true; };
+  }, [exId, canLoiGiai]);
+  const cau = loiGiai ? cauGoc?.map((q) => (loiGiai[q.id] ? { ...q, explanation: loiGiai[q.id] } : q)) : cauGoc;
 
   if (kq === undefined) return <p className="m-0 mt-4 text-center text-sm text-soft"><Loader2 size={14} className="inline animate-spin" /> {tr("Đang tải lời nghe…", "Chargement de la transcription…", "Loading transcript…")}</p>;
   /* 19/12 (chủ dự án): ở màn chia đôi, cột lời nghe không được trắng trơn. Trước khi nộp luôn báo lời nghe mở sau

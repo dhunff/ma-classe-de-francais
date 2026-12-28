@@ -18,7 +18,9 @@ const than = (ten) => mig.flatMap(([, s]) => [...s.matchAll(new RegExp(`create (
 ca("referrals bật RLS, thu hết quyền, không policy", /alter table public\.referrals enable row level security/.test(moi) && /revoke all on public\.referrals from public, anon, authenticated/.test(moi) && !/policy \w+ on public\.referrals|grant [^;]* on public\.referrals/.test(moi));
 const thu = moi.match(/revoke all on function ([\s\S]*?)from public, anon, authenticated;/)?.[1] ?? "";
 for (const h of ["_email_goc", "_thuong_loi_moi", "_trg_loi_moi", "_trg_loi_moi_viet", "nhan_loi_moi", "get_my_referral_summary", "_xp_da_nhan", "_goi_hien_tai", "_han_muc_ai"]) ca(`${h}: thu quyền mặc định`, thu.includes(`public.${h}(`));
-const cap = [...moi.matchAll(/grant execute on function ([\s\S]*?) to ([^;]*);/g)];
+/* Chỉ xét hàm khai ở 336: migration sau này cấp quyền cho hàm của việc khác (352 lời giải) thì không liên quan. */
+const cuaMoi = new Set([...mig.filter(([n]) => n === 336).map(([, x]) => x).join("\n").matchAll(/create (?:or replace )?function public\.(\w+)/g)].map((m) => m[1]));
+const cap = [...moi.matchAll(/grant execute on function ([\s\S]*?) to ([^;]*);/g)].filter((m) => [...m[1].matchAll(/public\.(\w+)/g)].some((x) => cuaMoi.has(x[1])));
 ca("chỉ hai hàm mở cho người đã đăng nhập", cap.flatMap((m) => [...m[1].matchAll(/public\.(\w+)/g)].map((x) => x[1])).sort().join() === "get_my_referral_summary,nhan_loi_moi" && cap.every((m) => m[2].trim() === "authenticated"));
 ca("không dùng hàm khoá quyền trong chỉ mục (học sinh sửa hồ sơ sẽ hỏng)", !/create (unique )?index [^;]*_email_goc/.test(moi));
 

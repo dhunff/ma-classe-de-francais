@@ -65,7 +65,7 @@ for (const bang of ["exercises", "questions", "exams", "exam_sections", "profile
    Nghĩa là một cột thiếu làm hỏng nguyên màn hình, không phải hỏng một ô. */
 const COT_CAN = [
   ["exercises", "id,title,meta,store", "kho đề"],
-  ["questions", "id,exercise_id,ord,type,prompt,payload,explanation,competence,point_gram", "câu hỏi"],
+  ["questions", "id,exercise_id,ord,type,prompt,payload,competence,point_gram", "câu hỏi"],
   ["exams", "id,title,level,duration_min,is_published", "đề thi thử"],
   ["exams", "grille", "thang chấm PE (migration 035)"],
   ["exam_sections", "exam_id,code,exercise_id,minutes,points,ord", "phần thi"],
@@ -214,6 +214,18 @@ const CA_GRILLE = [
   const { status, body } = await rest("questions?select=answer_key&limit=1");
   ket(status !== 200, "answer_key KHÔNG đọc được bằng khoá anon",
     `HTTP ${status} — đáp án đang lộ! Xem migration 022.\n      ${JSON.stringify(body)?.slice(0, 160)}`);
+}
+
+/* Lời giải nói ra đáp án (« Đáp án: guide. »): khoá cột từ 353. Đo 28/12/2026 khoá anon đọc được 8 157 lời giải.
+   Đòi đúng 42501: mã lỗi khác (sai tên cột, mất mạng) không chứng minh là đã khoá. */
+{
+  const { status, body } = await rest("questions?select=explanation&limit=1");
+  ket(status !== 200 && body?.code === "42501", "explanation (lời giải) KHÔNG đọc được bằng khoá anon",
+    `HTTP ${status} · ${JSON.stringify(body)?.slice(0, 160)} — xem migration 353`);
+  for (const [ten, thamSo] of [["loi_giai_bai", { p_exercise_id: "bat-ky" }], ["loi_giai_quan_tri", { p_exercise_ids: ["bat-ky"] }]]) {
+    const r = await rpc(ten, thamSo);
+    ket(r.status !== 200, `anon KHÔNG gọi được ${ten} (352)`, `HTTP ${r.status} · ${JSON.stringify(r.body)?.slice(0, 100)}`);
+  }
 }
 
 /* Bài làm và lượt thi là dữ liệu RIÊNG của từng học sinh. RLS lọc theo
