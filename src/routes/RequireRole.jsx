@@ -26,7 +26,7 @@ export default function RequireRole({ session, role, onDoiGoc, children }) {
 
   // Chưa đăng nhập → về cổng chung, nhớ nơi định tới để quay lại sau.
   if (!session) {
-    return <Navigate to={dangNhapRoiVaoLop(location) ?? "/login"} replace state={{ from: location.pathname }} />;
+    return <Navigate to={dangNhapRoiVaoLop(location) ?? "/login"} replace state={{ from: location.pathname + location.search }} />;
   }
 
   // Sai vai trò → về khu của chính mình, không hiện lỗi, không để lại lịch sử.

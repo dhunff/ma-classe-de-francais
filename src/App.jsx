@@ -45,7 +45,8 @@ import BangGia from './screens/public/BangGia.jsx'
 import DoiTacGiaoVien from './screens/public/DoiTacGiaoVien.jsx'
 import LoiMoiBan, { DuongDangKy, DuongMoiBan } from './screens/public/LoiMoiBan.jsx'
 import { ghiNhanLoiMoi } from './shared/moiBan.js'
-import { veLopCho, veSauDangNhap } from './shared/veSauDangNhap.js'
+import { veLopCho, veSauDangNhap, veTrangDangMo } from './shared/veSauDangNhap.js'
+import { ketLuanPhien } from './shared/phienHetHan.js'
 import ExamResults from './screens/student/ExamResults.jsx'
 
 import { C } from './shared/tokens.js'
@@ -100,6 +101,12 @@ function ManCho({ chu }) {
       </>}
     </div>
   );
+}
+
+/* Đã đăng nhập mà đứng ở /login: về gói đang mua, lớp đang vào, trang đang mở lúc hết phiên, rồi mới tới trang chủ của vai. */
+function VeSauDangNhap({ session }) {
+  const { state } = useLocation();
+  return <Navigate to={veSauDangNhap(window.location.search) || (session.role === "eleve" && veLopCho()) || veTrangDangMo(state?.from, session.vaiThat) || ROLE_HOME[session.role] || "/login"} replace />;
 }
 
 const SESSION_KEY = "mcf-session";
@@ -189,33 +196,29 @@ function AppInner() {
     /* Hỏi phiên có thể TREO (đang làm mới mã đăng nhập mà mạng đứng: không xong, không lỗi). Quá 4 giây thì mở bằng
        phiên lưu trên máy, không có thì ra trang đăng nhập (26/12). KHÔNG xoá phiên lưu ở đây: chưa biết nó hỏng. Phiên này
        chỉ quyết định vẽ gì, dữ liệu vẫn do máy chủ giữ; khi getSession trả lời thì đoạn dưới đặt lại cho đúng. */
-    let moTam = false;
     const hen = setTimeout(() => {
       if (cancelled) return;
       try {
         const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
-        if (saved?.role) { moTam = true; setSessionRaw(saved); }
+        if (saved?.role) setSessionRaw(saved);
       } catch {}
       setAuthChecked(true);
     }, 4000);
 
     (async () => {
       try {
-        const { data } = await supabase.auth.getSession();
+        const tra = await supabase.auth.getSession().catch(() => null);
         clearTimeout(hen);
         if (cancelled) return;
-        if (data?.session?.user) {
-          setSession(resolveRole(data.session.user, accounts));
-          return;
-        }
-        const raw = localStorage.getItem(SESSION_KEY);
-        if (!raw) return;
-        const saved = JSON.parse(raw);
-        if (["admin", "teacher"].includes(chuanVai(saved.role))) setSessionRaw(saved);
-        else if (saved.role === "eleve" && accounts.some((a) => a.name === saved.name)) setSessionRaw(saved);
+        const kl = ketLuanPhien(tra);
+        if (kl === "con") setSession(resolveRole(tra.data.session.user, accounts));
+        /* Chắc chắn hết phiên (28/12): bỏ vỏ lưu trên máy. Giữ lại thì mọi lời gọi đều 401 mà /login lại đá về trang chủ
+           của vai, kẹt vòng. RequireRole đưa về /login, đăng nhập xong về lại trang đang mở. */
+        else if (kl === "het") setSession(null);
+        /* Rớt mạng: chưa biết phiên hỏng, mở tạm như lúc treo. Có mạng lại thì TOKEN_REFRESHED hay SIGNED_OUT báo tiếp. */
         else {
-          localStorage.removeItem(SESSION_KEY);
-          if (moTam) setSessionRaw(null);
+          const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+          if (saved?.role) setSessionRaw(saved);
         }
       } catch {} finally {
         clearTimeout(hen);
@@ -229,6 +232,12 @@ function AppInner() {
          khẩu chứ không thả vào app như một lần đăng nhập bình thường. */
       if (event === "PASSWORD_RECOVERY") { setRecovery(true); return; }
       if (event === "SIGNED_OUT") { setSession(null); return; }
+      /* INITIAL_SESSION cũng mang null khi chỉ là rớt mạng, nên phải hỏi lại mới kết luận. setTimeout: gọi supabase.auth
+         ngay trong hàm báo này có thể tự khoá phiên. */
+      if (!sess) {
+        setTimeout(() => supabase.auth.getSession().then((tra) => { if (!cancelled && ketLuanPhien(tra) === "het") setSession(null); }, () => {}), 0);
+        return;
+      }
       if (sess?.user) {
         setSession(resolveRole(sess.user, accounts));
         /* Ảnh Facebook: chép về kho rồi báo AvatarMenu đổi ngay, không đợi tải lại. */
@@ -357,7 +366,7 @@ function AppInner() {
               path="/login"
               element={
                 session ? (
-                  <Navigate to={veSauDangNhap(window.location.search) || (session.role === "eleve" && veLopCho()) || ROLE_HOME[session.role] || "/login"} replace />
+                  <VeSauDangNhap session={session} />
                 ) : (
                   <LoginSplit
                     accounts={accounts}

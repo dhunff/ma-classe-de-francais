@@ -274,7 +274,8 @@ export default function Sidebar({
 }) {
   const panelRef = useRef(null);
   const gv = role === "teacher";
-  const vip = useVipThanhBen(signedIn && role === "eleve", vipThu);
+  /* Quản trị, giáo viên đang xem góc nhìn học viên thì không mời mua: đáy thanh bên đã có nút đổi cổng (28/12). */
+  const vip = useVipThanhBen(signedIn && role === "eleve" && (session?.vaiThat ?? "eleve") === "eleve", vipThu);
   const [mua, setMua] = useState(false);
 
   // Esc đóng ngăn kéo; khoá cuộn nền khi ngăn kéo đang mở.
@@ -326,7 +327,7 @@ export default function Sidebar({
 
         {/* Màn hình thấp (laptop nhỏ, 18/10): danh sách cuộn trong cột thay vì bị cắt.
             Chỉ khi MỞ RỘNG: thu gọn cần overflow visible cho chú giải. */}
-        <div className={`flex min-h-0 flex-1 flex-col ${expanded ? "no-scrollbar overflow-y-auto overscroll-contain" : ""}`}>
+        <div className={`flex min-h-0 flex-1 flex-col ${expanded ? "no-scrollbar overflow-y-auto overscroll-contain pb-3" : ""}`}>
           <NavList role={role} t={t} expanded={expanded} />
         </div>
         {/* Khối « Lớp của bạn » gỡ 24/09 theo yêu cầu chủ dự án; PeopleCard

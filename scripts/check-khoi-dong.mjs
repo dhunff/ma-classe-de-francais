@@ -24,6 +24,16 @@ ca("mạng đứng vẫn vào được trang", /setTimeout\(\(\) => setLoading\(
 const hoi = app.match(/const hen = setTimeout\(\(\) => \{\s*if \(cancelled\)[\s\S]*?\}, \d+\);/)?.[0] ?? "";
 ca("kiểm tra đăng nhập treo vẫn vào được trang, không xoá phiên đã lưu", hoi.includes("setAuthChecked(true)") && hoi.includes("setSessionRaw(saved)") && !hoi.includes("removeItem"));
 
+/* 28/12: hết phiên thật thì bỏ vỏ lưu trên máy; rớt mạng thì không được đăng xuất oan. */
+const { ketLuanPhien } = await import("../src/shared/phienHetHan.js");
+const loi = (name) => ({ data: { session: null }, error: { name } });
+ca("còn phiên, hết phiên", ketLuanPhien({ data: { session: { user: {} } }, error: null }) === "con" && ketLuanPhien({ data: { session: null }, error: null }) === "het" && ketLuanPhien(loi("AuthApiError")) === "het");
+ca("rớt mạng, tab khác đổi phiên, lỗi ném ra: chưa kết luận", ["AuthRetryableFetchError", "AuthRefreshDiscardedError"].every((n) => ketLuanPhien(loi(n)) === "chua_biet") && ketLuanPhien(null) === "chua_biet");
+{ const ten = doc("node_modules/@supabase/auth-js/dist/main/lib/errors.js"); ca("hai tên lỗi còn đúng với thư viện đang cài", ["AuthRetryableFetchError", "AuthRefreshDiscardedError"].every((n) => ten.includes(`'${n}'`))); }
+ca("App: hết phiên thì xoá vỏ, sự kiện phiên rỗng phải hỏi lại mới kết luận", /kl === "het"\) setSession\(null\)/.test(app) && /if \(!sess\) \{\s*setTimeout\(\(\) => supabase\.auth\.getSession\(\)[^\n]*ketLuanPhien\(tra\) === "het"\) setSession\(null\)/.test(app));
+const { veTrangDangMo } = await import("../src/shared/veSauDangNhap.js");
+ca("đăng nhập lại về đúng trang đang mở, vai không vào được thì bỏ", veTrangDangMo("/etudiant/boutique-xp?a=1", "eleve") === "/etudiant/boutique-xp?a=1" && veTrangDangMo("/admin/dashboard", "eleve") === null && veTrangDangMo("https://xau.vn", "admin") === null && veTrangDangMo(undefined, "admin") === null && /veTrangDangMo\(state\?\.from, session\.vaiThat\)/.test(app) && /from: location\.pathname \+ location\.search/.test(doc("src/routes/RequireRole.jsx")));
+
 const tb = doc("src/layout/Sidebar.jsx");
 ca("mục đang chọn: nền trắng, chữ xanh đậm trên cùng một thẻ", /isActive \? "bg-white font-bold text-\[#1E3A8A\]/.test(tb));
 ca("mục menu không chuyển màu dần", (() => { const m = tb.slice(tb.indexOf("active:scale-[0.98]"), tb.indexOf("<Label expanded")); return m.length > 500 && !/transition-colors|transition-\[[^\]]*color/.test(m); })());

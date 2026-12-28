@@ -1,4 +1,5 @@
 import { VIP_PLANS } from "./vip.js";
+import { congTuDuong, vaoDuoc } from "./authRole.js";
 
 /* Đường đi và về của nút mua gói VIP ở trang công khai (26/12). Hàm thuần.
  *
@@ -31,6 +32,9 @@ export const goiTuDiaChi = (search) => {
 };
 
 export const duongDangNhap = (goi) => `/login?redirect=/bang-gia&plan=${goi}`;
+
+/* Trang đang mở lúc hết phiên (RequireRole ghi vào state.from, 28/12). Vai mới đăng nhập không vào được cổng đó thì bỏ. */
+export const veTrangDangMo = (from, vai) => (typeof from === "string" && vaoDuoc(vai, congTuDuong(from)) ? from : null);
 
 /* null = không có nơi về riêng, vào trang chủ của vai như cũ. */
 export function veSauDangNhap(search) {

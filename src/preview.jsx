@@ -1899,7 +1899,7 @@ function Preview() {
 
   const exercises = empty ? [] : EXERCISES;
   const submissions = empty ? [] : SUBMISSIONS;
-  const session = { role, vaiThat: role, name: role === "admin" ? "" : role === "teacher" ? "Cô Lan Anh" : "Linh" };
+  const session = { role, vaiThat: THAM_XT.get("that") ?? role, name: role === "admin" ? "" : role === "teacher" ? "Cô Lan Anh" : "Linh" };
 
   /* ── Màn hình KHÔNG có trong thanh bên ──
    *

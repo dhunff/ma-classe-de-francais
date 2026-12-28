@@ -133,6 +133,7 @@ for (const f of ["src/screens/exam/GhiAmBaiNoi.jsx", "src/screens/student/POSelf
   ca(`${f}: không còn hạn mức hay giá cũ`, !/6 lượt|2 lượt thi (cả đề )?hôm nay|99[. ]000|\{gia\}\/(tháng|mois|month)/.test(boJs(doc(f))));
 const tv = boJs(doc("src/layout/TheVip.jsx")), sb = boJs(doc("src/layout/Sidebar.jsx"));
 ca("thanh bên: chưa đọc được thì không mời mua, VIP không thấy thẻ mời", tv.indexOf("if (!tt) return null") > 0 && tv.indexOf("if (tt.vip)") < tv.indexOf('data-the-vip="moi"') && /signedIn && role === "eleve"/.test(sb) && (sb.match(/<TheVip /g) ?? []).length === 2);
+ca("thanh bên: quản trị, giáo viên xem góc nhìn học viên thì không mời mua", /\(session\?\.vaiThat \?\? "eleve"\) === "eleve", vipThu\)/.test(sb));
 
 console.log(`\n${dat} đạt, ${hong} hỏng`);
 process.exit(hong ? 1 : 0);
