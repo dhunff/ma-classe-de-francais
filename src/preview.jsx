@@ -135,6 +135,12 @@ import QuanLyGiaoVienThu from "./screens/teacher/QuanLyGiaoVien.jsx";
   });
 }
 
+/* Hàng đợi GIẢ cho trang chủ quản trị: ?hang=sach (hết việc), ?hang=mang (gọi thật, không có quyền). */
+const HANG_DOI_THU = {
+  co: { goiY: 12, nhan: { bai: 34, cau: 210 }, knViet: 2, knNoi: 1, loiNp: 0, loiBai: 3, kenh: { don: 1, rut: 1 }, treo: 2, tangTruong: { vip: 9, hd7: 18 } },
+  sach: { goiY: 0, nhan: { bai: 0, cau: 0 }, knViet: 0, knNoi: 0, loiNp: 0, loiBai: 0, kenh: { don: 0, rut: 0 }, treo: 0, tangTruong: { vip: 0, hd7: 0 } },
+};
+
 /* Dữ liệu GIẢ cho màn « Tăng trưởng » (cùng khuôn với thong_ke_tang_truong, migration 239). */
 const TANG_TRUONG_MAU = (() => {
   const homNay = new Date(2026, 10, 23);
@@ -2083,7 +2089,7 @@ function Preview() {
           <Route path="/professeur/partenaire" element={<><Controls /><DaiSuThu /></>} />
           <Route path="/admin/giao-vien" element={<><Controls /><QuanLyGiaoVienThu /></>} />
           <Route path="/admin/dashboard" element={
-            <><Controls /><TeacherDashboard exercises={exercises} submissions={submissions} accounts={ACCOUNTS} t={t} /></>
+            <><Controls /><TeacherDashboard exercises={empty ? [] : [...exercises, { id: "nhap-thu", title: "[NHÁP] Bài thử" }]} submissions={submissions} accounts={ACCOUNTS} t={t} thu={HANG_DOI_THU[THAM_XT.get("hang") ?? "co"]} /></>
           } />
           {ADMIN_NAV.filter((i) => !PREVIEW_CO_SAN.includes(i.to)).map((i) => (
             <Route key={i.to} path={i.to} element={<Stub label={t(i.labelKey)} />} />
