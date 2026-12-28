@@ -28,6 +28,8 @@ import { CapGT, useCapGT, capCuaMa } from "./capGT.js";
  * `duLieu` (chỉ dùng ở preview.html) thay cho phần đọc máy chủ; khi đó các lệnh ghi chỉ đổi state tại chỗ. */
 
 /* Vị trí đang xem nhớ riêng từng trình độ, không lẫn A1 với A2. */
+/* Trình độ nền của mỗi giáo trình: bài xếp lớp có 12 câu nền, thiếu thì gợi ý ôn lại trình độ này. */
+const CAP_NEN = { A2: "A1", B1: "A2" };
 const khoaViTri = (cap) => `mcf-gt-${cap.toLowerCase()}`;
 /* 19/12: nút « Bài tiếp theo » ở màn kết quả của bài tập cuối trong một bài học. Giáo trình mở lại ở phần
    sau của cùng chủ đề (tính lúc dựng, khi đã có điểm mới), không phải ở bản đồ. Xoá vị trí cuộn cũ để
@@ -98,6 +100,15 @@ const CHU_DE_HINH = {
   "a2-cd7": { mau: "from-fuchsia-500 to-purple-600", hinh: [["45390", "ba lô"], ["102552", "máy tính"], ["12987", "hồ sơ"]] },
   "a2-cd8": { mau: "from-red-500 to-rose-600", hinh: [["13616", "điện thoại"], ["CEik28xST8XJ", "rạp phim"], ["4CvT2ue9OxHQ", "podcast"]] },
   "a2-cd9": { mau: "from-cyan-500 to-sky-600", hinh: [["13099", "tái chế"], ["63766", "hành tinh"], ["19209", "bóng đèn"]] },
+  "b1-cd1": { mau: "from-sky-500 to-blue-600", hinh: [["13781", "bản đồ"], ["12776", "lịch"], ["12208", "bắt tay"]] },
+  "b1-cd2": { mau: "from-rose-500 to-pink-600", hinh: [["13246", "toà nhà"], ["12830", "ghế sofa"], ["16424", "trái tim"]] },
+  "b1-cd3": { mau: "from-amber-500 to-orange-600", hinh: [["17622", "va li"], ["21023", "máy bay"], ["12350", "khách sạn"]] },
+  "b1-cd4": { mau: "from-emerald-500 to-green-600", hinh: [["45390", "ba lô"], ["102552", "máy tính"], ["12987", "hồ sơ"]] },
+  "b1-cd5": { mau: "from-indigo-500 to-violet-600", hinh: [["14867", "ống nghe"], ["16936", "chạy bộ"], ["14844", "thuốc"]] },
+  "b1-cd6": { mau: "from-teal-500 to-cyan-600", hinh: [["13616", "điện thoại"], ["4CvT2ue9OxHQ", "podcast"], ["102552", "máy tính"]] },
+  "b1-cd7": { mau: "from-fuchsia-500 to-purple-600", hinh: [["13014", "xe đẩy siêu thị"], ["16596", "áo sơ mi"], ["13099", "tái chế"]] },
+  "b1-cd8": { mau: "from-red-500 to-rose-600", hinh: [["63766", "hành tinh"], ["15137", "xe buýt"], ["19209", "bóng đèn"]] },
+  "b1-cd9": { mau: "from-cyan-500 to-sky-600", hinh: [["CEik28xST8XJ", "rạp phim"], ["12203", "đàn ghi-ta"], ["13075", "máy ảnh"]] },
 };
 const MAC_DINH = { mau: "from-blue-500 to-indigo-600", hinh: [] };
 const hinhCua = (ma) => CHU_DE_HINH[ma] || MAC_DINH;
@@ -447,6 +458,8 @@ function BanDo({ r, onOnA1, doiTuong, onDoiDoiTuong, onMoChuDe, onMoBai, onMoKho
         <h2 className="relative m-0 mt-1.5 text-xl font-extrabold sm:text-2xl">{tr(`Giáo trình DELF ${cap}`, `Parcours DELF ${cap}`, `DELF ${cap} course`)}</h2>
         <p className="relative m-0 mt-1 max-w-md text-sm text-white/85">{cap === "A1"
           ? tr("Đi từng bước, từ câu chào đầu tiên tới ngày thi.", "Pas à pas, du premier bonjour jusqu'à l'examen.", "Step by step, from your first hello to exam day.")
+          : cap === "B1"
+          ? tr("Kể trải nghiệm, nêu ý kiến có lý do, xoay xở khi có chuyện bất ngờ, tới ngày thi.", "Raconter ses expériences, défendre son avis, faire face aux imprévus, jusqu'à l'examen.", "Share experiences, back up opinions, handle the unexpected, all the way to exam day.")
           : tr("Kể chuyện đã qua, xoay xở trong đời sống, nói về dự định, tới ngày thi.", "Raconter, se débrouiller au quotidien, parler de ses projets, jusqu'à l'examen.", "Tell stories, handle everyday life, talk about plans, all the way to exam day.")}</p>
         {tiep ? (
           <motion.button type="button" onClick={() => onMoBai(tiep)} whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }} transition={LO_XO}
@@ -467,10 +480,10 @@ function BanDo({ r, onOnA1, doiTuong, onDoiDoiTuong, onMoChuDe, onMoBai, onMoKho
         <div className="flex flex-wrap items-center gap-3 rounded-3xl border border-solid border-line bg-warn-soft p-4 text-sm text-ink">
           <Leon cam="suy-nghi" size={44} className="shrink-0" />
           <span className="min-w-[14rem] flex-1">
-            <span className="block font-extrabold">{tr("Nên ôn lại A1 một chút", "Revoyez un peu le A1", "Review a little A1 first")}</span>
-            <span className="block">{tr("Bài xếp lớp cho thấy vài kiến thức nền A1 chưa chắc. Ôn nhanh Chặng 3 và Khối B của giáo trình A1 rồi quay lại, bạn sẽ học A2 nhẹ hơn. Bạn vẫn có thể học A2 ngay.", "Le test montre que certaines bases du A1 sont fragiles. Revoyez l'étape 3 et le bloc B du parcours A1. Vous pouvez aussi commencer le A2 tout de suite.", "The placement test shows some A1 basics are shaky. Review Stage 3 and Block B of the A1 course first. You can also start A2 right away.")}</span>
+            <span className="block font-extrabold">{tr(`Nên ôn lại ${CAP_NEN[cap]} một chút`, `Revoyez un peu le ${CAP_NEN[cap]}`, `Review a little ${CAP_NEN[cap]} first`)}</span>
+            <span className="block">{tr(`Bài xếp lớp cho thấy vài kiến thức nền ${CAP_NEN[cap]} chưa chắc. Ôn nhanh Chặng 3 và Khối B của giáo trình ${CAP_NEN[cap]} rồi quay lại, bạn sẽ học ${cap} nhẹ hơn. Bạn vẫn có thể học ${cap} ngay.`, `Le test montre que certaines bases du ${CAP_NEN[cap]} sont fragiles. Revoyez l'étape 3 et le bloc B du parcours ${CAP_NEN[cap]}. Vous pouvez aussi commencer le ${cap} tout de suite.`, `The placement test shows some ${CAP_NEN[cap]} basics are shaky. Review Stage 3 and Block B of the ${CAP_NEN[cap]} course first. You can also start ${cap} right away.`)}</span>
           </span>
-          <button type="button" onClick={onOnA1} className="cursor-pointer rounded-xl border-0 bg-primary px-4 py-2.5 font-sans text-sm font-extrabold text-on-primary">{tr("Mở giáo trình A1", "Ouvrir le parcours A1", "Open the A1 course")}</button>
+          <button type="button" onClick={onOnA1} className="cursor-pointer rounded-xl border-0 bg-primary px-4 py-2.5 font-sans text-sm font-extrabold text-on-primary">{tr(`Mở giáo trình ${CAP_NEN[cap]}`, `Ouvrir le parcours ${CAP_NEN[cap]}`, `Open the ${CAP_NEN[cap]} course`)}</button>
         </div>
       )}
 
@@ -647,7 +660,7 @@ function TrangChuDe({ x, onBack, onMoBai }) {
   return (
     <div className="grid gap-4">
       <button type="button" onClick={onBack} className={`${nutPhu} justify-self-start`}><ChevronLeft size={17} /> {tr("Giáo trình", "Parcours", "Course")}</button>
-      <DaiDauTrang kieu={x.cd.ma.replace(/^a\d-/, "gt_")} gon cam={null} nhan={tenVi(x.cd)} tieuDe={<span lang="fr">{x.cd.ten}</span>}
+      <DaiDauTrang kieu={x.cd.ma.replace(/^[ab]\d-/, "gt_")} gon cam={null} nhan={tenVi(x.cd)} tieuDe={<span lang="fr">{x.cd.ten}</span>}
         phai={(
           <motion.div initial="nghi" animate="nghi" whileHover="mo" className="hidden items-end sm:flex">
             <div className="w-56"><QuatHinh ma={x.cd.ma} to /></div>
@@ -1046,9 +1059,9 @@ function ManGiaoTrinh({ gt, exercises, hist, biKhoa, laVip, onMoBai, duLieu, kie
   const xl = r?.phan0.bai.find((o) => o.bai.loai === "xepLop");
   const canGhiBatDau = !!(xl?.xong && du?.hocVien && !du.hocVien.bat_dau_tu);
 
-  /* A2: hổng nền A1 thì gợi ý ôn (không chặn). */
+  /* A2, B1: hổng nền trình độ dưới thì gợi ý ôn (không chặn). */
   const [nenA1, setNenA1] = useState(duLieu?.nenA1 ?? null);
-  const exXl = gt.cap === "A2" && du?.hocVien?.bat_dau_tu === "a2-cd1" ? xl?.baiTap[0]?.id : null;
+  const exXl = CAP_NEN[gt.cap] && du?.hocVien?.bat_dau_tu === `${gt.cap.toLowerCase()}-cd1` ? xl?.baiTap[0]?.id : null;
   useEffect(() => {
     if (duLieu || !exXl) return undefined;
     let con = true;
@@ -1119,7 +1132,7 @@ function ManGiaoTrinh({ gt, exercises, hist, biKhoa, laVip, onMoBai, duLieu, kie
     di({ trang: "bai", ma: r.hienTai.bai.ma, tu: r.hienTai.noi.chuDe || null });
     khungCuon().scrollTo({ top: 0, behavior: "smooth" });
   };
-  const propBanDo = { r, onOnA1: onMoCap && nenOnA1(gt.cap, du.hocVien?.bat_dau_tu, nenA1) ? () => onMoCap("A1") : null, doiTuong, onDoiDoiTuong: () => setDoiBan(true), onMoChuDe: moChuDe, onMoBai: moBai, onMoKhoi: (k) => di({ trang: "khoi", ma: k.ma }), onOnKyNang, onThiThu: () => dieuHuong("/etudiant/examen") };
+  const propBanDo = { r, onOnA1: onMoCap && nenOnA1(gt.cap, du.hocVien?.bat_dau_tu, nenA1) ? () => onMoCap(CAP_NEN[gt.cap]) : null, doiTuong, onDoiDoiTuong: () => setDoiBan(true), onMoChuDe: moChuDe, onMoBai: moBai, onMoKhoi: (k) => di({ trang: "khoi", ma: k.ma }), onOnKyNang, onThiThu: () => dieuHuong("/etudiant/examen") };
 
   let noiDung;
   if (viTri.trang === "chuDe" && timChuDe(viTri.ma)) {

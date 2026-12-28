@@ -5,4 +5,4 @@ import { createContext, useContext } from "react";
 export const CapGT = createContext("A1");
 export const useCapGT = () => useContext(CapGT);
 /* Mã bài, mã chủ đề mang sẵn trình độ ở đầu : « a2-cd1-… » → « A2 ». */
-export const capCuaMa = (ma) => (/^a\d-/.test(String(ma)) ? String(ma).slice(0, 2).toUpperCase() : "A1");
+export const capCuaMa = (ma) => (/^[ab]\d-/.test(String(ma)) ? String(ma).slice(0, 2).toUpperCase() : "A1");

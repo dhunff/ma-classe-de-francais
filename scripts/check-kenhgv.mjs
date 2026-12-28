@@ -26,7 +26,7 @@ ca("đọc được các bảng mới", bang.length >= 8, bang.join(", "));
 const khoiRls = [...moi.matchAll(/foreach t in array array\[([^\]]+)\] loop([\s\S]*?)end loop/g)].filter((m) => /enable row level security/.test(m[2]) && /revoke all on public/.test(m[2])).map((m) => m[1]).join(",");
 for (const b of bang) ca(`${b}: bật RLS và thu quyền mặc định`, khoiRls.includes(`'${b}'`) || (new RegExp(`alter table public\\.${b} enable row level security`).test(moi) && new RegExp(`revoke all on (?:table )?public\\.${b}\\b`).test(moi)));
 ca("không cấp quyền ghi bảng nào cho trình duyệt", !/grant[^;']*\b(insert|update|delete|all)\b[^;']*\bon (?!function)[^;']*to[^;']*\b(anon|authenticated)\b/i.test(moi));
-for (const h of moi.matchAll(/create or replace function public\.(\w+)\s*\([\s\S]*?as \$/gi)) if (/security definer/i.test(h[0])) ca(`${h[1]}: khoá search_path`, /set search_path (=|to) '?public/i.test(h[0]));
+for (const h of moi.matchAll(/create or replace function public\.(\w+)\s*\([\s\S]*?as \$/gi)) if (/security definer/i.test(h[0])) ca(`${h[1]}: khoá search_path`, /set search_path (=|to) (?:'?public|'')/i.test(h[0]));
 for (const h of [...new Set([...moi.matchAll(/function public\.(gv_\w+|qt_\w+)\(/g)].map((m) => m[1]))]) {
   if (h === "gv_thu_hoi_vip") continue;
   const t = ham(h).than;

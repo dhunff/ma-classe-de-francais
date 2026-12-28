@@ -1,10 +1,10 @@
-/* Mục lục nhẹ của Giáo trình A1, A2 (28/12/2026) cho màn giao bài: chỉ tên phần và tên chủ đề, không kéo theo
+/* Mục lục nhẹ của Giáo trình A1, A2, B1 (28/12/2026) cho màn giao bài: chỉ tên phần và tên chủ đề, không kéo theo
  * phần đọc (docCdN.js). Không import .jsx: bộ kiểm chạy thẳng bằng Node, nên hàm dịch `dich(vi, fr, en)` do màn
  * hình truyền vào (tr). Tên phải khớp a1/index.js và a2/index.js; check:giaotrinh canh. */
-import { MO_GIAO_TRINH_A2 } from "./phatHanh.js";
+import { MO_GIAO_TRINH_A2, MO_GIAO_TRINH_B1 } from "./phatHanh.js";
 
 /* MO_GIAO_TRINH_A1 nằm trong a1/index.js (nặng), nên A1 ghi thẳng; check:giaotrinh đối chiếu với cờ đó. */
-export const capCoGiaoTrinh = () => (MO_GIAO_TRINH_A2 ? ["A1", "A2"] : ["A1"]);
+export const capCoGiaoTrinh = () => ["A1", ...(MO_GIAO_TRINH_A2 ? ["A2"] : []), ...(MO_GIAO_TRINH_B1 ? ["B1"] : [])];
 
 const CUOI = {
   kt: { ten: "Bilans d'étape", tenVi: "Kiểm tra giữa chặng" },
@@ -37,11 +37,24 @@ export const CHU_DE_GT = {
     cd9: { ten: "Planète et projets", tenVi: "Môi trường và dự định" },
     ...CUOI,
   },
+  B1: {
+    p0: { ten: "Découvrir le DELF B1", tenVi: "Làm quen với kỳ thi" },
+    cd1: { ten: "Parcours de vie", tenVi: "Chặng đường đời" },
+    cd2: { ten: "Vivre ensemble", tenVi: "Sống cùng nhau" },
+    cd3: { ten: "Voyager autrement", tenVi: "Du lịch kiểu khác" },
+    cd4: { ten: "Études et travail", tenVi: "Học tập và công việc" },
+    cd5: { ten: "Santé et bien-être", tenVi: "Sức khoẻ và cân bằng" },
+    cd6: { ten: "Médias et numérique", tenVi: "Truyền thông và công nghệ số" },
+    cd7: { ten: "Consommer autrement", tenVi: "Tiêu dùng" },
+    cd8: { ten: "Environnement et ville", tenVi: "Môi trường và thành phố" },
+    cd9: { ten: "Culture et société", tenVi: "Văn hoá và xã hội" },
+    ...CUOI,
+  },
 };
 
 /* « a2-cd2-tv-tuoi-tho » → « cd2 », « a1-c1-kiem-tra » → « kt »; mã lạ → null. */
 export function mucCuaMaBai(maBai) {
-  const m = /^a[12]-(?:(p0|cd[1-9]|kb)-|c[1-3]-(kiem-tra)$)/.exec(maBai ?? "");
+  const m = /^(?:a[12]|b1)-(?:(p0|cd[1-9]|kb)-|c[1-3]-(kiem-tra)$)/.exec(maBai ?? "");
   return m ? m[1] ?? "kt" : null;
 }
 /* Thứ tự học: Phần 0, Chủ đề 1 đến 9, Kiểm tra giữa chặng, Khối B. */

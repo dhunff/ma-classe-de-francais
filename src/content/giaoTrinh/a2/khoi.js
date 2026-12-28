@@ -1,4 +1,4 @@
-/* Hàm dựng khối đọc cho Giáo trình A2 (dạng khối ở screens/giaoTrinh/KhoiGiaoTrinh.jsx). Chỉ để soạn cho gọn. */
+/* Hàm dựng khối đọc cho Giáo trình A2, B1 (dạng khối ở screens/giaoTrinh/KhoiGiaoTrinh.jsx). Chỉ để soạn cho gọn. */
 export const doan = (html, dt) => ({ loai: "doan", html, ...(dt ? { doiTuong: dt } : {}) });
 export const bang = (cot, hang, dt) => ({ loai: "bang", cot, hang, ...(dt ? { doiTuong: dt } : {}) });
 export const tu = (hang) => bang(["Từ", "Nghĩa", "Ví dụ"], hang);

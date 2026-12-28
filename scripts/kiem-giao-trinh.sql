@@ -50,8 +50,8 @@ begin
   exception when invalid_parameter_value then insert into _kq values ('mã bài khác trình độ → 22023', true); end;
   begin perform public.gt_dat_bat_dau('A1', 'a1-cd0'); insert into _kq values ('điểm bắt đầu lạ → 22023', false);
   exception when invalid_parameter_value then insert into _kq values ('điểm bắt đầu lạ → 22023', true); end;
-  begin perform public.gt_dat_doi_tuong('B1', 'TP'); insert into _kq values ('trình độ B1 → 22023', false);
-  exception when invalid_parameter_value then insert into _kq values ('trình độ B1 → 22023', true); end;
+  begin perform public.gt_dat_doi_tuong('B2', 'TP'); insert into _kq values ('trình độ B2 → 22023', false);
+  exception when invalid_parameter_value then insert into _kq values ('trình độ B2 → 22023', true); end;
   begin perform public.gt_luu_tu_danh_gia('A1', 'a1-cd1-tu-danh-gia', '{"saluer":"rat_tot"}'); insert into _kq values ('mức tự đánh giá lạ → 22023', false);
   exception when invalid_parameter_value then insert into _kq values ('mức tự đánh giá lạ → 22023', true); end;
 

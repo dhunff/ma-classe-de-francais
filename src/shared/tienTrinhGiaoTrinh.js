@@ -31,17 +31,20 @@ export function batDauTuDiem(tl, cap = "A1") {
   const d = Math.round(tl * 40);
   /* A2 (docs/khung-giao-trinh-A2.md, mục 3): vào đầu một chặng, không vào giữa chặng. */
   if (cap === "A2") return d <= 18 ? "a2-cd1" : d <= 27 ? "a2-cd4" : d <= 34 ? "a2-cd7" : "khoi";
+  /* B1 (docs/khung-giao-trinh-B1.md): cùng mốc với A2. */
+  if (cap === "B1") return d <= 18 ? "b1-cd1" : d <= 27 ? "b1-cd4" : d <= 34 ? "b1-cd7" : "khoi";
   if (d <= 20) return "a1-cd1";
   if (d <= 30) return "a1-cd3";
   if (d <= 36) return "a1-cd5";
   return "khoi";
 }
 
-/* 12 câu nền A1 đứng đầu bài xếp lớp A2 (id …q01 đến …q12). Đúng từ 6 câu trở xuống thì nên ôn lại A1. */
+/* 12 câu nền A1 đứng đầu bài xếp lớp A2 (id …q01 đến …q12). Đúng từ 6 câu trở xuống thì nên ôn lại A1.
+   Bài xếp lớp B1 xếp giống hệt: 12 câu đầu là nền A2, thiếu thì gợi ý ôn A2. */
 export const NEN_A1 = 12;
 export const demNenA1 = (exId, traLoi) => traLoi.filter((a) => a.correct && String(a.question_id).startsWith(`${exId}q`)
   && Number(String(a.question_id).slice(exId.length + 1)) <= NEN_A1).length;
-export const nenOnA1 = (cap, batDauTu, dung) => cap === "A2" && batDauTu === "a2-cd1" && dung != null && dung <= 6;
+export const nenOnA1 = (cap, batDauTu, dung) => ["A2", "B1"].includes(cap) && batDauTu === `${cap.toLowerCase()}-cd1` && dung != null && dung <= 6;
 
 /* Trạng thái riêng một bài học, CHƯA xét vị trí trên đường đi.
    { xong, sapCo, baiTap (đối tượng bài tập đang có), tl (tỉ lệ trung bình hoặc null) } */
@@ -211,7 +214,7 @@ export function baiKeSau(r, ma) {
    Trả { tt: "goiY" | "deu" | "thieu" | "het", ky, bai, chuaCo: [kỹ năng chưa có điểm] }. */
 export const KY_NANG_DELF = ["nghe", "doc", "viet", "noi"];
 export const CHENH_KY_NANG = 0.05;
-export const kyKiemTra = (id) => /^gta[12]kt\d(nghe|doc|viet|noi)/.exec(id)?.[1] || null;
+export const kyKiemTra = (id) => /^gt(?:a[12]|b1)kt\d(nghe|doc|viet|noi)/.exec(id)?.[1] || null;
 export function goiYKyNang(r, hist, diemViet = {}) {
   const gom = Object.fromEntries(KY_NANG_DELF.map((k) => [k, []]));
   for (const c of r.chang) for (const e of c.kiemTra?.baiTap || []) {

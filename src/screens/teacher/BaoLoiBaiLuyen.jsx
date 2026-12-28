@@ -6,6 +6,7 @@ import { tr } from "../../shared/i18n.jsx";
 import { THE_NEN, OMau, MAU_O, VachCho, TheTrong, DaiLoc, LoiKem } from "../../shared/TheNoiDung.jsx";
 import { GIAO_TRINH_A1 } from "../../content/giaoTrinh/a1/index.js";
 import { GIAO_TRINH_A2 } from "../../content/giaoTrinh/a2/index.js";
+import { GIAO_TRINH_B1 } from "../../content/giaoTrinh/b1/index.js";
 
 /* « Báo lỗi / Góp ý » bài luyện (09/12, migration 274): học sinh gửi từ màn làm bài Đọc
  * (ManDoc), giáo viên đọc ở tab thứ hai của /admin/bao-loi-ngu-phap rồi đánh dấu đã
@@ -34,7 +35,7 @@ function tenBaiGiaoTrinh(id) {
     if (x.ma === ma && typeof x.ten === "string") { ten = x.ten; return; }
     Object.values(x).forEach(tim);
   };
-  tim(GIAO_TRINH_A1); tim(GIAO_TRINH_A2);
+  tim(GIAO_TRINH_A1); tim(GIAO_TRINH_A2); tim(GIAO_TRINH_B1);
   return ten ?? ma;
 }
 

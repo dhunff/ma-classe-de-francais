@@ -6,6 +6,7 @@ export const chuanDe = (h) => String(h || "").replace(/<[^>]+>/g, " ").replace(/
 
 /* Lời dẫn của Giáo trình A2 nằm ở file riêng do máy dựng sinh. */
 import { CAP_A2 } from "./dichDeA2.js";
+import { CAP_B1 } from "./dichDeB1.js";
 
 const CAP = [
   ["Lisez ce message, puis répondez aux questions.", "Đọc tin nhắn này rồi trả lời câu hỏi."],
@@ -224,7 +225,7 @@ const CAP = [
   ["Lisez le message, puis répondez aux questions.", "Đọc tin nhắn rồi trả lời câu hỏi."],
 ];
 
-const BANG = new Map([...CAP_A2.map(([fr, vi]) => [chuanDe(fr), vi]), ...CAP]);
+const BANG = new Map([...[...CAP_B1, ...CAP_A2].map(([fr, vi]) => [chuanDe(fr), vi]), ...CAP]);
 /* Bản dịch của một consigne (HTML hoặc chữ), hoặc null. */
 export function dichDe(consigne) {
   return BANG.get(chuanDe(consigne)) || null;

@@ -1,0 +1,220 @@
+/* Chủ đề 1 Giáo trình B1: giao tiếp, ngữ âm, đọc hiểu, dạng đề, kiểm tra, tổng kết. Hội thoại và bài đọc dùng
+ * chung với bài tập (scripts/nhap/gtB1/cd1.mjs) nên chỉ sửa ở đây. */
+import { doan, bang, luuY, hoiThoai } from "../a2/khoi.js";
+
+export const HOI_THOAI = {
+  ht1: hoiThoai("Hội thoại 1: từ luật sư thành thợ mộc", [
+    "Valérie | Minh ! Ça alors, tu n'as pas changé ! Tu es toujours avocat ? | Minh! Trời ơi, cậu chẳng thay đổi gì! Cậu vẫn làm luật sư chứ?",
+    "Minh | Non, figure-toi que j'ai tout arrêté il y a deux ans. Je suis menuisier maintenant. | Không, cậu tưởng tượng được không, mình bỏ hết từ hai năm trước rồi. Giờ mình là thợ mộc.",
+    "Valérie | Menuisier ? Tu plaisantes ! Tu avais pourtant passé des années à étudier le droit. | Thợ mộc? Cậu đùa à! Cậu đã học luật bao nhiêu năm cơ mà.",
+    "Minh | Je sais. Mais je n'étais pas heureux. Je travaillais soixante heures par semaine et je ne voyais plus mes enfants. | Mình biết. Nhưng mình không hạnh phúc. Mình làm sáu mươi giờ một tuần và chẳng còn được gặp con.",
+    "Valérie | Et qu'est-ce qui t'a décidé ? | Vậy điều gì khiến cậu quyết định?",
+    "Minh | Un dimanche, j'ai réparé une vieille table avec mon fils. À la fin de la journée, il m'a dit : « Papa, tu as souri tout le temps. » Ça a été un tournant. | Một chủ nhật, mình sửa cái bàn cũ với con trai. Cuối ngày, nó bảo: « Bố ơi, bố cười suốt. » Đó là một bước ngoặt.",
+    "Valérie | C'est touchant. Ta femme a accepté tout de suite ? | Cảm động quá. Vợ cậu chấp nhận ngay à?",
+    "Minh | Pas vraiment. Elle avait peur de la baisse de salaire. On en a parlé pendant des mois. | Không hẳn. Cô ấy sợ lương giảm. Tụi mình bàn chuyện đó suốt mấy tháng.",
+    "Valérie | Et tu as repris des études ? | Rồi cậu đi học lại à?",
+    "Minh | Oui, une formation d'un an. J'étais le plus vieux de la classe ! Au début, je ratais tout. | Ừ, một khoá đào tạo một năm. Mình già nhất lớp! Lúc đầu mình làm gì cũng hỏng.",
+    "Valérie | Tu n'as jamais regretté ? | Cậu chưa bao giờ hối hận à?",
+    "Minh | Une seule fois, quand j'ai vu ma première facture d'électricité pour l'atelier. Mais non, sérieusement, je m'épanouis. | Đúng một lần, khi thấy hoá đơn điện đầu tiên của xưởng. Nhưng nói thật là không, mình đang được sống đúng là mình.",
+    "Valérie | Je t'admire. Moi, je n'aurai jamais ce courage. | Mình khâm phục cậu. Mình thì chẳng bao giờ có được lòng can đảm ấy.",
+    "Minh | C'est ce que je disais aussi ! Passe à l'atelier samedi, je te ferai visiter. | Trước mình cũng nói thế đấy! Thứ bảy ghé xưởng đi, mình dẫn cậu xem.",
+  ], "TP"),
+  ht2: hoiThoai("Hội thoại 2: năm năm xa nhà", [
+    "Le journaliste | Bonjour Thu. Vous vivez en Belgique depuis cinq ans. Pourquoi êtes-vous partie ? | Chào chị Thu. Chị sống ở Bỉ đã năm năm. Vì sao chị ra đi?",
+    "Thu | Au départ, c'était pour un master d'un an. J'avais promis à mes parents de rentrer juste après. | Ban đầu là để học thạc sĩ một năm. Tôi đã hứa với bố mẹ là học xong về ngay.",
+    "Le journaliste | Et finalement, vous êtes restée. | Và cuối cùng chị ở lại.",
+    "Thu | Oui. Une entreprise de Liège m'a proposé un poste avant la fin de mes études. J'ai hésité tout un été. | Vâng. Một công ty ở Liège mời tôi vào làm trước khi tôi học xong. Tôi do dự cả một mùa hè.",
+    "Le journaliste | Vos débuts ont-ils été difficiles ? | Thời gian đầu có khó khăn không?",
+    "Thu | Très ! Je n'avais jamais vécu seule. Le plus dur, ce n'était pas la langue, c'étaient les dimanches. Chez moi, la maison était toujours pleine. | Rất khó! Trước đó tôi chưa từng sống một mình. Khó nhất không phải là ngôn ngữ, mà là những ngày chủ nhật. Ở nhà tôi, lúc nào cũng đông người.",
+    "Le journaliste | Comment avez-vous surmonté cette solitude ? | Chị vượt qua nỗi cô đơn ấy thế nào?",
+    "Thu | Un jour, j'ai invité tout mon étage à manger des nems. Je connaissais à peine leurs prénoms ! Douze personnes sont venues. | Một hôm, tôi mời cả tầng sang ăn chả giò. Tôi hầu như còn chưa biết tên họ! Mười hai người đã tới.",
+    "Le journaliste | Ce repas a changé les choses ? | Bữa ăn đó làm thay đổi mọi thứ à?",
+    "Thu | Complètement. Depuis, nous dînons ensemble une fois par mois, et chacun apporte un plat de son pays. | Hoàn toàn. Từ đó, chúng tôi ăn tối cùng nhau mỗi tháng một lần, và mỗi người mang một món của nước mình.",
+    "Le journaliste | N'avez-vous pas envie de rentrer au pays ? | Chị không muốn về nước sao?",
+    "Thu | Si, parfois, surtout au moment du Têt. Mais je me sens chez moi dans les deux pays. C'est une chance, pas un problème. | Có chứ, đôi khi, nhất là dịp Tết. Nhưng tôi thấy cả hai nước đều là nhà. Đó là may mắn, không phải rắc rối.",
+    "Le journaliste | Quel conseil donneriez-vous à quelqu'un qui part ? | Chị sẽ khuyên gì cho một người sắp đi?",
+    "Thu | N'attendez pas qu'on vous invite. Faites le premier pas. | Đừng đợi người ta mời mình. Hãy chủ động trước.",
+  ], "TP"),
+  ht3: hoiThoai("Hội thoại 1: chuyển trường giữa năm", [
+    "Zoé | Tu ne manges pas avec la classe ? | Cậu không ăn với lớp à?",
+    "Đức | Je ne connais personne. Je suis arrivé il y a une semaine. | Mình chẳng quen ai. Mình mới tới một tuần.",
+    "Zoé | Je sais, on est dans le même cours d'histoire. Tu étais où, avant ? | Mình biết, tụi mình học chung giờ sử mà. Trước đó cậu ở đâu?",
+    "Đức | À Bordeaux. Mes parents ont changé de travail et on a déménagé en trois semaines. | Ở Bordeaux. Bố mẹ mình đổi việc, thế là nhà mình chuyển đi trong ba tuần.",
+    "Zoé | Trois semaines ? Tu n'as même pas eu le temps de dire au revoir ! | Ba tuần? Cậu còn chẳng kịp chào tạm biệt!",
+    "Đức | Si, mes copains avaient organisé une fête surprise. J'ai fait semblant de ne pas pleurer. | Có chứ, bạn mình đã tổ chức một bữa tiệc bất ngờ. Mình giả vờ là không khóc.",
+    "Zoé | Moi aussi, je suis arrivée en cours d'année, en sixième. Je me cachais aux toilettes pendant la récréation. | Mình cũng từng vào giữa năm, hồi lớp sáu. Giờ ra chơi mình toàn trốn trong nhà vệ sinh.",
+    "Đức | Toi ? Mais tu parles avec tout le monde ! | Cậu á? Nhưng cậu nói chuyện với tất cả mọi người mà!",
+    "Zoé | Maintenant, oui. Un jour, une fille m'a demandé de l'aide en dessin, et tout a commencé comme ça. Tu es doué pour quoi, toi ? | Bây giờ thì vậy. Một hôm, có bạn nhờ mình giúp môn vẽ, và mọi chuyện bắt đầu từ đó. Còn cậu, cậu giỏi gì?",
+    "Đức | Pour le basket, je crois. Dans mon ancien collège, j'étais capitaine de l'équipe. | Bóng rổ, chắc thế. Ở trường cũ, mình là đội trưởng.",
+    "Zoé | Parfait ! Notre équipe a perdu ses quatre derniers matchs. L'entraînement est à dix-sept heures. | Tuyệt! Đội mình vừa thua bốn trận liền. Buổi tập lúc mười bảy giờ.",
+    "Đức | Aujourd'hui ? Je n'ai pas mes baskets... | Hôm nay á? Mình không mang giày thể thao...",
+    "Zoé | Tu fais du combien ? Mon frère a laissé les siennes dans son casier. | Cậu đi cỡ bao nhiêu? Anh mình để giày của anh ấy trong tủ đấy.",
+    "Đức | Du quarante. Merci, Zoé. C'est la première bonne nouvelle de la semaine. | Cỡ bốn mươi. Cảm ơn Zoé. Đây là tin vui đầu tiên trong tuần.",
+  ], "JR"),
+  ht4: hoiThoai("Hội thoại 2: tình bạn sứt mẻ", [
+    "Maxime | Qu'est-ce qui ne va pas ? Tu n'as rien dit de tout le trajet. | Có chuyện gì thế? Cả đường đi cậu chẳng nói gì.",
+    "An | C'est Jeanne. On ne se parle plus depuis samedi. | Chuyện Jeanne. Tụi mình không nói chuyện với nhau từ thứ bảy.",
+    "Maxime | Vous deux ? Vous êtes inséparables depuis la maternelle ! | Hai cậu á? Hai cậu dính nhau từ hồi mẫu giáo mà!",
+    "An | Elle a fêté son anniversaire sans m'inviter. J'ai vu les photos en ligne. | Bạn ấy tổ chức sinh nhật mà không mời mình. Mình thấy ảnh trên mạng.",
+    "Maxime | Aïe. Et tu lui as demandé pourquoi ? | Ôi. Thế cậu đã hỏi bạn ấy vì sao chưa?",
+    "An | Non. J'étais trop déçue. Je lui ai envoyé un message pas très gentil et je l'ai bloquée. | Chưa. Mình thất vọng quá. Mình gửi một tin nhắn không hay ho gì rồi chặn luôn.",
+    "Maxime | Écoute, je ne devrais pas te le dire, mais j'y étais. C'était sa cousine qui avait tout préparé. | Này, đáng lẽ mình không nên nói, nhưng hôm đó mình có mặt. Chính chị họ của bạn ấy đã chuẩn bị tất cả.",
+    "An | Et alors ? | Thì sao?",
+    "Maxime | Jeanne n'était au courant de rien, c'était une surprise. Elle t'a cherchée toute la soirée. | Jeanne chẳng biết gì cả, đó là bất ngờ mà. Bạn ấy tìm cậu suốt buổi tối.",
+    "An | Sa cousine n'avait pas mon numéro... Oh non. J'ai été vraiment bête. | Chị họ bạn ấy không có số của mình... Ôi không. Mình ngốc thật.",
+    "Maxime | Tu as réagi trop vite, c'est tout. Ça arrive. | Cậu phản ứng vội quá, thế thôi. Chuyện thường mà.",
+    "An | Tu crois qu'elle va me pardonner ? | Cậu nghĩ bạn ấy có tha thứ cho mình không?",
+    "Maxime | Jeanne ? Elle oublie tout en cinq minutes. Mais ne lui écris pas, va la voir. | Jeanne ấy à? Năm phút là bạn ấy quên hết. Nhưng đừng nhắn tin, hãy đến gặp bạn ấy.",
+    "An | Tu as raison. J'y vais ce soir, avec un gâteau. | Cậu nói đúng. Tối nay mình qua, mang theo một cái bánh.",
+  ], "JR"),
+};
+
+export const BAI_DOC = {
+  d1: { tieuDe: "Bài đọc 1: Recommencer à soixante-dix ans", dt: null, van: [
+    "À soixante-dix ans, beaucoup de gens pensent surtout au repos. Colette Marchand, elle, vient d'obtenir son baccalauréat. « Mes petits-enfants ont ouvert la lettre avant moi, raconte-t-elle. Ils criaient si fort que les voisins sont sortis ! »",
+    "Colette avait quitté l'école à quatorze ans pour travailler dans la ferme de ses parents. Elle ne l'avait pas choisi. « À l'époque, on ne discutait pas. Mon frère, lui, a continué ses études. J'ai gardé ce regret toute ma vie, mais je n'en parlais à personne. »",
+    "Après la mort de son mari, elle s'est sentie inutile. C'est une voisine, professeure à la retraite, qui lui a proposé de reprendre les études à distance. Au début, Colette a refusé : elle croyait qu'elle avait tout oublié. Puis elle a accepté d'essayer pendant un mois. Le mois a duré trois ans.",
+    "Tout n'a pas été simple. Elle a échoué une première fois, à cause des mathématiques. « J'ai pleuré deux jours, puis j'ai rouvert mes cahiers. Mon petit-fils m'expliquait les exercices au téléphone. Sans lui, j'aurais baissé les bras. »",
+    "Et maintenant ? Colette ne cherche évidemment pas d'emploi. Elle s'est inscrite à l'université, en histoire. « Certains de mes amis trouvent que je perds mon temps. À mon avis, on perd son temps quand on s'ennuie. Moi, je ne m'ennuie jamais. »",
+  ] },
+  d2tp: { tieuDe: "Bài đọc 2: Faut-il changer de métier pour être heureux ?", dt: "TP", van: [
+    "Ils étaient ingénieurs, banquiers ou juristes. Ils sont devenus fromagers, fleuristes ou professeurs de yoga. Dans les médias, ces histoires finissent toujours bien. Mais la réalité est-elle aussi rose ?",
+    "Karim Benali, trente-huit ans, a démissionné d'une grande entreprise pour ouvrir une librairie. « Les six premiers mois ont été magiques. Ensuite, j'ai découvert la comptabilité, les cartons à porter et les samedis sans ma famille. » Aujourd'hui, il gagne deux fois moins qu'avant. Regrette-t-il son choix ? « Non, mais je l'avais imaginé autrement. Il faut le dire aux gens qui rêvent de tout quitter. »",
+    "Pour Hélène Faure, qui conseille des salariés en reconversion, l'erreur la plus fréquente est d'aller trop vite. « Beaucoup de personnes confondent un métier et un chef. Elles détestent leur chef, alors elles abandonnent leur métier. Parfois, changer de service suffit. » Elle recommande de passer quelques jours avec un professionnel avant de prendre une décision.",
+    "C'est ce qu'a fait Sandrine, comptable dans une grande entreprise. Elle voulait devenir infirmière. Après une semaine d'observation à l'hôpital, elle a compris que ce n'était pas pour elle. « J'étais déçue, mais surtout soulagée. J'avais failli dépenser toutes mes économies dans une formation. » Elle est restée comptable, mais dans une association qui aide les malades.",
+    "Changer de métier peut donc donner un sens à sa vie, à condition de bien se préparer. Le bonheur au travail ne se trouve pas toujours à l'autre bout du monde : il est quelquefois dans le bureau d'à côté.",
+  ] },
+  d2jr: { tieuDe: "Bài đọc 2: Changer de collège, et après ?", dt: "JR", van: [
+    "Chaque année, des milliers d'élèves arrivent dans un nouvel établissement en cours d'année. Pour certains, c'est une catastrophe. Pour d'autres, c'est une chance. Deux jeunes racontent.",
+    "Léna, quatorze ans, a déménagé trois fois à cause du métier de son père, qui est militaire. « La première fois, je n'ai parlé à personne pendant un mois. J'attendais qu'on vienne vers moi. La deuxième fois, j'avais compris : le premier jour, j'ai posé des questions à tout le monde, même quand je connaissais la réponse ! » Elle garde des amis dans trois régions différentes, mais elle avoue que c'est fatigant de toujours recommencer.",
+    "Pour Oscar, quinze ans, le changement a été un soulagement. Dans son ancien collège, un petit groupe se moquait de lui. Il n'en avait parlé ni à ses parents ni à ses professeurs. « Quand ma mère m'a annoncé le déménagement, j'ai souri pour la première fois depuis des semaines. C'est là qu'elle a compris que quelque chose n'allait pas. » Dans sa nouvelle classe, Oscar a rejoint le club de théâtre. « Personne ne savait qui j'étais avant. J'ai pu repartir de zéro. »",
+    "Selon Mme Aubry, conseillère d'éducation, l'accueil des premiers jours est essentiel. Dans son collège, chaque nouvel élève est accompagné par un « parrain » de sa classe pendant deux semaines. « Le parrain ne doit pas devenir son meilleur ami. Il lui montre la cantine, il mange avec lui, c'est tout. Mais ce petit geste change beaucoup de choses. »",
+    "Et les anciens amis ? Léna a une règle : un vrai appel par semaine plutôt que cent messages par jour. « Les messages, on les lit en faisant autre chose. Quand on s'appelle, on s'écoute. »",
+  ] },
+};
+const doc = (k) => { const d = BAI_DOC[k]; return doan(`<h3>${d.tieuDe}</h3>${d.van.map((p) => `<p><em>${p}</em></p>`).join("")}`, d.dt); };
+
+export const KHOI_CD1_KY_NANG = {
+  "b1-cd1-giao-tiep": [
+    HOI_THOAI.ht1, HOI_THOAI.ht2, HOI_THOAI.ht3, HOI_THOAI.ht4,
+    doan("<h3>Mẫu câu chức năng</h3>"),
+    bang(["Chức năng", "Mẫu câu", "Ghi chú"], [
+      ["Mở đầu câu chuyện", "Figure-toi que j'ai tout arrêté.", "với vous: figurez-vous que"],
+      ["Đặt khung cảnh", "À l'époque, j'habitais encore chez mes parents.", "imparfait"],
+      ["Vào chuyện chính", "Un jour, j'ai reçu un appel.", "passé composé"],
+      ["Lùi về trước đó", "J'avais promis de rentrer juste après.", "plus-que-parfait"],
+      ["Nêu bước ngoặt", "Ça a été un tournant.", ""],
+      ["Kể điều suýt xảy ra", "J'ai failli baisser les bras.", "faillir + nguyên mẫu"],
+      ["Nêu cảm xúc lúc ấy", "Sur le moment, j'étais bouleversée.", ""],
+      ["Nhìn lại", "Avec le recul, je ne regrette rien.", "« giờ nghĩ lại »"],
+      ["Tỏ ra ngạc nhiên", "Ça alors ! / Tu plaisantes !", "thân mật"],
+      ["Tỏ ra thông cảm", "Ça n'a pas dû être facile.", "« chắc là không dễ »"],
+      ["Hỏi sâu thêm", "Qu'est-ce qui t'a décidé ? / Et ensuite ?", ""],
+      ["Hỏi lịch sự", "Vos débuts ont-ils été difficiles ?", "đảo ngữ, trang trọng"],
+      ["Đáp lại câu hỏi phủ định", "Si, parfois.", ""],
+      ["Khen ngợi", "Je t'admire. / Chapeau !", ""],
+      ["Khuyên", "Fais le premier pas. / Tu devrais lui parler.", ""],
+      ["Trả lời khi không muốn nói sâu", "C'est une longue histoire !", ""],
+    ]),
+    doan("<h3>Đóng vai với AI</h3><p>Bạn giữ một vai, AI giữ vai còn lại và nói tiếng Pháp với bạn. Đọc kỹ vai của mình, bấm « Bắt đầu », rồi ghi âm từng lượt (không tiện nói thì gõ). Giữa chừng luôn có một chuyện ngoài dự tính: bạn phải tự xoay xở như ở phần Nói số 2. Xong phiên, AI nhận xét theo tiêu chí phần Nói DELF B1.</p>"),
+    { loai: "dongVaiAI", id: "gtdv-b1cd1-1", ten: "1. Báo với gia đình là bạn đổi nghề", vai: "Bạn sắp bỏ công việc ổn định để học một nghề khác. Báo tin cho người anh hoặc chị, giải thích lý do, kể bạn đã chuẩn bị thế nào và trả lời những lo ngại.", ai: "Anh hoặc chị của bạn, thương bạn nhưng rất lo chuyện tiền bạc.", doiTuong: "TP", dt: "TP" },
+    { loai: "dongVaiAI", id: "gtdv-b1cd1-2", ten: "2. Phỏng vấn về cuộc sống xa quê", vai: "Một nhà báo hỏi bạn cho loạt bài « Vivre loin de chez soi ». Kể vì sao bạn rời quê, lúc đầu khó khăn ra sao, bạn thích nghi thế nào và cảm thấy gì bây giờ.", ai: "Một nhà báo lịch sự, hỏi sâu và hay đặt câu hỏi phủ định.", doiTuong: "TP", dt: "TP" },
+    { loai: "dongVaiAI", id: "gtdv-b1cd1-3", ten: "1. Giúp một bạn mới chuyển trường", vai: "Một bạn mới vào lớp giữa năm và luôn ngồi một mình. Bắt chuyện, hỏi về trường cũ, kể một lần bạn cũng thấy lạc lõng và thuyết phục bạn ấy tham gia một hoạt động.", ai: "Một bạn mới, nhớ nhà và lúc đầu từ chối mọi lời mời.", doiTuong: "JR", dt: "JR" },
+    { loai: "dongVaiAI", id: "gtdv-b1cd1-4", ten: "2. Gỡ một hiểu lầm với bạn thân", vai: "Bạn đã gửi một tin nhắn nặng lời cho bạn thân vì hiểu lầm. Đến gặp bạn ấy, giải thích chuyện đã xảy ra, xin lỗi và tìm cách nối lại tình bạn.", ai: "Bạn thân của bạn, bị tổn thương và muốn hiểu vì sao bạn không hỏi trước.", doiTuong: "JR", dt: "JR" },
+  ],
+
+  "b1-cd1-ngu-am": [
+    doan("<h3>1. Nhóm nhịp: đừng đọc từng từ</h3><p>Tiếng Pháp nói theo <strong>nhóm nghĩa</strong>. Trong một nhóm, các từ dính vào nhau và chỉ âm tiết cuối hơi dài ra. Dấu / dưới đây là chỗ ngắt:</p><ul><li><em>Quand je suis arrivée / à la gare, / le train était déjà parti.</em></li><li><em>À l'époque, / je vivais seul / dans un petit studio.</em></li></ul><p>Giọng <strong>đi lên</strong> ở cuối mỗi nhóm giữa câu và <strong>đi xuống</strong> ở cuối câu.</p>"),
+    doan("<h3>2. Nghe ra thì nào: [e], [ɛ] và [ə]</h3><p>Hai cụm này rất dễ lẫn, mà nghĩa thì khác hẳn:</p>"),
+    bang(["Passé composé", "Imparfait", "Cách phân biệt"], [
+      ["j'ai parlé", "je parlais", "có « ai » rồi tới đuôi é, hoặc chỉ « je »"],
+      ["j'ai fini", "je finissais", "đuôi -i khác đuôi -issais"],
+      ["il a mangé", "il mangeait", "nghe âm « a » sau il"],
+      ["elle est restée", "elle restait", "nghe « est » giữa hai từ"],
+    ]),
+    doan("<p>Ở <em>je</em>, môi tròn, âm ngắn; ở <em>j'ai</em>, miệng mở sang hai bên.</p>"),
+    doan("<h3>3. Nối âm với plus-que-parfait</h3><ul><li><em>nous<strong>‿</strong>avions, vous<strong>‿</strong>étiez, ils<strong>‿</strong>avaient</em>: nối bằng âm [z].</li><li><em>elles<strong>‿</strong>étaient parties</em> khác <em>elle était partie</em>: chỉ âm [z] cho biết số nhiều.</li><li><em>ils<strong>‿</strong>avaient</em> [z] (họ có) khác <em>ils savaient</em> [s] (họ biết).</li></ul>"),
+    doan("<h3>4. Ngữ điệu của câu hỏi đảo ngữ</h3><p>Có từ hỏi thì giọng bắt đầu cao rồi <strong>đi xuống</strong>: <em>Pourquoi êtes-vous partie ?</em> Không có từ hỏi thì giọng <strong>đi lên</strong>: <em>Vos parents étaient-ils d'accord ?</em> Chữ t trong <em>-t-il, est-il</em> luôn đọc rõ [t].</p>"),
+    doan("<h3>5. Chính tả: đuôi nghe giống, viết khác</h3>"),
+    bang(["Viết", "Khi nào", "Thử thay bằng"], [
+      ["-er", "nguyên mẫu, sau giới từ hoặc động từ khác", "vendre"],
+      ["-é, -ée, -és, -ées", "phân từ, sau avoir hoặc être", "vendu"],
+      ["-ais, -ait, -aient", "imparfait, đi liền chủ ngữ", "vendais, vendait"],
+      ["-ez", "đi với vous", "vendez"],
+    ]),
+    luuY("Mẹo của Léon", "Ghi âm mình đọc một đoạn văn dẫn nhập, gạch dấu / trước khi đọc. Chỉ riêng việc ngắt đúng nhóm đã làm giám khảo dễ hiểu bạn hơn nhiều."),
+  ],
+
+  "b1-cd1-doc-hieu": [
+    doan("<p>Mỗi bài đọc dài gần bằng một nửa bài báo của đề thật. Đọc một lượt không tra từ, làm bài tập, rồi mới đọc lại và ghi từ mới.</p>"),
+    doc("d1"), doc("d2tp"), doc("d2jr"),
+    luuY("Cách đọc", "Mỗi đoạn trả lời một câu hỏi: ai, trước đây thế nào, chuyện gì xảy ra, khó ở đâu, bây giờ ra sao. Ghi một từ bên lề mỗi đoạn.", "Phân biệt ai đang nói. Lời trong dấu « » là ý của nhân vật, không phải của tác giả.", "Gặp plus-que-parfait thì vẽ mũi tên lùi: việc đó xảy ra trước."),
+  ],
+
+  "b1-cd1-de-noi-1": [
+    doan("<h3>Dạng đề</h3><p><strong>Entretien dirigé</strong>, 2 đến 3 phút, không chuẩn bị, 4 điểm riêng cho phần này (từ vựng, ngữ pháp, phát âm chấm chung cả ba phần). Giám khảo mở đầu bằng « Pouvez-vous vous présenter ? » rồi hỏi thêm vài câu về bạn: <strong>hiện tại, quá khứ, dự định</strong>.</p>"),
+    bang(["Người chấm chờ gì", "Nghĩa là"], [
+      ["Parler de soi avec une certaine assurance", "nói về mình khá tự tin, không đợi hỏi từng chữ"],
+      ["Donner des informations, raisons et explications", "mỗi câu trả lời có thêm một lý do hoặc chi tiết"],
+      ["Parler de son passé, son présent, ses projets", "dùng được cả ba thời"],
+    ]),
+    doan("<h3>Từng bước</h3><ol><li><strong>Mở (20 giây):</strong> tên, tuổi nếu muốn, nơi ở, việc đang làm.</li><li><strong>Hiện tại (30 giây):</strong> công việc hoặc việc học, và một điều bạn thích ở đó, kèm lý do.</li><li><strong>Quá khứ (40 giây):</strong> một bước ngoặt, kể bằng imparfait, passé composé và một câu plus-que-parfait.</li><li><strong>Dự định (30 giây):</strong> một kế hoạch, và vì sao tiếng Pháp cần cho kế hoạch đó.</li><li><strong>Dừng.</strong> Mỉm cười và để giám khảo hỏi.</li></ol>"),
+    doan("<h3>Bài mẫu</h3><p><em>Je m'appelle Đặng Thu Hà, j'ai trente-deux ans et j'habite à Hải Phòng avec mon mari et notre fille. Je travaille comme pharmacienne depuis six ans. Ce que j'aime dans ce métier, c'est le contact avec les gens : ils viennent avec un problème et ils repartent rassurés. Avant, je travaillais dans un laboratoire. Le salaire était bon, mais je restais seule devant une machine toute la journée. Un jour, une ancienne camarade m'a proposé de la remplacer dans sa pharmacie pendant un mois. Je n'avais jamais travaillé avec des clients, et pourtant, j'ai adoré ça. J'ai démissionné la même année. Maintenant, j'apprends le français parce que nous aimerions nous installer au Québec dans deux ans. Ma sœur y vit déjà et elle dit que l'hiver est long, mais que les gens sont chaleureux.</em></p>", "TP"),
+    doan("<h3>Bài mẫu</h3><p><em>Je m'appelle Trịnh Gia Huy, j'ai quinze ans et je suis en classe de seconde à Huế. J'habite avec mes parents et ma grand-mère, qui raconte les meilleures histoires du monde. Ma matière préférée, c'est la physique, parce que j'aime comprendre comment les choses fonctionnent. Il y a deux ans, j'ai changé de collège. Au début, c'était difficile : je n'avais jamais été « le nouveau » et je mangeais seul. Un jour, j'ai réparé l'ordinateur de la classe et tout le monde m'a applaudi. Depuis, on m'appelle « l'ingénieur ». Plus tard, j'aimerais justement étudier l'informatique, peut-être en France. C'est pour ça que j'apprends le français, et aussi parce que j'adore les bandes dessinées belges.</em></p>", "JR"),
+    doan("<h3>Câu giám khảo hay hỏi thêm</h3><ul><li><em>Depuis combien de temps habitez-vous dans cette ville ? Qu'est-ce qui vous y plaît ?</em></li><li><em>Racontez-moi un événement important de votre vie.</em></li><li><em>Pourquoi avez-vous choisi ce métier ?</em></li><li><em>N'avez-vous jamais eu envie de changer de vie ?</em></li><li><em>De quoi êtes-vous le plus fier ?</em></li><li><em>Où vous voyez-vous dans cinq ans ?</em></li></ul>", "TP"),
+    doan("<h3>Câu giám khảo hay hỏi thêm</h3><ul><li><em>Qu'est-ce qui te plaît dans ton école ?</em></li><li><em>Raconte-moi un bon souvenir avec tes amis.</em></li><li><em>Comment as-tu rencontré ton meilleur ami ou ta meilleure amie ?</em></li><li><em>Tu n'as jamais eu envie de changer d'école ?</em></li><li><em>De quoi es-tu le plus fier ?</em></li><li><em>Quel métier aimerais-tu faire plus tard ? Pourquoi ?</em></li></ul>", "JR"),
+    luuY("Lỗi làm mất điểm", "Trả lời một chữ rồi im. Luôn thêm <em>parce que</em> hoặc <em>par exemple</em>.", "Đọc thuộc lòng một mạch hai phút: giám khảo sẽ ngắt lời và hỏi chuyện khác.", "Chỉ nói ở hiện tại. Hãy cố ý kể <strong>một</strong> chuyện đã qua và <strong>một</strong> dự định."),
+  ],
+
+  "b1-cd1-de-viet": [
+    doan("<h3>Dạng đề</h3><p>Phần Viết của DELF B1 là <strong>một bài ít nhất 160 từ</strong>. Nhiều đề đòi kể một trải nghiệm rồi nói cảm nhận. Ở chủ đề này bạn tập một phần: <strong>100 từ</strong>, chỉ có kể và cảm nhận. Các chủ đề sau thêm dần lời khuyên, ý kiến, lập luận.</p>"),
+    doan("<h3>Khung bốn đoạn</h3>"),
+    bang(["Đoạn", "Nội dung", "Thì chính"], [
+      ["1. Mở", "Chuyện gì, khi nào, ở đâu, với ai", "imparfait"],
+      ["2. Diễn biến", "Ba việc nối nhau: d'abord, ensuite, finalement", "passé composé, một câu plus-que-parfait"],
+      ["3. Cảm nhận", "Lúc ấy tôi thấy gì, vì sao", "imparfait, passé composé"],
+      ["4. Nhìn lại", "Điều tôi học được, bây giờ thì sao", "hiện tại"],
+    ]),
+    doan("<h3>Đề mẫu và bài mẫu</h3><p><strong>Đề:</strong> <em>Sur un forum, on demande : « Quelle décision a changé votre vie ? » Vous répondez : vous racontez cette décision et vous dites ce que vous avez ressenti.</em></p><p><em>Bonjour à tous,</em></p><p><em>Il y a quatre ans, je vivais encore chez mes parents, dans une petite ville tranquille. J'avais un travail correct, mais je m'ennuyais.</em></p><p><em>Un soir, j'ai lu une annonce pour un poste de guide dans un parc national. Je n'avais jamais quitté ma région ! D'abord, j'ai fermé la page. Ensuite, j'y ai pensé toute la nuit. Finalement, j'ai envoyé ma candidature à six heures du matin.</em></p><p><em>Le jour du départ, j'avais le cœur serré, parce que ma mère pleurait à la gare. Mais dans le train, j'ai ressenti une joie immense : pour la première fois, j'avais choisi seule.</em></p><p><em>Avec le recul, je suis fière de cette décision. Elle m'a appris à me faire confiance.</em></p><p><em>Mai</em></p>"),
+    bang(["Trong bài mẫu", "Vì sao ăn điểm"], [
+      ["Bonjour à tous, rồi ký tên Mai", "đúng kiểu bài diễn đàn"],
+      ["je vivais, je m'ennuyais / j'ai lu, j'ai fermé", "imparfait và passé composé đúng chỗ"],
+      ["Je n'avais jamais quitté ma région", "một câu plus-que-parfait có lý do"],
+      ["parce que ma mère pleurait", "cảm xúc có giải thích"],
+      ["D'abord, ensuite, finalement, avec le recul", "các câu nối nhau"],
+    ]),
+    luuY("Trước khi nộp", "Đã kể đủ một chuyện <strong>và</strong> nói cảm nhận chưa? Thiếu một vế là mất điểm ở Réalisation de la tâche.", "Mỗi đoạn có xuống dòng chưa?", "Có ít nhất một câu với <em>avais</em> hoặc <em>étais</em> + phân từ chưa?"),
+  ],
+
+  "b1-cd1-kiem-tra": [
+    doan("<p>24 câu máy chấm (từ vựng, ngữ pháp, đọc) và một bài viết ngắn. Đạt từ 50% là mở chủ đề sau. Làm một mạch, không giở lại bài học: có vậy kết quả mới cho bạn biết cần ôn gì.</p>"),
+  ],
+
+  "b1-cd1-tu-danh-gia": [
+    doan("<p>Bạn làm được tới đâu? Chọn mức thật với mình, không ai chấm phần này.</p>"),
+    { loai: "tuDanhGia", muc: [
+      ["Je peux décrire mon caractère avec un exemple pour chaque trait.", "Tôi tả được tính cách của mình, mỗi nét kèm một ví dụ."],
+      ["Je peux raconter un tournant de ma vie : avant, pendant, après.", "Tôi kể được một bước ngoặt: trước đó, lúc đó, sau đó."],
+      ["Je peux choisir entre le passé composé et l'imparfait dans un long récit.", "Tôi chọn được giữa passé composé và imparfait trong bài kể dài."],
+      ["Je peux utiliser le plus-que-parfait pour parler d'un fait antérieur.", "Tôi dùng được plus-que-parfait cho việc xảy ra trước."],
+      ["Je peux dire ce que j'ai ressenti et expliquer pourquoi.", "Tôi nói được mình đã cảm thấy gì và vì sao."],
+      ["Je peux poser des questions avec inversion et répondre avec « si ».", "Tôi đặt được câu hỏi đảo ngữ và biết trả lời bằng « si »."],
+      ["Je peux donner mon opinion avec une raison et un exemple.", "Tôi nêu được ý kiến kèm một lý do và một ví dụ."],
+      ["Je peux parler de moi pendant deux minutes : présent, passé, projets.", "Tôi nói được về mình trong hai phút: hiện tại, quá khứ, dự định."],
+    ].map(([fr, vi], i) => ({ ma: `m${i + 1}`, fr, vi })) },
+  ],
+
+  "b1-cd1-tong-ket": [
+    { loai: "tomTat", muc: [
+      { ten: "Tính cách", y: [["J'ai confiance en moi.", "en toi, en lui, en elle"], ["J'ai du mal à dire non.", "thấy khó làm gì"]] },
+      { ten: "Bước ngoặt", y: [["J'ai pris une décision.", "prendre, không phải faire"], ["Ça a été un tournant.", "một bước ngoặt"]] },
+      { ten: "Thành công, thất bại", y: [["J'ai réussi à le convaincre.", "réussir à + nguyên mẫu"], ["grâce à toi, à cause du bruit", "nhờ, tại"]] },
+      { ten: "Cảm xúc", y: [["J'ai ressenti de la colère.", "ressentir + danh từ"], ["Je regrette d'avoir menti.", "regretter d'avoir, d'être"]] },
+      { ten: "Hiện tại", y: [["Je vis ici depuis 2018.", "còn tiếp diễn"], ["J'ai commencé il y a deux ans.", "mốc đã qua"]] },
+      { ten: "Kể chuyện", y: [["Je rentrais quand j'ai entendu un cri.", "khung cảnh, rồi sự việc"], ["Le train était déjà parti.", "việc xảy ra trước"]] },
+      { ten: "Câu hỏi", y: [["Pourquoi Paul a-t-il refusé ?", "danh từ, rồi đại từ sau động từ"], ["Tu ne viens pas ? Si !", "đáp câu hỏi phủ định"]] },
+      { ten: "Lập luận", y: [["À mon avis..., car... Par exemple...", "ý kiến, lý do, ví dụ"]] },
+      { ten: "Nói phần 1", y: [["présent, passé, projets", "2 đến 3 phút, mỗi ý có lý do"]] },
+    ] },
+  ],
+};

@@ -670,6 +670,7 @@ import { MungXongA1 } from "./screens/giaoTrinh/ChungNhanA1.jsx";
 import { GIAO_TRINH_A1 } from "./content/giaoTrinh/a1/index.js";
 import { NoiDungGT } from "./screens/giaoTrinh/KhoiGiaoTrinh.jsx";
 import { GIAO_TRINH_A2, moiBai as moiBaiA2 } from "./content/giaoTrinh/a2/index.js";
+import { GIAO_TRINH_B1, moiBai as moiBaiB1 } from "./content/giaoTrinh/b1/index.js";
 import { locKhoiTheoBan } from "./shared/locBan.js";
 import { CapGT } from "./screens/giaoTrinh/capGT.js";
 import { KHOI_CD1 } from "./content/giaoTrinh/a1/docCd1.js";
@@ -1747,7 +1748,7 @@ function BaiDocThu() {
   const [ma, setMa] = useState(() => new URLSearchParams(window.location.search).get("bai") || "a1-cd2-tv-vat-nuoi");
   const [jr, setJr] = useState(false);
   const cd = Number(ma.slice(5, 6));
-  const a2 = ma.startsWith("a2-") ? moiBaiA2().find((b) => b.ma === ma) : null, dt = jr ? "JR" : "TP";
+  const a2 = ma.startsWith("a2-") ? moiBaiA2().find((b) => b.ma === ma) : ma.startsWith("b1-") ? moiBaiB1().find((b) => b.ma === ma) : null, dt = jr ? "JR" : "TP";
   const khoi = a2 ? locKhoiTheoBan(a2.khoi.filter((k) => !k.doiTuong || k.doiTuong === dt), dt).khoi : KHOI_KT2[ma] || KHOI_KT3[ma] || ({ 1: KHOI_CD1, 2: KHOI_CD2, 3: KHOI_CD3, 4: KHOI_CD4, 5: KHOI_CD5, 6: KHOI_CD6, 7: KHOI_CD7, 8: KHOI_CD8, 9: KHOI_CD9 })[cd]?.[ma] || [];
   const ds = [
     ["a1-cd2-tv-vat-nuoi", "TV vật nuôi"], ["a1-cd4-tv-rau-qua", "TV rau quả"],
@@ -1765,13 +1766,13 @@ function BaiDocThu() {
       </div>
       {/* 27/12: mọi bài Giáo trình A2 trong một danh sách; ?bai=a2-cd1-np-tinh-tu mở thẳng một bài. */}
       <div className="mb-3 flex flex-wrap items-center gap-3 text-sm font-bold text-ink">
-        <label className="flex items-center gap-1.5">Bài A2 <select className="w-56 min-w-0" value={a2 ? ma : ""} onChange={(e) => setMa(e.target.value || "a1-cd2-tv-vat-nuoi")}>
+        <label className="flex items-center gap-1.5">Bài A2, B1 <select className="w-56 min-w-0" value={a2 ? ma : ""} onChange={(e) => setMa(e.target.value || "a1-cd2-tv-vat-nuoi")}>
           <option value="">(đang xem A1)</option>
-          {moiBaiA2().filter((b) => b.khoi.length).map((b) => <option key={b.ma} value={b.ma}>{b.ma} {b.ten}</option>)}
+          {[...moiBaiA2(), ...moiBaiB1()].filter((b) => b.khoi.length).map((b) => <option key={b.ma} value={b.ma}>{b.ma} {b.ten}</option>)}
         </select></label>
         <label className="flex items-center gap-1.5"><input type="checkbox" checked={jr} onChange={(e) => setJr(e.target.checked)} /> Junior</label>
       </div>
-      <CapGT.Provider value={a2 ? "A2" : "A1"}><div className="grid gap-4"><NoiDungGT key={ma + dt} khoi={khoi} ma={ma} tuVung={/-tv-/.test(ma)} /></div></CapGT.Provider>
+      <CapGT.Provider value={a2 ? ma.slice(0, 2).toUpperCase() : "A1"}><div className="grid gap-4"><NoiDungGT key={ma + dt} khoi={khoi} ma={ma} tuVung={/-tv-/.test(ma)} /></div></CapGT.Provider>
     </div>
   );
 }
@@ -1798,6 +1799,30 @@ function GiaoTrinhA2Thu() {
         <label className="flex items-center gap-1.5"><input type="checkbox" checked={nhap} onChange={(e) => setNhap(e.target.checked)} /> Chủ đề 3 trở đi còn nháp</label>
       </div>
       <GiaoTrinhA1 key={kieu + dt + vip + nhap} gt={GIAO_TRINH_A2} exercises={nhap ? BT_GT_A2.filter((e) => /^gta2(p0|cd[12])/.test(e.id)) : BT_GT_A2} hist={kieu === "chua" ? {} : { gta2p0xl: { best: 14, max: 40, tries: 1, at: 1 }, gta2p01: { best: 5, max: 5, tries: 1, at: 1 }, gta2p02: { best: 5, max: 5, tries: 1, at: 1 } }} biKhoa={() => false} laVip={vip} onMoBai={() => alert("Mở bài tập")} onMoCap={(c) => alert(`Mở giáo trình ${c}`)} duLieu={du} />
+    </div>
+  );
+}
+
+/* Giáo trình B1 (28/12): như A2 ở trên, hộp gợi ý ôn A2. */
+const BT_GT_B1 = moiBaiB1().flatMap((b) => (Array.isArray(b.baiTap) ? b.baiTap : [...b.baiTap.TP, ...b.baiTap.JR])).map((id) => ({ id, level: "B1", title: `Bài tập ${id}`, questions: [{}, {}, {}] }));
+function GiaoTrinhB1Thu() {
+  const [kieu, setKieu] = useState("dang");
+  const [jr, setJr] = useState(false);
+  const [vip, setVip] = useState(false);
+  const p0 = GIAO_TRINH_B1.phan0.bai.map((b) => b.ma), dt = jr ? "JR" : "TP";
+  const du = {
+    chua: { hocVien: null, daDoc: new Set(), tuDanhGia: {} },
+    dang: { hocVien: { doi_tuong: dt, bat_dau_tu: "b1-cd1" }, daDoc: new Set(p0), tuDanhGia: {}, nenA1: 10 },
+    yeu: { hocVien: { doi_tuong: dt, bat_dau_tu: "b1-cd1" }, daDoc: new Set(p0), tuDanhGia: {}, nenA1: 5 },
+  }[kieu];
+  return (
+    <div className="mx-auto max-w-5xl p-4">
+      <div className="mb-4 flex flex-wrap gap-3 text-sm font-bold text-ink">
+        {[["chua", "Chưa chọn bản"], ["dang", "Đang học Chủ đề 1"], ["yeu", "Hổng nền A2"]].map(([k, ten]) => <label key={k} className="flex items-center gap-1.5"><input type="radio" checked={kieu === k} onChange={() => { try { sessionStorage.removeItem("mcf-gt-b1"); } catch { /* bỏ qua */ } setKieu(k); }} /> {ten}</label>)}
+        <label className="flex items-center gap-1.5"><input type="checkbox" checked={jr} onChange={(e) => setJr(e.target.checked)} /> Junior</label>
+        <label className="flex items-center gap-1.5"><input type="checkbox" checked={vip} onChange={(e) => setVip(e.target.checked)} /> VIP</label>
+      </div>
+      <GiaoTrinhA1 key={kieu + dt + vip} gt={GIAO_TRINH_B1} exercises={BT_GT_B1} hist={kieu === "chua" ? {} : { gtb1p0xl: { best: 14, max: 40, tries: 1, at: 1 }, gtb1p01: { best: 5, max: 5, tries: 1, at: 1 }, gtb1p02: { best: 5, max: 5, tries: 1, at: 1 } }} biKhoa={() => false} laVip={vip} onMoBai={() => alert("Mở bài tập")} onMoCap={(c) => alert(`Mở giáo trình ${c}`)} duLieu={du} />
     </div>
   );
 }
@@ -1955,6 +1980,7 @@ function Preview() {
     ["/etudiant/luyen-cap", "Luyện tập theo trình độ"],
     ["/etudiant/giao-trinh-a1", "Giáo trình DELF A1"],
     ["/etudiant/giao-trinh-a2", "Giáo trình DELF A2"],
+    ["/etudiant/giao-trinh-b1", "Giáo trình DELF B1"],
     ["/etudiant/gt-bai-doc", "Giáo trình: phần đọc của bài"],
     ["/admin/theo-doi-thu", "Giáo viên: theo dõi học sinh (31 HS)"],
     ["/admin/soan-bai-thu", "Giáo viên: soạn bài (Builder)"],
@@ -2157,6 +2183,7 @@ function Preview() {
           <Route path="/etudiant/luyen-cap" element={<><Controls /><LuyenCapThu /></>} />
           <Route path="/etudiant/giao-trinh-a1" element={<><Controls /><GiaoTrinhThu /></>} />
           <Route path="/etudiant/giao-trinh-a2" element={<><Controls /><GiaoTrinhA2Thu /></>} />
+          <Route path="/etudiant/giao-trinh-b1" element={<><Controls /><GiaoTrinhB1Thu /></>} />
           <Route path="/etudiant/gt-bai-doc" element={<><Controls /><BaiDocThu /></>} />
           <Route path="/admin/chon-doan" element={<><Controls /><ChonDoanThu /></>} />
           <Route path="/etudiant/ngu-phap" element={<><Controls /><NguPhap /></>} />
