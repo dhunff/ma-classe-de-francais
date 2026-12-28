@@ -8,7 +8,7 @@ export const KHOI_KT2 = {
   "a2-c2-kiem-tra": [
     doan("<p>Bài kiểm tra gom cả <strong>Chủ đề 4, 5, 6</strong> theo đúng dạng đề DELF A2. Cách làm giống Kiểm tra giữa chặng 1, nhưng bài đọc và bài nghe có nhiều chi tiết dễ nhầm hơn.</p>"),
     bang(["Phần", "Thời gian", "Bạn làm gì"], [
-      ["1. Nghe", "khoảng 20 phút", "Ba bài chọn A, B, C, rồi ghép bốn hội thoại với sáu tình huống. Mọi tài liệu được đọc hai lần."],
+      ["1. Nghe", "khoảng 12 phút", "Ba bài chọn A, B, C, rồi ghép bốn hội thoại với sáu tình huống. Mọi tài liệu được đọc hai lần."],
       ["2. Đọc", "30 phút", "Ghép tin rao với người, đọc một bức thư, một bản chỉ dẫn và một bài báo ngắn."],
       ["3. Viết", "45 phút", "Hai bài, mỗi bài ít nhất 60 từ."],
       ["4. Nói", "khoảng 8 phút", "Ghi âm ba phần: tự giới thiệu, nói một mình về đề bốc được, đóng vai với giám khảo."],
