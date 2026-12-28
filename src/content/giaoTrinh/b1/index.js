@@ -8,12 +8,14 @@
 import { KHOI_P0 } from "./docP0.js";
 import { KHOI_CD1 } from "./docCd1.js";
 import { KHOI_CD1_KY_NANG } from "./docCd1KyNang.js";
+import { KHOI_CD2 } from "./docCd2.js";
+import { KHOI_CD2_KY_NANG } from "./docCd2KyNang.js";
 import { BAI_TAP_B1 } from "./baiTapB1.js";
 
 /* Cờ phát hành đặt ở ../phatHanh.js. Tắt thì học sinh thấy cây kỹ năng B1 như cũ. */
 export { MO_GIAO_TRINH_B1 } from "../phatHanh.js";
 
-const KHOI = { ...KHOI_P0, ...KHOI_CD1, ...KHOI_CD1_KY_NANG };
+const KHOI = { ...KHOI_P0, ...KHOI_CD1, ...KHOI_CD1_KY_NANG, ...KHOI_CD2, ...KHOI_CD2_KY_NANG };
 const b = (ma, nhom, ten, them = {}) => ({ ma, nhom, ten, khoi: KHOI[ma] || [], baiTap: BAI_TAP_B1[ma] || [], doiTuong: null, ...them });
 const kiemTraChang = (n) => b(`b1-c${n}-kiem-tra`, "tongKet", `Kiểm tra giữa chặng ${n}`, { loai: "kiemTra", nguongDat: 0.5, nguongKyNang: 0.2, soKyNang: 4 });
 const chuaSoan = (n, ten, tenVi) => ({ ma: `b1-cd${n}`, ten, tenVi, bai: [] });
@@ -45,6 +47,33 @@ const CD1 = {
   ],
 };
 
+const CD2 = {
+  ma: "b1-cd2", ten: "Vivre ensemble", tenVi: "Sống cùng nhau",
+  bai: [
+    b("b1-cd2-tv-gia-dinh", "hoc", "Gia đình và những mối gắn bó"),
+    b("b1-cd2-tv-hang-xom", "hoc", "Hàng xóm láng giềng"),
+    b("b1-cd2-tv-viec-nha", "hoc", "Chia việc nhà"),
+    b("b1-cd2-tv-hoa-giai", "hoc", "Bất đồng và hoà giải"),
+    b("b1-cd2-tv-o-ghep", "hoc", "Ở ghép và thuê nhà", { doiTuong: "TP" }),
+    b("b1-cd2-tv-chung-cu", "hoc", "Cuộc sống trong chung cư", { doiTuong: "TP" }),
+    b("b1-cd2-tv-cha-me", "hoc", "Cha mẹ và anh chị em", { doiTuong: "JR" }),
+    b("b1-cd2-tv-noi-quy", "hoc", "Nội quy và chung sống ở trường", { doiTuong: "JR" }),
+    b("b1-cd2-np-cod-coi", "hoc", "Đại từ COD và COI"),
+    b("b1-cd2-np-en-y", "hoc", "en, y và đại từ trung tính"),
+    b("b1-cd2-np-menh-lenh", "hoc", "Đại từ trong câu mệnh lệnh"),
+    b("b1-cd2-np-conditionnel", "hoc", "Conditionnel để nhờ, khuyên và đề nghị"),
+    b("b1-cd2-lap-luan", "hoc", "Nói và viết có lập luận: đề nghị và nhượng bộ"),
+    b("b1-cd2-giao-tiep", "hoc", "Giao tiếp: hội thoại, mẫu câu, đóng vai"),
+    b("b1-cd2-ngu-am", "hoc", "Ngữ âm và chính tả"),
+    b("b1-cd2-doc-hieu", "hoc", "Đọc hiểu theo chủ đề"),
+    b("b1-cd2-de-noi-2", "luyenDe", "Nói phần 2: Exercice en interaction"),
+    b("b1-cd2-de-nghe-1", "luyenDe", "Nghe bài 1: hội thoại đời thường"),
+    b("b1-cd2-kiem-tra", "tongKet", "Bài kiểm tra cuối chủ đề", { loai: "kiemTra", nguongDat: 0.5 }),
+    b("b1-cd2-tu-danh-gia", "tongKet", "Tự đánh giá"),
+    b("b1-cd2-tong-ket", "tongKet", "Phiếu tổng kết"),
+  ],
+};
+
 export const GIAO_TRINH_B1 = {
   cap: "B1",
   choXuatBan: true, // bài tập còn nháp thì bài học hiện « Đang soạn » (tienTrinhGiaoTrinh.js)
@@ -62,7 +91,7 @@ export const GIAO_TRINH_B1 = {
   },
   chang: [
     { ma: "b1-c1", ten: "Chặng 1", tenVi: "Kể lại và xử lý tình huống", kiemTra: kiemTraChang(1),
-      chuDe: [CD1, chuaSoan(2, "Vivre ensemble", "Sống cùng nhau"), chuaSoan(3, "Voyager autrement", "Du lịch kiểu khác")] },
+      chuDe: [CD1, CD2, chuaSoan(3, "Voyager autrement", "Du lịch kiểu khác")] },
     { ma: "b1-c2", ten: "Chặng 2", tenVi: "Nêu ý kiến", kiemTra: kiemTraChang(2),
       chuDe: [chuaSoan(4, "Études et travail", "Học tập và công việc"), chuaSoan(5, "Santé et bien-être", "Sức khoẻ và cân bằng"), chuaSoan(6, "Médias et numérique", "Truyền thông và công nghệ số")] },
     { ma: "b1-c3", ten: "Chặng 3", tenVi: "Lập luận", kiemTra: kiemTraChang(3),

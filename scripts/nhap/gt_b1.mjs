@@ -10,6 +10,7 @@ import { toRows } from "../../src/shared/exerciseMap.js";
 import { themBienThe } from "./bienTheGT.mjs";
 import p0 from "./gtB1/p0.mjs";
 import cd1 from "./gtB1/cd1.mjs";
+import cd2 from "./gtB1/cd2.mjs";
 import { DONG_VAI } from "./gtB1/dongVai.mjs";
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -41,7 +42,7 @@ const g = (prompt, items, choix, dap) => {
 
 const BAI = [];
 const them = (b) => { exId = b.id; soCau = 0; BAI.push({ ...b, questions: b.cau() }); };
-for (const nap of [p0, cd1]) nap({ them, q, d, v, g });
+for (const nap of [p0, cd1, cd2]) nap({ them, q, d, v, g });
 export { BAI };
 
 const KHUNG = await import("../../src/content/giaoTrinh/b1/index.js");
