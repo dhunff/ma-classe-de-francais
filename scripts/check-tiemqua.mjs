@@ -51,7 +51,7 @@ const thu = [...tu328.matchAll(/revoke all on function ([\s\S]*?)\s+from public,
 const capQ = [...cac.filter(([n]) => n >= 328 && !(n >= 330 && n <= 335)).map(([, s]) => s).join("\n").matchAll(/grant execute on function ([\s\S]*?) to ([^;]*);/g)];
 const moi = [...tu328.matchAll(/create function public\.(\w+)\(/g)].map((m) => m[1]).filter((h) => h !== "xp_cap_bac");
 for (const h of moi) ca(`${h} thu quyền`, thu.includes(`public.${h}(`));
-ca("hàm nội bộ không mở cho trình duyệt", !capQ.some((m) => /public\._|cong_xp|ai_dung|ai_hoan/.test(m[1]) || /anon/.test(m[2])));
+ca("hàm nội bộ không mở cho trình duyệt", !capQ.some((m) => /public\._|cong_xp|ai_dung|ai_hoan/.test(m[1]) || (/anon/.test(m[2]) && m[1].trim() !== "public.cau_nhe(text)")));   // cau_nhe (362): danh sách mã câu, khách cũng đọc
 
 /* 5. Trình duyệt */
 const hub = boJs(doc("src/PracticeHub.jsx")), the = boJs(doc("src/screens/practice/ExerciseCard.jsx"));

@@ -229,6 +229,18 @@ const CA_GRILLE = [
   }
 }
 
+/* Khách mở Luyện thi phải có câu hỏi (362). Trần của vai anon là 3 giây; 30/12 truy vấn cũ vượt trần nên bài nào cũng
+   0 câu mà không ai biết. Mỗi câu chỉ được mang đúng ba thứ: mã, thứ tự, loại. */
+{
+  const luc = Date.now();
+  const { status, body } = await rpc("cau_nhe", { p_store: "practice" });
+  const cau = status === 200 && body ? Object.values(body).flat() : [];
+  ket(cau.length > 1000, "khách đọc được danh sách câu của kho luyện tập (362)",
+    `HTTP ${status} · ${cau.length} câu sau ${Date.now() - luc} ms · ${body?.message ?? ""}`);
+  ket(cau.length > 0 && cau.every((c) => c.length === 3 && typeof c[0] === "string" && typeof c[2] === "string"),
+    "cau_nhe chỉ trả mã, thứ tự, loại câu");
+}
+
 /* Bài làm và lượt thi là dữ liệu RIÊNG của từng học sinh. RLS lọc theo
    `auth.uid()`, nên khoá anon phải nhận về MẢNG RỖNG — không phải lỗi, mà là
    không có dòng nào thuộc về "không ai".

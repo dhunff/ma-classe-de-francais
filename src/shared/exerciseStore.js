@@ -88,6 +88,17 @@ async function docDuLieuAn(ids, rows) {
   return { dapAn, neo, loiGiai };
 }
 
+/* Câu hỏi bản nhẹ qua `cau_nhe` (362): máy chủ xét quyền một lần cho mỗi BÀI. Đọc thẳng bảng thì xét từng CÂU, vượt
+   trần 3 giây của khách nên bài hiện 0 câu (30/12). Trả null khi hỏng hoặc máy chủ chưa có 362: đi đường cũ. */
+async function docCauNhe(store) {
+  const { data, error } = await supabase.rpc("cau_nhe", { p_store: store });
+  if (error || !data || typeof data !== "object" || Array.isArray(data)) {
+    if (error) console.warn("[exercises] cau_nhe hỏng, đọc thẳng bảng:", error.message);
+    return null;
+  }
+  return Object.entries(data).flatMap(([exercise_id, ds]) => ds.map(([id, ord, type]) => ({ id, exercise_id, ord, type })));
+}
+
 /* `nhe` (10/12, chủ dự án: « vẫn chậm, làm luôn phần tải câu hỏi khi mở bài »): câu hỏi chỉ về mã, thứ tự,
    loại (đủ để đếm câu, ghi loại bài, xét tường phí vì RLS vẫn giấu câu của bài chưa mua). Mỗi câu mang
    `__nhe`, bài mang `__nhe: true`; mở bài thì gọi `taiCauHoiBai(id)` lấy đủ. KHÔNG dùng cho giáo viên
@@ -109,10 +120,10 @@ export async function loadExercises(store, { nhe = false } = {}) {
      * `explanation` cũng khoá từ 353 (nhiều lời giải ghi thẳng đáp án): đừng thêm lại vào danh sách cột. */
     /* Chỉ câu của bài thuộc kho này (10/12): trước đây đọc HẾT bảng questions (5 600 câu, cả thi thử)
        cho mọi kho. `exercises!inner(store)` lọc ở máy chủ; khoá `exercises` thừa trên mỗi dòng bị bỏ qua. */
-    layHet((o) => supabase.from("questions")
+    (nhe ? docCauNhe(store) : Promise.resolve(null)).then((rows) => (rows ? { rows, error: null } : layHet((o) => supabase.from("questions")
       .select(nhe ? "id, exercise_id, ord, type, exercises!inner(store)" : "id, exercise_id, ord, type, prompt, payload, competence, point_gram, exercises!inner(store)", o)
       .eq("exercises.store", store)
-      .order("ord", { ascending: true }).order("id", { ascending: true })),
+      .order("ord", { ascending: true }).order("id", { ascending: true })))),
   ]);
   if (exRes.error) return [];
 
@@ -122,7 +133,9 @@ export async function loadExercises(store, { nhe = false } = {}) {
   if (nhe) {
     for (const r of rows) r.payload = { __nhe: true };
     /* Bản nhẹ là của học sinh, khách, giáo viên đối tác: bài của giáo trình chưa phát hành không ra ngoài. */
-    return fromRows(exRes.rows, rows).filter((e) => !giaoTrinhChuaMo(e.giaoTrinh)).map((e) => ({ ...e, __nhe: true }));
+    const ds = fromRows(exRes.rows, rows).filter((e) => !giaoTrinhChuaMo(e.giaoTrinh)).map((e) => ({ ...e, __nhe: true }));
+    if (qRes.error) ds.hong = true;   // loadPracticeNhe không nhớ lại lần tải hỏng
+    return ds;
   }
 
   /* ── Quản trị phải nhận đủ đáp án, neo, lời giải ──
@@ -187,7 +200,7 @@ export async function loadPracticeNhe({ moi = false } = {}) {
   if (!moi && nhoNhe && nhoNhe.ai === ai && Date.now() - nhoNhe.luc < NHO_NHE_MS) return nhoNhe.hua;
   const hua = loadExercises("practice", { nhe: true });
   nhoNhe = { ai, luc: Date.now(), hua };
-  hua.then((ds) => { if (!ds?.length && nhoNhe?.hua === hua) nhoNhe = null; }, () => { if (nhoNhe?.hua === hua) nhoNhe = null; });
+  hua.then((ds) => { if ((!ds?.length || ds.hong) && nhoNhe?.hua === hua) nhoNhe = null; }, () => { if (nhoNhe?.hua === hua) nhoNhe = null; });
   return hua;
 }
 
