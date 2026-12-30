@@ -475,7 +475,7 @@ const TK_HS = ["Lê Tuệ", "Trâm Ngọc", "Nguyễn Linh", "Đào Ngân", "Kh�
 const luiNgay = (n) => new Date(Date.now() + n * 86400000).toISOString();
 const HS_QT_THU = {
   vip: TK_HS.map((h, i) => ({ ...h, display_name: null, vip_den: i % 4 === 0 ? luiNgay(i * 3 + 2) : i % 7 === 3 ? luiNgay(-9) : null })),
-  treo: [{ ref: "FT-MAU-3", noi_dung: "tra tien an trua", so_tien: 45000, ly_do: "memo_unrecognised", luc: luiNgay(-0.1), profiles: null }, { ref: "FT-MAU-1", noi_dung: "FRACILE MAU 30D", so_tien: 50000, ly_do: "thieu_tien", luc: luiNgay(-0.2), profiles: { name: "Lê Tuệ" } }, { ref: "FT-MAU-2", noi_dung: "chuyen khoan", so_tien: 99000, ly_do: "khong_co_goi", luc: luiNgay(-1), profiles: null }],
+  treo: [{ ref: "FT-MAU-4", noi_dung: "LMS LETUE BO1A2B", so_tien: 20000, ly_do: "deck_thieu_tien", luc: luiNgay(-0.05), profiles: null }, { ref: "FT-MAU-3", noi_dung: "tra tien an trua", so_tien: 45000, ly_do: "memo_unrecognised", luc: luiNgay(-0.1), profiles: null }, { ref: "FT-MAU-1", noi_dung: "FRACILE MAU 30D", so_tien: 50000, ly_do: "thieu_tien", luc: luiNgay(-0.2), profiles: { name: "Lê Tuệ" } }, { ref: "FT-MAU-2", noi_dung: "chuyen khoan", so_tien: 99000, ly_do: "khong_co_goi", luc: luiNgay(-1), profiles: null }],
   quyen: { premium: [{ id: "pm1", title: "Đề mẫu DELF B2 số 1", level: "B2", price: 49000 }, { id: "pm2", title: "Đề mẫu TCF Canada số 2, tên dài để thử cắt chữ", level: "TCF", price: 59000 }], access: [{ student: "Lê Tuệ", exerciseId: "pm1", status: "PURCHASED" }] },
 };
 const TB_THU = {

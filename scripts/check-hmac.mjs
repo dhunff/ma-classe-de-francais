@@ -153,16 +153,16 @@ await t("không còn nhánh SEPAY_TOKEN", /SEPAY_TOKEN"\)/.test(src), false);
       b.onLoad({ filter: /.*/, namespace: "gia" }, () => ({ contents: "export const createClient = () => globalThis.__sb;" }));
     } }],
   });
-  let xuLy = null, ghi = [], rpc = [], hongGhi = false;
+  let xuLy = null, ghi = [], rpc = [], hongGhi = false, hongHs = false, ketQua = { ok: true };
   const bang = { exercises: [{ id: "bai-abc123", title: "Bài", meta: {} }], profiles: [{ id: "u1", name: "Hung" }], the_bo: [] };
   globalThis.__sb = {
     from: (ten) => {
       const q = { select: () => q, eq: () => q, range: () => q, maybeSingle: async () => ({ data: null, error: null }),
         upsert: async (dong) => { if (ten !== "webhook_diag") { if (hongGhi) return { error: { message: "hỏng" } }; ghi.push([ten, dong]); } return { error: null }; },
-        then: (ok) => ok({ data: bang[ten] ?? [], error: null }) };
+        then: (ok) => ok(hongHs && ten === "profiles" ? { data: null, error: { message: "hỏng" } } : { data: bang[ten] ?? [], error: null }) };
       return q;
     },
-    rpc: async (ten) => { rpc.push(ten); return { data: { ok: true }, error: null }; },
+    rpc: async (ten) => { rpc.push(ten); return { data: ketQua, error: null }; },
   };
   globalThis.Deno = { env: { get: (k) => (k === "SEPAY_HMAC_SECRET" ? SECRET : "x") }, serve: (f) => { xuLy = f; } };
   await import("data:text/javascript;base64," + Buffer.from(outputFiles[0].text).toString("base64"));
@@ -178,7 +178,27 @@ await t("không còn nhánh SEPAY_TOKEN", /SEPAY_TOKEN"\)/.test(src), false);
   await t("nội dung đúng vẫn cấp VIP, không treo", gui({ content: "LMS HUNG VIP1TH" }), [200, [], ["nhan_tien_vip"]]);
   await t("tiền ra → không ghi", gui({ content: "abc", transferType: "out" }), [200, [], []]);
   await t("không có số tiền → không ghi", gui({ content: "abc", transferAmount: 0 }), [200, [], []]);
+
+  /* Mua bộ flashcard: mọi lý do không cấp được đều phải để lại dấu, không im lặng bỏ qua. */
+  const lyDo = (k) => [["thanh_toan_treo", "991", 79000, k]], bo = { content: "LMS HUNG BOCD34" };
+  bang.the_bo = [{ id: "x-1111cd34", ten: "Bộ" }];
+  await t("flashcard đủ điều kiện → cấp, không treo", gui(bo), [200, [], ["mua_bo_the"]]);
+  ketQua = { ok: false, ly_do: "THIEU_TIEN", gia: 99000 };
+  await t("flashcard thiếu tiền → treo", gui(bo), [200, lyDo("deck_thieu_tien"), ["mua_bo_the"]]);
+  ketQua = { ok: false, ly_do: "BO_KHONG_BAN" };
+  await t("flashcard đã ngừng bán → treo", gui(bo), [200, lyDo("deck_bo_khong_ban"), ["mua_bo_the"]]);
+  ketQua = { ok: true };
+  bang.profiles = [{ id: "u1", name: "Hung" }, { id: "u2", name: "Hùng" }];
+  await t("flashcard trùng tên → treo, không cấp ai", gui(bo), [200, lyDo("deck_student_ambiguous"), []]);
+  bang.profiles = [];
+  await t("flashcard không có học viên → treo", gui(bo), [200, lyDo("deck_student_not_found"), []]);
+  hongHs = true;
+  await t("đọc học viên hỏng → báo lỗi để gửi lại, không đổ cho học viên", gui(bo), [500, [], []]);
+  hongHs = false;
+  bang.the_bo.push({ id: "y-2222cd34", ten: "Bộ 2" });
+  await t("hai bộ trùng mã → treo", gui(bo), [200, lyDo("deck_ambiguous"), []]);
   hongGhi = true;
+  await t("flashcard treo mà ghi hỏng → báo lỗi", gui(bo), [500, [], []]);
   await t("ghi hỏng → báo lỗi để SePay gửi lại", gui({ content: "abc" }), [500, [], []]);
 }
 

@@ -94,7 +94,7 @@ export default function TeacherDashboard({ exercises, submissions, accounts, t, 
       {d.treo > 0 && (
         <Link to="/admin/eleves?tab=vip" className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border border-solid border-warn/50 bg-warn-soft px-4 py-2.5 text-sm font-bold text-ink no-underline hover:border-warn">
           <TriangleAlert size={17} aria-hidden className="shrink-0 text-warn" />
-          <span className="min-w-0 flex-1">{tr(`${d.treo} khoản tiền đã về nhưng chưa cấp được VIP`, `${d.treo} paiement(s) reçu(s), VIP non activé`, `${d.treo} payment(s) received, VIP not granted`)}</span>
+          <span className="min-w-0 flex-1">{tr(`${d.treo} khoản tiền đã về nhưng chưa cấp được VIP hoặc flashcard`, `${d.treo} paiement(s) reçu(s), VIP ou flashcards non activés`, `${d.treo} payment(s) received, VIP or flashcards not granted`)}</span>
           <span className="inline-flex items-center gap-1 text-primary">{tr("Xử lý ngay", "Traiter", "Resolve")} <ArrowRight size={15} aria-hidden /></span>
         </Link>
       )}

@@ -9,6 +9,7 @@ import { taiDanhMucGoi, taoDonVip, loiGoiVip } from "../../shared/goiVipMay.js";
 import { TEN_GOI, TEN_GOI_NGAN } from "../../shared/tenGoiVip.js";
 import { goiLop, taiMaThayCo } from "../../shared/kenhLop.js";
 import { maGioiThieu, maThayCo, quenMaGioiThieu, uuDaiMa } from "../../shared/maThayCo.js";
+import { EMAIL_LIEN_HE } from "../../shared/emailLienHe.js";
 import DongCk from "./dongChuyenKhoan.jsx";
 
 /* Bước thanh toán của gói VIP (26/12, chủ dự án « Prompt 3/4 »), dựng trong PaymentModal.
@@ -227,7 +228,7 @@ export default function ThanhToanVip({ ex, student, config, onClose, onUnlocked,
               <div className="mt-3 flex flex-col items-center gap-2">
                 <div className="grid h-52 w-52 place-items-center rounded-2xl border border-solid border-line bg-white p-2">
                   {!qr || qrHong === qr ? (
-                    <p className="m-0 px-2 text-center text-sm text-slate-700">{!qr ? tr("Trang chưa có tài khoản nhận tiền. Hãy nhắn cho giáo viên.", "Aucun compte bancaire n'est configuré. Contactez votre professeur.", "No bank account is set up yet. Contact your teacher.")
+                    <p className="m-0 px-2 text-center text-sm text-slate-700">{!qr ? tr(`Trang chưa có tài khoản nhận tiền. Hãy viết cho ${EMAIL_LIEN_HE}.`, `Aucun compte bancaire n'est configuré. Écrivez à ${EMAIL_LIEN_HE}.`, `No bank account is set up yet. Email ${EMAIL_LIEN_HE}.`)
                       : tr("Chưa tải được mã QR. Bạn chuyển khoản theo thông tin bên cạnh nhé.", "QR indisponible. Utilisez les informations ci-contre.", "QR didn't load. Use the details shown instead.")}</p>
                   ) : dangMa ? <Loader2 size={28} className="mcf-spin text-slate-500" />
                     : <img key={qr} src={qr} onError={() => setQrHong(qr)} width={192} height={192} className="block h-48 w-48 object-contain"
@@ -329,7 +330,11 @@ export default function ThanhToanVip({ ex, student, config, onClose, onUnlocked,
             ) : (cach === "ck" ? !!qr : !!momo.ma) ? (
               <p role="status" className="m-0 flex items-start gap-2.5 rounded-xl bg-primary-soft px-3 py-2 text-sm leading-snug text-ink">
                 <span aria-hidden className="mt-1 h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-primary motion-reduce:animate-none" />
-                <span><b>{tr("Đang chờ thanh toán…", "En attente du paiement…", "Waiting for payment…")}</b> {tr("Hệ thống tự mở khoá trong vài giây sau khi nhận được tiền. Không tự động gia hạn.", "Le déblocage est automatique quelques secondes après réception. Pas de renouvellement automatique.", "It unlocks by itself seconds after the money arrives. No automatic renewal.")}</span>
+                <span><b>{tr("Đang chờ thanh toán…", "En attente du paiement…", "Waiting for payment…")}</b> {tr("Hệ thống tự mở khoá trong vài giây sau khi nhận được tiền. Không tự động gia hạn.", "Le déblocage est automatique quelques secondes après réception. Pas de renouvellement automatique.", "It unlocks by itself seconds after the money arrives. No automatic renewal.")}
+                  {" "}{cach === "ck"
+                    ? tr("Sau vài phút vẫn chưa mở, hãy viết kèm nội dung chuyển khoản cho", "Toujours rien après quelques minutes ? Écrivez, avec le libellé du virement, à", "Still locked after a few minutes? Send the transfer reference to")
+                    : tr("Sau vài phút vẫn chưa mở, hãy viết kèm mã giao dịch MoMo cho", "Toujours rien après quelques minutes ? Écrivez, avec le numéro de transaction MoMo, à", "Still locked after a few minutes? Send the MoMo transaction number to")}{" "}
+                  <a href={`mailto:${EMAIL_LIEN_HE}`} className="font-bold text-primary">{EMAIL_LIEN_HE}</a>.</span>
               </p>
             ) : cach === "momo" ? (
               <p className="m-0 text-sm leading-snug text-soft">{tr("Trang MoMo mở ở thẻ mới. Trả xong, quay lại đây: gói VIP tự mở trong vài giây. Không tự động gia hạn.", "La page MoMo s'ouvre dans un nouvel onglet. Revenez ici ensuite : le VIP s'active en quelques secondes. Pas de renouvellement automatique.", "MoMo opens in a new tab. Come back here after paying: VIP activates within seconds. No automatic renewal.")}</p>

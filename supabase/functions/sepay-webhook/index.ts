@@ -183,14 +183,14 @@ Deno.serve(async (req) => {
   /* Tiền vào mà không nhận ra nội dung (30/12): để lại ở thanh_toan_treo cho quản trị xem, KHÔNG cấp gì. Tài khoản
      cũng nhận tiền ngoài FRACILE, nên nhãn chỉ nói « chưa nhận ra nội dung ». Ghi hỏng thì trả 500 để SePay gửi lại:
      trả 200 lúc này là mất dấu khoản tiền. */
-  const khongNhanRa = async (them: Record<string, unknown>) => {
+  const deLai = async (lyDo: string, them: Record<string, unknown>) => {
     if (amount > 0) {
-      const { error } = await treo("memo_unrecognised");
+      const { error } = await treo(lyDo);
       if (error) return json(500, { error: "hold_write_failed", detail: error.message });
     }
-    return json(200, { auth: cach, ignored: "memo_unrecognised", ...them });
+    return json(200, { auth: cach, ignored: lyDo, ...them });
   };
-  if (!parsed) return await khongNhanRa({ content });
+  if (!parsed) return await deLai("memo_unrecognised", { content });
 
   /* Ghi lại công thức ký đã khớp — xem migration 034.
    *
@@ -247,19 +247,20 @@ Deno.serve(async (req) => {
   /* ── BỘ FLASHCARD TRẢ PHÍ (10/10, migration 130) ──
      Nội dung `LMS <tên> BO<4 ký tự cuối id bộ>`. Giá đọc ở máy chủ; mua_bo_the
      tự từ chối khi thiếu tiền và bỏ qua giao dịch đã xử lý (ref duy nhất).
-     Không khớp bộ nào thì rơi xuống nhánh bài tập như cũ. */
+     Không khớp bộ nào thì rơi xuống nhánh bài tập như cũ. Không cấp được thì để lại ở thanh_toan_treo (30/12). */
   if (parsed.exSuffix.startsWith("BO")) {
     const { data: bos, error: boErr } = await supabase.from("the_bo").select("id, ten").eq("tra_phi", true);
     if (boErr) return json(500, { error: "deck_read_failed", detail: boErr.message });
     const khopBo = (bos ?? []).filter((b: any) => normalize(String(b.id)).slice(-4) === parsed.exSuffix.slice(2));
-    if (khopBo.length > 1) return json(200, { auth: cach, ignored: "deck_ambiguous", memo: parsed });
+    if (khopBo.length > 1) return await deLai("deck_ambiguous", { memo: parsed });
     if (khopBo.length === 1) {
-      const { data: ps } = await supabase.from("profiles").select("id, name").eq("role", "eleve");
+      const { data: ps, error: hsErr } = await supabase.from("profiles").select("id, name").eq("role", "eleve");
+      if (hsErr) return json(500, { error: "profiles_read_failed", detail: hsErr.message });
       const hop = (ps ?? []).filter((p: any) => normalize(String(p.name ?? "")).slice(0, 12) === parsed.student);
-      if (hop.length !== 1) return json(200, { auth: cach, ignored: hop.length ? "deck_student_ambiguous" : "student_not_found", memo: parsed });
+      if (hop.length !== 1) return await deLai(hop.length ? "deck_student_ambiguous" : "deck_student_not_found", { memo: parsed });
       const { data: kq, error: muaErr } = await supabase.rpc("mua_bo_the", { p_bo: khopBo[0].id, p_user: hop[0].id, p_ref: ref, p_so_tien: amount });
       if (muaErr) return json(500, { error: "deck_write_failed", detail: muaErr.message });
-      if (!kq?.ok) return json(200, { auth: cach, ignored: String(kq?.ly_do ?? "deck_rejected").toLowerCase(), amount, price: kq?.gia });
+      if (!kq?.ok) return await deLai(`deck_${String(kq?.ly_do ?? "rejected").toLowerCase()}`, { amount, price: kq?.gia });
       return json(200, { ok: true, auth: cach, deck: khopBo[0].ten, student: hop[0].name, amount, duplicate: !!kq?.trung });
     }
   }
@@ -301,7 +302,7 @@ Deno.serve(async (req) => {
   }
   const row: any = khop[0];
   /* Gõ sai mã gói (« VIP1T ») bị đọc thành mã bài và rơi vào đây. */
-  if (!row) return await khongNhanRa({ memo: parsed });
+  if (!row) return await deLai("memo_unrecognised", { memo: parsed });
 
   const exercise = { id: row.id, title: row.title, ...(row.meta ?? {}) };
 

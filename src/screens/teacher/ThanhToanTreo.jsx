@@ -13,6 +13,13 @@ const LY_DO = () => ({
   student_not_found: tr("Không tìm thấy học sinh", "Élève introuvable", "Student not found"),
   memo_unrecognised: tr("Chưa nhận ra nội dung, có thể không phải tiền mua VIP", "Libellé non reconnu, peut-être sans lien avec le VIP", "Reference not recognised, may not be a VIP payment"),
   vip_student_ambiguous: tr("Nhiều học sinh trùng tên", "Plusieurs élèves du même nom", "Several students share this name"),
+  /* Mua bộ flashcard (30/12): mở quyền bộ thẻ cho học sinh ở trang soạn Flashcard. */
+  deck_thieu_tien: tr("Bộ flashcard: thiếu tiền so với giá", "Flashcards : montant insuffisant", "Flashcards: amount too low"),
+  deck_bo_khong_ban: tr("Bộ flashcard: bộ này không còn bán", "Flashcards : ce lot n'est plus en vente", "Flashcards: this deck is no longer sold"),
+  deck_student_ambiguous: tr("Bộ flashcard: nhiều học sinh trùng tên", "Flashcards : plusieurs élèves du même nom", "Flashcards: several students share this name"),
+  deck_student_not_found: tr("Bộ flashcard: không tìm thấy học sinh", "Flashcards : élève introuvable", "Flashcards: student not found"),
+  deck_ambiguous: tr("Bộ flashcard: hai bộ trùng mã", "Flashcards : deux lots ont le même code", "Flashcards: two decks share this code"),
+  deck_rejected: tr("Bộ flashcard: chưa mở được", "Flashcards : accès non ouvert", "Flashcards: access not granted"),
 });
 
 export default function ThanhToanTreo({ thu, onDoi }) {
@@ -30,7 +37,7 @@ export default function ThanhToanTreo({ thu, onDoi }) {
   };
   return (
     <div className="mb-3 rounded-2xl bg-warn-soft p-3.5">
-      <h3 className="m-0 text-sm font-extrabold text-ink">{tr("Tiền đã về nhưng chưa cấp được VIP", "Paiements reçus, VIP non activé", "Payments received, VIP not granted")}</h3>
+      <h3 className="m-0 text-sm font-extrabold text-ink">{tr("Tiền đã về nhưng chưa cấp được VIP hoặc flashcard", "Paiements reçus, VIP ou flashcards non activés", "Payments received, VIP or flashcards not granted")}</h3>
       {loi && <p role="alert" className="m-0 mt-2 text-sm font-semibold text-danger">{loi}</p>}
       <ul className="m-0 mt-2 list-none p-0">
         {ds.map((d) => (
