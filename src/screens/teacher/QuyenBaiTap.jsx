@@ -110,10 +110,12 @@ export default function QuyenBaiTap({ accounts, exercises, thu }) {
     if (tuMua(rec)) return;
     if (await doi(ten, ex, !rec)) await docLai();
   };
+  /* Em vừa được cấp riêng bằng nút ở dòng thì thôi tính vào lô. */
+  const canCap = bai ? [...tick].filter((ten) => !accessRecord(access, ten, bai.id)) : [];
   /* Hỏng giữa chừng thì dừng, và những em chưa được cấp vẫn còn tick để bấm lại. */
   const capNhom = async () => {
     if (!bai || lo) return;
-    const ds = [...tick].filter((ten) => !accessRecord(access, ten, bai.id));
+    const ds = canCap;
     let xong = 0;
     for (const ten of ds) {
       setLo({ xong, tong: ds.length });
@@ -163,7 +165,7 @@ export default function QuyenBaiTap({ accounts, exercises, thu }) {
         </div>
         <div role="tablist" className="inline-flex gap-1 rounded-full bg-surface2 p-1">
           {[["bai", tr("Theo bài", "Par exercice", "By exercise"), BookOpen], ["hs", tr("Theo học sinh", "Par élève", "By student"), User]].map(([k, n, I]) => (
-            <button key={k} type="button" role="tab" aria-selected={che === k} onClick={() => { setChe(k); setTimTrai(""); setTick(new Set()); }}
+            <button key={k} type="button" role="tab" aria-selected={che === k} disabled={!!lo} onClick={() => { setChe(k); setTimTrai(""); setTick(new Set()); }}
               className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border-0 px-3 font-sans text-xs font-bold ${che === k ? "bg-surface text-ink shadow-sm" : "bg-transparent text-soft"}`}><I size={13} /> {n}</button>
           ))}
         </div>
@@ -186,7 +188,7 @@ export default function QuyenBaiTap({ accounts, exercises, thu }) {
               {premium === undefined && <li className="p-2 text-sm text-soft">{tr("Đang tải…", "Chargement…", "Loading…")}</li>}
               {che === "bai" ? dsTrai.map((e) => (
                 <li key={e.id}>
-                  <button type="button" onClick={() => { setBaiId(e.id); setTick(new Set()); }}
+                  <button type="button" disabled={!!lo} onClick={() => { setBaiId(e.id); setTick(new Set()); }}
                     className={`w-full cursor-pointer rounded-xl border border-solid px-3 py-2.5 text-left font-sans ${baiId === e.id ? "border-primary bg-primary-soft" : "border-line bg-surface hover:border-primary"}`}>
                     <span className="block truncate text-sm font-bold text-ink">{e.title}</span>
                     <span className="mt-0.5 block text-xs text-soft">{e.level ? `${e.level} · ` : ""}{fmtPrice(e.price)} · {soQuyen(e.id)} {tr("em có quyền", "élève(s) avec accès", "student(s) with access")}</span>
@@ -228,9 +230,9 @@ export default function QuyenBaiTap({ accounts, exercises, thu }) {
                       <ListChecks size={14} /> {daChonHet ? tr("Bỏ chọn", "Désélectionner", "Clear") : tr("Chọn tất cả học sinh chưa có quyền", "Sélectionner tous les élèves sans accès", "Select all students without access")}
                     </button>
                   )}
-                  {tick.size > 0 && (
+                  {canCap.length > 0 && (
                     <button type="button" onClick={capNhom} disabled={!!lo} className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border-0 bg-primary px-3.5 font-sans text-xs font-bold text-on-primary disabled:cursor-wait disabled:opacity-60">
-                      {lo ? <Loader2 size={14} className="animate-spin" /> : <Unlock size={14} />} {lo ? tr(`Đang cấp ${lo.xong}/${lo.tong}`, `En cours ${lo.xong}/${lo.tong}`, `Granting ${lo.xong}/${lo.tong}`) : tr(`Cấp cho ${tick.size} em đã chọn`, `Accorder à ${tick.size} élève(s) sélectionné(s)`, `Grant to ${tick.size} selected student(s)`)}
+                      {lo ? <Loader2 size={14} className="animate-spin" /> : <Unlock size={14} />} {lo ? tr(`Đang cấp ${lo.xong}/${lo.tong}`, `En cours ${lo.xong}/${lo.tong}`, `Granting ${lo.xong}/${lo.tong}`) : tr(`Cấp cho ${canCap.length} em đã chọn`, `Accorder à ${canCap.length} élève(s) sélectionné(s)`, `Grant to ${canCap.length} selected student(s)`)}
                     </button>
                   )}
                 </div>
@@ -239,7 +241,7 @@ export default function QuyenBaiTap({ accounts, exercises, thu }) {
                     const rec = accessRecord(access, a.name, bai.id);
                     return (
                       <li key={a.name} className="flex items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-surface2">
-                        <input type="checkbox" disabled={!!rec || !!lo} checked={tick.has(a.name)} aria-label={tr(`Chọn ${a.name}`, `Sélectionner ${a.name}`, `Select ${a.name}`)}
+                        <input type="checkbox" disabled={!!rec || !!lo} checked={!rec && tick.has(a.name)} aria-label={tr(`Chọn ${a.name}`, `Sélectionner ${a.name}`, `Select ${a.name}`)}
                           onChange={() => setTick((s) => { const n = new Set(s); if (n.has(a.name)) n.delete(a.name); else n.add(a.name); return n; })}
                           className="h-4 w-4 cursor-pointer disabled:cursor-default" />
                         <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{a.name}</span>
