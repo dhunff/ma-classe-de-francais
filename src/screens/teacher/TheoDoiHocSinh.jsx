@@ -193,7 +193,7 @@ export function DanhSachHocSinh({ accounts, exercises, onMo, onDoi }) {
   const nutPhu = "grid h-8 w-8 cursor-pointer place-items-center rounded-lg border border-solid border-line bg-surface text-ink hover:border-primary hover:text-primary";
 
   return (
-    <div className={`${THE_NEN} min-w-0 p-4 sm:p-5`}>
+    <div className={`${THE_NEN} min-w-0 p-4`}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <DauThe mau={MAU_O.xanh} Icon={Users} className="min-w-[200px] flex-1" tieuDe={tr("Theo dõi học sinh", "Suivi des élèves", "Student tracking")} />
         <div className="flex flex-wrap items-center gap-2">

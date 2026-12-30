@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Crown, Search } from "lucide-react";
+import { Crown } from "lucide-react";
 import { supabase } from "../../storageShim.js";
 import { VIP, SANG_LAP, vipConHan } from "../../shared/vip.js";
 import { taiDanhMucGoi } from "../../shared/goiVipMay.js";
@@ -7,6 +7,7 @@ import ThanhToanTreo from "./ThanhToanTreo.jsx";
 import { fmtPrice } from "../../shared/access.js";
 import { tr } from "../../shared/i18n.jsx";
 import { THE_NEN, OMau, MAU_O } from "../../shared/TheNoiDung.jsx";
+import { O_TimNhanh } from "../../shared/TheQuanTri.jsx";
 import { khongDau, taiCsv, TabDem, NutXuatCsv, TieuDeCot, usePhanTrang } from "./bangDungChung.jsx";
 
 /* Quản lý gói VIP (07/10). Học sinh mua qua SePay thì tự gia hạn (118);
@@ -17,14 +18,17 @@ import { khongDau, taiCsv, TabDem, NutXuatCsv, TieuDeCot, usePhanTrang } from ".
  * Prop `thu` = dữ liệu giả cho /preview.html, khi đó nút gia hạn/thu hồi không gọi máy chủ. */
 const ngay = (d) => new Date(d).toLocaleDateString("vi-VN");
 const NGAY = 86400000;
+/* Số ngày gia hạn tay. Mặc định là đúng gói đang bán (VIP.ngay); máy chủ nhận 1 đến 366 ngày. */
+const SO_NGAY = [...new Set([7, VIP.ngay, 90, 365])].sort((a, b) => a - b);
 
-export default function QuanLyVip({ thu }) {
+export default function QuanLyVip({ thu, thuTreo = [], onDoiTreo }) {
   const [ds, setDs] = useState(thu ?? null);
   const [loi, setLoi] = useState("");
   const [tim, setTim] = useState("");
   const [dang, setDang] = useState(null);
   const [loc, setLoc] = useState("vip");
   const [sx, setSx] = useState({ cot: "han", tang: true });
+  const [soNgay, setSoNgay] = useState({});   // id → số ngày đang chọn; lưu xong thì về mặc định
   const [moi, setMoi] = useState(10);
   const [trang, setTrang] = useState(1);
 
@@ -72,6 +76,7 @@ export default function QuanLyVip({ thu }) {
     const { data, error } = await supabase.rpc(fn, args);
     setDang(null);
     if (error || !data?.ok) { setLoi(tr(`Không lưu được cho ${p.name}: ${error?.message ?? data?.ma ?? tr("lỗi", "erreur", "error")}`, `Non enregistré pour ${p.name} : ${error?.message ?? data?.ma ?? tr("lỗi", "erreur", "error")}`, `Couldn't save for ${p.name}: ${error?.message ?? data?.ma ?? tr("lỗi", "erreur", "error")}`)); return; }
+    setSoNgay((m) => { const n = { ...m }; delete n[p.id]; return n; });
     tai();
   };
   const xuat = (d, k) => taiCsv([
@@ -83,26 +88,22 @@ export default function QuanLyVip({ thu }) {
   const Cot = (p) => <TieuDeCot sx={sx} setSx={setSx} {...p} />;
 
   return (
-    <section className={`${THE_NEN} mb-6 min-w-0 p-4 sm:p-5`}>
+    <section className={`${THE_NEN} min-w-0 p-4`}>
       <div className="mb-3 flex flex-wrap items-center gap-3">
-        <OMau mau={MAU_O.cam} Icon={Crown} className="h-11 w-11 [&>svg]:h-5 [&>svg]:w-5" />
+        <OMau mau={MAU_O.cam} Icon={Crown} className="h-9 w-9 !rounded-xl [&>svg]:h-4 [&>svg]:w-4" />
         <div className="min-w-0 flex-1">
           <h2 className="m-0 text-base font-extrabold text-ink">{tr("Gói VIP", "Offre VIP", "VIP plan")}</h2>
           <p className="m-0 text-xs text-soft">{fmtPrice(VIP.gia)} / {VIP.ngay} {tr("ngày", "jours", "days")}{suat != null && ` · Founding Member ${suat}/${SANG_LAP.tran}`}{ds ? "" : ` · ${tr("Đang tải…", "Chargement…", "Loading…")}`}</p>
         </div>
-        <label className="flex min-w-[200px] items-center gap-2 rounded-xl border border-solid border-line bg-surface px-3 py-1.5">
-          <Search size={15} className="text-soft" />
-          <input value={tim} onChange={(e) => setTim(e.target.value)} placeholder={tr("Tìm học sinh…", "Rechercher un élève…", "Search a student…")}
-            className="min-w-0 flex-1 border-0 bg-transparent font-sans text-[13px] text-ink outline-none" />
-        </label>
+        <O_TimNhanh value={tim} onChange={setTim} placeholder={tr("Tìm học sinh…", "Rechercher un élève…", "Search a student…")} className="w-full sm:w-56" />
         <NutXuatCsv lua={[[tr("Theo bộ lọc đang chọn", "Selon le filtre actuel", "Current filter"), loc_.length, () => xuat(loc_, "loc")], [tr("Toàn bộ danh sách", "Toute la liste", "Whole list"), tatCa.length, () => xuat(tatCa, "tat-ca")]]} />
       </div>
       {loi && <p className="m-0 mb-3 text-sm font-semibold text-danger">{loi}</p>}
-      {!thu && <ThanhToanTreo />}
+      <ThanhToanTreo thu={thu ? thuTreo : undefined} onDoi={onDoiTreo} />
       <TabDem tabs={tabs} loc={loc} setLoc={setLoc} dem={dem} />
 
       <div className="max-h-[520px] overflow-auto rounded-xl border border-solid border-line">
-        <table className="w-full min-w-[640px] border-collapse">
+        <table className="w-full min-w-[720px] border-collapse">
           <thead><tr>
             <Cot cot="ten" ghim>{tr("Học sinh", "Élève", "Student")}</Cot>
             <Cot>{tr("Trạng thái", "Statut", "Status")}</Cot>
@@ -132,17 +133,24 @@ export default function QuanLyVip({ thu }) {
                   {p.con ? <span className={p.conLai <= 7 ? "font-bold text-warn" : "text-ink"}>{tr(`${p.conLai} ngày`, `${p.conLai} j`, `${p.conLai} d`)}</span> : <span className="text-soft">—</span>}
                 </td>
                 <td className={o + " whitespace-nowrap text-right"}>
-                  <button type="button" disabled={dang === p.id} onClick={() => goi(p, "gv_gia_han_vip", { p_user: p.id, p_so_ngay: VIP.ngay })}
-                    className="h-8 cursor-pointer rounded-lg border-0 bg-primary px-3 font-sans text-xs font-bold text-white disabled:opacity-50">
-                    +{VIP.ngay} {tr("ngày", "jours", "days")}
+                  <span className="inline-flex items-center gap-1.5">
+                  <select value={soNgay[p.id] ?? VIP.ngay} disabled={dang === p.id} onChange={(e) => setSoNgay({ ...soNgay, [p.id]: Number(e.target.value) })}
+                    aria-label={tr(`Số ngày gia hạn cho ${p.ten}`, `Jours à ajouter pour ${p.ten}`, `Days to add for ${p.ten}`)}
+                    className="h-7 cursor-pointer rounded-lg border border-solid border-line bg-surface px-1.5 font-sans text-xs font-semibold text-ink outline-none focus:border-primary disabled:opacity-50">
+                    {SO_NGAY.map((n) => <option key={n} value={n}>{tr(`${n} ngày`, `${n} jours`, `${n} days`)}</option>)}
+                  </select>
+                  <button type="button" disabled={dang === p.id} onClick={() => goi(p, "gv_gia_han_vip", { p_user: p.id, p_so_ngay: soNgay[p.id] ?? VIP.ngay })}
+                    className="h-7 cursor-pointer rounded-lg border-0 bg-primary px-2.5 font-sans text-xs font-bold text-on-primary disabled:opacity-50">
+                    + {tr("Gia hạn", "Prolonger", "Extend")}
                   </button>
                   {p.con && (
                     <button type="button" disabled={dang === p.id}
                       onClick={() => { if (window.confirm(tr(`Thu hồi VIP của ${p.name}? Hạn còn lại sẽ mất.`, `Retirer le VIP de ${p.name} ? Les jours restants seront perdus.`, `Revoke ${p.name}'s VIP? The remaining days will be lost.`))) goi(p, "gv_thu_hoi_vip", { p_user: p.id }); }}
-                      className="ml-2 h-8 cursor-pointer rounded-lg border border-solid border-line bg-surface px-3 font-sans text-xs font-bold text-soft hover:text-danger disabled:opacity-50">
+                      className="h-7 cursor-pointer rounded-lg border border-solid border-line bg-surface px-2.5 font-sans text-xs font-bold text-soft hover:text-danger disabled:opacity-50">
                       {tr("Thu hồi", "Retirer", "Revoke")}
                     </button>
                   )}
+                  </span>
                 </td>
               </tr>
             ))}

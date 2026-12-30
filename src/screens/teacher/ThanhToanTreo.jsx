@@ -14,7 +14,7 @@ const LY_DO = () => ({
   vip_student_ambiguous: tr("Nhiều học sinh trùng tên", "Plusieurs élèves du même nom", "Several students share this name"),
 });
 
-export default function ThanhToanTreo({ thu }) {
+export default function ThanhToanTreo({ thu, onDoi }) {
   const [ds, setDs] = useState(thu ?? []);
   const [loi, setLoi] = useState("");
   const tai = () => supabase.from("thanh_toan_treo").select("ref, noi_dung, so_tien, ly_do, luc, profiles(name)").eq("da_xu_ly", false).order("luc", { ascending: false }).limit(50)
@@ -25,20 +25,20 @@ export default function ThanhToanTreo({ thu }) {
     if (thu) return;
     const { data, error } = await supabase.rpc("gv_xong_thanh_toan_treo", { p_ref: ref });
     if (error || !data?.ok) { setLoi(error?.message ?? tr("Không lưu được.", "Non enregistré.", "Couldn't save.")); return; }
-    setLoi(""); tai();
+    setLoi(""); tai(); onDoi?.();
   };
   return (
-    <div className="mb-4 rounded-2xl bg-warn-soft p-4">
+    <div className="mb-3 rounded-2xl bg-warn-soft p-3.5">
       <h3 className="m-0 text-sm font-extrabold text-ink">{tr("Tiền đã về nhưng chưa cấp được VIP", "Paiements reçus, VIP non activé", "Payments received, VIP not granted")}</h3>
       {loi && <p role="alert" className="m-0 mt-2 text-sm font-semibold text-danger">{loi}</p>}
       <ul className="m-0 mt-2 list-none p-0">
         {ds.map((d) => (
           <li key={d.ref} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-0 border-t border-solid border-line py-2 text-sm text-ink first:border-t-0">
             <strong className="tabular-nums">{fmtPrice(d.so_tien)}</strong>
-            <span className="min-w-0 flex-1 break-words">{d.profiles?.name ? `${d.profiles.name}: ` : ""}{d.noi_dung}</span>
+            <span className="min-w-[10rem] flex-1 break-words">{d.profiles?.name ? `${d.profiles.name}: ` : ""}{d.noi_dung}</span>
             <span className="text-soft">{LY_DO()[d.ly_do] ?? d.ly_do}</span>
             <span className="tabular-nums text-soft">{new Date(d.luc).toLocaleString("vi-VN")}</span>
-            <button type="button" onClick={() => xong(d.ref)} className="h-9 cursor-pointer rounded-lg border border-solid border-line bg-surface px-3 font-sans text-xs font-bold text-ink hover:text-primary">{tr("Đã xử lý", "Traité", "Done")}</button>
+            <button type="button" onClick={() => xong(d.ref)} className="h-8 cursor-pointer rounded-lg border border-solid border-line bg-surface px-3 font-sans text-xs font-bold text-ink hover:text-primary">{tr("Đã xử lý", "Traité", "Done")}</button>
           </li>
         ))}
       </ul>

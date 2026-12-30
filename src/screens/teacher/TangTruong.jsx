@@ -39,20 +39,22 @@ const ngayNgan = (s) => { const [, m, d] = String(s).split("-"); return `${Numbe
 
 function O({ nhan, so, phu, mau = "text-ink", Icon, o }) {
   return (
-    <div className={`${THE_NEN} min-w-0 p-4`}>
-      <OMau mau={o} Icon={Icon} className="h-10 w-10 [&>svg]:h-5 [&>svg]:w-5" />
-      <p className="m-0 mt-3 text-xs font-bold text-soft">{nhan}</p>
-      <p className={`m-0 mt-1 whitespace-nowrap text-2xl font-extrabold tabular-nums ${mau}`}>{so}</p>
-      {phu && <p className="m-0 mt-1 text-xs text-soft">{phu}</p>}
+    <div className={`${THE_NEN} min-w-0 p-3.5`}>
+      <div className="flex min-w-0 items-center gap-2.5">
+        <OMau mau={o} Icon={Icon} className="h-8 w-8 !rounded-xl [&>svg]:h-4 [&>svg]:w-4" />
+        <p className="m-0 min-w-0 text-xs font-bold leading-tight text-soft">{nhan}</p>
+      </div>
+      <p className={`m-0 mt-1.5 whitespace-nowrap text-xl font-extrabold leading-tight tabular-nums sm:text-2xl ${mau}`}>{so}</p>
+      {phu && <p className="m-0 mt-0.5 text-[11.5px] text-soft">{phu}</p>}
     </div>
   );
 }
 
 function Khoi({ tieuDe, moTa, Icon, mau, children }) {
   return (
-    <section className={`${THE_NEN} mt-6 min-w-0 p-5`}>
+    <section className={`${THE_NEN} mt-4 min-w-0 p-4`}>
       <DauThe mau={mau} Icon={Icon} className="" tieuDe={tieuDe} moTa={moTa} />
-      <div className="mt-4">{children}</div>
+      <div className="mt-3">{children}</div>
     </section>
   );
 }
@@ -123,7 +125,7 @@ export default function TangTruong({ thu }) {
 
       {d && t && (
         <>
-          <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">
+          <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">
             <O Icon={Users} o={MAU_O.xanh} nhan={tr("Học sinh", "Élèves", "Students")} so={t.hoc_sinh} phu={tr(`+${t.moi_30} trong 30 ngày`, `+${t.moi_30} en 30 jours`, `+${t.moi_30} in 30 days`)} />
             <O Icon={CalendarCheck} o={MAU_O.luc} nhan={tr("Học trong 7 ngày", "Actifs 7 jours", "Active 7 days")} so={t.hd7} phu={tiLe(t.hd7, t.hoc_sinh)} />
             <O Icon={Activity} o={MAU_O.troi} nhan={tr("Học trong 30 ngày", "Actifs 30 jours", "Active 30 days")} so={t.hd30} phu={tiLe(t.hd30, t.hoc_sinh)} />
@@ -168,7 +170,7 @@ export default function TangTruong({ thu }) {
             </div>
           </Khoi>
 
-          <div className="grid gap-x-6 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-x-4 lg:grid-cols-2">
             <Khoi Icon={UserPlus} mau={MAU_O.luc} tieuDe={tr("Đăng ký mới mỗi tuần", "Inscriptions par semaine", "Sign-ups per week")} moTa={tr("12 tuần gần nhất, tuần tính từ thứ Hai.", "12 dernières semaines, à partir du lundi.", "Last 12 weeks, starting Monday.")}>
               <div className="h-52">
                 <ResponsiveContainer width="100%" height="100%">
@@ -213,7 +215,7 @@ export default function TangTruong({ thu }) {
               `AI: ${d.ai_30?.hoi_leon ?? 0} questions to Léon from ${d.ai_30?.hoi_leon_nguoi ?? 0} students, ${d.ai_30?.cham_viet ?? 0} AI writing reviews.`)}</p>
           </Khoi>
 
-          <div className="grid gap-x-6 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-x-4 lg:grid-cols-2">
             <Khoi Icon={Target} mau={MAU_O.hong} tieuDe={tr("Mục tiêu trong hồ sơ", "Objectifs déclarés", "Stated goals")}>
               <DanhSachThanh ds={d.muc_tieu ?? []} nhan={nhanHoSo} />
             </Khoi>

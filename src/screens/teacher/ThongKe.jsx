@@ -90,7 +90,7 @@ export default function ThongKe({ accounts = [], thu = null, onTaiLai }) {
       )}
       {!tk ? <Khung /> : (
         <>
-          <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(220px,1fr))]">
+          <div className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(220px,1fr))]">
             <Kpi i={0} icon={Activity} mau={MAU_O.xanh} nhan={tr("Học sinh hoạt động", "Élèves actifs", "Active students")}
               so={tk.nay.hoatDong} xu={phanTram(tk.nay.hoatDong, tk.truoc?.hoatDong)}
               phu={tr(`trên ${accounts.length} học sinh của lớp`, `sur ${accounts.length} élèves`, `out of ${accounts.length} students`)} />
@@ -328,23 +328,23 @@ function xuatCsv(tk, bai = {}) {
 function Kpi({ i, icon: Icon, mau, nhan, so, phu, xu }) {
   const gt = xu == null ? null : xu.pct ?? xu.diem;
   const len = gt != null && gt > 0.5, xuong = gt != null && gt < -0.5;
+  const dongPhu = `${phu} · ${gt == null ? tr("chưa có kỳ trước để so", "pas de période précédente", "no previous period") : tr("so với kỳ trước", "vs période précédente", "vs previous period")}`;
   const XuIcon = len ? TrendingUp : xuong ? TrendingDown : Minus;
   return (
-    <div className={THE + " mcf-rise transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transform-none"} style={{ "--mcf-delay": `${i * 60}ms` }}>
-      <div className="flex items-start justify-between gap-3">
-        <div className="text-[13px] font-bold text-soft">{nhan}</div>
-        <OMau mau={mau} Icon={Icon} className="h-11 w-11 [&>svg]:h-5 [&>svg]:w-5" />
+    <div className={`${THE_NEN} mcf-rise min-w-0 p-3.5 transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transform-none`} style={{ "--mcf-delay": `${i * 60}ms` }}>
+      <div className="flex items-center gap-2.5">
+        <OMau mau={mau} Icon={Icon} className="h-9 w-9 !rounded-xl [&>svg]:h-4 [&>svg]:w-4" />
+        <div className="min-w-0 text-xs font-bold leading-tight text-soft">{nhan}</div>
       </div>
-      <div className="mt-1 flex flex-wrap items-baseline gap-2">
-        <span className="text-[30px] font-extrabold leading-none text-ink [font-variant-numeric:tabular-nums]">{so}</span>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <span className="text-2xl font-extrabold leading-none text-ink [font-variant-numeric:tabular-nums]">{so}</span>
         {gt != null && (
           <span className={"inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[11.5px] font-extrabold " + (len ? "bg-ok-soft text-ok" : xuong ? "bg-danger-soft text-danger" : "bg-surface2 text-soft")}>
             <XuIcon size={12} />{gt > 0 ? "+" : ""}{xu.pct != null ? `${gt.toFixed(1)} %` : tr(`${Math.round(gt)} điểm`, `${Math.round(gt)} pts`, `${Math.round(gt)} pts`)}
           </span>
         )}
       </div>
-      <div className="mt-2 text-xs text-soft">{gt == null ? tr("Chưa có kỳ trước để so", "Pas de période précédente à comparer", "No previous period to compare") : tr("so với kỳ trước", "vs période précédente", "vs previous period")}</div>
-      <div className="mt-0.5 text-xs text-soft">{phu}</div>
+      <p className="m-0 mt-1.5 truncate text-[11.5px] text-soft" title={dongPhu}>{dongPhu}</p>
     </div>
   );
 }
@@ -358,7 +358,7 @@ function BieuDoHoatDong({ tk, ky }) {
   return (
     <div className={THE}>
       <DauThe mau={MAU_O.xanh} Icon={Activity} tieuDe={ky === 7 ? tr("Hoạt động 7 ngày qua", "Activité des 7 derniers jours", "Activity, last 7 days") : tr("Hoạt động 30 ngày qua", "Activité des 30 derniers jours", "Activity, last 30 days")} />
-      <div className="h-[250px] w-full">
+      <div className="h-[200px] w-full">
         <ResponsiveContainer>
           <AreaChart data={tk.ngay} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
             <defs>
@@ -399,7 +399,7 @@ function BieuDoRadar({ tk }) {
             : tr("Chưa có điểm theo kỹ năng trong kỳ này.", "Pas de notes par compétence sur cette période.", "No skill scores in this period.")}
         </p>
       ) : (
-        <div className="h-[230px] w-full">
+        <div className="h-[200px] w-full">
           <ResponsiveContainer>
             <RadarChart data={d} outerRadius="70%">
               <PolarGrid stroke={C.line} />
@@ -804,8 +804,8 @@ function Khung() {
   const o = "rounded-2xl bg-surface2 motion-safe:animate-pulse";
   return (
     <div className="grid gap-4" aria-busy="true" aria-label={tr("Đang tải số liệu…", "Chargement…", "Loading…")}>
-      <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(220px,1fr))]">{[0, 1, 2, 3].map((i) => <div key={i} className={o + " h-[132px]"} />)}</div>
-      <div className="grid gap-4 lg:grid-cols-[65fr_35fr]"><div className={o + " h-[310px]"} /><div className={o + " h-[310px]"} /></div>
+      <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(220px,1fr))]">{[0, 1, 2, 3].map((i) => <div key={i} className={o + " h-[104px]"} />)}</div>
+      <div className="grid gap-4 lg:grid-cols-[65fr_35fr]"><div className={o + " h-[280px]"} /><div className={o + " h-[280px]"} /></div>
       <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(290px,1fr))]">{[0, 1, 2].map((i) => <div key={i} className={o + " h-[250px]"} />)}</div>
     </div>
   );

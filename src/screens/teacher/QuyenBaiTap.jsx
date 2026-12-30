@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { KeyRound, Search, Settings2, Lock, Unlock, Loader2, BookOpen, User, ShieldCheck } from "lucide-react";
+import { KeyRound, Search, ListChecks, Settings2, Lock, Unlock, Loader2, BookOpen, User, ShieldCheck } from "lucide-react";
 import { load, save } from "../../shared/storage.js";
 import {
   PAYMENT_KEY, STATUS, accessRecord, fmtPrice, loadAccess, setAccessRemote,
@@ -67,9 +67,10 @@ function CaiDat() {
   );
 }
 
-export default function QuyenBaiTap({ accounts, exercises }) {
-  const [access, setAccess] = useState([]);
-  const [premium, setPremium] = useState(undefined);
+/* `thu` = { premium, access } cho /preview.html: không gọi máy chủ, cấp quyền chỉ đổi dữ liệu tại chỗ. */
+export default function QuyenBaiTap({ accounts, exercises, thu }) {
+  const [access, setAccess] = useState(thu?.access ?? []);
+  const [premium, setPremium] = useState(thu?.premium);
   const [che, setChe] = useState("bai");          // bai | hs
   const [baiId, setBaiId] = useState(null);
   const [hsTen, setHsTen] = useState(null);
@@ -77,19 +78,26 @@ export default function QuyenBaiTap({ accounts, exercises }) {
   const [timPhai, setTimPhai] = useState("");
   const [tick, setTick] = useState(() => new Set());
   const [busy, setBusy] = useState(null);
+  const [lo, setLo] = useState(null);             // đang cấp theo lô: { xong, tong }
   const [loi, setLoi] = useState("");
 
-  useEffect(() => { loadAccess().then(setAccess); }, []);
+  useEffect(() => { if (!thu) loadAccess().then(setAccess); }, [thu]);
   useEffect(() => {
+    if (thu) return undefined;
     let off = false;
     loadPremiumExercises(exercises).then((p) => { if (!off) setPremium(p ?? []); });
     return () => { off = true; };
-  }, [exercises]);
+  }, [exercises, thu]);
 
   const bai = (premium ?? []).find((e) => e.id === baiId) ?? null;
   const soQuyen = (exId) => accounts.filter((a) => accessRecord(access, a.name, exId)).length;
 
+  const docLai = async () => { if (!thu) setAccess(await loadAccess()); };
   const doi = async (ten, ex, capQuyen) => {
+    if (thu) {
+      setAccess((ds) => (capQuyen ? [...ds, { student: ten, exerciseId: ex.id, status: STATUS.GRANTED_BY_TEACHER }] : ds.filter((r) => !(r.student === ten && r.exerciseId === ex.id))));
+      return true;
+    }
     setBusy(`${ten}|${ex.id}`);
     const res = await setAccessRemote(capQuyen ? "grant" : "revoke", ten, ex.id);
     setBusy(null);
@@ -100,16 +108,21 @@ export default function QuyenBaiTap({ accounts, exercises }) {
   const doiMot = async (ten, ex) => {
     const rec = accessRecord(access, ten, ex.id);
     if (tuMua(rec)) return;
-    if (await doi(ten, ex, !rec)) setAccess(await loadAccess());
+    if (await doi(ten, ex, !rec)) await docLai();
   };
+  /* Hỏng giữa chừng thì dừng, và những em chưa được cấp vẫn còn tick để bấm lại. */
   const capNhom = async () => {
-    if (!bai) return;
-    for (const ten of tick) {
-      if (accessRecord(access, ten, bai.id)) continue;
+    if (!bai || lo) return;
+    const ds = [...tick].filter((ten) => !accessRecord(access, ten, bai.id));
+    let xong = 0;
+    for (const ten of ds) {
+      setLo({ xong, tong: ds.length });
       if (!(await doi(ten, bai, true))) break;
+      xong += 1;
     }
-    setTick(new Set());
-    setAccess(await loadAccess());
+    setTick(new Set(ds.slice(xong)));
+    await docLai();
+    setLo(null);
   };
 
   const dsTrai = useMemo(() => {
@@ -123,23 +136,27 @@ export default function QuyenBaiTap({ accounts, exercises }) {
     return accounts.filter((a) => !k || a.name.toLowerCase().includes(k));
   }, [accounts, timPhai]);
 
+  /* Chỉ những em đang hiện theo ô tìm: không chọn hộ người giáo viên không nhìn thấy. */
+  const chuaCo = bai ? dsHs.filter((a) => !accessRecord(access, a.name, bai.id)).map((a) => a.name) : [];
+  const daChonHet = chuaCo.length > 0 && chuaCo.every((ten) => tick.has(ten));
+
   const nutDoi = (ten, ex) => {
     const rec = accessRecord(access, ten, ex.id);
-    const dang = busy === `${ten}|${ex.id}`;
+    const dang = !!lo || busy === `${ten}|${ex.id}`;
     if (tuMua(rec)) return <span className="inline-flex items-center gap-1 text-xs text-soft" title={tr("Học sinh tự mua, không gỡ ở đây", "Acheté par l'élève, non révocable ici", "Bought by the student, can't revoke here")}><Lock size={12} /> {tr("Tự mua", "Acheté", "Purchased")}</span>;
     return (
       <button type="button" onClick={() => doiMot(ten, ex)} disabled={dang}
         className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 font-sans text-xs font-bold disabled:cursor-wait ${rec ? "border border-solid border-line bg-surface text-soft hover:text-danger" : "border-0 bg-primary text-white"}`}>
-        {dang ? <Loader2 size={12} className="animate-spin" /> : rec ? <Lock size={12} /> : <Unlock size={12} />}
+        {busy === `${ten}|${ex.id}` ? <Loader2 size={12} className="animate-spin" /> : rec ? <Lock size={12} /> : <Unlock size={12} />}
         {rec ? tr("Thu hồi", "Retirer", "Revoke") : tr("Cấp quyền", "Accorder", "Grant")}
       </button>
     );
   };
 
   return (
-    <section className={`${THE_NEN} mt-6 min-w-0 p-4 sm:p-5`}>
+    <section className={`${THE_NEN} min-w-0 p-4`}>
       <div className="flex flex-wrap items-center gap-3">
-        <OMau mau={MAU_O.tim} Icon={KeyRound} className="h-11 w-11 [&>svg]:h-5 [&>svg]:w-5" />
+        <OMau mau={MAU_O.tim} Icon={KeyRound} className="h-9 w-9 !rounded-xl [&>svg]:h-4 [&>svg]:w-4" />
         <div className="min-w-0 flex-1">
           <h2 className="m-0 text-base font-extrabold text-ink">{tr("Cấp quyền bài trả phí", "Accès aux exercices payants", "Paid exercise access")}</h2>
           <p className="m-0 text-xs text-soft">{premium ? tr(`${premium.length} bài trả phí`, `${premium.length} exercice(s) payant(s)`, `${premium.length} paid exercise(s)`) : tr("Đang tải…", "Chargement…", "Loading…")} {tr("· Học sinh VIP tự mở mọi bài, không cần cấp.", "· Les élèves VIP ont accès à tout.", "· VIP students already have everything.")}</p>
@@ -152,20 +169,20 @@ export default function QuyenBaiTap({ accounts, exercises }) {
         </div>
       </div>
 
-      <div className="mt-4"><CaiDat /></div>
+      <div className="mt-3"><CaiDat /></div>
       {loi && <p role="alert" className="m-0 mt-3 rounded-xl bg-danger-soft px-4 py-2.5 text-sm font-semibold text-danger">{loi}</p>}
 
       {premium !== undefined && premium.length === 0 ? (
         <p className="m-0 mt-5 text-sm text-soft">{tr("Chưa có bài trả phí nào. Bật « bài trả phí » khi soạn bài để bài hiện ở đây.", "Aucun exercice payant. Cochez « payant » dans l'éditeur.", "No paid exercises. Tick « paid » in the editor.")}</p>
       ) : (
-        <div className="mt-5 grid items-start gap-5 md:grid-cols-[300px_1fr]">
+        <div className="mt-4 grid grid-cols-1 items-start gap-4 md:grid-cols-[300px_minmax(0,1fr)]">
           {/* ── Trái: chọn bài / chọn học sinh ── */}
           <div>
             <div className="relative">
               <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-soft" />
               <input value={timTrai} onChange={(e) => setTimTrai(e.target.value)} placeholder={che === "bai" ? tr("Tìm bài…", "Rechercher un exercice…", "Search exercises…") : tr("Tìm học sinh…", "Rechercher un élève…", "Search students…")} className={`${o} pl-9`} />
             </div>
-            <ul className="mcf-scroll m-0 mt-2 grid max-h-[420px] list-none gap-1.5 overflow-y-auto p-0">
+            <ul className="mcf-scroll m-0 mt-2 grid max-h-[420px] list-none grid-cols-1 gap-1.5 overflow-y-auto p-0">
               {premium === undefined && <li className="p-2 text-sm text-soft">{tr("Đang tải…", "Chargement…", "Loading…")}</li>}
               {che === "bai" ? dsTrai.map((e) => (
                 <li key={e.id}>
@@ -191,7 +208,7 @@ export default function QuyenBaiTap({ accounts, exercises }) {
           </div>
 
           {/* ── Phải: chi tiết ── */}
-          <div className="min-w-0 rounded-2xl border border-solid border-line p-4">
+          <div className="min-w-0 rounded-2xl border border-solid border-line p-3.5">
             {che === "bai" ? (!bai ? (
               <p className="m-0 py-10 text-center text-sm text-soft"><ShieldCheck size={20} className="mx-auto mb-2 block" />{tr("Chọn một bài ở cột trái.", "Choisissez un exercice à gauche.", "Pick an exercise on the left.")}</p>
             ) : (
@@ -205,18 +222,24 @@ export default function QuyenBaiTap({ accounts, exercises }) {
                     <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-soft" />
                     <input value={timPhai} onChange={(e) => setTimPhai(e.target.value)} placeholder={tr("Tìm học sinh…", "Rechercher un élève…", "Search students…")} className={`${o} pl-9`} />
                   </div>
+                  {chuaCo.length > 0 && (
+                    <button type="button" disabled={!!lo} onClick={() => setTick((s) => { const n = new Set(s); chuaCo.forEach((ten) => (daChonHet ? n.delete(ten) : n.add(ten))); return n; })}
+                      className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-solid border-line bg-surface px-3 font-sans text-xs font-bold text-ink hover:border-primary hover:text-primary disabled:opacity-60">
+                      <ListChecks size={14} /> {daChonHet ? tr("Bỏ chọn", "Désélectionner", "Clear") : tr("Chọn tất cả học sinh chưa có quyền", "Sélectionner tous les élèves sans accès", "Select all students without access")}
+                    </button>
+                  )}
                   {tick.size > 0 && (
-                    <button type="button" onClick={capNhom} className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border-0 bg-primary px-4 font-sans text-sm font-bold text-white">
-                      <Unlock size={14} /> {tr("Cấp cho", "Accorder à", "Grant to")} {tick.size} {tr("em đã chọn", "élève(s) sélectionné(s)", "selected student(s)")}
+                    <button type="button" onClick={capNhom} disabled={!!lo} className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border-0 bg-primary px-3.5 font-sans text-xs font-bold text-on-primary disabled:cursor-wait disabled:opacity-60">
+                      {lo ? <Loader2 size={14} className="animate-spin" /> : <Unlock size={14} />} {lo ? tr(`Đang cấp ${lo.xong}/${lo.tong}`, `En cours ${lo.xong}/${lo.tong}`, `Granting ${lo.xong}/${lo.tong}`) : tr(`Cấp cho ${tick.size} em đã chọn`, `Accorder à ${tick.size} élève(s) sélectionné(s)`, `Grant to ${tick.size} selected student(s)`)}
                     </button>
                   )}
                 </div>
-                <ul className="mcf-scroll m-0 mt-3 grid max-h-[380px] list-none gap-1 overflow-y-auto p-0">
+                <ul className="mcf-scroll m-0 mt-3 grid max-h-[380px] list-none grid-cols-1 gap-1 overflow-y-auto p-0">
                   {dsHs.map((a) => {
                     const rec = accessRecord(access, a.name, bai.id);
                     return (
-                      <li key={a.name} className="flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-surface2">
-                        <input type="checkbox" disabled={!!rec} checked={tick.has(a.name)} aria-label={tr(`Chọn ${a.name}`, `Sélectionner ${a.name}`, `Select ${a.name}`)}
+                      <li key={a.name} className="flex items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-surface2">
+                        <input type="checkbox" disabled={!!rec || !!lo} checked={tick.has(a.name)} aria-label={tr(`Chọn ${a.name}`, `Sélectionner ${a.name}`, `Select ${a.name}`)}
                           onChange={() => setTick((s) => { const n = new Set(s); if (n.has(a.name)) n.delete(a.name); else n.add(a.name); return n; })}
                           className="h-4 w-4 cursor-pointer disabled:cursor-default" />
                         <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{a.name}</span>
@@ -232,9 +255,9 @@ export default function QuyenBaiTap({ accounts, exercises }) {
             ) : (
               <>
                 <h3 className="m-0 text-base font-extrabold text-ink">{hsTen}</h3>
-                <ul className="mcf-scroll m-0 mt-3 grid max-h-[420px] list-none gap-1 overflow-y-auto p-0">
+                <ul className="mcf-scroll m-0 mt-3 grid max-h-[420px] list-none grid-cols-1 gap-1 overflow-y-auto p-0">
                   {(premium ?? []).map((e) => (
-                    <li key={e.id} className="flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-surface2">
+                    <li key={e.id} className="flex items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-surface2">
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-semibold text-ink">{e.title}</span>
                         <span className="block text-xs text-soft">{e.level ? `${e.level} · ` : ""}{fmtPrice(e.price)}</span>

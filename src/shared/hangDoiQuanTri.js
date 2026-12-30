@@ -19,6 +19,8 @@ const demMo = async (bang, cot) => {
   if (error || count == null) throw error ?? new Error(`${bang}: không có số đếm`);
   return count;
 };
+/* Tiền đã về mà chưa cấp được VIP: màn Học sinh và Dashboard cùng đọc một nguồn. */
+export const demTreo = () => demMo("thanh_toan_treo", "ref");
 const dangCho = (ds, cot) => (ds ?? []).filter((r) => r[cot] === "cho").length;
 
 export async function docHangDoi() {
@@ -30,7 +32,7 @@ export async function docHangDoi() {
     demMo("ngu_phap_bao_loi", "id"),
     demMo("bao_loi_bai", "id"),
     goiLop("qt_kenh_giao_vien").then((r) => { if (!r.ok) throw new Error(r.ma); return { don: dangCho(r.don, "status"), rut: dangCho(r.rut, "status") }; }),
-    demMo("thanh_toan_treo", "ref"),
+    demTreo(),
     hang(supabase.rpc("thong_ke_tang_truong")).then((d) => d?.tong ?? null),
   ])).map((r) => (r.status === "fulfilled" ? r.value : null));
   return { goiY, nhan, knViet, knNoi, loiNp, loiBai, kenh, treo, tangTruong };

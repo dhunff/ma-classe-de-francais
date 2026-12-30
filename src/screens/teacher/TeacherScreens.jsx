@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import QuanLyVip from "./QuanLyVip.jsx";
 import QuyenBaiTap from "./QuyenBaiTap.jsx";
 import { DanhSachHocSinh, ChiTietHocSinh } from "./TheoDoiHocSinh.jsx";
@@ -14,7 +14,7 @@ import { useT, tr } from "../../shared/i18n.jsx";
 import DaiDauTrang, { NUT_DAI, NUT_DAI_CHINH } from "../../shared/DaiDauTrang.jsx";
 import { TheTrong, DaiLoc } from "../../shared/TheNoiDung.jsx";
 import { THE_QT, OCapGon, O_TimNhanh, mucCap } from "../../shared/TheQuanTri.jsx";
-import { laNhap } from "../../shared/hangDoiQuanTri.js";
+import { demTreo, laNhap } from "../../shared/hangDoiQuanTri.js";
 import { SKILLS, fmtDate, isLate, exSkills, assignedTo, totalScore } from "../../shared/exercises.js";
 import { guiThongBao } from "../../shared/notifications.js";
 import { uid, norm, stripHtml, wordCount, vfOk, fillAccepted, fillOk, autoQ, ordreOk, tableauCells, tableauOk, isQuestionAnswered, getUnansweredQuestionsCount, laBanGhi } from "../../shared/questions.js";
@@ -427,7 +427,17 @@ ${r.error?.message ?? ""}`); return; }
 }
 
 /* ================= Accounts ================= */
-function Accounts({ refresh, accounts, setAccounts, classes, setClasses, exercises = [], submissions = [] }) {
+/* Ba bảng dài nay nằm ở ba tab, tab ghi trên địa chỉ để Dashboard mở thẳng ?tab=vip (30/12). */
+const TAB_HS = ["hoc-sinh", "vip", "quyen-bai"];
+/* `thu` = { vip, treo, quyen }: dữ liệu giả cho /preview.html, không gọi máy chủ. */
+function Accounts({ refresh, accounts, setAccounts, classes, setClasses, exercises = [], submissions = [], thu }) {
+  const [thamSo, setThamSo] = useSearchParams();
+  const tab = TAB_HS.includes(thamSo.get("tab")) ? thamSo.get("tab") : TAB_HS[0];
+  const moTab = (k) => setThamSo((cu) => { const n = new URLSearchParams(cu); n.set("tab", k); return n; }, { replace: true });
+  /* null = chưa đọc được: không báo gì, vì chưa biết là có hay không. */
+  const [treo, setTreo] = useState(thu ? thu.treo?.length ?? 0 : null);
+  const demLaiTreo = useCallback(() => { if (!thu) demTreo().then(setTreo, () => setTreo(null)); }, [thu]);
+  useEffect(() => { demLaiTreo(); }, [demLaiTreo]);
   const t = useT();
   /* Ô tìm kiếm ở thanh trên mở thẳng hồ sơ qua state `moHocSinh` (25/09). */
   const viTri = useLocation();
@@ -537,16 +547,34 @@ function Accounts({ refresh, accounts, setAccounts, classes, setClasses, exercis
         <button type="button" onClick={refresh} className={NUT_DAI}><RotateCw size={15} aria-hidden /> {t("actions.refresh")}</button>
       </DaiDauTrang>
       {/* Khung « Classes » (tạo/xoá lớp) đã gỡ 07/10 theo chủ dự án. */}
-      <QuanLyVip />
+      <div role="tablist" aria-label={t("nav.students")} className="no-scrollbar mb-3 flex max-w-full gap-1 overflow-x-auto rounded-full border border-solid border-line bg-surface p-1 shadow-sm">
+        {[["hoc-sinh", tr(`Theo dõi học sinh (${accounts.length})`, `Suivi des élèves (${accounts.length})`, `Student tracking (${accounts.length})`)],
+          ["vip", tr("Gói VIP & Thanh toán", "VIP et paiements", "VIP & payments")],
+          ["quyen-bai", tr("Quyền bài trả phí", "Exercices payants", "Paid exercises")]].map(([k, nhan]) => (
+          <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => moTab(k)}
+            className={`inline-flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border-0 px-4 py-1.5 font-sans text-sm font-bold transition-colors ${tab === k ? "bg-primary text-on-primary" : "bg-transparent text-soft hover:text-ink"}`}>
+            {nhan}
+            {k === "vip" && treo > 0 && <span role="img" aria-label={tr("Có giao dịch chờ kiểm tra", "Paiements à vérifier", "Payments to check")} className="h-2 w-2 rounded-full bg-danger" />}
+          </button>
+        ))}
+      </div>
+      {tab === "hoc-sinh" && treo > 0 && (
+        <button type="button" onClick={() => moTab("vip")}
+          className="mb-3 flex w-full cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-solid border-warn/50 bg-warn-soft px-3.5 py-2 text-left font-sans text-sm text-ink hover:border-warn">
+          <AlertTriangle size={16} aria-hidden className="shrink-0 text-warn" />
+          <span className="min-w-0 flex-1">{tr(`Có ${treo} giao dịch chuyển khoản đang chờ kiểm tra`, `${treo} virement(s) à vérifier`, `${treo} bank transfer(s) waiting to be checked`)}</span>
+          <span className="inline-flex items-center gap-1 font-bold text-primary">{tr("Mở tab Gói VIP", "Ouvrir l'onglet VIP", "Open the VIP tab")} <ArrowRight size={14} aria-hidden /></span>
+        </button>
+      )}
       {/* Ô « Créer le compte » và nút « Supprimer » gỡ 24/09 theo yêu cầu chủ
           dự án: học sinh tự đăng ký, giáo viên chỉ theo dõi. */}
       {msg && <p style={{ color: C.danger, fontSize: 13, marginTop: 0, marginBottom: 10 }}>{msg}</p>}
       {/* Nút « Afficher les mots de passe » đã bỏ cùng với trường code — không
           còn mật khẩu nào ở đây để hiện. */}
       {/* 10/10: danh sách có số liệu thật + Nhắn tin / Giao bài / Chi tiết (TheoDoiHocSinh.jsx). */}
-      <DanhSachHocSinh accounts={accounts} exercises={exercises} onMo={setOpenStudent} onDoi={refresh} />
-
-      <QuyenBaiTap accounts={accounts} exercises={exercises} />
+      {tab === "hoc-sinh" && <DanhSachHocSinh accounts={accounts} exercises={exercises} onMo={setOpenStudent} onDoi={refresh} />}
+      {tab === "vip" && <QuanLyVip thu={thu?.vip} thuTreo={thu?.treo} onDoiTreo={demLaiTreo} />}
+      {tab === "quyen-bai" && <QuyenBaiTap accounts={accounts} exercises={exercises} thu={thu?.quyen} />}
     </div>
   );
 }

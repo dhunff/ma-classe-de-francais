@@ -464,13 +464,25 @@ const CHI_SO_MAU = {
 };
 /* Những đường dẫn trang xem thử tự dựng màn hình THẬT (không phải Stub).
    Danh sách này là lý do duy nhất một mục menu được phép không sinh Stub. */
-const PREVIEW_CO_SAN = [ "/admin/exercices", "/admin/examens", "/admin/neo", "/admin/bo-the",  "/admin/giao-vien","/admin/dashboard", "/admin/carnet",
+const PREVIEW_CO_SAN = [ "/admin/exercices", "/admin/examens", "/admin/neo", "/admin/bo-the",  "/admin/eleves", "/admin/thong-bao", "/admin/danh-sach-den", "/admin/statistiques", "/admin/giao-vien","/admin/dashboard", "/admin/carnet",
   "/etudiant/dashboard", "/etudiant/calendrier", "/etudiant/tien-bo", "/admin/khieu-nai-diem", "/admin/goi-y", "/admin/duyet-nhap", "/admin/bao-loi-ngu-phap", "/admin/nhan-cau", "/admin/tang-truong", "/etudiant/tcf-canada", "/etudiant/examen", "/etudiant/devoirs", "/etudiant/tcf-phap"];
 import StudentDashboard from "./screens/dashboard/StudentDashboard.jsx";
 import QuanLyVip from "./screens/teacher/QuanLyVip.jsx";
 import ThongKe from "./screens/teacher/ThongKe.jsx";
 /* Dữ liệu giả cho màn Thống kê giáo viên: chỉ sống ở trang xem thử (CLAUDE.md, quy tắc 1). */
 const TK_HS = ["Lê Tuệ", "Trâm Ngọc", "Nguyễn Linh", "Đào Ngân", "Khánh Vy", "Minh Đức", "Hùng Anh", "Bảo Châu", ...Array.from({ length: 19 }, (_, i) => "Học sinh " + (i + 9))].map((name, i) => ({ id: "hs" + i, name }));
+/* Bốn màn quản trị người dùng và vận hành (30/12). Tab con: ?man=/admin/eleves?tab=vip. */
+const luiNgay = (n) => new Date(Date.now() + n * 86400000).toISOString();
+const HS_QT_THU = {
+  vip: TK_HS.map((h, i) => ({ ...h, display_name: null, vip_den: i % 4 === 0 ? luiNgay(i * 3 + 2) : i % 7 === 3 ? luiNgay(-9) : null })),
+  treo: [{ ref: "FT-MAU-1", noi_dung: "FRACILE MAU 30D", so_tien: 50000, ly_do: "thieu_tien", luc: luiNgay(-0.2), profiles: { name: "Lê Tuệ" } }, { ref: "FT-MAU-2", noi_dung: "chuyen khoan", so_tien: 99000, ly_do: "khong_co_goi", luc: luiNgay(-1), profiles: null }],
+  quyen: { premium: [{ id: "pm1", title: "Đề mẫu DELF B2 số 1", level: "B2", price: 49000 }, { id: "pm2", title: "Đề mẫu TCF Canada số 2, tên dài để thử cắt chữ", level: "TCF", price: 59000 }], access: [{ student: "Lê Tuệ", exerciseId: "pm1", status: "PURCHASED" }] },
+};
+const TB_THU = {
+  hs: TK_HS.map((h, i) => ({ ...h, display_name: null, lan_cuoi_online: i < 2 ? new Date().toISOString() : i % 3 ? luiNgay(-i) : null })),
+  lichSu: Array.from({ length: 8 }, (_, i) => ({ message: i % 2 ? "Các em nhớ nộp bài." : "Cuối tuần này các em làm một đề thi thử DELF để kiểm tra trình độ nhé. Nhớ chuẩn bị chỗ yên tĩnh, tai nghe và giấy nháp trước khi bắt đầu.", created_at: luiNgay(-i - 0.1), tong: 27, doc: 27 - i * 3 })),
+};
+const DEN_THU = Array.from({ length: 7 }, (_, i) => ({ id: i + 1, email: i === 2 ? "mot.dia.chi.email.rat.dai.de.thu.cat.chu@example.com" : `mau${i + 1}@example.com`, user_id: i % 2 ? null : "u" + i, ly_do: i === 1 ? "" : i === 2 ? "Dùng chung tài khoản cho nhiều người, đã nhắc hai lần qua thông báo mà vẫn tiếp tục đăng nhập từ nhiều máy khác nhau trong cùng một buổi thi thử." : "Gửi nội dung quấy rối", chan_luc: luiNgay(-i - 1) }));
 const TK_KN = ["CO", "CE", "Grammaire", "Vocabulaire", "Lecture", "Écoute"];
 function thongKeMau() {
   let h = 7; const rnd = () => ((h = (h * 16807) % 2147483647) / 2147483647);
@@ -633,7 +645,9 @@ import DuyetNhap from "./screens/teacher/DuyetNhap.jsx";
 import DatNeo from "./screens/teacher/DatNeo.jsx";
 import SoanBoThe from "./screens/teacher/SoanBoThe.jsx";
 import ExamComposer from "./screens/teacher/ExamComposer.jsx";
-import { Teacher as TrangBaiTapGV } from "./screens/teacher/TeacherScreens.jsx";
+import GuiThongBaoThu from "./screens/teacher/GuiThongBao.jsx";
+import DanhSachDenThu from "./screens/teacher/DanhSachDen.jsx";
+import { Teacher as TrangBaiTapGV, Accounts as TrangHocSinhGV } from "./screens/teacher/TeacherScreens.jsx";
 import BaoLoiNguPhap from "./screens/teacher/BaoLoiNguPhap.jsx";
 import TangTruong from "./screens/teacher/TangTruong.jsx";
 import HoSoHocTap from "./screens/teacher/HoSoHocTap.jsx";
@@ -2210,6 +2224,10 @@ function Preview() {
             { answerId: "a2", ord: 9, prompt: "Que gagne un enfant qui s'ennuie, si personne ne vient le distraire avec un écran ?", raw: "Il invente un jeu et devient autonome.", score: 2, max: 2, nhanXet: "Đủ hai ý: tự sáng tạo trò chơi và học tính tự chủ.", mau: "…" },
             { answerId: "a3", ord: 13, prompt: "Que reproche la philosophe aux cures de « détox numérique » ?", raw: "", score: 0, max: 2, nhanXet: "", mau: "Ce sont des produits de consommation dont l'effet ne dure pas." },
           ]} /></div></>} />
+          <Route path="/admin/eleves" element={<><Controls /><TrangHocSinhGV refresh={() => {}} accounts={TK_HS} setAccounts={() => {}} classes={[]} setClasses={() => {}} thu={HS_QT_THU} /></>} />
+          <Route path="/admin/thong-bao" element={<><Controls /><GuiThongBaoThu thu={TB_THU} /></>} />
+          <Route path="/admin/danh-sach-den" element={<><Controls /><DanhSachDenThu thu={DEN_THU} /></>} />
+          <Route path="/admin/statistiques" element={<><Controls /><ThongKe accounts={TK_HS} thu={thongKeMau()} /></>} />
           <Route path="/admin/vip-mau" element={<><Controls /><div className="py-4"><QuanLyVip thu={TK_HS.map((h, i) => ({ id: h.id, name: h.name, display_name: i % 5 === 1 ? "bi" + i : null, vip_den: i % 4 === 0 ? new Date(Date.now() + (i * 3 + 2) * 86400000).toISOString() : i % 4 === 1 ? new Date(Date.now() - i * 86400000).toISOString() : null }))} /></div></>} />
           <Route path="/admin/thong-ke-mau" element={<><Controls /><div className="py-4"><ThongKe accounts={TK_HS} thu={thongKeMau()} /></div></>} />
           <Route path="/admin/tang-truong" element={<><Controls /><TangTruong thu={TANG_TRUONG_MAU} /></>} />
