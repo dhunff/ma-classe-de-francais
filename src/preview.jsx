@@ -321,6 +321,27 @@ const BAO_LOI_BAI_MAU = {
   },
 };
 /* Bài nháp chờ duyệt (28/12): bài thường, bài Giáo trình, bài có audio và một bài THIẾU ĐÁP ÁN (phải bị khoá). */
+/* Phần 3 cổng quản trị (28/12): bốn màn kho nội dung, dữ liệu giả. */
+const CAP_KHO = ["A1", "A2", "B1", "B2", "C1"];
+const cauKho = (n, type = "qcm") => Array.from({ length: n }, (_, i) => ({ id: `ck${i}`, type, prompt: `Question ${i + 1} ?`, options: ["Oui", "Non", "Peut-être"], answer: 0 }));
+const KHO_MAU = Array.from({ length: 22 }, (_, i) => ({
+  id: `km${i}`, title: ["Les objets perdus de la gare", "Un samedi au marché de Dalat avec toute la famille et les voisins du quartier", "Le télétravail en question", "Lettre à la mairie"][i % 4] + ` ${i + 1}`,
+  level: i < 16 ? "B1" : CAP_KHO[i % 5], skills: i === 21 ? ["Traduction"] : ["Lecture"], questions: cauKho(i % 5 === 0 ? 0 : 4 + (i % 7)), createdAt: 1766000000000 + i,
+  readingText: i % 3 ? "<p>Samedi matin, la gare ouvre à six heures. Un voyageur a laissé son sac près du guichet ; l'employée le garde jusqu'à midi, puis appelle le propriétaire.</p>" : "",
+  audioUrl: i % 4 === 0 ? "/x.mp3" : "", imageUrl: i % 6 === 1 ? "/leon/chao.webp" : "", isPremium: i % 5 === 2, folderId: i % 7 === 3 ? "tm1" : null,
+  giaoTrinh: i % 6 === 4 ? { cap: "A1", muc: "cd2", doiTuong: "TP" } : undefined,
+}));
+const KHO_THU = { bai: KHO_MAU, thuMuc: [{ id: "tm1", name: "Presse", cat: "Lecture" }] };
+const GIAO_MAU = [
+  ...KHO_MAU.slice(1, 9).map((x, i) => ({ ...x, id: `gm${i}`, level: CAP_KHO[i % 5], deadline: i % 3 === 0 ? "2026-12-01" : i % 3 === 1 ? "2027-02-01" : "", questions: cauKho(5, i % 2 ? "open" : "qcm"), assignedTo: i % 2 ? ["Học sinh 1", "Học sinh 2", "Học sinh 3"] : null })),
+  { ...KHO_MAU[1], id: "gmn1", title: "[NHÁP] Bài đang soạn 1" }, { ...KHO_MAU[2], id: "gmn2", title: "[NHÁP] Bài đang soạn 2" },
+];
+const phanDe = (ma) => ma.map((code, ord) => ({ code, ord, exercise_id: `km${ord}`, minutes: 25, points: 25 }));
+const DE_MAU = [["A1", 1, 0, "CO CE PE PO"], ["A2", 1, 1, "CO CE PE PO"], ["A2", 0, 1, "CO CE"], ["B1", 1, 0, "CO CO CE PE"], ["B1", 1, 1, "CO CE PE PO"], ["B1", 0, 0, "CO"], ["B2", 1, 1, "CO CE PE PO"], ["TCF", 1, 0, "CO CE PE PO"], ["TCF_TP", 1, 0, "CO MS CE PE PO"], ["TCF_TP", 0, 0, "CO CE PE"]]
+  .map(([level, ra, vip, ma], i) => ({ id: `de${i}`, title: `${level.startsWith("TCF") ? "TCF" : `DELF ${level}`} · Đề ${i + 1}`, level, is_published: !!ra, chi_vip: !!vip, duration_min: 115, grille: null, sections: phanDe(ma.split(" ")) }));
+const BO_MAU = ["CO", "CE", "PE", "PO", "CO", "CE", "PE"].map((kyNang, i) => ({ id: `bo${i}`, ten: ["Thông báo ở nhà ga", "Kinh tế và việc làm trong bài đọc B2", "Từ nối khi viết"][i % 3] + ` ${i + 1}`, kyNang, soThe: 8 + i, congKhai: i % 3 !== 1, traPhi: i % 4 === 1, moTa: i % 2 ? "" : "Các câu hay nghe ở ga và sân bay, kèm ví dụ ngắn để luyện nghe." }));
+const THE_BO_MAU = ["la gare", "le quai", "Le train entre en gare.", "composter", "en retard", "néanmoins", "la correspondance"].map((matTruoc, i) => ({ id: `tb${i}`, matTruoc, matSau: ["nhà ga", "sân ga", "Tàu đang vào ga", "bấm vé", "trễ", "tuy nhiên", "chuyến nối"][i], phienAm: i % 2 ? "" : "la ɡaʁ", viDu: i === 1 ? "Le train part du quai numéro douze." : "", nhieu: i === 3 ? ["mua vé", "huỷ vé", "đổi vé"] : [], loai: i % 3 === 2 ? "" : ["nhom_tu", "dong_tu", "tinh_tu"][i % 3] }));
+
 const NHAP_MAU = [
   ["n1", "A1", "À la boulangerie", ["CE"], null, true], ["n2", "A2", "Faire ses courses au marché", ["CE"], { cap: "A2", maBai: "a2-cd4-doc-marche", doiTuong: "TP" }, true],
   ["n3", "A2", "Une recette de famille à préparer pour toute la semaine avec les enfants", ["CO"], { cap: "A2", maBai: "a2-cd4-nghe-recette" }, true],
@@ -443,7 +464,7 @@ const CHI_SO_MAU = {
 };
 /* Những đường dẫn trang xem thử tự dựng màn hình THẬT (không phải Stub).
    Danh sách này là lý do duy nhất một mục menu được phép không sinh Stub. */
-const PREVIEW_CO_SAN = [  "/admin/giao-vien","/admin/dashboard", "/admin/carnet",
+const PREVIEW_CO_SAN = [ "/admin/exercices", "/admin/examens", "/admin/neo", "/admin/bo-the",  "/admin/giao-vien","/admin/dashboard", "/admin/carnet",
   "/etudiant/dashboard", "/etudiant/calendrier", "/etudiant/tien-bo", "/admin/khieu-nai-diem", "/admin/goi-y", "/admin/duyet-nhap", "/admin/bao-loi-ngu-phap", "/admin/nhan-cau", "/admin/tang-truong", "/etudiant/tcf-canada", "/etudiant/examen", "/etudiant/devoirs", "/etudiant/tcf-phap"];
 import StudentDashboard from "./screens/dashboard/StudentDashboard.jsx";
 import QuanLyVip from "./screens/teacher/QuanLyVip.jsx";
@@ -609,6 +630,10 @@ import DuyetGoiY from "./screens/teacher/DuyetGoiY.jsx";
 import BaoLoiBaiLuyen from "./screens/teacher/BaoLoiBaiLuyen.jsx";
 import DuyetNhanCau from "./screens/teacher/DuyetNhanCau.jsx";
 import DuyetNhap from "./screens/teacher/DuyetNhap.jsx";
+import DatNeo from "./screens/teacher/DatNeo.jsx";
+import SoanBoThe from "./screens/teacher/SoanBoThe.jsx";
+import ExamComposer from "./screens/teacher/ExamComposer.jsx";
+import { Teacher as TrangBaiTapGV } from "./screens/teacher/TeacherScreens.jsx";
 import BaoLoiNguPhap from "./screens/teacher/BaoLoiNguPhap.jsx";
 import TangTruong from "./screens/teacher/TangTruong.jsx";
 import HoSoHocTap from "./screens/teacher/HoSoHocTap.jsx";
@@ -2195,6 +2220,11 @@ function Preview() {
           <Route path="/etudiant/on-hom-nay-xong" element={<><Controls /><OnHomNay key="trong" duLieu={{ muc: [], conNua: false }} api={ON_API_GIA} /></>} />
           <Route path="/admin/ho-so-hoc-tap" element={<><Controls /><div className="mx-auto max-w-4xl py-6"><HoSoHocTap duLieu={CHI_SO_MAU} /></div></>} />
           <Route path="/admin/bao-loi-bai" element={<><Controls /><div className="mx-auto max-w-4xl px-4 py-6"><BaoLoiBaiLuyen thu={BAO_LOI_BAI_MAU} /></div></>} />
+          <Route path="/admin/neo" element={<><Controls /><DatNeo thu={KHO_MAU.filter((x) => x.readingText)} /></>} />
+          <Route path="/admin/bo-the" element={<><Controls /><SoanBoThe thu={{ ds: BO_MAU, the: THE_BO_MAU }} /></>} />
+          <Route path="/admin/examens" element={<><Controls /><ExamComposer thu={{ kho: KHO_MAU, de: DE_MAU }} /></>} />
+          <Route path="/admin/exercices" element={<><Controls /><TrangBaiTapGV routeView="list" exercises={GIAO_MAU} setExercises={() => {}} accounts={HS_GIA} setAccounts={() => {}} classes={[]} setClasses={() => {}} setSubmissions={() => {}} refresh={() => {}} khoThu={KHO_THU}
+            submissions={[1, 2, 3].flatMap((h) => ["gm0", "gm1", "gm3"].map((e) => ({ id: e + h, exerciseId: e, student: `Học sinh ${h}`, graded: h === 1 })))} /></>} />
           <Route path="/admin/duyet-nhap" element={<><Controls /><DuyetNhap thu={NHAP_MAU} /></>} />
           <Route path="/admin/bao-loi-ngu-phap" element={<><Controls /><BaoLoiNguPhap thu={{ nguPhap: BAO_LOI_NP_MAU, bai: BAO_LOI_BAI_MAU }} /></>} />
           <Route path="/admin/goi-y" element={<><Controls /><DuyetGoiY thu={GOI_Y_GV_MAU} /></>} />

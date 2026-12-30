@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Plus, Trash2, Eye, EyeOff, Save, Headphones, BookOpen, PenLine, Mic, Puzzle, ChevronUp, ChevronDown, Pencil, FileText, Crown, Gift } from "lucide-react";
 import { loadExercises, saveExercise } from "../../shared/exerciseStore.js";
 import { uid } from "../../shared/questions.js";
@@ -10,7 +10,8 @@ import { EXAM_STRUCTURE, khongCham, LA_TCF, tenKyThi } from "../exam/examPaper.j
 import GrilleEditor, { grilleLuuDuoc } from "./GrilleEditor.jsx";
 import { tr } from "../../shared/i18n.jsx";
 import DaiDauTrang, { NUT_DAI_CHINH } from "../../shared/DaiDauTrang.jsx";
-import { THE_NEN, OCap, MAU_O, DauThe, TheTrong } from "../../shared/TheNoiDung.jsx";
+import { THE_NEN, MAU_O, DauThe, TheTrong, DaiLoc } from "../../shared/TheNoiDung.jsx";
+import { THE_QT, OCapGon, O_TimNhanh, mucCap } from "../../shared/TheQuanTri.jsx";
 
 /* Soạn đề thi thử — màn hình của giáo viên.
  *
@@ -40,10 +41,21 @@ import { THE_NEN, OCap, MAU_O, DauThe, TheTrong } from "../../shared/TheNoiDung.
    check:exam nay canh chỗ đó. */
 const ICON = { CO: Headphones, CE: BookOpen, PE: PenLine, PO: Mic, MS: Puzzle };
 
-/* Số phần CHẤM ĐIỂM đã có bài. Phần không chấm không nằm trong phép đếm
-   "đề đã đủ chưa" — nó không làm đề thiếu, và cũng không làm đề đủ. */
-const soPhanCham = (sections) =>
-  new Set((sections ?? []).filter((s) => !khongCham(s)).map((s) => s.code)).size;
+/* Số phần BẮT BUỘC đã có bài, trên 3. PO đứng ngoài phép đếm (đề không có nó vẫn là đề đủ, có thì hiện chip « + PO »):
+   từ khi PO được chấm 25 điểm, đếm chung làm đề bốn phần hiện « 4/3 phần ». TCF tout public thì PE cũng tự chọn. */
+const soPhanCham = (sections, level) =>
+  new Set((sections ?? []).filter((s) => !khongCham(s) && s.code !== "PO" && !(level === "TCF_TP" && s.code === "PE")).map((s) => s.code)).size;
+const thieuPhan = (e) => soPhanCham(e.sections, e.level) < 3;
+
+/* Đề trong danh sách → bản đưa vào `saveExam`. Dùng CHUNG cho nút Sửa và nút Công khai / Nháp: thiếu `grille` thì thang
+   chấm riêng biến mất, thiếu dòng nào trong `sections` thì bài đó rơi khỏi đề. */
+const banSua = (e) => ({
+  exam: { id: e.id, title: e.title, level: e.level, is_published: e.is_published, chi_vip: !!e.chi_vip, grille: e.grille ?? null },
+  sections: (e.sections ?? []).map((cu) => {
+    const p = EXAM_STRUCTURE[e.level]?.find((x) => x.code === cu.code);
+    return { code: cu.code, exercise_id: cu.exercise_id, minutes: p?.minutes ?? cu.minutes, points: p?.points ?? cu.points };
+  }),
+});
 
 /* Nhãn ngắn cho một bài trong đề: phần Viết / Nói không có câu hỏi (đề bài nằm
    ở consigne), nên ghi « đề bài » thay vì « 0 câu ». */
@@ -72,7 +84,8 @@ function DeMoi(level) {
   return { exam: { title: "", level, is_published: false, chi_vip: false }, sections: [] };
 }
 
-export default function ExamComposer({ t }) {
+/* `thu` = { kho, de }: dữ liệu giả, chỉ /preview.html truyền vào; khi đó không ghi gì lên máy chủ. */
+export default function ExamComposer({ t, thu }) {
   const [kho, setKho] = useState([]);
   const [dsDe, setDsDe] = useState([]);
   const [draft, setDraft] = useState(null);
@@ -85,9 +98,35 @@ export default function ExamComposer({ t }) {
   const [xemThu, setXemThu] = useState(null);
   const lopXem = xemThu && <XemDeThu exam={xemThu} kho={kho} dong={() => setXemThu(null)} />;
 
-  const taiLai = () => loadExams().then(setDsDe);
+  const taiLai = () => (thu ? undefined : loadExams().then(setDsDe));
   /* 13/10: đề thi thử chỉ ghép bài trong kho thi thử (store 'exam'), không lấy từ thư viện luyện tập. */
-  useEffect(() => { loadExercises("exam").then(setKho); taiLai(); }, []);
+  useEffect(() => {
+    if (thu) { setKho(thu.kho); setDsDe(thu.de); return; }
+    loadExercises("exam").then(setKho); taiLai();
+  }, []);
+
+  const [capLoc, setCapLoc] = useState("");
+  const [ttLoc, setTtLoc] = useState("");   // "" | "ra" | "nhap"
+  const [tim, setTim] = useState("");
+  /* Đề đang đổi trạng thái. Có ref đi kèm vì hai cú bấm liền trong cùng khung hình đều thấy state cũ. */
+  const [dangDoi, setDangDoi] = useState(null);
+  const khoaDoi = useRef(false);
+  const doiCongKhai = async (e) => {
+    if (khoaDoi.current) return;
+    if (!e.is_published && thieuPhan(e)
+      && !confirm(tr(`Đề « ${e.title} » mới có ${soPhanCham(e.sections, e.level)}/3 phần. Học sinh mở ra sẽ gặp đề khuyết phần. Vẫn phát hành?`,
+        `Le sujet « ${e.title} » n'a que ${soPhanCham(e.sections, e.level)}/3 parties. Le publier quand même ?`,
+        `« ${e.title} » only has ${soPhanCham(e.sections, e.level)}/3 parts. Publish anyway?`))) return;
+    khoaDoi.current = true; setDangDoi(e.id);
+    const ban = banSua({ ...e, is_published: !e.is_published });
+    const r = thu ? { ok: true } : await saveExam(ban.exam, ban.sections);
+    khoaDoi.current = false; setDangDoi(null);
+    if (!r.ok) { alert(tr("❌ Không đổi được trạng thái đề: ", "❌ Statut non modifié : ", "❌ Couldn't change the status: ") + (r.error?.message ?? "")); taiLai(); return; }
+    setDsDe((ds) => ds.map((x) => (x.id === e.id ? { ...x, is_published: !e.is_published } : x)));
+    setToast(e.is_published ? tr("✅ Đã chuyển đề về nháp.", "✅ Sujet repassé en brouillon.", "✅ Exam moved to draft.") : tr("✅ Đã phát hành đề.", "✅ Sujet publié.", "✅ Exam published."));
+    setTimeout(() => setToast(""), 2500);
+    taiLai();
+  };
 
   const doiLevel = (level) => setDraft((d) => ({
     exam: { ...d.exam, level,
@@ -150,8 +189,15 @@ export default function ExamComposer({ t }) {
 
   /* ── Danh sách ── */
   if (!draft) {
+    const khoa = tim.trim().toLowerCase();
+    /* Lên / xuống ghi lại thứ tự CẢ trình độ, nên khi danh sách đang bị bớt đề thì khoá hai nút đó. */
+    const bot = !!khoa || !!ttLoc;
+    const hop = (e) => (!khoa || String(e.title ?? "").toLowerCase().includes(khoa))
+      && (ttLoc === "ra" ? e.is_published : ttLoc === "nhap" ? !e.is_published || thieuPhan(e) : true);
+    const nhom = nhomTheoTrinhDo(dsDe).filter((g) => !capLoc || g.level === capLoc)
+      .map((g) => ({ ...g, hien: g.de.filter(hop) })).filter((g) => (bot ? g.hien.length : true));
     return (
-      <div className="mx-auto max-w-5xl pb-16">
+      <div className="mx-auto max-w-6xl pb-16">
         <DaiDauTrang kieu="gv_de" cam="co-len" gon tieuDe={tr("Đề thi thử", "Examens blancs", "Mock exams")}
           moTa={tr("Soạn trọn một đề: Nghe, Đọc, Viết, Nói. Nội dung đề thi nằm riêng, không lẫn với thư viện luyện tập.", "Rédigez un sujet complet : CO, CE, PE, PO. Le contenu des examens est séparé de la bibliothèque.", "Write a full exam: listening, reading, writing, speaking. Exam content is kept apart from the practice library.")}>
           <button type="button" onClick={() => { setTab("de"); setDraft(DeMoi("B1")); }}
@@ -160,7 +206,14 @@ export default function ExamComposer({ t }) {
           </button>
         </DaiDauTrang>
 
-        {toast && <p className="m-0 mt-4 text-sm font-semibold text-ok">{toast}</p>}
+        {dsDe.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
+            <DaiLoc chon={capLoc} onChon={setCapLoc} muc={mucCap(dsDe)} />
+            <DaiLoc chon={ttLoc} onChon={setTtLoc} muc={[["", tr("Tất cả", "Tous", "All")], ["ra", tr("Đã phát hành", "Publiés", "Published")], ["nhap", tr("Nháp / Thiếu phần", "Brouillons / Incomplets", "Drafts / Incomplete")]]} />
+            <O_TimNhanh value={tim} onChange={setTim} placeholder={tr("Tìm theo tên đề…", "Rechercher un sujet…", "Search exams…")} className="min-w-[180px] flex-1" />
+          </div>
+        )}
+        {toast && <p role="status" className="m-0 mt-4 text-sm font-semibold text-ok">{toast}</p>}
         {lopXem}
 
         {loiThuTu && <p className="m-0 mt-4 text-sm font-semibold text-danger">{loiThuTu}</p>}
@@ -168,84 +221,58 @@ export default function ExamComposer({ t }) {
           <TheTrong Icon={FileText} tieuDe={tr("Chưa có đề nào", "Aucun sujet", "No exams yet")}>
               {tr("Học sinh chỉ thấy đề đã phát hành. Chưa có đề thì mục « Thi thử » của các em sẽ trống.", "Les élèves ne voient que les sujets publiés.", "Students only see published exams.")}
           </TheTrong>
+        ) : nhom.length === 0 ? (
+          <TheTrong Icon={FileText} tieuDe={tr("Không có đề nào khớp", "Aucun sujet ne correspond", "No matching exams")}>
+            {tr("Bỏ bớt bộ lọc hoặc thử từ khác.", "Retirez un filtre ou essayez un autre mot.", "Remove a filter or try another word.")}
+          </TheTrong>
         ) : (
-          nhomTheoTrinhDo(dsDe).map((g) => (
-          <section key={g.level} className="mt-6">
-            <h3 className="m-0 mb-3 flex items-baseline gap-2 text-base font-extrabold text-ink">
+          nhom.map((g) => (
+          <section key={g.level} className="mt-4">
+            <h3 className="m-0 mb-2 flex items-baseline gap-2 text-base font-extrabold text-ink">
               {tenKyThi(g.level)}
               <span className="text-xs font-semibold text-soft">{g.de.length} {tr("đề ·", "sujet(s) ·", "exam(s) ·")} {g.de.filter((e) => e.is_published).length} {tr("đã phát hành", "publié(s)", "published")}</span>
             </h3>
-            {g.de.length === 0 && <p className="m-0 rounded-2xl bg-surface2 px-4 py-3 text-xs text-soft">{tr("Chưa có đề", "Aucun sujet", "No exam at")} {g.level}.</p>}
-          <ul className="m-0 list-none space-y-3 p-0">
-            {g.de.map((e, i) => (
-              <li key={e.id} className={`${THE_NEN} flex flex-wrap items-center justify-between gap-3.5 p-4`}>
-                <div className="flex shrink-0 flex-col gap-1">
-                  <button type="button" onClick={() => doiCho(g.de, i, -1)} disabled={i === 0} title={tr("Lên trên", "Monter", "Move up")}
-                    className="grid h-7 w-7 cursor-pointer place-items-center rounded-lg border-0 bg-surface2 text-soft hover:text-primary disabled:cursor-default disabled:opacity-30"><ChevronUp size={15} /></button>
-                  <button type="button" onClick={() => doiCho(g.de, i, 1)} disabled={i === g.de.length - 1} title={tr("Xuống dưới", "Descendre", "Move down")}
-                    className="grid h-7 w-7 cursor-pointer place-items-center rounded-lg border-0 bg-surface2 text-soft hover:text-primary disabled:cursor-default disabled:opacity-30"><ChevronDown size={15} /></button>
+            {g.de.length === 0 && <p className="m-0 rounded-xl bg-surface2 px-3.5 py-2 text-xs text-soft">{tr("Chưa có đề", "Aucun sujet", "No exam at")} {g.level}.</p>}
+          <ul className="m-0 list-none space-y-2 p-0">
+            {g.hien.map((e, i) => {
+              const so = soPhanCham(e.sections, e.level);
+              const nutDoi = "grid h-6 w-6 cursor-pointer place-items-center rounded-md border-0 bg-surface2 p-0 text-soft hover:text-primary disabled:cursor-default disabled:opacity-30";
+              const loiKhoa = bot ? tr("Bỏ lọc và ô tìm để đổi thứ tự", "Retirez les filtres pour réordonner", "Clear filters to reorder") : null;
+              const chip = "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums";
+              const nut = "inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full border-0 px-3 font-sans text-xs font-bold disabled:cursor-default disabled:opacity-50";
+              return (
+              <li key={e.id} className={`${THE_QT} flex flex-wrap items-center gap-x-2.5 gap-y-2 px-3.5 py-2.5 transition-colors hover:border-primary/40`}>
+                <span className="flex shrink-0 gap-0.5">
+                  <button type="button" onClick={() => doiCho(g.de, i, -1)} disabled={bot || i === 0} title={loiKhoa ?? tr("Lên trên", "Monter", "Move up")} aria-label={tr("Lên trên", "Monter", "Move up")} className={nutDoi}><ChevronUp size={14} /></button>
+                  <button type="button" onClick={() => doiCho(g.de, i, 1)} disabled={bot || i === g.de.length - 1} title={loiKhoa ?? tr("Xuống dưới", "Descendre", "Move down")} aria-label={tr("Xuống dưới", "Descendre", "Move down")} className={nutDoi}><ChevronDown size={14} /></button>
+                </span>
+                <OCapGon cap={e.level} />
+                <div className="flex min-w-[200px] flex-1 flex-wrap items-center gap-1.5">
+                  <span className="mr-1 text-sm font-extrabold leading-snug text-ink">{e.title}</span>
+                  <span className={`${chip} ${so >= 3 ? "bg-ok-soft text-ok" : "bg-danger-soft text-danger"}`}>{so}{tr("/3 phần", "/3 parties", "/3 parts")}{so < 3 && ` · ${tr("Thiếu phần", "Incomplet", "Missing parts")}`}</span>
+                  {(e.sections ?? []).some((s) => s.code === "PO") && <span className={`${chip} bg-primary-soft text-primary`}>+ PO</span>}
+                  <span className={`${chip} bg-surface2 text-soft`}>{e.duration_min ?? 0}′</span>
+                  {e.chi_vip
+                    ? <span className={`${chip} bg-warn-soft text-warn`}><Crown size={11} /> VIP</span>
+                    : <span className={`${chip} bg-surface2 text-soft`}>{tr("Thường", "Gratuit", "Free")}</span>}
                 </div>
-                <OCap cap={e.level} />
-                <div className="min-w-[200px] flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-base font-extrabold leading-snug text-ink">{e.title}</span>
-                    {e.chi_vip
-                      ? <span className="inline-flex items-center gap-1 rounded-full bg-warn-soft px-2 py-0.5 text-xs font-bold text-warn"><Crown size={12} /> VIP</span>
-                      : <span className="rounded-full bg-surface2 px-2 py-0.5 text-xs font-bold text-soft">{tr("Thường", "Gratuit", "Free")}</span>}
-                    {e.is_published
-                      ? <span className="inline-flex items-center gap-1 text-xs font-bold text-ok"><Eye size={12} /> {tr("đã phát hành", "publié(s)", "published")}</span>
-                      : <span className="inline-flex items-center gap-1 text-xs font-bold text-warn"><EyeOff size={12} /> {tr("nháp", "brouillon", "draft")}</span>}
-                  </div>
-                  <div className="mt-1 text-xs text-soft">
-                    {/* Đếm KỸ NĂNG, không đếm dòng: một đề 6 bài chia đều ba kỹ
-                        năng vẫn là « 3/3 phần », không phải « 6/3 ».
-
-                        Và chỉ đếm phần CHẤM ĐIỂM. PO là tuỳ chọn — đề không có
-                        nó vẫn là đề đủ, học sinh còn bỏ chọn được ở màn chờ.
-                        Tính PO vào đây thì mọi đề đang có bỗng hiện « thiếu
-                        phần » màu đỏ, và lời cảnh báo đó là sai. */}
-                    {soPhanCham(e.sections)}{tr("/3 phần", "/3 parties", "/3 parts")}
-                    {e.sections.length > 3 && tr(` · ${e.sections.length} bài`, ` · ${e.sections.length} exercices`, ` · ${e.sections.length} exercises`)}
-                    {` · ${e.duration_min ?? 0}′`}
-                    {soPhanCham(e.sections) < 3 && (
-                      <span className="ml-2 font-bold text-danger">{tr("thiếu phần", "incomplet", "missing parts")}</span>
-                    )}
-                    {e.sections.some((s) => s.code === "PO") && (
-                      <span className="ml-2 font-semibold text-primary">+ PO</span>
-                    )}
-                  </div>
-                </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button type="button" onClick={() => doiCongKhai(e)} disabled={dangDoi !== null}
+                    title={e.is_published ? tr("Bấm để chuyển về nháp", "Cliquer pour repasser en brouillon", "Click to make it a draft") : tr("Bấm để phát hành cho học sinh", "Cliquer pour publier", "Click to publish")}
+                    className={`${nut} ${e.is_published ? "bg-ok-soft text-ok" : "bg-warn-soft text-warn"}`}>
+                    {e.is_published ? <Eye size={13} /> : <EyeOff size={13} />}
+                    {dangDoi === e.id ? tr("Đang lưu…", "Enregistrement…", "Saving…") : e.is_published ? tr("Công khai", "Publié", "Published") : tr("Nháp", "Brouillon", "Draft")}
+                  </button>
                   <button type="button" onClick={() => setXemThu(e)} title={tr("Xem đề như học sinh", "Voir comme un élève", "View as a student")}
-                    className="inline-flex items-center gap-1.5 rounded-full border-0 bg-primary-soft px-4 py-2 text-sm font-semibold text-primary hover:bg-primary hover:text-white">
-                    <Eye size={15} /> {tr("Xem như học sinh", "Aperçu élève", "Student view")}
-                  </button>
-                  <button type="button"
-                    onClick={() => { setTab("de"); setDraft({
-                      /* `grille` phải mang theo. Bỏ sót nó thì mở đề ra rồi bấm
-                         Lưu là thang riêng biến mất — không cảnh báo, không dấu
-                         vết, và giáo viên chỉ phát hiện khi học sinh tự chấm. */
-                      exam: { id: e.id, title: e.title, level: e.level,
-                              is_published: e.is_published, chi_vip: !!e.chi_vip, grille: e.grille ?? null },
-                      /* Mang theo MỌI dòng, không gom về một dòng mỗi kỹ năng.
-                         Bản cũ dùng `find` nên đề có ba bài CO mở ra chỉ còn
-                         bài đầu — và bấm Lưu là hai bài kia biến mất. */
-                      sections: (e.sections ?? []).map((cu) => {
-                        const p = EXAM_STRUCTURE[e.level].find((x) => x.code === cu.code);
-                        return { code: cu.code, exercise_id: cu.exercise_id,
-                                 minutes: p?.minutes ?? cu.minutes, points: p?.points ?? cu.points };
-                      }),
-                    }); }}
-                    className="rounded-full border-0 bg-surface2 px-4 py-2 text-sm font-semibold text-ink">
-                    {tr("Sửa", "Modifier", "Edit")}
-                  </button>
-                  <button type="button" onClick={() => xoa(e.id)}
-                    className="rounded-full border-0 bg-surface2 px-3 py-2 text-danger" aria-label={tr("Xoá", "Supprimer", "Delete")}>
-                    <Trash2 size={15} />
-                  </button>
+                    className={`${nut} bg-primary-soft text-primary hover:bg-primary hover:text-on-primary`}><Eye size={13} /> {tr("Xem thử", "Aperçu", "Preview")}</button>
+                  <button type="button" disabled={dangDoi === e.id} onClick={() => { setTab("de"); setDraft(banSua(e)); }}
+                    className={`${nut} bg-surface2 text-ink hover:text-primary`}><Pencil size={12} /> {tr("Sửa", "Modifier", "Edit")}</button>
+                  <button type="button" disabled={dangDoi === e.id} onClick={() => xoa(e.id)} aria-label={tr(`Xoá đề ${e.title}`, `Supprimer ${e.title}`, `Delete ${e.title}`)}
+                    className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-surface2 p-0 text-danger disabled:opacity-50"><Trash2 size={13} /></button>
                 </div>
               </li>
-            ))}
+              );
+            })}
           </ul>
           </section>
           ))
@@ -414,7 +441,7 @@ export default function ExamComposer({ t }) {
           };
 
           return (
-            <div key={phan.code} className={`${THE_NEN} p-5`}>
+            <div key={phan.code} className={`${THE_NEN} p-4`}>
               <DauThe mau={MAU_PHAN[phan.code] ?? MAU_O.xam} Icon={Icon} className="" tieuDe={`${phan.code} · ${phan.label}`}>
                 <span className="text-xs font-semibold text-soft">
                   {phan.minutes}′ · {khongCham(phan) ? tr("không chấm điểm", "non noté", "not scored") : `/${phan.points}`}
@@ -443,7 +470,7 @@ export default function ExamComposer({ t }) {
                     const ex = kho.find((x) => x.id === s.exercise_id);
                     return (
                       <li key={s.exercise_id}
-                          className="flex items-center gap-2 rounded-xl bg-surface2 px-3 py-2">
+                          className="flex items-center gap-2 rounded-xl bg-surface2 px-3 py-1.5">
                         <span className="shrink-0 text-xs font-bold tabular-nums text-soft">{j + 1}.</span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm font-semibold text-ink">{ex ? ex.title : tr("(bài này đã bị xoá)", "(épreuve supprimée)", "(deleted)")}</span>

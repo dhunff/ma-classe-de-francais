@@ -94,15 +94,16 @@ function FloatingLayer({ anchorRef, open, onClose, children, width = 300, align 
   );
 }
 
-function KebabMenu({ items }) {
+/* `nho`: nút 32 px cho các dòng gọn ở khu quản trị; mặc định giữ 40 px như mọi chỗ cũ. */
+function KebabMenu({ items, nho = false }) {
   const [open, setOpen] = useState(false);
   const ref = React.useRef(null);
   return (
     <div ref={ref} style={{ position: "relative" }}>
       <button onClick={() => setOpen(!open)} title="Plus d'options"
-        style={{ width: 40, height: 40, borderRadius: 999, border: `1.5px solid ${C.line}`, background: "var(--mcf-surface)",
+        style={{ width: nho ? 32 : 40, height: nho ? 32 : 40, padding: nho ? 0 : undefined, borderRadius: 999, border: `1.5px solid ${C.line}`, background: "var(--mcf-surface)",
           cursor: "pointer", display: "grid", placeItems: "center", boxShadow: "0 2px 8px rgba(17,24,39,.06)" }}>
-        <MoreVertical size={18} color={C.ink} />
+        <MoreVertical size={nho ? 15 : 18} color={C.ink} />
       </button>
       <FloatingLayer anchorRef={ref} open={open} onClose={() => setOpen(false)} width={200} radius={20} padding={6}>
         {items.map(({ label, icon, danger, onClick }, i) => (

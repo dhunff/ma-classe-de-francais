@@ -12,7 +12,9 @@ import { loadPractice, saveExercise, deleteExercise } from "../../shared/exercis
 import { loadSubmissions, patchSubmission } from "../../shared/submissions.js";
 import { useT, tr } from "../../shared/i18n.jsx";
 import DaiDauTrang, { NUT_DAI, NUT_DAI_CHINH } from "../../shared/DaiDauTrang.jsx";
-import { THE_NEN, OCap, TheTrong } from "../../shared/TheNoiDung.jsx";
+import { TheTrong, DaiLoc } from "../../shared/TheNoiDung.jsx";
+import { THE_QT, OCapGon, O_TimNhanh, mucCap } from "../../shared/TheQuanTri.jsx";
+import { laNhap } from "../../shared/hangDoiQuanTri.js";
 import { SKILLS, fmtDate, isLate, exSkills, assignedTo, totalScore } from "../../shared/exercises.js";
 import { guiThongBao } from "../../shared/notifications.js";
 import { uid, norm, stripHtml, wordCount, vfOk, fillAccepted, fillOk, autoQ, ordreOk, tableauCells, tableauOk, isQuestionAnswered, getUnansweredQuestionsCount, laBanGhi } from "../../shared/questions.js";
@@ -26,7 +28,7 @@ import { GhepCap, DienPhieu } from "../student/dangMoi.jsx";
 import { apparierOk } from "../../shared/questions.js";
 import ReadingPanel from "../../editor/ReadingPanel.jsx";
 import RichTextEditor from "../../editor/RichTextEditor.jsx";
-import { BookOpen, GraduationCap, MoreVertical, Pencil, Copy, Trash2, RotateCcw, RotateCw, Bell, Loader2, Send, AlertTriangle, Image as ImageIcon, X, Phone, Calendar, Target, Briefcase, ChevronLeft, TrendingUp, Clock, Users, CheckCircle } from "lucide-react";
+import { ArrowRight, BookOpen, GraduationCap, MoreVertical, Pencil, Copy, Trash2, RotateCcw, RotateCw, Bell, Loader2, Send, AlertTriangle, Image as ImageIcon, X, Phone, Calendar, Target, Briefcase, ChevronLeft, TrendingUp, Clock, Users, CheckCircle } from "lucide-react";
 import { BarChart, Bar, LineChart, Line, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from "recharts";
 import Builder from "./Builder.jsx";
 import PracticeHub from "../../PracticeHub.jsx";
@@ -41,7 +43,7 @@ import { BangSticker, maSticker } from "../../shared/leon.jsx";
 
 /* ================= Teacher ================= */
 
-function Teacher({ exercises, setExercises, submissions, setSubmissions, accounts, setAccounts, classes, setClasses, refresh, routeView }) {
+function Teacher({ exercises, setExercises, submissions, setSubmissions, accounts, setAccounts, classes, setClasses, refresh, routeView, khoThu }) {
   /* `routeView` đến từ URL. State nội bộ vẫn giữ, vì hai màn hình không có
      địa chỉ riêng — trình soạn bài ("new") và màn chấm bài ("progress:<id>")
      mở chồng lên rồi đóng lại. URL đổi thì kéo state theo; các bước tạm thì
@@ -54,6 +56,8 @@ function Teacher({ exercises, setExercises, submissions, setSubmissions, account
   const viTriTeacher = useLocation();
   const [khoBai, setKhoBai] = useState(() => (viTriTeacher.state?.moBai ? "luyen" : "giao"));
   useEffect(() => { if (viTriTeacher.state?.moBai) setKhoBai("luyen"); }, [viTriTeacher.state]);
+  const [capBai, setCapBai] = useState("");
+  const [timBai, setTimBai] = useState("");
   const navigate = useNavigate();
   useEffect(() => { if (routeView) setView(routeView); }, [routeView]);
   // 📣 Annonces
@@ -219,6 +223,12 @@ ${r.error?.message ?? ""}`); return; }
     return <Progress ex={ex} submissions={submissions} setSubmissions={setSubmissions} accounts={accounts} back={() => setView("list")} />;
   }
 
+  /* 28/12: bài [NHÁP] chưa giao cho ai thật, việc của nó nằm ở Duyệt nháp nên không chen vào danh sách theo dõi. */
+  const baiThat = exercises.filter((e) => !laNhap(e));
+  const soNhap = exercises.length - baiThat.length;
+  const khoaTim = timBai.trim().toLowerCase();
+  const baiHien = baiThat.filter((e) => (!capBai || e.level === capBai) && (!khoaTim || String(e.title ?? "").toLowerCase().includes(khoaTim)));
+
   return (
     <div>
       {/* Hàng tab ngang đã bỏ: bốn nhãn của nó (Bibliothèque d'exercices,
@@ -248,7 +258,7 @@ ${r.error?.message ?? ""}`); return; }
           ))}
         </div>
       )}
-      {view === "list" && khoBai === "luyen" ? <PracticeHub role="prof" accounts={accounts} /> : <>
+      {view === "list" && khoBai === "luyen" ? <PracticeHub role="prof" accounts={accounts} thu={khoThu} /> : <>
 
       {annModal && (
         /* Bấm ra ngoài để đóng — nhưng chỉ khi bấm ĐÚNG lớp phủ. `onMouseDown`
@@ -350,49 +360,66 @@ ${r.error?.message ?? ""}`); return; }
       )}
       {view === "students" && <Accounts refresh={refresh} accounts={accounts} setAccounts={setAccounts} classes={classes} setClasses={setClasses} exercises={exercises} submissions={submissions} />}
       {view === "stats" && <ThongKe accounts={accounts} onTaiLai={refresh} />}
+      {view === "list" && soNhap > 0 && (
+        <button type="button" onClick={() => navigate("/admin/duyet-nhap")}
+          className="mb-3 flex w-full cursor-pointer items-center gap-2 rounded-xl border-0 bg-warn-soft px-3.5 py-2 text-left font-sans text-xs font-bold text-warn hover:underline">
+          <Pencil size={13} aria-hidden className="shrink-0" />
+          {tr(`Có ${soNhap} bài [NHÁP] đang chờ ở mục Duyệt nháp`, `${soNhap} brouillon(s) [NHÁP] à relire`, `${soNhap} [NHÁP] draft(s) waiting for review`)} <ArrowRight size={13} aria-hidden className="shrink-0" />
+        </button>
+      )}
       {view === "list" && (
-        exercises.length === 0 ? (
+        baiThat.length === 0 ? (
           <TheTrong Icon={BookOpen} tieuDe={t("empty.no_exercise")} />
-        ) : (
-          <div style={{ display: "grid", gap: 14 }}>
-            {exercises.map((ex) => {
+        ) : (<>
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <DaiLoc chon={capBai} onChon={setCapBai} muc={mucCap(baiThat)} />
+            <O_TimNhanh value={timBai} onChange={setTimBai} placeholder={tr("Tìm theo tên bài…", "Rechercher un exercice…", "Search exercises…")} className="min-w-[200px] flex-1" />
+          </div>
+          {baiHien.length === 0 && <TheTrong Icon={BookOpen} tieuDe={tr("Không có bài nào khớp", "Aucun exercice ne correspond", "No matching exercises")} />}
+          <ul className="m-0 grid list-none grid-cols-1 gap-2 p-0">
+            {baiHien.map((ex) => {
               const targets = targetedAccounts(ex, accounts);
               const tNames = new Set(targets.map((a) => a.name));
               const subs = submissions.filter((s) => s.exerciseId === ex.id && !s.redo && tNames.has(s.student));
               const toGrade = subs.filter((s) => !s.graded && ex.questions.some((q) => q.type === "open")).length;
               const late = isLate(ex);
+              const pt = targets.length ? Math.min(100, Math.round((subs.length / targets.length) * 100)) : 0;
+              const lop = (ex.assignedClasses ?? []).map((id) => classes.find((c) => c.id === id)?.name).filter(Boolean).join(", ");
               return (
-                <div key={ex.id} className={`${THE_NEN} flex flex-wrap items-center gap-4 p-4`}>
-                  <OCap cap={ex.level} />
+                <li key={ex.id} className={`${THE_QT} flex flex-wrap items-center gap-x-3 gap-y-2 px-3.5 py-2.5 transition-colors hover:border-primary/40`}>
+                  <OCapGon cap={ex.level} />
                   <div className="min-w-[200px] flex-1">
-                    <strong className="block text-base font-extrabold leading-snug text-ink">{ex.title}</strong>
-                    <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-soft">
-                      <span className="font-bold text-primary">{exSkills(ex).join(" · ")}</span>
-                      <span>{ex.questions.length} {tr("câu", "question(s)", "question(s)")}</span>
-                      <span>{subs.length}/{targets.length} {tr("bài nộp", "copies", "submitted")}</span>
+                    <strong title={ex.title} className="block truncate text-sm font-extrabold text-ink">{ex.title}</strong>
+                    <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-soft">
+                      <span className="font-bold text-primary">{exSkills(ex).join(", ")}</span>
+                      <span>· {ex.questions.length} {tr("câu", "question(s)", "question(s)")}</span>
                       {ex.assignedTo?.length
-                        ? <span className="inline-flex items-center gap-1 font-bold text-primary" title={ex.assignedTo.join(", ")}><Users size={13} aria-hidden /> {ex.assignedTo.length} {tr("học sinh", "élève(s)", "student(s)")}{ex.assignedClasses?.length ? ` · ${ex.assignedClasses.map((id) => classes.find((c) => c.id === id)?.name).filter(Boolean).join(", ")}` : ""}</span>
-                        : <span className="inline-flex items-center gap-1"><Users size={13} aria-hidden /> {tr("Tất cả học sinh", "Tous les élèves", "All students")}</span>}
-                      {toGrade > 0 && <span className="inline-flex items-center gap-1 font-bold text-warn"><Pencil size={13} aria-hidden /> {toGrade} {tr("bài cần chấm", "à corriger", "to grade")}</span>}
-                      {ex.deadline && <span className={`inline-flex items-center gap-1 font-bold ${late ? "text-danger" : "text-warn"}`}><Clock size={13} aria-hidden /> {fmtDate(ex.deadline)}{late && tr(" (đã đóng)", " (clôturé)", " (closed)")}</span>}
-                      {ex.audioUrl && <span>audio</span>}
-                      {ex.timeLimit && <span className="font-bold">{ex.timeLimit} {tr("phút", "min", "min")}</span>}
+                        ? <span title={ex.assignedTo.join(", ")}>· {ex.assignedTo.length} {tr("học sinh", "élève(s)", "student(s)")}{lop && ` (${lop})`}</span>
+                        : <span>· {tr("Tất cả học sinh", "Tous les élèves", "All students")}</span>}
+                      {ex.timeLimit && <span>· {ex.timeLimit} {tr("phút", "min", "min")}</span>}
+                      {ex.deadline && <span className={`font-bold ${late ? "text-danger" : "text-warn"}`}>· {tr("Hạn", "Échéance", "Due")} {fmtDate(ex.deadline)}{late && tr(" (đã đóng)", " (clôturé)", " (closed)")}</span>}
+                      {ex.audioUrl && <span>· audio</span>}
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="w-28 shrink-0">
+                    <span className="block text-[11.5px] font-bold tabular-nums text-soft">{subs.length}/{targets.length} {tr("đã nộp", "rendus", "submitted")}</span>
+                    <span aria-hidden className="mt-1 block h-1.5 overflow-hidden rounded-full bg-surface2"><span className="block h-full rounded-full bg-primary" style={{ width: `${pt}%` }} /></span>
+                  </div>
+                  {toGrade > 0 && <span className="shrink-0 rounded-full bg-warn-soft px-2 py-0.5 text-[11px] font-extrabold tabular-nums text-warn">{toGrade} {tr("chờ chấm", "à corriger", "to grade")}</span>}
+                  <div className="flex items-center gap-1.5">
                     <button type="button" onClick={() => setView("progress:" + ex.id)}
-                      className="cursor-pointer rounded-full border-0 bg-primary px-4 py-2 font-sans text-sm font-bold text-on-primary transition-opacity hover:opacity-90">{tr("Theo dõi và chữa bài", "Suivi et correction", "Track and grade")}</button>
-                    <KebabMenu items={[
+                      className="h-8 cursor-pointer whitespace-nowrap rounded-full border-0 bg-primary px-3.5 font-sans text-xs font-bold text-on-primary transition-opacity hover:opacity-90">{tr("Theo dõi & chữa", "Suivi et correction", "Track & grade")}</button>
+                    <KebabMenu nho items={[
                       { label: tr("Sửa", "Modifier", "Edit"), icon: <Pencil size={16} />, onClick: () => { setDraft(editPrep(ex)); setView("new"); } },
                       { label: tr("Nhân bản", "Dupliquer", "Duplicate"), icon: <Copy size={16} />, onClick: () => duplicate(ex) },
                       { label: tr("Xoá", "Supprimer", "Delete"), icon: <Trash2 size={16} />, danger: true, onClick: () => remove(ex.id) },
                     ]} />
                   </div>
-                </div>
+                </li>
               );
             })}
-          </div>
-        )
+          </ul>
+        </>)
       )}
       </>}
     </div>

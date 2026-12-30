@@ -55,6 +55,7 @@ import { hangTuTiLe } from "./shared/hangLuyenTap.js";
 import GoiYNguPhap from "./shared/GoiYNguPhap.jsx";
 import { PAYMENT_KEY, isPremium, hasAccess, loadAccess } from "./shared/access.js";
 import ExerciseCard from "./screens/practice/ExerciseCard.jsx";
+import DongBaiQT, { NutDangXem, docDangXem, luuDangXem } from "./screens/teacher/DongBaiQT.jsx";
 import LoiNgheBai from "./screens/practice/LoiNgheBai.jsx";
 import { ghiSuKien, datBaiDangMo } from "./shared/suKien.js";
 import { NhanXetVietLuyen, GoiYVietLai } from "./screens/practice/LoiVietAI.jsx";
@@ -113,7 +114,8 @@ const inCat = (ex, sk) => sk === "__autres__"
   : exSkills(ex).includes(sk);
 const catOf = (ex) => MAIN_SKILLS.find((sk) => exSkills(ex).includes(sk)) || "__autres__";
 
-function PracticeHubInner({ role = "eleve", name = "", accounts = [], onRequireLogin }) {
+/* `thu` = { bai, thuMuc, danhMuc }: dữ liệu giả, chỉ /preview.html truyền vào. */
+function PracticeHubInner({ role = "eleve", name = "", accounts = [], onRequireLogin, thu }) {
   /* Khách xem được thư viện nhưng không làm được bài. Chặn đặt ở HÀNH ĐỘNG
      chứ không ở đường vào: người vãng lai thấy có gì rồi mới quyết định lập
      tài khoản, thay vì bị đá về trang đăng nhập ngay từ đầu. */
@@ -136,6 +138,10 @@ function PracticeHubInner({ role = "eleve", name = "", accounts = [], onRequireL
   }, [matModal]);
   const [trainMenu, setTrainMenu] = useState(null);  // id thẻ đang mở dropdown → nâng z-index
   const teacher = role === "prof";
+  /* 28/12: quản trị xem kho bằng danh sách gọn hoặc thẻ ảnh. Học sinh và khách không đi qua nhánh này. */
+  const [dangXem, setDangXem] = useState(docDangXem);
+  const xemGon = teacher && dangXem === "gon";
+  const nutDangXem = teacher ? <NutDangXem dang={dangXem} onDoi={(v) => { setDangXem(v); luuDangXem(v); }} /> : null;
   const [exercises, setExercises] = useState([]);
   const [cats, setCats] = useState([]);
   const [folders, setFolders] = useState([]);    // dossiers par compétence [{id,name,cat}]
@@ -241,6 +247,7 @@ function PracticeHubInner({ role = "eleve", name = "", accounts = [], onRequireL
   }, [exMoNhe?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
+    if (thu) { setExercises(thu.bai); setFolders(thu.thuMuc ?? []); setCats(thu.danhMuc ?? []); setLoaded(true); return; }
     (async () => {
       /* Không còn bước chuẩn hoá thủ công: `exerciseFromRow` đã bảo đảm
          questions luôn là mảng, còn title/level có DEFAULT NOT NULL trong
@@ -282,6 +289,7 @@ function PracticeHubInner({ role = "eleve", name = "", accounts = [], onRequireL
   const lanDauKho = useRef(true);
   useEffect(() => {
     if (lanDauKho.current) { lanDauKho.current = false; return; }
+    if (thu) return;
     loadExercises(kho).then(setExercises);
   }, [kho]);
   useEffect(() => {
@@ -296,6 +304,14 @@ function PracticeHubInner({ role = "eleve", name = "", accounts = [], onRequireL
     const r = await deleteExercise(id);
     if (!r.ok) { alert("❌ Échec de la suppression."); return; }
     setExercises((prev) => prev.filter((e) => e.id !== id));
+  };
+  /* Mở Builder trên bản SAO của bài: nút Sửa ở thẻ ảnh và ở dòng gọn đi cùng một đường. */
+  const moSua = (ex) => {
+    const c = JSON.parse(JSON.stringify(ex));
+    if (!c.skills || !c.skills.length) c.skills = c.skill ? [c.skill] : [];
+    if (c.consigne === undefined) c.consigne = "";
+    if (!c.usageType) c.usageType = "practice";
+    setDraft(c); setView({ page: "builder" });
   };
   // 📋 Dupliquer : deep copy + regenerate toàn bộ ID (bài + câu hỏi)
   const duplicate = async (ex) => {
@@ -668,21 +684,25 @@ ${r.error?.message ?? ""}`); return; }
 
             {unclassified.length > 0 && (
               <div className="mt-8">
-                <h3 className="m-0 mb-3 text-lg font-extrabold text-ink">{tr("Bài lẻ", "Exercices divers", "Other exercises")} <span className="text-sm font-bold text-soft">({unclassified.length})</span></h3>
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="m-0 text-lg font-extrabold text-ink">{tr("Bài lẻ", "Exercices divers", "Other exercises")} <span className="text-sm font-bold text-soft">({unclassified.length})</span></h3>
+                  {nutDangXem}
+                </div>
+                <div className={xemGon ? "grid grid-cols-1 gap-2" : "grid gap-4 sm:grid-cols-2 lg:grid-cols-3"}>
                   {unclassified.map((ex) => {
                     const types = [...new Set(ex.questions.map((q) => QTYPES[q.type]))].join(" + ");
                     const locked = biKhoa(ex);
+                    const batDau = () => { if (isGuest) return requireLogin(); setView({ page: "quiz", cat: "__autres__", exId: ex.id }); };
+                    const moTaiLieu = (kind) => setMatModal({ exId: ex.id, kind });
+                    const hanhDong = !teacher ? null : [
+                      { label: tr("Sửa", "Modifier", "Edit"), icon: <Pencil size={16} />, onClick: () => moSua(ex) },
+                      { label: tr("Nhân bản", "Dupliquer", "Duplicate"), icon: <Copy size={16} />, onClick: () => duplicate(ex) },
+                      { label: tr("Xoá", "Supprimer", "Delete"), icon: <Trash2 size={16} />, danger: true, onClick: () => removeEx(ex.id) },
+                    ];
+                    if (xemGon) return <DongBaiQT key={ex.id} ex={ex} typesLabel={types} onStart={batDau} onPickMaterial={moTaiLieu} onSua={() => moSua(ex)} teacherActions={hanhDong} />;
                     return (
                       <ExerciseCard key={ex.id} ex={ex} premium={isPremium(ex)} locked={locked} best={hist[ex.id]} typesLabel={types} folderLabel={null} t={t}
-                        onStart={() => { if (isGuest) return requireLogin(); setView({ page: "quiz", cat: "__autres__", exId: ex.id }); }}
-                        onPickMaterial={(kind) => setMatModal({ exId: ex.id, kind })}
-                        onMo={() => moBai(ex)}
-                        teacherActions={!teacher ? null : [
-                          { label: "Modifier", icon: <Pencil size={16} />, onClick: () => { const c = JSON.parse(JSON.stringify(ex)); if (!c.skills || !c.skills.length) c.skills = c.skill ? [c.skill] : []; if (c.consigne === undefined) c.consigne = ""; if (!c.usageType) c.usageType = "practice"; setDraft(c); setView({ page: "builder" }); } },
-                          { label: "Dupliquer", icon: <Copy size={16} />, onClick: () => duplicate(ex) },
-                          { label: "Supprimer", icon: <Trash2 size={16} />, danger: true, onClick: () => removeEx(ex.id) },
-                        ]} />
+                        onStart={batDau} onPickMaterial={moTaiLieu} onMo={() => moBai(ex)} teacherActions={hanhDong} />
                     );
                   })}
                 </div>
@@ -824,7 +844,7 @@ ${r.error?.message ?? ""}`); return; }
         )}
 
         {/* Tabs niveau A1 -> B2+ */}
-        <div style={{ display: "flex", gap: 8, marginBottom: 20, flexWrap: "wrap" }}>
+        <div style={{ display: "flex", gap: 8, marginBottom: 20, flexWrap: "wrap", alignItems: teacher ? "center" : undefined }}>
           {NIVEAUX.map((lv) => {
             const active = niveau === lv;
             const count = all.filter((e) => e.level === lv).length;
@@ -840,6 +860,7 @@ ${r.error?.message ?? ""}`); return; }
               </button>
             );
           })}
+          {nutDangXem && <span className="ml-auto">{nutDangXem}</span>}
         </div>
         {renameFolder && (
           <div style={{ position: "fixed", inset: 0, background: "rgba(17,24,39,.45)", display: "grid", placeItems: "center", padding: 16, zIndex: 200 }}
@@ -929,32 +950,25 @@ ${r.error?.message ?? ""}`); return; }
 
              Toàn bộ thân thẻ nằm trong ExerciseCard; ở đây chỉ còn việc dẫn
              dữ liệu và hành động vào. */
-          <div className="mx-auto grid max-w-6xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className={`mx-auto grid max-w-6xl ${xemGon ? "grid-cols-1 gap-2" : "gap-4 sm:grid-cols-2 lg:grid-cols-3"}`}>
             {list.map((ex) => {
               const h = hist[ex.id];
               const types = [...new Set(ex.questions.map((q) => QTYPES[q.type]))].join(" + ");
               /* Giáo viên luôn xem được bài của chính mình; chỉ học sinh mới bị khoá. */
               const locked = biKhoa(ex);
+              const thuMuc = ex.folderId ? folderName(ex.folderId) : null;
+              const batDau = () => { if (isGuest) return requireLogin(); setView({ page: "quiz", cat: view.cat, folder: view.folder, niveau, exId: ex.id }); };
+              const moTaiLieu = (kind) => setMatModal({ exId: ex.id, kind });
+              const hanhDong = !teacher ? null : [
+                { label: tr("Sửa", "Modifier", "Edit"), icon: <Pencil size={16} />, onClick: () => moSua(ex) },
+                { label: tr("Nhân bản", "Dupliquer", "Duplicate"), icon: <Copy size={16} />, onClick: () => duplicate(ex) },
+                ...(view.cat !== "__autres__" ? [{ label: tr("Chuyển thư mục", "Déplacer vers…", "Move to…"), icon: <Folder size={16} />, onClick: () => setMoveEx(ex) }] : []),
+                { label: tr("Xoá", "Supprimer", "Delete"), icon: <Trash2 size={16} />, danger: true, onClick: () => removeEx(ex.id) },
+              ];
+              if (xemGon) return <DongBaiQT key={ex.id} ex={ex} typesLabel={types} folderLabel={thuMuc} onStart={batDau} onPickMaterial={moTaiLieu} onSua={() => moSua(ex)} teacherActions={hanhDong} />;
               return (
-                <ExerciseCard
-                  key={ex.id}
-                  ex={ex}
-                  premium={isPremium(ex)}
-                  locked={locked}
-                  best={h}
-                  typesLabel={types}
-                  folderLabel={ex.folderId ? folderName(ex.folderId) : null}
-                  t={t}
-                  onStart={() => { if (isGuest) return requireLogin(); setView({ page: "quiz", cat: view.cat, folder: view.folder, niveau, exId: ex.id }); }}
-                  onPickMaterial={(kind) => setMatModal({ exId: ex.id, kind })}
-                  onMo={() => moBai(ex)}
-                  teacherActions={!teacher ? null : [
-                    { label: "Modifier", icon: <Pencil size={16} />, onClick: () => { const c = JSON.parse(JSON.stringify(ex)); if (!c.skills || !c.skills.length) c.skills = c.skill ? [c.skill] : []; if (c.consigne === undefined) c.consigne = ""; if (!c.usageType) c.usageType = "practice"; setDraft(c); setView({ page: "builder" }); } },
-                    { label: "Dupliquer", icon: <Copy size={16} />, onClick: () => duplicate(ex) },
-                    ...(view.cat !== "__autres__" ? [{ label: "Déplacer vers…", icon: <Folder size={16} />, onClick: () => setMoveEx(ex) }] : []),
-                    { label: "Supprimer", icon: <Trash2 size={16} />, danger: true, onClick: () => removeEx(ex.id) },
-                  ]}
-                />
+                <ExerciseCard key={ex.id} ex={ex} premium={isPremium(ex)} locked={locked} best={h} typesLabel={types} folderLabel={thuMuc} t={t}
+                  onStart={batDau} onPickMaterial={moTaiLieu} onMo={() => moBai(ex)} teacherActions={hanhDong} />
               );
             })}
           </div>

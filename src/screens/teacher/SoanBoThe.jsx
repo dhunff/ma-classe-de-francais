@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Plus, Trash2, ArrowLeft, Eye, EyeOff, AlertTriangle, RefreshCw, Layers, Pencil, Check, X, Search, Lock, Unlock,
+  Plus, Trash2, ArrowLeft, ArrowRight, Eye, EyeOff, AlertTriangle, RefreshCw, Layers, Pencil, Check, X, Lock, Unlock,
 } from "lucide-react";
 import { KY_NANG } from "../../shared/kyNang.js";
 import { laGiaoVien } from "../../shared/lienHe.js";
@@ -10,7 +10,8 @@ import {
 } from "../../shared/boTheGiaoVien.js";
 import { tr } from "../../shared/i18n.jsx";
 import DaiDauTrang, { NUT_DAI, NUT_DAI_CHINH } from "../../shared/DaiDauTrang.jsx";
-import { THE_NEN, THE_BAM, HinhChim, OMau, MAU_O, ChanThe, DauThe, TheTrong } from "../../shared/TheNoiDung.jsx";
+import { THE_NEN, THE_BAM, OMau, MAU_O, DauThe, TheTrong, DaiLoc } from "../../shared/TheNoiDung.jsx";
+import { O_TimNhanh } from "../../shared/TheQuanTri.jsx";
 
 /* Soạn Flashcard — màn của giáo viên. Làm lại giao diện 07/10.
  *
@@ -29,6 +30,8 @@ const nutChinh = "inline-flex cursor-pointer items-center gap-2 rounded-full bor
 const nutPhu = "inline-flex cursor-pointer items-center gap-2 rounded-full border border-solid border-line bg-surface px-4 py-2 font-sans text-sm font-semibold text-ink hover:border-primary";
 const MAU_KN = { CO: MAU_O.troi, CE: MAU_O.luc, PE: MAU_O.cam, PO: MAU_O.tim };
 const tenKN = (ma) => KY_NANG.find((k) => k.ma === ma)?.ten ?? ma;
+/* Tìm không phân biệt dấu: gõ « kinh te » vẫn ra « Kinh tế ». */
+const boDau = (x) => String(x ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
 
 /* Chủ đề cho Thách đấu (127). Nạp một lần, dùng chung cho hai ô chọn. */
 let _chuDe = null;
@@ -206,6 +209,7 @@ function OThe({ t, so, onDoi, onLoi }) {
     if (!kq.ok) { onLoi(kq.loi); return; }
     onDoi();
   };
+  const dangThe = t.loai ? DANG_THE().find(([ma]) => ma === t.loai)?.[1] ?? t.loai : null;
   if (sua) {
     return (
       <li className="grid gap-2 rounded-2xl border border-solid border-primary bg-surface p-3">
@@ -224,28 +228,31 @@ function OThe({ t, so, onDoi, onLoi }) {
     );
   }
   return (
-    <li className={`${THE_NEN} group flex min-h-[112px] flex-col p-4 transition-shadow hover:shadow-md`}>
-      <span className="grid h-6 w-fit min-w-6 place-items-center rounded-lg bg-primary-soft px-1.5 text-[11px] font-extrabold tabular-nums text-primary">{so}</span>
-      <p className="m-0 mt-2 text-base font-extrabold leading-snug text-ink">{t.matTruoc}</p>
-      {t.phienAm && <p className="m-0 text-xs italic text-soft">{t.phienAm}</p>}
-      <div className="my-2 h-px bg-line" />
-      <p className="m-0 text-sm leading-relaxed text-ink">{t.matSau}</p>
-      {t.viDu && <p className="m-0 mt-1 text-xs italic leading-relaxed text-soft">{t.viDu}</p>}
-      {t.nhieu?.length > 0 && (
-        <div className="mt-2 flex flex-wrap gap-1" title={tr("Phương án sai dùng trong Thách đấu", "Mauvaises réponses utilisées dans les défis", "Wrong options used in duels")}>
-          {t.nhieu.map((x, k) => <span key={k} className="rounded-full bg-danger-soft px-2 py-0.5 text-[11px] font-semibold text-danger line-through decoration-danger/40">{x}</span>)}
-        </div>
-      )}
-      <div className="absolute right-2 top-2 flex gap-1 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
-        <button type="button" onClick={() => setSua(true)} aria-label={tr("Sửa thẻ", "Modifier la carte", "Edit card")} className="grid h-8 w-8 cursor-pointer place-items-center rounded-full border-0 bg-surface2 text-ink"><Pencil size={13} /></button>
-        <button type="button" onClick={xoa} aria-label={tr("Xoá thẻ", "Supprimer la carte", "Delete card")} className="grid h-8 w-8 cursor-pointer place-items-center rounded-full border-0 bg-surface2 text-danger"><Trash2 size={13} /></button>
+    <li className="group relative min-h-0 min-w-0 rounded-xl border border-solid border-line bg-surface p-3 shadow-sm transition-colors hover:border-primary/40">
+      <div className="flex items-start gap-2">
+        <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-md bg-primary-soft px-1 text-[11px] font-extrabold tabular-nums text-primary">{so}</span>
+        <p lang="fr" className="m-0 min-w-0 flex-1 break-words text-sm font-extrabold leading-snug text-ink">
+          {t.matTruoc}{t.phienAm && <span className="ml-1.5 text-[11px] font-normal italic text-soft">{t.phienAm}</span>}
+        </p>
+        <span className="flex shrink-0 gap-1">
+          <button type="button" onClick={() => setSua(true)} aria-label={tr("Sửa thẻ", "Modifier la carte", "Edit card")} className="grid h-7 w-7 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-soft hover:bg-surface2 hover:text-ink"><Pencil size={12} /></button>
+          <button type="button" onClick={xoa} aria-label={tr("Xoá thẻ", "Supprimer la carte", "Delete card")} className="grid h-7 w-7 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-soft hover:bg-danger-soft hover:text-danger"><Trash2 size={12} /></button>
+        </span>
       </div>
+      <div className="mt-1 flex items-end gap-2">
+        <p className="m-0 min-w-0 flex-1 break-words text-xs leading-relaxed text-ink sm:text-sm">{t.matSau}</p>
+        <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-bold ${dangThe ? "bg-surface2 text-soft" : "bg-warn-soft text-warn"}`}>{dangThe ?? tr("Chưa chọn dạng", "Type non défini", "Type not set")}</span>
+      </div>
+      {t.viDu && <p lang="fr" title={t.viDu} className="m-0 mt-1 truncate text-[11.5px] italic text-soft">{t.viDu}</p>}
+      {t.nhieu?.length > 0 && (
+        <p title={tr("Phương án sai dùng trong Thách đấu", "Mauvaises réponses utilisées dans les défis", "Wrong options used in duels") + " : " + t.nhieu.join(" | ")} className="m-0 mt-1 truncate text-[11.5px] font-semibold text-danger">✗ {t.nhieu.join(" · ")}</p>
+      )}
     </li>
   );
 }
 
 /* ─────────────── Soạn một bộ ─────────────── */
-function SoanMotBo({ bo: boGoc, onQuay, onDoi }) {
+function SoanMotBo({ bo: boGoc, onQuay, onDoi, thu }) {
   const [bo, setBo] = useState(boGoc);
   const [ds, setDs] = useState(undefined);
   const [che, setChe] = useState("mot");          // mot | lo
@@ -256,12 +263,14 @@ function SoanMotBo({ bo: boGoc, onQuay, onDoi }) {
   const [loi, setLoi] = useState("");
   const [tb, setTb] = useState("");
   const [tim, setTim] = useState("");
+  const [chiThieuDang, setChiThieuDang] = useState(false);
   const [suaTT, setSuaTT] = useState(false);
   const [tt, setTT] = useState({ ten: boGoc.ten, moTa: boGoc.moTa ?? "", kyNang: boGoc.kyNang, chuDe: boGoc.chuDe ?? "" });
   const oDau = useRef(null);
 
-  const tai = async () => setDs(await docTheDeSoan(bo.id));
-  useEffect(() => { let c = true; docTheDeSoan(bo.id).then((v) => { if (c) setDs(v); }); return () => { c = false; }; }, [bo.id]);
+  const docThe = () => (thu ? Promise.resolve(thu) : docTheDeSoan(bo.id));
+  const tai = async () => setDs(await docThe());
+  useEffect(() => { let c = true; docThe().then((v) => { if (c) setDs(v); }); return () => { c = false; }; }, [bo.id]);
   const bao = (s) => { setTb(s); setTimeout(() => setTb(""), 2500); };
 
   const them1 = async () => {
@@ -305,11 +314,12 @@ function SoanMotBo({ bo: boGoc, onQuay, onDoi }) {
     setBo({ ...bo, congKhai: !bo.congKhai }); onDoi();
   };
 
+  const soChuaDang = (ds ?? []).filter((t) => !t.loai).length;
   const loc = useMemo(() => {
-    const k = tim.trim().toLowerCase();
+    const k = boDau(tim.trim());
     return (ds ?? []).map((t, i) => ({ t, so: i + 1 }))
-      .filter(({ t }) => !k || `${t.matTruoc} ${t.matSau} ${t.phienAm ?? ""}`.toLowerCase().includes(k));
-  }, [ds, tim]);
+      .filter(({ t }) => (!chiThieuDang || !t.loai) && (!k || boDau(`${t.matTruoc} ${t.matSau} ${t.phienAm ?? ""}`).includes(k)));
+  }, [ds, tim, chiThieuDang]);
   const xemLo = useMemo(() => bocDong(van), [van]);
 
   return (
@@ -404,11 +414,16 @@ function SoanMotBo({ bo: boGoc, onQuay, onDoi }) {
 
         {/* ── Lưới thẻ ── */}
         <section className="min-w-0">
-          <div className="mb-3 flex items-center gap-2">
-            <div className="relative min-w-0 flex-1">
-              <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-soft" />
-              <input value={tim} onChange={(e) => setTim(e.target.value)} placeholder={tr("Tìm trong bộ…", "Rechercher dans le paquet…", "Search this deck…")} className={`${o} pl-9`} />
-            </div>
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <O_TimNhanh value={tim} onChange={setTim} placeholder={tr("Tìm trong bộ…", "Rechercher dans le paquet…", "Search this deck…")} className="min-w-[180px] flex-1" />
+            {ds?.length > 0 && (
+              <div className="flex gap-1 rounded-full bg-surface2 p-1">
+                {[[false, tr(`Tất cả (${ds.length})`, `Toutes (${ds.length})`, `All (${ds.length})`)], [true, tr(`Chưa chọn dạng (${soChuaDang})`, `Type non défini (${soChuaDang})`, `Type not set (${soChuaDang})`)]].map(([k, n]) => (
+                  <button key={String(k)} type="button" aria-pressed={chiThieuDang === k} onClick={() => setChiThieuDang(k)}
+                    className={`h-7 cursor-pointer whitespace-nowrap rounded-full border-0 px-3 font-sans text-xs font-bold ${chiThieuDang === k ? "bg-surface text-ink shadow-sm" : "bg-transparent text-soft hover:text-ink"}`}>{n}</button>
+                ))}
+              </div>
+            )}
           </div>
           {ds === undefined ? (
             <p className="m-0 py-10 text-center text-sm text-soft">{tr("Đang tải…", "Chargement…", "Loading…")}</p>
@@ -422,9 +437,13 @@ function SoanMotBo({ bo: boGoc, onQuay, onDoi }) {
               {tr("Thêm thẻ ở khung « Thêm thẻ ».", "Ajoutez des cartes dans le bloc « Ajouter une carte ».", "Use the « Add a card » panel.")}
             </TheTrong>
           ) : (
-            <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2">
+            <ul className="m-0 grid list-none items-start gap-2.5 p-0 sm:grid-cols-2 xl:grid-cols-3">
               {loc.map(({ t, so }) => <OThe key={t.id} t={t} so={so} onDoi={tai} onLoi={setLoi} />)}
-              {!loc.length && <p className="m-0 text-sm text-soft">{tr("Không có thẻ nào khớp «", "Aucune carte ne correspond à «", "No card matches «")} {tim} ».</p>}
+              {!loc.length && (
+                <li className="text-sm text-soft sm:col-span-2 xl:col-span-3">{tim.trim()
+                  ? <>{tr("Không có thẻ nào khớp «", "Aucune carte ne correspond à «", "No card matches «")} {tim} ».</>
+                  : tr("Mọi thẻ của bộ đã chọn dạng.", "Toutes les cartes ont un type.", "Every card has a type.")}</li>
+              )}
             </ul>
           )}
         </section>
@@ -434,15 +453,18 @@ function SoanMotBo({ bo: boGoc, onQuay, onDoi }) {
 }
 
 /* ─────────────── Danh sách bộ ─────────────── */
-export default function SoanBoThe() {
+/* `thu` = { ds, the }: dữ liệu giả, chỉ /preview.html truyền vào. */
+export default function SoanBoThe({ thu }) {
   const [laGV, setLaGV] = useState(undefined);
   const [ds, setDs] = useState(undefined);
   const [dangMo, setDangMo] = useState(null);
   const [tao, setTao] = useState(false);
   const [loc, setLoc] = useState("tat");
+  const [timBo, setTimBo] = useState("");
   const [loi, setLoi] = useState("");
 
   const tai = async () => {
+    if (thu) { setLaGV(true); setDs(thu.ds); return; }
     const [vai, rows] = await Promise.all([laGiaoVien(), docBoDeSoan()]);
     setLaGV(vai); setDs(rows);
   };
@@ -464,12 +486,13 @@ export default function SoanBoThe() {
   if (dangMo) {
     return (
       <div className="mx-auto max-w-6xl py-6">
-        <SoanMotBo bo={dangMo} onQuay={() => { setDangMo(null); tai(); }} onDoi={tai} />
+        <SoanMotBo bo={dangMo} thu={thu?.the} onQuay={() => { setDangMo(null); tai(); }} onDoi={tai} />
       </div>
     );
   }
 
-  const hien = (ds ?? []).filter((b) => loc === "tat" || b.kyNang === loc);
+  const khoa = boDau(timBo.trim());
+  const hien = (ds ?? []).filter((b) => (loc === "tat" || b.kyNang === loc) && (!khoa || boDau(`${b.ten} ${b.moTa ?? ""}`).includes(khoa)));
   return (
     <div className="mx-auto max-w-6xl pb-16">
       <DaiDauTrang kieu="gv_the" cam="hoc" gon tieuDe={tr("Soạn Flashcard", "Créer des flashcards", "Flashcard editor")}
@@ -502,47 +525,39 @@ export default function SoanBoThe() {
         </div>
       ) : (
         <>
-          <div role="tablist" className="flex flex-wrap gap-2">
-            {[{ ma: "tat", ten: tr("Tất cả", "Tous", "All") }, ...KY_NANG].map((k) => {
-              const n = k.ma === "tat" ? ds.length : ds.filter((b) => b.kyNang === k.ma).length;
-              return (
-                <button key={k.ma} type="button" role="tab" aria-selected={loc === k.ma} onClick={() => setLoc(k.ma)}
-                  className={`cursor-pointer rounded-full border border-solid px-4 py-1.5 font-sans text-sm font-bold ${loc === k.ma ? "border-primary bg-primary text-white" : "border-line bg-surface text-ink hover:border-primary"}`}>
-                  {k.ten} <span className={loc === k.ma ? "text-white/75" : "text-soft"}>· {n}</span>
-                </button>
-              );
-            })}
+          <div className="flex flex-wrap items-center gap-2">
+            <DaiLoc chon={loc} onChon={setLoc} muc={[{ ma: "tat", ten: tr("Tất cả", "Tous", "All") }, ...KY_NANG].map((k) => [k.ma, `${k.ten} (${k.ma === "tat" ? ds.length : ds.filter((b) => b.kyNang === k.ma).length})`])} />
+            <O_TimNhanh value={timBo} onChange={setTimBo} placeholder={tr("Tìm theo tên hoặc mô tả bộ…", "Rechercher par nom ou description…", "Search by name or description…")} className="min-w-[200px] flex-1" />
           </div>
           {hien.length === 0 ? (
-            <TheTrong Icon={Layers} tieuDe={tr("Chưa có bộ thẻ nào ở đây", "Aucun paquet ici", "No decks here yet")}>
-              {tr("Bấm « Bộ mới » để tạo.", "Cliquez sur « Nouveau paquet ».", "Click « New deck » to create one.")}
+            <TheTrong Icon={Layers} tieuDe={khoa ? tr("Không có bộ nào khớp", "Aucun paquet ne correspond", "No matching decks") : tr("Chưa có bộ thẻ nào ở đây", "Aucun paquet ici", "No decks here yet")}>
+              {khoa ? tr("Thử từ khác, hoặc chọn « Tất cả ».", "Essayez un autre mot ou choisissez « Tous ».", "Try another word, or pick « All ».") : tr("Bấm « Bộ mới » để tạo.", "Cliquez sur « Nouveau paquet ».", "Click « New deck » to create one.")}
             </TheTrong>
           ) : (
-            <ul className="m-0 mt-5 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="m-0 mt-3 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
               {hien.map((b) => (
-                <li key={b.id} className={`${THE_BAM} flex flex-col p-5`}>
-                  <HinhChim Icon={Layers} size={88} />
-                  <div className="flex items-center gap-3">
-                    <OMau mau={MAU_KN[b.kyNang] ?? MAU_O.xam} Icon={Layers} className="h-11 w-11" />
-                    <span className="min-w-0">
-                      <span className="block text-sm font-extrabold text-ink">{tenKN(b.kyNang)}</span>
-                      <span className="block whitespace-nowrap text-xs tabular-nums text-soft">{b.soThe} {tr("thẻ", "cartes", "cards")}</span>
-                    </span>
+                <li key={b.id} className={`${THE_BAM} flex min-w-0 flex-col !rounded-2xl p-3.5`}>
+                  <div className="flex items-center gap-2.5">
+                    <OMau mau={MAU_KN[b.kyNang] ?? MAU_O.xam} Icon={Layers} className="h-9 w-9 !rounded-xl [&>svg]:h-4 [&>svg]:w-4" />
+                    <button type="button" onClick={() => setDangMo(b)} title={b.ten} className="min-w-0 flex-1 cursor-pointer border-0 bg-transparent p-0 text-left font-sans">
+                      <span className="line-clamp-1 text-sm font-extrabold leading-snug text-ink">{b.ten}</span>
+                      <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11.5px] tabular-nums text-soft">
+                        {tenKN(b.kyNang)} · {b.soThe} {tr("thẻ", "cartes", "cards")}
+                        {b.traPhi && <span className="rounded-full bg-warn-soft px-1.5 py-0.5 text-[10.5px] font-extrabold text-warn">{tr("Trả phí", "Payant", "Paid")}</span>}
+                      </span>
+                    </button>
                     <button type="button" onClick={() => doiCongKhai(b)} title={b.congKhai ? tr("Bấm để chuyển về nháp", "Cliquer pour repasser en brouillon", "Click to make it a draft") : tr("Bấm để công khai", "Cliquer pour publier", "Click to publish")}
-                      className={`ml-auto inline-flex shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-full border-0 px-2.5 py-1 font-sans text-xs font-bold ${b.congKhai ? "bg-ok-soft text-ok" : "bg-warn-soft text-warn"}`}>
-                      {b.congKhai ? <><Eye size={12} /> {tr("Công khai", "Publié", "Published")}</> : <><EyeOff size={12} /> {tr("Nháp", "Brouillon", "Draft")}</>}
+                      className={`inline-flex shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-full border-0 px-2.5 py-1 font-sans text-[11px] font-bold ${b.congKhai ? "bg-ok-soft text-ok" : "bg-warn-soft text-warn"}`}>
+                      {b.congKhai ? <><Eye size={11} /> {tr("Công khai", "Publié", "Published")}</> : <><EyeOff size={11} /> {tr("Nháp", "Brouillon", "Draft")}</>}
                     </button>
                   </div>
-                  <button type="button" onClick={() => setDangMo(b)} className="mt-3 flex-1 cursor-pointer border-0 bg-transparent p-0 text-left font-sans">
-                    <span className="block text-lg font-extrabold leading-snug text-ink">{b.ten}</span>
-                    {b.moTa && <span className="mt-1 block text-sm leading-relaxed text-soft">{b.moTa}</span>}
-                  </button>
-                  <div className="mt-4 flex items-end gap-3">
-                    <button type="button" onClick={() => setDangMo(b)} className="min-w-0 flex-1 cursor-pointer border-0 bg-transparent p-0 text-left font-sans">
-                      <ChanThe mau={MAU_KN[b.kyNang] ?? MAU_O.xam}>{tr("Mở bộ thẻ", "Ouvrir le paquet", "Open deck")}</ChanThe>
-                    </button>
-                    <button type="button" onClick={() => bo1Bo(b)} aria-label={tr(`Xoá bộ ${b.ten}`, `Supprimer le paquet ${b.ten}`, `Delete deck ${b.ten}`)}
-                      className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-surface2 text-danger"><Trash2 size={14} /></button>
+                  {b.moTa && <p title={b.moTa} className="m-0 mt-2 line-clamp-1 text-xs text-soft">{b.moTa}</p>}
+                  <div className="mt-auto pt-3">
+                    <div className="flex items-center justify-between border-0 border-t border-solid border-line pt-2.5">
+                      <button type="button" onClick={() => setDangMo(b)} className="inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 font-sans text-xs font-extrabold text-primary hover:underline">{tr("Mở & soạn thẻ", "Ouvrir et modifier", "Open & edit cards")} <ArrowRight size={13} aria-hidden /></button>
+                      <button type="button" onClick={() => bo1Bo(b)} aria-label={tr(`Xoá bộ ${b.ten}`, `Supprimer le paquet ${b.ten}`, `Delete deck ${b.ten}`)}
+                        className="grid h-7 w-7 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-surface2 p-0 text-danger"><Trash2 size={13} /></button>
+                    </div>
                   </div>
                 </li>
               ))}
