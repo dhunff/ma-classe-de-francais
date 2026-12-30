@@ -1025,5 +1025,24 @@ export const BAI_TAP_A2 = {
   },
   "a2-kb-viet-4": [
     "gta2kbviet4"
+  ],
+  "a2-kb-noi-3": {
+    "TP": [
+      "gta2kbnoi3tp"
+    ],
+    "JR": [
+      "gta2kbnoi3jr"
+    ]
+  },
+  "a2-kb-noi-do": {
+    "TP": [
+      "gta2kbnoidotp"
+    ],
+    "JR": [
+      "gta2kbnoidojr"
+    ]
+  },
+  "a2-kb-noi-4": [
+    "gta2kbnoi4"
   ]
 };

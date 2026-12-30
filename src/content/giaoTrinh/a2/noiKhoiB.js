@@ -1,0 +1,210 @@
+/* Khối B của Giáo trình A2, kỹ năng Nói (30/12/2026, docs/dan-y-khoi-B-A2.md). Cùng khuôn với docKhoiB.js.
+ * Bài tập: scripts/nhap/gtA2/khoiBNoi.mjs; lời dặn hai thẻ đóng vai AI: scripts/nhap/gtA2/dongVai.mjs (gtdv-a2kb-noi-…). */
+import { doan, luuY } from "./khoi.js";
+import { traCuu, mau, onLai, tuKiem } from "./docKhoiB.js";
+
+const bay = (...hang) => traCuu(["Nói sai", "Vì sao sai", "Sửa"], hang);
+
+export const KHOI_KB_NOI = {
+  "a2-kb-noi-1": [
+    luuY("Dạng bài trong đề", "<strong>Phần 1</strong> của bài Nói: bạn tự giới thiệu, rồi giám khảo hỏi thêm vài câu. Khoảng 1 phút 30, <strong>không chuẩn bị</strong>, tối đa 4 điểm cho nhiệm vụ này."),
+    doan("<h3>Làm bài từng bước</h3><ol><li><strong>Chào rồi tự giới thiệu</strong> bằng bốn hoặc năm câu: tên, tuổi, nơi ở, gia đình, việc làm hoặc lớp học, sở thích.</li><li><strong>Nghe từ hỏi</strong> của câu tiếp theo: <em>où, quand, avec qui, pourquoi, comment</em>.</li><li><strong>Trả lời trọn câu,</strong> dùng lại động từ của câu hỏi.</li><li><strong>Thêm một chi tiết:</strong> một lý do, một ví dụ hoặc một lần đã qua. Ở A2, chi tiết này cho thấy bạn hơn mức A1.</li><li><strong>Dừng lại</strong> và để giám khảo hỏi tiếp.</li></ol>"),
+    traCuu(["Khi bí", "Bạn nói"], [
+      ["Không nghe rõ", "Pardon, vous pouvez répéter, s'il vous plaît ?"],
+      ["Giám khảo nói nhanh", "Vous pouvez parler plus lentement ?"],
+      ["Không biết một từ", "Que veut dire « loisirs » ?"],
+      ["Cần vài giây để nghĩ", "Alors... c'est une bonne question."],
+    ]),
+    mau("<p>Bonjour ! Je m'appelle Hải Yến, j'ai trente-quatre ans et j'habite à Nam Định avec mon mari et nos deux enfants. Je suis infirmière à l'hôpital. J'apprends le français depuis deux ans parce que ma sœur vit à Bruxelles. Pendant mon temps libre, je jardine et je chante dans une chorale.</p>", "TP"),
+    traCuu(["Giám khảo hỏi", "Trả lời, thêm một chi tiết"], [
+      ["Vous aimez votre travail ?", "Oui, j'aime mon travail parce que j'aide les gens. Mais je suis souvent fatiguée le soir."],
+      ["Comment allez-vous au travail ?", "J'y vais à scooter. Avant, je prenais le bus, mais il était toujours plein."],
+      ["Qu'est-ce que vous avez fait dimanche ?", "J'ai jardiné avec ma fille et nous avons planté des tomates."],
+    ], "TP"),
+    mau("<p>Bonjour ! Je m'appelle Tuấn Kiệt, j'ai treize ans et j'habite à Vũng Tàu avec mes parents et ma grande sœur. Je suis en cinquième. Ma matière préférée, c'est la géographie, parce que j'aime les cartes. Pendant mon temps libre, je nage et je joue de la guitare, mais je joue encore très mal !</p>", "JR"),
+    traCuu(["Giám khảo hỏi", "Trả lời, thêm một chi tiết"], [
+      ["Tu t'entends bien avec ta sœur ?", "Oui, je m'entends bien avec elle, mais elle prend toujours mon chargeur !"],
+      ["Comment vas-tu au collège ?", "J'y vais à vélo avec mon voisin. Quand il pleut, mon père nous emmène."],
+      ["Qu'est-ce que tu as fait dimanche ?", "Je suis allé à la plage avec mes cousins et nous avons construit un bateau en sable."],
+    ], "JR"),
+    doan("<h3>Bẫy hay gặp</h3>"),
+    bay(
+      ["[TP] « Infirmière. »", "Một từ, không có động từ", "Je suis infirmière à l'hôpital."],
+      ["[JR] « Cinquième. »", "Một từ, không có động từ", "Je suis en cinquième."],
+      ["[TP] Je suis une infirmière.", "Nói nghề sau être thì bỏ mạo từ", "Je suis infirmière."],
+      ["[JR] Je suis treize ans.", "Tuổi đi với avoir", "J'ai treize ans."],
+      ["Hỏi về dimanche mà trả lời: Je vais au parc.", "Câu hỏi ở quá khứ thì trả lời ở quá khứ", "Je suis allé au parc."],
+      ["Đọc thuộc cả bài, không dừng", "Giám khảo hỏi câu nào cũng nhận cùng một đoạn", "Trả lời đúng câu vừa nghe, thêm một chi tiết"],
+    ),
+    tuKiem("... tự giới thiệu bằng bốn hoặc năm câu, không nhìn giấy", "... trả lời trọn câu có động từ", "... thêm một lý do hoặc một ví dụ", "... xin nhắc lại khi chưa hiểu"),
+    onLai(
+      ["Câu tự giới thiệu, làm quen", "Chủ đề 1: Nói phần 1: Entretien dirigé • Chủ đề 1: Làm quen"],
+      ["Hiểu từ hỏi", "Chủ đề 1: Ba kiểu câu hỏi; qui, que, qu'est-ce qui"],
+      ["Kể một việc đã qua", "Chủ đề 2: Passé composé với avoir và être"],
+      ["Nêu lý do", "Chủ đề 9: Nguyên nhân: parce que, comme"],
+    ),
+  ],
+
+  "a2-kb-noi-2": [
+    luuY("Dạng bài trong đề", "<strong>Phần 2</strong>: bạn bốc hai đề, chọn một, rồi nói một mình khoảng 2 phút. Đề có thể hỏi về người, nơi chốn, thói quen, một việc đã qua hoặc dự định. Tối đa 4 điểm cho nhiệm vụ này; sau đó giám khảo có thể hỏi thêm."),
+    doan("<h3>Làm bài từng bước</h3><ol><li><strong>Chọn đề bạn có nhiều chuyện để kể,</strong> không phải đề nghe hay hơn.</li><li><strong>Ghi nháp bốn dòng:</strong> mở, ý 1, ý 2, kết. Mỗi dòng ba hoặc bốn từ khoá.</li><li><strong>Mở bằng một câu báo chủ đề:</strong> <em>Je vais vous parler de…</em></li><li><strong>Mỗi ý ba hoặc bốn câu:</strong> sự việc, chi tiết, cảm nhận.</li><li><strong>Kết rõ ràng:</strong> <em>Voilà, j'ai terminé.</em> Đừng dừng giữa chừng rồi im lặng.</li></ol>"),
+    traCuu(["Chỗ trong bài", "Câu dùng được"], [
+      ["Mở", "Je vais vous parler de mon quartier."],
+      ["Sang ý 1", "D'abord, ... / Pour commencer, ..."],
+      ["Sang ý 2", "Ensuite, ... / Il y a aussi ..."],
+      ["Đưa ví dụ", "Par exemple, ..."],
+      ["Đổi thời", "Avant, ... Maintenant, ... Plus tard, ..."],
+      ["Kết", "Pour finir, ... Voilà, j'ai terminé."],
+    ]),
+    mau("<p><em>Parlez d'un objet important pour vous. Comment est-il ? Depuis quand l'avez-vous ? Pourquoi est-il important ?</em></p><p>Je vais vous parler de ma vieille montre. D'abord, elle est petite, ronde et un peu abîmée. Mon père la portait tous les jours quand il travaillait dans les trains. Il me l'a donnée il y a dix ans, le jour de mon premier travail. Ensuite, elle est importante parce qu'elle me rappelle son courage. Par exemple, quand j'ai une réunion difficile, je la regarde et je me sens plus calme. L'année dernière, elle s'est arrêtée et j'étais très triste. Heureusement, un vieil horloger l'a réparée en deux jours. Pour finir, plus tard, je voudrais la donner à ma fille. Voilà, j'ai terminé.</p>", "TP"),
+    traCuu(["Nháp chỉ ghi", "Khi nói thành"], [
+      ["montre, petite, ronde", "Câu tả đồ vật"],
+      ["père, trains, 10 ans", "Hai câu kể ở quá khứ"],
+      ["courage, réunion", "Lý do và một ví dụ"],
+      ["arrêtée, horloger", "Một chuyện nhỏ đã xảy ra"],
+      ["ma fille", "Câu kết về tương lai"],
+    ], "TP"),
+    mau("<p><em>Parle d'un objet important pour toi. Comment est-il ? Depuis quand l'as-tu ? Pourquoi est-il important ?</em></p><p>Je vais vous parler de mon vieux ballon de basket. D'abord, il est orange, mais on ne voit presque plus la couleur ! Mon cousin me l'a donné quand j'avais huit ans. À cette époque, j'étais petit et je ne marquais jamais de panier. Ensuite, il est important parce que j'ai rencontré mes meilleurs amis avec ce ballon. Par exemple, un jour, je jouais seul dans la cour et trois garçons m'ont demandé de jouer avec eux. Maintenant, nous jouons ensemble tous les samedis. Pour finir, ma mère veut le jeter, mais moi, je le garderai toujours. Voilà, j'ai terminé.</p>", "JR"),
+    traCuu(["Nháp chỉ ghi", "Khi nói thành"], [
+      ["ballon, orange, vieux", "Câu tả đồ vật"],
+      ["cousin, 8 ans, petit", "Hai câu kể ở quá khứ"],
+      ["amis, cour, 3 garçons", "Lý do và một ví dụ"],
+      ["samedis", "Thói quen bây giờ"],
+      ["mère, jeter, garder", "Câu kết về tương lai"],
+    ], "JR"),
+    doan("<h3>Bẫy hay gặp</h3>"),
+    bay(
+      ["[TP] Ma montre est petite. Elle est ronde. Elle est jolie. (rồi im)", "Chỉ tả, chưa trả lời vì sao quan trọng", "Thêm lý do: Elle est importante parce que..."],
+      ["[JR] Mon ballon est orange. Il est rond. (rồi im)", "Chỉ tả, chưa trả lời vì sao quan trọng", "Thêm lý do: Il est important parce que..."],
+      ["[TP] Mon père a porté la montre tous les jours.", "Thói quen ngày trước dùng imparfait", "Mon père portait la montre tous les jours."],
+      ["[JR] Quand j'ai eu huit ans, j'ai été petit.", "Tả hồi đó thì dùng imparfait", "Quand j'avais huit ans, j'étais petit."],
+      ["Viết cả bài ra giấy rồi đọc", "Giọng đều, giám khảo nhận ra ngay, và không kịp giờ", "Chỉ ghi từ khoá"],
+      ["Hết ý sau 40 giây", "Bài quá ngắn để chấm", "Thêm một ví dụ hoặc một chuyện đã xảy ra"],
+    ),
+    tuKiem("... mở và kết bài bằng một câu rõ ràng", "... nói khoảng hai phút từ vài từ khoá", "... có hai ý, ý nào cũng có ví dụ hoặc lý do", "... trả lời đủ các câu hỏi trong đề"),
+    onLai(
+      ["Cách dựng bài độc thoại", "Chủ đề 2: Nói phần 2: Monologue suivi"],
+      ["Nói về công việc, trường lớp", "Chủ đề 7: Nói phần 2: công việc, trường lớp"],
+      ["Nói về dự định", "Chủ đề 9: Nói phần 2: dự định, thói quen sống xanh"],
+      ["Chọn thì khi kể", "Chủ đề 2: Phối hợp passé composé và imparfait"],
+    ),
+  ],
+
+  "a2-kb-noi-3": [
+    luuY("Dạng bài trong đề", "<strong>Phần 3</strong>: bạn bốc hai đề, chọn một, rồi đóng vai cùng giám khảo từ 3 đến 4 phút. Có hai kiểu: <strong>hỏi mua, đặt chỗ, xin thông tin</strong> và <strong>cùng bàn một kế hoạch</strong>. Tối đa 4 điểm cho nhiệm vụ này."),
+    doan("<h3>Làm bài từng bước</h3><ol><li><strong>Đọc thẻ:</strong> bạn là ai, giám khảo là ai, hai người phải quyết định những gì?</li><li><strong>Chọn tu hay vous</strong> theo vai: bạn bè thì <em>tu</em>, người bán hàng thì <em>vous</em>.</li><li><strong>Mở lời và nêu việc cần bàn.</strong></li><li><strong>Đề nghị, rồi hỏi lại ý người kia.</strong> Mỗi lượt lời nên có một ý của bạn và một câu hỏi.</li><li><strong>Gặp trở ngại thì đưa cách khác,</strong> đừng chỉ nói <em>d'accord</em>.</li><li><strong>Chốt lại:</strong> ngày, giờ, nơi, ai làm gì. Rồi chào.</li></ol>"),
+    traCuu(["Bạn muốn", "Với bạn bè (tu)", "Lịch sự (vous)"], [
+      ["Đề nghị", "On pourrait... ? Ça te dit de... ?", "Est-ce que nous pourrions... ?"],
+      ["Đồng ý", "Bonne idée !", "Oui, ça me convient."],
+      ["Từ chối nhẹ nhàng", "Oui, mais c'est un peu cher.", "Je suis désolé, ce n'est pas possible pour moi."],
+      ["Đưa cách khác", "Et si on faisait un gâteau ?", "Je peux venir un autre jour ?"],
+      ["Hỏi ý người kia", "Qu'est-ce que tu en penses ?", "Qu'est-ce que vous en pensez ?"],
+      ["Chốt lại", "Alors, on se retrouve samedi à dix heures.", "Alors, c'est d'accord pour samedi, à dix heures."],
+    ]),
+    mau("<p><em>Vous voulez offrir un cadeau à une collègue qui a eu un bébé. Vous parlez avec un autre collègue. Vous décidez du cadeau, du prix et du jour. L'examinateur joue le collègue.</em></p>", "TP"),
+    traCuu(["Giám khảo nói", "Bạn nói"], [
+      ["Alors, pour le bébé de Marion, tu as une idée ?", "Oui ! On pourrait acheter un petit pull. Qu'est-ce que tu en penses ? (Đề nghị và hỏi ý)"],
+      ["Bof... Tout le monde offre des vêtements.", "C'est vrai. Alors, un livre avec des images ? Elle pourra le lire avec son fils. (Đưa cách khác, có lý do)"],
+      ["Ah oui ! Mais je n'ai pas beaucoup d'argent ce mois-ci.", "Pas de problème. Si nous sommes cinq, ça fait six euros par personne. (Gỡ trở ngại)"],
+      ["Parfait. Qui va l'acheter ?", "Moi, je passe devant la librairie jeudi. Tu peux préparer une carte ? (Chia việc)"],
+      ["D'accord !", "Alors, je l'achète jeudi et on lui donne vendredi à midi. Merci, à demain ! (Chốt lại và chào)"],
+    ], "TP"),
+    mau("<p><em>Avec un ami, tu veux préparer une affiche pour la bibliothèque du collège. Vous décidez du sujet, du matériel et du jour. L'examinateur joue ton ami.</em></p>", "JR"),
+    traCuu(["Giám khảo nói", "Bạn nói"], [
+      ["Alors, on fait quoi sur l'affiche ?", "On pourrait dessiner un dragon qui lit. Qu'est-ce que tu en penses ? (Đề nghị và hỏi ý)"],
+      ["Un dragon ? Mais je ne sais pas dessiner !", "Ce n'est pas grave. Moi, je dessine, et toi, tu écris le texte. (Gỡ trở ngại, chia việc)"],
+      ["D'accord. Et on a du papier ?", "J'ai une grande feuille blanche. Tu peux apporter des feutres ? (Trả lời và nhờ)"],
+      ["Oui. On fait ça mercredi ?", "Mercredi, j'ai piscine. Et si on travaillait jeudi, après les cours ? (Đưa ngày khác, có lý do)"],
+      ["Ça marche !", "Super ! Alors, jeudi à seize heures, à la bibliothèque. N'oublie pas les feutres ! (Chốt lại và chào)"],
+    ], "JR"),
+    doan("<h3>Bẫy hay gặp</h3>"),
+    bay(
+      ["[TP] « Oui. D'accord. Oui. »", "Chỉ đồng ý, không góp ý nào", "Oui, bonne idée ! Et on pourrait aussi écrire une carte."],
+      ["[JR] « Je ne sais pas. »", "Để giám khảo làm hết phần việc", "Je ne sais pas encore. On pourrait demander à la bibliothécaire ?"],
+      ["[TP] Tu voulez venir ?", "Lẫn tu và vous", "Tu veux venir ? / Vous voulez venir ?"],
+      ["[JR] Vous apportez des feutres ? (nói với một bạn)", "Bạn bè thì dùng tu", "Tu apportes des feutres ?"],
+      ["Gặp trở ngại thì im lặng", "Đây là chỗ giám khảo muốn nghe bạn xoay xở", "Et si on changeait de jour ?"],
+      ["Hết giờ mà chưa quyết gì", "Đề bảo phải quyết định cùng nhau", "Alors, on fait comme ça : samedi, à dix heures."],
+    ),
+    luuY("Câu dùng để đề nghị", "<strong>Et si on</strong> + động từ ở imparfait là một mẫu câu cố định: <em>Et si on allait au marché ?</em> Ở đây imparfait không nói về quá khứ."),
+    doan("<h3>Đóng vai với giám khảo AI</h3><p>Giám khảo sẽ đưa ra <strong>một trở ngại bất ngờ</strong> giữa cuộc nói chuyện. Hãy phản ứng, đề nghị cách khác, rồi chốt lại trước khi chào.</p>"),
+    { loai: "dongVaiAI", id: "gtdv-a2kb-noi-1", ten: "Bữa tiệc chia tay đồng nghiệp", vai: "Bạn và một đồng nghiệp cùng chuẩn bị tiệc chia tay cho chị Sylvie. Hai người quyết định nơi, giờ, đồ ăn và ai làm việc gì.", ai: "Đồng nghiệp vui vẻ nhưng hay lo, sẽ báo một tin không hay giữa chừng.", doiTuong: "TP", dt: "TP" },
+    { loai: "dongVaiAI", id: "gtdv-a2kb-noi-2", ten: "Quay video cho cuộc thi của trường", vai: "Bạn và một bạn cùng lớp quay một video ngắn về trường mình. Hai bạn quyết định quay cảnh gì, ở đâu, khi nào và ai làm việc gì.", ai: "Bạn cùng lớp nhiều ý tưởng, sẽ báo một chuyện rắc rối giữa chừng.", doiTuong: "JR", dt: "JR" },
+    tuKiem("... mở lời và nêu việc cần bàn", "... đề nghị rồi hỏi lại ý người kia", "... đưa cách khác khi gặp trở ngại", "... chốt ngày, giờ, nơi, ai làm gì"),
+    onLai(
+      ["Cách đóng vai, thương lượng", "Chủ đề 3: Nói phần 3: Exercice en interaction"],
+      ["Mua hàng, đặt chỗ", "Chủ đề 4: Nói phần 3: ở cửa hàng, ở nhà hàng"],
+      ["Câu đề nghị lịch sự", "Chủ đề 7: Conditionnel lịch sự: je voudrais, pourriez-vous"],
+      ["Hẹn giờ, đổi giờ", "Chủ đề 7: Hẹn gặp"],
+    ),
+  ],
+
+  "a2-kb-noi-4": [
+    luuY("Dạng bài trong đề", "Bạn có <strong>10 phút chuẩn bị</strong> cho phần 2 và phần 3. Phát âm được chấm chung cho cả ba phần, tối đa <strong>4 điểm</strong>. Giám khảo không đòi giọng Pháp: họ cần hiểu bạn, nhất là hiểu việc <strong>đã xảy ra</strong> hay <strong>từng diễn ra</strong>."),
+    doan("<h3>Dùng 10 phút chuẩn bị</h3><ol><li><strong>1 phút:</strong> đọc bốn đề đã bốc, chọn một đề phần 2 và một đề phần 3.</li><li><strong>5 phút cho phần 2:</strong> bốn dòng nháp, mỗi dòng ba hoặc bốn từ khoá.</li><li><strong>3 phút cho phần 3:</strong> hai đề nghị, một cách khác, hai câu hỏi.</li><li><strong>1 phút cuối:</strong> nhẩm câu mở và câu kết. Khoanh những động từ ở quá khứ.</li></ol>"),
+    mau("<p><em>Parlez d'un repas que vous n'avez pas oublié.</em></p><p>Tờ nháp nên trông như thế này, không có câu nào trọn vẹn:</p><ul><li>mariage cousine, Huế, 2024, 200 invités</li><li>il <strong>pleuvait</strong>, tente, chaises mouillées</li><li>gâteau <strong>tombé</strong>, tout le monde <strong>a ri</strong></li><li>souvenir drôle, famille</li></ul>", "TP"),
+    mau("<p><em>Parle d'un repas que tu n'as pas oublié.</em></p><p>Tờ nháp nên trông như thế này, không có câu nào trọn vẹn:</p><ul><li>camping, classe, mai, lac</li><li>il <strong>faisait</strong> nuit, on <strong>avait</strong> faim</li><li>riz <strong>brûlé</strong>, prof <strong>a acheté</strong> pizzas</li><li>souvenir drôle, copains</li></ul>", "JR"),
+    doan("<h3>1. j'ai parlé và je parlais</h3><p>Đuôi <strong>-é</strong> đọc gần « ê », miệng kéo ngang. Đuôi <strong>-ais, -ait, -aient</strong> đọc gần « e », miệng mở hơn. Đọc rõ thêm chữ đứng trước: <em>j'ai, il a</em> hay <em>je, il</em>.</p>"),
+    traCuu(["Đã xảy ra một lần", "Từng diễn ra, thói quen"], [
+      ["j'ai mangé", "je mangeais"],
+      ["il a joué", "il jouait"],
+      ["elle a raconté", "elle racontait"],
+      ["ils ont fêté", "ils fêtaient"],
+    ]),
+    doan("<h3>2. Nối âm</h3><p>Chữ <strong>s</strong> cuối đọc thành « z » khi từ sau bắt đầu bằng nguyên âm; chữ <strong>n</strong> cũng nối sang.</p>"),
+    traCuu(["Viết", "Đọc nối", "Đọc sai thì nghe thành"], [
+      ["ils ont", "il-zont", "ils sont (họ là)"],
+      ["nous avons", "nou-zavons", "Hai từ rời, khó theo"],
+      ["un ancien ami", "un-nancien-nami", "Ba từ rời, khó theo"],
+    ]),
+    doan("<h3>3. Ba âm mũi</h3><p>Hơi ra cả mũi, môi không ngậm và không có « ng » ở cuối.</p>"),
+    traCuu(["Âm", "Miệng", "Từ"], [
+      ["on", "môi tròn, nhỏ", "le pont, nous avons, bon"],
+      ["an, en", "mở rộng", "il vend, dans, un accident"],
+      ["in, ain", "kéo ngang", "le pain, le vin, demain"],
+    ]),
+    doan("<h3>Luyện thế nào</h3><p>Bài ghi âm bên dưới có tám câu xếp theo cặp. Nghe câu mẫu, nói cùng lúc, rồi mới ghi âm. Mỗi lượt chỉ để ý <strong>một</strong> âm.</p><ul><li><strong>Câu 1 và 2:</strong> <em>racontait</em> và <em>j'ai rencontré</em>.</li><li><strong>Câu 3 và 4:</strong> <em>il jouait</em> và <em>ils ont fêté</em>.</li><li><strong>Câu 5 và 6:</strong> <em>pleuvait, sommes sortis</em>, rồi nối âm <em>ils ont eu un accident</em>.</li><li><strong>Câu 7 và 8:</strong> âm mũi <em>vend, pain</em> và <em>pont</em>.</li></ul>"),
+    doan("<h3>Bẫy hay gặp</h3>"),
+    bay(
+      ["[TP] je parlé avec lui", "Không rõ đã xong hay là thói quen", "j'ai parlé, hoặc je parlais"],
+      ["[JR] je joué au foot", "Không rõ đã xong hay là thói quen", "j'ai joué, hoặc je jouais"],
+      ["[TP] ils sont un bébé", "Quên nối âm z", "ils ont un bébé (il-zont)"],
+      ["[JR] ils sont un chien", "Quên nối âm z", "ils ont un chien (il-zont)"],
+      ["Đọc -aient thành hai âm", "Ba chữ ent ở đuôi động từ không đọc", "ils jouaient đọc như il jouait"],
+      ["Nói thật nhanh cho giống người Pháp", "Nuốt mất đuôi động từ", "Chậm lại một chút, rõ từng cụm"],
+    ),
+    tuKiem("... chuẩn bị bằng từ khoá, không viết cả câu", "... đọc khác nhau j'ai parlé và je parlais", "... nối âm trong ils ont, nous avons", "... đọc khác nhau pont, vend và pain"),
+    onLai(
+      ["Dùng 10 phút chuẩn bị", "Phần 0: Chiến lược Viết và Nói"],
+      ["Đuôi -é và -ait, nối âm", "Chủ đề 2: Ngữ âm và chính tả"],
+      ["Chọn thì khi kể", "Chủ đề 2: Phối hợp passé composé và imparfait"],
+    ),
+  ],
+
+  "a2-kb-noi-do": [
+    doan("<p>Bài đo là một bài Nói trọn vẹn như trong đề DELF A2: <strong>ba phần, 6 đến 8 phút, 25 điểm</strong>. Nên làm sau bốn bài học Nói, ở nơi yên tĩnh.</p>"),
+    luuY("Khác phòng thi ở chỗ nào", "Khi thi thật, <strong>cả phần 2 lẫn phần 3 đều bốc hai đề, chọn một</strong>, trong 10 phút chuẩn bị. Trên web, phần 2 bốc sẵn cho bạn một đề; phần 3 theo một kịch bản năm lượt lời liên tiếp."),
+    doan("<h3>Làm như trong phòng thi</h3><ol><li><strong>Mở bài, đọc đề phần 2 và tình huống phần 3.</strong> Đặt đồng hồ 10 phút, chỉ ghi từ khoá.</li><li><strong>Phần 1:</strong> trả lời ngay, không nhìn giấy.</li><li><strong>Phần 2:</strong> nói một mình khoảng 2 phút.</li><li><strong>Phần 3:</strong> đọc lời giám khảo rồi đáp lại. Mỗi lượt hai hoặc ba câu.</li></ol><p>Mỗi câu chỉ nên ghi âm một lần, vì trong phòng thi không có lần hai.</p>"),
+    doan("<h3>Tự chấm bài của bạn</h3><p>Nộp xong, câu mẫu hiện dưới từng câu. Nghe lại bản ghi rồi chấm theo thang chính thức. Mỗi tiêu chí <strong>chỉ có các mức ghi trong bảng</strong>, không cho điểm ở giữa.</p>"),
+    traCuu(["Tiêu chí và các mức", "Tự hỏi"], [
+      ["Phần 1: entretien dirigé (0 ; 1 ; 2,5 ; 4)", "Trọn câu? Có thêm chi tiết?"],
+      ["Phần 2: monologue suivi (0 ; 1 ; 2,5 ; 4)", "Có mở, hai ý, kết? Trả lời đủ đề?"],
+      ["Phần 3: exercice en interaction (0 ; 1 ; 2,5 ; 4)", "Có đề nghị, gỡ trở ngại, chốt lại?"],
+      ["Lexique: từ vựng (0 ; 1 ; 3 ; 5)", "Đủ từ, ít lặp, ít dừng tìm từ?"],
+      ["Morphosyntaxe: ngữ pháp (0 ; 1 ; 2,5 ; 4)", "Đúng thì? Đủ trợ động từ?"],
+      ["Phonologie: phát âm (0 ; 1 ; 2,5 ; 4)", "Người chưa đọc đề nghe có hiểu không?"],
+    ]),
+    traCuu(["Kết quả", "Sai nhiều thì học lại"], [
+      ["Phần 1 dưới 2,5", "Khối B: Nói phần 1: tự giới thiệu, trả lời câu hỏi"],
+      ["Phần 2 dưới 2,5", "Khối B: Nói phần 2: độc thoại từ vài từ khoá"],
+      ["Phần 3 dưới 2,5", "Khối B: Nói phần 3: bàn bạc và gỡ trở ngại"],
+      ["Phát âm dưới 2,5, hoặc chuẩn bị không kịp", "Khối B: Dùng 10 phút chuẩn bị, nói cho rõ"],
+    ]),
+    traCuu(["Tổng", "Nên làm gì"], [
+      ["Dưới 5/25", "Dưới mức tối thiểu của một kỹ năng DELF: học lại cả bốn bài Nói rồi đo lại"],
+      ["Từ 5 đến dưới 12,5", "Học lại phần thấp điểm nhất, rồi nói lại chính đề này"],
+      ["Từ 12,5 đến 20", "Nghe lại bản ghi, sửa ba lỗi hay lặp nhất"],
+      ["Trên 20", "Phần Nói đã vững, chuyển sang kỹ năng khác"],
+    ]),
+  ],
+};
