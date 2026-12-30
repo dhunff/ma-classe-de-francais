@@ -245,6 +245,8 @@ function Builder({ draft, setDraft, publish, cancel, accounts, classes = [] }) {
      dùng bấm mãi mà không có phản hồi nào. Giữ nguyên các điều kiện, nhưng
      liệt kê ra thành câu đọc được. */
   const missing = [];
+  /* Nói ngay lúc mở, đừng để sửa cả buổi rồi saveExercise mới từ chối. */
+  if (draft.__thieu) missing.push(tr("Chưa tải đủ đáp án, neo hoặc lời giải của bài này, lưu lúc này sẽ xoá mất chúng: tải lại trang (Ctrl+F5)", "Réponses, repères ou explications non chargés, enregistrer les effacerait : rechargez la page (Ctrl+F5)", "Answers, anchors or explanations didn't load, saving would erase them: reload the page (Ctrl+F5)"));
   if (!draft.title.trim()) missing.push(t("builder.need_title"));
   if (draft.questions.length === 0) missing.push(t("builder.need_question"));
   if (dSkills.length === 0) missing.push(t("builder.need_skill"));

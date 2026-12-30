@@ -144,6 +144,38 @@ export function fromRows(exRows, qRows) {
   return exRows.map((e) => exerciseFromRow(e, byEx.get(e.id) || []));
 }
 
+/* ── dữ liệu ẩn (đáp án, neo, lời giải) của quản trị ──
+ *
+ * Mỗi khối là { mã câu: giá trị | null }, hoặc null khi tải hỏng. Câu CÓ MẶT mang null = chưa có dữ liệu; câu
+ * VẮNG MẶT = tải thiếu, lưu bài chứa nó là xoá mất dữ liệu thật. Gắn dữ liệu vào `rows` tại chỗ, trả
+ * Map { mã bài → « đáp án và neo… » } của những bài tải thiếu. */
+export function ghepDuLieuAn(rows, { dapAn, neo, loiGiai }) {
+  const thieu = new Map();
+  const doc = (khoi, r, ten) => {
+    if (khoi && Object.hasOwn(khoi, r.id)) return khoi[r.id];
+    if (!thieu.has(r.exercise_id)) thieu.set(r.exercise_id, new Set());
+    thieu.get(r.exercise_id).add(ten);
+    return undefined;
+  };
+  for (const r of rows) {
+    const ak = doc(dapAn, r, "đáp án");
+    if (ak && typeof ak === "object") {
+      Object.assign(r.payload ?? (r.payload = {}), ak);
+      r.__coDapAn = true;
+    }
+    const ev = doc(neo, r, "neo");
+    if (ev && typeof ev === "object") (r.payload ?? (r.payload = {})).evidence = ev;
+    r.explanation = doc(loiGiai, r, "lời giải");
+  }
+  return new Map([...thieu].map(([id, ten]) => [id, [...ten].join(" và ")]));
+}
+
+/* `thieu`: Map ở trên, hoặc một chuỗi áp cho mọi bài. `__thieu` không nằm trong EX_META nên không bao giờ được ghi. */
+export const danhDauThieu = (bai, thieu) => bai.map((e) => {
+  const gi = typeof thieu === "string" ? thieu : thieu.get(e.id);
+  return gi ? { ...e, __thieu: gi } : e;
+});
+
 /* ── hình dạng ứng dụng → dòng bảng ── */
 
 export function toRows(ex, store) {

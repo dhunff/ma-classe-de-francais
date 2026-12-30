@@ -222,9 +222,10 @@ const CA_GRILLE = [
   const { status, body } = await rest("questions?select=explanation&limit=1");
   ket(status !== 200 && body?.code === "42501", "explanation (lời giải) KHÔNG đọc được bằng khoá anon",
     `HTTP ${status} · ${JSON.stringify(body)?.slice(0, 160)} — xem migration 353`);
-  for (const [ten, thamSo] of [["loi_giai_bai", { p_exercise_id: "bat-ky" }], ["loi_giai_quan_tri", { p_exercise_ids: ["bat-ky"] }]]) {
+  for (const [ten, thamSo] of [["loi_giai_bai", { p_exercise_id: "bat-ky" }], ["loi_giai_quan_tri", { p_exercise_ids: ["bat-ky"] }],
+    ["dap_an_quan_tri", { p_exercise_ids: ["bat-ky"] }], ["neo_quan_tri", { p_exercise_ids: ["bat-ky"] }]]) {
     const r = await rpc(ten, thamSo);
-    ket(r.status !== 200, `anon KHÔNG gọi được ${ten} (352)`, `HTTP ${r.status} · ${JSON.stringify(r.body)?.slice(0, 100)}`);
+    ket(r.status !== 200, `anon KHÔNG gọi được ${ten} (352, 361)`, `HTTP ${r.status} · ${JSON.stringify(r.body)?.slice(0, 100)}`);
   }
 }
 

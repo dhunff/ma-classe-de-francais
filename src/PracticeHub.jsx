@@ -325,7 +325,7 @@ function PracticeHubInner({ role = "eleve", name = "", accounts = [], onRequireL
        các bài khác. Bước `load` cũ tồn tại chỉ để khỏi đè mất bài người khác
        vừa tạo — với bảng thì chuyện đó không xảy ra được. */
     const r = await saveExercise(copy, kho);
-    if (!r.ok) { alert("❌ Échec de la duplication."); return; }
+    if (!r.ok) { alert(`❌ Échec de la duplication.\n\n${r.error?.message ?? ""}`); return; }
     setExercises((prev) => [...prev, copy]);
   };
   const saveHist = async (exId, score, max) => {

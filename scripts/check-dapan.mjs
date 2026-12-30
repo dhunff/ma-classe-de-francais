@@ -224,15 +224,12 @@ for (const [tep, phep] of Object.entries(DUOC_PHEP)) {
      saveExercise xoá rồi chèn lại câu hỏi; `evidence` không cấp SELECT cho
      trình duyệt. Giáo viên không nhận neo lúc mở bài thì mỗi lần Lưu ghi
      `evidence: null` — 7 neo đã mất đúng như thế. */
-  t("giáo viên nhận neo khi mở bài", /supabase\.rpc\("get_neo_giao_vien"/.test(st), true);
-  t("neo được đặt vào payload.evidence để toRows ghi lại",
-    /\.evidence = ev;/.test(st), true);
   /* Từ 26/09 câu hỏi ghi qua RPC luu_cau_hoi (104). Mốc "trước khi ghi" giờ
      là lời gọi RPC đó. */
   const GHI = 'supabase.rpc("luu_cau_hoi"';
-  t("saveExercise TỪ CHỐI khi tải thiếu đáp án hoặc neo — và từ chối TRƯỚC khi ghi",
-    st.indexOf("if (thieuDuLieuAn) {") > -1 && st.indexOf(GHI) > -1
-      && st.indexOf("if (thieuDuLieuAn) {") < st.indexOf(GHI), true);
+  t("saveExercise TỪ CHỐI bài tải thiếu — và từ chối TRƯỚC khi ghi",
+    st.indexOf("if (exercise?.__thieu) {") > -1 && st.indexOf(GHI) > -1
+      && st.indexOf("if (exercise?.__thieu) {") < st.indexOf(GHI), true);
   /* answers.question_id là ON DELETE CASCADE: xoá-rồi-chèn = xoá lịch sử
      trả lời (mất 70 dòng thật trước 24/09). Và upsert TỪ CLIENT hỏng vì
      answer_key/evidence không cấp SELECT (mọi lần Lưu hỏng 24–26/09). */
@@ -241,7 +238,6 @@ for (const [tep, phep] of Object.entries(DUOC_PHEP)) {
   const sql104 = doc("supabase/migrations/104_luu_cau_hoi.sql");
   t("104 ghi đè theo id và chỉ xoá câu KHÔNG còn trong bài",
     /on conflict \(id\) do update/.test(sql104) && /not \(id = any\(ids\)\)/.test(sql104), true);
-  t("cờ thiếu dữ liệu được đặt lại mỗi lần tải", /thieuDuLieuAn = null;\s*\n/.test(st), true);
 
   const { toRows: tr } = await import("../src/shared/exerciseMap.js");
   const dong = tr({ id: "x", title: "t", level: "B1", skill: "g", questions: [{
@@ -287,10 +283,7 @@ for (const [tep, phep] of Object.entries(DUOC_PHEP)) {
   t("Lời nghe: chỉ hỏi lời giải khi đã nộp", /const canLoiGiai = thu === undefined && !truocNop && !!kq\?\.loi;/.test(ln) && /if \(!canLoiGiai\) return undefined;/.test(ln), true);
   t("Bài đã chữa: lời giải qua LoiGiaiCau", /<LoiGiaiCau exerciseId=\{ex\.id\} questionId=\{q\.id\}/.test(hs), true);
 
-  t("quản trị nhận lời giải khi mở bài", /supabase\.rpc\("loi_giai_quan_tri"/.test(st) && /r\.explanation = lg\.data\[r\.id\];/.test(st), true);
-  t("tải thiếu MỘT câu cũng chặn Lưu (thiếu là lưu mất lời giải)",
-    /const du = !lg\.error && lg\.data && rows\.every\(\(r\) => r\.id in lg\.data\);/.test(st) && /\} else \{[\s\S]{0,260}thieuDuLieuAn = thieuDuLieuAn \? thieuDuLieuAn \+ " và lời giải" : "lời giải";/.test(st), true);
-  t("đọc câu hỏi hỏng cũng chặn Lưu", /if \(qRes\.error\) \{[\s\S]{0,160}thieuDuLieuAn = "câu hỏi";/.test(st), true);
+  t("đọc câu hỏi hỏng cũng chặn Lưu", /danhDauThieu\(fromRows\(exRes\.rows, rows\), qRes\.error \? "câu hỏi" : thieu\)/.test(st), true);
 
   const { fromRows, toRows } = await import("../src/shared/exerciseMap.js");
   const vong = toRows(fromRows([{ id: "x", title: "t", level: "B1", skills: ["g"] }],
@@ -316,6 +309,55 @@ for (const [tep, phep] of Object.entries(DUOC_PHEP)) {
   const cap = (s353.match(/grant select \(([^)]*)\)/)?.[1] ?? "").split(",").map((x) => x.trim());
   t("353: mọi cột web cần đều được cấp",
     ["id", "exercise_id", "ord", "type", "prompt", "payload", "competence", "point_gram"].filter((c) => !cap.includes(c)), []);
+}
+
+/* ══ QUẢN TRỊ MỞ BÀI PHẢI ĐỦ ĐÁP ÁN, NEO, LỜI GIẢI (30/12, migration 361) ══
+   28/12: get_answer_keys trả BẢNG nên PostgREST cắt ở 1000 dòng trong khi kho practice có hơn 10 000 câu. Bài mở
+   ra không có đáp án, không ai báo lỗi, và Lưu được: một lần bấm là mất đáp án cả bài. */
+{
+  const { ghepDuLieuAn, danhDauThieu, fromRows, toRows } = await import("../src/shared/exerciseMap.js");
+  const nap = (bo = {}) => {
+    const rows = [
+      { id: "a1", exercise_id: "A", ord: 1, type: "qcm", prompt: "p", payload: { options: ["x", "y"] } },
+      { id: "a2", exercise_id: "A", ord: 2, type: "open", prompt: "p", payload: {} },
+      { id: "b1", exercise_id: "B", ord: 1, type: "fill", prompt: "p", payload: {} },
+    ];
+    const khoi = {
+      dapAn: { a1: { answer: 1 }, a2: null, b1: { accepted: "finis" } },
+      neo: { a1: { trich: "doan" }, a2: null, b1: null },
+      loiGiai: { a1: "Vì sao", a2: null, b1: null }, ...bo };
+    const thieu = ghepDuLieuAn(rows, khoi);
+    const bai = danhDauThieu(fromRows([{ id: "A", title: "A", level: "A1" }, { id: "B", title: "B", level: "A1" }], rows), thieu);
+    return { A: bai[0], B: bai[1] };
+  };
+  const du = nap();
+  const [q1] = toRows(du.A, "practice").qRows;
+  t("tải đủ: mở rồi lưu giữ nguyên đáp án, neo, lời giải", [q1.answer_key, q1.evidence, q1.explanation], [{ answer: 1 }, { trich: "doan" }, "Vì sao"]);
+  t("câu có mặt mà chưa có dữ liệu (null) thì KHÔNG chặn", [du.A.__thieu, du.B.__thieu], [undefined, undefined]);
+  t("thiếu đáp án MỘT câu: chặn đúng bài đó, bài khác vẫn lưu được",
+    (({ A, B }) => [A.__thieu, B.__thieu])(nap({ dapAn: { a1: { answer: 1 }, b1: { accepted: "finis" } } })), ["đáp án", undefined]);
+  t("thiếu neo một câu cũng chặn", nap({ neo: { a1: null, a2: null } }).B.__thieu, "neo");
+  t("thiếu lời giải một câu cũng chặn", nap({ loiGiai: { a1: null, a2: null } }).B.__thieu, "lời giải");
+  t("hàm hỏng (null): mọi bài bị chặn, nói đủ thứ thiếu",
+    (({ A, B }) => [A.__thieu, B.__thieu])(nap({ dapAn: null, neo: null })), ["đáp án và neo", "đáp án và neo"]);
+  t("dấu __thieu không bao giờ được ghi xuống database", JSON.stringify(toRows(nap({ dapAn: null }).A, "practice")).includes("__thieu"), false);
+
+  const boCT = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+  const st = boCT(doc("src/shared/exerciseStore.js"));
+  t("ba khối đều đi qua hàm trả jsonb", ["dap_an_quan_tri", "neo_quan_tri", "loi_giai_quan_tri"].filter((h) => !st.includes(`docKhoiAn("${h}"`)), []);
+  t("hàm cũ trả bảng chỉ được gọi có phân trang",
+    /supabase\.rpc\(\s*["'`]get_(answer_keys|neo_giao_vien)/.test(st) || !/layHet\(\(o\) => supabase\.rpc\(ham, [^\n]*, o\)\.order\("question_id"\)\)/.test(st), false);
+  t("không nhận ra quản trị thì bài mang dấu thiếu, không phải coi là đủ", /let thieu = "đáp án";\s*if \(await laGiaoVien\(\)\)/.test(st), true);
+  t("Builder khoá nút Lưu và nói lý do ngay khi mở bài thiếu", /if \(draft\.__thieu\) missing\.push\(/.test(boCT(doc("src/screens/teacher/Builder.jsx"))), true);
+
+  const s361 = doc("supabase/migrations/361_dap_an_neo_tra_khoi.sql").split(/\r?\n/).map((d) => d.replace(/--.*$/, "")).join("\n");
+  for (const [h, cot] of [["dap_an_quan_tri", "answer_key"], ["neo_quan_tri", "evidence"]]) {
+    const than = s361.match(new RegExp("function public\\." + h + "\\([\\s\\S]*?end \\$\\$;"))?.[0] ?? "";
+    t(`361: ${h} trả MỘT khối jsonb, không trả bảng`, /returns jsonb/.test(than) && than.includes(`jsonb_object_agg(q.id, q.${cot})`), true);
+    t(`361: ${h} trả cả câu chưa có dữ liệu`, /is not null/.test(than), false);
+    t(`361: ${h} tự kiểm quyền và ném lỗi`, /security definer/.test(than) && /if not public\.is_teacher\(\) then\s*raise exception/.test(than), true);
+    t(`361: ${h} thu quyền khỏi anon`, new RegExp("revoke all on function public\\." + h + "\\(text\\[\\]\\)\\s+from public, anon, authenticated;").test(s361), true);
+  }
 }
 
 console.log(fail ? `\n${pass} đạt, ${fail} hỏng` : `\n${pass} đạt, 0 hỏng`);

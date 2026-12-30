@@ -1,5 +1,5 @@
 import { supabase } from "../storageShim.js";
-import { fromRows, toRows } from "./exerciseMap.js";
+import { fromRows, toRows, ghepDuLieuAn, danhDauThieu } from "./exerciseMap.js";
 import { giaoTrinhChuaMo } from "../content/giaoTrinh/phatHanh.js";
 
 /* Lớp truy cập ngân hàng đề — bảng `exercises` + `questions` (migration 010).
@@ -50,20 +50,49 @@ async function layHet(query) {
   return { rows, error: null };
 }
 
-/* Lần tải gần nhất của GIÁO VIÊN có thiếu dữ liệu ẩn (đáp án / neo) không.
+/* Một loại dữ liệu ẩn (đáp án, neo, lời giải) của các bài: khối { mã câu: giá trị | null }, hoặc null khi hỏng.
  *
- * Chuỗi mô tả thứ thiếu, hoặc `null` khi đủ. saveExercise đọc cờ này và TỪ
- * CHỐI lưu khi nó bật: lưu lúc đó là xoá-rồi-chèn bằng dữ liệu thiếu, tức xoá
- * sạch đáp án hoặc neo của bài. Trước đây chỉ có một dòng console.error nói
- * « ĐỪNG lưu lúc này » — một lời dặn nằm ở chỗ giáo viên không bao giờ nhìn. */
-let thieuDuLieuAn = null;
+ * Hàm máy chủ PHẢI trả một khối jsonb, không trả bảng: PostgREST cắt cả kết quả RPC ở 1000 dòng mà không báo.
+ * `get_answer_keys` trả bảng nên từ khi kho luyện tập vượt 1000 câu, phần lớn bài mở ra trong trình soạn không
+ * có đáp án nào mà vẫn Lưu được (28/12/2026; đo lại 30/12 chưa mất câu nào). */
+async function docKhoiAn(ham, ids) {
+  const { data, error } = await supabase.rpc(ham, { p_exercise_ids: ids });
+  if (error) {
+    console.error(`[exercises] ${ham} hỏng, bài thiếu dữ liệu sẽ không cho Lưu:`, error.message);
+    return { khoi: null, chuaCo: error.code === "PGRST202" };
+  }
+  return { khoi: data && typeof data === "object" && !Array.isArray(data) ? data : null, chuaCo: false };
+}
+
+/* Máy chủ CHƯA chạy 361 thì đi hàm cũ, lấy đủ từng trang. Gỡ được sau khi 361 đã lên production. */
+async function docBangCu(ham, cot, ids) {
+  const { rows, error } = await layHet((o) => supabase.rpc(ham, { p_exercise_ids: ids }, o).order("question_id"));
+  if (error) {
+    console.error(`[exercises] ${ham} hỏng, bài thiếu dữ liệu sẽ không cho Lưu:`, error.message);
+    return null;
+  }
+  return Object.fromEntries(rows.map((r) => [r.question_id, r[cot]]));
+}
+
+async function docDuLieuAn(ids, rows) {
+  const [dapAn, neo, loiGiai] = await Promise.all([
+    docKhoiAn("dap_an_quan_tri", ids).then((r) => (r.chuaCo ? docBangCu("get_answer_keys", "answer_key", ids) : r.khoi)),
+    docKhoiAn("neo_quan_tri", ids).then(async (r) => {
+      if (!r.chuaCo) return r.khoi;
+      /* Hàm cũ chỉ trả câu CÓ neo; đã lấy hết trang thì câu vắng mặt nghĩa là không có neo. */
+      const co = await docBangCu("get_neo_giao_vien", "evidence", ids);
+      return co && { ...Object.fromEntries(rows.map((q) => [q.id, null])), ...co };
+    }),
+    docKhoiAn("loi_giai_quan_tri", ids).then((r) => r.khoi),
+  ]);
+  return { dapAn, neo, loiGiai };
+}
 
 /* `nhe` (10/12, chủ dự án: « vẫn chậm, làm luôn phần tải câu hỏi khi mở bài »): câu hỏi chỉ về mã, thứ tự,
    loại (đủ để đếm câu, ghi loại bài, xét tường phí vì RLS vẫn giấu câu của bài chưa mua). Mỗi câu mang
    `__nhe`, bài mang `__nhe: true`; mở bài thì gọi `taiCauHoiBai(id)` lấy đủ. KHÔNG dùng cho giáo viên
    (họ cần đáp án, neo để lưu bài) và KHÔNG được lưu một bài còn `__nhe` (saveExercise từ chối). */
 export async function loadExercises(store, { nhe = false } = {}) {
-  thieuDuLieuAn = null;
   const [exRes, qRes] = await Promise.all([
     layHet((o) => supabase.from("exercises").select("*", o).eq("store", store)
       .order("created_at", { ascending: true }).order("id", { ascending: true })),
@@ -87,111 +116,54 @@ export async function loadExercises(store, { nhe = false } = {}) {
   ]);
   if (exRes.error) return [];
 
-  /* ── Giáo viên phải nhận cả đáp án ──
-   *
-   * `answer_key` không cấp SELECT cho `authenticated`, và giáo viên cũng nằm
-   * trong vai đó — GRANT không phân biệt được người trong cùng một vai. Nên
-   * đáp án về qua RPC `get_answer_keys` (migration 040), nơi kiểm `is_teacher()`
-   * từng NGƯỜI.
-   *
-   * Không phải để hiển thị. Là để KHÔNG XOÁ MẤT: `saveExercise` xoá hết câu hỏi
-   * rồi chèn lại, nên client không cầm đáp án thì dòng mới sinh ra rỗng — mở
-   * bài cũ sửa một dấu phẩy là mất đáp án cả bài.
-   *
-   * Học sinh không gọi RPC này. Không phải vì hàm sẽ trả 0 dòng (nó có trả),
-   * mà để khỏi tốn một vòng mạng cho mỗi lần mở thư viện. */
   const rows = qRes.rows;
-  /* Đọc câu hỏi hỏng thì bài hiện 0 câu; lưu lúc đó là xoá sạch câu hỏi của bài. */
-  if (qRes.error) {
-    console.error("[exercises] không đọc được câu hỏi:", qRes.error.message);
-    thieuDuLieuAn = "câu hỏi";
-  }
+  /* Đọc câu hỏi hỏng thì bài hiện 0 câu; lưu lúc đó là xoá sạch câu hỏi, nên MỌI bài đều mang dấu thiếu. */
+  if (qRes.error) console.error("[exercises] không đọc được câu hỏi:", qRes.error.message);
   if (nhe) {
     for (const r of rows) r.payload = { __nhe: true };
     /* Bản nhẹ là của học sinh, khách, giáo viên đối tác: bài của giáo trình chưa phát hành không ra ngoài. */
     return fromRows(exRes.rows, rows).filter((e) => !giaoTrinhChuaMo(e.giaoTrinh)).map((e) => ({ ...e, __nhe: true }));
   }
+
+  /* ── Quản trị phải nhận đủ đáp án, neo, lời giải ──
+   *
+   * Ba cột này không cấp SELECT cho `authenticated`, và quản trị cũng nằm trong vai đó, nên chúng về qua ba RPC
+   * tự kiểm `is_teacher()` từng NGƯỜI. Không phải để hiển thị, mà để KHÔNG XOÁ MẤT: lưu bài là ghi đè cả câu
+   * hỏi, client không cầm cột nào thì cột đó về rỗng. Đã mất thật 7 neo ngày 23/09.
+   *
+   * Thiếu dù MỘT câu thì bài chứa câu đó mang `__thieu` và saveExercise từ chối. Dấu nằm trên TỪNG BÀI, không
+   * phải một cờ chung: cờ chung bị lần tải kho khác đặt lại trong khi kho thiếu vẫn đang mở trên màn hình.
+   *
+   * Học sinh không gọi (hàm sẽ từ chối), và mọi bài của họ mang dấu thiếu: họ không bao giờ lưu, còn quản trị
+   * bị nhận nhầm là học sinh (laGiaoVien hỏi mạng, rớt mạng là trả false) thì không lưu đè được. */
+  let thieu = "đáp án";
   if (await laGiaoVien()) {
     const ids = exRes.rows.map((e) => e.id);
-    if (ids.length) {
-      const { data, error } = await supabase.rpc("get_answer_keys", { p_exercise_ids: ids });
-      if (error) {
-        /* KHÔNG im lặng. Thiếu đáp án ở đây không làm hỏng màn hình ngay —
-           thư viện vẫn hiện đủ bài — nhưng nó biến lần Lưu kế tiếp thành một
-           lần xoá. Nói ra để còn lần theo được. */
-        console.error("[exercises] không lấy được đáp án cho giáo viên:", error.message,
-          "— ĐỪNG sửa và lưu bài lúc này, đáp án sẽ mất.");
-        thieuDuLieuAn = "đáp án";
-      } else {
-        const theoCau = new Map((data ?? []).map((r) => [r.question_id, r.answer_key]));
-        for (const r of rows) {
-          const ak = theoCau.get(r.id);
-          if (ak && typeof ak === "object") {
-            Object.assign(r.payload ?? (r.payload = {}), ak);
-            r.__coDapAn = true;
-          }
-        }
-      }
-
-      /* ══ NEO CŨNG PHẢI VỀ TAY GIÁO VIÊN (migration 093) ══
-       *
-       * `questions.evidence` không cấp SELECT cho trình duyệt, và saveExercise
-       * xoá rồi CHÈN LẠI câu hỏi — nên giáo viên không cầm neo thì mỗi lần Lưu
-       * ghi `evidence: null` và xoá sạch neo của bài. Đã xảy ra thật 23/09: 7
-       * neo của « L'impact des locations saisonnières » về rỗng, khôi phục được
-       * chỉ nhờ một bản chụp tạm. Cùng cơ chế với answer_key ở ngay trên. */
-      const neo = await supabase.rpc("get_neo_giao_vien", { p_exercise_ids: ids });
-      if (neo.error) {
-        console.error("[exercises] không lấy được neo cho giáo viên:", neo.error.message,
-          "— ĐỪNG sửa và lưu bài lúc này, neo sẽ mất.");
-        thieuDuLieuAn = thieuDuLieuAn ? thieuDuLieuAn + " và neo" : "neo";
-      } else {
-        const theoCau = new Map((neo.data ?? []).map((r) => [r.question_id, r.evidence]));
-        for (const r of rows) {
-          const ev = theoCau.get(r.id);
-          if (ev && typeof ev === "object") (r.payload ?? (r.payload = {})).evidence = ev;
-        }
-      }
-
-      /* ══ LỜI GIẢI CŨNG VẬY (352, 353) ══
-       * Cột `explanation` không cấp SELECT cho trình duyệt nữa. Hàm trả MỌI câu, câu chưa có lời giải là null;
-       * câu vắng mặt nghĩa là tải thiếu, và lưu lúc đó là xoá lời giải, nên cũng chặn. */
-      const lg = await supabase.rpc("loi_giai_quan_tri", { p_exercise_ids: ids });
-      const du = !lg.error && lg.data && rows.every((r) => r.id in lg.data);
-      if (du) {
-        for (const r of rows) r.explanation = lg.data[r.id];
-      } else {
-        console.error("[exercises] không lấy đủ lời giải cho quản trị:", lg.error?.message ?? "thiếu câu",
-          "— ĐỪNG sửa và lưu bài lúc này, lời giải sẽ mất.");
-        thieuDuLieuAn = thieuDuLieuAn ? thieuDuLieuAn + " và lời giải" : "lời giải";
-      }
-    }
+    thieu = ids.length ? ghepDuLieuAn(rows, await docDuLieuAn(ids, rows)) : new Map();
   }
 
   /* ══ CÂU `ordre` TẢI VỀ MÀ KHÔNG KÈM ĐÁP ÁN THÌ ĐÁNH DẤU ══
    *
-   * `payload.elements` của câu ordre là bản ĐÃ XÁO; thứ tự đúng chỉ nằm ở
-   * `answer_key`. Nếu giáo viên mở bài mà không nhận được đáp án — RPC hỏng,
-   * hoặc tab đang chạy bản mã cũ — thì bấm Lưu sẽ lấy bản xáo làm đáp án
-   * (exerciseMap.toRows). Đã xảy ra thật: đo 23/09, cả 4 câu ordre trên
-   * production mang đáp án bị xáo, học sinh xếp ĐÚNG sẽ bị chấm SAI.
+   * `payload.elements` của câu ordre là bản ĐÃ XÁO; thứ tự đúng chỉ nằm ở `answer_key`. Lưu lúc không cầm đáp
+   * án là lấy bản xáo làm đáp án (exerciseMap.toRows). Đã xảy ra thật: đo 23/09, cả 4 câu ordre trên production
+   * mang đáp án bị xáo, học sinh xếp ĐÚNG sẽ bị chấm SAI.
    *
-   * Cờ này để toRows TỪ CHỐI lưu những câu đó, thay vì im lặng xáo đè. Học
-   * sinh cũng mang cờ (họ không nhận đáp án), nhưng họ không bao giờ lưu. */
+   * Cờ này để toRows TỪ CHỐI lưu những câu đó. Học sinh cũng mang cờ (họ không nhận đáp án), nhưng họ không
+   * bao giờ lưu. */
   for (const r of rows) {
     if (r.type === "ordre" && !r.__coDapAn) (r.payload ?? (r.payload = {})).__daXao = true;
     delete r.__coDapAn;
   }
 
-  return fromRows(exRes.rows, rows);
+  return danhDauThieu(fromRows(exRes.rows, rows), qRes.error ? "câu hỏi" : thieu);
 }
 
-/* Vai trò đọc từ JWT đang có sẵn trong bộ nhớ — không tốn vòng mạng nào.
+/* Vai trò lấy qua auth.getUser(), CÓ gọi mạng: hỏng thì trả false.
  *
  * `app_metadata` là chỗ duy nhất người dùng không tự ghi được (xem
  * shared/authRole.js), và cũng chính là chỗ `is_teacher()` đọc. Ở đây nó chỉ
  * quyết định CÓ GỌI RPC HAY KHÔNG — quyền thật vẫn do hàm SQL kiểm. Đoán sai
- * phía này thì tệ nhất là một lời gọi thừa trả về 0 dòng. */
+ * phía này thì bài mang `__thieu` và không lưu được, chứ không mất gì. */
 async function laGiaoVien() {
   try {
     const { data } = await supabase.auth.getUser();
@@ -242,11 +214,10 @@ export const loadAssignments = () => loadExercises("assignment");
  * xong thì bài tập còn nguyên nhưng mất câu hỏi — nên nhánh lỗi trả về rõ
  * ràng để giao diện báo và người dùng bấm lưu lại. */
 export async function saveExercise(exercise, store) {
-  /* toRows có thể TỪ CHỐI (câu ordre chưa có thứ tự đúng — xem nó). Bắt ở
-     đây, TRƯỚC lệnh xoá bên dưới: ném sau khi đã xoá là mất cả bài. */
-  if (thieuDuLieuAn) {
+  /* Mọi lời từ chối phải đứng TRƯỚC lệnh ghi bên dưới. */
+  if (exercise?.__thieu) {
     return { ok: false, error: { message:
-      `Chưa tải được ${thieuDuLieuAn} của thư viện — lưu lúc này sẽ XOÁ chúng khỏi bài. `
+      `Chưa tải được đủ ${exercise.__thieu} của bài này — lưu lúc này sẽ XOÁ chúng khỏi bài. `
       + "Tải lại trang (Ctrl+F5) rồi thử lại." } };
   }
   /* Bài từ kho nhẹ chỉ có mã + loại câu: lưu là xoá trắng nội dung câu hỏi. */

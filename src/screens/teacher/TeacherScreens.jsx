@@ -207,7 +207,7 @@ ${r.error?.message ?? ""}`); return; }
     };
     const store = ex.usageType === "practice" ? "practice" : "assignment";
     const r = await saveExercise(ban, store);
-    if (!r.ok) { alert("❌ Échec de la duplication."); return; }
+    if (!r.ok) { alert(`❌ Échec de la duplication.\n\n${r.error?.message ?? ""}`); return; }
     setExercises([...exercises, ban].sort((a, b) => a.createdAt - b.createdAt));
   };
 
