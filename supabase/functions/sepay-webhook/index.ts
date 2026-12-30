@@ -173,12 +173,24 @@ Deno.serve(async (req) => {
   /* Mã gói dài 5, 6 hoặc 7 ký tự nên nhận riêng, trước cách « 6 ký tự cuối » của bài lẻ. */
   const vip = docCkVip(content);
   const parsed = vip ? { student: vip.hocSinh, exSuffix: vip.maCk } : parseMemo(content);
-  if (!parsed) return json(200, { auth: cach, ignored: "memo_unrecognised", content });
-
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL")!,
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
   );
+
+  const treo = (lyDo: string) => supabase.from("thanh_toan_treo").upsert({ ref, noi_dung: content.slice(0, 300), so_tien: amount, ly_do: lyDo }, { onConflict: "ref", ignoreDuplicates: true });
+
+  /* Tiền vào mà không nhận ra nội dung (30/12): để lại ở thanh_toan_treo cho quản trị xem, KHÔNG cấp gì. Tài khoản
+     cũng nhận tiền ngoài FRACILE, nên nhãn chỉ nói « chưa nhận ra nội dung ». Ghi hỏng thì trả 500 để SePay gửi lại:
+     trả 200 lúc này là mất dấu khoản tiền. */
+  const khongNhanRa = async (them: Record<string, unknown>) => {
+    if (amount > 0) {
+      const { error } = await treo("memo_unrecognised");
+      if (error) return json(500, { error: "hold_write_failed", detail: error.message });
+    }
+    return json(200, { auth: cach, ignored: "memo_unrecognised", ...them });
+  };
+  if (!parsed) return await khongNhanRa({ content });
 
   /* Ghi lại công thức ký đã khớp — xem migration 034.
    *
@@ -209,7 +221,6 @@ Deno.serve(async (req) => {
      database: có đơn chờ khớp số tiền thì theo đơn, không thì theo giá bán. Tiền về mà không cấp được thì
      nằm ở thanh_toan_treo cho giáo viên xử lý. */
   if (vip) {
-    const treo = (lyDo: string) => supabase.from("thanh_toan_treo").upsert({ ref, noi_dung: content.slice(0, 300), so_tien: amount, ly_do: lyDo }, { onConflict: "ref", ignoreDuplicates: true });
     const { data: ps, error: hsErr } = await supabase.from("profiles").select("id, name").eq("role", "eleve").range(0, 9999);
     if (hsErr) return json(500, { error: "profile_read_failed", detail: hsErr.message });
     const hop = (ps ?? []).filter((p: any) => normalize(String(p.name ?? "")).slice(0, 12) === vip.hocSinh);
@@ -289,7 +300,8 @@ Deno.serve(async (req) => {
                        ids: khop.map((e: any) => e.id) });
   }
   const row: any = khop[0];
-  if (!row) return json(200, { auth: cach, ignored: "exercise_not_found", memo: parsed });
+  /* Gõ sai mã gói (« VIP1T ») bị đọc thành mã bài và rơi vào đây. */
+  if (!row) return await khongNhanRa({ memo: parsed });
 
   const exercise = { id: row.id, title: row.title, ...(row.meta ?? {}) };
 

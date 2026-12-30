@@ -6,6 +6,7 @@
  * dụng. Nên mọi nhánh ở đây đều thử cả chiều đúng lẫn chiều sai.
  */
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 import { signHex, signBase64, verifySignature, safeEqual, findSignature, SIGNATURE_HEADERS,
   candidateBodies, verifyAny, findTimestamp, timestampConLai, CUA_SO_GIAY }
@@ -138,6 +139,48 @@ await t("401 nói ra công thức lẽ ra khớp", /format_would_match/.test(src
 
 /* Nhánh API Key đã gỡ. Giữ lại nghĩa là độ an toàn do đường yếu nhất quyết định. */
 await t("không còn nhánh SEPAY_TOKEN", /SEPAY_TOKEN"\)/.test(src), false);
+
+/* ── Tiền vào mà không nhận ra nội dung (30/12) ──
+   Chạy THẬT hàm webhook với database giả: khoản tiền phải nằm lại ở thanh_toan_treo và không ai được cấp gì. Trước đó
+   hàm trả 200 rồi bỏ qua, nên tiền đã về mà không màn hình nào biết. */
+{
+  const { build } = await import("esbuild");
+  const goc = new URL("../supabase/functions/sepay-webhook/index.ts", import.meta.url);
+  const { outputFiles } = await build({
+    entryPoints: [fileURLToPath(goc)], bundle: true, write: false, format: "esm", logLevel: "silent",
+    plugins: [{ name: "gia", setup(b) {
+      b.onResolve({ filter: /^https:/ }, () => ({ path: "sb", namespace: "gia" }));
+      b.onLoad({ filter: /.*/, namespace: "gia" }, () => ({ contents: "export const createClient = () => globalThis.__sb;" }));
+    } }],
+  });
+  let xuLy = null, ghi = [], rpc = [], hongGhi = false;
+  const bang = { exercises: [{ id: "bai-abc123", title: "Bài", meta: {} }], profiles: [{ id: "u1", name: "Hung" }], the_bo: [] };
+  globalThis.__sb = {
+    from: (ten) => {
+      const q = { select: () => q, eq: () => q, range: () => q, maybeSingle: async () => ({ data: null, error: null }),
+        upsert: async (dong) => { if (ten !== "webhook_diag") { if (hongGhi) return { error: { message: "hỏng" } }; ghi.push([ten, dong]); } return { error: null }; },
+        then: (ok) => ok({ data: bang[ten] ?? [], error: null }) };
+      return q;
+    },
+    rpc: async (ten) => { rpc.push(ten); return { data: { ok: true }, error: null }; },
+  };
+  globalThis.Deno = { env: { get: (k) => (k === "SEPAY_HMAC_SECRET" ? SECRET : "x") }, serve: (f) => { xuLy = f; } };
+  await import("data:text/javascript;base64," + Buffer.from(outputFiles[0].text).toString("base64"));
+  const gui = async (them) => {
+    ghi = []; rpc = [];
+    const body = JSON.stringify({ id: 991, transferType: "in", transferAmount: 79000, ...them }), ts = String(Math.floor(Date.now() / 1000));
+    const r = await xuLy(new Request("http://x", { method: "POST", body, headers: { "x-sepay-timestamp": ts, "x-sepay-signature": await signHex(SECRET, ts + "." + body) } }));
+    return [r.status, ghi.map(([b, d]) => [b, d.ref, d.so_tien, d.ly_do]), rpc];
+  };
+  const treo = [["thanh_toan_treo", "991", 79000, "memo_unrecognised"]];
+  await t("nội dung lạ → ghi vào tiền treo, không cấp gì", gui({ content: "chuyen tien mua goi" }), [200, treo, []]);
+  await t("gõ sai mã gói → cũng ghi vào tiền treo", gui({ content: "LMS HUNG VIP1T" }), [200, treo, []]);
+  await t("nội dung đúng vẫn cấp VIP, không treo", gui({ content: "LMS HUNG VIP1TH" }), [200, [], ["nhan_tien_vip"]]);
+  await t("tiền ra → không ghi", gui({ content: "abc", transferType: "out" }), [200, [], []]);
+  await t("không có số tiền → không ghi", gui({ content: "abc", transferAmount: 0 }), [200, [], []]);
+  hongGhi = true;
+  await t("ghi hỏng → báo lỗi để SePay gửi lại", gui({ content: "abc" }), [500, [], []]);
+}
 
 console.log(fail ? `\n${pass} đạt, ${fail} hỏng` : `\n${pass} đạt, 0 hỏng`);
 process.exit(fail ? 1 : 0);

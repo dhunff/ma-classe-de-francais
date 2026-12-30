@@ -11,6 +11,7 @@ const LY_DO = () => ({
   khong_co_goi: tr("Không nhận ra gói", "Offre inconnue", "Unknown plan"),
   hoa_hong_loi: tr("VIP đã cấp, hoa hồng giáo viên chưa ghi", "VIP accordé, commission non enregistrée", "VIP granted, commission not recorded"),
   student_not_found: tr("Không tìm thấy học sinh", "Élève introuvable", "Student not found"),
+  memo_unrecognised: tr("Chưa nhận ra nội dung, có thể không phải tiền mua VIP", "Libellé non reconnu, peut-être sans lien avec le VIP", "Reference not recognised, may not be a VIP payment"),
   vip_student_ambiguous: tr("Nhiều học sinh trùng tên", "Plusieurs élèves du même nom", "Several students share this name"),
 });
 
