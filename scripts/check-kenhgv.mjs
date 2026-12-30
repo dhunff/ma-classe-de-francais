@@ -32,7 +32,9 @@ for (const h of [...new Set([...moi.matchAll(/function public\.(gv_\w+|qt_\w+)\(
   const t = ham(h).than;
   ca(`${h}: tự kiểm quyền`, h.startsWith("qt_") ? /la_quan_tri\(\)/.test(t) : /la_doi_tac\(\)|_la_gv\(\)|_lop_cua_gv\(|_bai_cua_gv\(|la_quan_tri\(\)/.test(t));
 }
-const anon = [...moi.matchAll(/[^;]*grant [^;]* to [^;]*\banon\b[^;]*;/g)].map((m) => m[0]);
+const anon = [...moi.matchAll(/[^;]*grant [^;]* to [^;]*\banon\b[^;]*;/g)].map((m) => m[0])
+  // 353 cấp lại từng cột của `questions` để khoá lời giải, không thuộc kênh giáo viên: check:dapan canh danh sách cột đó.
+  .filter((x) => !/grant select \([^)]*\)\s*on public\.questions to anon, authenticated;/.test(x));
 ca("khách chưa đăng nhập chỉ gọi được gui_don_giao_vien", anon.length >= 1 && anon.every((x) => /if f\.n = 'gui_don_giao_vien' then/.test(x)), String(anon.length));
 /* Trần hoa hồng (335: 40 %, để dành mức riêng cho KOL): bản CUỐI của hai CHECK và ba hàm phải cùng một số với web. */
 const { DOI_TAC, QUY_MO, maTuTen, sachMa } = await import("../src/shared/doiTac.js");
