@@ -5,11 +5,11 @@
 import { doan, bang, luuY } from "./khoi.js";
 
 /* Bảng chỉ để tra, không sinh bài nhớ từ. */
-const traCuu = (cot, hang, dt) => ({ ...bang(cot, hang, dt), traCuu: true });
-const mau = (html, dt) => doan(`<h3>Bài làm mẫu</h3>${html}`, dt);
+export const traCuu = (cot, hang, dt) => ({ ...bang(cot, hang, dt), traCuu: true });
+export const mau = (html, dt) => doan(`<h3>Bài làm mẫu</h3>${html}`, dt);
 const bay = (...hang) => traCuu(["Trả lời sai", "Vì sao sai", "Sửa"], hang);
-const onLai = (...hang) => traCuu(["Còn sai ở", "Ôn lại"], hang);
-const tuKiem = (...ds) => ({ loai: "tuDanhGia", muc: ds.map((fr, i) => ({ ma: `m${i + 1}`, fr, vi: "" })) });
+export const onLai = (...hang) => traCuu(["Còn sai ở", "Ôn lại"], hang);
+export const tuKiem = (...ds) => ({ loai: "tuDanhGia", muc: ds.map((fr, i) => ({ ma: `m${i + 1}`, fr, vi: "" })) });
 
 export const KHOI_KB_DOC = {
   "a2-kb-doc-1": [

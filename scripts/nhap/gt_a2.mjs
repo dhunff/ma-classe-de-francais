@@ -22,6 +22,7 @@ import kt1 from "./gtA2/kt1.mjs";
 import kt2 from "./gtA2/kt2.mjs";
 import kt3 from "./gtA2/kt3.mjs";
 import khoiBDoc from "./gtA2/khoiBDoc.mjs";
+import khoiBViet from "./gtA2/khoiBViet.mjs";
 import { DONG_VAI } from "./gtA2/dongVai.mjs";
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -53,7 +54,7 @@ const g = (prompt, items, choix, dap) => {
 
 const BAI = [];
 const them = (b) => { exId = b.id; soCau = 0; BAI.push({ ...b, questions: b.cau() }); };
-for (const nap of [p0, cd1, cd2, cd3, kt1, cd4, cd5, cd6, cd7, cd8, cd9, kt2, kt3, khoiBDoc]) nap({ them, q, d, v, g });
+for (const nap of [p0, cd1, cd2, cd3, kt1, cd4, cd5, cd6, cd7, cd8, cd9, kt2, kt3, khoiBDoc, khoiBViet]) nap({ them, q, d, v, g });
 export { BAI };
 
 const KHUNG = await import("../../src/content/giaoTrinh/a2/index.js");
@@ -116,7 +117,7 @@ if (process.argv.includes("--xem")) {
   for (const [i, b] of BAI.entries()) {
     if (!chi.some((c) => b.bai.startsWith(c + "-"))) continue;
     const chiViet = b.questions.every((x) => x.type === "open");
-    const { exRow, qRows } = toRows({ ...chung, id: b.id, title: `[NHÁP] ${b.ten}`, skills: [b.audio ? "Écoute" : b.ghiAm ? "Production orale" : chiViet ? "Production écrite" : b.van ? "Lecture" : "Grammaire"],
+    const { exRow, qRows } = toRows({ ...chung, id: b.id, title: `[NHÁP] ${b.ten}`, skills: [b.audio ? "Écoute" : b.ghiAm ? "Production orale" : chiViet || b.kyNang?.startsWith("A2-PE") ? "Production écrite" : b.van ? "Lecture" : "Grammaire"],
       consigne: `<p>${b.consigne[0]}</p>`, readingText: b.van || "", questions: b.questions, assignedTo: ["__nhap__"], createdAt: moc + i * 1000,
       giaoTrinh: { cap: "A2", maBai: b.bai, doiTuong: b.dt || null }, ...(b.ghiAm ? { ghiAm: true } : {}), ...(b.bocThe ? { bocThe: b.bocThe } : {}), ...(b.timeLimit ? { timeLimit: b.timeLimit } : {}), ...(b.audio ? { audioUrl: b.audio } : {}), ...(b.kyNang ? { kyNang: b.kyNang, thuTu: b.thuTu } : {}) }, "assignment");
     if (b.kyNang && (exRow.meta.kyNang !== b.kyNang || !exRow.meta.thuTu)) throw new Error("meta.kyNang, thuTu bị rơi");

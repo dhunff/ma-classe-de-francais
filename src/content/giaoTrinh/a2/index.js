@@ -28,12 +28,13 @@ import { KHOI_KT1 } from "./docKt1.js";
 import { KHOI_KT2 } from "./docKt2.js";
 import { KHOI_KT3 } from "./docKt3.js";
 import { KHOI_KB_DOC } from "./docKhoiB.js";
+import { KHOI_KB_VIET } from "./vietKhoiB.js";
 import { BAI_TAP_A2 } from "./baiTapA2.js";
 
 /* Cờ phát hành đặt ở ../phatHanh.js. Tắt thì học sinh thấy lại cây kỹ năng A2 như cũ. */
 export { MO_GIAO_TRINH_A2 } from "../phatHanh.js";
 
-const KHOI = { ...KHOI_P0, ...KHOI_CD1, ...KHOI_CD1_KY_NANG, ...KHOI_CD2, ...KHOI_CD2_KY_NANG, ...KHOI_CD3, ...KHOI_CD3_KY_NANG, ...KHOI_CD4, ...KHOI_CD4_KY_NANG, ...KHOI_CD5, ...KHOI_CD5_KY_NANG, ...KHOI_CD6, ...KHOI_CD6_KY_NANG, ...KHOI_CD7, ...KHOI_CD7_KY_NANG, ...KHOI_CD8, ...KHOI_CD8_KY_NANG, ...KHOI_CD9, ...KHOI_CD9_KY_NANG, ...KHOI_KT1, ...KHOI_KT2, ...KHOI_KT3, ...KHOI_KB_DOC };
+const KHOI = { ...KHOI_P0, ...KHOI_CD1, ...KHOI_CD1_KY_NANG, ...KHOI_CD2, ...KHOI_CD2_KY_NANG, ...KHOI_CD3, ...KHOI_CD3_KY_NANG, ...KHOI_CD4, ...KHOI_CD4_KY_NANG, ...KHOI_CD5, ...KHOI_CD5_KY_NANG, ...KHOI_CD6, ...KHOI_CD6_KY_NANG, ...KHOI_CD7, ...KHOI_CD7_KY_NANG, ...KHOI_CD8, ...KHOI_CD8_KY_NANG, ...KHOI_CD9, ...KHOI_CD9_KY_NANG, ...KHOI_KT1, ...KHOI_KT2, ...KHOI_KT3, ...KHOI_KB_DOC, ...KHOI_KB_VIET };
 const b = (ma, nhom, ten, them = {}) => ({ ma, nhom, ten, khoi: KHOI[ma] || [], baiTap: BAI_TAP_A2[ma] || [], doiTuong: null, ...them });
 
 /* Bài học Khối B: `coSan` = bài MIỄN PHÍ có sẵn của cây « Ôn theo kỹ năng » A2, đứng trước bài soạn riêng.
@@ -313,6 +314,11 @@ export const GIAO_TRINH_A2 = {
     bKb("a2-kb-doc-3", "Đọc bài 3: hướng dẫn, nội quy", ["lo25mvg3fe85023", "lo25mvg3fe8401z", "lo25mvg3fe84021"]),
     bKb("a2-kb-doc-4", "Đọc bài 4: bài báo, Vrai / Faux", ["lo25mvg3fe84022", "lo25mvg3fe85025", "a2ce131sy03x"]),
     b("a2-kb-doc-do", "tongKet", "Bài đo Đọc: 30 phút, 25 điểm", { loai: "kiemTra", nguongDat: 0.5 }),
+    bKb("a2-kb-viet-1", "Viết bài 1: kể một sự kiện", ["a2pe01pgz03j", "a2pe02ph003k"]),
+    bKb("a2-kb-viet-2", "Viết bài 1: nêu cảm nhận và lý do", ["a2pe07ph103p"]),
+    bKb("a2-kb-viet-3", "Viết bài 2: trả lời thư, đủ từng việc", ["a2pe11ph203t", "a2pe12ph203u", "a2pe16ph403y"]),
+    bKb("a2-kb-viet-4", "Sửa bài trước khi nộp", ["nhapmuof28x003s", "a2pe24ph5046"]),
+    b("a2-kb-viet-do", "tongKet", "Bài đo Viết: 45 phút, 25 điểm", { loai: "kiemTra", nguongDat: 0.5 }),
   ] },
   khoiC: { ma: "a2-kc", ten: "Khối C", tenVi: "Đề thi thử", bai: [] },
 };
