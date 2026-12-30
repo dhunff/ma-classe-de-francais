@@ -11,7 +11,7 @@ export const KHOI_KT1 = {
       ["1. Nghe", "khoảng 12 phút", "Ba bài chọn A, B, C, rồi ghép bốn hội thoại với sáu tình huống. Mọi tài liệu được đọc hai lần. Đây là bản rút gọn: phần Nghe của đề thật dài khoảng 25 phút."],
       ["2. Đọc", "30 phút", "Ghép tin rao với người, đọc một bức thư, một bản quy định và một bài báo ngắn."],
       ["3. Viết", "45 phút", "Hai bài, mỗi bài ít nhất 60 từ."],
-      ["4. Nói", "khoảng 8 phút", "Ghi âm ba phần: tự giới thiệu, nói một mình về đề bốc được, đóng vai với giám khảo."],
+      ["4. Nói", "khoảng 8 phút", "Ghi âm ba phần: tự giới thiệu, bốc hai đề, chọn một để nói một mình, đóng vai với giám khảo."],
     ]),
     luuY("Trước khi bắt đầu", "Phần Nghe: đeo tai nghe, bấm nghe <strong>một lần</strong> rồi để chạy đến hết. Khoảng lặng trong file là giờ để bạn đọc và trả lời.", "Phần Nói: chuẩn bị giấy nháp. Phần 2, phần 3 được chuẩn bị <strong>10 phút</strong>, chỉ ghi từ khoá."),
     doan("<h3>Thế nào là đạt?</h3><p>Phần Nghe và Đọc được chấm ngay, phần Nói được AI cho điểm từng câu. Bài Viết là tự luận nên chưa có điểm máy chấm. <strong>Mỗi phần có điểm phải đạt từ 5/25</strong>. Khi đủ cả bốn phần có điểm, cần thêm tổng từ 50/100, như điều kiện của DELF.</p>"),

@@ -449,5 +449,22 @@ ca("mọi chỗ đọc bằng giọng trình duyệt đi qua chuoiDoc", (() => {
   ca("kho nháp chỉ tải khi mở hết", /if \(!moHet\) return loadPracticeNhe\(tuyChon\)/.test(d("src/shared/khoQuanTri.js")) && !/docKhoQuanTri/.test(d("src/PracticeHub.jsx")));
 }
 
+/* ── Bốc thẻ ở bài Nói (31/12): bốc một như cũ; bốc hai chọn một thì đề kia ẩn, chưa chọn chỉ tính một câu. ── */
+{
+  const { rutThe, apBoc } = await import("../src/shared/bocThe.js");
+  const BAI = [];   // gọi thẳng khuôn đề, không nạp gt_a2.mjs (máy sinh, tự thoát khi thiếu tham số)
+  for (const f of ["kt1", "kt2", "kt3", "khoiBNoi"]) (await import(`./nhap/gtA2/${f}.mjs`)).default({ them: (b) => BAI.push(b) });
+  const cau = [["a", "Partie 1. x"], ["b", "Partie 2. 1"], ["c", "Partie 2. 2"], ["d", "Partie 2. 3"], ["e", "Partie 3. y"]].map(([id, prompt]) => ({ id, prompt }));
+  const mot = { bocThe: { tien: "Partie 2.", so: 1 }, questions: cau }, hai = { bocThe: { tien: "Partie 2.", so: 2, chon: 1 }, questions: cau };
+  const ids = (x) => x.questions.map((q) => q.id).join("");
+  ca("bốc một: còn đúng một đề phần 2, không hỏi chọn", Array.from({ length: 60 }, () => apBoc(mot, rutThe(mot))).every((x) => /^a[bcd]e$/.test(ids(x)) && !x.questions.some((q) => q.chonDe)));
+  ca("bốc hai: hai đề khác nhau, chưa chọn thì gộp một câu", Array.from({ length: 60 }, () => rutThe(hai)).every((r) => new Set(r).size === 2 && (() => { const x = apBoc(hai, r); return x.questions.length === 3 && x.questions[1].chonDe.length === 2; })()));
+  ca("chọn rồi: chỉ còn đề đã chọn, đề ngoài lượt bốc không lọt vào", ids(apBoc(hai, ["b", "d"], "d")) === "ade" && !apBoc(hai, ["b", "d"], "d").questions[1].chonDe && !!apBoc(hai, ["b", "d"], "c").questions[1].chonDe);
+  ca("mọi đề đều có lúc được bốc", new Set(Array.from({ length: 200 }, () => rutThe(hai)).flat()).size === 3);
+  ca("bài không bốc thẻ giữ nguyên", apBoc({ questions: cau }, rutThe({ questions: cau })).questions === cau);
+  const boc = (id) => JSON.stringify(BAI.find((b) => b.id === id).bocThe);
+  ca("A2: chỉ Chặng 1 bốc hai chọn một; Chặng 2, 3 và Bài đo Nói vẫn bốc một", ["tp", "jr"].every((k) => boc(`gta2kt1noi${k}`) === '{"tien":"Partie 2.","so":2,"chon":1}' && [`gta2kt2noi${k}`, `gta2kt3noi${k}`, `gta2kbnoido${k}`].every((x) => boc(x) === '{"tien":"Partie 2.","so":1}')));
+}
+
 console.log(`check:giaotrinh: ${dau} đạt, ${rot} rớt`);
 process.exit(rot ? 1 : 0);

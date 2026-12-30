@@ -23,6 +23,8 @@ import { GhepCap, DienPhieu, AnhLuaChon } from "./screens/student/dangMoi.jsx";
 import KhungViet from "./screens/practice/KhungViet.jsx";
 import VietTheoKhung from "./screens/practice/VietTheoKhung.jsx";
 import GhiAmBaiNoi from "./screens/exam/GhiAmBaiNoi.jsx";
+import ChonDeNoi from "./screens/practice/ChonDeNoi.jsx";
+import { rutThe, apBoc } from "./shared/bocThe.js";
 import GoiYNoi from "./screens/practice/GoiYNoi.jsx";
 import TaiLieuCau from "./shared/TaiLieuCau.jsx";
 import ManDoc, { HangChon, luoiChon, DeBaiViet } from "./screens/practice/ManDoc.jsx";
@@ -1432,18 +1434,12 @@ function HubMenu({ onEdit, onDup, onDel, onMove }) {
 const laVraiFaux = (q) => q.type === "qcm" && q.options?.length === 2 && /^vrai/i.test(String(q.options[0])) && /^faux/i.test(String(q.options[1]));
 /* Nhãn dạng câu trên mỗi thẻ (12/12). Gọi trong render, không ở cấp module (tr). */
 export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, chamBang = null, kyNho = null, baiTiep = null, onMuaVip = null, apiGoiY = API_GOI_Y, apiBaoLoi = undefined, loiNgheThu = undefined, apiGiamKhao = null, mungXong = false }) {
-  /* Bốc thẻ (Kiểm tra giữa chặng 1, Nói phần 2): meta.bocThe = { tien, so }. Trong các câu có đề bắt đầu
-     bằng `tien`, mỗi lượt chỉ giữ `so` câu rút ngẫu nhiên, như thí sinh rút thẻ lúc bắt đầu chuẩn bị.
-     Rút lại khi bấm Làm lại (luotBoc). Câu nói không chấm điểm nên bỏ bớt câu không ảnh hưởng điểm. */
+  /* Bốc thẻ (Kiểm tra giữa chặng, Nói phần 2): luật ở shared/bocThe.js. Rút lại khi bấm Làm lại (luotBoc).
+     `deChon`: đề đã chọn khi bài cho bốc hai chọn một. Câu nói không chấm điểm nên bỏ bớt câu không ảnh hưởng điểm. */
   const [luotBoc, setLuotBoc] = useState(0);
-  const ex = useMemo(() => {
-    const bt = exGoc?.bocThe;
-    if (!bt?.tien || !bt?.so || !Array.isArray(exGoc.questions)) return exGoc;
-    const the = exGoc.questions.filter((q) => (q.prompt || "").startsWith(bt.tien));
-    if (the.length <= bt.so) return exGoc;
-    const giu = new Set([...the].sort(() => Math.random() - 0.5).slice(0, bt.so).map((q) => q.id));
-    return { ...exGoc, questions: exGoc.questions.filter((q) => !the.includes(q) || giu.has(q.id)) };
-  }, [exGoc, luotBoc]);
+  const [deChon, setDeChon] = useState(null);
+  const rut = useMemo(() => rutThe(exGoc), [exGoc, luotBoc]);
+  const ex = useMemo(() => apBoc(exGoc, rut, deChon), [exGoc, rut, deChon]);
   const [answers, setAnswers] = useState({});
   const [confirmCount, setConfirmCount] = useState(null);   // ⚠️ copie incomplète
   const [chanNoi, setChanNoi] = useState(false);   // bài Nói chưa có bản ghi nào: chặn Hoàn thành
@@ -1674,7 +1670,7 @@ export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, cha
     phat("tiep");
     moLuc.current = Date.now(); demCau.current.datLai();
     gradedRef.current = false; setGraded(false); setAnswers({}); setRemote(null); setDiemMayChu(null); setLuotId(null);
-    setDiemNoi({}); setLuotLai(Date.now()); setBanTruoc({}); setLuotBoc((n) => n + 1);
+    setDiemNoi({}); setLuotLai(Date.now()); setBanTruoc({}); setDeChon(null); setLuotBoc((n) => n + 1);
   };
 
   /* Điểm hiển thị phải cộng theo ĐƠN VỊ, không theo số câu: một bảng OUI/NON
@@ -1751,7 +1747,7 @@ export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, cha
     return (
       /* Gợi ý từng bước (07/12, migration 259; 12/12 nút lên cạnh tiêu đề câu): chỉ câu có gợi ý đã duyệt, khoá khi đã nộp. */
       <DongCau key={q.id} id={`cau-${q.id}`} data-cau-id={q.id} so={i + 1} dung={good}
-        de={dienTrongCau(q) ? <DeDien q={q} {...oGo} dapAn={dapAnDien} /> : q.prompt}
+        de={dienTrongCau(q) ? <DeDien q={q} {...oGo} dapAn={dapAnDien} /> : q.chonDe ? `${ex.bocThe.tien} Choisissez un sujet.` : q.prompt}
         boc={(de) => (
           <NutGoiY qid={q.id} tong={goiY[q.id]} xem={apiGoiY.xemGoiY} khoa={graded || dangCham} mau={dam}
             onMo={(id) => setDaMoGoiY((x) => new Set(x).add(id))}>{de}</NutGoiY>
@@ -1850,10 +1846,18 @@ export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, cha
               </div>
             )}
           </div>
+        ) : q.chonDe ? (
+          <ChonDeNoi de={q.chonDe} tien={ex.bocThe.tien} mau={dam} khoa={!!graded || dangCham} onChon={setDeChon} />
         ) : q.type === "open" ? (
           <>
             {laNoi ? (
               <div className="grid gap-3">
+                {q.id === deChon && !graded && !dangCham && !(q.id in diemNoi) && (
+                  <button type="button" onClick={() => setDeChon(null)}
+                    className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-xl border-0 bg-surface2 px-3 py-2 font-sans text-sm font-bold text-ink">
+                    <RotateCcw size={15} /> {tr("Xem lại hai đề", "Revoir les deux sujets", "See both topics again")}
+                  </button>
+                )}
                 {q.audioMau && (
                   <button type="button" onClick={() => new Audio(q.audioMau).play().catch(() => {})}
                     className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-xl border-0 bg-surface2 px-3 py-2 font-sans text-sm font-bold text-ink">

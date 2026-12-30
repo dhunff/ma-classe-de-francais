@@ -166,7 +166,8 @@ export const KHOI_CD2_KY_NANG = {
 
   "a2-cd2-de-noi-2": [
     luuY("Format", "Phần 2 của bài Nói A2: <strong>monologue suivi</strong>, khoảng <strong>2 phút</strong>. Bạn bốc <strong>hai đề, chọn một</strong>, và chuẩn bị trước (10 phút chuẩn bị dùng chung cho phần 2 và phần 3). Nói xong, giám khảo có thể hỏi thêm vài câu."),
-    doan("<h3>a) Đề mẫu</h3><p><em>Un souvenir d'enfance. Racontez un bon souvenir de votre enfance. Où étiez-vous ? Avec qui ? Qu'est-ce qui s'est passé ? Pourquoi est-ce un bon souvenir ?</em></p>"),
+    doan("<h3>a) Đề mẫu</h3><p><em>Un souvenir d'enfance. Racontez un bon souvenir de votre enfance. Où étiez-vous ? Avec qui ? Qu'est-ce qui s'est passé ? Pourquoi est-ce un bon souvenir ?</em></p>", "TP"),
+    doan("<h3>a) Đề mẫu</h3><p><em>Un souvenir d'enfance. Raconte un bon souvenir de ton enfance. Où étais-tu ? Avec qui ? Qu'est-ce qui s'est passé ? Pourquoi est-ce un bon souvenir ?</em></p>", "JR"),
     doan("<h3>b) Làm bài từng bước</h3><ol><li><strong>Chọn đề</strong> trong 30 giây: đề nào có nhiều từ hơn thì lấy.</li><li><strong>Ghi từ khoá</strong>, không viết câu trọn vẹn: mỗi câu hỏi của đề hai, ba từ.</li><li><strong>Mở đầu</strong>: <em>Je vais vous parler d'un souvenir d'enfance.</em></li><li><strong>Thân bài</strong> theo các câu hỏi của đề: bối cảnh (imparfait), rồi chuyện xảy ra (passé composé).</li><li><strong>Kết</strong>: cảm nhận bây giờ. <em>C'est un bon souvenir parce que... Voilà, j'ai terminé.</em></li></ol>"),
     doan("<h3>c) Phiếu ghi chú mẫu</h3>"),
     bang(["Câu hỏi", "Từ khoá", "Thì"], [

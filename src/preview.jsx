@@ -1676,6 +1676,18 @@ const BAI_NOI_THU = {
     { id: "n3", type: "qcm", prompt: "Vous entrez dans un magasin le matin.", options: ["Bonjour madame.", "Au revoir madame."] },
   ],
 };
+/* Bốc hai đề, chọn một (31/12): như Kiểm tra giữa chặng 1 A2, Nói phần 2. */
+const BAI_BOC_THU = {
+  id: "thu-boc-de", title: "Oral A2 : partie 2", level: "A2", skills: ["Production orale"], ghiAm: true, bocThe: { tien: "Partie 2.", so: 2, chon: 1 },
+  consigne: "<p>Partie 2 : tirez deux sujets, choisissez-en un et parlez seul pendant deux minutes environ.</p>",
+  questions: [
+    { id: "b1", type: "open", prompt: "Partie 1. Présentez-vous." },
+    { id: "b2", type: "open", prompt: "Partie 2. Parlez de votre quartier. Comment est-il ? Qu'est-ce que vous y faites ?" },
+    { id: "b3", type: "open", prompt: "Partie 2. Parlez d'un voyage que vous n'avez pas oublié. Où étiez-vous ? Avec qui ?" },
+    { id: "b4", type: "open", prompt: "Partie 2. Parlez d'une personne importante dans votre vie. Qui est-ce ?" },
+    { id: "b5", type: "open", prompt: "Partie 3. « Bonjour ! Vous venez pour la chambre ? » Répondez." },
+  ],
+};
 /* Giám khảo AI giả (10/12): đủ ba bước của Edge Function giam-khao, không gọi mạng, không có giọng đọc. */
 const GK_LOI = ["Boulangerie Martin, bonjour ! Qu'est-ce que je vous sers ?", "Ah, désolée, il n'y a plus de baguettes. Vous voulez autre chose ?", "D'accord. Un croissant, c'est 1,20 €. Et avec ça ?", "Voilà. Merci, au revoir !"];
 const apiGkThu = async (b) => {
@@ -1745,6 +1757,7 @@ function LuyenCapThu() {
   const [baiDoc, setBaiDoc] = useState(false);
   const [baiTcf, setBaiTcf] = useState(false);
   const [baiNoi, setBaiNoi] = useState(false);
+  const [baiBoc, setBaiBoc] = useState(false);
   const [baiDocDai, setBaiDocDai] = useState(false);
   const [baiDocTL, setBaiDocTL] = useState(false);
   const [baiViet, setBaiViet] = useState(false);
@@ -1780,6 +1793,7 @@ function LuyenCapThu() {
       <label className="mb-4 flex items-center gap-2 text-sm font-bold text-ink"><input type="checkbox" checked={baiDocTL} onChange={(e) => setBaiDocTL(e.target.checked)} /> Bài đọc nhiều tài liệu (thẻ Document)</label>
       <label className="mb-4 flex items-center gap-2 text-sm font-bold text-ink"><input type="checkbox" checked={baiTcf} onChange={(e) => setBaiTcf(e.target.checked)} /> Bài nghe TCF</label>
       <label className="mb-4 flex items-center gap-2 text-sm font-bold text-ink"><input type="checkbox" checked={baiNoi} onChange={(e) => setBaiNoi(e.target.checked)} /> Bài nói</label>
+      <label className="mb-4 flex items-center gap-2 text-sm font-bold text-ink"><input type="checkbox" checked={baiBoc} onChange={(e) => setBaiBoc(e.target.checked)} /> Bài nói bốc hai đề</label>
       <label className="mb-4 flex items-center gap-2 text-sm font-bold text-ink"><input type="checkbox" checked={baiViet} onChange={(e) => setBaiViet(e.target.checked)} /> Bài viết (màn chia đôi)</label>
       <label className="mb-4 flex items-center gap-2 text-sm font-bold text-ink"><input type="checkbox" checked={baiGiao} onChange={(e) => setBaiGiao(e.target.checked)} /> Bài viết được giao (Taking)</label>
       {baiGiao && <React.Suspense fallback={null}><TakingThu ex={{ ...BAI_VIET_THU, id: "giao-thu" }} name="Linh" setSubmissions={() => {}} done={() => setBaiGiao(false)} /></React.Suspense>}
@@ -1787,7 +1801,7 @@ function LuyenCapThu() {
       {baiGiaoNoi && <React.Suspense fallback={null}><TakingThu ex={{ ...BAI_NOI_THU, id: "giao-noi-thu" }} name="Linh" apiGiamKhao={apiGkThu} setSubmissions={() => {}} done={() => setBaiGiaoNoi(false)} /></React.Suspense>}
       <label className="mb-4 flex items-center gap-2 text-sm font-bold text-ink"><input type="checkbox" checked={loiNghe} onChange={(e) => setLoiNghe(e.target.checked)} /> Lời nghe và phân tích</label>
       {loiNghe && <LoiNgheBai key={String(vipThu)} exId="thu" onMuaVip={() => {}} thu={vipThu ? LOI_NGHE_THU : { khoa: "vip" }} cau={CAU_NGHE_THU} />}
-      {lamBai && <React.Suspense fallback={null}><PracticeWorkspaceThu key={`${baiDoc}${baiNoi}${baiTcf}${baiDocDai}${baiDocTL}${baiViet}${baiNp}`} ex={baiNp ? BAI_NGU_PHAP_THU : baiViet ? BAI_VIET_THU : baiDocTL ? BAI_DOC_TL : baiDocDai ? BAI_DOC_DAI : baiTcf ? BAI_TCF_THU : baiNoi ? BAI_NOI_THU : baiDoc ? BAI_DOC_THU : BAI_THU} back={() => setLamBai(false)} mungXong onFinish={() => {}} chamBang={baiNp ? chamNpThu : baiDocDai ? chamDocThu : chamThu}
+      {lamBai && <React.Suspense fallback={null}><PracticeWorkspaceThu key={`${baiBoc}${baiDoc}${baiNoi}${baiTcf}${baiDocDai}${baiDocTL}${baiViet}${baiNp}`} ex={baiBoc ? BAI_BOC_THU : baiNp ? BAI_NGU_PHAP_THU : baiViet ? BAI_VIET_THU : baiDocTL ? BAI_DOC_TL : baiDocDai ? BAI_DOC_DAI : baiTcf ? BAI_TCF_THU : baiNoi ? BAI_NOI_THU : baiDoc ? BAI_DOC_THU : BAI_THU} back={() => setLamBai(false)} mungXong onFinish={() => {}} chamBang={baiNp ? chamNpThu : baiDocDai ? chamDocThu : chamThu}
         apiBaoLoi={async () => ({ ok: true })}
         apiGiamKhao={apiGkThu}
         loiNgheThu={!baiNp && !baiViet && !baiDocDai && !baiTcf && !baiNoi && !baiDoc ? LOI_NGHE_THU : undefined} apiGoiY={API_GOI_Y_GIA} kyNho={baiNp ? null : "A1-CO-1"} baiTiep={{ title: "Bài thử tiếp theo", mo: () => setLamBai(false) }} /></React.Suspense>}

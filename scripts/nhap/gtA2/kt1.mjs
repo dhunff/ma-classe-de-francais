@@ -1,6 +1,6 @@
 /* Kiểm tra giữa chặng 1, Giáo trình A2 (27/12/2026): bốn kỹ năng, hai bản TP và JR, gom Chủ đề 1 đến 3.
  * Nghe soạn ở kt1Nghe.mjs (22 câu chấm). Đọc 25 câu chấm: ghép 6 tài liệu với 8 người, thư, quy định, bài báo.
- * Viết hai bài 60 từ. Nói ba phần (phần 2 bốc một đề). Chỉ dùng kiến thức đã học tới Chủ đề 3. */
+ * Viết hai bài 60 từ. Nói ba phần (phần 2 bốc hai đề, chọn một). Chỉ dùng kiến thức đã học tới Chủ đề 3. */
 import { KT1_NGHE, KHO_NGHE, LOI_NGHE } from "./kt1Nghe.mjs";
 
 const TEN = { TP: "Tout public", JR: "Junior" };
@@ -44,10 +44,10 @@ const THU = {
     "En juillet, nous allons venir à Huế, c'est sûr ! Est-ce que tu connais un magasin où on peut louer des vélos ? Réponds-moi vite !", "À bientôt,<br />Jules"),
 };
 const QUY_DINH = {
-  TP: "<p><strong>Résidence Les Tilleuls : informations pour les habitants</strong></p><p><strong>Le bruit.</strong> Après 22 h, baissez la musique. Vous faites une fête ? Prévenez vos voisins trois jours avant.</p><p><strong>Les vélos.</strong> Il est interdit de laisser les vélos dans l'entrée. Il y a une salle au sous-sol : demandez la clé à la gardienne, Mme Costa.</p><p><strong>Les poubelles.</strong> Sortez-les le lundi et le jeudi, après 19 h. Vous voulez jeter un vieux meuble ? Prenez rendez-vous avec la mairie, c'est gratuit.</p><p><strong>Les réparations.</strong> Pour une fuite d'eau, appelez tout de suite le numéro affiché près de l'ascenseur. Pour les autres problèmes, écrivez à l'agence. La gardienne ne fait pas de réparations.</p><p><strong>La gardienne.</strong> Mme Costa est là du mardi au samedi, de 8 h à 12 h.</p>",
+  TP: "<p><strong>Résidence Les Tilleuls : informations pour les habitants</strong></p><p><strong>Le bruit.</strong> Après 22 h, baissez la musique. Vous faites une fête ? Prévenez vos voisins trois jours avant.</p><p><strong>Les vélos.</strong> Il est interdit de laisser les vélos dans l'entrée. Il y a une salle au sous-sol : demandez la clé à la gardienne, Mme Perrin.</p><p><strong>Les poubelles.</strong> Sortez-les le lundi et le jeudi, après 19 h. Vous voulez jeter un vieux meuble ? Prenez rendez-vous avec la mairie, c'est gratuit.</p><p><strong>Les réparations.</strong> Pour une fuite d'eau, appelez tout de suite le numéro affiché près de l'ascenseur. Pour les autres problèmes, écrivez à l'agence. La gardienne ne fait pas de réparations.</p><p><strong>La gardienne.</strong> Mme Perrin est là du mardi au samedi, de 8 h à 12 h.</p>",
   JR: "<p><strong>Bibliothèque du quartier : l'espace des 11 à 15 ans</strong></p><p><strong>La carte.</strong> Elle est gratuite. Pour la faire, venez avec un parent, une photo et un justificatif de domicile.</p><p><strong>Les livres et les films.</strong> Vous pouvez prendre cinq livres et deux films pour trois semaines. Vous êtes en retard ? Vous ne pouvez plus rien prendre pendant une semaine.</p><p><strong>La salle de jeux.</strong> Elle est ouverte le mercredi et le samedi après-midi. On joue une heure maximum, parce que d'autres jeunes attendent.</p><p><strong>La salle de travail.</strong> On peut y parler doucement et utiliser les ordinateurs. Le téléphone y est interdit.</p><p><strong>Manger.</strong> C'est possible dans le jardin, mais pas dans les salles.</p><p><strong>Un livre perdu ?</strong> Allez à l'accueil. Vous devez acheter le même livre.</p>",
 };
-const BAO = "<p><strong>La rue où tout le monde se connaît</strong></p><p>À Nantes, la rue des Lilas était une rue comme les autres. Les habitants se disaient bonjour, c'est tout. Il y a cinq ans, Odile Mercier, une retraitée de soixante-dix ans, a mis une longue table devant son immeuble et elle a invité ses voisins à dîner. « Nous étions huit, et il pleuvait ! », se souvient-elle.</p><p>Aujourd'hui, plus de cent personnes participent à ce repas, le premier vendredi du mois, de mai à septembre. Chacun apporte un plat. On y parle, on y rit et on s'aide : Malik répare les vélos, Jeanne garde les enfants, et des collégiens montrent aux plus âgés comment utiliser un téléphone.</p><p>Au début, certains habitants n'aimaient pas cette idée. « J'avais peur du bruit, explique M. Lambert. Un soir, je suis descendu pour me plaindre, et je suis resté jusqu'à minuit ! »</p><p>Depuis l'année dernière, la mairie ferme la rue aux voitures pendant les repas, et trois autres quartiers veulent essayer. Le conseil d'Odile ? « Commencez petit : une table, un gâteau et un sourire ! »</p>";
+const BAO = "<p><strong>La rue où tout le monde se connaît</strong></p><p>À Nantes, la rue des Rosiers était une rue comme les autres. Les habitants se disaient bonjour, c'est tout. Il y a cinq ans, Odile Mercier, une retraitée de soixante-dix ans, a mis une longue table devant son immeuble et elle a invité ses voisins à dîner. « Nous étions huit, et il pleuvait ! », se souvient-elle.</p><p>Aujourd'hui, plus de cent personnes participent à ce repas, le premier vendredi du mois, de mai à septembre. Chacun apporte un plat. On y parle, on y rit et on s'aide : Malik répare les vélos, Jeanne garde les enfants, et des collégiens montrent aux plus âgés comment utiliser un téléphone.</p><p>Au début, certains habitants n'aimaient pas cette idée. « J'avais peur du bruit, explique M. Lambert. Un soir, je suis descendu pour me plaindre, et je suis resté jusqu'à minuit ! »</p><p>Depuis l'année dernière, la mairie ferme la rue aux voitures pendant les repas, et trois autres quartiers veulent essayer. Le conseil d'Odile ? « Commencez petit : une table, un gâteau et un sourire ! »</p>";
 
 const CAU_DOC = {
   TP: (q) => [
@@ -57,12 +57,12 @@ const CAU_DOC = {
     q("Document 2. Qui a aidé la famille ?", "Une voisine et ses fils", ["D'anciens collègues", "Le propriétaire"], "« Mme Ferrand est descendue avec ses deux fils. »"),
     q("Document 2. Maintenant, les enfants :", "aiment leur nouvelle école", ["veulent rentrer à Lille", "n'ont pas de copains"], "« Ils ont des copains et ils y vont avec plaisir. »"),
     q("Document 2. Qu'est-ce que Karim demande à Thu ?", "Une adresse", ["Une photo", "De venir à Bordeaux"], "Ảnh thì Karim đã tìm thấy, chỉ thiếu địa chỉ."),
-    q("Document 3. Vous faites une fête chez vous. Vous devez :", "le dire à vos voisins", ["demander une clé à Mme Costa", "écrire à l'agence"], "« Prévenez vos voisins trois jours avant. »"),
+    q("Document 3. Vous faites une fête chez vous. Vous devez :", "le dire à vos voisins", ["demander une clé à Mme Perrin", "écrire à l'agence"], "« Prévenez vos voisins trois jours avant. »"),
     q("Document 3. Où pouvez-vous mettre votre vélo ?", "Au sous-sol", ["Dans l'entrée", "Près de l'ascenseur"], "Lối vào thì bị cấm: « Il y a une salle au sous-sol. »"),
     q("Document 3. Quand pouvez-vous sortir vos poubelles ?", "Le jeudi à 20 h", ["Le lundi à 8 h", "Le samedi à 20 h"], "« Le lundi et le jeudi, après 19 h. »"),
     q("Document 3. Vous voulez jeter un vieux canapé. Qui appelez-vous ?", "La mairie", ["L'agence", "La gardienne"], "« Prenez rendez-vous avec la mairie. »"),
-    q("Document 3. Votre four est en panne. Que faites-vous ?", "J'écris à l'agence", ["J'appelle le numéro près de l'ascenseur", "Je vais voir Mme Costa"], "Số điện thoại chỉ dành cho rò nước: « Pour les autres problèmes, écrivez à l'agence. »"),
-    q("Document 3. Quand pouvez-vous rencontrer Mme Costa ?", "Le mercredi à 10 h", ["Le lundi à 10 h", "Le samedi à 15 h"], "« Du mardi au samedi, de 8 h à 12 h. »"),
+    q("Document 3. Votre four est en panne. Que faites-vous ?", "J'écris à l'agence", ["J'appelle le numéro près de l'ascenseur", "Je vais voir Mme Perrin"], "Số điện thoại chỉ dành cho rò nước: « Pour les autres problèmes, écrivez à l'agence. »"),
+    q("Document 3. Quand pouvez-vous rencontrer Mme Perrin ?", "Le mercredi à 10 h", ["Le lundi à 10 h", "Le samedi à 15 h"], "« Du mardi au samedi, de 8 h à 12 h. »"),
   ],
   JR: (q) => [
     q("Document 2. Pourquoi Jules a-t-il une nouvelle chambre ?", "Sa sœur est partie", ["Il a déménagé", "Son ancienne chambre était trop petite"], "« Ma grande sœur est partie étudier à Lyon, alors j'ai pris sa chambre ! »"),
@@ -71,16 +71,16 @@ const CAU_DOC = {
     q("Document 2. Qui a apporté une poule au collège ?", "Le grand-père de Jules", ["Jules", "Un copain de Jules"], "Ông kể chuyện hồi nhỏ: « Quand il avait notre âge... »"),
     q("Document 2. Avant, Jules et sa sœur :", "se disputaient le matin", ["ne se parlaient jamais", "avaient la même chambre"], "« On se disputait tous les matins pour la salle de bains. »"),
     q("Document 2. Qu'est-ce que Jules demande à Bảo ?", "Où louer des vélos", ["Où dormir à Huế", "Quand il peut venir"], "« Un magasin où on peut louer des vélos »."),
-    q("Document 3. Pour faire votre carte, vous devez venir avec :", "votre mère ou votre père", ["un professeur", "de l'argent"], "« Venez avec un parent. » Thẻ miễn phí."),
-    q("Document 3. Combien de temps pouvez-vous garder un film ?", "Trois semaines", ["Une semaine", "Deux semaines"], "« Cinq livres et deux films pour trois semaines. »"),
-    q("Document 3. Vous rendez vos livres en retard. Que se passe-t-il ?", "Vous attendez une semaine", ["Vous payez les livres", "Vous perdez votre carte"], "« Vous ne pouvez plus rien prendre pendant une semaine. »"),
-    q("Document 3. Quand pouvez-vous aller dans la salle de jeux ?", "Le samedi à 15 h", ["Le mercredi à 10 h", "Le dimanche à 15 h"], "« Le mercredi et le samedi après-midi. »"),
-    q("Document 3. Dans la salle de travail, vous pouvez :", "utiliser un ordinateur", ["téléphoner", "manger un gâteau"], "Điện thoại bị cấm, ăn thì phải ra vườn."),
-    q("Document 3. Vous avez perdu un livre. Vous devez :", "acheter le même livre", ["refaire votre carte", "attendre trois semaines"], "« Vous devez acheter le même livre. »"),
+    q("Document 3. Pour faire ta carte, tu dois venir avec :", "ta mère ou ton père", ["un professeur", "de l'argent"], "« Venez avec un parent. » Thẻ miễn phí."),
+    q("Document 3. Combien de temps peux-tu garder un film ?", "Trois semaines", ["Une semaine", "Deux semaines"], "« Cinq livres et deux films pour trois semaines. »"),
+    q("Document 3. Tu rends tes livres en retard. Que se passe-t-il ?", "Tu attends une semaine", ["Tu paies les livres", "Tu perds ta carte"], "« Vous ne pouvez plus rien prendre pendant une semaine. »"),
+    q("Document 3. Quand peux-tu aller dans la salle de jeux ?", "Le samedi à 15 h", ["Le mercredi à 10 h", "Le dimanche à 15 h"], "« Le mercredi et le samedi après-midi. »"),
+    q("Document 3. Dans la salle de travail, tu peux :", "utiliser un ordinateur", ["téléphoner", "manger un gâteau"], "Điện thoại bị cấm, ăn thì phải ra vườn."),
+    q("Document 3. Tu as perdu un livre. Tu dois :", "acheter le même livre", ["refaire ta carte", "attendre trois semaines"], "« Vous devez acheter le même livre. »"),
   ],
 };
 const CAU_BAO = (q) => [
-  q("Document 4. Cet article parle :", "d'un repas entre voisins", ["d'un nouveau restaurant", "d'une école de cuisine"], "Cả bài kể về bữa ăn chung của phố Lilas."),
+  q("Document 4. Cet article parle :", "d'un repas entre voisins", ["d'un nouveau restaurant", "d'une école de cuisine"], "Cả bài kể về bữa ăn chung của phố Rosiers."),
   q("Document 4. Au premier repas, il y avait :", "peu de monde", ["plus de cent personnes", "beaucoup de collégiens"], "« Nous étions huit. » Hơn một trăm người là bây giờ."),
   q("Document 4. Quand les voisins mangent-ils ensemble ?", "Une fois par mois", ["Tous les vendredis", "Une fois par an"], "« Le premier vendredi du mois. »"),
   q("Document 4. Que font les collégiens ?", "Ils aident les personnes âgées", ["Ils réparent les vélos", "Ils gardent les enfants"], "« Des collégiens montrent aux plus âgés comment utiliser un téléphone. »"),
@@ -133,28 +133,33 @@ const NOI = {
 };
 
 /* Khuôn chung của các bài Kiểm tra giữa chặng (kt2.mjs dùng lại): n là số chặng, NGHE là đề Nghe,
- * DAN là câu dẫn của tài liệu 2 và 3 cho từng bản. */
-export const deKiemTra = ({ n, NGHE, LOI, DAN, RAO, THU, QUY_DINH, BAO, CAU_DOC, CAU_BAO, VIET, NOI }) => ({ them, q, v, g }) => {
+ * DAN là câu dẫn của tài liệu 2 và 3 cho từng bản. Chặng 1 (31/12, chủ dự án duyệt « C theo đề nghị ») còn truyền
+ * DAN_CHUNG (câu dẫn tài liệu 1 và 4) và BOC (phần Nói 2 bốc hai chọn một); chặng 2, 3 chưa quyết nên giữ mặc định. */
+const DAN_VOUS = ["Vous lisez six petites annonces.", "Vous lisez cet article dans un journal."];
+const BOC_MOT = { so: 1, fr: "parlez seul", vi: "bốc một đề, nói một mình" };
+export const deKiemTra = ({ n, NGHE, LOI, DAN, RAO, THU, QUY_DINH, BAO, CAU_DOC, CAU_BAO, VIET, NOI, DAN_CHUNG = {}, BOC = BOC_MOT }) => ({ them, q, v, g }) => {
   for (const dt of ["TP", "JR"]) {
-    const k = dt.toLowerCase(), chung = { bai: `a2-c${n}-kiem-tra`, dt }, ma = `gta2kt${n}`, id = `${ma}nghe${k}`, b4 = NGHE.bai4;
+    const k = dt.toLowerCase(), chung = { bai: `a2-c${n}-kiem-tra`, dt }, ma = `gta2kt${n}`, id = `${ma}nghe${k}`, b4 = NGHE.bai4, danChung = DAN_CHUNG[dt] || DAN_VOUS;
     them({ ...chung, id, ten: `Kiểm tra giữa chặng ${n}, Nghe (${TEN[dt]})`, timeLimit: 25, audio: `${KHO_NGHE}kb-${id}.mp3`, loiNghe: LOI[id],
       consigne: ["Écoutez l'enregistrement une seule fois, sans pause : chaque document est lu deux fois. Répondez aux questions.", "Bấm nghe một lần rồi để chạy đến hết, không dừng: mỗi tài liệu được đọc hai lần. Trả lời các câu hỏi."],
       cau: () => [...NGHE[dt].flatMap((x, i) => x.cau.map(([de, dung, sai, chu]) => q(`Exercice ${i + 1}. ${de}`, dung, sai, chu))),
         g("Exercice 4. Quelle situation correspond à chaque dialogue ?", b4.thoai.map((_, i) => `Dialogue ${i + 1}`), b4.tinhHuong, b4.dap)] });
     them({ ...chung, id: `${ma}doc${k}`, ten: `Kiểm tra giữa chặng ${n}, Đọc (${TEN[dt]})`, timeLimit: 30,
       consigne: ["Vous avez trente minutes pour lire quatre documents et répondre aux questions.", "Bạn có ba mươi phút để đọc bốn tài liệu và trả lời câu hỏi. Các tin rao của tài liệu 1 nằm ngay trong câu ghép."],
-      van: phan(1, "Vous lisez six petites annonces.") + "<p>Les annonces sont dans la question 1.</p>" + phan(2, DAN[dt][0]) + THU[dt] + phan(3, DAN[dt][1]) + QUY_DINH[dt] + phan(4, "Vous lisez cet article dans un journal.") + BAO,
+      van: phan(1, danChung[0]) + "<p>Les annonces sont dans la question 1.</p>" + phan(2, DAN[dt][0]) + THU[dt] + phan(3, DAN[dt][1]) + QUY_DINH[dt] + phan(4, danChung[1]) + BAO,
       cau: () => [g("Document 1. Quelle personne correspond à chaque annonce ? Attention : il y a huit personnes, mais seulement six annonces.", RAO[dt].docs, RAO[dt].nguoi, RAO[dt].dap), ...CAU_DOC[dt](q), ...CAU_BAO(q)] });
     them({ ...chung, id: `${ma}viet${k}`, ten: `Kiểm tra giữa chặng ${n}, Viết (${TEN[dt]})`, timeLimit: 45,
       consigne: ["Vous avez quarante-cinq minutes pour écrire les deux textes. Chaque texte fait soixante mots minimum.", "Bạn có bốn mươi lăm phút để viết cả hai bài. Mỗi bài ít nhất sáu mươi từ."],
       cau: () => VIET[dt].map(([de, mau]) => v(de, mau)) });
-    them({ ...chung, id: `${ma}noi${k}`, ten: `Kiểm tra giữa chặng ${n}, Nói (${TEN[dt]})`, ghiAm: true, bocThe: { tien: "Partie 2.", so: 1 },
-      consigne: ["Partie 1 : répondez aux questions sur vous. Partie 2 : parlez seul pendant deux minutes environ. Partie 3 : jouez la scène avec l'examinateur.", "Phần 1: trả lời câu hỏi về bản thân. Phần 2: bốc một đề, nói một mình khoảng hai phút. Phần 3: đóng vai cùng giám khảo."],
+    them({ ...chung, id: `${ma}noi${k}`, ten: `Kiểm tra giữa chặng ${n}, Nói (${TEN[dt]})`, ghiAm: true, bocThe: { tien: "Partie 2.", so: BOC.so, ...(BOC.chon ? { chon: BOC.chon } : {}) },
+      consigne: [`Partie 1 : répondez aux questions sur vous. Partie 2 : ${BOC.fr} pendant deux minutes environ. Partie 3 : jouez la scène avec l'examinateur.`, `Phần 1: trả lời câu hỏi về bản thân. Phần 2: ${BOC.vi} khoảng hai phút. Phần 3: đóng vai cùng giám khảo.`],
       cau: () => NOI[dt].map(([de, mau]) => v(de, mau)) });
   }
 };
 
 export default deKiemTra({
   n: 1, NGHE: KT1_NGHE, LOI: LOI_NGHE, RAO, THU, QUY_DINH, BAO, CAU_DOC, CAU_BAO, VIET, NOI,
-  DAN: { TP: ["Vous lisez le message d'un ancien collègue.", "Vous lisez ces informations dans l'entrée de votre immeuble."], JR: ["Tu lis le message d'un ami.", "Vous lisez ces informations à la bibliothèque."] },
+  DAN: { TP: ["Vous lisez le message d'un ancien collègue.", "Vous lisez ces informations dans l'entrée de votre immeuble."], JR: ["Tu lis le message d'un ami.", "Tu lis ces informations à la bibliothèque."] },
+  DAN_CHUNG: { JR: ["Tu lis six petites annonces.", "Tu lis cet article dans un journal."] },
+  BOC: { so: 2, chon: 1, fr: "tirez deux sujets, choisissez-en un et parlez seul", vi: "bốc hai đề, chọn một, nói một mình" },
 });
