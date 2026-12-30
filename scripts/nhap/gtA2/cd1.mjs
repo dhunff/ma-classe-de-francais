@@ -166,7 +166,7 @@ export default ({ them, q, d, v, g }) => {
 
   N = M + "np-venir-de";
   them({ id: "gta2cd1np31", bai: N, ten: "Vừa, đang hay sắp?", consigne: CHON, cau: () => [
-    q("Le train est parti il y a une minute. Il ___ de partir.", "vient", ["va", "est"]), q("Chut ! Elle est en train ___ dormir.", "de", ["à", "pour"]), q("Regarde le ciel : il ___ pleuvoir.", "va", ["vient de", "est en train"]), q("Je suis sous la douche. Je :", "suis en train de me laver", ["viens de me laver", "vais me laver"]),
+    q("Le train est parti il y a une minute. Il ___ de partir.", "vient", ["va", "est"]), q("Chut ! Elle est en train ___ dormir.", "de", ["à", "pour"]), q("Prends ton parapluie, il ___ pleuvoir. Le ciel est tout noir !", "va", ["vient de", "est en train"]), q("Je suis sous la douche. Je :", "suis en train de me laver", ["viens de me laver", "vais me laver"]),
     q("Je viens ___ arriver.", "d'", ["de", "à"]), q("Nous venons de ___ .", "manger", ["mangé", "mangeons"]), q("« Tu as faim ? » « Non, plus du tout, je ___ . »", "viens de déjeuner", ["vais déjeuner", "suis en train déjeuner"]), q("Je viens de ___ lever.", "me", ["se", "te"]),
   ] });
   them({ id: "gta2cd1np32", bai: N, ten: "Être en train de, venir de: điền", consigne: DIEN, cau: () => [
@@ -216,7 +216,7 @@ export default ({ them, q, d, v, g }) => {
   ht("ht1", "TP", "Hội thoại 1: đồng nghiệp mới", () => [
     q("Où travaille Tuấn ?", "Au service informatique", ["À la comptabilité", "À la cuisine"]), q("Depuis combien de temps Sophie travaille-t-elle ici ?", "Huit ans", ["Huit mois", "Une semaine"]), q("Comment est Marc ?", "Réservé mais gentil", ["Bavard et drôle", "Exigeant et jaloux"]), q("Qu'est-ce que la directrice n'aime pas ?", "Les gens qui arrivent en retard", ["Les gens qui mangent au bureau", "Les nouveaux collègues"]), q("Qu'est-ce que Tuấn propose pour jeudi ?", "D'apporter un plat", ["D'inviter l'équipe au restaurant", "De faire une réunion"]) ]);
   ht("ht2", "TP", "Hội thoại 2: buổi tối ở nhà Karim", () => [
-    q("Qui est Olivier ?", "Le cousin de Karim", ["Le voisin de Lan", "Le professeur de piano"]), q("Où habite Lan ?", "Dans l'immeuble de Karim", ["Près de la gare", "Chez Olivier"], "Lan là « sa voisine du troisième »."), q("Quel est leur point commun ?", "La musique", ["Le métier", "Le quartier de leur enfance"]), q("Pourquoi Olivier est-il intéressé par Lan ?", "Son groupe cherche une pianiste", ["Il veut apprendre le piano", "Il cherche un appartement"]), q("À la fin, Olivier propose de :", "se tutoyer", ["rentrer ensemble", "appeler Karim"]) ]);
+    q("Qui est Olivier ?", "Le cousin de Karim", ["Le voisin de Lan", "Le professeur de piano"]), q("Où habite Lan ?", "Dans l'immeuble de Karim", ["Près de la gare", "Chez Olivier"], "Lan là « sa voisine du troisième »."), q("Quel est leur point commun ?", "La musique", ["Le métier", "Le quartier de leur enfance"]), q("Pourquoi Olivier propose-t-il à Lan de venir ?", "Son groupe cherche une pianiste", ["Il veut apprendre le piano", "Il cherche un appartement"]), q("À la fin, Olivier propose de :", "se tutoyer", ["rentrer ensemble", "appeler Karim"]) ]);
   ht("ht3", "JR", "Hội thoại 1: bạn mới trong lớp", () => [
     q("D'où vient Thảo ?", "D'un collège au Vietnam", ["D'un autre collège de la ville", "D'une école de dessin"]), q("Comment se sent Thảo ?", "Un peu stressée", ["En colère", "Déçue"]), q("Thảo dit qu'elle est réservée :", "au début seulement", ["avec tout le monde, toujours", "avec sa famille"]), q("Qu'est-ce que Lina et Thảo aiment toutes les deux ?", "Le badminton", ["Le théâtre", "La cuisine"]), q("Qu'est-ce qu'Emma propose pour midi ?", "De manger ensemble", ["De jouer au badminton", "De rentrer à la maison"]) ]);
   ht("ht4", "JR", "Hội thoại 2: cãi nhau rồi làm lành", () => [
@@ -227,7 +227,7 @@ export default ({ them, q, d, v, g }) => {
 
   /* ── Ngữ âm ── */
   them({ id: "gta2cd1na1", bai: M + "ngu-am", ten: "Ngữ âm: đuôi giống cái và chính tả é, er, ez", consigne: HON, cau: () => [
-    q("Dans quel mot prononce-t-on le « t » ?", "contente", ["content", "discret"]), q("« Curieux » devient « curieuse ». Quel son entend-on à la fin ?", "[z]", ["[s]", "[t]"]), q("Quels mots se prononcent de la même façon ?", "fier, fière", ["grand, grande", "bon, bonne"]), q("« Sportif » devient « sportive ». Le son [f] devient :", "[v]", ["[z]", "[p]"]), q("Quel mot contient le son [ɛ] (comme « e » tiếng Việt) ?", "mauvais", ["réservé", "parlez"]),
+    q("Dans quel mot prononce-t-on le « t » ?", "contente", ["content", "discret"]), q("« Curieux » devient « curieuse ». Quel son entend-on à la fin ?", "[z]", ["[s]", "[t]"]), q("Quels mots se prononcent de la même façon ?", "fier, fière", ["grand, grande", "bon, bonne"]), q("« Sportif » devient « sportive ». Le son [f] devient :", "[v]", ["[z]", "[p]"]), q("Quel mot contient le son [ɛ] (comme « e » tiếng Việt) ?", "mauvais", ["marié", "parlez"]),
     q("Ils veulent se ___ .", "marier", ["marié", "mariez"], "Thay được bằng vendre: viết -er."), q("Il est ___ depuis un an.", "marié", ["marier", "mariez"], "Thay được bằng vendu: viết -é."), q("Vous ___ beaucoup.", "parlez", ["parler", "parlé"]) ] });
 
   /* ── Đọc hiểu ── */

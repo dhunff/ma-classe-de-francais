@@ -69,7 +69,7 @@ export const KHOI_CD3 = {
       ["un commerce", "cửa hàng", "Tous les commerces sont fermés le dimanche."],
       ["une laverie", "tiệm giặt tự động", "Il y a une laverie en bas de chez moi."],
       ["une bibliothèque", "thư viện", "L'inscription à la bibliothèque est gratuite."],
-      ["le commissariat", "đồn công an", "Il est allé au commissariat pour son vol."],
+      ["le commissariat", "đồn công an", "Il est allé au commissariat pour déclarer un vol."],
       ["les horaires (m.)", "giờ mở cửa, giờ giấc", "Les horaires sont affichés sur la porte."],
       ["un guichet", "quầy", "Attendez au guichet numéro trois."],
       ["remplir un formulaire", "điền mẫu đơn", "Il faut remplir ce formulaire en noir."],

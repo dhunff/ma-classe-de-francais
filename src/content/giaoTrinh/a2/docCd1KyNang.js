@@ -78,7 +78,7 @@ export const BAI_DOC = {
     "Au deuxième étage, la famille Pham vient d'arriver. Les deux enfants sont déjà amis avec tout le monde. Leur père, Dũng, est cuisinier. Le dimanche, il prépare une grande soupe et il invite les voisins. Mme Costa apporte le dessert et Jules raconte des histoires drôles.",
     "« Avant, on se disait juste bonjour, explique Mme Costa. Maintenant, je peux compter sur eux. Et eux, ils peuvent compter sur moi ! »",
   ] },
-  d2tp: { tieuDe: "Bài đọc 2: Portrait de la semaine, Claire Morel", dt: "TP", van: [
+  d2tp: { tieuDe: "Bài đọc 2: Portrait du mois, Claire Morel", dt: "TP", van: [
     "Tous les mois, notre journal d'entreprise présente un collègue. Aujourd'hui, nous rencontrons Claire Morel, responsable de l'accueil depuis quinze ans.",
     "Claire est une petite femme souriante aux cheveux courts. Elle arrive toujours la première, à sept heures et demie, et elle prépare le café pour tout l'étage. « J'aime ce moment calme avant le bruit », dit-elle. Elle connaît le prénom de chaque client et elle n'oublie jamais un anniversaire.",
     "Ses collègues la trouvent efficace et très compréhensive. « Quand je suis stressé, je vais discuter avec elle cinq minutes et ça va mieux », raconte Yanis, du service technique. Son défaut ? « Je suis têtue, répond Claire en riant. Et je n'aime pas demander de l'aide. »",
@@ -125,7 +125,7 @@ export const KHOI_CD1_KY_NANG = {
   "a2-cd1-ngu-am": [
     doan("<h3>1. Âm [e] và [ɛ]</h3><p>Hai âm « ê » và « e » của tiếng Việt giúp bạn rất nhiều: <strong>[e]</strong> gần « ê » (môi kéo sang hai bên), <strong>[ɛ]</strong> gần « e » (miệng mở hơn).</p>"),
     bang(["Âm", "Cách viết", "Ví dụ"], [
-      ["[e] như « ê »", "é ; -er, -ez cuối từ ; les, des, mes", "réservé, se marier, vous parlez, les amis"],
+      ["[e] như « ê »", "é ; -er, -ez cuối từ ; les, des, mes", "fatigué, se marier, vous parlez, les amis"],
       ["[ɛ] như « e »", "è, ê, ei ; e trước hai phụ âm ; -et cuối từ", "fière, être, seize, elle, un secret"],
       ["[ɛ] như « e »", "ai trong từ", "la semaine, mauvais, je connais"],
     ]),

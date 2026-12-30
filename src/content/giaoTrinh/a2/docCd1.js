@@ -79,7 +79,7 @@ export const KHOI_CD1 = {
       ["l'amour", "tình yêu", "C'est une belle histoire d'amour."],
       ["la confiance", "sự tin tưởng", "Entre amis, il faut de la confiance."],
       ["s'entendre bien avec", "hợp nhau với", "Je m'entends bien avec ma sœur."],
-      ["se disputer", "cãi nhau", "Ils se disputent pour des petites choses."],
+      ["se disputer", "cãi nhau", "Ils se disputent pour de petites choses."],
       ["se réconcilier", "làm lành", "Après une dispute, on se réconcilie vite."],
       ["faire confiance à", "tin tưởng ai", "Je fais confiance à mon meilleur ami."],
       ["avoir des points communs", "có điểm chung", "Nous avons beaucoup de points communs."],
@@ -279,7 +279,7 @@ export const KHOI_CD1 = {
     doan("<ul><li>Đuôi chung của số ít: <strong>-s, -s, -t</strong>. Động từ gốc tận cùng bằng <strong>d</strong> thì ngôi il không thêm gì: <em>il pren<strong>d</strong>, il atten<strong>d</strong></em>. <em>Pouvoir, vouloir</em> là <strong>-x, -x, -t</strong>.</li><li>Cùng họ <strong>finir</strong> (thêm -iss- ở số nhiều): <em>choisir, réussir, grandir, réfléchir</em>.</li><li>Cùng họ <strong>partir</strong>: <em>sortir, dormir, sentir, servir</em>.</li><li>Cùng họ <strong>prendre</strong>: <em>apprendre, comprendre</em>. Còn <em>attendre, vendre, répondre, perdre</em> đều đặn: <em>nous attendons, ils attendent</em>.</li><li><strong>ouvrir, offrir</strong> tận cùng -ir nhưng chia như động từ -er: <em>j'ouvre, tu offres</em>.</li><li><strong>recevoir</strong>: <em>je reçois, nous recevons, ils reçoivent</em>. <strong>voir</strong>: <em>je vois, nous voyons, ils voient</em>.</li></ul>"),
     viDu("Tu sors avec tes amis ce soir ?", "Nous choisissons un cadeau pour Paul.", "Ils apprennent le français depuis un an.", "Je reçois des nouvelles de Marie toutes les semaines.", "Elle ouvre la porte à ses voisins.", "Vous voyez souvent votre famille ?", "On attend Karim devant le cinéma.", "Mes parents ne savent pas que tu es là."),
     loi(["Ils prendent le bus.", "Ils prennent le bus.", "ils prennent: mất d, thêm n"], ["Nous finons à midi.", "Nous finissons à midi.", "Nhóm finir có -iss- ở số nhiều"], ["Je sais Paul depuis l'école.", "Je connais Paul depuis l'école.", "Quen một người: connaître"], ["Elle peuve venir.", "Elle peut venir.", "pouvoir: il peut, ils peuvent"], ["J'ouvris la fenêtre.", "J'ouvre la fenêtre.", "ouvrir chia như động từ -er ở hiện tại"]),
-    luuY("Mẹo của Léon", "Nghe ngôi <em>ils</em> là biết gốc: <em>ils par<strong>t</strong>ent, ils viv<strong>ent</strong>, ils fini<strong>ss</strong>ent</em>. Số ít chỉ việc bỏ phụ âm cuối nghe được ấy: <em>il part, il vit, il finit</em>."),
+    luuY("Mẹo của Léon", "Nghe ngôi <em>ils</em> là biết gốc: <em>ils par<strong>t</strong>ent, ils vi<strong>v</strong>ent, ils fini<strong>ss</strong>ent</em>. Số ít chỉ việc bỏ phụ âm cuối nghe được ấy: <em>il part, il vit, il finit</em>."),
   ],
 
   "a2-cd1-np-phan-than": [
@@ -343,7 +343,7 @@ export const KHOI_CD1 = {
   ],
 
   "a2-cd1-np-tinh-tu": [
-    doan("<h3>a) Văn bản dẫn nhập: mon nouveau voisin</h3><p><em>J'ai un nouveau voisin. C'est un grand homme sportif avec une longue barbe blanche. Il a une petite voiture rouge et deux gros chiens noirs. Ses amis sont discrets, mais sa copine est très bavarde ! Hier, sa vieille tante est arrivée avec un bel oiseau vert. Maintenant, il y a de la musique brésilienne tous les soirs...</em></p>"),
+    doan("<h3>a) Văn bản dẫn nhập: mon nouveau voisin</h3><p><em>J'ai un nouveau voisin. C'est un homme sportif avec une longue barbe blanche. Il a une petite voiture rouge et deux gros chiens noirs. Ses amis sont discrets, mais sa copine est très bavarde ! Hier, sa vieille tante est arrivée avec un bel oiseau vert. Maintenant, il y a de la musique brésilienne tous les soirs...</em></p>"),
     quanSat(
       ["<em>un homme sportif, une voiture rouge, un oiseau vert</em>: tính từ đứng trước hay sau danh từ?", "<strong>Sau</strong>. Đó là chỗ thường gặp nhất, nhất là màu sắc, quốc tịch, hình dạng."],
       ["<em>une petite voiture, sa vieille tante, un nouveau voisin</em>: những tính từ này có gì chung?", "Ngắn, rất hay dùng, nói về kích cỡ, tuổi tác, đẹp xấu, tốt xấu: đứng <strong>trước</strong>."],

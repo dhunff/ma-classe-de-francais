@@ -29,7 +29,7 @@ export default ({ them, q, d }) => {
     d("Hier, nous ___ mangé au restaurant. (passé composé, avoir)", "avons"),
     q("Vous voulez une table. Vous dites :", "Je voudrais une table pour deux, s'il vous plaît.", ["Donne-moi une table !", "Il y a une table pour vous."]),
     q("« Fermé le lundi. » Le magasin est ouvert :", "le mardi", ["le lundi matin", "tous les jours"]),
-    q("« Tournez à droite après la poste. » Où est la poste ?", "Avant la rue à droite", ["À gauche, au bout de la rue", "Après la rue à droite"]),
+    q("« Tournez à droite après la poste. » Où est la poste ?", "On la voit avant de tourner", ["À gauche, au bout de la rue", "Après la rue à droite"]),
     /* 14 câu Chặng 1 A2 */
     q("Je ___ Marc depuis cinq ans.", "connais", ["sais", "peux"], "Quen một người: connaître."),
     d("Ils ___ le train à huit heures. (prendre, hiện tại)", "prennent"),
@@ -58,7 +58,7 @@ export default ({ them, q, d }) => {
     q("Cet exercice est difficile, mais ___ est facile.", "celui-là", ["celle-là", "ce"]),
     q("Il parle français ___ que son frère.", "mieux", ["meilleur", "bon"], "So sánh hơn của bien là mieux."),
     q("Je n'ai vu ___ dans la rue : elle était vide.", "personne", ["rien", "jamais"]),
-    q("Il est ___ de fumer dans l'hôpital.", "interdit", ["possible", "gratuit"]),
+    q("Attention ! Il est ___ de fumer dans l'hôpital.", "interdit", ["obligatoire", "gratuit"]),
     q("Il pleuvait beaucoup, ___ nous sommes restés à la maison.", "donc", ["mais", "parce que"], "Donc nêu kết quả."),
   ] });
 };
