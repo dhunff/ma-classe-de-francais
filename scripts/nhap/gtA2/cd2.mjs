@@ -119,7 +119,7 @@ export default ({ them, q, d, v, g }) => {
     q("Quelle phrase est correcte ?", "Nous ne nous sommes pas perdus.", ["Nous nous ne sommes pas perdus.", "Nous ne nous avons pas perdus."]),
     q("Ils se sont ___ toute la nuit.", "parlé", ["parlés", "parler"], "Parler à quelqu'un: không hợp."),
     q("Les fleurs ? Je les ai ___ au marché.", "achetées", ["acheté", "achetés"]),
-    q("La lettre que tu as ___ est très belle.", "écrite", ["écrit", "écrits"], "Que thay cho la lettre, đứng trước động từ."),
+    q("La lettre ? Tu l'as ___ hier soir.", "écrite", ["écrit", "écrits"], "L' thay cho la lettre, đứng trước động từ."),
     q("Nous avons ___ les photos hier.", "regardé", ["regardées", "regardés"], "Les photos đứng sau: không hợp."),
   ] });
   them({ id: "gta2cd2np22", bai: N, ten: "Động từ phản thân: chia ở passé composé", consigne: ["Conjuguez le verbe entre parenthèses au passé composé. Écrivez aussi le pronom.", "Chia động từ trong ngoặc ở passé composé. Viết cả đại từ."], cau: () => [
@@ -127,8 +127,8 @@ export default ({ them, q, d, v, g }) => {
     d("Paul et moi, nous ___ à l'université. (se rencontrer)", "nous sommes rencontrés"), d("Elle ___ les dents. (se brosser)", "s'est brossé", "Les dents đứng sau: không hợp."), d("La lumière ___ tout à coup. (s'éteindre, participe : éteint)", "s'est éteinte"), d("Ils ___ pendant dix ans. (s'écrire)", "se sont écrit", "Écrire à quelqu'un: không hợp."),
   ] });
   them({ id: "gta2cd2np23", bai: N, ten: "Hợp phân từ: có hay không?", consigne: ["Écrivez le participe passé et faites l'accord si nécessaire.", "Viết phân từ quá khứ, hợp giống và số nếu cần."], cau: () => [
-    d("Mes clés ? Je les ai ___ dans le bus. (perdre)", "perdues"), d("Nous avons ___ trois lettres. (recevoir)", "reçu"), d("La robe ? Elle l'a ___ à sa sœur. (offrir)", "offerte"), d("Les amis que j'ai ___ sont venus. (inviter)", "invités"),
-    d("Mes tantes sont ___ hier soir. (repartir)", "reparties"), d("Elles ont ___ jusqu'à minuit. (danser)", "dansé"), d("La maison que nous avons ___ était trop petite. (visiter)", "visitée"), d("Tes messages ? Je ne les ai pas ___ . (lire)", "lus"),
+    d("Mes clés ? Je les ai ___ dans le bus. (perdre)", "perdues"), d("Nous avons ___ trois lettres. (recevoir)", "reçu"), d("La robe ? Elle l'a ___ à sa sœur. (offrir)", "offerte"), d("Mes amis ? Je les ai ___ à mon anniversaire. (inviter)", "invités"),
+    d("Mes tantes sont ___ hier soir. (repartir)", "reparties"), d("Elles ont ___ jusqu'à minuit. (danser)", "dansé"), d("La maison ? Nous l'avons ___ samedi. (visiter)", "visitée"), d("Tes messages ? Je ne les ai pas ___ . (lire)", "lus"),
   ] });
   them({ id: "gta2cd2np24", bai: N, ten: "Viết: buổi sáng của một ngày quan trọng", consigne: VIET, cau: () => [
     v("Racontez la matinée d'un jour important (examen, mariage, voyage). Utilisez au moins cinq verbes pronominaux au passé composé. (60 mots minimum)", "Le jour de mon examen, je me suis réveillé à cinq heures. Je me suis levé tout de suite, je me suis lavé et je me suis habillé en silence. Ma mère s'est levée aussi : elle s'est occupée du petit déjeuner. À sept heures, nous nous sommes dit au revoir devant la porte. Je me suis dépêché, mais je ne me suis pas trompé de bus. Finalement, tout s'est bien passé !"),
