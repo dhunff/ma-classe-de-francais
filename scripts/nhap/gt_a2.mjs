@@ -24,6 +24,7 @@ import kt3 from "./gtA2/kt3.mjs";
 import khoiBDoc from "./gtA2/khoiBDoc.mjs";
 import khoiBViet from "./gtA2/khoiBViet.mjs";
 import khoiBNoi from "./gtA2/khoiBNoi.mjs";
+import khoiBNghe from "./gtA2/khoiBNghe.mjs";
 import { DONG_VAI } from "./gtA2/dongVai.mjs";
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -55,7 +56,7 @@ const g = (prompt, items, choix, dap) => {
 
 const BAI = [];
 const them = (b) => { exId = b.id; soCau = 0; BAI.push({ ...b, questions: b.cau() }); };
-for (const nap of [p0, cd1, cd2, cd3, kt1, cd4, cd5, cd6, cd7, cd8, cd9, kt2, kt3, khoiBDoc, khoiBViet, khoiBNoi]) nap({ them, q, d, v, g });
+for (const nap of [p0, cd1, cd2, cd3, kt1, cd4, cd5, cd6, cd7, cd8, cd9, kt2, kt3, khoiBDoc, khoiBViet, khoiBNoi, khoiBNghe]) nap({ them, q, d, v, g });
 export { BAI };
 
 const KHUNG = await import("../../src/content/giaoTrinh/a2/index.js");

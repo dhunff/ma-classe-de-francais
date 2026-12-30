@@ -30,12 +30,13 @@ import { KHOI_KT3 } from "./docKt3.js";
 import { KHOI_KB_DOC } from "./docKhoiB.js";
 import { KHOI_KB_VIET } from "./vietKhoiB.js";
 import { KHOI_KB_NOI } from "./noiKhoiB.js";
+import { KHOI_KB_NGHE } from "./ngheKhoiB.js";
 import { BAI_TAP_A2 } from "./baiTapA2.js";
 
 /* Cờ phát hành đặt ở ../phatHanh.js. Tắt thì học sinh thấy lại cây kỹ năng A2 như cũ. */
 export { MO_GIAO_TRINH_A2 } from "../phatHanh.js";
 
-const KHOI = { ...KHOI_P0, ...KHOI_CD1, ...KHOI_CD1_KY_NANG, ...KHOI_CD2, ...KHOI_CD2_KY_NANG, ...KHOI_CD3, ...KHOI_CD3_KY_NANG, ...KHOI_CD4, ...KHOI_CD4_KY_NANG, ...KHOI_CD5, ...KHOI_CD5_KY_NANG, ...KHOI_CD6, ...KHOI_CD6_KY_NANG, ...KHOI_CD7, ...KHOI_CD7_KY_NANG, ...KHOI_CD8, ...KHOI_CD8_KY_NANG, ...KHOI_CD9, ...KHOI_CD9_KY_NANG, ...KHOI_KT1, ...KHOI_KT2, ...KHOI_KT3, ...KHOI_KB_DOC, ...KHOI_KB_VIET, ...KHOI_KB_NOI };
+const KHOI = { ...KHOI_P0, ...KHOI_CD1, ...KHOI_CD1_KY_NANG, ...KHOI_CD2, ...KHOI_CD2_KY_NANG, ...KHOI_CD3, ...KHOI_CD3_KY_NANG, ...KHOI_CD4, ...KHOI_CD4_KY_NANG, ...KHOI_CD5, ...KHOI_CD5_KY_NANG, ...KHOI_CD6, ...KHOI_CD6_KY_NANG, ...KHOI_CD7, ...KHOI_CD7_KY_NANG, ...KHOI_CD8, ...KHOI_CD8_KY_NANG, ...KHOI_CD9, ...KHOI_CD9_KY_NANG, ...KHOI_KT1, ...KHOI_KT2, ...KHOI_KT3, ...KHOI_KB_DOC, ...KHOI_KB_VIET, ...KHOI_KB_NOI, ...KHOI_KB_NGHE };
 const b = (ma, nhom, ten, them = {}) => ({ ma, nhom, ten, khoi: KHOI[ma] || [], baiTap: BAI_TAP_A2[ma] || [], doiTuong: null, ...them });
 
 /* Bài học Khối B: `coSan` = bài MIỄN PHÍ có sẵn của cây « Ôn theo kỹ năng » A2, đứng trước bài soạn riêng.
@@ -325,6 +326,11 @@ export const GIAO_TRINH_A2 = {
     bKb("a2-kb-noi-3", "Nói phần 3: bàn bạc và gỡ trở ngại", ["a2po14hhs024", "a2po15hht025", "a2po16hht026"]),
     bKb("a2-kb-noi-4", "Dùng 10 phút chuẩn bị, nói cho rõ"),
     b("a2-kb-noi-do", "tongKet", "Bài đo Nói: ba phần, 25 điểm", { loai: "kiemTra", nguongDat: 0.5 }),
+    bKb("a2-kb-nghe-1", "Nghe bài 1: thông báo, điều thay đổi", ["a2co01ttd05f", "a2co02txs05g"]),
+    bKb("a2-kb-nghe-2", "Nghe bài 2: tin nhắn thoại, bản tin ngắn", ["a2co07uoh05l", "a2co08uts05m"]),
+    bKb("a2-kb-nghe-3", "Nghe bài 3: theo lời hai người", ["a2co13vkl05r", "a2co14vr605s"]),
+    bKb("a2-kb-nghe-4", "Nghe bài 4: loại hai tình huống thừa", ["a2co19wnr05x", "a2co23729061", "a2co24a3h062"]),
+    b("a2-kb-nghe-do", "tongKet", "Bài đo Nghe: bốn bài như đề, 25 điểm", { loai: "kiemTra", nguongDat: 0.5 }),
   ] },
   khoiC: { ma: "a2-kc", ten: "Khối C", tenVi: "Đề thi thử", bai: [] },
 };
