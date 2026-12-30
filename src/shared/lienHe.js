@@ -11,7 +11,7 @@ import { supabase } from "../storageShim.js";
  *
  * `anon` cũng KHÔNG đọc lại được bảng đó (079). Nên sau khi gửi, giao diện
  * không có cách nào xác nhận bằng cách đọc lại — nó chỉ biết máy chủ đã nhận
- * hay chưa. Ghi ra đây để lần sau không ai đi tìm một hàm `docLienHe`. */
+ * hay chưa. Quản trị đọc bằng `docLienHe` ở cuối file (màn /admin/lien-he). */
 
 export const VAI = [
   ["hoc_sinh", "Học sinh / sinh viên"],

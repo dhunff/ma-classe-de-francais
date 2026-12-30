@@ -12,7 +12,7 @@ import { CORS, json } from "../_shared/cors.ts";
 
 const WEB = "https://www.fracile.vn";
 const NGUOI_GUI = "Léon từ FRACILE <leon@fracile.vn>";
-const TRA_LOI = "contact.fracile@gmail.com";
+const TRA_LOI = "leon@fracile.vn";
 
 type Nguoi = { uid: string; email: string; ten: string; token: string; chuoi: number; ngay_tuan: number; xp_tuan: number };
 

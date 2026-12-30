@@ -464,7 +464,7 @@ const CHI_SO_MAU = {
 };
 /* Những đường dẫn trang xem thử tự dựng màn hình THẬT (không phải Stub).
    Danh sách này là lý do duy nhất một mục menu được phép không sinh Stub. */
-const PREVIEW_CO_SAN = [ "/admin/exercices", "/admin/examens", "/admin/neo", "/admin/bo-the",  "/admin/eleves", "/admin/thong-bao", "/admin/danh-sach-den", "/admin/statistiques", "/admin/giao-vien","/admin/dashboard", "/admin/carnet",
+const PREVIEW_CO_SAN = [ "/admin/exercices", "/admin/examens", "/admin/neo", "/admin/bo-the",  "/admin/eleves", "/admin/thong-bao", "/admin/danh-sach-den", "/admin/lien-he", "/admin/statistiques", "/admin/giao-vien","/admin/dashboard", "/admin/carnet",
   "/etudiant/dashboard", "/etudiant/calendrier", "/etudiant/tien-bo", "/admin/khieu-nai-diem", "/admin/goi-y", "/admin/duyet-nhap", "/admin/bao-loi-ngu-phap", "/admin/nhan-cau", "/admin/tang-truong", "/etudiant/tcf-canada", "/etudiant/examen", "/etudiant/devoirs", "/etudiant/tcf-phap"];
 import StudentDashboard from "./screens/dashboard/StudentDashboard.jsx";
 import QuanLyVip from "./screens/teacher/QuanLyVip.jsx";
@@ -482,6 +482,10 @@ const TB_THU = {
   hs: TK_HS.map((h, i) => ({ ...h, display_name: null, lan_cuoi_online: i < 2 ? new Date().toISOString() : i % 3 ? luiNgay(-i) : null })),
   lichSu: Array.from({ length: 8 }, (_, i) => ({ message: i % 2 ? "Các em nhớ nộp bài." : "Cuối tuần này các em làm một đề thi thử DELF để kiểm tra trình độ nhé. Nhớ chuẩn bị chỗ yên tĩnh, tai nghe và giấy nháp trước khi bắt đầu.", created_at: luiNgay(-i - 0.1), tong: 27, doc: 27 - i * 3 })),
 };
+const LIEN_HE_THU = [
+  { id: 1, ho_ten: "Học viên mẫu", email: "mau1@example.com", dien_thoai: null, noi_dung: "[Góp ý] Dòng thứ nhất của tin.\nDòng thứ hai, để thử xuống dòng.", created_at: luiNgay(0) },
+  { id: 2, ho_ten: "Người gửi có tên rất dài để thử cắt chữ trên điện thoại", email: "mot.dia.chi.email.rat.dai.de.thu.cat.chu@example.com", dien_thoai: "0900 000 000", noi_dung: "Tin từ form cũ, không có chủ đề. " + "Nội dung dài. ".repeat(20), created_at: luiNgay(-3) },
+];
 const DEN_THU = Array.from({ length: 7 }, (_, i) => ({ id: i + 1, email: i === 2 ? "mot.dia.chi.email.rat.dai.de.thu.cat.chu@example.com" : `mau${i + 1}@example.com`, user_id: i % 2 ? null : "u" + i, ly_do: i === 1 ? "" : i === 2 ? "Dùng chung tài khoản cho nhiều người, đã nhắc hai lần qua thông báo mà vẫn tiếp tục đăng nhập từ nhiều máy khác nhau trong cùng một buổi thi thử." : "Gửi nội dung quấy rối", chan_luc: luiNgay(-i - 1) }));
 const TK_KN = ["CO", "CE", "Grammaire", "Vocabulaire", "Lecture", "Écoute"];
 function thongKeMau() {
@@ -647,6 +651,7 @@ import SoanBoThe from "./screens/teacher/SoanBoThe.jsx";
 import ExamComposer from "./screens/teacher/ExamComposer.jsx";
 import GuiThongBaoThu from "./screens/teacher/GuiThongBao.jsx";
 import DanhSachDenThu from "./screens/teacher/DanhSachDen.jsx";
+import TinLienHe from "./screens/teacher/TinLienHe.jsx";
 import { Teacher as TrangBaiTapGV, Accounts as TrangHocSinhGV } from "./screens/teacher/TeacherScreens.jsx";
 import BaoLoiNguPhap from "./screens/teacher/BaoLoiNguPhap.jsx";
 import TangTruong from "./screens/teacher/TangTruong.jsx";
@@ -819,7 +824,7 @@ const VI = {
     cards: "Thẻ ghi nhớ",
     primary: "Điều hướng chính", collapse: "Thu gọn thanh bên", expand: "Mở rộng thanh bên",
     menu: "Menu", people: "Lớp của bạn", close: "Đóng menu", open_menu: "Mở menu", tips: "Sổ tay lớp",
-    path: "Lộ trình học tập", learn: "Học tập", review: "Ôn hôm nay", dict: "Từ điển", duel: "Thách đấu", games: "Trò chơi", myCards: "Flashcard của tôi", faq: "Câu hỏi thường gặp", drafts: "Duyệt nháp", grammarReports: "Báo lỗi & góp ý", scoreAppeals: "Khiếu nại điểm AI", hints: "Duyệt gợi ý", questionTags: "Nhãn câu hỏi", blocklist: "Danh sách đen", growth: "Tăng trưởng", partners: "Giáo viên & Hoa hồng" },
+    path: "Lộ trình học tập", learn: "Học tập", review: "Ôn hôm nay", dict: "Từ điển", duel: "Thách đấu", games: "Trò chơi", myCards: "Flashcard của tôi", faq: "Câu hỏi thường gặp", drafts: "Duyệt nháp", grammarReports: "Báo lỗi & góp ý", scoreAppeals: "Khiếu nại điểm AI", hints: "Duyệt gợi ý", questionTags: "Nhãn câu hỏi", contactMsgs: "Tin liên hệ", blocklist: "Danh sách đen", growth: "Tăng trưởng", partners: "Giáo viên & Hoa hồng" },
   search: { exercises: "Bài tập", students: "Học sinh", empty: "Không tìm thấy kết quả.", error: "Không tìm được — kiểm tra kết nối rồi thử lại.", need_login: "Đăng nhập để tìm kiếm." },
   tour: { tc1_title: "Tổng quan việc học", tc1_body: "Số bài đã nộp, điểm trung bình và số bài đang chờ — cập nhật mỗi khi bạn nộp bài.", tc2_title: "Chuỗi ngày học", tc2_body: "Mỗi ngày nộp ít nhất một bài thì chuỗi tăng một ngày. Hôm nay chưa học thì chuỗi vẫn giữ tới nửa đêm.", tc3_title: "Theo dõi bạn học", tc3_body: "Nhập @username của bạn học để xem hôm nay họ đã học chưa, và so XP ở tab Xếp hạng.", tc4_title: "Giờ học", tc4_body: "Thời gian thật từ lúc mở bài tới lúc nộp, trong 7 ngày gần nhất.", tc5_title: "Kỹ năng", tc5_body: "Điểm theo từng kỹ năng DELF — nhìn cột thấp nhất để biết nên luyện gì tiếp.", gd1_title: "Nền tối và cài đặt", gd1_body: "Bấm vào ảnh đại diện để bật chế độ nền tối cho dịu mắt khi học buổi tối, vào trang Tài khoản, hoặc xem lại các hướng dẫn này bất cứ lúc nào.", gd2_title: "Sổ tay lớp", gd2_body: "Mẹo và cấu trúc hay quên do giáo viên ghi lại — mở ra tra nhanh ngay trong lúc làm bài.", xp1_title: "Điểm kinh nghiệm (XP)", xp1_body: "Đây là ví XP của bạn. Lần đầu hoàn thành một bài, bạn nhận 10 XP cộng 1 XP cho mỗi điểm đạt được.", xp2_title: "Đổi XP lấy bài trả phí", xp2_body: "Một số bài nâng cao là bài trả phí. Nếu giáo viên cho phép đổi bằng XP, bạn có thể dùng XP của mình để mở khoá chúng thay vì trả tiền.", xp3_title: "Bắt đầu tích XP!", xp3_body: "Chọn một kỹ năng và hoàn thành bài đầu tiên để nhận những XP khởi đầu nhé. Chúc bạn học tốt!", pf1_title: "Hoàn thiện hồ sơ", pf1_body: "Chào mừng bạn đến với FRACILE! Hãy dành 1 phút điền đầy đủ thông tin để có trải nghiệm học tập tốt nhất.", pf2_title: "Tên định danh (username)", pf2_body: "Tạo một @username duy nhất cho riêng bạn. Giáo viên dùng tên này để tìm và nhận ra bạn.", pf3_title: "Lộ trình học tập", pf3_body: "Chọn trình độ hiện tại và mục tiêu DELF/DALF của bạn, để giáo viên nắm được bạn đang ở đâu và muốn đi tới đâu.", pf4_title: "Lưu thông tin", pf4_body: "Điền xong thì bấm lưu lại để bắt đầu hành trình chinh phục tiếng Pháp cùng FRACILE nhé!", fc1_title: "Lọc theo kỹ năng", fc1_body: "Phân loại các bộ thẻ theo từng kỹ năng Nghe, Đọc, Viết, Nói để tập trung ôn luyện hiệu quả hơn.", fc2_title: "Nội dung chuẩn xác", fc2_body: "Toàn bộ flashcard trên FRACILE đều do giáo viên trực tiếp biên soạn. Bấm vào một bộ để bắt đầu ôn tập ngay!", fc3_title: "Nắm rõ khối lượng", fc3_body: "Mỗi bộ hiển thị rõ số lượng thẻ. Ôn một ít mỗi ngày — lịch ôn sẽ đưa lại đúng những thẻ bạn sắp quên.", skip: "Bỏ qua", next: "Tiếp theo", back: "Quay lại", finish: "Hoàn thành", cal1_title: "Tự động đồng bộ hạn nộp", cal1_body: "Mọi bài tập giáo viên giao sẽ tự động xuất hiện tại đây, để bạn không bỏ lỡ hạn nộp nào.", cal2_title: "Chủ động lên lịch học", cal2_body: "Bạn có thể tự thêm các khung giờ tự học, ôn thi DELF hoặc nhắc nhở cá nhân để quản lý thời gian hiệu quả.", cal3_title: "Theo dõi tiến trình", cal3_body: "Dễ dàng chuyển đổi giữa các tuần để xem lại lịch sử học tập hoặc lên kế hoạch cho tương lai." },
   network: { open: "Mạng lưới", title: "Mạng lưới học tập", followers: "Người theo dõi", following: "Đang theo dõi", follow_back: "Theo dõi lại", mutual: "Theo dõi nhau", empty_followers: "Chưa ai theo dõi bạn. Chia sẻ @username của bạn với bạn học nhé.", err: "Không thực hiện được — kiểm tra kết nối rồi thử lại." },
@@ -2226,6 +2231,7 @@ function Preview() {
           ]} /></div></>} />
           <Route path="/admin/eleves" element={<><Controls /><TrangHocSinhGV refresh={() => {}} accounts={TK_HS} setAccounts={() => {}} classes={[]} setClasses={() => {}} thu={HS_QT_THU} /></>} />
           <Route path="/admin/thong-bao" element={<><Controls /><GuiThongBaoThu thu={TB_THU} /></>} />
+          <Route path="/admin/lien-he" element={<><Controls /><TinLienHe thu={LIEN_HE_THU} /></>} />
           <Route path="/admin/danh-sach-den" element={<><Controls /><DanhSachDenThu thu={DEN_THU} /></>} />
           <Route path="/admin/statistiques" element={<><Controls /><ThongKe accounts={TK_HS} thu={thongKeMau()} /></>} />
           <Route path="/admin/vip-mau" element={<><Controls /><div className="py-4"><QuanLyVip thu={TK_HS.map((h, i) => ({ id: h.id, name: h.name, display_name: i % 5 === 1 ? "bi" + i : null, vip_den: i % 4 === 0 ? new Date(Date.now() + (i * 3 + 2) * 86400000).toISOString() : i % 4 === 1 ? new Date(Date.now() - i * 86400000).toISOString() : null }))} /></div></>} />

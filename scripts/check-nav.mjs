@@ -135,5 +135,15 @@ for (const r of routeNguoiDung) {
     + `      Thêm vào navItems.js, hoặc khai lý do vào CO_Y_KHONG_CO_MUC trong file này.`);
 }
 
+/* 5. FAQ xếp câu vào nhóm theo CHỈ SỐ: câu quên xếp thì biến mất khỏi trang mà không báo gì (câu « liên hệ ở đâu », 30/12). */
+{
+  const pl = readFileSync("src/screens/public/TrangPhapLy.jsx", "utf8");
+  const doan = (tu, den) => pl.slice(pl.indexOf(tu), pl.indexOf(den));
+  const soCau = [...doan("const HOI_DAP =", "const HOI_DAP_BAN_QUYEN").matchAll(/^  \[tr\(/gm)].length;
+  const xep = [...doan("const NHOM_FAQ =", "const boDau").matchAll(/, \[([\d, ]+)\]/g)].flatMap((m) => m[1].split(",").map(Number)).sort((x, y) => x - y);
+  if (soCau > 10 && xep.length === soCau && xep.every((x, i) => x === i)) pass++;
+  else no(`FAQ có ${soCau} câu nhưng các nhóm xếp [${xep}]: mỗi câu phải nằm trong đúng một nhóm (NHOM_FAQ).`);
+}
+
 console.log(fail ? `\n${pass} đạt, ${fail} hỏng` : `\n${pass} đạt, 0 hỏng`);
 process.exit(fail ? 1 : 0);

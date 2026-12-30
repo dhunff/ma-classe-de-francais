@@ -243,9 +243,9 @@ const HOI_DAP = (q = FREE.tanThu, w = FREE.tuan, v = HAN_MUC.vip, v7 = VIP_PLANS
       "Uniquement à faire fonctionner votre apprentissage. Aucune revente, aucun outil publicitaire ni de suivi. Détails dans la politique de confidentialité.",
       "Only to run your learning. No selling, no advertising or tracking tools. Details in the privacy policy.")],
   [tr("Tôi muốn hỏi thêm thì liên hệ ở đâu?", "Où poser d'autres questions ?", "Where can I ask more questions?"),
-   tr("Bấm « Gửi câu hỏi » trên trang giới thiệu, hoặc viết thư tới địa chỉ email ở cuối trang này.",
-      "Cliquez sur « Poser une question » sur la page d'accueil, ou écrivez à l'adresse e-mail en bas de cette page.",
-      "Click « Ask a question » on the home page, or email the address at the bottom of this page.")],
+   tr(`Điền form Liên hệ ở cuối trang này, hoặc viết thư tới ${EMAIL_LIEN_HE}.`,
+      `Remplissez le formulaire Contact en bas de cette page, ou écrivez à ${EMAIL_LIEN_HE}.`,
+      `Fill in the Contact form at the bottom of this page, or email ${EMAIL_LIEN_HE}.`)],
 ];
 
 /* Sở hữu trí tuệ (28/10, theo chủ dự án). Chỉ nói điều đúng với dự án: đề thi thử
@@ -283,11 +283,11 @@ const HOI_DAP_BAN_QUYEN = () => [
    « inset grouped », mỗi dòng mở/đóng tại chỗ (tiết lộ dần thay vì bày hết chữ). Nhóm
    theo CHỈ SỐ trong HOI_DAP, nên thêm câu mới ở đó thì nhớ xếp vào nhóm ở đây. */
 const NHOM_FAQ = () => [
-  [tr("Bắt đầu", "Pour commencer", "Getting started"), [0, 1, 13]],
+  [tr("Bắt đầu", "Pour commencer", "Getting started"), [0, 1, 13, 14]],
   [tr("Thi thử và chấm bài", "Examens et correction", "Exams and grading"), [2, 3, 4, 5, 6], tr("Thi thử & Chấm bài", "Examens & correction", "Exams & grading")],
   [tr("Thanh toán, XP và VIP", "Paiement, XP et VIP", "Payment, XP and VIP"), [7, 8, 9], tr("Thanh toán, XP & VIP", "Paiement, XP & VIP", "Payment, XP & VIP")],
   [tr("Học mỗi ngày", "Apprendre au quotidien", "Daily learning"), [10, 11, 12]],
-  [tr("Dữ liệu và liên hệ", "Données et contact", "Data and contact"), [14, 15], tr("Dữ liệu & Liên hệ", "Données & contact", "Data & contact")],
+  [tr("Dữ liệu và liên hệ", "Données et contact", "Data and contact"), [15, 16], tr("Dữ liệu & Liên hệ", "Données & contact", "Data & contact")],
 ];
 const boDau = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase();
 
@@ -478,7 +478,7 @@ export function TrangDieuKhoan({ lang, langs, onLang }) {
 
 export function TrangBaoMat({ lang, langs, onLang }) {
   return (
-    <KhungPhapLy lang={lang} langs={langs} onLang={onLang} Icon={ShieldCheck} tieuDe={tr("Chính sách bảo mật", "Politique de confidentialité", "Privacy policy")} capNhat="27/12/2026">
+    <KhungPhapLy lang={lang} langs={langs} onLang={onLang} Icon={ShieldCheck} tieuDe={tr("Chính sách bảo mật", "Politique de confidentialité", "Privacy policy")} capNhat="30/12/2026">
       <Muc ten={tr("Tóm tắt", "En bref", "Summary")}>
         <UL>
           <li>{tr("Chúng tôi chỉ thu những gì cần để bạn học.", "Nous ne collectons que ce qui est nécessaire à votre apprentissage.", "We only collect what's needed for you to learn.")}</li>
@@ -497,7 +497,7 @@ export function TrangBaoMat({ lang, langs, onLang }) {
         <P>{tr(<><strong>Ngày thi và mục tiêu (không bắt buộc):</strong> nếu bạn khai ngày thi dự kiến và kỳ thi mục tiêu, FRACILE dùng chúng để chia thời gian ôn giữa các kỹ năng. Bạn có thể sửa hoặc xoá bất cứ lúc nào trong trang Tài khoản.</>, <><strong>Date d'examen et objectif (facultatif) :</strong> si vous indiquez une date d'examen prévue et l'examen visé, FRACILE s'en sert pour répartir le temps de révision entre les compétences. Vous pouvez les modifier ou les effacer à tout moment dans « Mon compte ».</>, <><strong>Exam date and goal (optional):</strong> if you enter a planned exam date and target exam, FRACILE uses them to split review time between skills. You can change or remove them at any time in your Account page.</>)}</P>
         <P>{tr(<><strong>Bản ghi âm bài nói:</strong> lưu ở kho riêng tư, chỉ bạn và giáo viên nghe được. Khi bạn bấm « AI nhận xét », hệ thống lưu thêm bản chép lời và nhận xét của AI.</>, <><strong>Enregistrements oraux :</strong> stockés en privé, accessibles à vous et à l'enseignant. Avec « Avis de l'IA », la transcription et l'avis sont aussi conservés.</>, <><strong>Speaking recordings:</strong> stored privately, only you and the teacher can listen. With « AI feedback », the transcript and feedback are stored too.</>)}</P>
         <P>{tr(<><strong>Nói theo trong phần Học từ vựng:</strong> tiếng nói được nhận dạng bằng bộ nhận giọng có sẵn của trình duyệt. Tuỳ trình duyệt, đoạn tiếng nói đó có thể được gửi tới máy chủ của Google (Chrome), Microsoft (Edge) hoặc Apple (Safari) để chuyển thành chữ; FRACILE không ghi âm và không lưu đoạn nói này. Không muốn dùng thì bấm « Bỏ qua » hoặc « Không tiện nói lúc này ».</>, <><strong>Répétition orale dans l'étape Vocabulaire :</strong> la voix est reconnue par la reconnaissance vocale intégrée au navigateur. Selon le navigateur, cet extrait peut être envoyé aux serveurs de Google (Chrome), Microsoft (Edge) ou Apple (Safari) pour être transcrit ; FRACILE ne l'enregistre pas et ne le conserve pas. Pour ne pas l'utiliser, cliquez sur « Passer » ou « Pas possible de parler ».</>, <><strong>Speaking practice in Vocabulary:</strong> your voice is recognised by the browser's built-in speech recognition. Depending on the browser, that clip may be sent to Google (Chrome), Microsoft (Edge) or Apple (Safari) servers to turn it into text; FRACILE does not record or store it. To avoid it, press « Skip » or « Can't speak right now ».</>)}</P>
-        <P>{tr(<><strong>Khi bạn bấm « Gửi câu hỏi »:</strong> họ tên, số điện thoại, năm sinh, email, vai trò, mục tiêu và nội dung câu hỏi, kèm địa chỉ IP để chặn gửi hàng loạt. Chỉ dùng để trả lời bạn.</>, <><strong>Quand vous posez une question :</strong> nom, téléphone, année de naissance, e-mail, rôle, objectif et message, avec l'adresse IP contre les envois massifs. Utilisé uniquement pour vous répondre.</>, <><strong>When you ask a question:</strong> name, phone, birth year, email, role, goal and message, plus the IP address to block spam. Used only to reply to you.</>)}</P>
+        <P>{tr(<><strong>Câu hỏi đã gửi qua form cũ trên trang giới thiệu (nay đã gỡ):</strong> họ tên, số điện thoại, năm sinh, email, vai trò, mục tiêu và nội dung câu hỏi, kèm địa chỉ IP để chặn gửi hàng loạt. Chỉ dùng để trả lời bạn.</>, <><strong>Questions envoyées par l'ancien formulaire de la page d'accueil (retiré) :</strong> nom, téléphone, année de naissance, e-mail, rôle, objectif et message, avec l'adresse IP contre les envois massifs. Utilisé uniquement pour vous répondre.</>, <><strong>Questions sent through the former home page form (now removed):</strong> name, phone, birth year, email, role, goal and message, plus the IP address to block spam. Used only to reply to you.</>)}</P>
         <P>{tr(<><strong>Form « Liên hệ » cuối các trang thông tin:</strong> họ tên, email, chủ đề và nội dung, kèm địa chỉ IP để chặn gửi hàng loạt. Được lưu lại và chuyển qua Resend tới hộp thư {EMAIL_LIEN_HE}. Chỉ dùng để trả lời bạn.</>, <><strong>Formulaire « Contact » en bas des pages d'information :</strong> nom, e-mail, sujet et message, avec l'adresse IP contre les envois massifs. Conservés et transmis via Resend à {EMAIL_LIEN_HE}. Utilisés uniquement pour vous répondre.</>, <><strong>The « Contact » form at the bottom of the information pages:</strong> name, email, topic and message, plus the IP address to block spam. Stored and forwarded via Resend to {EMAIL_LIEN_HE}. Used only to reply to you.</>)}</P>
         <P>{tr(<><strong>Đơn đăng ký giáo viên đối tác:</strong> họ tên, email, nơi giảng dạy hoặc link trang cá nhân, quy mô lớp, mã ưu đãi mong muốn, kèm địa chỉ IP để chặn gửi hàng loạt. Chỉ dùng để xét đơn và liên hệ với bạn. Giáo viên đối tác muốn rút hoa hồng thì tự khai thêm ngân hàng, số tài khoản và tên chủ tài khoản, chỉ dùng để chuyển tiền.</>, <><strong>Demande de professeur partenaire :</strong> nom, e-mail, lieu d'enseignement ou lien public, effectif, code souhaité, avec l'adresse IP contre les envois massifs. Utilisés pour étudier la demande et vous répondre. Pour recevoir sa commission, le partenaire indique aussi sa banque, son numéro de compte et le titulaire, uniquement pour le virement.</>, <><strong>Partner teacher application:</strong> name, email, where you teach or a public link, class size and preferred code, plus the IP address to block spam. Used only to review your application and contact you. Partners who withdraw commission also give their bank, account number and account holder, used only for the transfer.</>)}</P>
         <P>{tr(<><strong>Thanh toán:</strong> số tiền, nội dung chuyển khoản và thời điểm giao dịch. Chúng tôi <strong>không</strong> nhận số thẻ hay thông tin tài khoản ngân hàng của bạn.</>, <><strong>Paiement :</strong> montant, libellé et date du virement. Nous ne recevons <strong>pas</strong> vos numéros de carte ni vos coordonnées bancaires.</>, <><strong>Payments:</strong> amount, transfer note and time. We do <strong>not</strong> receive your card number or bank account details.</>)}</P>
@@ -510,7 +510,7 @@ export function TrangBaoMat({ lang, langs, onLang }) {
           <li>{tr("Cho bạn đăng nhập và lưu tiến độ.", "Vous connecter et enregistrer vos progrès.", "To sign you in and save your progress.")}</li>
           <li>{tr("Chấm bài, hiện kết quả, lời giải và phiếu nhận xét.", "Corriger, afficher résultats, explications et fiches d'évaluation.", "To grade work and show results, explanations and assessment sheets.")}</li>
           <li>{tr("Cho giáo viên theo dõi việc học, cấp quyền bài và quản lý gói VIP.", "Permettre à l'enseignant de suivre les progrès, gérer les accès et l'offre VIP.", "To let teachers track progress, manage access and VIP.")}</li>
-          <li>{tr("Trả lời câu hỏi bạn gửi qua trang giới thiệu.", "Répondre aux questions envoyées depuis la page d'accueil.", "To answer questions sent from the home page.")}</li>
+          <li>{tr("Trả lời câu hỏi bạn gửi qua form Liên hệ.", "Répondre aux questions envoyées par le formulaire Contact.", "To answer questions sent through the Contact form.")}</li>
         </UL>
         <P>{tr("Không dùng cho quảng cáo, không bán, không chia sẻ cho bên thứ ba vì mục đích thương mại.", "Jamais pour la publicité, ni vendu, ni partagé à des fins commerciales.", "Never used for advertising, sold, or shared for commercial purposes.")}</P>
       </Muc>
