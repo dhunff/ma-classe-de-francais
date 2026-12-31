@@ -70,3 +70,7 @@ export const TRUNG_TAM = [
   ["Hải Phòng", "Centre PIC Academy", "Số 8 lô LK18D, Lê Hồng Phong, Hải An", "delfdalf.haiphong@gmail.com", null],
   ["Hạ Long", "Trung tâm New Sky", "609 Nguyễn Văn Cừ, Hồng Hải", "leduchue6666@gmail.com", "3, 5, 7, 9, 11"],
 ];
+
+/* Vùng của từng thành phố trong TRUNG_TAM (check:lichthi canh đủ thành phố). */
+export const VUNG_CUA = { "Hà Nội": "bac", "Hải Phòng": "bac", "Hạ Long": "bac", "Vinh": "trung", "Huế": "trung", "Đà Nẵng": "trung", "Nha Trang": "trung", "TP. Hồ Chí Minh": "nam" };
+export const locTrungTam = (vung) => TRUNG_TAM.filter(([tp]) => !vung || VUNG_CUA[tp] === vung);

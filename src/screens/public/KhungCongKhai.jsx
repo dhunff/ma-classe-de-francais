@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
-import { LogIn, ArrowRight } from "lucide-react";
+import { LogIn, ArrowRight, Menu, X } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { Leon } from "../../shared/leon.jsx";
 import { ROLE_HOME } from "../../layout/navItems.js";
@@ -17,6 +18,45 @@ export function useVaoHoc() {
   return { nha, chu: phien.role === "admin" ? tr("Vào trang quản trị", "Administration", "Admin area") : phien.role === "teacher" ? tr("Vào cổng giáo viên", "Espace professeur", "Teacher area") : tr("Vào học", "Continuer à apprendre", "Go to my lessons") };
 }
 
+const MUC_MENU = () => [["/ngu-phap", tr("Ngữ pháp", "Grammaire", "Grammar")], ["/decouvrir/entrainement", tr("Luyện thi", "S'entraîner", "Practice")], ["/grille-delf", "Grille DELF"], ["/lich-thi-delf", tr("Lịch thi", "Calendrier", "Exam dates")], ["/bang-gia", tr("Bảng giá", "Tarifs", "Pricing")], ["/faq", "FAQ"]];
+
+/* Menu cho màn hẹp hơn 1024 px (nơi hàng link bị ẩn). Dựng ra body: thanh trên có backdrop-blur nên `fixed` bên trong bị kẹt. */
+function NganMenu({ dong, vao, lang, langs, onLang }) {
+  const nutDong = useRef(null);
+  useEffect(() => {
+    const truoc = document.activeElement, cuon = document.body.style.overflow;
+    const phim = (e) => { if (e.key === "Escape") dong(); };
+    const rong = window.matchMedia("(min-width: 1024px)"), khiRong = () => { if (rong.matches) dong(); };
+    document.body.style.overflow = "hidden";
+    nutDong.current?.focus();
+    window.addEventListener("keydown", phim);
+    rong.addEventListener("change", khiRong);
+    return () => { document.body.style.overflow = cuon; window.removeEventListener("keydown", phim); rong.removeEventListener("change", khiRong); truoc?.focus?.(); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return createPortal(
+    <div data-no-global-accent="true" className="fixed inset-0 z-[60] lg:hidden">
+      <div aria-hidden onClick={dong} className="absolute inset-0 bg-black/50" />
+      <div role="dialog" aria-modal="true" aria-label={tr("Menu", "Menu", "Menu")} className="absolute inset-y-0 right-0 flex w-72 max-w-[85vw] flex-col gap-4 overflow-y-auto bg-surface p-5 shadow-2xl">
+        <div className="flex items-center justify-between">
+          <span className="text-base font-extrabold text-ink">Menu</span>
+          <button ref={nutDong} type="button" onClick={dong} aria-label={tr("Đóng menu", "Fermer le menu", "Close menu")} className="grid h-11 w-11 cursor-pointer place-items-center rounded-full border-0 bg-surface2 text-ink"><X size={20} /></button>
+        </div>
+        <nav className="grid">
+          {MUC_MENU().map(([to, ten]) => <Link key={to} to={to} onClick={dong} className="flex min-h-[44px] items-center rounded-xl px-3 text-base font-bold text-ink no-underline hover:bg-surface2">{ten}</Link>)}
+        </nav>
+        {onLang && langs && (
+          <div className="flex rounded-full bg-surface2 p-1" role="group" aria-label={tr("Ngôn ngữ", "Langue", "Language")}>
+            {langs.map(([ma, , ten, nhan]) => (
+              <button key={ma} type="button" onClick={() => onLang(ma)} title={ten} aria-pressed={lang === ma}
+                className={`min-h-[40px] flex-1 cursor-pointer rounded-full border-0 font-sans text-sm font-extrabold ${lang === ma ? "bg-surface text-ink shadow-sm" : "bg-transparent text-soft"}`}>{nhan}</button>
+            ))}
+          </div>
+        )}
+        {!vao && <Link to="/login" onClick={dong} className="flex min-h-[44px] items-center justify-center gap-2 rounded-2xl border border-solid border-line text-sm font-bold text-ink no-underline"><LogIn size={15} />{tr("Đăng nhập", "Connexion", "Sign in")}</Link>}
+      </div>
+    </div>, document.body);
+}
+
 /* Khung trang công khai dùng chung (21/12): thanh trên cố định + chân trang, để
  * trang chủ, Ngữ pháp và các trang khác cùng một bộ mặt.
  *
@@ -26,6 +66,7 @@ export function useVaoHoc() {
 
 export function ThanhTrenCongKhai({ heroToi = false, lang, langs, onLang }) {
   const [daCuon, setDaCuon] = useState(!heroToi);
+  const [moMenu, setMoMenu] = useState(false);
   const vao = useVaoHoc();
   useEffect(() => {
     if (!heroToi) return undefined;
@@ -39,14 +80,14 @@ export function ThanhTrenCongKhai({ heroToi = false, lang, langs, onLang }) {
     <nav className={`fixed inset-x-0 top-0 z-50 border-0 border-b border-solid transition-all duration-300 ${daCuon ? "border-line/80 bg-surface/85 shadow-sm backdrop-blur-xl" : "border-transparent bg-transparent py-2"}`}>
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:gap-6 sm:px-8">
         <Link to="/" className={`flex items-center gap-2 text-lg font-extrabold tracking-tight no-underline transition-colors ${daCuon ? "text-ink" : "text-white"}`}>
-          <img src="/logo-fracile.webp" alt="" width={34} height={34} className="h-[34px] w-[34px] object-contain" />FRACILE<span className={daCuon ? "text-primary" : "text-sky-300"}>.</span>
+          <img src="/logo-fracile.webp" alt="" width={34} height={34} className="h-[34px] w-[34px] object-contain" />FRACILE
         </Link>
         <div className="hidden flex-1 items-center gap-3.5 whitespace-nowrap text-sm font-semibold lg:flex xl:gap-6">
-          {[["/ngu-phap", tr("Ngữ pháp", "Grammaire", "Grammar")], ["/decouvrir/entrainement", tr("Luyện thi", "S'entraîner", "Practice")], ["/grille-delf", "Grille DELF"], ["/lich-thi-delf", tr("Lịch thi", "Calendrier", "Exam dates")], ["/bang-gia", tr("Bảng giá", "Tarifs", "Pricing")], ["/faq", "FAQ"]].map(([to, ten]) => (
+          {MUC_MENU().map(([to, ten]) => (
             <Link key={to} to={to} className={`no-underline transition-colors ${daCuon ? "text-soft hover:text-ink" : "text-white/90 hover:text-white"}`}>{ten}</Link>
           ))}
         </div>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex min-w-0 items-center gap-2">
           {onLang && langs && (
             <div className={`hidden items-center rounded-full border border-solid p-0.5 sm:flex ${daCuon ? "border-transparent bg-surface2" : "border-white/20 bg-white/15 backdrop-blur"}`} role="group" aria-label={tr("Ngôn ngữ", "Langue", "Language")}>
               {langs.map(([ma, , ten, nhan]) => (
@@ -58,15 +99,18 @@ export function ThanhTrenCongKhai({ heroToi = false, lang, langs, onLang }) {
             </div>
           )}
           {vao ? (
-            <Link to={vao.nha} className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-sm font-extrabold no-underline transition-all hover:-translate-y-0.5 ${daCuon ? "bg-primary text-white shadow-md shadow-primary/30" : "bg-white text-primary shadow-lg"}`}>{vao.chu}<ArrowRight size={15} /></Link>
+            <Link to={vao.nha} className={`inline-flex min-w-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-sm font-extrabold no-underline transition-all hover:-translate-y-0.5 ${daCuon ? "bg-primary text-white shadow-md shadow-primary/30" : "bg-white text-primary shadow-lg"}`}><span className="truncate">{vao.chu}</span><ArrowRight size={15} className="hidden shrink-0 sm:block" /></Link>
           ) : (
             <>
-              <Link to="/login" className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-bold no-underline transition-colors sm:px-4 ${daCuon ? "text-ink hover:bg-surface2" : "text-white/90 hover:bg-white/10 hover:text-white"}`}><LogIn size={15} />{tr("Đăng nhập", "Connexion", "Sign in")}</Link>
+              <Link to="/login" className={`hidden items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-sm font-bold no-underline transition-colors sm:inline-flex ${daCuon ? "text-ink hover:bg-surface2" : "text-white/90 hover:bg-white/10 hover:text-white"}`}><LogIn size={15} />{tr("Đăng nhập", "Connexion", "Sign in")}</Link>
               <Link to="/login?dang-ky=1" className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-sm font-extrabold no-underline transition-all hover:-translate-y-0.5 ${daCuon ? "bg-primary text-white shadow-md shadow-primary/30" : "bg-white text-primary shadow-lg"}`}>{tr("Đăng ký", "S'inscrire", "Sign up")}</Link>
             </>
           )}
+          <button type="button" onClick={() => setMoMenu(true)} aria-label={tr("Mở menu", "Ouvrir le menu", "Open menu")} aria-haspopup="dialog" aria-expanded={moMenu}
+            className={`grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full border-0 lg:hidden ${daCuon ? "bg-surface2 text-ink" : "bg-white/15 text-white"}`}><Menu size={20} /></button>
         </div>
       </div>
+      {moMenu && <NganMenu dong={() => setMoMenu(false)} vao={vao} lang={lang} langs={langs} onLang={onLang} />}
     </nav>
   );
 }
@@ -194,13 +238,13 @@ export function HeroCongKhai({ nhan, Icon, tieuDe, moTa, cam = "hoc", gon = fals
   );
 }
 
-/* Dải nút viên thuốc trên nền sân khấu tối (chọn cấp, chọn đối tượng). */
-export function DaiChonTrenHero({ ds, chon, onChon, nhanNhom }) {
+/* Dải nút viên thuốc trên nền sân khấu tối (chọn cấp, chọn đối tượng). `luoi`: điện thoại xếp lưới 2 × 2 thay vì cuộn ngang. */
+export function DaiChonTrenHero({ ds, chon, onChon, nhanNhom, luoi = false }) {
   return (
-    <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pb-1" role="tablist" aria-label={nhanNhom}>
+    <div className={luoi ? "grid grid-cols-2 gap-2 sm:flex sm:flex-wrap" : "no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pb-1"} role="tablist" aria-label={nhanNhom}>
       {ds.map(([ma, ten]) => (
         <button key={ma} type="button" role="tab" aria-selected={chon === ma} onClick={() => onChon(ma)}
-          className={`shrink-0 cursor-pointer whitespace-nowrap rounded-full border-0 px-4 py-2 font-sans text-sm font-extrabold transition-all ${chon === ma ? "bg-white text-primary shadow-lg" : "bg-white/15 text-white hover:-translate-y-0.5 hover:bg-white/25"}`}>{ten}</button>
+          className={`shrink-0 cursor-pointer whitespace-nowrap rounded-full border-0 py-2 font-sans text-sm font-extrabold transition-all ${luoi ? "min-h-[44px] px-2 sm:px-4" : "px-4"} ${chon === ma ? "bg-white text-primary shadow-lg" : "bg-white/15 text-white hover:-translate-y-0.5 hover:bg-white/25"}`}>{ten}</button>
       ))}
     </div>
   );
