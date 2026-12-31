@@ -117,7 +117,7 @@ export const KHOI_CD6_KY_NANG = {
       ["Rủ tập", "Ça te dit de venir courir avec moi ?", ""],
       ["Từ chối vì mệt", "Pas aujourd'hui, je ne me sens pas bien.", ""],
       ["Động viên", "Courage ! Tu vas y arriver !", "học thuộc cả câu"],
-      ["Khen", "Bravo, tu as très bien joué !", "joué bien thì sai"],
+      ["Khen", "Bravo, tu as très bien joué !", "trạng từ ngắn đứng trước phân từ: très bien joué"],
     ]),
     doan("<h3>Đóng vai với AI</h3><p>Bạn giữ một vai, AI giữ vai còn lại và nói tiếng Pháp với bạn. Đọc kỹ vai của mình, bấm « Bắt đầu », rồi ghi âm từng lượt (không tiện nói thì gõ). Xong phiên, AI nhận xét theo tiêu chí phần Nói DELF A2.</p>"),
     { loai: "dongVaiAI", id: "gtdv-a2cd6-1", ten: "1. Đi khám bệnh", vai: "Bạn không khoẻ và đi khám. Kể mình đau ở đâu, từ bao giờ, trả lời câu hỏi của bác sĩ và hỏi cách dùng thuốc.", ai: "Bác sĩ, từ tốn, hỏi từng triệu chứng rồi dặn nghỉ làm vài ngày.", doiTuong: "TP", dt: "TP" },
@@ -129,7 +129,7 @@ export const KHOI_CD6_KY_NANG = {
   "a2-cd6-ngu-am": [
     doan("<h3>1. Âm mũi trong lời dặn</h3><p>Ba âm mũi quyết định nghĩa: [ɑ̃] trong <em>jambe, sang, dent</em> (miệng mở rộng), [ɔ̃] trong <em>bon, front, respirons</em> (môi tròn), [ɛ̃] trong <em>main, médecin, bien</em> (môi kéo ngang).</p>"),
     bang(["[ɑ̃]", "[ɔ̃]", "[ɛ̃]"], [
-      ["le sang (máu)", "le son (âm thanh)", "le sein (ngực)"],
+      ["le sang (máu)", "le son (âm thanh)", "sain (lành mạnh)"],
       ["le vent (gió)", "ils vont (họ đi)", "le vin (rượu vang)"],
       ["le banc (ghế dài)", "bon (tốt)", "le bain (tắm bồn)"],
     ]),
@@ -180,7 +180,7 @@ export const KHOI_CD6_KY_NANG = {
       ["Gọi lại", "Rappelez-moi avant dix-huit heures au 02...", "Quand ? À quel numéro ?"],
     ]),
     doan("<h3>b) Làm bài từng bước</h3><ol><li><strong>Đọc sáu câu hỏi</strong> trong lúc chờ. Chúng gần như kể trước tin nhắn cho bạn.</li><li><strong>Lần 1:</strong> bắt ai gọi, vì sao, và trả lời câu chắc.</li><li><strong>Lần 2:</strong> chỉ nghe chỗ còn thiếu, nhất là giờ và đồ phải mang.</li><li><strong>Câu hỏi đi theo thứ tự</strong> tin nhắn. Lỡ một câu thì bỏ qua, nghe tiếp câu sau.</li></ol>"),
-    doan("<h3>c) Ví dụ có lời giải</h3><p><em>« Allô, bonjour, c'est Medhi, du club de tennis. Je t'appelle parce que le cours de mercredi est déplacé. Il n'aura pas lieu à dix-sept heures, mais à dix-huit heures trente, et on jouera dans le gymnase parce que le terrain est mouillé. N'oublie pas tes baskets propres ! Si tu ne peux pas venir, envoie-moi un message. Salut ! »</em></p><ul><li><strong>Pourquoi Medhi téléphone-t-il ?</strong> Pour changer l'heure d'un cours: buổi học <strong>dời giờ</strong>, không bị huỷ.</li><li><strong>À quelle heure est le cours ?</strong> 18 h 30: giờ đứng sau <em>mais</em>.</li><li><strong>Que faut-il apporter ?</strong> Des chaussures propres: đề nói bằng từ khác của <em>baskets</em>.</li></ul>"),
+    doan("<h3>c) Ví dụ có lời giải</h3><p><em>« Allô, bonjour, c'est Mehdi, du club de tennis. Je t'appelle parce que le cours de mercredi est déplacé. Il n'aura pas lieu à dix-sept heures, mais à dix-huit heures trente, et on jouera dans le gymnase parce que le terrain est mouillé. N'oublie pas tes baskets propres ! Si tu ne peux pas venir, envoie-moi un message. Salut ! »</em></p><ul><li><strong>Pourquoi Mehdi téléphone-t-il ?</strong> Pour changer l'heure d'un cours: buổi học <strong>dời giờ</strong>, không bị huỷ.</li><li><strong>À quelle heure est le cours ?</strong> 18 h 30: giờ đứng sau <em>mais</em>.</li><li><strong>Que faut-il apporter ?</strong> Des chaussures propres: đề nói bằng từ khác của <em>baskets</em>.</li></ul>"),
     doan("<h3>d) Bẫy thường gặp</h3><ul><li><strong>déplacé</strong> (dời) khác <strong>annulé</strong> (huỷ), <strong>absent</strong> (vắng) khác <strong>en retard</strong> (trễ).</li><li><strong>Gọi lại hay nhắn tin?</strong> <em>rappelez-moi</em> khác <em>envoyez-moi un message</em>.</li><li><strong>Người gọi thay cho người khác:</strong> <em>C'est la secrétaire du docteur Morel</em>: người gọi là thư ký, không phải bác sĩ.</li></ul>"),
     luuY("Cách luyện", "Bài tập bên dưới cho bạn <strong>đọc lời tin nhắn</strong> để quen khuôn và quen bẫy. Muốn luyện tai, che phần chữ và nhờ một người đọc to hai lần."),
     luuY("Mẹo của Léon", "Tự ghi âm một tin nhắn cho bạn mình bằng tiếng Pháp theo đúng năm phần trên. Ai tự làm được tin nhắn thì nghe tin nhắn rất dễ!"),

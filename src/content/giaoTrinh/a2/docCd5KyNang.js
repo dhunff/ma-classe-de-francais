@@ -86,7 +86,7 @@ export const BAI_DOC = {
   ] },
   d2tp: { tieuDe: "Bài đọc 2: Seule au Laos", dt: "TP", van: [
     "L'année dernière, à trente-deux ans, je suis partie seule pour la première fois. Mes amies avaient peur pour moi : « Tu t'ennuieras ! » Moi, je voulais surtout me reposer. J'ai choisi le Laos et j'y suis restée pendant trois semaines.",
-    "Le premier jour a été difficile. Mon sac n'est pas arrivé et je n'avais même pas une brosse à dents. La propriétaire de l'auberge m'a prêté des vêtements. Deux jours plus tard, la compagnie a retrouvé mon sac à Bangkok !",
+    "Le premier jour a été difficile. Mon sac n'est pas arrivé et je n'avais même pas de brosse à dents. La propriétaire de l'auberge m'a prêté des vêtements. Deux jours plus tard, la compagnie a retrouvé mon sac à Bangkok !",
     "Ensuite, tout est allé mieux. Je me levais tôt, je louais un vélo et je roulais entre les rizières. Un matin, je me suis perdue. Une famille m'a invitée à déjeuner. Nous ne parlions pas la même langue, mais nous avons beaucoup ri.",
     "Est-ce que je me suis ennuyée ? Jamais. Quand on voyage seul, on parle plus facilement avec les gens. Dans deux mois, je partirai au Népal. Et cette fois, je garderai ma brosse à dents dans mon petit sac !",
   ] },

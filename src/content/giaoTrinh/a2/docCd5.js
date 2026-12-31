@@ -289,7 +289,7 @@ export const KHOI_CD5 = {
       ["Futur simple", "chương trình, dự báo, lời hứa, việc xa hơn", "L'été prochain, nous voyagerons en Corse."],
     ]),
     viDu("Le bateau quittera le port à neuf heures.", "Je t'écrirai une carte postale, c'est promis !", "Nous dormirons dans une auberge de jeunesse.", "Vous choisirez vos places à bord.", "Ils ne rentreront pas avant dimanche.", "Demain, le soleil brillera dans tout le pays.", "On achètera des souvenirs au marché.", "Tu te lèveras tôt pour prendre le premier bus."),
-    loi(["Je prenderai le train.", "Je prendrai le train.", "Đuôi -re bỏ e"], ["Nous partons demain matin, et nous visitons Nice dans deux ans.", "Nous partons demain matin, et nous visiterons Nice dans deux ans.", "Việc xa: futur simple"], ["Ils voyagerons ensemble.", "Ils voyageront ensemble.", "ils: -ont ; nous: -ons"], ["Je va partirai lundi.", "Je partirai lundi.", "Không trộn hai kiểu tương lai"], ["On se levera tôt.", "On se lèvera tôt.", "se lever giữ è"]),
+    loi(["Je prenderai le train.", "Je prendrai le train.", "Đuôi -re bỏ e"], ["Un jour, je suis médecin.", "Un jour, je serai médecin.", "Việc xa: futur simple"], ["Ils voyagerons ensemble.", "Ils voyageront ensemble.", "ils: -ont ; nous: -ons"], ["Je va partirai lundi.", "Je partirai lundi.", "Không trộn hai kiểu tương lai"], ["On se levera tôt.", "On se lèvera tôt.", "se lever giữ è"]),
     luuY("Mẹo của Léon", "Lẫn <em>-ons</em> với <em>-ont</em>? Hai đuôi đọc giống hệt nhau, chỉ khác người: <strong>nous</strong> có <strong>s</strong> thì đuôi có <strong>s</strong>, <em>ils <strong>ont</strong></em> thì đuôi <strong>-ont</strong>."),
   ],
   "a2-cd5-np-futur-bat-quy-tac": [
@@ -317,7 +317,7 @@ export const KHOI_CD5 = {
     ]),
     doan("<ul><li><strong>Tenir, obtenir</strong> theo mẫu <em>venir</em>: <em>j'obtiendrai</em>.</li><li><strong>Il y a</strong> thành <strong>il y aura</strong>: <em>Il y aura du vent.</em></li><li>Phủ định: <em>Il <strong>n'</strong>y aura <strong>pas</strong> de train.</em></li></ul>"),
     viDu("Ce soir, il y aura un orage.", "Nous irons à la plage à vélo.", "Tu verras, c'est un pays magnifique !", "Mes amis viendront me chercher à la gare.", "Vous devrez montrer votre passeport.", "Je ne pourrai pas partir en juillet.", "Il fera doux et il ne pleuvra pas.", "Elle sera à Hanoï lundi et elle aura une chambre près du lac."),
-    loi(["J'allerai à Rome.", "J'irai à Rome.", "aller: ir-"], ["Il faisera beau.", "Il fera beau.", "faire: fer-"], ["Nous voirons la tour Eiffel.", "Nous verrons la tour Eiffel.", "voir: verr-"], ["Tu poura venir.", "Tu pourras venir.", "Hai chữ r, tu có s"], ["Il y a du soleil demain soir et il sera du vent.", "Il y aura du soleil demain soir et il y aura du vent.", "il y a thành il y aura"]),
+    loi(["J'allerai à Rome.", "J'irai à Rome.", "aller: ir-"], ["Il faisera beau.", "Il fera beau.", "faire: fer-"], ["Nous voirons la tour Eiffel.", "Nous verrons la tour Eiffel.", "voir: verr-"], ["Tu poura venir.", "Tu pourras venir.", "Hai chữ r, tu có s"], ["Il y a du soleil demain matin et il sera du vent.", "Il y aura du soleil demain matin et il y aura du vent.", "il y a thành il y aura"]),
     luuY("Mẹo của Léon", "Học theo vần: <em>je ser<strong>ai</strong>, j'aur<strong>ai</strong>, j'ir<strong>ai</strong>, je fer<strong>ai</strong></em>. Bốn động từ này chiếm phần lớn các câu tương lai bạn sẽ gặp trong đề."),
   ],
   "a2-cd5-np-gioi-tu-noi": [

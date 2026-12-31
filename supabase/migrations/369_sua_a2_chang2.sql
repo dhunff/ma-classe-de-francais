@@ -1,0 +1,28 @@
+-- 369: Giáo trình A2 Chặng 2, sửa 11 câu và 7 chỗ ở lời dẫn, bài đọc, tên bài theo bản soát của Học thuật (nhóm A, B,
+-- chủ dự án duyệt 31/12/2026). Giữ mã bài, mã câu và vị trí đáp án nên bài đã làm không đổi điểm. Nguồn: scripts/nhap/gtA2.
+-- Đề đã bị sửa tay khác bản cũ thì bỏ qua câu đó.
+begin;
+update public.questions q set prompt = v.prompt, payload = v.payload, answer_key = v.answer_key, explanation = v.explanation
+from (values
+  ('gta2cd4tv4q04', 'Je voudrais ___ ce pantalon. Il est à ma taille ?', '{"options":["goûter","essayer","commander"]}'::jsonb, 'Je voudrais ___ ce pantalon. Où sont les cabines ?', '{"options":["goûter","essayer","commander"]}'::jsonb, '{"answer":1}'::jsonb, 'Đáp án: essayer. Quần áo: essayer. Đồ ăn: goûter.'),
+  ('gta2cd4np21q06', 'Il y a trois chaises pour cinq personnes. Il n''y a pas ___ chaises.', '{"options":["assez de","trop de","beaucoup des"]}'::jsonb, 'Il y a trois chaises pour cinq personnes. Il n''y a pas ___ chaises.', '{"options":["assez de","assez des","beaucoup des"]}'::jsonb, '{"answer":0}'::jsonb, 'Đáp án: assez de.'),
+  ('gta2cd4np33q02', 'Nous avons mangé beaucoup [de frites]. → ___', '{}'::jsonb, 'Nous avons mangé beaucoup [de frites]. → ___', '{}'::jsonb, '{"accepted":"Nous en avons mangé beaucoup.|Nous en avons mangé beaucoup|Nous en avons beaucoup mangé.|Nous en avons beaucoup mangé"}'::jsonb, 'Đáp án: Nous en avons mangé beaucoup.'),
+  ('gta2cd4ktq03', 'Vocabulaire. Avant d''acheter une veste, je peux l'' :', '{"options":["échanger","essayer","éplucher"]}'::jsonb, 'Vocabulaire. Avant d''acheter une veste, je peux ___ .', '{"options":["l''échanger","l''essayer","l''éplucher"]}'::jsonb, '{"answer":1}'::jsonb, 'Đáp án: l''essayer.'),
+  ('gta2cd4ktq06', 'Vocabulaire. Faites cuire les pâtes dans une grande ___ . (cái nồi)', '{}'::jsonb, 'Vocabulaire. Faites cuire les pâtes dans une grande ___ . (cái nồi)', '{}'::jsonb, '{"accepted":"casserole|marmite"}'::jsonb, 'Đáp án: casserole.'),
+  ('gta2cd4ktq25', 'Écriture. Vous organisez un dîner chez vous. Vous écrivez à un ami : vous l''invitez, vous donnez le menu, vous lui demandez d''apporter quelque chose et vous dites ce qu''il manque. (60 mots minimum)', '{}'::jsonb, 'Écriture. Vous organisez un dîner chez vous. Vous écrivez à un ami : vous l''invitez, vous donnez le menu, vous lui demandez d''apporter quelque chose et vous dites ce qu''il manque. (60 mots minimum)', '{}'::jsonb, '{"model":"Salut Antoine ! Samedi soir, je fais un dîner chez moi avec quelques amis. Est-ce que tu veux venir ? Je vais préparer une salade, un poulet au citron et une tarte aux pommes. Tu n''es pas allergique, j''espère ! Est-ce que tu peux apporter des boissons ? Du jus, il n''y en a plus à la maison. Et je n''ai pas assez de verres : prends-en quatre, s''il te plaît. Viens vers dix-neuf heures. À samedi ! Lan"}'::jsonb, null),
+  ('gta2cd5tv3q04', 'Il n''a pas de manteau en hiver : il ___ froid.', '{"options":["fait","a","est"]}'::jsonb, 'Emma n''a pas de manteau : elle ___ froid.', '{"options":["fait","a","est"]}'::jsonb, '{"answer":1}'::jsonb, 'Đáp án: a. Người thấy lạnh: avoir froid.'),
+  ('gta2cd6tv7q08', 'Prenez un ___ matin et soir avec de l''eau. (viên thuốc)', '{}'::jsonb, 'Prenez un ___ matin et soir avec de l''eau. (viên thuốc)', '{}'::jsonb, '{"accepted":"comprimé|cachet"}'::jsonb, 'Đáp án: comprimé.'),
+  ('gta2cd6ng2jrq06', 'Que dois-tu absolument donner à Medhi ?', '{"options":["Un goûter","Une photo","Un papier signé"]}'::jsonb, 'Que dois-tu absolument donner à Karim ?', '{"options":["Un goûter","Une photo","Un papier signé"]}'::jsonb, '{"answer":2}'::jsonb, 'Đáp án: Un papier signé.'),
+  ('gta2kt2doctpq20', 'Document 4. Vrai ou faux ? Claire aime conduire quand il neige.', '{"options":["Vrai","Faux"]}'::jsonb, 'Document 4. Vrai ou faux ? Claire conduit bien quand il neige.', '{"options":["Vrai","Faux"]}'::jsonb, '{"answer":1}'::jsonb, 'Đáp án: Faux. « Je conduis très mal dans la neige ! »'),
+  ('gta2kt2docjrq20', 'Document 4. Vrai ou faux ? Claire aime conduire quand il neige.', '{"options":["Vrai","Faux"]}'::jsonb, 'Document 4. Vrai ou faux ? Claire conduit bien quand il neige.', '{"options":["Vrai","Faux"]}'::jsonb, '{"answer":1}'::jsonb, 'Đáp án: Faux. « Je conduis très mal dans la neige ! »')
+) as v(id, de_cu, payload_cu, prompt, payload, answer_key, explanation)
+where q.id = v.id and q.prompt in (v.de_cu, v.prompt) and q.payload in (v.payload_cu, v.payload);
+
+update public.exercises set reading_text = replace(reading_text, 'on n''a plus d''œufs...</p', 'on n''a plus assez d''œufs...</p') where id = 'gta2cd4ht3jr';
+update public.exercises set reading_text = replace(reading_text, 'is au marché avec une liste. J''achète seulement les légumes dont j''ai besoin et je cuisi', 'is au marché. J''achète seulement les légumes de ma liste et je cuisi') where id = 'gta2cd4dh2tp';
+update public.exercises set reading_text = replace(reading_text, 'anger, mais votre taille n''existe plus. Vous trouv', 'anger, mais il n''y a plus votre taille. Vous trouv') where id = 'gta2cd4noi2tp';
+update public.exercises set consigne = replace(consigne, '<p>Faites une seule phrase au futur simple. Commencez par « Quand ».</p>', '<p>Complétez avec le verbe au futur simple.</p>') where id = 'gta2cd5np43';
+update public.exercises set reading_text = replace(reading_text, 'is même pas une brosse à d', 'is même pas de brosse à d') where id = 'gta2cd5dh2tp';
+update public.exercises set title = replace(title, 'với đại từ: khẳng định thành phủ định', 'với đại từ: nói ngược lại') where id = 'gta2cd6np13';
+update public.exercises set reading_text = replace(reading_text, 'jour, c''est Medhi, ton entraî', 'jour, c''est Karim, ton entraî') where id = 'gta2cd6ng2jr';
+commit;

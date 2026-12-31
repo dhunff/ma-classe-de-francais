@@ -83,7 +83,7 @@ const CAU_BAO = (q) => [
   q("Document 4. Que fait Rémi ?", "Il montre des recettes", ["Il conduit le camion", "Il vend des légumes"], "« Il leur montre des recettes faciles. »"),
   q("Document 4. La première fois, Georges est venu :", "pour la soupe", ["pour sa tension", "pour un médicament"], "« Je suis venu pour la soupe, et Claire a pris ma tension. »"),
   q("Document 4. Vrai ou faux ? Aujourd'hui, Georges marche tous les jours.", "Vrai", ["Faux"], "« Je marche une heure par jour. »"),
-  q("Document 4. Vrai ou faux ? Claire aime conduire quand il neige.", "Faux", ["Vrai"], "« Je conduis très mal dans la neige ! »"),
+  q("Document 4. Vrai ou faux ? Claire conduit bien quand il neige.", "Faux", ["Vrai"], "« Je conduis très mal dans la neige ! »"),
 ];
 
 const VIET = {

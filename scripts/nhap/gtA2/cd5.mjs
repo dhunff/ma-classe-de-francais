@@ -41,7 +41,7 @@ export default ({ them, q, d, v, g }) => {
     g("Associez chaque temps à une phrase.", ["Il neige.", "Il pleut.", "Il y a du soleil.", "Il y a du brouillard."], ["Mets tes lunettes de soleil !", "On ne voit rien sur la route.", "Prends ton parapluie !", "La mer est chaude.", "Tout est blanc dehors."], [4, 2, 0, 1]),
     q("Il ___ beau aujourd'hui.", "fait", ["est", "a"]),
     q("Il ___ du vent sur la côte.", "y a", ["fait", "est"]),
-    q("Il n'a pas de manteau en hiver : il ___ froid.", "a", ["fait", "est"], "Người thấy lạnh: avoir froid."),
+    q("Emma n'a pas de manteau : elle ___ froid.", "a", ["fait", "est"], "Người thấy lạnh: avoir froid."),
     q("« Il fait doux » veut dire :", "Il ne fait ni chaud ni froid.", ["Il fait très chaud.", "Il va neiger."]),
     d("Tu as regardé la ___ pour demain ? (dự báo thời tiết)", "météo"),
     d("Il fait trente ___ à l'ombre ! (độ)", "degrés"),
@@ -245,7 +245,7 @@ export default ({ them, q, d, v, g }) => {
     d("Quand les enfants ___ faim, nous nous arrêterons. (avoir)", "auront"),
     d("Quand vous reviendrez, nous ___ une fête. (faire)", "ferons"),
   ] });
-  them({ id: "gta2cd5np43", bai: N, ten: "Nối hai việc bằng quand", consigne: ["Faites une seule phrase au futur simple. Commencez par « Quand ».", "Nối thành một câu ở futur simple. Bắt đầu bằng « Quand »."], cau: () => [
+  them({ id: "gta2cd5np43", bai: N, ten: "Nối hai việc bằng quand", consigne: ["Complétez avec le verbe au futur simple.", "Điền động từ ở futur simple."], cau: () => [
     d("D'abord, tu arrives. Ensuite, tu m'appelles. → Quand tu ___ , tu m'appelleras.", "arriveras"),
     d("D'abord, il finit son travail. Ensuite, il part. → Quand il finira son travail, il ___ .", "partira"),
     d("D'abord, nous sommes à l'hôtel. Ensuite, nous mangeons. → Quand nous ___ à l'hôtel, nous mangerons.", "serons"),

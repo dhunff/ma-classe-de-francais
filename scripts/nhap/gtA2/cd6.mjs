@@ -94,7 +94,7 @@ export default ({ them, q, d, v, g }) => {
     q("Le papier dans la boîte de médicaments, c'est :", "la notice", ["l'ordonnance", "le comprimé"]),
     d("La ___ de garde est ouverte toute la nuit. (hiệu thuốc)", "pharmacie"),
     d("On peut acheter ce sirop sans ___ . (đơn thuốc)", "ordonnance"),
-    d("Prenez un ___ matin et soir avec de l'eau. (viên thuốc)", "comprimé"),
+    d("Prenez un ___ matin et soir avec de l'eau. (viên thuốc)", "comprimé|cachet"),
     d("Une ___ à café trois fois par jour. (thìa)", "cuillère|cuiller"),
     d("Mettez deux ___ dans chaque œil. (giọt thuốc)", "gouttes"),
   ] });
@@ -145,7 +145,7 @@ export default ({ them, q, d, v, g }) => {
     d("N'___ pas peur, monsieur. (avoir, vous)", "ayez"),
     d("___ chez le médecin, tu as de la fièvre ! (aller, tu)", "Va"),
   ] });
-  them({ id: "gta2cd6np13", bai: N, ten: "Mệnh lệnh với đại từ: khẳng định thành phủ định", consigne: ["Dites le contraire. Écrivez toute la phrase.", "Nói ngược lại. Viết lại cả câu."], cau: () => [
+  them({ id: "gta2cd6np13", bai: N, ten: "Mệnh lệnh với đại từ: nói ngược lại", consigne: ["Dites le contraire. Écrivez toute la phrase.", "Nói ngược lại. Viết lại cả câu."], cau: () => [
     d("Lève-toi ! → ___", "Ne te lève pas !|Ne te lève pas", "", true),
     d("Prends-la ! → ___", "Ne la prends pas !|Ne la prends pas", "", true),
     d("Appelez-moi ! → ___", "Ne m'appelez pas !|Ne m'appelez pas", "", true),
@@ -406,7 +406,7 @@ export default ({ them, q, d, v, g }) => {
     q("Que devez-vous faire maintenant ?", "Écrire à Élodie", ["Rappeler Bruno", "Appeler le médecin"]),
   ] });
   them({ id: "gta2cd6ng2jr", bai: M + "de-nghe-2", dt: "JR", ten: "Nghe bài 2: tin nhắn của huấn luyện viên", consigne: NGHE, van: tin(
-    "« Bonjour, c'est Medhi, ton entraîneur de basket. Je t'appelle pour le tournoi de samedi. Il n'aura pas lieu dans notre gymnase, parce que le toit est en travaux. On jouera au collège Jules-Verne, à côté de la bibliothèque.",
+    "« Bonjour, c'est Karim, ton entraîneur de basket. Je t'appelle pour le tournoi de samedi. Il n'aura pas lieu dans notre gymnase, parce que le toit est en travaux. On jouera au collège Jules-Verne, à côté de la bibliothèque.",
     "Le premier match est à quatorze heures. On se retrouve tous à treize heures devant le club et on y va ensemble, à pied. Mets la tenue bleue, pas la rouge : l'autre équipe joue en rouge.",
     "Apporte une bouteille d'eau. La maman de Léa s'occupe du goûter. Ah oui ! Tes parents n'ont pas encore signé l'autorisation : donne-la-moi samedi, sinon tu ne pourras pas jouer. À samedi ! »"), cau: () => [
     q("Qu'est-ce qui change samedi ?", "Le lieu du tournoi", ["Le jour du tournoi", "L'entraîneur"]),
@@ -414,7 +414,7 @@ export default ({ them, q, d, v, g }) => {
     q("À quelle heure dois-tu être devant le club ?", "À 13 h", ["À 14 h", "À 15 h"], "14 giờ là giờ trận đầu tiên."),
     q("Comment l'équipe va-t-elle au collège ?", "À pied", ["En bus", "En voiture"]),
     q("De quelle couleur est ta tenue samedi ?", "Bleue", ["Rouge", "Blanche"]),
-    q("Que dois-tu absolument donner à Medhi ?", "Un papier signé", ["Un goûter", "Une photo"]),
+    q("Que dois-tu absolument donner à Karim ?", "Un papier signé", ["Un goûter", "Une photo"]),
   ] });
 
   /* ── Kiểm tra cuối chủ đề: 24 câu máy chấm + 1 bài viết ── */

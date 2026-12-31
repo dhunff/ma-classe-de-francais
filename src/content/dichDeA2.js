@@ -62,7 +62,7 @@ export const CAP_A2 = [
   ["Complétez : aujourd'hui, c'est au présent ; demain, c'est au futur simple.","Hoàn thành: hôm nay ở hiện tại, ngày mai ở futur simple."],
   ["Complétez avec une préposition : à, en, au, aux, de, d', du ou des.","Điền giới từ: à, en, au, aux, de, d', du hoặc des."],
   ["Complétez avec la préposition et le nom du pays ou de la ville.","Điền giới từ kèm tên nước hoặc thành phố."],
-  ["Faites une seule phrase au futur simple. Commencez par « Quand ».","Nối thành một câu ở futur simple. Bắt đầu bằng « Quand »."],
+  ["Complétez avec le verbe au futur simple.","Điền động từ ở futur simple."],
   ["Complétez avec « pendant », « pour », « en » ou « dans ».","Điền « pendant », « pour », « en » hoặc « dans »."],
   ["Complétez la question. Regardez la réponse.","Hoàn thành câu hỏi. Nhìn vào câu trả lời."],
   ["Que dites-vous dans chaque situation ?","Bạn nói gì trong mỗi tình huống?"],
