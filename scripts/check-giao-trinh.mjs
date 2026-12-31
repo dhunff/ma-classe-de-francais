@@ -6,7 +6,7 @@ import { chuoiDoc } from "../src/shared/chuoiDoc.js";
 import { locKhoiTheoBan } from "../src/shared/locBan.js";
 import { GIAO_TRINH_A1, moiBai, MO_GIAO_TRINH_A1 } from "../src/content/giaoTrinh/a1/index.js";
 import { tachDanhMuc, laTiengViet, phanTichBang, chiaDoan, chamGo, TU_TOI_DA } from "../src/shared/baiNho/phanTichBang.js";
-import { tienTrinhGiaoTrinh, baiKeSau, batDauTuDiem, moDuoc, duBaiOnKyNang, idBaiTap, goiYKyNang, kyKiemTra } from "../src/shared/tienTrinhGiaoTrinh.js";
+import { tienTrinhGiaoTrinh, baiKeSau, batDauTuDiem, moDuoc, duBaiOnKyNang, idBaiTap, goiYKyNang, kyKiemTra, baiNoiBat, sauChuDe } from "../src/shared/tienTrinhGiaoTrinh.js";
 
 let dau = 0, rot = 0;
 const ca = (ten, dung) => { if (dung) dau++; else { rot++; console.log("  RỚT:", ten); } };
@@ -196,6 +196,15 @@ const boCT = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").split(/\r?\n/).filter((l)
   ca("học tiếp: xong bài xếp lớp thì vào nơi bắt đầu", ks({ hist: XL, daDoc: ["p0-a"], batDauTu: "a1-cd3" }, "p0-xl") === "3a");
   const m = boCT(fs.readFileSync("src/screens/giaoTrinh/GiaoTrinhA1.jsx", "utf8"));
   ca("học tiếp: cả hai nút đi qua baiKeSau", /onTiep=\{\(\) => \{ const sau = baiKeSau\(/.test(m) && /"tiep"[\s\S]{0,80}baiKeSau\(r, viTri\.tu\)/.test(m));
+}
+
+/* ── Lộ trình dọc của trang chủ đề (31/12) ── */
+{
+  const b = (...tt) => tt.map((t, i) => ({ tt: t, bai: { ma: String(i) } }));
+  ca("thẻ nổi bật: bài đang tới lượt, kể cả khi có bài mở đứng trước", baiNoiBat(b("xong", "mo", "hienTai", "khoa"))?.bai.ma === "2");
+  ca("thẻ nổi bật: bài tới lượt ở chủ đề khác thì lấy bài mở đầu tiên; hết bài thì không có", baiNoiBat(b("xong", "mo", "mo"))?.bai.ma === "1" && baiNoiBat(b("xong", "sapCo", "khoa")) === null);
+  const cd = (ma, tt) => ({ cd: { ma }, tt }), r = { chang: [{ chuDe: [cd("a", "xong"), cd("b", "sapCo"), cd("c", "khoa")], kiemTra: { tt: "khoa" } }, { chuDe: [cd("d", "khoa")], kiemTra: null }] };
+  ca("trạm đích: sang chủ đề kế (bỏ qua phần đang soạn), cuối chặng thì bài kiểm tra, hết thì null", sauChuDe(r, "a").chuDe.cd.ma === "c" && !!sauChuDe(r, "c").kiemTra && sauChuDe(r, "d") === null);
 }
 
 /* ── 3. Bảng quy đổi bài xếp lớp (Phần 0, mục 8.6, thang 40) ── */

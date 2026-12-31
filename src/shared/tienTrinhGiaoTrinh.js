@@ -184,6 +184,16 @@ export function tienTrinhGiaoTrinh(gt, ctx) {
 /* Một bài có mở được không (để chặn cả khi mở thẳng bằng đường dẫn). */
 export const moDuoc = (o) => !!o && (o.tt === "xong" || o.tt === "hienTai" || o.tt === "mo");
 
+/* Thẻ nổi bật DUY NHẤT của trang chủ đề (31/12): bài đang tới lượt; bài đó ở chủ đề khác thì lấy bài đã mở đầu tiên. */
+export const baiNoiBat = (bai) => bai.find((o) => o.tt === "hienTai") || bai.find((o) => o.tt === "mo") || null;
+
+/* Chặng dừng ngay sau một chủ đề: { chuDe } hoặc { kiemTra } giữa chặng, bỏ qua phần đang soạn; null khi hết. */
+export function sauChuDe(r, ma) {
+  const ds = r.chang.flatMap((c) => [...c.chuDe.map((x) => ({ chuDe: x, tt: x.tt, ma: x.cd.ma })), ...(c.kiemTra ? [{ kiemTra: c.kiemTra, tt: c.kiemTra.tt }] : [])]);
+  const i = ds.findIndex((x) => x.ma === ma);
+  return i < 0 ? null : ds.slice(i + 1).find((x) => x.tt !== "sapCo") || null;
+}
+
 /* « Học tiếp » / « Bài tiếp theo » (23/12, chủ dự án): luôn sang bài NGAY SAU bài vừa học theo thứ tự giáo trình,
    hết chủ đề thì sang bài kiểm tra chặng hoặc chủ đề kế, kể cả khi học sinh đã nhảy cóc xa hơn (trước đây nhảy tới
    `hienTai`, tức bài đang dở ở chủ đề khác). Bài đang soạn thì bỏ qua. Bài ngay sau còn khoá: ở lại bài này nếu
