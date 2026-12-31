@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   Search, ArrowRight, Headphones, BookOpen, PenLine, Mic, BookA, Languages,
-  CalendarCheck, Layers, Gamepad2, Timer, ClipboardList, CalendarDays, HelpCircle, LogIn, Lock, X,
+  Layers, Gamepad2, Timer, ClipboardList, CalendarDays, HelpCircle, LogIn, Lock, X,
   Map, CheckCircle2, Swords, ArrowUpRight,
 } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
@@ -72,7 +72,6 @@ const KY_NANG = () => [
 const CONG_CU_NGAY = () => [
   { Icon: Map, ten: tr("Lộ trình từ vựng", "Parcours de vocabulaire", "Vocabulary path"), mo: tr("Từng màn ngắn theo chủ đề, thử thách cuối chương.", "Niveaux courts par thèmes, défi final.", "Short topic levels, chapter challenge."), mau: "from-sky-500 to-blue-600", to: "/etudiant/lo-trinh" },
   { Icon: Layers, ten: "Flashcard", mo: tr("Bộ thẻ lặp lại ngắt quãng đúng lúc.", "Cartes en révision espacée.", "Spaced-repetition decks."), mau: "from-fuchsia-500 to-purple-600", to: "/etudiant/bo-the" },
-  { Icon: CalendarCheck, ten: tr("Ôn hôm nay", "Révision du jour", "Today's review"), mo: tr("Vài phút ôn đúng phần sắp quên.", "Quelques minutes sur ce qui s'oublie.", "A few minutes on what you're forgetting."), mau: "from-emerald-500 to-teal-600", to: "/etudiant/on-hom-nay" },
 ];
 
 const TAI_NGUYEN = () => [
@@ -395,7 +394,7 @@ export default function TrangChu({ lang, langs, onLang }) {
           <HienDan as="section" xucGiac className="flex flex-col rounded-[2rem] border border-solid border-line bg-surface hover:shadow-xl p-7 sm:p-8 lg:col-span-7">
             <SoBento so="02" ten={tr("Lộ trình & từ vựng mỗi ngày", "Parcours & vocabulaire au quotidien", "Daily path & vocabulary")} />
             <h3 className="m-0 mt-4 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl" style={{ textWrap: "balance" }}>{tr("Học đều mỗi ngày, ôn đúng lúc sắp quên", "Un peu chaque jour, révisé juste avant l'oubli", "A little every day, reviewed right before you forget")}</h3>
-            <div className="mt-6 grid flex-1 items-start gap-6 sm:grid-cols-[1fr_1.1fr]">
+            <div className="mt-6 grid flex-1 items-center gap-6 sm:grid-cols-[1fr_1.1fr]">
               <div className="grid gap-3">
                 {CONG_CU_NGAY().map(({ Icon, ten, mo, mau, to }) => (
                   <Link key={to} to={to} className="group flex items-start gap-3 rounded-2xl bg-surface2 p-3.5 text-ink no-underline transition-colors hover:bg-primary-soft">
