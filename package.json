@@ -68,7 +68,8 @@
     "check:nhancau": "node scripts/check-nhancau.mjs",
     "check:kiemtra": "node scripts/check-kiemtra.mjs",
     "check:tenchungnhan": "node scripts/check-ten-chung-nhan.mjs",
-    "check:giaotrinh": "node scripts/check-giao-trinh.mjs"
+    "check:giaotrinh": "node scripts/check-giao-trinh.mjs",
+    "check:lichthi": "node scripts/check-lich-thi.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

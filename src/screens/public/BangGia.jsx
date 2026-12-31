@@ -7,6 +7,7 @@ import { VIP_PLANS, SANG_LAP } from "../../shared/vip.js";
 import { goiTuDiaChi } from "../../shared/veSauDangNhap.js";
 import { taiMaThayCo } from "../../shared/kenhLop.js";
 import { maGioiThieu, maGioiThieuTuDiaChi, nhoMaGioiThieu, uuDaiMa } from "../../shared/maThayCo.js";
+import { LE_PHI, NAM } from "../../content/lichThi.js";
 import KhungCongKhai, { HeroCongKhai, PhienCongKhai, useVaoHoc } from "./KhungCongKhai.jsx";
 import { TEN_GOI, giaNgay, tien, useGiaGoi, useMuaGoi } from "./muaGoiVip.jsx";
 
@@ -135,10 +136,11 @@ function DaiMienPhi() {
 
 /* Mức giá bên ngoài do chủ dự án cung cấp (26/12): là mức tham khảo, trang ghi rõ. */
 function SoSanh() {
+  const phan = (cap) => Math.round((VIP_PLANS.VIP_90D.gia / LE_PHI[cap][0]) * 100);
   const ngoai = [
     [tr("1 buổi gia sư sửa Nói/Viết 1-1", "1 cours particulier d'oral ou d'écrit", "One 1-on-1 speaking/writing lesson"), tr("250.000 ₫ – 400.000 ₫ / buổi", "250 000 – 400 000 ₫ / séance", "250,000 – 400,000 ₫ / lesson")],
     [tr("1 cuốn sách đề DELF nhập khẩu (không có người chấm Nói/Viết)", "1 livre DELF importé (sans correction de l'oral ni de l'écrit)", "One imported DELF book (no speaking/writing marking)"), "~250.000 ₫"],
-    [tr("Lệ phí đăng ký thi lại DELF / TCF Canada nếu thiếu 1–2 điểm", "Frais pour repasser le DELF / TCF Canada à 1 ou 2 points près", "Fee to resit DELF / TCF Canada if you miss by 1–2 points"), "1.500.000 ₫ – 4.500.000 ₫"],
+    [tr("Lệ phí đăng ký thi lại DELF / TCF Canada nếu thiếu 1–2 điểm", "Frais pour repasser le DELF / TCF Canada à 1 ou 2 points près", "Fee to resit DELF / TCF Canada if you miss by 1–2 points"), "1.750.000 ₫ – 4.500.000 ₫"],
   ];
   return (
     <section className="mt-20">
@@ -155,8 +157,11 @@ function SoSanh() {
           <dd className="m-0 text-2xl font-extrabold leading-snug">{tr("Chỉ", "Seulement", "Only")} {tien(VIP_PLANS.VIP_90D.gia)}</dd>
         </div>
       </dl>
+      <p className="m-0 mt-4 text-sm font-bold leading-relaxed text-ink">{tr(`Gói 3 tháng chỉ bằng khoảng ${phan("B1")}% lệ phí thi DELF B1 và ${phan("B2")}% lệ phí thi DELF B2 năm ${NAM}.`,
+        `Le forfait 3 mois représente environ ${phan("B1")} % des frais du DELF B1 et ${phan("B2")} % de ceux du DELF B2 en ${NAM}.`,
+        `The 3-month plan costs about ${phan("B1")}% of the ${NAM} DELF B1 fee and ${phan("B2")}% of the DELF B2 fee.`)}</p>
       <p className="m-0 mt-3 text-xs leading-relaxed text-soft">{tr("Giá gia sư, sách và lệ phí thi là mức tham khảo, thay đổi theo nơi. ", "Prix indicatifs, variables selon les lieux. ", "Outside prices are indicative and vary by place. ")}
-        <Link to="/lich-thi-delf" className="font-bold text-primary">{tr("Xem lệ phí DELF, DALF tại Viện Pháp Hà Nội", "Voir les tarifs DELF, DALF à Hanoï", "See DELF, DALF fees in Hanoi")}</Link></p>
+        <Link to="/lich-thi-delf" className="font-bold text-primary">{tr("Xem lệ phí thi DELF, DALF 2027", "Voir les tarifs DELF, DALF 2027", "See 2027 DELF, DALF fees")}</Link></p>
     </section>
   );
 }

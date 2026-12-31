@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { CalendarDays, CalendarCheck, CalendarClock, CalendarX, Clock, MapPin, Mail, ExternalLink, Sparkles, Flag, ArrowRight, Compass } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { useSeo } from "../../shared/seo.js";
-import { DOT_THI, LE_PHI, TRUNG_TAM, NGUON, DOI_CHIEU } from "../../content/lichThi.js";
+import { DOT_THI, LE_PHI, TRUNG_TAM, NGUON, DOI_CHIEU, NAM, PHI_MUON, CAP_THI, dotSapToi } from "../../content/lichThi.js";
 import KhungCongKhai, { useVaoHoc, HeroCongKhai, DaiChonTrenHero, HienDan } from "./KhungCongKhai.jsx";
 
 /* Trang công khai « Lịch thi DELF » (18/10; làm lại dạng Bento 21/12).
@@ -18,10 +18,10 @@ const LOAI = () => [
 ];
 
 /* Vùng của từng thành phố có trong TRUNG_TAM. Thành phố mới chưa có ở đây thì chỉ hiện ở « Tất cả ». */
-const VUNG_CUA = { "Hà Nội": "bac", "Hạ Long": "bac", "Vinh": "trung", "Huế": "trung", "Đà Nẵng": "trung", "Nha Trang": "trung", "Đà Lạt": "trung", "TP. Hồ Chí Minh": "nam", "Cần Thơ": "nam" };
+const VUNG_CUA = { "Hà Nội": "bac", "Hải Phòng": "bac", "Hạ Long": "bac", "Vinh": "trung", "Huế": "trung", "Đà Nẵng": "trung", "Nha Trang": "trung", "TP. Hồ Chí Minh": "nam" };
 const VUNG = () => [
   ["bac", tr("Miền Bắc", "Nord", "North")],
-  ["trung", tr("Miền Trung & Tây Nguyên", "Centre & Hauts Plateaux", "Centre & Highlands")],
+  ["trung", tr("Miền Trung", "Centre", "Centre")],
   ["nam", tr("Miền Nam", "Sud", "South")],
 ];
 
@@ -44,6 +44,21 @@ function NhanConLai({ n }) {
   );
 }
 
+/* DELF Prim: trang không ghi ngày cụ thể (theo chủ dự án 31/12). */
+function ThePrim() {
+  return (
+    <HienDan className="grid gap-5 rounded-[2rem] border border-solid border-line bg-surface p-6 shadow-sm sm:grid-cols-[auto_1fr] sm:items-start sm:p-7">
+      <span className="grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-md"><CalendarClock size={26} /></span>
+      <div className="min-w-0">
+        <p className="m-0 text-xl font-extrabold text-ink">DELF Prim {NAM}</p>
+        <p className="m-0 mt-1 text-sm leading-relaxed text-soft">{tr("Thường tổ chức vào tháng 5 và tháng 11 hằng năm — ngày cụ thể sẽ cập nhật khi từng cơ sở Viện Pháp công bố chính thức.",
+          "Sessions habituellement en mai et en novembre. Les dates précises seront ajoutées dès leur publication par chaque centre.",
+          "Usually held in May and November. Exact dates will be added once each centre publishes them.")}</p>
+      </div>
+    </HienDan>
+  );
+}
+
 /* Thẻ trạng thái đợt thi: sắp mở, đang mở, chờ ngày thi, hoặc năm nay đã hết đợt. */
 function TheTrangThai({ ke, homNay }) {
   if (!ke) {
@@ -51,11 +66,11 @@ function TheTrangThai({ ke, homNay }) {
       <HienDan className="grid gap-5 rounded-[2rem] border border-solid border-line bg-surface p-6 shadow-sm sm:grid-cols-[auto_1fr] sm:items-start sm:p-7">
         <span className="grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-slate-500 to-slate-700 text-white shadow-md"><CalendarX size={26} /></span>
         <div className="min-w-0">
-          <span className="inline-flex rounded-full bg-surface2 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-soft">{tr("Các đợt năm 2026 đã qua", "Sessions 2026 terminées", "2026 sessions are over")}</span>
-          <p className="m-0 mt-2 text-xl font-extrabold text-ink">{tr("Viện Pháp chưa công bố lịch thi năm 2027", "Le calendrier 2027 n'est pas encore publié", "The 2027 calendar is not published yet")}</p>
-          <p className="m-0 mt-1 text-sm leading-relaxed text-soft">{tr("Trang sẽ cập nhật khi có lịch chính thức. Năm 2026, đợt đầu mở đăng ký từ đầu tháng 2: còn đủ thời gian luyện đề trước khi đăng ký.",
-            "La page sera mise à jour dès la publication. En 2026, les premières inscriptions ouvraient début février.",
-            "This page will update once published. In 2026, the first registration opened in early February.")}</p>
+          <span className="inline-flex rounded-full bg-surface2 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-soft">{tr(`Các đợt năm ${NAM} đã qua`, `Sessions ${NAM} terminées`, `${NAM} sessions are over`)}</span>
+          <p className="m-0 mt-2 text-xl font-extrabold text-ink">{tr(`Lịch thi năm ${NAM + 1} sẽ cập nhật sau`, `Le calendrier ${NAM + 1} sera ajouté prochainement`, `The ${NAM + 1} calendar will be added soon`)}</p>
+          <p className="m-0 mt-1 text-sm leading-relaxed text-soft">{tr("Trang sẽ cập nhật khi có lịch chính thức. Năm 2027, đợt đầu mở đăng ký từ giữa tháng 2: còn đủ thời gian luyện đề trước khi đăng ký.",
+            "La page sera mise à jour dès la publication. En 2027, les premières inscriptions ouvraient mi-février.",
+            "This page will update once published. In 2027, the first registration opened in mid-February.")}</p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Link to="/decouvrir/entrainement" className="inline-flex items-center gap-2 rounded-2xl bg-primary px-4 py-2.5 text-sm font-extrabold text-white no-underline shadow-md shadow-primary/30">{tr("Bắt đầu luyện ngay", "Commencer à s'entraîner", "Start practising")} <ArrowRight size={15} /></Link>
             <Link to="/ngu-phap/xep-trinh-do" className="inline-flex items-center gap-2 rounded-2xl border border-solid border-line bg-surface px-4 py-2.5 text-sm font-bold text-ink no-underline"><Compass size={15} /> {tr("Xem mình đang ở trình độ nào", "Tester mon niveau", "Check my level")}</Link>
@@ -104,25 +119,27 @@ export default function LichThiDelf({ lang, langs, onLang }) {
   const homNay = useMemo(() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; }, []);
 
   useSeo({
-    tieuDe: tr("Lịch thi DELF, DALF 2026 tại Việt Nam: ngày thi, hạn đăng ký, lệ phí | FRACILE", "Calendrier DELF DALF 2026 au Vietnam | FRACILE", "DELF DALF 2026 exam dates in Vietnam | FRACILE"),
-    moTa: tr("Lịch thi DELF A1, A2, B1, B2 và DALF C1, C2 năm 2026 tại Viện Pháp Hà Nội: ngày mở và đóng đăng ký, ngày thi từng cấp, lệ phí, các trung tâm thi trên cả nước. Kèm DELF Junior và DELF Prim.",
-      "Dates des sessions DELF et DALF 2026 à l'Institut français de Hanoï : inscriptions, épreuves, tarifs, centres d'examen.",
-      "DELF and DALF 2026 sessions at the French Institute in Hanoi: registration, exam dates, fees, test centres."),
+    tieuDe: tr("Lịch thi DELF 2027, lệ phí thi DELF DALF tại Việt Nam | FRACILE", "Calendrier DELF DALF 2027 au Vietnam | FRACILE", "DELF DALF 2027 exam dates in Vietnam | FRACILE"),
+    moTa: tr("Lịch thi DELF 2027 và DALF C1, C2 tại Việt Nam: hạn đăng ký, ngày thi từng cấp. Lệ phí thi DELF 2027 từ 1.750.000đ. Lịch thi DELF Junior 2027 và các trung tâm thi.",
+      "Dates des sessions DELF et DALF 2027 au Vietnam : inscriptions, épreuves, tarifs, DELF Junior, centres d'examen.",
+      "DELF and DALF 2027 sessions in Vietnam: registration, exam dates, fees, DELF Junior, test centres."),
     duongDan: "/lich-thi-delf",
     jsonLd: {
-      "@context": "https://schema.org", "@type": "WebPage", name: "Lịch thi DELF, DALF tại Việt Nam", inLanguage: "vi",
+      "@context": "https://schema.org", "@type": "WebPage", name: "Lịch thi DELF 2027 và lệ phí thi DELF, DALF tại Việt Nam", inLanguage: "vi",
+      description: "Lịch thi DELF 2027, lệ phí thi DELF 2027 và lịch thi DELF Junior 2027 tại Việt Nam.", temporalCoverage: String(NAM),
       url: "https://www.fracile.vn/lich-thi-delf", isBasedOn: NGUON,
       publisher: { "@type": "Organization", name: "FRACILE", url: "https://www.fracile.vn" },
     },
   });
 
   const dsLoai = DOT_THI.filter((d) => d.loai === loai);
-  const sapToi = dsLoai.filter((d) => Object.values(d.ngay).some((n) => soNgay(n, homNay) >= 0));
+  const chuoiHomNay = `${homNay.getFullYear()}-${String(homNay.getMonth() + 1).padStart(2, "0")}-${String(homNay.getDate()).padStart(2, "0")}`;
+  const sapToi = dotSapToi(loai, chuoiHomNay);
   const daQua = dsLoai.filter((d) => !sapToi.includes(d));
   const ke = sapToi[0];
-  const dsCap = Object.keys(dsLoai[0]?.ngay ?? {});
+  const dsCap = CAP_THI[loai];
   const ngayCua = (cap) => dsLoai.map((d) => d.ngay[cap]).filter(Boolean);
-  const dsNgay = (cap) => ngayCua(cap).map((n) => (
+  const dsNgay = (cap) => (!ngayCua(cap).length ? tr("Tháng 5 và tháng 11", "Mai et novembre", "May and November") : null) ?? ngayCua(cap).map((n) => (
     <span key={n} className={`mr-2 inline-block tabular-nums ${soNgay(n, homNay) < 0 ? "line-through opacity-60" : "font-bold text-ink"}`}>{ngayVN(n)}</span>
   ));
   const trungTam = TRUNG_TAM.filter(([tp]) => !vung || VUNG_CUA[tp] === vung);
@@ -131,19 +148,42 @@ export default function LichThiDelf({ lang, langs, onLang }) {
     <KhungCongKhai heroToi lang={lang} langs={langs} onLang={onLang}>
       <HeroCongKhai Icon={Flag} cam="phap"
         nhan={tr("Cập nhật theo Viện Pháp Việt Nam", "D'après l'Institut français du Vietnam", "From the French Institute in Vietnam")}
-        tieuDe={tr("Lịch thi & Lệ phí DELF, DALF toàn quốc", "Calendrier & tarifs DELF, DALF au Vietnam", "DELF & DALF dates and fees in Vietnam")}
-        moTa={tr("Ngày thi, hạn đăng ký và lệ phí theo bảng chính thức của Viện Pháp tại Hà Nội. Trung tâm khác có thể khác ngày và lệ phí: hãy hỏi trực tiếp trung tâm bạn định thi.",
-          "Dates et tarifs officiels de l'Institut français de Hanoï. Les autres centres peuvent différer.",
-          "Official dates and fees of the French Institute in Hanoi. Other centres may differ.")}>
+        tieuDe={tr(`Lịch thi DELF ${NAM} & Lệ phí thi DELF, DALF`, `Calendrier & tarifs DELF, DALF ${NAM} au Vietnam`, `DELF & DALF ${NAM} dates and fees in Vietnam`)}
+        moTa={tr("Ngày thi, hạn đăng ký và lệ phí theo bảng chính thức của Viện Pháp tại Việt Nam, cho DELF, DALF và DELF Junior.",
+          "Dates, inscriptions et tarifs officiels de l'Institut français du Vietnam, DELF Junior compris.",
+          "Official dates and fees of the French Institute in Vietnam, including DELF Junior.")}>
         <DaiChonTrenHero ds={LOAI()} chon={loai} onChon={setLoai} nhanNhom={tr("Đối tượng", "Public", "Audience")} />
       </HeroCongKhai>
 
       <main className="mx-auto max-w-7xl px-5 py-12">
-        <TheTrangThai key={loai} ke={ke} homNay={homNay} />
+        {loai === "prim" ? <ThePrim /> : <TheTrangThai key={loai} ke={ke} homNay={homNay} />}
+
+        {/* Ghi chú miễn trừ bắt buộc (chủ dự án 31/12): giữ nguyên lời. */}
+        <p role="note" className="m-0 mt-5 rounded-2xl border border-solid border-line bg-surface2 px-5 py-4 text-sm leading-relaxed text-ink [overflow-wrap:anywhere]">
+          {tr("Lưu ý: Không phải mọi cơ sở khảo thí (Hà Nội, Huế, Đà Nẵng, TP.HCM – IDECAF/ĐH Sư phạm TP.HCM, Cần Thơ...) đều mở đủ cả 5 đợt trong năm. Vui lòng kiểm tra lịch mở đơn và lệ phí chính thức tại cổng đăng ký Viện Pháp tại Việt Nam (",
+            "Attention : tous les centres (Hanoï, Hué, Da Nang, Hô Chi Minh-Ville – IDECAF / Université de pédagogie, Can Tho...) n'ouvrent pas les 5 sessions de l'année. Vérifiez les inscriptions et les tarifs officiels sur le site de l'Institut français du Vietnam (",
+            "Note: not every test centre (Hanoi, Hue, Da Nang, HCMC – IDECAF / University of Education, Can Tho...) opens all 5 sessions in the year. Check official registration dates and fees on the French Institute in Vietnam site (")}
+          <a href={NGUON} target="_blank" rel="noopener noreferrer" className="font-bold text-primary">{NGUON}</a>
+          {tr(") trước khi nộp lệ phí.", ") avant de payer.", ") before you pay.")}
+        </p>
+
+        {dsLoai.length > 0 && (
+          <section className="mt-12">
+            <h2 className="m-0 text-2xl font-extrabold tracking-tight text-ink">{tr(`Hạn đăng ký từng đợt năm ${NAM}`, `Inscriptions ${NAM}`, `${NAM} registration periods`)}</h2>
+            <ul className="m-0 mt-4 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
+              {dsLoai.map((d) => (
+                <li key={d.thang} className={`rounded-3xl border border-solid border-line bg-surface p-4 shadow-sm ${daQua.includes(d) ? "opacity-60" : ""}`}>
+                  <p className="m-0 text-base font-extrabold text-ink">{tr("Đợt tháng", "Session de", "Session")} {d.thang}</p>
+                  <p className="m-0 mt-1 text-sm tabular-nums text-soft">{ngayVN(d.mo)} → {ngayVN(d.dong)}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <section className="mt-12">
-          <h2 className="m-0 text-2xl font-extrabold tracking-tight text-ink">{tr("Lệ phí & ngày thi năm 2026", "Tarifs & dates 2026", "2026 fees & dates")}</h2>
-          <p className="m-0 mt-1 text-sm text-soft">{tr("Viện Pháp Hà Nội", "Institut français de Hanoï", "French Institute in Hanoi")}{daQua.length > 0 ? ` · ${tr("ngày gạch ngang là đợt đã qua", "dates barrées : sessions passées", "struck-through dates have passed")}` : ""}</p>
+          <h2 className="m-0 text-2xl font-extrabold tracking-tight text-ink">{tr(`Lệ phí thi & ngày thi năm ${NAM}`, `Tarifs & dates ${NAM}`, `${NAM} fees & dates`)}</h2>
+          <p className="m-0 mt-1 text-sm text-soft">{tr("Viện Pháp tại Việt Nam", "Institut français du Vietnam", "French Institute in Vietnam")}{daQua.length > 0 ? ` · ${tr("ngày gạch ngang là đợt đã qua", "dates barrées : sessions passées", "struck-through dates have passed")}` : ""}</p>
 
           {/* Từ 640 px: bảng */}
           <div className="mt-4 hidden overflow-hidden rounded-3xl border border-solid border-line bg-surface shadow-sm sm:block">
@@ -151,8 +191,8 @@ export default function LichThiDelf({ lang, langs, onLang }) {
               <thead><tr className="bg-surface2 text-left text-xs uppercase tracking-wider text-soft">
                 <th className="px-4 py-3">{tr("Cấp", "Niveau", "Level")}</th>
                 <th className="px-4 py-3">{tr("Ngày thi trong năm", "Dates", "Dates")}</th>
-                <th className="whitespace-nowrap px-4 py-3 text-right">{tr("Lệ phí", "Tarif", "Fee")}</th>
-                <th className="whitespace-nowrap px-4 py-3 text-right">{tr("Đăng ký muộn", "Tardif", "Late")}</th>
+                <th className="whitespace-nowrap px-4 py-3 text-right">{tr(`Lệ phí chuẩn ${NAM}`, `Tarif normal ${NAM}`, `Standard fee ${NAM}`)}</th>
+                <th className="whitespace-nowrap px-4 py-3 text-right">{tr("Phí đăng ký muộn", "Tarif tardif", "Late fee")} (+{tien(PHI_MUON)})</th>
               </tr></thead>
               <tbody>
                 {dsCap.map((cap) => (
@@ -177,11 +217,11 @@ export default function LichThiDelf({ lang, langs, onLang }) {
                 </div>
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   <div className="min-w-0 rounded-2xl bg-surface2 p-3">
-                    <p className="m-0 text-[11px] font-bold text-soft">{tr("Lệ phí", "Tarif", "Fee")}</p>
+                    <p className="m-0 text-[11px] font-bold text-soft">{tr(`Lệ phí chuẩn ${NAM}`, `Tarif normal ${NAM}`, `Standard fee ${NAM}`)}</p>
                     <p className="m-0 mt-0.5 text-sm font-extrabold tabular-nums text-ink">{LE_PHI[cap] ? tien(LE_PHI[cap][0]) : "–"}</p>
                   </div>
                   <div className="min-w-0 rounded-2xl bg-surface2 p-3">
-                    <p className="m-0 text-[11px] font-bold text-soft">{tr("Đăng ký muộn", "Tardif", "Late")}</p>
+                    <p className="m-0 text-[11px] font-bold text-soft">{tr("Phí đăng ký muộn", "Tarif tardif", "Late fee")} (+{tien(PHI_MUON)})</p>
                     <p className="m-0 mt-0.5 text-sm font-extrabold tabular-nums text-ink">{LE_PHI[cap] ? tien(LE_PHI[cap][1]) : "–"}</p>
                   </div>
                 </div>
@@ -206,7 +246,7 @@ export default function LichThiDelf({ lang, langs, onLang }) {
                   <p className="m-0 mt-1.5 text-base font-extrabold text-ink">{ten}</p>
                   <p className="m-0 mt-1 text-sm text-soft">{dc}</p>
                   <p className="m-0 mt-2 flex min-w-0 items-center gap-1.5 text-xs text-soft"><Mail size={12} className="shrink-0" /><span className="truncate">{email}</span></p>
-                  <p className="m-0 mt-3 inline-flex rounded-full bg-surface2 px-2.5 py-1 text-xs font-bold text-ink">{tr("Tháng thi", "Mois", "Months")}: {thang}</p>
+                  <p className="m-0 mt-3 inline-flex rounded-full bg-surface2 px-2.5 py-1 text-xs font-bold text-ink">{tr("Tháng thi", "Mois", "Months")}: {thang ?? tr("hỏi trung tâm", "à confirmer", "ask the centre")}</p>
                 </HienDan>
               ))}
             </ul>
