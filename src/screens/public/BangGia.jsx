@@ -7,7 +7,7 @@ import { VIP_PLANS, SANG_LAP } from "../../shared/vip.js";
 import { goiTuDiaChi } from "../../shared/veSauDangNhap.js";
 import { taiMaThayCo } from "../../shared/kenhLop.js";
 import { maGioiThieu, maGioiThieuTuDiaChi, nhoMaGioiThieu, uuDaiMa } from "../../shared/maThayCo.js";
-import { LE_PHI, NAM } from "../../content/lichThi.js";
+import { LE_PHI, LE_PHI_TCF, NAM } from "../../content/lichThi.js";
 import KhungCongKhai, { HeroCongKhai, PhienCongKhai, useVaoHoc } from "./KhungCongKhai.jsx";
 import { TEN_GOI, giaNgay, tien, useGiaGoi, useMuaGoi } from "./muaGoiVip.jsx";
 
@@ -140,7 +140,7 @@ function SoSanh() {
   const ngoai = [
     [tr("1 buổi gia sư sửa Nói/Viết 1-1", "1 cours particulier d'oral ou d'écrit", "One 1-on-1 speaking/writing lesson"), tr("250.000 ₫ – 400.000 ₫ / buổi", "250 000 – 400 000 ₫ / séance", "250,000 – 400,000 ₫ / lesson")],
     [tr("1 cuốn sách đề DELF nhập khẩu (không có người chấm Nói/Viết)", "1 livre DELF importé (sans correction de l'oral ni de l'écrit)", "One imported DELF book (no speaking/writing marking)"), "~250.000 ₫"],
-    [tr("Lệ phí đăng ký thi lại DELF / TCF Canada nếu thiếu 1–2 điểm", "Frais pour repasser le DELF / TCF Canada à 1 ou 2 points près", "Fee to resit DELF / TCF Canada if you miss by 1–2 points"), "1.750.000 ₫ – 4.500.000 ₫"],
+    [tr("Lệ phí đăng ký thi lại DELF / TCF Canada nếu thiếu 1–2 điểm", "Frais pour repasser le DELF / TCF Canada à 1 ou 2 points près", "Fee to resit DELF / TCF Canada if you miss by 1–2 points"), `${tien(LE_PHI.A1[0])} – ${tien(LE_PHI_TCF.canada)}`],
   ];
   return (
     <section className="mt-20">

@@ -35,6 +35,28 @@ export const dotSapToi = (loai, homNay) => DOT_THI
   .filter((d) => d.loai === loai && Object.values(d.ngay).some((n) => n >= homNay))
   .sort((a, b) => (a.mo < b.mo ? -1 : 1));
 
+/* TCF 2027 (31/12/2026). Ngày thi và hạn đăng ký theo bảng lịch TCF nhúng ở NGUON_TCF (Viện Pháp và Campus France dùng
+ * chung); lệ phí theo NGUON_TCF; khoảng cách giữa hai lần thi theo ifv.vn/cgv. Nửa cuối năm của TCF TP chưa công bố:
+ * bảng gốc còn để lẫn ngày 2026, đừng chép. noi: [ngày thi, các thành phố]. */
+export const NGUON_TCF = "https://ifv.vn/chung-chi-tcf/";
+export const NGUON_CAMPUS = "https://www.vietnam.campusfrance.org/vi/lich-thi-tcf";
+export const TCF_CACH_NGAY = 30;
+const HCM = "TP. Hồ Chí Minh", BON_NOI = ["Hà Nội", HCM, "Huế", "Đà Nẵng"];
+export const DOT_TCF = [
+  { loai: "tp", mo: "2026-11-10", dong: "2026-12-09", noi: [["2027-01-08", [HCM]], ["2027-01-09", ["Hà Nội", "Huế", "Đà Nẵng"]]] },
+  { loai: "tp", mo: "2026-12-21", dong: "2027-01-22", noi: [["2027-02-26", [HCM]], ["2027-02-27", ["Hà Nội"]]] },
+  { loai: "tp", mo: "2027-02-01", dong: "2027-02-26", noi: [["2027-04-02", [HCM]], ["2027-04-03", ["Hà Nội", "Huế"]]] },
+  { loai: "tp", mo: "2027-03-01", dong: "2027-04-02", noi: [["2027-05-07", [HCM]], ["2027-05-08", ["Hà Nội", "Đà Nẵng"]]] },
+  { loai: "tp", mo: "2027-04-12", dong: "2027-05-14", noi: [["2027-06-17", ["Hà Nội", HCM, "Huế"]]] },
+  { loai: "canada", mo: "2026-11-02", dong: "2026-12-04", noi: [["2027-01-07", BON_NOI]] },
+  { loai: "canada", mo: "2027-02-15", dong: "2027-03-19", noi: [["2027-04-22", BON_NOI]] },
+  { loai: "canada", mo: "2027-05-10", dong: "2027-06-11", noi: [["2027-07-15", BON_NOI]] },
+  { loai: "canada", mo: "2027-08-02", dong: "2027-09-10", noi: [["2027-10-14", BON_NOI]] },
+  { loai: "irn", mo: "2027-02-22", dong: "2027-04-09", noi: [["2027-05-11", [HCM]]] },
+];
+/* Lệ phí TCF (đồng). TCF TP: trắc nghiệm bắt buộc, Viết và Nói tính thêm. */
+export const LE_PHI_TCF = { tpQcm: 2900000, tpViet: 1200000, tpNoi: 1200000, canada: 4950000, irn: 4800000 };
+
 /* Trung tâm tổ chức thi DELF–DALF tout public và các tháng thi (theo năm).
  * null: Viện Pháp chưa ghi tháng thi của trung tâm đó. */
 export const TRUNG_TAM = [

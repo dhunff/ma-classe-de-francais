@@ -1,5 +1,5 @@
 /* Lịch thi DELF, DALF (31/12/2026): ngày đúng thứ, đăng ký trước ngày thi, phí muộn đúng mức cộng, đếm ngược tự sang đợt sau. */
-import { DOT_THI, LE_PHI, PHI_MUON, NAM, CAP_THI, dotSapToi } from "../src/content/lichThi.js";
+import { DOT_THI, LE_PHI, PHI_MUON, NAM, CAP_THI, dotSapToi, DOT_TCF, LE_PHI_TCF } from "../src/content/lichThi.js";
 let dat = 0, rot = 0;
 const ca = (ten, dung) => { if (dung) dat++; else { rot++; console.log("✗", ten); } };
 const thu = (s) => new Date(`${s}T00:00:00Z`).getUTCDay();
@@ -20,5 +20,12 @@ for (const loai of ["tp", "junior", "prim"]) {
   });
   ca(`${loai}: từ 31/12/2026 đếm tới đợt đầu năm 2027`, dotSapToi(loai, "2026-12-31")[0]?.thang === (loai === "prim" ? "05/2027" : "03/2027"));
 }
+for (const d of DOT_TCF) {
+  const ngay = d.noi.map(([n]) => n);
+  ca(`TCF ${d.loai} ${ngay[0]}: mở trước đóng, đóng trước ngày thi, thi trong năm`, d.mo < d.dong && ngay.every((n) => d.dong < n && n.startsWith(`${NAM}-`)) && [...ngay].sort().join() === ngay.join());
+  ca(`TCF ${d.loai} ${ngay[0]}: mỗi thành phố một ngày`, new Set(d.noi.flatMap(([, x]) => x)).size === d.noi.flatMap(([, x]) => x).length);
+}
+ca("TCF: 5 đợt TP, 4 đợt Canada, 1 đợt IRN", ["tp", "canada", "irn"].map((l) => DOT_TCF.filter((d) => d.loai === l).length).join() === "5,4,1");
+ca("TCF: đủ lệ phí", ["tpQcm", "tpViet", "tpNoi", "canada", "irn"].every((k) => LE_PHI_TCF[k] > 0));
 console.log(`check:lichthi: ${dat} đạt, ${rot} rớt`);
 process.exit(rot ? 1 : 0);
