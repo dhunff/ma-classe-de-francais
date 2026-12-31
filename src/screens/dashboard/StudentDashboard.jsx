@@ -16,7 +16,6 @@ import StreakWidget from "./StreakWidget.jsx";
 import FollowingStreakWidget from "./FollowingStreakWidget.jsx";
 import KeHoachThi from "./KeHoachThi.jsx";
 import LichSapToi from "./LichSapToi.jsx";
-import { TheOnHomNay } from "../student/OnHomNay.jsx";
 import TourGioiThieu from "../../shared/TourGioiThieu.jsx";
 import { DeXuatBai, TroChoi, DeXuatTroChoi, DongDeuKyNang, chonDeXuat } from "./TrangChuKhoi.jsx";
 import { supabase } from "../../storageShim.js";
@@ -140,21 +139,7 @@ export default function StudentDashboard({
                 <KeHoachThi capGoiY={(profile?.goal || "").match(/A1|A2|B1|B2|C1/)?.[0]} />
               </Rise>
             )}
-              {/* 06/12 (Phần D chặng 2): « Ôn hôm nay », không hiện số mục. Xem thử: luôn « có mục ». */}
-              <Rise delay={145}><TheOnHomNay coMuc={chuoiFixture === undefined ? undefined : true} /></Rise>
-              <Rise delay={150}>
-              {/* 27/10: thẻ trắng thay dải gradient hồng (bớt một khối màu đậm tranh chỗ). */}
-              <Link to="/etudiant/bai-luyen"
-                className={`${THE_BAM} flex items-center gap-4 p-4 no-underline`}>
-                <HinhChim Icon={Target} size={88} />
-                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-rose-500 to-violet-600 text-white shadow-md"><Target size={24} /></span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-base font-extrabold text-ink">{tr("Bài luyện của tôi", "Mon entraînement perso", "My practice set")}</span>
-                  <span className="block text-sm text-soft">{tr("10 câu ghép từ chính những câu bạn từng làm sai", "10 questions tirées de vos propres erreurs", "10 questions built from your own mistakes")}</span>
-                </span>
-                <ArrowRight size={20} className="shrink-0 text-soft transition-transform group-hover:translate-x-1 group-hover:text-primary" />
-              </Link>
-              </Rise>
+            {/* Thẻ « Ôn hôm nay » và « Bài luyện của tôi » gỡ 31/12 theo chủ dự án; hai trang vẫn còn đường dẫn. */}
             {/* Thẻ « Học ngữ pháp » (TienDoNguPhap) gỡ 28/10 theo chủ dự án; hàm vẫn ở TrangChuKhoi.jsx. */}
             {/* 28/10: đặt lịch học ngay ở trang chủ, mail Léon nhắc trước 30 phút (migration 172). */}
             {chuoiFixture === undefined && <Rise delay={190}><LichSapToi /></Rise>}

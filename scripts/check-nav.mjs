@@ -98,7 +98,7 @@ const CO_Y_KHONG_CO_MUC = {
   "/admin/ngu-phap/:ma":
     "Giáo viên mở bài ngữ pháp từ nút « Mở bài » ở màn Báo lỗi ngữ pháp (25/10).",
   "/etudiant/bai-luyen":
-    "« Bài luyện của tôi » (23/10): vào từ thẻ trên Trang chủ, không có mục menu riêng.",
+    "« Bài luyện của tôi » (23/10): thẻ trên Trang chủ gỡ 31/12 (chủ dự án); route giữ lại để không mất màn hình.",
   "/etudiant/lo-trinh":
     "Tab « Lộ trình » của mục « Học tập » (26/10: Ngữ pháp đứng đầu): vào bằng HocTapTab.jsx; mục menu trỏ /etudiant/ngu-phap, `khop` gồm đường này.",
   "/etudiant/bo-the":
@@ -114,7 +114,7 @@ const CO_Y_KHONG_CO_MUC = {
   "/etudiant/boutique-xp":
     "Tiệm Quà Léon (26/12): vào từ ví XP ở thanh trên, ô chuỗi ngày học và mục FAQ.",
   "/etudiant/on-hom-nay":
-    "« Ôn hôm nay » rời thanh bên 10/12 (chủ dự án): vào bằng thẻ ở trang chủ học sinh.",
+    "« Ôn hôm nay » rời thanh bên 10/12 (chủ dự án): thẻ ở trang chủ gỡ 31/12 (chủ dự án); vào bằng ô tìm kiếm.",
   "/etudiant/progression":
     "« Ma progression » đã rời menu theo yêu cầu; route giữ lại để không mất màn hình.",
   "/etudiant/resultats":
