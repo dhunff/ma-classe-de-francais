@@ -453,7 +453,7 @@ ca("mọi chỗ đọc bằng giọng trình duyệt đi qua chuoiDoc", (() => {
 {
   const { rutThe, apBoc } = await import("../src/shared/bocThe.js");
   const BAI = [];   // gọi thẳng khuôn đề, không nạp gt_a2.mjs (máy sinh, tự thoát khi thiếu tham số)
-  for (const f of ["kt1", "kt2", "kt3", "khoiBNoi"]) (await import(`./nhap/gtA2/${f}.mjs`)).default({ them: (b) => BAI.push(b) });
+  for (const f of ["kt1", "kt2", "kt3", "khoiBNoi"]) (await import(`./nhap/gtA2/${f}.mjs`)).default({ them: (b) => BAI.push(b), v: (prompt) => ({ prompt }) });
   const cau = [["a", "Partie 1. x"], ["b", "Partie 2. 1"], ["c", "Partie 2. 2"], ["d", "Partie 2. 3"], ["e", "Partie 3. y"]].map(([id, prompt]) => ({ id, prompt }));
   const mot = { bocThe: { tien: "Partie 2.", so: 1 }, questions: cau }, hai = { bocThe: { tien: "Partie 2.", so: 2, chon: 1 }, questions: cau };
   const ids = (x) => x.questions.map((q) => q.id).join("");
@@ -463,7 +463,7 @@ ca("mọi chỗ đọc bằng giọng trình duyệt đi qua chuoiDoc", (() => {
   ca("mọi đề đều có lúc được bốc", new Set(Array.from({ length: 200 }, () => rutThe(hai)).flat()).size === 3);
   ca("bài không bốc thẻ giữ nguyên", apBoc({ questions: cau }, rutThe({ questions: cau })).questions === cau);
   const boc = (id) => JSON.stringify(BAI.find((b) => b.id === id).bocThe);
-  ca("A2: chỉ Chặng 1 bốc hai chọn một; Chặng 2, 3 và Bài đo Nói vẫn bốc một", ["tp", "jr"].every((k) => boc(`gta2kt1noi${k}`) === '{"tien":"Partie 2.","so":2,"chon":1}' && [`gta2kt2noi${k}`, `gta2kt3noi${k}`, `gta2kbnoido${k}`].every((x) => boc(x) === '{"tien":"Partie 2.","so":1}')));
+  ca("A2: cả ba kiểm tra chặng và Bài đo Nói đều bốc hai chọn một, kho đủ ba đề", ["tp", "jr"].every((k) => [`gta2kt1noi${k}`, `gta2kt2noi${k}`, `gta2kt3noi${k}`, `gta2kbnoido${k}`].every((x) => boc(x) === '{"tien":"Partie 2.","so":2,"chon":1}' && BAI.find((b) => b.id === x).cau().filter((c) => c.prompt.startsWith("Partie 2.")).length === 3)));
 }
 
 /* ── A2 Chủ đề 1, « Nghe bài 4 » (31/12): bài nghe thật, trước khi nộp không chỗ nào ghi lời thoại. ── */

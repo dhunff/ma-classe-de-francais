@@ -112,7 +112,6 @@ export const CAP_A2 = [
   ["Mettez le verbe au présent ou au futur simple.","Chia động từ ở hiện tại hoặc tương lai đơn."],
   ["Faites une phrase avec « si » : présent, puis futur simple. Gardez l'ordre.","Viết một câu với « si »: hiện tại, rồi tương lai đơn. Giữ thứ tự."],
   ["Lisez l'article, puis répondez aux six questions. Durée conseillée : 9 minutes.","Đọc bài báo rồi trả lời sáu câu hỏi. Thời gian nên dùng: 9 phút."],
-  ["Partie 1 : répondez aux questions sur vous. Partie 2 : parlez seul pendant deux minutes environ. Partie 3 : jouez la scène avec l'examinateur.","Phần 1: trả lời câu hỏi về bản thân. Phần 2: bốc một đề, nói một mình khoảng hai phút. Phần 3: đóng vai cùng giám khảo."],
   ["Lisez l'article, puis répondez aux questions.","Đọc bài báo rồi trả lời câu hỏi."],
   ["Vinh raconte son week-end, mais il ne donne pas ses impressions. Aidez-le à compléter son texte.","Vinh kể về cuối tuần nhưng chưa nêu cảm nhận. Hãy giúp Vinh viết thêm."],
   ["Lisez les sujets et les messages. Trouvez ce qui manque, puis corrigez.","Đọc đề và bài viết. Tìm ý còn thiếu rồi sửa."],

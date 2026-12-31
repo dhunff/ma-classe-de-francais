@@ -3,6 +3,7 @@
  * P4 dùng lại mp3 có sẵn của kho cau_luyen (Nghe & Nói), chữ phải đúng nguyên văn câu đã thu: nhan-xet-noi so từng từ
  * giữa đề và lời nói. */
 import { KHO_NGHE } from "./kt1Nghe.mjs";
+import { NOI_2 } from "./kt1.mjs";
 
 const TEN = { TP: "Tout public", JR: "Junior" };
 
@@ -70,8 +71,7 @@ export default function khoiBNoi({ them, v }) {
     them({ bai: "a2-kb-noi-3", dt, id: `gta2kbnoi3${k}`, ten, ghiAm: true, kyNang: "A2-PO-3", thuTu: 8 + i, van: `<p>${canh}</p>`,
       consigne: ["Lisez la situation, puis répondez à l'examinateur à voix haute. Faites deux ou trois phrases à chaque fois.", "Đọc tình huống rồi trả lời giám khảo thành tiếng. Mỗi lượt nói hai hoặc ba câu."],
       cau: () => luot.map(([h, m]) => v(h, m)) });
-    them({ bai: "a2-kb-noi-do", dt, id: `gta2kbnoido${k}`, ten: `Bài đo Nói A2 (${TEN[dt]})`, ghiAm: true, bocThe: { tien: "Partie 2.", so: 1 },
-      consigne: ["Partie 1 : répondez aux questions sur vous. Partie 2 : parlez seul pendant deux minutes environ. Partie 3 : jouez la scène avec l'examinateur.", "Phần 1: trả lời câu hỏi về bản thân. Phần 2: bốc một đề, nói một mình khoảng hai phút. Phần 3: đóng vai cùng giám khảo."],
+    them({ bai: "a2-kb-noi-do", dt, id: `gta2kbnoido${k}`, ten: `Bài đo Nói A2 (${TEN[dt]})`, ghiAm: true, ...NOI_2,
       cau: () => DO[dt].map(([h, m]) => v(h, m)) });
   }
   them({ bai: "a2-kb-noi-4", id: "gta2kbnoi4", ten: "Đọc theo mẫu: đuôi động từ, nối âm, âm mũi", ghiAm: true,

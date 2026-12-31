@@ -134,10 +134,11 @@ const NOI = {
 
 /* Khuôn chung của các bài Kiểm tra giữa chặng (kt2.mjs dùng lại): n là số chặng, NGHE là đề Nghe,
  * DAN là câu dẫn của tài liệu 2 và 3 cho từng bản. Chặng 1 (31/12, chủ dự án duyệt « C theo đề nghị ») còn truyền
- * DAN_CHUNG (câu dẫn tài liệu 1 và 4) và BOC (phần Nói 2 bốc hai chọn một); chặng 2, 3 chưa quyết nên giữ mặc định. */
+ * DAN_CHUNG (câu dẫn tài liệu 1 và 4). Phần Nói 2 của cả ba chặng và Bài đo Nói: bốc hai đề, chọn một (NOI_2, 31/12). */
 const DAN_VOUS = ["Vous lisez six petites annonces.", "Vous lisez cet article dans un journal."];
-const BOC_MOT = { so: 1, fr: "parlez seul", vi: "bốc một đề, nói một mình" };
-export const deKiemTra = ({ n, NGHE, LOI, DAN, RAO, THU, QUY_DINH, BAO, CAU_DOC, CAU_BAO, VIET, NOI, DAN_CHUNG = {}, BOC = BOC_MOT }) => ({ them, q, v, g }) => {
+export const NOI_2 = { bocThe: { tien: "Partie 2.", so: 2, chon: 1 },
+  consigne: ["Partie 1 : répondez aux questions sur vous. Partie 2 : tirez deux sujets, choisissez-en un et parlez seul pendant deux minutes environ. Partie 3 : jouez la scène avec l'examinateur.", "Phần 1: trả lời câu hỏi về bản thân. Phần 2: bốc hai đề, chọn một, nói một mình khoảng hai phút. Phần 3: đóng vai cùng giám khảo."] };
+export const deKiemTra = ({ n, NGHE, LOI, DAN, RAO, THU, QUY_DINH, BAO, CAU_DOC, CAU_BAO, VIET, NOI, DAN_CHUNG = {} }) => ({ them, q, v, g }) => {
   for (const dt of ["TP", "JR"]) {
     const k = dt.toLowerCase(), chung = { bai: `a2-c${n}-kiem-tra`, dt }, ma = `gta2kt${n}`, id = `${ma}nghe${k}`, b4 = NGHE.bai4, danChung = DAN_CHUNG[dt] || DAN_VOUS;
     them({ ...chung, id, ten: `Kiểm tra giữa chặng ${n}, Nghe (${TEN[dt]})`, timeLimit: 25, audio: `${KHO_NGHE}kb-${id}.mp3`, loiNghe: LOI[id],
@@ -151,8 +152,7 @@ export const deKiemTra = ({ n, NGHE, LOI, DAN, RAO, THU, QUY_DINH, BAO, CAU_DOC,
     them({ ...chung, id: `${ma}viet${k}`, ten: `Kiểm tra giữa chặng ${n}, Viết (${TEN[dt]})`, timeLimit: 45,
       consigne: ["Vous avez quarante-cinq minutes pour écrire les deux textes. Chaque texte fait soixante mots minimum.", "Bạn có bốn mươi lăm phút để viết cả hai bài. Mỗi bài ít nhất sáu mươi từ."],
       cau: () => VIET[dt].map(([de, mau]) => v(de, mau)) });
-    them({ ...chung, id: `${ma}noi${k}`, ten: `Kiểm tra giữa chặng ${n}, Nói (${TEN[dt]})`, ghiAm: true, bocThe: { tien: "Partie 2.", so: BOC.so, ...(BOC.chon ? { chon: BOC.chon } : {}) },
-      consigne: [`Partie 1 : répondez aux questions sur vous. Partie 2 : ${BOC.fr} pendant deux minutes environ. Partie 3 : jouez la scène avec l'examinateur.`, `Phần 1: trả lời câu hỏi về bản thân. Phần 2: ${BOC.vi} khoảng hai phút. Phần 3: đóng vai cùng giám khảo.`],
+    them({ ...chung, id: `${ma}noi${k}`, ten: `Kiểm tra giữa chặng ${n}, Nói (${TEN[dt]})`, ghiAm: true, ...NOI_2,
       cau: () => NOI[dt].map(([de, mau]) => v(de, mau)) });
   }
 };
@@ -161,5 +161,4 @@ export default deKiemTra({
   n: 1, NGHE: KT1_NGHE, LOI: LOI_NGHE, RAO, THU, QUY_DINH, BAO, CAU_DOC, CAU_BAO, VIET, NOI,
   DAN: { TP: ["Vous lisez le message d'un ancien collègue.", "Vous lisez ces informations dans l'entrée de votre immeuble."], JR: ["Tu lis le message d'un ami.", "Tu lis ces informations à la bibliothèque."] },
   DAN_CHUNG: { JR: ["Tu lis six petites annonces.", "Tu lis cet article dans un journal."] },
-  BOC: { so: 2, chon: 1, fr: "tirez deux sujets, choisissez-en un et parlez seul", vi: "bốc hai đề, chọn một, nói một mình" },
 });

@@ -183,8 +183,8 @@ export const KHOI_KB_NOI = {
 
   "a2-kb-noi-do": [
     doan("<p>Bài đo là một bài Nói trọn vẹn như trong đề DELF A2: <strong>ba phần, 6 đến 8 phút, 25 điểm</strong>. Nên làm sau bốn bài học Nói, ở nơi yên tĩnh.</p>"),
-    luuY("Khác phòng thi ở chỗ nào", "Khi thi thật, <strong>cả phần 2 lẫn phần 3 đều bốc hai đề, chọn một</strong>, trong 10 phút chuẩn bị. Trên web, phần 2 bốc sẵn cho bạn một đề; phần 3 theo một kịch bản năm lượt lời liên tiếp."),
-    doan("<h3>Làm như trong phòng thi</h3><ol><li><strong>Mở bài, đọc đề phần 2 và tình huống phần 3.</strong> Đặt đồng hồ 10 phút, chỉ ghi từ khoá.</li><li><strong>Phần 1:</strong> trả lời ngay, không nhìn giấy.</li><li><strong>Phần 2:</strong> nói một mình khoảng 2 phút.</li><li><strong>Phần 3:</strong> đọc lời giám khảo rồi đáp lại. Mỗi lượt hai hoặc ba câu.</li></ol><p>Mỗi câu chỉ nên ghi âm một lần, vì trong phòng thi không có lần hai.</p>"),
+    luuY("Khác phòng thi ở chỗ nào", "Khi thi thật, <strong>cả phần 2 lẫn phần 3 đều bốc hai đề, chọn một</strong>, trong 10 phút chuẩn bị. Trên web, phần 2 cũng bốc hai đề, chọn một; phần 3 thì theo một kịch bản năm lượt lời liên tiếp."),
+    doan("<h3>Làm như trong phòng thi</h3><ol><li><strong>Mở bài, chọn một trong hai đề phần 2 và đọc tình huống phần 3.</strong> Đặt đồng hồ 10 phút, chỉ ghi từ khoá.</li><li><strong>Phần 1:</strong> trả lời ngay, không nhìn giấy.</li><li><strong>Phần 2:</strong> nói một mình khoảng 2 phút.</li><li><strong>Phần 3:</strong> đọc lời giám khảo rồi đáp lại. Mỗi lượt hai hoặc ba câu.</li></ol><p>Mỗi câu chỉ nên ghi âm một lần, vì trong phòng thi không có lần hai.</p>"),
     doan("<h3>Tự chấm bài của bạn</h3><p>Nộp xong, câu mẫu hiện dưới từng câu. Nghe lại bản ghi rồi chấm theo thang chính thức. Mỗi tiêu chí <strong>chỉ có các mức ghi trong bảng</strong>, không cho điểm ở giữa.</p>"),
     traCuu(["Tiêu chí và các mức", "Tự hỏi"], [
       ["Phần 1: entretien dirigé (0 ; 1 ; 2,5 ; 4)", "Trọn câu? Có thêm chi tiết?"],
