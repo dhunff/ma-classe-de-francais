@@ -4,7 +4,9 @@
  * Số điện thoại lấy trong các dải dành riêng cho phim ảnh ở Pháp (01 99 00, 02 61 91…), không trúng số của ai.
  * Câu: [đề, đáp án, điểm]; đáp án là mảng = điền, { c } = chọn chữ, { h } = chọn hình (đáp án đúng đứng đầu). */
 export const KHO_NGHE = "https://cdszvnuaibnnkrvynyck.supabase.co/storage/v1/object/public/nghe/";
-export const tepNghe = (id) => `kb-${id}`;
+/* Bài thu lại tên Pháp (31/12): file tên mới, để đổi cùng lúc với câu hỏi (migration 366) và không vướng bộ nhớ đệm. */
+const THU_LAI = ["gta1kbnghe3jr", "gta1kbnghe3tp", "gta1kbnghedojr", "gta1kt1nghejr", "gta1kt1nghetp"];
+export const tepNghe = (id) => `kb-${id}${THU_LAI.includes(id) ? "-v2" : ""}`;
 
 const DON = ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "onze", "douze", "treize", "quatorze", "quinze", "seize", "dix-sept", "dix-huit", "dix-neuf"];
 const CHUC = ["", "", "vingt", "trente", "quarante", "cinquante", "soixante", "soixante", "quatre-vingt", "quatre-vingt"];
@@ -32,21 +34,21 @@ const S = { TP3: "03 53 01 67 12", JR3: "02 61 91 76 14", TPD: "04 65 71 93 20",
 
 /* Bài 3: tin nhắn hành chính đổi lịch hẹn. */
 export const TIN_DOI = {
-  TP: { ten: "La mairie appelle", loi: [["nova", `Bonjour madame Pham, ici la mairie de Valbois. Vous avez rendez-vous mardi à dix heures pour votre carte de bibliothèque. Je suis désolée, le bureau est fermé mardi. Je vous propose jeudi, à quatorze heures quinze. Apportez votre passeport et une photo. Pour confirmer, appelez le ${docSo(S.TP3)}. Merci, au revoir.`]],
+  TP: { ten: "La mairie appelle", loi: [["nova", `Bonjour madame Fournier, ici la mairie de Valbois. Vous avez rendez-vous mardi à dix heures pour votre carte de bibliothèque. Je suis désolée, le bureau est fermé mardi. Je vous propose jeudi, à quatorze heures quinze. Apportez votre passeport et une photo. Pour confirmer, appelez le ${docSo(S.TP3)}. Merci, au revoir.`]],
     cau: ({ gio }) => [
       ["Qui appelle ?", { c: ["La mairie", "L'école", "La banque"] }, 1],
-      ["Pourquoi est-ce que le rendez-vous change ?", { c: ["Le bureau est fermé.", "La secrétaire est malade.", "Madame Pham travaille."] }, 1],
+      ["Pourquoi est-ce que le rendez-vous change ?", { c: ["Le bureau est fermé.", "La secrétaire est malade.", "Madame Fournier travaille."] }, 1],
       ["Le nouveau rendez-vous est quel jour ?", ["Jeudi", "le jeudi"], 1],
       ["Le nouveau rendez-vous est à quelle heure ?", gio(14, 15), 1],
       ["Qu'est-ce qu'il faut apporter ?", { c: ["Un passeport et une photo", "Un passeport et un livre", "Deux photos"] }, 1],
       ["Quel est le numéro de téléphone ?", tel(S.TP3), 1]] },
-  JR: { ten: "Le collège appelle", loi: [["shimmer", `Bonjour, ici le collège Victor-Hugo. C'est un message pour Linh. Le cours de dessin de lundi est annulé, parce que le professeur est malade. Le cours a lieu mercredi, à treize heures trente, en salle huit. Linh doit apporter ses crayons de couleur. Vous pouvez rappeler au ${docSo(S.JR3)}. Merci et bonne journée.`]],
+  JR: { ten: "Le collège appelle", loi: [["shimmer", `Bonjour, ici le collège Victor-Hugo. C'est un message pour Chloé. Le cours de dessin de lundi est annulé, parce que le professeur est malade. Le cours a lieu mercredi, à treize heures trente, en salle huit. Chloé doit apporter ses crayons de couleur. Vous pouvez rappeler au ${docSo(S.JR3)}. Merci et bonne journée.`]],
     cau: ({ gio }) => [
       ["Qui appelle ?", { c: ["Le collège", "La bibliothèque", "Le médecin"] }, 1],
-      ["Pourquoi est-ce que le cours change de jour ?", { c: ["Le professeur est malade.", "La salle est fermée.", "Linh est en vacances."] }, 1],
+      ["Pourquoi est-ce que le cours change de jour ?", { c: ["Le professeur est malade.", "La salle est fermée.", "Chloé est en vacances."] }, 1],
       ["Le nouveau cours est quel jour ?", ["Mercredi", "le mercredi"], 1],
       ["Le nouveau cours est à quelle heure ?", gio(13, 30), 1],
-      ["Qu'est-ce que Linh doit apporter ?", { c: ["Des crayons de couleur", "Un cahier", "Une photo"] }, 1],
+      ["Qu'est-ce que Chloé doit apporter ?", { c: ["Des crayons de couleur", "Un cahier", "Une photo"] }, 1],
       ["Quel est le numéro de téléphone ?", tel(S.JR3), 1]] },
 };
 
@@ -96,7 +98,7 @@ export const DO_NGHE = {
           ["C'est quel jour ?", ["Samedi", "le samedi", "samedi après-midi"], 1],
           ["Vous pouvez arriver à quelle heure ?", gio(14), 1],
           ["Qu'est-ce que vous devez apporter ?", { h: [B.sua, B.trung, B.phoMai] }, 2]] },
-      { canh: "Vous entendez ce message sur votre répondeur.", loi: [["ash", `Bonjour, ici le club de natation Les Dauphins. C'est un message pour Nam. Le cours de mardi est annulé. Le prochain cours a lieu jeudi, à seize heures quarante. Le bonnet de bain est obligatoire : il coûte sept euros à l'accueil. Pour les questions, appelez le ${docSo(S.JRD)}. À jeudi !`]],
+      { canh: "Vous entendez ce message sur votre répondeur.", loi: [["ash", `Bonjour, ici le club de natation Les Dauphins. C'est un message pour Théo. Le cours de mardi est annulé. Le prochain cours a lieu jeudi, à seize heures quarante. Le bonnet de bain est obligatoire : il coûte sept euros à l'accueil. Pour les questions, appelez le ${docSo(S.JRD)}. À jeudi !`]],
         cau: ({ gio, tien }) => [
           ["Qui appelle ?", { c: ["Un club de natation", "Un magasin de sport", "Un collège"] }, 1],
           ["Le prochain cours est quel jour ?", ["Jeudi", "le jeudi"], 1],
