@@ -16,7 +16,7 @@ export const CAP_A2 = [
   ["Choisissez la phrase qui convient à la situation.","Chọn câu hợp với tình huống."],
   ["Lisez le texte, puis répondez aux questions.","Đọc bài rồi trả lời câu hỏi."],
   ["Répondez à voix haute avec deux ou trois phrases, puis écoutez votre enregistrement.","Trả lời thành tiếng, mỗi câu hai hoặc ba câu, rồi nghe lại mình nói."],
-  ["Lisez les dialogues. Associez chaque dialogue à une situation. Attention : il y a six situations, mais seulement quatre dialogues.","Đọc các hội thoại. Ghép mỗi hội thoại với một tình huống. Chú ý: có sáu tình huống nhưng chỉ bốn hội thoại."],
+  ["Écoutez l'enregistrement une seule fois, sans pause : chaque dialogue est lu deux fois. Associez chaque dialogue à une situation. Attention : il y a six situations, mais seulement quatre dialogues.","Bấm nghe một lần rồi để chạy đến hết, không dừng: mỗi hội thoại được đọc hai lần. Ghép mỗi hội thoại với một tình huống. Chú ý: có sáu tình huống nhưng chỉ bốn hội thoại."],
   ["Répondez à toutes les questions. Pour la partie lecture, lisez le message de Mai.","Trả lời mọi câu hỏi. Ở phần đọc, đọc tin nhắn của Mai."],
   ["Écrivez le participe passé du verbe entre parenthèses.","Viết phân từ quá khứ của động từ trong ngoặc."],
   ["Conjuguez le verbe entre parenthèses au passé composé.","Chia động từ trong ngoặc ở passé composé."],

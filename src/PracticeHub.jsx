@@ -24,6 +24,7 @@ import KhungViet from "./screens/practice/KhungViet.jsx";
 import VietTheoKhung from "./screens/practice/VietTheoKhung.jsx";
 import GhiAmBaiNoi from "./screens/exam/GhiAmBaiNoi.jsx";
 import ChonDeNoi from "./screens/practice/ChonDeNoi.jsx";
+import LoiThoaiCau from "./screens/practice/LoiThoaiCau.jsx";
 import { rutThe, apBoc } from "./shared/bocThe.js";
 import GoiYNoi from "./screens/practice/GoiYNoi.jsx";
 import TaiLieuCau from "./shared/TaiLieuCau.jsx";
@@ -1800,9 +1801,12 @@ export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, cha
             dapAn={remote?.[q.id]?.expected} dung={graded && remote?.[q.id] ? isGood(q) : undefined}
             onChange={(v) => setAnswers({ ...answers, [q.id]: v })} />
         ) : q.type === "apparier" ? (
-          <GhepCap q={q} value={a || {}} readOnly={!!graded} correction={!!graded}
+          <>
+            <GhepCap q={q} value={a || {}} readOnly={!!graded} correction={!!graded}
             dapAn={remote?.[q.id]?.expected ?? (graded && isGood(q) ? a : undefined)}
             onChange={(v) => setAnswers({ ...answers, [q.id]: v })} />
+            {graded && remote && ex.audioUrl && <LoiThoaiCau exId={ex.id} questionId={q.id} chu={loiGiaiCau(q)} />}
+          </>
         ) : q.type === "formulaire" ? (
           <DienPhieu q={q} value={a || {}} readOnly={!!graded} onChange={(v) => setAnswers({ ...answers, [q.id]: v })} />
         ) : q.type === "tableau" ? (

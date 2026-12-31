@@ -1,6 +1,7 @@
 /* Bài tập Chủ đề 1 Giáo trình A2: Portraits et rencontres. Hội thoại và bài đọc lấy thẳng từ
  * src/content/giaoTrinh/a2/docCd1KyNang.js, đừng chép lại ở đây. */
 import { HOI_THOAI, BAI_DOC } from "../../../src/content/giaoTrinh/a2/docCd1KyNang.js";
+import { KHO_NGHE } from "./kt1Nghe.mjs";
 
 const CHON = ["Choisissez la bonne réponse.", "Chọn câu trả lời đúng."];
 const DIEN = ["Complétez les phrases avec le mot qui convient.", "Điền từ thích hợp vào chỗ trống."];
@@ -259,13 +260,26 @@ export default ({ them, q, d, v, g }) => {
     ["Qui est ton idole ? Pourquoi ?", "C'est une joueuse de volley. J'admire son courage parce qu'elle s'entraîne tous les jours."],
     ["Qu'est-ce que tu fais quand tu t'ennuies ?", "Je lis des bandes dessinées ou j'appelle une copine. S'il fait beau, je sors avec mon chien."],
   ]);
-  const NGHE = ["Lisez les dialogues. Associez chaque dialogue à une situation. Attention : il y a six situations, mais seulement quatre dialogues.", "Đọc các hội thoại. Ghép mỗi hội thoại với một tình huống. Chú ý: có sáu tình huống nhưng chỉ bốn hội thoại."];
-  them({ id: "gta2cd1ng1", bai: M + "de-nghe-4", ten: "Ghép hội thoại với tình huống: bộ 1", consigne: NGHE, cau: () => [g("Quelle situation correspond à chaque dialogue ?", [
-    "Dialogue 1 : « Maman, voici Louis, il est dans mon équipe de volley. » « Bonjour Louis, entre ! »", "Dialogue 2 : « Tu es libre samedi ? Je fête mon anniversaire. » « Oh oui, avec plaisir ! »", "Dialogue 3 : « Hier, j'ai crié et ce n'était pas juste. » « N'en parlons plus, on est toujours amis. »", "Dialogue 4 : « Il est deux heures du matin et votre musique est encore très forte ! » « Ah, je baisse le son tout de suite. »"],
-    ["S'excuser", "Se plaindre", "Féliciter quelqu'un", "Présenter quelqu'un", "Donner un conseil", "Inviter quelqu'un"], [3, 5, 0, 1])] });
-  them({ id: "gta2cd1ng2", bai: M + "de-nghe-4", ten: "Ghép hội thoại với tình huống: bộ 2", consigne: NGHE, cau: () => [g("Quelle situation correspond à chaque dialogue ?", [
-    "Dialogue 1 : « J'ai réussi mon examen ! » « Bravo ! Je suis très fier de toi. »", "Dialogue 2 : « On se fait un cinéma samedi soir ? » « C'est gentil, mais ma cousine vient dîner à la maison. »", "Dialogue 3 : « Je ne connais personne dans mon nouveau lycée. » « Tu peux t'inscrire à un club, c'est une bonne idée. »", "Dialogue 4 : « Il ne répond pas au téléphone, j'ai peur. » « Ne t'inquiète pas, il est dans le train. »"],
-    ["Rassurer quelqu'un", "Remercier quelqu'un", "Refuser une invitation", "Féliciter quelqu'un", "Donner un conseil", "Se présenter"], [3, 2, 4, 0])] });
+  /* Bài nghe thật (31/12): đề chỉ ghi « Dialogue 1 »…, lời thoại nằm ở lời giải và lời chép, chỉ mở sau khi nộp. */
+  const NGHE = ["Écoutez l'enregistrement une seule fois, sans pause : chaque dialogue est lu deux fois. Associez chaque dialogue à une situation. Attention : il y a six situations, mais seulement quatre dialogues.", "Bấm nghe một lần rồi để chạy đến hết, không dừng: mỗi hội thoại được đọc hai lần. Ghép mỗi hội thoại với một tình huống. Chú ý: có sáu tình huống nhưng chỉ bốn hội thoại."];
+  const nghe4 = (so, thoai, choix, dap) => {
+    const id = `gta2cd1ng${so}`;
+    them({ id, bai: M + "de-nghe-4", ten: `Ghép hội thoại với tình huống: bộ ${so}`, consigne: NGHE, audio: `${KHO_NGHE}kb-${id}.mp3`, loiNghe: thoai.flat(),
+      cau: () => [{ ...g("Quelle situation correspond à chaque dialogue ?", thoai.map((_, i) => `Dialogue ${i + 1}`), choix, dap),
+        explanation: ["Lời thoại", ...thoai.map((t, i) => `Dialogue ${i + 1} : ${t.map(([, chu]) => `« ${chu} »`).join(" ")}`)].join("\n") }] });
+  };
+  nghe4(1, [
+    [["shimmer", "Maman, voici Louis, il est dans mon équipe de volley."], ["coral", "Bonjour Louis, entre !"]],
+    [["ash", "Tu es libre samedi ? Je fête mon anniversaire."], ["nova", "Oh oui, avec plaisir !"]],
+    [["onyx", "Hier, j'ai crié et ce n'était pas juste."], ["ash", "N'en parlons plus, on est toujours amis."]],
+    [["coral", "Il est deux heures du matin et votre musique est encore très forte !"], ["onyx", "Ah, je baisse le son tout de suite."]]],
+  ["S'excuser", "Se plaindre", "Féliciter quelqu'un", "Présenter quelqu'un", "Donner un conseil", "Inviter quelqu'un"], [3, 5, 0, 1]);
+  nghe4(2, [
+    [["shimmer", "J'ai réussi mon examen !"], ["onyx", "Bravo ! Je suis très fier de toi."]],
+    [["ash", "On se fait un cinéma samedi soir ?"], ["nova", "C'est gentil, mais ma cousine vient dîner à la maison."]],
+    [["shimmer", "Je ne connais personne dans mon nouveau lycée."], ["ash", "Tu peux t'inscrire à un club, c'est une bonne idée."]],
+    [["coral", "Il ne répond pas au téléphone, j'ai peur."], ["onyx", "Ne t'inquiète pas, il est dans le train."]]],
+  ["Rassurer quelqu'un", "Remercier quelqu'un", "Refuser une invitation", "Féliciter quelqu'un", "Donner un conseil", "Se présenter"], [3, 2, 4, 0]);
 
   /* ── Kiểm tra cuối chủ đề: 24 câu máy chấm + 1 bài viết ── */
   const MAIL = "<p>Salut Inès,</p><p>Je viens d'arriver à Grenoble et je suis en train de découvrir ma nouvelle vie ! J'habite avec deux colocataires. Sarah est étudiante, elle est très ouverte et elle rit tout le temps. Vincent est plus réservé : il lit beaucoup et il parle peu. Au début, j'étais un peu inquiète, mais il est très gentil. Hier, il m'a préparé un thé parce que j'étais malade.</p><p>On s'entend bien, mais on se dispute parfois pour la vaisselle. Tu me connais, je suis maladroite : je viens de casser la tasse préférée de Sarah ! Heureusement, elle n'est pas fâchée.</p><p>Tu veux venir le week-end du 14 ? Je te présente tout le monde et on va marcher en montagne. Réponds-moi vite !</p><p>Bises,<br />Mai</p>";

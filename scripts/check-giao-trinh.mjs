@@ -466,5 +466,20 @@ ca("mọi chỗ đọc bằng giọng trình duyệt đi qua chuoiDoc", (() => {
   ca("A2: chỉ Chặng 1 bốc hai chọn một; Chặng 2, 3 và Bài đo Nói vẫn bốc một", ["tp", "jr"].every((k) => boc(`gta2kt1noi${k}`) === '{"tien":"Partie 2.","so":2,"chon":1}' && [`gta2kt2noi${k}`, `gta2kt3noi${k}`, `gta2kbnoido${k}`].every((x) => boc(x) === '{"tien":"Partie 2.","so":1}')));
 }
 
+/* ── A2 Chủ đề 1, « Nghe bài 4 » (31/12): bài nghe thật, trước khi nộp không chỗ nào ghi lời thoại. ── */
+{
+  const { toRows } = await import("../src/shared/exerciseMap.js");
+  const g = (prompt, items, choix, dap) => ({ id: "x", type: "apparier", prompt, items: items.map((texte, i) => ({ id: "i" + i, texte })), choix: choix.map((texte, i) => ({ id: "k" + i, texte })), answers: Object.fromEntries(dap.map((k, i) => ["i" + i, "k" + k])) });
+  const rong = () => ({}), BAI = [];
+  (await import("./nhap/gtA2/cd1.mjs")).default({ them: (b) => BAI.push(b), q: rong, d: rong, v: rong, g });
+  const ng = BAI.filter((b) => /^gta2cd1ng\d$/.test(b.id));
+  ca("A2 CĐ1 Nghe bài 4: hai bài có âm thanh và lời chép", ng.length === 2 && ng.every((b) => b.audio.endsWith(`/nghe/kb-${b.id}.mp3`) && b.loiNghe.length === 8));
+  ca("A2 CĐ1 Nghe bài 4: đề bài, câu hỏi, payload không lộ lời thoại; lời giải có đủ", ng.every((b) => {
+    const { exRow, qRows } = toRows({ level: "A2", usageType: "assignment", targeted: true, assignedClasses: [], assignedExtra: [], skills: ["Écoute"], createdAt: 0, id: b.id, title: b.ten, consigne: b.consigne[0], readingText: "", questions: b.cau(), assignedTo: [] }, "assignment");
+    const ho = JSON.stringify([exRow, qRows.map(({ prompt, payload }) => ({ prompt, payload }))]);
+    return b.loiNghe.every(([, chu]) => !ho.includes(chu) && qRows[0].explanation.includes(chu)) && /^Lời thoại\n/.test(qRows[0].explanation);
+  }));
+}
+
 console.log(`check:giaotrinh: ${dau} đạt, ${rot} rớt`);
 process.exit(rot ? 1 : 0);
