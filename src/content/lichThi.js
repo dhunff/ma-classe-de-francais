@@ -9,12 +9,13 @@ export const PHI_MUON = 300000;
 
 /* Lệ phí (đồng) năm 2027: [chuẩn, đăng ký muộn]. */
 export const LE_PHI = {
+  "A1.1": [1750000, 2050000],
   A1: [1750000, 2050000], A2: [1950000, 2250000], B1: [2400000, 2700000],
   B2: [3350000, 3650000], C1: [3550000, 3850000], C2: [3800000, 4100000],
 };
 
-/* Cấp thi của từng loại. DELF Prim chưa ghi ngày trên trang (theo chủ dự án 31/12): chỉ báo trạng thái. */
-export const CAP_THI = { tp: ["A1", "A2", "B1", "B2", "C1", "C2"], junior: ["A1", "A2", "B1", "B2"], prim: ["A1", "A2"] };
+/* Cấp thi của từng loại. */
+export const CAP_THI = { tp: ["A1", "A2", "B1", "B2", "C1", "C2"], junior: ["A1", "A2", "B1", "B2"], prim: ["A1.1", "A1", "A2"] };
 
 /* Mỗi đợt: loại, tháng, mở / đóng đăng ký, ngày thi theo cấp. */
 export const DOT_THI = [
@@ -25,6 +26,8 @@ export const DOT_THI = [
   { loai: "tp", thang: "11/2027", mo: "2027-10-18", dong: "2027-10-29", ngay: { A1: "2027-11-13", A2: "2027-11-20", B1: "2027-11-14", B2: "2027-11-21", C1: "2027-11-13", C2: "2027-11-20" } },
   { loai: "junior", thang: "03/2027", mo: "2027-03-01", dong: "2027-03-12", ngay: { A1: "2027-03-27", A2: "2027-03-28", B1: "2027-03-27", B2: "2027-03-28" } },
   { loai: "junior", thang: "09/2027", mo: "2027-08-30", dong: "2027-09-10", ngay: { A1: "2027-09-25", A2: "2027-09-26", B1: "2027-09-25", B2: "2027-09-26" } },
+  { loai: "prim", thang: "05/2027", mo: "2027-05-03", dong: "2027-05-14", ngay: { "A1.1": "2027-05-29", A1: "2027-05-30", A2: "2027-05-29" } },
+  { loai: "prim", thang: "11/2027", mo: "2027-11-01", dong: "2027-11-12", ngay: { "A1.1": "2027-11-27", A1: "2027-11-28", A2: "2027-11-27" } },
 ];
 
 /* Các đợt chưa qua hết ngày thi, gần nhất đứng đầu. `homNay`: YYYY-MM-DD. Qua ngày thi cuối của một đợt là sang đợt sau. */

@@ -44,21 +44,6 @@ function NhanConLai({ n }) {
   );
 }
 
-/* DELF Prim: trang không ghi ngày cụ thể (theo chủ dự án 31/12). */
-function ThePrim() {
-  return (
-    <HienDan className="grid gap-5 rounded-[2rem] border border-solid border-line bg-surface p-6 shadow-sm sm:grid-cols-[auto_1fr] sm:items-start sm:p-7">
-      <span className="grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-md"><CalendarClock size={26} /></span>
-      <div className="min-w-0">
-        <p className="m-0 text-xl font-extrabold text-ink">DELF Prim {NAM}</p>
-        <p className="m-0 mt-1 text-sm leading-relaxed text-soft">{tr("Thường tổ chức vào tháng 5 và tháng 11 hằng năm — ngày cụ thể sẽ cập nhật khi từng cơ sở Viện Pháp công bố chính thức.",
-          "Sessions habituellement en mai et en novembre. Les dates précises seront ajoutées dès leur publication par chaque centre.",
-          "Usually held in May and November. Exact dates will be added once each centre publishes them.")}</p>
-      </div>
-    </HienDan>
-  );
-}
-
 /* Thẻ trạng thái đợt thi: sắp mở, đang mở, chờ ngày thi, hoặc năm nay đã hết đợt. */
 function TheTrangThai({ ke, homNay }) {
   if (!ke) {
@@ -139,7 +124,7 @@ export default function LichThiDelf({ lang, langs, onLang }) {
   const ke = sapToi[0];
   const dsCap = CAP_THI[loai];
   const ngayCua = (cap) => dsLoai.map((d) => d.ngay[cap]).filter(Boolean);
-  const dsNgay = (cap) => (!ngayCua(cap).length ? tr("Tháng 5 và tháng 11", "Mai et novembre", "May and November") : null) ?? ngayCua(cap).map((n) => (
+  const dsNgay = (cap) => ngayCua(cap).map((n) => (
     <span key={n} className={`mr-2 inline-block tabular-nums ${soNgay(n, homNay) < 0 ? "line-through opacity-60" : "font-bold text-ink"}`}>{ngayVN(n)}</span>
   ));
   const trungTam = TRUNG_TAM.filter(([tp]) => !vung || VUNG_CUA[tp] === vung);
@@ -149,14 +134,14 @@ export default function LichThiDelf({ lang, langs, onLang }) {
       <HeroCongKhai Icon={Flag} cam="phap"
         nhan={tr("Cập nhật theo Viện Pháp Việt Nam", "D'après l'Institut français du Vietnam", "From the French Institute in Vietnam")}
         tieuDe={tr(`Lịch thi DELF ${NAM} & Lệ phí thi DELF, DALF`, `Calendrier & tarifs DELF, DALF ${NAM} au Vietnam`, `DELF & DALF ${NAM} dates and fees in Vietnam`)}
-        moTa={tr("Ngày thi, hạn đăng ký và lệ phí theo bảng chính thức của Viện Pháp tại Việt Nam, cho DELF, DALF và DELF Junior.",
-          "Dates, inscriptions et tarifs officiels de l'Institut français du Vietnam, DELF Junior compris.",
-          "Official dates and fees of the French Institute in Vietnam, including DELF Junior.")}>
+        moTa={tr("Ngày thi, hạn đăng ký và lệ phí theo bảng chính thức của Viện Pháp tại Việt Nam, cho DELF, DALF, DELF Junior và DELF Prim.",
+          "Dates, inscriptions et tarifs officiels de l'Institut français du Vietnam, DELF Junior et Prim compris.",
+          "Official dates and fees of the French Institute in Vietnam, including DELF Junior and Prim.")}>
         <DaiChonTrenHero ds={LOAI()} chon={loai} onChon={setLoai} nhanNhom={tr("Đối tượng", "Public", "Audience")} />
       </HeroCongKhai>
 
       <main className="mx-auto max-w-7xl px-5 py-12">
-        {loai === "prim" ? <ThePrim /> : <TheTrangThai key={loai} ke={ke} homNay={homNay} />}
+        <TheTrangThai key={loai} ke={ke} homNay={homNay} />
 
         {/* Ghi chú miễn trừ bắt buộc (chủ dự án 31/12): giữ nguyên lời. */}
         <p role="note" className="m-0 mt-5 rounded-2xl border border-solid border-line bg-surface2 px-5 py-4 text-sm leading-relaxed text-ink [overflow-wrap:anywhere]">
