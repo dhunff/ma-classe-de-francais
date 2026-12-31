@@ -99,32 +99,46 @@ async function docCauNhe(store) {
   return Object.entries(data).flatMap(([exercise_id, ds]) => ds.map(([id, ord, type]) => ({ id, exercise_id, ord, type })));
 }
 
+/* LIỆT KÊ CỘT, KHÔNG DÙNG `*`.
+ *
+ * Từ migration 022, `answer_key` không cấp SELECT cho anon/authenticated.
+ * PostgREST khai triển `*` thành TẤT CẢ các cột, kể cả cột không có quyền,
+ * nên cả câu truy vấn bị từ chối — 401 permission denied, không phải "trả
+ * về ít cột hơn". Toàn bộ thư viện bài tập trắng xoá.
+ *
+ * Đã dính đúng một lần, ngay sau khi chạy 022. Bài học: khi khoá quyền ở
+ * mức CỘT thì mọi `select("*")` trên bảng đó thành quả bom hẹn giờ.
+ *
+ * `explanation` cũng khoá từ 353 (nhiều lời giải ghi thẳng đáp án): đừng thêm lại vào danh sách cột. */
+const COT_CAU = "id, exercise_id, ord, type, prompt, payload, competence, point_gram";
+const xepCau = (q) => q.order("ord", { ascending: true }).order("id", { ascending: true });
+
+/* Câu của kho luyện tập. `exercises!inner(store)` lọc ở máy chủ; khoá `exercises` thừa trên mỗi dòng bị bỏ qua. */
+async function docCauLuyen(nhe) {
+  const rows = nhe ? await docCauNhe("practice") : null;
+  if (rows) return { rows, error: null };
+  return layHet((o) => xepCau(supabase.from("questions")
+    .select(`${nhe ? "id, exercise_id, ord, type" : COT_CAU}, exercises!inner(store)`, o).eq("exercises.store", "practice")));
+}
+
+/* Câu của kho nhỏ (bài giao, thi thử): hỏi đích danh mã bài (31/12). Lọc qua exercises!inner thì RLS vẫn xét quyền HẾT
+   bảng questions: kho bài giao không có câu nào mà mỗi lần mở trang mất 1,9 giây, máy bận là khách quá trần 3 giây. */
+const CO_NHOM_BAI = 100;   // mã nằm trên địa chỉ, dài quá thì máy chủ từ chối
+async function docCauTheoBai(bai) {
+  const nhom = [];
+  for (let i = 0; i < bai.length; i += CO_NHOM_BAI) nhom.push(bai.slice(i, i + CO_NHOM_BAI).map((b) => b.id));
+  const kq = await Promise.all(nhom.map((ids) => layHet((o) => xepCau(supabase.from("questions").select(COT_CAU, o).in("exercise_id", ids)))));
+  return { rows: kq.flatMap((r) => r.rows), error: kq.find((r) => r.error)?.error ?? null };
+}
+
 /* `nhe` (10/12, chủ dự án: « vẫn chậm, làm luôn phần tải câu hỏi khi mở bài »): câu hỏi chỉ về mã, thứ tự,
    loại (đủ để đếm câu, ghi loại bài, xét tường phí vì RLS vẫn giấu câu của bài chưa mua). Mỗi câu mang
    `__nhe`, bài mang `__nhe: true`; mở bài thì gọi `taiCauHoiBai(id)` lấy đủ. KHÔNG dùng cho giáo viên
    (họ cần đáp án, neo để lưu bài) và KHÔNG được lưu một bài còn `__nhe` (saveExercise từ chối). */
 export async function loadExercises(store, { nhe = false } = {}) {
-  const [exRes, qRes] = await Promise.all([
-    layHet((o) => supabase.from("exercises").select("*", o).eq("store", store)
-      .order("created_at", { ascending: true }).order("id", { ascending: true })),
-    /* LIỆT KÊ CỘT, KHÔNG DÙNG `*`.
-     *
-     * Từ migration 022, `answer_key` không cấp SELECT cho anon/authenticated.
-     * PostgREST khai triển `*` thành TẤT CẢ các cột, kể cả cột không có quyền,
-     * nên cả câu truy vấn bị từ chối — 401 permission denied, không phải "trả
-     * về ít cột hơn". Toàn bộ thư viện bài tập trắng xoá.
-     *
-     * Đã dính đúng một lần, ngay sau khi chạy 022. Bài học: khi khoá quyền ở
-     * mức CỘT thì mọi `select("*")` trên bảng đó thành quả bom hẹn giờ.
-     *
-     * `explanation` cũng khoá từ 353 (nhiều lời giải ghi thẳng đáp án): đừng thêm lại vào danh sách cột. */
-    /* Chỉ câu của bài thuộc kho này (10/12): trước đây đọc HẾT bảng questions (5 600 câu, cả thi thử)
-       cho mọi kho. `exercises!inner(store)` lọc ở máy chủ; khoá `exercises` thừa trên mỗi dòng bị bỏ qua. */
-    (nhe ? docCauNhe(store) : Promise.resolve(null)).then((rows) => (rows ? { rows, error: null } : layHet((o) => supabase.from("questions")
-      .select(nhe ? "id, exercise_id, ord, type, exercises!inner(store)" : "id, exercise_id, ord, type, prompt, payload, competence, point_gram, exercises!inner(store)", o)
-      .eq("exercises.store", store)
-      .order("ord", { ascending: true }).order("id", { ascending: true })))),
-  ]);
+  const docBai = layHet((o) => supabase.from("exercises").select("*", o).eq("store", store)
+    .order("created_at", { ascending: true }).order("id", { ascending: true }));
+  const [exRes, qRes] = await Promise.all([docBai, store === "practice" ? docCauLuyen(nhe) : docBai.then((r) => docCauTheoBai(r.rows))]);
   if (exRes.error) return [];
 
   const rows = qRes.rows;

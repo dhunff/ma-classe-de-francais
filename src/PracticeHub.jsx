@@ -289,9 +289,11 @@ function PracticeHubInner({ role = "eleve", name = "", accounts = [], onRequireL
     rows.sort((x, y) => y.at - x.at);
     setSuivi(rows);
   };
-  const lanDauKho = useRef(true);
+  /* Chỉ tải lại khi kho THẬT SỰ đổi. Cờ « lần đầu » bị StrictMode chạy hai lần vượt qua: khách tải trọn kho đủ câu, quá trần 3 giây (31/12). */
+  const khoDaTai = useRef(kho);
   useEffect(() => {
-    if (lanDauKho.current) { lanDauKho.current = false; return; }
+    if (khoDaTai.current === kho) return;
+    khoDaTai.current = kho;
     if (thu) return;
     loadExercises(kho).then(setExercises);
   }, [kho]);

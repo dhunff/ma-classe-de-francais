@@ -147,5 +147,10 @@ if (saoTrenQuestions.test(store)) {
   else { fail++; console.log("  ✗ saveExercise đếm nhưng không so với số câu đã gửi"); }
 }
 
+/* Kho bài giao, thi thử phải hỏi câu theo mã bài: lọc qua exercises!inner làm RLS xét cả bảng ở mỗi lần mở trang (31/12). */
+if (/store === "practice" \? docCauLuyen\(nhe\) : docBai\.then\(\(r\) => docCauTheoBai\(r\.rows\)\)/.test(store)
+  && /\.in\("exercise_id", ids\)/.test(store)) pass++;
+else { fail++; console.log("  ✗ kho nhỏ không còn hỏi câu theo mã bài"); }
+
 console.log(fail ? `\n${pass} đạt, ${fail} hỏng` : `\n${pass} đạt, 0 hỏng`);
 process.exit(fail ? 1 : 0);
