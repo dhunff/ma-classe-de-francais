@@ -12,10 +12,13 @@ import cd6 from "./cd6.js";
 import cd7 from "./cd7.js";
 import cd8 from "./cd8.js";
 import cd9 from "./cd9.js";
+import nghe from "./nghe.js";
 import anhThem from "./anhThem.js";
 
 const CAC_CHU_DE = [cd1, cd2, cd3, cd4, cd5, cd6, cd7, cd8, cd9];
 export const LUYEN_THEM_A1 = Object.assign({}, ...CAC_CHU_DE.map((x) => x.bai));
+/* « Luyện nghe » (chín chủ đề, một file) nối vào CUỐI nhóm « Luyện thêm » của bài học. */
+for (const [ma, ds] of Object.entries(nghe.bai)) LUYEN_THEM_A1[ma] = { TP: [...(LUYEN_THEM_A1[ma]?.TP || []), ...ds.TP], JR: [...(LUYEN_THEM_A1[ma]?.JR || []), ...ds.JR] };
 export const ANH_LUYEN_THEM_A1 = Object.assign({}, ...CAC_CHU_DE.map((x) => x.anh));
 for (const [ma, ds] of Object.entries(anhThem)) ANH_LUYEN_THEM_A1[ma] = [...(ANH_LUYEN_THEM_A1[ma] || []), ...ds];
 
@@ -31,5 +34,5 @@ export function luyenThemCua(maBai, doiTuong, exercises) {
  * đặt dưới ảnh. Tranh của các bài khác chỉ minh hoạ từng từ nên ảnh thật thay hẳn. */
 export const GIU_SO_DO = new Set(["a1-cd1-tv-chu-cai", "a1-cd2-tv-gia-dinh", "a1-cd2-tv-hon-nhan", "a1-cd2-tv-ngoai-hinh", "a1-cd3-tv-gio", "a1-cd3-tv-ngay", "a1-cd9-tv-thoi-gian"]);
 
-/* Tên ngắn trên thẻ: « [NHÁP] Ville · Luyện thêm: Ở nhà ga » → « Ở nhà ga ». */
-export const tenLuyenThem = (t) => String(t ?? "").replace(/^\[NHÁP\]\s*/, "").replace(/^.*?Luyện thêm\s*:\s*/, "");
+/* Tên ngắn trên thẻ: « [NHÁP] Ville · Luyện thêm: Ở nhà ga » → « Ở nhà ga ». Bài nghe cũng vậy, « … · Luyện nghe: ». */
+export const tenLuyenThem = (t) => String(t ?? "").replace(/^\[NHÁP\]\s*/, "").replace(/^.*?Luyện (?:thêm|nghe)\s*:\s*/, "");

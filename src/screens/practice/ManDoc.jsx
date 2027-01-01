@@ -879,6 +879,8 @@ function ThanhDau() {
 
 /* Phương án ngắn (tu / vous, le / la…) xếp hai cột như tờ đề; có ảnh hoặc dài thì mỗi phương án một dòng. */
 export const luoiChon = (q) => {
+  /* Phương án CHỈ là hình (chữ A, B, C đã nằm trong vòng tròn): xếp lưới theo bề rộng cột, khỏi cuộn dài. */
+  if (q.optionImages?.length && q.options?.every((o, j) => q.optionImages[j] && o === String.fromCharCode(65 + j))) return "grid gap-1.5 grid-cols-[repeat(auto-fill,minmax(190px,1fr))]";
   const dai = q.optionImages?.some(Boolean) ? 99 : Math.max(0, ...(q.options || []).map((o) => String(o).length));
   return "grid gap-1.5 " + (dai <= 9 ? (q.options?.length === 3 ? "sm:grid-cols-3" : "grid-cols-2") : dai <= 22 ? "sm:grid-cols-2" : "");
 };

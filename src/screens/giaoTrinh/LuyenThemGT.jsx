@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowRight, Check, ChevronDown, Globe2, Images, PenLine, Sprout } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Globe2, Headphones, Images, PenLine, Sprout } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { NutNghe } from "../../shared/docCau.jsx";
 import { DauThe, MAU_O, THE_NEN } from "../../shared/TheNoiDung.jsx";
@@ -17,12 +17,13 @@ export function TheLuyenThem({ ds, hist, onMo }) {
         moTa={tr("Không bắt buộc. Bạn vẫn học tiếp được khi chưa làm phần này.", "Facultatif : vous pouvez continuer sans faire cette partie.", "Optional: you can move on without doing this part.")} />
       <ul className="m-0 grid list-none gap-2 p-0">
         {ds.map((ex) => {
+          const Icon = ex.audioUrl ? Headphones : PenLine;
           const daLam = (hist[ex.id]?.tries ?? 0) > 0;
           return (
             <li key={ex.id}>
               <button type="button" onClick={() => onMo(ex)}
                 className="group flex w-full cursor-pointer items-center gap-3 rounded-2xl border border-solid border-transparent bg-surface2 px-3.5 py-3 text-left font-sans transition-colors hover:border-primary">
-                <span aria-hidden className={"grid h-8 w-8 shrink-0 place-items-center rounded-full " + (daLam ? "bg-ok-soft text-ok" : "bg-surface text-soft")}>{daLam ? <Check size={16} strokeWidth={3} /> : <PenLine size={15} />}</span>
+                <span aria-hidden className={"grid h-8 w-8 shrink-0 place-items-center rounded-full " + (daLam ? "bg-ok-soft text-ok" : "bg-surface text-soft")}>{daLam ? <Check size={16} strokeWidth={3} /> : <Icon size={15} />}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-extrabold leading-snug text-ink">{tenLuyenThem(ex.title)}</span>
                   {daLam && <span className="mt-0.5 block text-xs font-semibold text-ok">{tr("Đã làm, làm lại được", "Fait, à refaire si vous voulez", "Done, redo it any time")}</span>}

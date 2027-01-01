@@ -5,6 +5,10 @@
  *     → supabase/migrations/372_gt_a1_luyen_them_cd5_nhap.sql   bài tập dạng NHÁP, như gt_a1.mjs
  *     → src/content/giaoTrinh/a1/luyenThem/cd5.js               id bài theo bài học + ảnh kèm tác giả, giấy phép
  * Ảnh chép tay vào public/images/gt-a1/lt-cd<N>/. Thêm chủ đề: chạy lại với --cd khác rồi khai ở luyenThem/index.js.
+ * « Luyện nghe » (nghe/cd1…cd9.json, 52 bài, mỗi bài một mp3): một lần cho cả chín chủ đề, không đụng các file cd<N>.js.
+ *   node scripts/nhap/gt_a1_luyen_them.mjs --nghe --so=381        → migration 381 + luyenThem/nghe.js
+ *   node scripts/nhap/gt_a1_luyen_them.mjs --nghe --tai            chỉ tải mp3 lên kho `nghe` (kb-<mã bài>.mp3) và so lại từng byte.
+ *     GHI production, cần TTS_ADMIN_TOKEN; đổi âm thanh đã lên kho thì đặt tên mới (-v2), đừng ghi đè.
  * Id KHÔNG được vào BAI_TAP_A1: danh sách đó quyết định học xong và chứng nhận. */
 import fs from "node:fs";
 import path from "node:path";
@@ -13,12 +17,23 @@ import { moiBai } from "../../src/content/giaoTrinh/a1/index.js";
 import { BAI_TAP_A1 } from "../../src/content/giaoTrinh/a1/baiTapA1.js";
 
 const thamSo = (ten) => process.argv.find((x) => x.startsWith(`--${ten}=`))?.split("=")[1];
-const cd = thamSo("cd"), so = thamSo("so");
+const NGHE = process.argv.includes("--nghe"), TAI = process.argv.includes("--tai");
+const cd = NGHE ? "nghe" : thamSo("cd"), so = TAI ? "000" : thamSo("so");
 const loi = (m) => { console.error("DỪNG: " + m); process.exit(1); };
-if (!/^[1-9]$/.test(cd || "") || !/^\d{3}$/.test(so || "")) loi("cần --cd=5 --so=372");
-const nguon = `docs/_giao-trinh-a1/len-web/cd${cd}`;
+if ((!NGHE && !/^[1-9]$/.test(cd || "")) || (TAI && !NGHE) || !/^\d{3}$/.test(so || "")) loi("cần --cd=5 --so=372");
+const nguon = `docs/_giao-trinh-a1/len-web/${NGHE ? "nghe" : "cd" + cd}`;
 const docJson = (f) => JSON.parse(fs.readFileSync(path.join(nguon, f), "utf8"));
-const BAI = docJson("bai-tap.json").baiTap, ANH = docJson("anh.json");
+const BAI = NGHE ? [1, 2, 3, 4, 5, 6, 7, 8, 9].flatMap((n) => docJson(`cd${n}.json`).baiTap) : docJson("bai-tap.json").baiTap, ANH = NGHE ? [] : docJson("anh.json");
+const tepNghe = (b) => path.join("docs/_nghe-thu/a1-luyen-them", b.audio);
+const KHO_NGHE = "https://cdszvnuaibnnkrvynyck.supabase.co/storage/v1/object/public/nghe/", urlNghe = (b) => `${KHO_NGHE}kb-${b.id}.mp3`;
+/* Bài Nghe có hình trong `van` (« Image 1 » đến « Image 5 »): màn Nghe không có cột văn bản trước khi nộp, nên mỗi hình
+ * vào tài liệu riêng (`q.doc`) của đúng câu « Image N. … ». */
+if (NGHE) for (const b of BAI.filter((x) => x.van)) {
+  const hinh = new Map([...b.van.matchAll(/<strong>Image (\d+)<\/strong><br \/>(<img [^>]+>)/g)].map((m) => [m[1], m[2]]));
+  for (const x of b.questions) { const n = x.prompt.match(/^Image (\d+)\./)?.[1]; if (!hinh.has(n)) loi("câu thiếu hình " + x.id); x.doc = hinh.get(n); hinh.delete(n); }
+  if (hinh.size || b.van.replace(/<p>.*?<\/p>/g, "").trim()) loi("van còn nội dung ngoài hình " + b.id);
+  delete b.van;
+}
 
 /* Câu mở so với bài mẫu, không gọi AI. Chỉ các bài ghi ở đây mới nhờ AI chấm (tính lượt như bài viết khác). */
 const CHAM_AI = new Set(["gta1cd5lt30", "gta1cd2lt38", "gta1cd3lt31", "gta1cd3lt32", "gta1cd4lt30", "gta1cd6lt32", "gta1cd6lt33", "gta1cd7lt30",
@@ -29,8 +44,12 @@ const maBai = new Set(moiBai().map((b) => b.ma)), idChinh = new Set(JSON.stringi
 if (/—/.test(JSON.stringify([BAI, ANH]))) loi("có dấu gạch dài");
 if (new Set(BAI.map((b) => b.id)).size !== BAI.length) loi("id bài trùng");
 for (const b of BAI) {
-  if (!new RegExp(`^gta1cd${cd}lt\\d\\d$`).test(b.id) || idChinh.has(b.id)) loi("id lạ hoặc trùng bài chính: " + b.id);
-  if (!maBai.has(b.bai) || !b.bai.startsWith(`a1-cd${cd}-`)) loi(`${b.id}: không có bài học ${b.bai}`);
+  const soCd = NGHE ? b.id.match(/^gta1cd([1-9])ln/)?.[1] : cd;
+  if (!new RegExp(`^gta1cd${soCd}${NGHE ? "ln" : "lt"}\\d\\d$`).test(b.id) || idChinh.has(b.id)) loi("id lạ hoặc trùng bài chính: " + b.id);
+  if (!maBai.has(b.bai) || !b.bai.startsWith(`a1-cd${soCd}-`)) loi(`${b.id}: không có bài học ${b.bai}`);
+  if (NGHE && (b.audio !== `bai/${b.id}.mp3` || !fs.existsSync(tepNghe(b)) || !b.loiNghe?.length || b.loiNghe.some((x) => x.length !== 2 || !x[1]))) loi("thiếu âm thanh hoặc lời nghe " + b.id);
+  if (!NGHE && (b.audio || b.loiNghe)) loi("bài nghe phải dựng bằng --nghe: " + b.id);
+  if (b.questions.some((x) => x.optionImages && x.optionImages.length !== x.options.length)) loi("số hình khác số phương án " + b.id);
   for (const q of b.questions) {
     if (!q.id.startsWith(b.id)) loi("id câu lạ " + q.id);
     if (q.type === "qcm" && !q.options?.[q.answer]) loi("đáp án QCM " + q.id);
@@ -53,11 +72,30 @@ for (const a of ANH) if (!maBai.has(a.bai) || !a.tacGia || !a.giayPhep || !/^htt
 /* Lời giải « Đáp án: x. hai nơi… »: viết hoa đầu câu tiếng Việt; công thức tiếng Pháp (« de + le = du ») giữ nguyên. */
 const vietHoa = (s) => s && s.replace(/^(Đáp án: .*?[.?!…]) (?!(?:de|du|des|à|au|aux|en|le|la|les|l'|un|une|je|tu|il|elle|on|nous|vous|ils|elles)[ ,'])(\p{Ll})/u, (_, a, c) => `${a} ${c.toUpperCase()}`);
 
+if (TAI) {
+  const doc = (t) => (fs.existsSync(t) ? Object.fromEntries(fs.readFileSync(t, "utf8").split(/\r?\n/).filter((l) => l.includes("=")).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1).replace(/^["']|["']$/g, "").trim()])) : {});
+  const env = { ...doc(".env"), ...doc(".env.local") }, token = process.env.TTS_ADMIN_TOKEN || env.TTS_ADMIN_TOKEN;
+  if (!token) loi("thiếu TTS_ADMIN_TOKEN");
+  for (const b of BAI) {
+    const bin = fs.readFileSync(tepNghe(b));
+    const giong = async () => { const t = await fetch(`${urlNghe(b)}?t=${Date.now()}`); return t.ok ? Buffer.from(await t.arrayBuffer()).equals(bin) : null; };
+    const co = await giong();
+    if (co === false) loi("kho đã có file KHÁC tên này, không ghi đè: " + b.id);
+    if (co === null) {
+      const t = await (await fetch(`${env.VITE_SUPABASE_URL}/functions/v1/tao-audio`, { method: "POST", headers: { apikey: env.VITE_SUPABASE_ANON_KEY, Authorization: `Bearer ${env.VITE_SUPABASE_ANON_KEY}`, "x-admin-token": token, "Content-Type": "application/json" }, body: JSON.stringify({ taiLen: true, ten: `kb-${b.id}`, base64: bin.toString("base64") }) })).json();
+      if (!t.ok || t.url !== urlNghe(b)) loi(`${b.id}: ${JSON.stringify(t).slice(0, 200)}`);
+      if (!(await giong())) loi("tải lên rồi mà đọc lại không khớp: " + b.id);
+    }
+    console.log(b.id, co ? "đã có" : "đã tải, khớp");
+  }
+  process.exit(0);
+}
+
 const q = (x) => (x == null ? "null" : "'" + String(x).replace(/'/g, "''").replace(/\n/g, "' || chr(10) || '") + "'");
 const j = (x) => (x == null ? "null" : "'" + JSON.stringify(x).replace(/'/g, "''") + "'::jsonb");
-const moc = Date.UTC(2027, 0, 1, 12) + Number(cd) * 1e6;
+const moc = Date.UTC(2027, 0, 1, 12) + (NGHE ? 10 : Number(cd)) * 1e6;
 const ra = [
-  `-- ${so}: Giáo trình DELF A1. « Luyện thêm » Chủ đề ${cd} dạng NHÁP (sinh bởi scripts/nhap/gt_a1_luyen_them.mjs --cd=${cd} --so=${so}). Đừng sửa tay.`,
+  `-- ${so}: Giáo trình DELF A1. ${NGHE ? "« Luyện nghe » chín chủ đề" : `« Luyện thêm » Chủ đề ${cd}`} dạng NHÁP (sinh bởi scripts/nhap/gt_a1_luyen_them.mjs ${NGHE ? "--nghe" : "--cd=" + cd} --so=${so}). Đừng sửa tay.`,
   "-- Học viên chưa thấy. Duyệt và xuất bản ở /admin/duyet-nhap; id cố định nên chạy lại không nhân đôi.",
   "begin;",
 ];
@@ -65,8 +103,8 @@ for (const [i, b] of BAI.entries()) {
   const mo = b.questions.every((x) => TU_DO.includes(x.type));
   if (!mo && b.questions.some((x) => TU_DO.includes(x.type))) loi("bài trộn câu tự do với câu chấm " + b.id);
   const ex = {
-    id: b.id, title: `[NHÁP] ${b.ten}`, level: "A1", skills: [b.ghiAm ? "Production orale" : mo ? "Production écrite" : b.van ? "Lecture" : "Grammaire"],
-    audioUrl: "", imageUrl: "", consigne: b.consigne ? `<p>${b.consigne}</p>` : "", readingText: b.van || "",
+    id: b.id, title: `[NHÁP] ${b.ten}`, level: "A1", skills: [b.audio ? "Écoute" : b.ghiAm ? "Production orale" : mo ? "Production écrite" : b.van ? "Lecture" : "Grammaire"],
+    audioUrl: b.audio ? urlNghe(b) : "", imageUrl: "", consigne: b.consigne ? `<p>${b.consigne}</p>` : "", readingText: b.van || "",
     questions: b.questions.map((x) => (x.explanation ? { ...x, explanation: vietHoa(x.explanation) } : x)),
     usageType: "assignment", targeted: true, assignedTo: ["__nhap__"], assignedClasses: [], assignedExtra: [], createdAt: moc + i * 1000,
     giaoTrinh: { cap: "A1", maBai: b.bai, doiTuong: b.dt || null }, ...(b.ghiAm ? { ghiAm: true } : {}), ...(mo && !CHAM_AI.has(b.id) ? { soMau: true } : {}),
@@ -80,9 +118,10 @@ for (const [i, b] of BAI.entries()) {
   if (qRows.some((x) => /"(answer|answers|accepted|model)"/.test(JSON.stringify(x.payload)))) loi("đáp án lọt vào payload " + b.id);
   ra.push(`insert into public.exercises (${cot.join(", ")}) values (${gt.join(", ")}) on conflict (id) do nothing;`);
   ra.push(`insert into public.questions (id, exercise_id, ord, type, prompt, payload, answer_key, explanation) values\n  ${dong}\non conflict (id) do nothing;`);
+  if (b.loiNghe) ra.push(`insert into public.loi_nghe (exercise_id, loi) values (${q(b.id)}, ${j(b.loiNghe.map(([giong, chu]) => ({ giong, chu })))}) on conflict (exercise_id) do nothing;`);
 }
 ra.push("commit;");
-fs.writeFileSync(`supabase/migrations/${so}_gt_a1_luyen_them_cd${cd}_nhap.sql`, ra.join("\n") + "\n");
+fs.writeFileSync(`supabase/migrations/${so}_gt_a1_luyen_them_${NGHE ? "nghe" : "cd" + cd}_nhap.sql`, ra.join("\n") + "\n");
 
 const bai = {};
 for (const b of BAI) {
@@ -91,7 +130,7 @@ for (const b of BAI) {
 }
 const anh = {};
 for (const { bai: ma, ...a } of ANH) (anh[ma] ||= []).push(a);
-fs.writeFileSync(`src/content/giaoTrinh/a1/luyenThem/cd${cd}.js`, `/* SINH BỞI scripts/nhap/gt_a1_luyen_them.mjs --cd=${cd}. Đừng sửa tay. */
+fs.writeFileSync(`src/content/giaoTrinh/a1/luyenThem/${NGHE ? "nghe" : "cd" + cd}.js`, `/* SINH BỞI scripts/nhap/gt_a1_luyen_them.mjs ${NGHE ? "--nghe" : "--cd=" + cd}. Đừng sửa tay. */
 export default ${JSON.stringify({ bai, anh }, null, 2)};
 `);
 console.error(`${BAI.length} bài, ${BAI.reduce((n, b) => n + b.questions.length, 0)} câu, ${ANH.length} ảnh.`);
