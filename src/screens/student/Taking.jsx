@@ -17,6 +17,7 @@ import { OrdreChip, OrdreBlocks, TableauCompare, ConfirmSubmitModal } from "./an
 import { GhepCap, DienPhieu, AnhLuaChon } from "./dangMoi.jsx";
 import KhungViet from "../practice/KhungViet.jsx";
 import ManDoc, { DeBaiViet, HangChon, luoiChon } from "../practice/ManDoc.jsx";
+import { chiCoDe, cauTrungDe } from "../../shared/deGon.js";
 import AudioBar from "../practice/AudioBar.jsx";
 import RichTextEditor from "../../editor/RichTextEditor.jsx";
 import { BookOpen, GraduationCap, MoreVertical, Pencil, Copy, Trash2, RotateCcw, Image as ImageIcon, X, Phone, Calendar, Target, Briefcase, ChevronLeft, TrendingUp, Clock, CheckCircle, Volume2 } from "lucide-react";
@@ -163,11 +164,15 @@ function Taking({ ex, name, setSubmissions, done, apiGiamKhao = null }) {
     setAnswers((x) => (laBanGhi(x[id]) && x[id].diem !== d ? { ...x, [id]: { ...x[id], diem: Number.isInteger(d) ? d : undefined } } : x));
   }, []);
 
+  /* 22/12 (chủ dự án): mọi bài còn lại (Ngữ pháp, Từ vựng, Dịch…) cũng vào khung này; chỉ có lời đề thì một cột (01/01/2027). */
+  const laDeChung = !ngheChia && !vietChia && !laNoi && !(ex.readingText && exSkills(ex).includes("Lecture"));
+  const deBenTrai = vietChia || laNoi || laDeChung;
+  const deGon = deBenTrai && chiCoDe(ex), motCau = deGon && ex.questions.length === 1, trungDe = deGon && cauTrungDe(ex);
   const questionCards = ex.questions.map((q, i) => {
     const oGo = { value: answers[q.id] || "", disabled: locked, kieuSo: cauKieuSo(q), onChange: (v) => setAnswers({ ...answers, [q.id]: v }),
       nhan: tr(`Câu trả lời cho câu ${i + 1}`, `Réponse à la question ${i + 1}`, `Answer to question ${i + 1}`) };
     return (
-    <DongCau key={q.id} so={i + 1} de={dienTrongCau(q) ? <DeDien q={q} {...oGo} /> : q.prompt} boc={(de) => <div className="mb-3 last:mb-0">{de}</div>}>
+    <DongCau key={q.id} so={i + 1} anSo={motCau} de={trungDe ? null : dienTrongCau(q) ? <DeDien q={q} {...oGo} /> : q.prompt} boc={(de) => <div className="mb-3 last:mb-0">{de}</div>}>
       {q.type === "qcm" ? (
         <div role="radiogroup" className={luoiChon(q)}>
           {q.options.map((o, j) => (
@@ -222,10 +227,6 @@ function Taking({ ex, name, setSubmissions, done, apiGiamKhao = null }) {
     );
   });
 
-  /* 22/12 (chủ dự án): mọi bài còn lại (Ngữ pháp, Từ vựng, Dịch…) cũng vào khung chia đôi, đề bên trái. */
-  const laDeChung = !ngheChia && !vietChia && !laNoi && !(ex.readingText && exSkills(ex).includes("Lecture"));
-  const deBenTrai = vietChia || laNoi || laDeChung;
-
   return (
     <ManDoc ex={ex} luu leon={false} remaining={locked ? null : remaining} daNop={locked}
       /* Nháp tự lưu trễ 1,2 giây: lưu ngay lúc thoát để không mất mấy chữ cuối. */
@@ -237,7 +238,7 @@ function Taking({ ex, name, setSubmissions, done, apiGiamKhao = null }) {
       thanhNghe={ngheChia ? <AudioBar src={ex.audioLuyen || ex.audioUrl} stickyTop={0} /> : null}
       tenTrai={ngheChia ? tr("Lời nghe", "Transcription", "Transcript") : deBenTrai ? tr("Đề bài", "Sujet", "Task") : null}
       tenPhai={vietChia ? tr("Bài làm", "Votre copie", "Your answer") : laNoi ? tr("Bài nói", "À l'oral", "Speaking") : null}
-      anHuongDan={deBenTrai}
+      anHuongDan={deBenTrai} deGon={deGon}
       vaoCauTruoc={laDeChung && !ex.imageUrl && !ex.readingText}
       tungCau={laNoi}
       deTrai={deBenTrai ? <DeBaiViet ex={ex} /> : null}

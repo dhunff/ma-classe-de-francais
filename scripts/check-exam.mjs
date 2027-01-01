@@ -13,6 +13,7 @@ import { EXAM_STRUCTURE, sectionScore, verdict, ghiPhan, gomTheoKyNang, NGUONG_P
 import { readFileSync } from "node:fs";
 import { chanDoan, keHoach7Ngay } from "../src/shared/chanDoanThi.js";
 import { kieuMacDinh, soTuToiThieu, demTuKhung, dongTheoDe, khopO, KHUNG_THEO_CAP } from "../src/shared/khungViet.js";
+import { chiCoDe, cauTrungDe } from "../src/shared/deGon.js";
 import { laPeTrong, nenTuChamPe, soTuTraLoi, laLuotBoDo, thongKeKetQua, nhomKyThi, tieuDeLuot, tomTatTcf, ketLuanDelf, diemTcfTuXemLai, nhanKyThi, leonKetQua } from "../src/shared/ketQuaThi.js";
 
 /* Bỏ chú thích trước khi soi bằng regex. BẮT BUỘC ở đây: chính các ca bên dưới
@@ -649,6 +650,20 @@ t("đầu vào null không làm nổ", gomTheoKyNang(null).length, 0);
   t("khung: thư thân mật A1 không lẫn sang B1 trở lên", ["B1", "B2", "C1"].some((c) => KHUNG_THEO_CAP[c].includes("thu")), false);
   const md = boChuThichJs(readFileSync(new URL("../src/screens/practice/ManDoc.jsx", import.meta.url), "utf8"));
   t("cột trả lời trải hết nửa màn, không còn thẻ bo góc", /ref=\{cauRef\} className="(?![^"]*max-w)/.test(md) && !/const TO_GIAY = "[^"]*rounded/.test(md), true);
+  {
+    const v = (o, n = 1) => ({ consigne: "<p>Écrivez 6 phrases.</p>", questions: Array.from({ length: n }, () => ({ type: "open", prompt: "Écrivez 6  phrases." })), ...o });
+    t("một cột: bài Viết chỉ có đề", chiCoDe(v()), true);
+    t("một cột: đề chỉ in một lần khi câu chép lại đề", cauTrungDe(v()), true);
+    t("một cột: câu khác lời đề thì vẫn in câu", cauTrungDe(v({ questions: [{ type: "open", prompt: "Écrivez ici :" }] })), false);
+    t("chia đôi: có văn bản, ảnh hay audio", [{ readingText: "<p>x</p>" }, { imageUrl: "a.webp" }, { audioUrl: "a.mp3" }].some((o) => chiCoDe(v(o))), false);
+    t("chia đôi: nhiều câu cùng hỏi về đề dài", chiCoDe(v({ consigne: "a".repeat(400) }, 10)), false);
+    t("một cột: đề dài nhưng chỉ một câu viết", chiCoDe(v({ consigne: "a".repeat(400) })), true);
+    t("ManDoc: một cột thì bỏ tab, vạch kéo và cột đề", /motCot \|\| motTrang \|\| deGon \? "hidden"/.test(md) && /motCot \|\| deGon \? cotCau/.test(md), true);
+    for (const f of ["src/PracticeHub.jsx", "src/screens/student/Taking.jsx"]) {
+      const s = boChuThichJs(readFileSync(new URL("../" + f, import.meta.url), "utf8"));
+      t(`${f}: dùng chung luật một cột`, /deGon=\{deGon\}/.test(s) && /chiCoDe\(ex\)/.test(s) && /trungDe \? null/.test(s), true);
+    }
+  }
   t("số từ tối thiểu đọc trong đề", soTuToiThieu("B2", "(250 mots minimum)"), 250);
   t("số từ tối thiểu theo trình độ khi đề không ghi", soTuToiThieu("B1", "Écrivez au maire."), 160);
   t("đếm từ cộng dồn mọi ô khung", demTuKhung(["Madame, Monsieur,", "Je vous écris", "", "Cordialement"]), 6);

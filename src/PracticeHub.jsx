@@ -31,6 +31,7 @@ import { DePhanNoi, DeCauNoi } from "./screens/practice/PhanNoi.jsx";
 import GoiYNoi from "./screens/practice/GoiYNoi.jsx";
 import TaiLieuCau from "./shared/TaiLieuCau.jsx";
 import ManDoc, { HangChon, luoiChon, DeBaiViet } from "./screens/practice/ManDoc.jsx";
+import { chiCoDe, cauTrungDe } from "./shared/deGon.js";
 import MungHoanThanh from "./screens/practice/MungHoanThanh.jsx";
 import DoiDapGiamKhao from "./screens/practice/DoiDapGiamKhao.jsx";
 import { kieuCuaBai } from "../supabase/functions/_shared/giamKhao.js";
@@ -1743,6 +1744,7 @@ export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, cha
 
   /* Bài Nói nhiều phần (Kiểm tra giữa chặng, Bài đo Nói): ManDoc tách phần, ở đây chỉ đổi cách in đề từng câu. */
   const nhieuPhan = laNoiChia && !!tachPhanNoi(ex.questions);
+  const deGon = deBenTrai && !nhieuPhan && chiCoDe(ex), motCau = deGon && ex.questions.length === 1, trungDe = deGon && cauTrungDe(ex);
   const questionCards = ex.questions.map((q, i) => {
     const a = answers[q.id];
     const good = graded && autoQ(q) ? isGood(q) : null;
@@ -1753,8 +1755,8 @@ export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, cha
       nhan: tr(`Câu trả lời cho câu ${i + 1}`, `Réponse à la question ${i + 1}`, `Answer to question ${i + 1}`), onChange: (v) => setAnswers({ ...answers, [q.id]: v }) };
     return (
       /* Gợi ý từng bước (07/12, migration 259; 12/12 nút lên cạnh tiêu đề câu): chỉ câu có gợi ý đã duyệt, khoá khi đã nộp. */
-      <DongCau key={q.id} id={`cau-${q.id}`} data-cau-id={q.id} so={i + 1} anSo={nhieuPhan} dung={good}
-        de={dienTrongCau(q) ? <DeDien q={q} {...oGo} dapAn={dapAnDien} /> : q.chonDe ? boTien(`${ex.bocThe.tien} Choisissez un sujet.`) : nhieuPhan ? <DeCauNoi prompt={q.prompt} /> : q.prompt}
+      <DongCau key={q.id} id={`cau-${q.id}`} data-cau-id={q.id} so={i + 1} anSo={nhieuPhan || motCau} dung={good}
+        de={trungDe ? null : dienTrongCau(q) ? <DeDien q={q} {...oGo} dapAn={dapAnDien} /> : q.chonDe ? boTien(`${ex.bocThe.tien} Choisissez un sujet.`) : nhieuPhan ? <DeCauNoi prompt={q.prompt} /> : q.prompt}
         boc={(de) => (
           <NutGoiY qid={q.id} tong={goiY[q.id]} xem={apiGoiY.xemGoiY} khoa={graded || dangCham} mau={dam}
             onMo={(id) => setDaMoGoiY((x) => new Set(x).add(id))}>{de}</NutGoiY>
@@ -2005,7 +2007,7 @@ export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, cha
       thanhNghe={laNgheChia ? <AudioBar src={ex.audioLuyen || ex.audioUrl} stickyTop={0} nen={mauKn.dai} dam={dam} luyenTap /> : null}
       tenTrai={laNgheChia ? tr("Lời nghe", "Transcription", "Transcript") : deBenTrai ? tr("Đề bài", "Sujet", "Task") : null}
       tenPhai={laVietChia ? tr("Bài làm", "Votre copie", "Your answer") : laNoiChia ? tr("Bài nói", "À l'oral", "Speaking") : null}
-      anHuongDan={deBenTrai}
+      anHuongDan={deBenTrai} deGon={deGon}
       vaoCauTruoc={laDeChung && !ex.imageUrl && !ex.readingText}
       tungCau={laNoiChia}
       deTrai={nhieuPhan ? (p) => (p ? <DePhanNoi ex={ex} {...p} /> : <DeBaiViet ex={ex} dam={dam} />) : deBenTrai ? <DeBaiViet ex={ex} dam={dam} /> : null}
@@ -2015,7 +2017,7 @@ export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, cha
         : null}
       cau={dangGk ? [] : ex.questions.map((q, i) => ({ id: q.id, deGoc: q.prompt, loai: laNoi && q.type === "open" ? "noi" : laVraiFaux(q) ? "vraiFaux" : q.type, xong: xongCau(q), dau: (q.type === "fill" || q.type === "conj") && !cauKieuSo(q), dung: graded && autoQ(q) ? isGood(q) : undefined, node: questionCards[i] }))}
       tenPhan={ex.title}
-      dongDaLam={moiCau.length > 0 ? tr(`Đã làm ${soCauXong} / ${moiCau.length}`, `${soCauXong} / ${moiCau.length} réponses`, `${soCauXong} / ${moiCau.length} answered`) : null}
+      dongDaLam={moiCau.length > 0 && !motCau ? tr(`Đã làm ${soCauXong} / ${moiCau.length}`, `${soCauXong} / ${moiCau.length} réponses`, `${soCauXong} / ${moiCau.length} answered`) : null}
       dauCauHoi={<>
         {theKetQua}
         {mung && graded && <MungHoanThanh nen={mauKn.dai} diem={score} tong={tongDiem} hang={hangTuTiLe(tiLeDiem)} xp={xpLuot?.xp || 0} hetGio={graded === "timeout"} onXong={() => setMung(false)} />}

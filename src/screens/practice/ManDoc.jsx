@@ -153,6 +153,22 @@ export function DeBaiViet({ ex, dam = "var(--mcf-primary)" }) {
   );
 }
 
+/* Đầu tờ bài một cột: tên bài, rồi lời đề. Bài viết một câu (`dinh`) thì lời đề dính ở đầu trang khi cuộn (máy tính). */
+function DauDe({ ex, dam, dinh }) {
+  return (
+    <>
+      <h1 lang="fr" className="m-0 font-display text-2xl font-extrabold leading-tight text-ink sm:text-[28px]" style={{ textWrap: "balance" }}>{ex.title}</h1>
+      {ex.consigne && (
+        <div className={"mb-5 mt-3 border-0 border-b border-solid border-line bg-surface pb-4 pt-2" + (dinh ? " lg:sticky lg:top-0 lg:z-20 lg:max-h-[40vh] lg:overflow-y-auto" : "")}>
+          <p className="m-0 text-sm font-extrabold" style={{ color: dam }}>{tr("Đề bài", "Sujet", "Task")}</p>
+          <div lang="fr" className="mt-1 text-[17px] font-medium leading-[1.75] text-ink sm:text-lg sm:leading-[1.7] [&_p]:m-0 [&_p+p]:mt-2" dangerouslySetInnerHTML={{ __html: ex.consigne }} />
+          <DichDe ex={ex} />
+        </div>
+      )}
+    </>
+  );
+}
+
 export default function ManDoc({
   ex, luu = false, dam = "var(--mcf-primary)", cau = [], remaining = null, daNop = false,
   onThoat, moTaThoat = null, tenPhan, dongDaLam = null, nutPhai = null, dauCauHoi = null, cuoiCauHoi = null, apiBaoLoi = baoLoiBai,
@@ -172,6 +188,8 @@ export default function ManDoc({
      không lưới câu; `tieuDeGiua` thay chữ « Làm bài » giữa thanh trên. `apiBaoLoi={null}` ẩn nút Báo lỗi.
      Không có câu (`cau` rỗng) thì hộp Báo lỗi bỏ ô chọn câu, báo lỗi về cả bài. */
   motTrang = false, tieuDeGiua = null, giuaChan = null,
+  /* `deGon`: bài chỉ có lời đề (chiCoDe), một cột, không tab, không vạch kéo. */
+  deGon = false,
   /* Bài NÓI (17/12, chủ dự án): `tungCau` = mỗi lần MỘT câu (một câu hỏi giám khảo, một lượt nhập vai), có nút
      câu trước / câu tiếp; bài chỉ một câu thì không hiện điều hướng câu nào cả. */
   tungCau = false,
@@ -199,7 +217,7 @@ export default function ManDoc({
   const [moBaoLoi, setMoBaoLoi] = useState(false);
   const [dangHoiThoat, setDangHoiThoat] = useState(false);
   useGiuPhongThi(hoiThoat, () => setDangHoiThoat(true));
-  const [tab, setTab] = useState(thanhNghe || vaoCauTruoc ? "cau" : "van");   // điện thoại: 'van' | 'cau'
+  const [tab, setTab] = useState(thanhNghe || vaoCauTruoc || deGon ? "cau" : "van");   // điện thoại: 'van' | 'cau'
   const [chia, setChia] = useState(() => { const v = Number(docLS("mcf-doc-chia", 50)); return v >= 30 && v <= 70 ? v : 50; });
   const [cauDang, setCauDang] = useState(cau[0]?.id ?? null);
   const [toi, setToi] = useState(() => typeof document !== "undefined" && document.documentElement.classList.contains("mcf-dark-root"));
@@ -402,7 +420,8 @@ export default function ManDoc({
   };
   const deCotTrai = typeof deTrai === "function" ? deTrai(phan ? { phan, phanDang: phanDang.so, cauDang: idDang, onCau: (id) => toiCau(id), onGhiAm: () => setTab("cau") } : null) : deTrai;
   const soTrongPhan = (id) => { const p = phan?.find((x) => x.cau.some((c) => c.id === id)); return p ? [p.so, p.cau.findIndex((c) => c.id === id) + 1] : null; };
-  const coSoCau = cau.length > 0 && !(tungCau && cau.length <= 1);
+  const coSoCau = cau.length > 0 && !((tungCau || deGon) && cau.length <= 1);
+  const motCau = deGon && cau.length === 1;
   const nhom = useMemo(() => {
     const ra = [];
     cau.forEach((c, i) => {
@@ -416,7 +435,7 @@ export default function ManDoc({
   const [hinhLon, setHinhLon] = useState(null);
   const dongHinh = useCallback(() => setHinhLon(null), []);
   const kVan = co.vung === "cau" ? 1 : CO_CHU[co.k];
-  const kCau = co.vung === "van" ? 1 : CO_CHU[co.k];
+  const kCau = co.vung === "van" && !deGon ? 1 : CO_CHU[co.k];
   const laHtml = LA_HTML.test(String(ex.readingText ?? ""));
   /* Bài nhiều tài liệu: mỗi Document một thẻ; câu hỏi đang xem nói « Document N » thì thẻ đó sáng lên. */
   const chiaTL = useMemo(() => (laHtml && !deTrai && !thanhNghe ? chiaTaiLieu(ex.readingText) : null), [ex.readingText, laHtml, deTrai, thanhNghe]);
@@ -493,12 +512,15 @@ export default function ManDoc({
      điều khiển được audio); chỉ phần câu hỏi cuộn bên dưới nó theo tab. */
   const cotCau = (
     <section key="cau" aria-label={tenPhai ?? tr("Câu hỏi", "Questions", "Questions")}
-      className={(tab === "cau" ? "flex flex-1" : thanhNghe ? "flex flex-none" : "hidden") + " min-h-0 min-w-0 flex-col lg:flex" + " bg-surface" + (thanhNghe ? coTruoc : " flex-1")}>
+      className={(tab === "cau" ? "flex flex-1" : thanhNghe ? "flex flex-none" : "hidden") + " min-h-0 min-w-0 flex-col lg:flex" + (deGon ? " bg-surface sm:bg-bg" : " bg-surface") + (thanhNghe ? coTruoc : " flex-1")}>
       {thanhNghe && <div className="shrink-0 px-3 py-3 sm:px-5 lg:px-6 lg:pb-0 lg:pt-5 [&>*]:!mb-0">{thanhNghe}</div>}
       <div ref={cuonCauRef} className={"mcf-scroll min-h-0 flex-1 overflow-y-auto" + (thanhNghe && tab !== "cau" ? " max-lg:hidden" : "")}>
+        <div className={deGon ? "mx-auto min-h-full max-w-4xl bg-surface sm:border-0 sm:border-x sm:border-solid sm:border-line sm:py-4" : ""}>
         <div ref={cauRef} className="px-4 py-5 sm:px-8 lg:px-10" style={{ zoom: kCau }}>
+          {deGon && !daNop && <DauDe ex={ex} dam={dam} dinh={motCau && cau[0].loai === "open"} />}
           {dauCauHoi}
-          {ex.consigne && (!anHuongDan || vaoCauTruoc) && (
+          {deGon && daNop && <DauDe ex={ex} dam={dam} dinh={false} />}
+          {!deGon && ex.consigne && (!anHuongDan || vaoCauTruoc) && (
             <div className={(vaoCauTruoc ? "lg:hidden " : "") + "mb-5 flex items-start gap-3 rounded-2xl border border-solid border-line bg-surface px-4 py-3"}>
               <Lightbulb size={18} className="mt-0.5 shrink-0 text-warn" />
               <div className="min-w-0">
@@ -546,14 +568,14 @@ export default function ManDoc({
             const a = g.cau[0].so, b = g.cau[g.cau.length - 1].so;
             return (
               <section key={`${g.loai}-${a}`} className="mb-6">
-                <div className="mb-2.5 flex flex-wrap items-baseline gap-x-3 gap-y-1 px-1">
+                {!motCau && <div className="mb-2.5 flex flex-wrap items-baseline gap-x-3 gap-y-1 px-1">
                   <h3 className="m-0 text-lg font-extrabold text-ink">
                     {b > a ? tr(`Câu ${a} đến ${b}`, `Questions ${a} à ${b}`, `Questions ${a} to ${b}`) : tr(`Câu ${a}`, `Question ${a}`, `Question ${a}`)}
                   </h3>
                   {nhanLoai[g.loai] && <span className="text-[15px] text-soft">{nhanLoai[g.loai]}</span>}
-                </div>
+                </div>}
                 {!daNop && g.cau.some((c) => c.dau) && <ThanhDau />}
-                <div className={TO_GIAY}>
+                <div className={motCau ? "" : TO_GIAY}>
                   {g.cau.map((c, k) => (
                     <div key={c.id} id={`doc-cau-${c.id}`} data-doc-cau={c.id} className={"scroll-mt-14 " + (k ? "border-0 border-t border-solid border-line" : "")}
                       onFocusCapture={() => setCauDang(c.id)} onPointerDown={() => setCauDang(c.id)}>
@@ -565,6 +587,7 @@ export default function ManDoc({
             );
           })}
           {cuoiCauHoi}
+        </div>
         </div>
       </div>
     </section>
@@ -629,7 +652,7 @@ export default function ManDoc({
                       style={{ fontSize: 12 + i * 2.5 }}>A</button>
                   ))}
                 </div>
-                {!motTrang && <>
+                {!motTrang && !deGon && <>
                 <p className="m-0 mb-2 mt-3 text-xs font-extrabold uppercase tracking-wide text-soft">{tr("Áp dụng cho", "Appliquer à", "Apply to")}</p>
                 <div className="grid grid-cols-3 gap-1 rounded-xl bg-surface2 p-1">
                   {[["van", tr("Văn bản", "Texte", "Text")], ["cau", tr("Câu hỏi", "Questions", "Questions")], ["ca", tr("Cả hai", "Les deux", "Both")]].map(([v, n]) => (
@@ -651,7 +674,7 @@ export default function ManDoc({
       {phan && <ThanhBuocNoi phan={phan} phanDang={phanDang.so} level={ex.level} onChon={sangPhan} />}
 
       {/* ── Tab điện thoại ── Bài nghe: cột câu hỏi (có thanh nghe) đứng trước, lời nghe sau. */}
-      <div className={(motCot || motTrang ? "hidden" : "flex") + " shrink-0 gap-1 border-0 border-b border-solid border-line bg-surface p-1.5 lg:hidden"} role="tablist">
+      <div className={(motCot || motTrang || deGon ? "hidden" : "flex") + " shrink-0 gap-1 border-0 border-b border-solid border-line bg-surface p-1.5 lg:hidden"} role="tablist">
         {(thanhNghe
           ? [["cau", tr("Câu hỏi", "Questions", "Questions")], ["van", tenTrai ?? tr("Lời nghe", "Transcription", "Transcript")]]
           : [["van", tenTrai ?? tr("Văn bản", "Texte", "Text")], ["cau", tenPhai ?? tr("Câu hỏi", "Questions", "Questions")]]).map(([v, n]) => (
@@ -665,7 +688,7 @@ export default function ManDoc({
       {/* ── Thân ── */}
       <div className="relative flex min-h-0 flex-1">
         <div ref={chiaRef} className="flex min-h-0 min-w-0 flex-1 flex-col lg:flex-row" style={{ "--chia": `${chia}%` }}>
-          {motTrang ? cotVan : motCot ? cotCau : thanhNghe ? <>{cotCau}{vach}{cotVan}</> : <>{cotVan}{vach}{cotCau}</>}
+          {motTrang ? cotVan : motCot || deGon ? cotCau : thanhNghe ? <>{cotCau}{vach}{cotVan}</> : <>{cotVan}{vach}{cotCau}</>}
         </div>
 
         {/* ── Bảng ghi chú: cột thứ ba (máy tính), phủ lên trên (điện thoại) ── */}
