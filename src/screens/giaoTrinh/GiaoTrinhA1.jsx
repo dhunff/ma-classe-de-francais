@@ -156,11 +156,24 @@ function PhaoGiay({ tre = 0, so = 22 }) {
   );
 }
 /* Vòng sáng toả ra quanh mục vừa mở. */
-function VongSang({ tre = 0, bo = "rounded-3xl" }) {
+/* `ngang`: thẻ rộng hết hàng, nới theo bề ngang ít hơn kẻo vòng bị mép khung chặng cắt. */
+function VongSang({ tre = 0, bo = "rounded-3xl", ngang = false }) {
   return (
     <motion.span aria-hidden className={`pointer-events-none absolute inset-0 z-20 border-4 border-solid border-primary ${bo}`}
-      initial={{ opacity: 0, scale: 1 }} animate={{ opacity: [0, 0.9, 0], scale: [1, 1.06, 1.12] }}
+      initial={{ opacity: 0, scale: 1 }} animate={{ opacity: [0, 0.9, 0], scaleX: ngang ? [1, 1.01, 1.02] : [1, 1.06, 1.12], scaleY: ngang ? [1, 1.05, 1.1] : [1, 1.06, 1.12] }}
       transition={{ duration: 1.1, delay: tre, repeat: 2, repeatDelay: 0.25 }} />
+  );
+}
+/* Ổ khoá to giữa thẻ ảnh lúc đang mừng: lắc (pha 0) rồi bật mở, bay lên (pha 1). Dùng cho thẻ chủ đề và bài kiểm tra chặng. */
+function OKhoaMung({ pha }) {
+  return (
+    <motion.span aria-hidden className="absolute inset-0 z-10 grid place-items-center bg-black/15" initial={{ opacity: 1 }} animate={{ opacity: pha === 1 ? 0 : 1 }} transition={{ delay: 0.35, duration: 0.3 }}>
+      <motion.span className="grid h-16 w-16 place-items-center rounded-2xl bg-white text-slate-900 shadow-xl"
+        animate={pha === 0 ? { rotate: [0, -14, 14, -10, 10, -4, 0] } : { y: -46, scale: 1.2, rotate: 0 }}
+        transition={pha === 0 ? { duration: 0.7 } : { duration: 0.5, ease: EASE }}>
+        {pha === 0 ? <Lock size={28} /> : <LockOpen size={28} className="text-blue-600" />}
+      </motion.span>
+    </motion.span>
   );
 }
 /* Chạy hiệu ứng khi `bat` chuyển sang true: cuộn tới phần tử, phát âm, trả về pha 0 → 3. */
@@ -196,7 +209,7 @@ function ThongBaoMoKhoa({ ten, loai, onVao, onDong }) {
       {onVao && (
         <button type="button" onClick={() => { onDong(); onVao(); }}
           className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-xl border-0 bg-primary px-3 py-2 font-sans text-sm font-extrabold text-on-primary">
-          {tr("Vào học", "Y aller", "Start")} <ArrowRight size={15} />
+          {loai === "kt" ? tr("Làm bài", "Commencer", "Start") : tr("Vào học", "Y aller", "Start")} <ArrowRight size={15} />
         </button>
       )}
       <button type="button" onClick={onDong} aria-label={tr("Đóng", "Fermer", "Close")}
@@ -316,15 +329,7 @@ function TheChuDe({ x, so, k, onMo, vuaMo }) {
           <AnhChuDe ma={x.cd.ma} className="transition-transform duration-700 ease-out group-hover:scale-[1.06] motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
           <span className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/55 via-40% to-transparent" />
         </span>
-          {vuaMo && pha < 2 && !giam && (
-            <motion.span className="absolute inset-0 z-10 grid place-items-center bg-black/15" initial={{ opacity: 1 }} animate={{ opacity: pha === 1 ? 0 : 1 }} transition={{ delay: 0.35, duration: 0.3 }}>
-              <motion.span className="grid h-16 w-16 place-items-center rounded-2xl bg-white text-ink shadow-xl"
-                animate={pha === 0 ? { rotate: [0, -14, 14, -10, 10, -4, 0] } : { y: -46, scale: 1.2, rotate: 0 }}
-                transition={pha === 0 ? { duration: 0.7 } : { duration: 0.5, ease: EASE }}>
-                {pha === 0 ? <Lock size={28} /> : <LockOpen size={28} className="text-primary" />}
-              </motion.span>
-            </motion.span>
-          )}
+          {vuaMo && pha < 2 && !giam && <OKhoaMung pha={pha} />}
         <span className="flex items-center justify-between p-4">
           <span className="grid h-9 w-9 place-items-center rounded-full border border-solid border-white/50 bg-black/55 text-[15px] font-extrabold tabular-nums backdrop-blur-sm">{so}</span>
           <NhanChuDe tt={pha < 2 ? "khoa" : x.tt} />
@@ -357,7 +362,7 @@ function DongCong({ o, so, chuDe, k = 0, onMo, vuaMo }) {
   const mo = moDuoc(o) && pha >= 2, xong = o.tt === "xong", src = anhCong(so);
   return (
     <div ref={ref} className="relative">
-    {vuaMo && pha < 3 && !giam && <VongSang tre={0.5} />}
+    {vuaMo && pha < 3 && !giam && <VongSang tre={0.5} ngang />}
     {vuaMo && pha >= 1 && pha < 3 && !giam && <PhaoGiay so={16} />}
     <motion.button type="button" onClick={() => onMo(o)} initial={{ opacity: 0, y: 14 }} animate={pha === 2 && !giam ? { opacity: 1, y: [0, -6, 0] } : { opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: pha < 3 ? 0 : 0.06 * k, ease: EASE }}
       whileHover={{ y: -3 }} whileTap={{ scale: 0.99 }}
@@ -367,6 +372,7 @@ function DongCong({ o, so, chuDe, k = 0, onMo, vuaMo }) {
           className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100" />}
         <span className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/55 to-slate-950/10 sm:bg-gradient-to-r sm:from-slate-950/90 sm:via-slate-950/60 sm:to-slate-950/5" />
       </span>
+      {vuaMo && pha < 2 && !giam && <OKhoaMung pha={pha} />}
       <span className="flex items-center justify-between p-4">
         <span className="grid h-9 w-9 place-items-center rounded-full border border-solid border-white/50 bg-black/55">{xong ? <Trophy size={17} /> : mo ? <Flag size={17} /> : <ClipboardCheck size={17} />}</span>
         <NhanChuDe tt={!mo && o.tt !== "sapCo" ? "khoa" : o.tt} />
@@ -375,7 +381,7 @@ function DongCong({ o, so, chuDe, k = 0, onMo, vuaMo }) {
         <span className="min-w-0 flex-1">
           <span className="block text-[26px] font-extrabold leading-[1.08] tracking-[-0.025em] [text-wrap:balance]">{o.bai.ten}</span>
           <span lang="fr" className="mt-1.5 block text-[13px] font-semibold leading-snug text-white/85">{chuDe.join(" · ")}</span>
-          {xong && o.tl != null && <span className="mt-1 block text-[13px] font-bold">{tr(`Điểm ${Math.round(o.tl * 100)}%`, `Score ${Math.round(o.tl * 100)} %`, `Score ${Math.round(o.tl * 100)}%`)}</span>}
+          {mo && xong && o.tl != null && <span className="mt-1 block text-[13px] font-bold">{tr(`Điểm ${Math.round(o.tl * 100)}%`, `Score ${Math.round(o.tl * 100)} %`, `Score ${Math.round(o.tl * 100)}%`)}</span>}
         </span>
         {mo && (
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-slate-900 shadow-md transition-transform duration-300 group-hover:translate-x-1"><ArrowRight size={17} strokeWidth={2.5} /></span>
@@ -754,10 +760,48 @@ const SAC = {
 const sacCua = (bai, mau, i) => (/-tv-/.test(bai.ma) ? SAC.tv[i % 3] : /-np-/.test(bai.ma) ? SAC.np[i % 3] : mau);
 
 const RONG = { 2: "lg:col-span-2", 3: "lg:col-span-3", 6: "lg:col-span-6" };
-/* Thẻ một bài trong lưới. Điện thoại: bìa nằm bên trái; từ sm: bìa ở trên. */
+/* Vòng điểm trên thẻ bài đã xong: cung tròn theo điểm, 100% thì vàng; bài không có điểm thì vòng kín với dấu tích. */
+function VongDiem({ tl }) {
+  const c = 2 * Math.PI * 26, x = tl ?? 1;
+  return (
+    <span className="relative grid h-[60px] w-[60px] shrink-0 place-items-center rounded-full bg-black/20">
+      <svg aria-hidden viewBox="0 0 60 60" className="absolute inset-0 h-full w-full -rotate-90">
+        <circle cx="30" cy="30" r="26" fill="none" stroke="currentColor" strokeWidth="5" className="opacity-25" />
+        <circle cx="30" cy="30" r="26" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeDasharray={`${c * x} ${c}`} className={tl >= 0.995 ? "text-amber-300" : ""} />
+      </svg>
+      {tl != null ? <span className="relative text-[13px] font-extrabold tabular-nums">{Math.round(tl * 100)}%</span>
+        : <><Check size={24} strokeWidth={3.5} className="relative" /><span className="sr-only">{tr("Đã xong", "Terminé", "Done")}</span></>}
+    </span>
+  );
+}
+/* Bài đã xong (01/01/2027, chủ dự án): cả thẻ phủ màu kỹ năng, gọn hơn thẻ chưa học, vòng điểm bên phải. */
+function TheXong({ o, so, lop, onMo }) {
+  const [nhan, Icon, mau] = tagBai(o.bai), [ten] = tachTen(o.bai), chu = chuBia(o.bai);
+  return (
+    <li data-gt-muc={o.bai.ma} className={`min-w-0 ${lop}`}>
+      <button type="button" onClick={() => onMo(o)}
+        className={`group relative isolate flex h-full min-h-[132px] w-full cursor-pointer items-stretch gap-3 overflow-hidden rounded-3xl border-0 bg-gradient-to-br p-4 text-left font-sans text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${sacCua(o.bai, mau, so)}`}>
+        <NenTrangTri />
+        <span className="relative flex min-w-0 flex-1 flex-col">
+          <span className="flex items-center gap-1.5 text-[11px] font-bold text-white/90"><span className="text-xs font-extrabold tabular-nums">{String(so).padStart(2, "0")}</span><Icon size={12} /> {nhan}</span>
+          <span className="mt-auto block pt-3">
+            <span lang="fr" className={`block font-extrabold leading-[1.12] tracking-[-0.02em] [text-wrap:balance] ${chu.length > 24 ? "text-base" : chu.length > 13 ? "text-xl" : "text-2xl"}`}>{chu}</span>
+            <span className="mt-1 block text-[13px] font-semibold leading-snug text-white/90">{ten}</span>
+          </span>
+        </span>
+        <span className="relative flex shrink-0 flex-col items-center justify-between gap-2">
+          <VongDiem tl={o.tl} />
+          <span className="inline-flex items-center gap-1 text-xs font-bold text-white/90">{tr("Ôn lại", "Revoir", "Review")} <ArrowRight size={13} className="transition-transform duration-150 group-hover:translate-x-0.5" /></span>
+        </span>
+      </button>
+    </li>
+  );
+}
+
+/* Thẻ một bài CHƯA xong trong lưới. Điện thoại: bìa nằm bên trái; từ sm: bìa ở trên. */
 function TheBuoc({ o, so, noi, lop, onMo }) {
   const [nhan, Icon, mau] = tagBai(o.bai), [ten] = tachTen(o.bai), chu = chuBia(o.bai);
-  const khoa = o.tt === "khoa", soan = o.tt === "sapCo", xong = o.tt === "xong", dong = khoa || soan;
+  const khoa = o.tt === "khoa", soan = o.tt === "sapCo", dong = khoa || soan;
   return (
     <li data-gt-muc={o.bai.ma} className={`min-w-0 ${lop}`}>
       <button type="button" onClick={() => onMo(o)}
@@ -771,13 +815,12 @@ function TheBuoc({ o, so, noi, lop, onMo }) {
         <span className="flex min-w-0 flex-1 flex-col gap-1 p-3.5 sm:p-4">
           <span className="flex items-center justify-between gap-2 text-[11px] font-bold text-soft">
             <span className="inline-flex items-center gap-1"><Icon size={12} /> {nhan}</span>
-            {xong && <span className="inline-flex items-center gap-1 rounded-full bg-ok-soft px-2 py-0.5 font-extrabold tabular-nums text-ok"><Check size={11} strokeWidth={3.5} />{o.tl != null ? `${Math.round(o.tl * 100)}%` : tr("Đã xong", "Terminé", "Done")}</span>}
             {khoa && <Lock size={13} />}
             {soan && <PenLine size={13} />}
           </span>
           <span className={`block text-[15px] font-extrabold leading-snug ${dong ? "text-soft" : "text-ink"}`}>{ten}</span>
           <span className="mt-auto flex items-center justify-between gap-2 pt-1">
-            {noi ? <span className="text-xs font-bold text-primary">{tr("Bài tiếp theo", "Prochaine leçon", "Next up")}</span> : xong ? <span className="text-xs font-semibold text-soft">{tr("Ôn lại", "Revoir", "Review")}</span> : <NhanBai tt={o.tt} o={o} />}
+            {noi ? <span className="text-xs font-bold text-primary">{tr("Bài tiếp theo", "Prochaine leçon", "Next up")}</span> : <NhanBai tt={o.tt} o={o} />}
             {!dong && <ArrowRight size={16} className="shrink-0 text-soft transition-transform duration-150 group-hover:translate-x-1 group-hover:text-primary" />}
           </span>
         </span>
@@ -935,10 +978,10 @@ function TrangChuDe({ x, sau, doiTuong, onSau, onBack, onMoBai, onMoThe }) {
                     )}
                     <HangTruc tren={t} duoi={bai.every((o) => o.tt === "xong")} className="pb-3 pt-1">
                       <ol className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 sm:gap-4 lg:grid-cols-6">
-                        {bai.map((o, j) => (
-                          <TheBuoc key={o.bai.ma} o={o} so={viTri.get(o.bai.ma) + 1} noi={o === noi} onMo={onMoBai}
-                            lop={`${bai.length % 2 && j === bai.length - 1 ? "sm:col-span-2" : ""} ${RONG[coO(bai.length, j)]}`} />
-                        ))}
+                        {bai.map((o, j) => {
+                          const chung = { o, so: viTri.get(o.bai.ma) + 1, onMo: onMoBai, lop: `${bai.length % 2 && j === bai.length - 1 ? "sm:col-span-2" : ""} ${RONG[coO(bai.length, j)]}` };
+                          return o.tt === "xong" ? <TheXong key={o.bai.ma} {...chung} /> : <TheBuoc key={o.bai.ma} {...chung} noi={o === noi} />;
+                        })}
                       </ol>
                     </HangTruc>
                     {/* Sau cụm từ vựng CUỐI: hết phần từ vựng thì ôn lại, rồi mới sang ngữ pháp. */}

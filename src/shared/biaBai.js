@@ -20,7 +20,9 @@ export function tachTen(bai) {
   const m = /-np-/.test(bai.ma) && /^(.*\S)\s*\(([^()]+)\)$/.exec(bai.ten);
   return m ? [m[1], m[2]] : [bai.ten, null];
 }
-export function chuBia(bai) {
+/* Đuôi « -er » không được xuống dòng giữa gạch nối và chữ: chèn ký tự dính (U+2060). */
+export const chuBia = (bai) => layChu(bai).replace(/(^|\s)-(?=\S)/g, "$1-\u2060");
+function layChu(bai) {
   if (RIENG[bai.ma]) return RIENG[bai.ma];
   const phap = tachTen(bai)[1];
   if (phap) return phap;

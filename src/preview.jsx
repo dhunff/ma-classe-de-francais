@@ -1962,7 +1962,7 @@ function GiaoTrinhThu() {
     xepLop: { hocVien: { doi_tuong: dt, bat_dau_tu: null }, daDoc: new Set(p0.slice(0, 7)), tuDanhGia: {} },
     dang: { hocVien: { doi_tuong: dt, bat_dau_tu: toiKhoi ? "khoi" : "a1-cd1" }, daDoc: new Set([...p0, "a1-cd1-khoi-dong", ...(moHet ? gt.chang[0].chuDe[0].bai.map((b) => b.ma) : []), ...(xongHet ? gt.chang.flatMap((ch) => ch.chuDe.flatMap((c) => c.bai.map((b) => b.ma))) : [])]), tuDanhGia: {} },
   }[kieu];
-  const hist = kieu === "dang" ? { "gt-xl": { best: 14, max: 40, tries: 1, at: 1 }, "gt-chao-1": { best: 8, max: 10, tries: 1, at: 2 }, ...(moHet ? { "gt-chao-2": { best: 9, max: 10, tries: 1, at: 3 }, "gt-kt1": { best: 17, max: 20, tries: 1, at: 4 } } : {}) } : {};
+  const hist = kieu === "dang" ? { "gt-xl": { best: 14, max: 40, tries: 1, at: 1 }, "gt-chao-1": { best: 8, max: 10, tries: 1, at: 2 }, ...(moHet ? { "gt-chao-2": { best: 9, max: 10, tries: 1, at: 3 }, "gt-kt1": { best: 20, max: 20, tries: 1, at: 4 } } : {}) } : {};
   /* « Xong cả giáo trình » tính cả bài kiểm tra chặng; ?cong=1 thì chỉ qua cổng Chặng 1 (xem đường nối « đã xong »). */
   const ktCh = xongHet ? gt.chang.slice(0, Number(THAM_XT.get("cong") ?? 9)).flatMap((ch) => Object.values(ch.kiemTra?.baiTap || {}).flat()) : [];
   for (const id of ktCh) hist[id] = { best: 18, max: 20, tries: 1, at: 5 };
