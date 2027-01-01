@@ -2,7 +2,8 @@
 /* check:giaotrinh (08/12/2026): khung Giáo trình DELF A1 + luật tiến trình (shared/tienTrinhGiaoTrinh.js)
  * + vài bất biến của màn hình. Lỗi đáng sợ nhất vẫn là NGÕ CỤT, và thứ hai là VIP vượt cổng. */
 import fs from "node:fs";
-import { ANH_CHU_DE, anhChuDe } from "../src/content/giaoTrinh/anhChuDe.js";
+import { ANH_CHU_DE, ANH_CONG, anhChuDe, anhCong } from "../src/content/giaoTrinh/anhChuDe.js";
+import { chuBia, coChuViet, coO, tachTen } from "../src/shared/biaBai.js";
 import { chuoiDoc } from "../src/shared/chuoiDoc.js";
 import { locKhoiTheoBan } from "../src/shared/locBan.js";
 import { GIAO_TRINH_A1, moiBai, MO_GIAO_TRINH_A1 } from "../src/content/giaoTrinh/a1/index.js";
@@ -286,6 +287,9 @@ const tepAnh = (ma) => `public${anhChuDe(ma)}`;
 ca("mỗi chủ đề có ảnh, ghi tên trang gốc", MA_CD.every((ma) => /^[a-z0-9-]{5,}$/.test(ANH_CHU_DE[ma]?.goc || "") && ANH_CHU_DE[ma].alt));
 ca("tệp ảnh chủ đề là webp thật, không quá 150 KB", MA_CD.every((ma) => fs.existsSync(tepAnh(ma)) && fs.readFileSync(tepAnh(ma)).subarray(8, 12).toString() === "WEBP" && fs.statSync(tepAnh(ma)).size < 150 * 1024));
 ca("không hai chủ đề nào dùng chung ảnh", new Set(MA_CD.map((ma) => ANH_CHU_DE[ma]?.goc)).size === MA_CD.length);
+ca("bài kiểm tra giữa chặng 1, 2, 3 có ảnh webp nhẹ, có nguồn", [1, 2, 3].every((n) => { const t = `public${anhCong(n)}`; return ANH_CONG[n].goc && ANH_CONG[n].alt && fs.existsSync(t) && fs.readFileSync(t).subarray(8, 12).toString() === "WEBP" && fs.statSync(t).size < 150 * 1024; }));
+ca("thẻ bài học: chữ bìa là tiếng Pháp, có ở mọi bài, không dài quá", (await Promise.all(["a1", "a2", "b1"].map((c) => import(`../src/content/giaoTrinh/${c}/index.js`)))).map((m) => Object.values(m).find((v) => v?.chang)).every((g) => g.chang.flatMap((c) => c.chuDe).flatMap((c) => c.bai || []).every((b) => { const s = chuBia(b); return s && s !== "Les mots" && s !== "En route !" && !coChuViet(s) && s.length <= 60 && tachTen(b)[0]; })));
+ca("lưới bài học: hàng cuối luôn đầy, không hở ô", Array.from({ length: 20 }, (_, i) => i + 1).every((n) => { let t = 0; for (let i = 0; i < n; i++) { t += coO(n, i); if (t > 6) return false; if (t === 6) t = 0; } return t === 0; }));
 ca("thẻ chủ đề dựng ảnh thật", /function TheChuDe[\s\S]{0,3500}<AnhChuDe ma=\{x\.cd\.ma\}/.test(src));
 
 /* ── Chuỗi đọc (12/12): giọng fr-FR không đọc lặp chữ số + chữ, không đọc ký hiệu, không đọc tiếng Việt ── */

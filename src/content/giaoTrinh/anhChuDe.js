@@ -31,4 +31,11 @@ export const ANH_CHU_DE = {
   "b1-cd8": { goc: "person-walking-bike-on-sidewalk", alt: "một người dắt xe đạp trên phố" },
   "b1-cd9": { goc: "couple-walking-through-graffiti-alley", alt: "con hẻm có tranh tường" },
 };
+/* Ảnh nền của bài kiểm tra giữa chặng 1, 2, 3 (dùng chung mọi trình độ): leo dần lên tới đỉnh. */
+export const ANH_CONG = {
+  1: { goc: "climber-repelling-a-mountain", alt: "một người đang leo núi" },
+  2: { goc: "hiker-climbing-mountains", alt: "một người đứng trên mỏm đá nhìn thung lũng" },
+  3: { goc: "spain-mountains", alt: "toàn cảnh núi nhìn từ trên đỉnh" },
+};
+export const anhCong = (so) => (ANH_CONG[so] ? `/images/chu-de/cong-${so}.webp` : null);
 export const anhChuDe = (ma) => (ANH_CHU_DE[ma] ? `/images/chu-de/${ma}.webp` : null);
