@@ -114,7 +114,7 @@ export const KHOI_KB_NGHE = {
     doan("<h3>Còn sai thì ôn lại</h3><ul><li>Ở nhà hàng, ở chợ: <strong>Chủ đề 4</strong>.</li><li>Nơi chốn trong thành phố: <strong>Chủ đề 5</strong>.</li><li>Cửa hàng quần áo, hiệu thuốc, bác sĩ: <strong>Chủ đề 8</strong>, có hai bài ghép hình bằng chữ để tập trước khi nghe.</li></ul>"),
   ],
   "a1-kb-nghe-do": [
-    doan("<p>Bài đo này là một phần Nghe trọn vẹn như trong đề DELF A1: <strong>bốn tài liệu, 20 phút, 25 điểm</strong>. Nên làm sau bốn bài học Nghe, ở nơi yên tĩnh, có tai nghe thì tốt.</p>"),
+    doan("<p>Bài kiểm tra này là một phần Nghe trọn vẹn như trong đề DELF A1: <strong>bốn tài liệu, 20 phút, 25 điểm</strong>. Nên làm sau bốn bài học Nghe, ở nơi yên tĩnh, có tai nghe thì tốt.</p>"),
     doan("<h3>Làm như trong phòng thi</h3><ol><li><strong>Bấm nghe một lần rồi để chạy đến hết.</strong> File âm thanh chạy khoảng 13 phút, đã có sẵn hai lượt nghe và thời gian đọc câu hỏi; phần còn lại để bạn xem lại bài.</li><li><strong>Đừng tua lại:</strong> trong phòng thi không làm được việc đó.</li><li><strong>Trong lúc im lặng,</strong> đọc câu hỏi của tài liệu tiếp theo.</li><li><strong>Câu trả lời ngắn</strong> chỉ cần thông tin: một ngày, một giờ, một giá.</li></ol>"),
     bang(["Tài liệu", "Điểm", "Sai nhiều thì học lại"], [
       ["1. Thông báo nơi công cộng", "4", "Nghe bài 2: thông báo nơi công cộng"],

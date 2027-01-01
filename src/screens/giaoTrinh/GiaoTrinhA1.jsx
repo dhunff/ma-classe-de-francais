@@ -1101,7 +1101,7 @@ function TrangKhoi({ k, goiY = null, onBack, onMoBai, onOnKyNang }) {
     <div className="grid gap-4">
       <button type="button" onClick={onBack} className={`${nutPhu} justify-self-start`}><ChevronLeft size={17} /> {tr("Giáo trình", "Parcours", "Course")}</button>
       <DaiDauTrang kieu="gt_cd9" gon cam={null} nhan={k.ten} tieuDe={tenVi(k)}>
-        <p className="m-0 max-w-xl text-sm font-semibold">{tr(`Luyện theo từng dạng bài của đề DELF ${cap}. Bạn chọn kỹ năng nào trước cũng được; học xong các bài của một kỹ năng thì làm bài đo.`,
+        <p className="m-0 max-w-xl text-sm font-semibold">{tr(`Luyện theo từng dạng bài của đề DELF ${cap}. Bạn chọn kỹ năng nào trước cũng được; học xong các bài của một kỹ năng thì làm bài kiểm tra.`,
           `Entraînez-vous par type d'exercice du DELF ${cap}. Commencez par la compétence de votre choix, puis mesurez-vous.`, `Practise each DELF ${cap} task type. Start with any skill, then take its timed test.`)}</p>
       </DaiDauTrang>
       {k.tt !== "mo" && (

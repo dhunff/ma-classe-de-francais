@@ -159,7 +159,7 @@ export const KHOI_KB_DOC = {
   ],
 
   "a2-kb-doc-do": [
-    doan("<p>Bài đo là một phần Đọc trọn vẹn như trong đề DELF A2: <strong>bốn tài liệu, 30 phút, 25 điểm</strong>. Nên làm sau bốn bài học Đọc, làm một mạch, không tra từ điển.</p>"),
+    doan("<p>Bài kiểm tra này là một phần Đọc trọn vẹn như trong đề DELF A2: <strong>bốn tài liệu, 30 phút, 25 điểm</strong>. Nên làm sau bốn bài học Đọc, làm một mạch, không tra từ điển.</p>"),
     luuY("Chia thời gian", "Tài liệu 1: 6 phút • Tài liệu 2: 7 phút • Tài liệu 3: 7 phút • Tài liệu 4: 9 phút • 1 phút cuối để xem có câu nào bỏ trống không."),
     traCuu(["Tài liệu", "Điểm", "Sai nhiều thì học lại"], [
       ["Document 1: tin rao và tám người", "6", "Khối B: Đọc bài 1: ghép người với thông tin"],

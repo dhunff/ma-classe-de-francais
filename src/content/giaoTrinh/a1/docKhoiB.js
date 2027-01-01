@@ -95,7 +95,7 @@ export const KHOI_KB = {
     doan("<h3>Còn sai thì ôn lại</h3><ul><li>Sai câu về việc đã qua, việc sắp tới: <strong>Chủ đề 9</strong>.</li><li>Sai câu về thông tin cá nhân, chép tên, địa chỉ: <strong>Chủ đề 1</strong>.</li></ul>"),
   ],
   "a1-kb-doc-do": [
-    doan("<p>Bài đo này là một phần Đọc trọn vẹn như trong đề DELF A1: <strong>bốn tài liệu, 30 phút, 25 điểm</strong>. Nên làm sau bốn bài học Đọc, một mạch, không tra từ điển.</p><p>Chia thời gian: khoảng 7 phút cho mỗi tài liệu, 2 phút cuối để kiểm tra xem có câu nào bỏ trống không.</p>"),
+    doan("<p>Bài kiểm tra này là một phần Đọc trọn vẹn như trong đề DELF A1: <strong>bốn tài liệu, 30 phút, 25 điểm</strong>. Nên làm sau bốn bài học Đọc, một mạch, không tra từ điển.</p><p>Chia thời gian: khoảng 7 phút cho mỗi tài liệu, 2 phút cuối để kiểm tra xem có câu nào bỏ trống không.</p>"),
     bang(["Tài liệu", "Điểm", "Sai nhiều thì học lại"], [
       ["Document 1: email", "6", "Đọc bài 1: email, tin nhắn"],
       ["Document 2: chỉ đường và bản đồ", "6", "Đọc bài 2: chỉ đường, bản đồ"],

@@ -162,7 +162,7 @@ export const KHOI_KB_VIET = {
   ],
 
   "a2-kb-viet-do": [
-    doan("<p>Bài đo là một phần Viết trọn vẹn như trong đề DELF A2: <strong>hai bài, 45 phút, 25 điểm</strong>. Nên làm sau bốn bài học Viết, làm một mạch, không tra từ điển.</p>"),
+    doan("<p>Bài kiểm tra này là một phần Viết trọn vẹn như trong đề DELF A2: <strong>hai bài, 45 phút, 25 điểm</strong>. Nên làm sau bốn bài học Viết, làm một mạch, không tra từ điển.</p>"),
     luuY("Chia thời gian", "Bài 1: 20 phút • Bài 2: 20 phút • 5 phút cuối: đọc soát 4 lượt (đủ việc, động từ, giống và số, người đọc)."),
     doan("<h3>Tự chấm bài của bạn</h3><p>Phần Viết không có đáp án duy nhất. Nộp xong, hãy chấm <strong>từng bài một</strong> theo thang chính thức (France Éducation international, 2022): <strong>5 tiêu chí × 2,5 = 12,5 điểm mỗi bài</strong>. Mỗi tiêu chí chỉ có bốn mức <strong>0 ; 0,5 ; 1,5 ; 2,5</strong>, không cho điểm ở giữa.</p><p><strong>Đếm từ trước khi chấm:</strong> bài nào có <strong>29 từ trở xuống thì bài đó 0 điểm</strong>.</p>"),
     traCuu(["Tiêu chí, tối đa 2,5 điểm", "Tự hỏi"], [
@@ -181,8 +181,8 @@ export const KHOI_KB_VIET = {
     traCuu(["Kết quả", "Sai nhiều thì học lại"], [
       ["Bài 1 kể lộn xộn, sai thì", "Khối B: Viết bài 1: kể một sự kiện"],
       ["Bài 1 chỉ kể, không có cảm nhận", "Khối B: Viết bài 1: nêu cảm nhận và lý do"],
-      ["Bài 2 thiếu việc, lẫn tu và vous", "Khối B: Viết bài 2: trả lời thư, đủ từng việc"],
-      ["Nhiều lỗi động từ, giống, số", "Khối B: Sửa bài trước khi nộp"],
+      ["Bài 2 thiếu việc, lẫn tu và vous", "Khối B: Viết bài 2: trả lời thư, tin nhắn"],
+      ["Nhiều lỗi động từ, giống, số", "Khối B: Tự sửa lỗi bài viết trước khi nộp"],
     ]),
     traCuu(["Tổng hai bài", "Nên làm gì"], [
       ["Dưới 5/25", "Dưới mức tối thiểu của một kỹ năng DELF: học lại cả bốn bài Viết rồi đo lại"],

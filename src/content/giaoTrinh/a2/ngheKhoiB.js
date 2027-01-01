@@ -157,7 +157,7 @@ export const KHOI_KB_NGHE = {
   ],
 
   "a2-kb-nghe-do": [
-    doan("<p>Bài đo là một bài Nghe trọn vẹn như trong đề DELF A2: <strong>bốn bài, 25 điểm</strong>. Nên làm sau bốn bài học Nghe, ở nơi yên tĩnh, có tai nghe.</p>"),
+    doan("<p>Bài kiểm tra này là một bài Nghe trọn vẹn như trong đề DELF A2: <strong>bốn bài, 25 điểm</strong>. Nên làm sau bốn bài học Nghe, ở nơi yên tĩnh, có tai nghe.</p>"),
     luuY("Bấm nghe một lần rồi để chạy đến hết", "Trong file đã có tiếng chuông, giờ đọc câu hỏi, hai lần nghe và giờ trả lời. Đừng dừng, đừng tua lại: phòng thi không cho làm vậy."),
     doan("<h3>Trước khi bấm</h3><ol><li><strong>Thử âm lượng</strong> bằng một bài nghe khác.</li><li><strong>Lấy giấy nháp</strong> để ghi giờ, ngày, giá.</li><li><strong>Khoảng lặng đầu mỗi bài:</strong> đọc câu hỏi, gạch từ hỏi.</li><li><strong>Khoảng lặng giữa hai lần nghe:</strong> chọn câu chắc, đánh dấu câu còn phân vân.</li></ol>"),
     traCuu(["Bài", "Điểm trong đề thi"], [
@@ -169,10 +169,10 @@ export const KHOI_KB_NGHE = {
     doan("<p>Trên web, mỗi câu và mỗi hội thoại được tính bằng nhau, nên hãy đọc kết quả theo <strong>phần trăm</strong>.</p>"),
     doan("<h3>Sai ở đâu, ôn ở đó</h3><p>Nộp bài xong, xem lại lời giải của từng câu sai rồi tra bảng.</p>"),
     traCuu(["Sai từ 3 câu ở", "Học lại"], [
-      ["Bài 1", "Khối B: Nghe bài 1: thông báo, điều thay đổi"],
+      ["Bài 1", "Khối B: Nghe bài 1: thông báo nơi công cộng"],
       ["Bài 2", "Khối B: Nghe bài 2: tin nhắn thoại, bản tin ngắn"],
-      ["Bài 3", "Khối B: Nghe bài 3: theo lời hai người"],
-      ["Bài 4 (từ 2 hội thoại)", "Khối B: Nghe bài 4: loại hai tình huống thừa"],
+      ["Bài 3", "Khối B: Nghe bài 3: phỏng vấn trên radio"],
+      ["Bài 4 (từ 2 hội thoại)", "Khối B: Nghe bài 4: ghép hội thoại với tình huống"],
     ]),
     traCuu(["Kết quả", "Nên làm gì"], [
       ["Dưới 20 %", "Dưới mức tối thiểu của một kỹ năng DELF: học lại cả bốn bài Nghe rồi đo lại"],

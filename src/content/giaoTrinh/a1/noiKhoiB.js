@@ -119,7 +119,7 @@ export const KHOI_KB_NOI = {
     doan("<h3>Còn sai thì ôn lại</h3><p>Mỗi chủ đề từ 1 đến 9 có bài phát âm riêng. Mở lại bài có âm bạn còn nhầm, rồi quay về ghi âm lần nữa.</p>"),
   ],
   "a1-kb-noi-do": [
-    doan("<p>Bài đo này là một bài Nói trọn vẹn như trong đề DELF A1: <strong>ba phần, 5 đến 7 phút, 25 điểm</strong>. Nên làm sau bốn bài học Nói, ở nơi yên tĩnh.</p>"),
+    doan("<p>Bài kiểm tra này là một bài Nói trọn vẹn như trong đề DELF A1: <strong>ba phần, 5 đến 7 phút, 25 điểm</strong>. Nên làm sau bốn bài học Nói, ở nơi yên tĩnh.</p>"),
     doan("<h3>Làm như trong phòng thi</h3><ol><li><strong>Mở bài và đọc phần 2, phần 3.</strong> Tự đặt đồng hồ 10 phút để chuẩn bị, chỉ ghi từ khoá.</li><li><strong>Phần 1:</strong> đọc câu hỏi rồi trả lời ngay, không chuẩn bị.</li><li><strong>Phần 2:</strong> mỗi thẻ một câu hỏi. Mỗi lần làm lại, bạn nhận sáu thẻ khác.</li><li><strong>Phần 3:</strong> đọc lời giám khảo rồi đáp lại trong vai khách.</li></ol><p>Mỗi câu chỉ nên ghi âm một lần, vì trong phòng thi không có lần hai.</p>"),
     doan("<h3>Chấm bài của bạn</h3><p>Nộp xong, câu mẫu hiện ra dưới từng câu. Nghe lại bản ghi của bạn và tự chấm bằng bảng này, hoặc nhờ giáo viên. Tài khoản VIP được AI nhận xét từng bản ghi.</p>"),
     bang(["Tiêu chí", "Các mức điểm", "Tự hỏi"], [
@@ -131,10 +131,10 @@ export const KHOI_KB_NOI = {
       ["Phát âm", "0 / 1 / 2,5 / 4", "Người chưa đọc đề nghe có hiểu không?"],
     ]),
     bang(["Kết quả", "Nên làm gì"], [
-      ["Phần 1 dưới 2,5", "Học lại Nói bài 1: trả lời về bản thân"],
-      ["Phần 2 dưới 2,5", "Học lại Nói bài 2: đặt câu hỏi từ thẻ"],
-      ["Phần 3 dưới 2,5", "Học lại Nói bài 3: đóng vai mua bán"],
-      ["Phát âm dưới 2,5", "Học lại Nói bài 4: nói rõ để được hiểu"],
+      ["Phần 1 dưới 2,5", "Học lại Nói phần 1: trả lời câu hỏi về bản thân"],
+      ["Phần 2 dưới 2,5", "Học lại Nói phần 2: đặt câu hỏi từ thẻ"],
+      ["Phần 3 dưới 2,5", "Học lại Nói phần 3: đóng vai mua bán"],
+      ["Phát âm dưới 2,5", "Học lại bài « Phát âm: on và en, u và ou, phụ âm cuối, nối âm »"],
       ["Tổng dưới 5/25", "Dưới mức tối thiểu của một kỹ năng DELF: học lại cả bốn bài rồi đo lại"],
     ]),
   ],

@@ -121,7 +121,7 @@ export const KHOI_KB_VIET = {
     doan("<h3>Còn sai thì ôn lại</h3><ul><li>Sai giống của tính từ, mon và ma: <strong>Chủ đề 2</strong>.</li><li>Sai lượng: beaucoup de, un peu de: <strong>Chủ đề 4</strong>.</li><li>Sai passé composé, futur proche: <strong>Chủ đề 9</strong>.</li></ul>"),
   ],
   "a1-kb-viet-do": [
-    doan("<p>Bài đo này là một phần Viết trọn vẹn như trong đề DELF A1: <strong>một phiếu và một tin nhắn, 30 phút, 25 điểm</strong>. Nên làm sau bốn bài học Viết, một mạch, không tra từ điển.</p><p>Chia thời gian: 8 phút cho phiếu, 17 phút cho tin nhắn, 5 phút cuối để đọc lại.</p>"),
+    doan("<p>Bài kiểm tra này là một phần Viết trọn vẹn như trong đề DELF A1: <strong>một phiếu và một tin nhắn, 30 phút, 25 điểm</strong>. Nên làm sau bốn bài học Viết, một mạch, không tra từ điển.</p><p>Chia thời gian: 8 phút cho phiếu, 17 phút cho tin nhắn, 5 phút cuối để đọc lại.</p>"),
     doan("<h3>Chấm bài của bạn</h3><p>Phần Viết không có đáp án duy nhất nên máy không cho điểm cả bài. Nộp xong, bạn tự chấm bằng bảng dưới đây hoặc nhờ giáo viên. Tài khoản VIP được AI chấm và sửa tin nhắn ngay sau khi nộp.</p>"),
     bang(["Phần", "Điểm", "Tự hỏi"], [
       ["Phiếu", "10", "Mỗi ô đúng loại thông tin được 1 điểm; ô trống 0 điểm"],
@@ -134,9 +134,9 @@ export const KHOI_KB_VIET = {
     doan("<p>Mỗi tiêu chí của tin nhắn chỉ có bốn mức: 0, 0,5, 2 hoặc 3.</p>"),
     bang(["Kết quả", "Nên làm gì"], [
       ["Phiếu dưới 8/10", "Học lại Viết bài 1: điền phiếu"],
-      ["Tin nhắn thiếu ý hoặc chưa đủ 40 từ", "Học lại Viết bài 2: đủ ý, đủ 40 từ"],
-      ["Đủ ý nhưng bí câu", "Học lại Viết bài 3: giới thiệu, tả, kể"],
-      ["Nhiều lỗi động từ, giống, số", "Học lại Viết bài 4: sửa bài trước khi nộp"],
+      ["Tin nhắn thiếu ý hoặc chưa đủ 40 từ", "Học lại Viết bài 2: tin nhắn ít nhất 40 từ"],
+      ["Đủ ý nhưng bí câu", "Học lại Viết bài 2: mẫu câu giới thiệu, tả và kể"],
+      ["Nhiều lỗi động từ, giống, số", "Học lại bài « Tự sửa lỗi bài viết trước khi nộp »"],
       ["Tổng dưới 5/25", "Dưới mức tối thiểu của một kỹ năng DELF: học lại cả bốn bài rồi đo lại"],
     ]),
   ],
