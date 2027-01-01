@@ -29,7 +29,7 @@ ca("máy chủ kiểm tên ở cả hai đường", [chot, cap].every((s) => /no
 const doc = (f) => fs.readFileSync(new URL(`../src/screens/giaoTrinh/${f}.jsx`, import.meta.url), "utf8");
 ca("chứng nhận chỉ tải được khi đã chốt tên", /disabled=\{du && !q\.daChot\}/.test(doc("PhieuTongKet")) && /disabled=\{!q\.daChot\}/.test(doc("ChungNhanA1")));
 ca("tên chưa chốt không lên tờ giấy", /tenIn: tt === "chot" \? ten : ""/.test(doc("TenChungNhan")));
-ca("tự đánh giá: không còn « Đã lưu », vẫn báo khi lưu hỏng", !/Đã lưu/.test(doc("KhoiGiaoTrinh")) && /Chưa lưu được/.test(doc("KhoiGiaoTrinh")));
+ca("tự đánh giá: không còn « Đã lưu », vẫn báo khi lưu hỏng", !/Đã lưu/.test(doc("HopTuDanhGia")) && /Chưa lưu được/.test(doc("HopTuDanhGia")));
 
 console.log(`check:tenchungnhan: ${dat} đạt, ${hong} hỏng`);
 process.exit(hong ? 1 : 0);

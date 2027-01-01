@@ -356,7 +356,7 @@ body {
   @page phieu { size: A4 portrait; margin: 0; }
   .mcf-in-phieu { position: static !important; display: block !important; background: none !important; padding: 0 !important; overflow: visible !important; }
   .mcf-phieu-nut { display: none !important; }
-  .mcf-phieu-khung { max-width: none !important; }
+  .mcf-phieu-khung { display: block !important; max-width: none !important; }
   .mcf-phieu-giay { zoom: 1 !important; display: block; }
   .mcf-pk-trang { box-shadow: none; border-radius: 0; break-after: page; }
   .mcf-pk-trang:last-child { break-after: auto; }

@@ -3,13 +3,15 @@ import { createPortal } from "react-dom";
 import { Download, X, Award, Lock } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { capCuaMa } from "./capGT.js";
+import { NoiDungGT } from "./KhoiGiaoTrinh.jsx";
 import { OTenChungNhan, useTenChungNhan } from "./TenChungNhan.jsx";
 
 /* Phiếu tổng kết in thành PDF (10/12/2026, chủ dự án: « phiếu này cho học sinh, làm bản pdf đẹp, có chứng
- * nhận hoàn thành đầy đủ »). Nút ở bài « Phiếu tổng kết » của mỗi chủ đề Giáo trình A1.
+ * nhận hoàn thành đầy đủ »). Mở từ thẻ công cụ ở trạm đích của mỗi chủ đề (01/01/2027,
+ * không còn là một bài học). « Xem nhanh » đọc trên màn hình, bấm nghe được; « Bản in » là tờ A4 của tệp PDF.
  *
  * Trang 1: các mục của khối `tomTat` (ví dụ tiếng Pháp + giải thích, bảng chia động từ, ghi chú), mỗi mục một thẻ.
- * Trang 2: chứng nhận có tên học sinh, CHỈ khi mọi bài của chủ đề (trừ chính phiếu này và bài đang soạn)
+ * Trang 2: chứng nhận có tên học sinh, CHỈ khi mọi bài của chủ đề (trừ bài đang soạn)
  * đã xong. Chưa đủ thì khung xem trước nói còn những bài nào, không in trang chứng nhận.
  *
  * Tải PDF = `window.print()` (« Lưu dưới dạng PDF » của trình duyệt), không thêm thư viện. Khi in chỉ còn
@@ -97,12 +99,13 @@ function TrangChungNhan({ soCd, cd, ten, ngay, dsBai }) {
   );
 }
 
-export default function PhieuTongKet({ soCd, chuDe, bai, khoi, onDong, thu = false }) {
+export default function PhieuTongKet({ soCd, chuDe, khoi, onDong, thu = false }) {
+  const [banIn, setBanIn] = useState(false);
   const q = useTenChungNhan(chuDe.cd.ma, thu);
   const ten = q.tenIn;
-  const conLai = chuDe.bai.filter((o) => o !== bai && o.tt !== "sapCo" && o.tt !== "xong");
+  const conLai = chuDe.bai.filter((o) => o.tt !== "sapCo" && o.tt !== "xong");
   const du = conLai.length === 0;
-  const dsBai = chuDe.bai.filter((o) => o !== bai && o.tt === "xong").map((o) => o.bai);
+  const dsBai = chuDe.bai.filter((o) => o.tt === "xong").map((o) => o.bai);
   const ngay = new Date().toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
 
   /* Xem trước: co tờ A4 cho vừa khung (zoom), khi in thì về cỡ thật (base.css). */
@@ -110,7 +113,7 @@ export default function PhieuTongKet({ soCd, chuDe, bai, khoi, onDong, thu = fal
   const [zoom, setZoom] = useState(0.6);
   useLayoutEffect(() => {
     const el = khungRef.current; if (!el) return undefined;
-    const tinh = () => setZoom(Math.min(1, (el.clientWidth - 2) / RONG_A4));
+    const tinh = () => el.clientWidth && setZoom(Math.min(1, (el.clientWidth - 2) / RONG_A4));
     tinh();
     const ro = new ResizeObserver(tinh); ro.observe(el);
     return () => ro.disconnect();
@@ -137,7 +140,7 @@ export default function PhieuTongKet({ soCd, chuDe, bai, khoi, onDong, thu = fal
       <div className="mcf-phieu-nut w-full max-w-3xl rounded-3xl bg-surface p-4 shadow-xl">
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
-            <p className="m-0 text-base font-extrabold text-ink">{tr("Tải phiếu tổng kết (PDF)", "Télécharger la fiche bilan (PDF)", "Download the summary sheet (PDF)")}</p>
+            <p className="m-0 text-base font-extrabold text-ink">{tr("Phiếu tổng kết", "Fiche bilan", "Summary sheet")} · {chuDe.cd.ten}</p>
             <p className="m-0 mt-0.5 text-sm text-soft">{tr("Bấm « Tải PDF » rồi chọn « Lưu dưới dạng PDF » ở ô máy in.", "Cliquez « Télécharger » puis choisissez « Enregistrer au format PDF ».", "Click “Download PDF”, then choose “Save as PDF” as the printer.")}</p>
           </div>
           <button type="button" onClick={onDong} aria-label={tr("Đóng", "Fermer", "Close")}
@@ -148,13 +151,19 @@ export default function PhieuTongKet({ soCd, chuDe, bai, khoi, onDong, thu = fal
           <p className="m-0 mt-3 flex items-center gap-2 rounded-2xl bg-ok-soft p-3 text-sm font-bold text-ok"><Award size={18} className="shrink-0" />
             {tr("Bạn đã hoàn thành cả chủ đề: phiếu có kèm chứng nhận mang tên bạn.", "Thème terminé : la fiche inclut votre certificat.", "Topic completed: the sheet includes your certificate.")}</p>
         ) : (
-          <div className="mt-3 rounded-2xl bg-warn-soft p-3 text-sm text-ink">
-            <p className="m-0 flex items-center gap-2 font-bold"><Lock size={16} className="shrink-0 text-warn" />
-              {tr("Chứng nhận sẽ có khi bạn làm xong các bài còn lại của chủ đề:", "Le certificat s'ajoute quand ces leçons sont terminées :", "The certificate is added once these lessons are done:")}</p>
+          <details className="mt-3 rounded-2xl bg-warn-soft p-3 text-sm text-ink">
+            <summary className="cursor-pointer font-bold"><Lock size={16} className="mr-1.5 inline align-[-3px] text-warn" />
+              {tr("Làm xong các bài còn lại thì phiếu có thêm chứng nhận. Xem các bài đó", "Le certificat s'ajoute une fois le thème terminé. Voir les leçons restantes", "Finish the topic to add your certificate. See the remaining lessons")}</summary>
             <ul className="m-0 mt-1.5 pl-6">{conLai.map((o) => <li key={o.bai.ma}>{o.bai.ten}</li>)}</ul>
-          </div>
+          </details>
         )}
-        <div className="mt-3 flex justify-end">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+          <div role="group" aria-label={tr("Cách xem", "Affichage", "View")} className="inline-flex rounded-full bg-surface2 p-1">
+            {[[false, tr("Xem nhanh", "Aperçu", "Quick view")], [true, tr("Bản in", "Version imprimée", "Print version")]].map(([v, t]) => (
+              <button key={String(v)} type="button" aria-pressed={banIn === v} onClick={() => setBanIn(v)}
+                className={`min-h-[36px] cursor-pointer rounded-full border-0 px-4 font-sans text-xs font-bold ${banIn === v ? "bg-surface text-ink shadow-sm" : "bg-transparent text-soft hover:text-ink"}`}>{t}</button>
+            ))}
+          </div>
           {/* Có chứng nhận thì phải chốt tên trước, để không in được tờ mang tên khác. Chỉ có phiếu thì tải được ngay, không tên. */}
           <button type="button" onClick={taiPdf} disabled={du && !q.daChot}
             className="inline-flex cursor-pointer disabled:cursor-default disabled:opacity-50 items-center gap-2 rounded-2xl border-0 bg-primary px-5 py-2.5 font-sans text-sm font-extrabold text-on-primary">
@@ -162,7 +171,8 @@ export default function PhieuTongKet({ soCd, chuDe, bai, khoi, onDong, thu = fal
           </button>
         </div>
       </div>
-      <div ref={khungRef} className="mcf-phieu-khung w-full max-w-3xl">
+      {!banIn && <div className="mcf-phieu-nut w-full max-w-3xl"><NoiDungGT khoi={khoi} /></div>}
+      <div ref={khungRef} className={`mcf-phieu-khung w-full max-w-3xl ${banIn ? "" : "hidden"}`}>
         <div className="mcf-phieu-giay" style={{ zoom }}>
           <TrangPhieu soCd={soCd} cd={chuDe.cd} khoi={khoi} ten={ten} ngay={ngay} />
           {du && <TrangChungNhan soCd={soCd} cd={chuDe.cd} ten={ten} ngay={ngay} dsBai={dsBai} />}

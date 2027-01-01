@@ -10,7 +10,7 @@ import { GIAO_TRINH_A1, moiBai, MO_GIAO_TRINH_A1 } from "../src/content/giaoTrin
 import { LUYEN_THEM_A1, ANH_LUYEN_THEM_A1, GIU_SO_DO, luyenThemCua, tenLuyenThem } from "../src/content/giaoTrinh/a1/luyenThem/index.js";
 import { TAT_CA as NP_TAT_CA } from "../src/content/nguPhap/index.js";
 import { tachDanhMuc, laTiengViet, phanTichBang, chiaDoan, chamGo, TU_TOI_DA } from "../src/shared/baiNho/phanTichBang.js";
-import { khoaChang, maChangNay, xongChang, tienTrinhGiaoTrinh, baiKeSau, batDauTuDiem, moDuoc, duBaiOnKyNang, idBaiTap, goiYKyNang, kyKiemTra, baiNoiBat, sauChuDe } from "../src/shared/tienTrinhGiaoTrinh.js";
+import { khoaChang, maChangNay, xongChang, tienTrinhGiaoTrinh, baiKeSau, batDauTuDiem, moDuoc, duBaiOnKyNang, idBaiTap, goiYKyNang, kyKiemTra, baiNoiBat, sauChuDe, laTienIchChuDe } from "../src/shared/tienTrinhGiaoTrinh.js";
 
 let dau = 0, rot = 0;
 const ca = (ten, dung) => { if (dung) dau++; else { rot++; console.log("  RỚT:", ten); } };
@@ -228,7 +228,7 @@ ca("khung thật: Phần 0 mở hết, học sinh mới không bị Phần 0 ch�
 ca("khung thật: đọc hết Phần 0 và Chủ đề 1 thì không còn ngõ cụt trước Chủ đề 2", (() => {
   const doc = moiBai().map((b) => b.ma);
   const x = tienTrinhGiaoTrinh(GIAO_TRINH_A1, { exercises: [], hist: {}, doiTuong: "TP", daDoc: new Set(doc), batDauTu: "a1-cd1" });
-  return x.timBai("a1-cd1-tong-ket")?.tt === "xong" && x.chang[0].chuDe[0].tt === "xong";
+  return x.timBai("a1-cd1-tong-ket")?.tt === "mo" && x.chang[0].chuDe[0].tt === "xong";
 })());
 
 const boCT = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").split(/\r?\n/).filter((l) => !/^\s*\/\//.test(l)).join("\n");
@@ -282,7 +282,7 @@ ca("ôn theo kỹ năng: thiếu một kỹ năng thì ẩn", !duBaiOnKyNang(cay
 ca("ôn theo kỹ năng: đủ thì hiện", duBaiOnKyNang(cay, (k) => k.duKien));
 
 /* ── 5. Màn hình ── */
-const man = ["GiaoTrinhA1.jsx", "KhoiGiaoTrinh.jsx"].map((f) => `src/screens/giaoTrinh/${f}`);
+const man = ["GiaoTrinhA1.jsx", "KhoiGiaoTrinh.jsx", "HopTuDanhGia.jsx"].map((f) => `src/screens/giaoTrinh/${f}`);
 ca("có đủ file màn hình", man.every((f) => fs.existsSync(f)));
 const src = man.filter((f) => fs.existsSync(f)).map((f) => boCT(fs.readFileSync(f, "utf8"))).join("\n");
 ca("thanh tiến độ không in chữ số (tienDo chỉ vào width)", !/\{[^}]*tienDo[^}]*\}\s*%|Math\.round\([^)]*tienDo|tienDo\s*\*\s*100\)\s*\}/.test(src.replace(/width:\s*`\$\{[^`]*tienDo[^`]*`/g, "")));
@@ -421,8 +421,8 @@ ca("mọi chỗ đọc bằng giọng trình duyệt đi qua chuoiDoc", (() => {
       if (!h || qua.includes(h.bai.ma)) break;
       qua.push(h.bai.ma); daDoc.add(h.bai.ma); for (const id of idBaiTap(h.bai, dt)) hist[id] = { best: 9, max: 10, tries: 1, at: i + 1 };
     }
-    const can = GIAO_TRINH_A2.chang.flatMap((c) => c.chuDe).flatMap((c) => c.bai).filter((b) => !b.doiTuong || b.doiTuong === dt).map((b) => b.ma), sot = can.filter((m) => !qua.includes(m));
-    ca(`A2 ${dt}: đi hết các chủ đề đã soạn không ngõ cụt${sot.length ? " (sót: " + sot.join(", ") + ")" : ""}`, can.length > 154 && !sot.length);
+    const can = GIAO_TRINH_A2.chang.flatMap((c) => c.chuDe).flatMap((c) => c.bai).filter((b) => !laTienIchChuDe(b) && (!b.doiTuong || b.doiTuong === dt)).map((b) => b.ma), sot = can.filter((m) => !qua.includes(m));
+    ca(`A2 ${dt}: đi hết các chủ đề đã soạn không ngõ cụt${sot.length ? " (sót: " + sot.join(", ") + ")" : ""}`, can.length > 136 && !sot.length);
   }
   {
     /* 27/12, mở khi Chủ đề 3 trở đi còn là nháp: đọc không thôi thì không được tính xong; xuất bản rồi thì chặn lại như thường. */
@@ -491,7 +491,7 @@ ca("mọi chỗ đọc bằng giọng trình duyệt đi qua chuoiDoc", (() => {
       if (!h || qua.includes(h.bai.ma)) break;
       qua.push(h.bai.ma); daDoc.add(h.bai.ma); for (const id of idBaiTap(h.bai, dt)) hist[id] = { best: 9, max: 10, tries: 1, at: i + 1 };
     }
-    const can = daSoan.flatMap((c) => c.bai).filter((b) => !b.doiTuong || b.doiTuong === dt), sot = can.filter((b) => !qua.includes(b.ma)).map((b) => b.ma);
+    const can = daSoan.flatMap((c) => c.bai).filter((b) => !laTienIchChuDe(b) && (!b.doiTuong || b.doiTuong === dt)), sot = can.filter((b) => !qua.includes(b.ma)).map((b) => b.ma);
     ca(`B1 ${dt}: đi hết phần đã soạn không ngõ cụt${sot.length ? " (sót: " + sot.join(", ") + ")" : ""}`, can.length > 0 && !sot.length);
     ca(`B1 ${dt}: giao tiếp, đọc, luyện đề, kiểm tra đều có bài tập`, can.filter((b) => /-(giao-tiep|doc-hieu|de-[a-z0-9-]+|kiem-tra)$/.test(b.ma)).every((b) => idBaiTap(b, dt).length > 0));
   }
@@ -653,6 +653,21 @@ ca("mọi chỗ đọc bằng giọng trình duyệt đi qua chuoiDoc", (() => {
   const md = fs.readFileSync("src/screens/practice/ManDoc.jsx", "utf8");
   ca("ManDoc: mọi câu vẫn nằm trong cây, chỉ ẩn, để bản ghi không mất khi đổi phần", /\{cau\.map\(\(x\) => <div key=\{x\.id\}[^>]*hidden=\{x\.id !== c\.id\}/.test(md));
 }
+
+/* ── Tự đánh giá, Phiếu tổng kết là công cụ, không phải bài học (01/01/2027) ── */
+const GT_BA_CAP = (await Promise.all(["a1", "a2", "b1"].map((c) => import(`../src/content/giaoTrinh/${c}/index.js`)))).map((m) => Object.values(m).find((v) => v?.chang));
+for (const G of GT_BA_CAP) {
+  const cap = G.cap.toLowerCase(), hoc = (b) => !laTienIchChuDe(b), cd1 = G.chang[0].chuDe[0], cd2 = G.chang[0].chuDe[1];
+  const bai = [...G.phan0.bai, ...cd1.bai].filter(hoc), ids = [...new Set([...G.phan0.bai, ...cd1.bai, ...cd2.bai].flatMap((b) => idBaiTap(b, "TP")))];
+  const chayG = (ds) => tienTrinhGiaoTrinh(G, { exercises: ids.map((id) => ({ id })), doiTuong: "TP", batDauTu: `${cap}-cd1`, daDoc: new Set(ds.map((b) => b.ma)),
+    hist: Object.fromEntries(ds.flatMap((b) => idBaiTap(b, "TP")).map((id) => [id, { best: 9, max: 10, tries: 1 }])) });
+  const x = chayG(bai), [a, b2] = x.chang[0].chuDe;
+  ca(`${G.cap}: hai công cụ không nằm trong danh sách bài, không đánh số, không thành bài đang tới lượt`, x.chang.flatMap((c) => c.chuDe).every((c) => c.bai.every((o) => hoc(o.bai))) && a.tuDanhGia?.bai.ma === `${cap}-cd1-tu-danh-gia` && a.tongKet?.bai.ma === `${cap}-cd1-tong-ket`);
+  ca(`${G.cap}: qua bài kiểm tra cuối là xong chủ đề, thanh đầy, sang thẳng chủ đề sau`, a.tt === "xong" && a.tienDo === 1 && x.hienTai?.noi.chuDe === cd2.ma && baiKeSau(x, `${cap}-cd1-kiem-tra`)?.noi.chuDe === cd2.ma);
+  const y = chayG(G.phan0.bai);
+  ca(`${G.cap}: công cụ mở cùng chủ đề, khoá khi chủ đề còn khoá, vẫn tìm được theo mã`, a.tuDanhGia.tt === "mo" && y.chang[0].chuDe[0].tongKet.tt === "mo" && y.chang[0].chuDe[1].tt === "khoa" && y.chang[0].chuDe[1].tuDanhGia.tt === "khoa" && b2.tongKet.tt === "mo" && x.timBai(`${cap}-cd1-tong-ket`) === a.tongKet);
+}
+ca("công cụ của chủ đề chưa xuất bản thì « Đang soạn »", tienTrinhGiaoTrinh(GT_BA_CAP[1], { exercises: [{ id: "gta2p0xl" }], doiTuong: "TP", batDauTu: "a2-cd1" }).chang[0].chuDe[0].tongKet.tt === "sapCo");
 
 console.log(`check:giaotrinh: ${dau} đạt, ${rot} rớt`);
 process.exit(rot ? 1 : 0);

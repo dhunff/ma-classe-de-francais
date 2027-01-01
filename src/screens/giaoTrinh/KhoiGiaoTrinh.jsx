@@ -12,6 +12,7 @@ import { NHOM_TU_MIN, phanTichBang } from "../../shared/baiNho/phanTichBang.js";
 import { toBang } from "../../shared/toNguPhap.js";
 import { TheQuanSat } from "./TheQuanSat.jsx";
 import { TheDongVaiAI } from "./TheDongVaiAI.jsx";
+import { BangTuDanhGia, ThanhMuc, useTuDanhGia } from "./HopTuDanhGia.jsx";
 
 /* Khối đọc của Giáo trình (08/12/2026, docs/thiet-ke-giao-trinh-A1.md mục 4.3). Chín loại khối của
  * « Học ngữ pháp » đi thẳng qua Khoi (shared/KhoiNoiDung.jsx); file này thêm năm loại riêng:
@@ -82,8 +83,6 @@ function Hinh({ k }) {
   );
 }
 
-const MUC = () => [["tot", tr("Tốt", "Bien", "Good")], ["tam", tr("Tạm được", "Moyen", "So-so")], ["chua", tr("Chưa", "Pas encore", "Not yet")]];
-
 /* « Lỗi người Việt hay mắc »: câu sai gạch đỏ trên, câu đúng xanh dưới kèm nút nghe, rồi lời giải thích. */
 function LoiHayMac({ k }) {
   return (
@@ -101,34 +100,14 @@ function LoiHayMac({ k }) {
   );
 }
 
+/* Bài của Khối B có phiếu tự đánh giá ngay trong bài; của chủ đề thì mở bằng hộp riêng (HopTuDanhGia.jsx). */
 function TuDanhGia({ k, giaTri, onLuu }) {
-  const [chon, setChon] = useState(giaTri || {});
-  const [trangThai, setTrangThai] = useState(null);
-  const dat = async (ma, m) => {
-    const moi = { ...chon, [ma]: m };
-    setChon(moi);
-    if (!onLuu) return;
-    setTrangThai("dang");
-    try { await onLuu(moi); setTrangThai(null); } catch { setTrangThai("loi"); }
-  };
+  const t = useTuDanhGia(giaTri, onLuu);
   return (
     <MucGT vai="danhGia" tieuDe={k.tieuDe || tr("Bạn làm được tới đâu?", "Où en êtes-vous ?", "How well can you do this?")}>
-      <ul className="m-0 grid list-none gap-2.5 p-0">
-        {k.muc.map((x) => (
-          <li key={x.ma} className="flex flex-wrap items-center gap-2 rounded-2xl bg-surface2 px-3.5 py-3">
-            <span className="min-w-[12rem] flex-1 text-sm"><span lang="fr" className="font-bold text-ink">{x.fr}</span>{x.vi && <span className="block text-xs text-soft">{x.vi}</span>}</span>
-            <span className="flex gap-1" role="radiogroup" aria-label={x.fr}>
-              {MUC().map(([m, ten]) => (
-                <button key={m} type="button" role="radio" aria-checked={chon[x.ma] === m} onClick={() => dat(x.ma, m)}
-                  className={`cursor-pointer rounded-full border border-solid px-3 py-1 font-sans text-xs font-bold ${chon[x.ma] === m ? "border-primary bg-primary text-on-primary" : "border-line bg-surface text-ink hover:border-primary"}`}>
-                  {ten}
-                </button>
-              ))}
-            </span>
-          </li>
-        ))}
-      </ul>
-      {trangThai === "loi" && <p className="m-0 mt-3 text-xs font-bold text-danger">{tr("Chưa lưu được, bạn chọn lại nhé.", "Non enregistré, réessayez.", "Not saved, please try again.")}</p>}
+      <div className="mb-3.5"><ThanhMuc muc={k.muc} chon={t.chon} /></div>
+      <p className="m-0 mb-2.5 text-sm font-extrabold text-ink">{tr("Tôi có thể…", "Je peux…", "I can…")}</p>
+      <BangTuDanhGia muc={k.muc} {...t} />
     </MucGT>
   );
 }

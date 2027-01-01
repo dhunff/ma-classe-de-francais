@@ -85,6 +85,10 @@ export function tinhBai(bai, ctx) {
   return { xong, sapCo: false, baiTap, tl };
 }
 
+/* « Tự đánh giá », « Phiếu tổng kết » (01/01/2027, chủ dự án): CÔNG CỤ kèm theo chủ đề, không phải bài học. Không vào
+   chuỗi mở khoá, không tính tiến độ, không bao giờ là bài đang tới lượt; mở cùng lúc với chủ đề (TramDich). */
+export const laTienIchChuDe = (bai) => /-(tu-danh-gia|tong-ket)$/.test(bai.ma);
+
 const laCong = (bai) => bai.loai === "kiemTra" || bai.loai === "xepLop";
 
 /* Toàn bộ đường đi.
@@ -94,7 +98,7 @@ const laCong = (bai) => bai.loai === "kiemTra" || bai.loai === "xepLop";
 export function tienTrinhGiaoTrinh(gt, ctx) {
   const c = { ...ctx, theoId: new Map((ctx.exercises || []).map((e) => [e.id, e])), daDoc: ctx.daDoc || new Set(), hist: ctx.hist || {}, choXuatBan: !!gt.choXuatBan };
   const loc = (ds) => (ds || []).filter((b) => hopDoiTuong(b, c.doiTuong));
-  const chuoi = [];
+  const chuoi = [], tienIch = [];
   const them = (bai, noi) => { const o = { bai, noi, ...tinhBai(bai, c) }; chuoi.push(o); return o; };
 
   /* Phần 0 « Làm quen kỳ thi » (chủ dự án 11/12): KHÔNG bắt làm theo thứ tự, mọi bài luôn mở và
@@ -115,13 +119,22 @@ export function tienTrinhGiaoTrinh(gt, ctx) {
   const chang = gt.chang.map((ch) => {
     const chuDe = ch.chuDe.map((cd) => {
       const boQua = maChuDe.indexOf(cd.ma) < viTriBatDau;
-      const bai = loc(cd.bai).map((b) => them(b, { phan: "chuDe", chuDe: cd.ma, chang: ch.ma, boQua }));
-      /* Chủ đề chưa xuất bản bài tập nào: cả chủ đề « Đang soạn », không mở lẻ Tự đánh giá, Phiếu tổng kết. */
+      const ds = loc(cd.bai);
+      const cu = (duoi) => {
+        const b = ds.find((x) => laTienIchChuDe(x) && x.ma.endsWith(duoi));
+        if (!b) return null;
+        const o = { bai: b, noi: { phan: "tienIch", chuDe: cd.ma, chang: ch.ma }, baiTap: [], xong: false, sapCo: !b.khoi?.length, tl: null };
+        tienIch.push(o);
+        return o;
+      };
+      const tuDanhGia = cu("-tu-danh-gia"), tongKet = cu("-tong-ket");
+      const bai = ds.filter((b) => !laTienIchChuDe(b)).map((b) => them(b, { phan: "chuDe", chuDe: cd.ma, chang: ch.ma, boQua }));
+      /* Chủ đề chưa xuất bản bài tập nào: cả chủ đề « Đang soạn », không mở lẻ bài chỉ có phần đọc. */
       if (bai.some((o) => o.nhap) && !bai.some((o) => o.baiTap.length)) for (const o of bai) { o.sapCo = true; o.xong = false; }
       const kd = cd.dauVao?.length ? tinhBai({ ma: `${cd.ma}-dau-vao`, baiTap: cd.dauVao }, c) : null;
       const hocNhanh = !boQua && !!kd?.xong && kd.tl !== null && kd.tl + 1e-9 >= NGUONG_HOC_NHANH;
       if (hocNhanh) for (const o of bai) if (o.bai.loai !== "kiemTra") o.noi.hocNhanh = true;
-      return { cd, boQua, hocNhanh, bai };
+      return { cd, boQua, hocNhanh, bai, tuDanhGia, tongKet };
     });
     const boQuaChang = chuDe.every((x) => x.boQua);
     const kiemTra = ch.kiemTra ? them(ch.kiemTra, { phan: "kiemTraChang", chang: ch.ma, boQua: boQuaChang }) : null;
@@ -153,6 +166,7 @@ export function tienTrinhGiaoTrinh(gt, ctx) {
     else if (kt ? kt.tt === "xong" : xongN === coNd.length) tt = "xong";
     else if (coNd.some((o) => o.tt === "hienTai" || o.tt === "mo" || o.tt === "xong")) tt = "dang";
     else tt = "khoa";
+    for (const o of [x.tuDanhGia, x.tongKet]) if (o) o.tt = o.sapCo || tt === "sapCo" ? "sapCo" : tt === "khoa" ? "khoa" : "mo";
     /* Thanh tiến độ (chủ dự án 08/12): CHỈ là tỉ lệ để vẽ thanh, giao diện không in ra chữ số. */
     return { ...x, tt, tienDo: coNd.length ? xongN / coNd.length : 0 };
   };
@@ -177,7 +191,7 @@ export function tienTrinhGiaoTrinh(gt, ctx) {
     khoiB,
     khoiC,
     hienTai,
-    timBai: (ma) => chuoi.find((o) => o.bai.ma === ma) || p0.find((o) => o.bai.ma === ma) || baiKhoi.find((o) => o.bai.ma === ma) || null,
+    timBai: (ma) => chuoi.find((o) => o.bai.ma === ma) || p0.find((o) => o.bai.ma === ma) || baiKhoi.find((o) => o.bai.ma === ma) || tienIch.find((o) => o.bai.ma === ma) || null,
   };
 }
 
