@@ -2,6 +2,7 @@
 /* check:giaotrinh (08/12/2026): khung Giáo trình DELF A1 + luật tiến trình (shared/tienTrinhGiaoTrinh.js)
  * + vài bất biến của màn hình. Lỗi đáng sợ nhất vẫn là NGÕ CỤT, và thứ hai là VIP vượt cổng. */
 import fs from "node:fs";
+import { ANH_CHU_DE, anhChuDe } from "../src/content/giaoTrinh/anhChuDe.js";
 import { chuoiDoc } from "../src/shared/chuoiDoc.js";
 import { locKhoiTheoBan } from "../src/shared/locBan.js";
 import { GIAO_TRINH_A1, moiBai, MO_GIAO_TRINH_A1 } from "../src/content/giaoTrinh/a1/index.js";
@@ -278,6 +279,14 @@ ca("thanh tiến độ không in chữ số (tienDo chỉ vào width)", !/\{[^}]
 ca("không gọi tr() ở cấp module trong màn giáo trình", !/^const\s+\w+\s*=\s*tr\(/m.test(src));
 ca("khối audio: bản chép lời chỉ hiện khi đã làm bài", /chepLoi[\s\S]{0,200}daLam|daLam[\s\S]{0,200}chepLoi/.test(src));
 ca("cờ phát hành được đọc ở Luyện tập", /MO_GIAO_TRINH_A1/.test(boCT(fs.readFileSync("src/screens/practice/LuyenTheoCap.jsx", "utf8"))));
+
+/* ── Ảnh thật từng chủ đề (01/01/2027): đủ 27, tệp là webp thật và nhẹ, có nguồn, không dùng lại một ảnh ── */
+const MA_CD = ["a1", "a2", "b1"].flatMap((c) => Array.from({ length: 9 }, (_, i) => `${c}-cd${i + 1}`));
+const tepAnh = (ma) => `public${anhChuDe(ma)}`;
+ca("mỗi chủ đề có ảnh, ghi tên trang gốc", MA_CD.every((ma) => /^[a-z0-9-]{5,}$/.test(ANH_CHU_DE[ma]?.goc || "") && ANH_CHU_DE[ma].alt));
+ca("tệp ảnh chủ đề là webp thật, không quá 150 KB", MA_CD.every((ma) => fs.existsSync(tepAnh(ma)) && fs.readFileSync(tepAnh(ma)).subarray(8, 12).toString() === "WEBP" && fs.statSync(tepAnh(ma)).size < 150 * 1024));
+ca("không hai chủ đề nào dùng chung ảnh", new Set(MA_CD.map((ma) => ANH_CHU_DE[ma]?.goc)).size === MA_CD.length);
+ca("thẻ chủ đề dựng ảnh thật", /function TheChuDe[\s\S]{0,3500}<AnhChuDe ma=\{x\.cd\.ma\}/.test(src));
 
 /* ── Chuỗi đọc (12/12): giọng fr-FR không đọc lặp chữ số + chữ, không đọc ký hiệu, không đọc tiếng Việt ── */
 ca("đọc bảng số một lần mỗi số", chuoiDoc("0 zéro • 1 un • 2 deux") === "zéro, un, deux" && chuoiDoc("40 quarante • 41 quarante et un") === "quarante, quarante et un");
