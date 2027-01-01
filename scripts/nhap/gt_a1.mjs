@@ -84,7 +84,9 @@ const abcTach = (s) => {
 /* ── Dựng câu ── */
 let exId = "", soCau = 0;
 const qid = () => `${exId}q${String(++soCau).padStart(2, "0")}`;
-const loiGiai = (dung, chu) => (chu ? `Đáp án: ${dung}. ${chu.charAt(0).toUpperCase()}${chu.slice(1)}.` : `Đáp án: ${dung}.`);
+// Đáp án là cả câu thì đã có dấu kết câu: không thêm dấu chấm nữa (migration 371 sửa 352 lời giải « .. », « ?. »).
+const cham = (c) => (/[.?!…]$/.test(String(c).trim()) ? String(c).trim() : `${c}.`);
+const loiGiai = (dung, chu) => (chu ? `Đáp án: ${cham(dung)} ${chu.charAt(0).toUpperCase()}${cham(chu.slice(1))}` : `Đáp án: ${cham(dung)}`);
 const qcm = (prompt, options, dung, giai) => {
   const answer = typeof dung === "number" ? dung : options.indexOf(dung);
   if (answer < 0 || answer >= options.length) throw new Error(`QCM sai đáp án: ${prompt} / ${dung}`);
@@ -818,7 +820,7 @@ bt("NP2.4", "gta1cd4np24", "a1-cd4-np-pas-de", "Thói quen ăn uống", (ex, dap
 bt("NP3.1", "gta1cd4np31", "a1-cd4-np-so-luong", "Chọn từ chỉ số lượng", "chon");
 bt("NP3.2", "gta1cd4np32", "a1-cd4-np-so-luong", "de, d' hay không cần?", (ex, dap) => ex.items.map((it, i) => {
   const v = dapAn(dap)[i].v; const pa = ["de", "d'", "∅ (không cần)"];
-  return qcm(tron(it), pa, v === "∅" ? 2 : pa.indexOf(v), v === "∅" ? "Đáp án: không cần. Sau số đếm hoặc quelques thì không có de." : `Đáp án: ${v}.`);
+  return qcm(tron(it), pa, v === "∅" ? 2 : pa.indexOf(v), v === "∅" ? "Đáp án: không cần. Sau số đếm hoặc quelques thì không có de." : `Đáp án: ${cham(v)}`);
 }), { consigne: "Chọn de, d' hoặc không cần gì." });
 bt("NP3.3", "gta1cd4np33", "a1-cd4-np-so-luong", "Viết lại với từ chỉ số lượng", (ex, dap) => ex.items.map((it, i) => dien(`${tron(it)} → ___`, [dapAn(dap)[i].v.replace(/\.$/, "")])),
   { consigne: "Réécrivez avec le mot entre parenthèses. Viết cả câu." });
