@@ -4,6 +4,13 @@ import { tr } from "../../shared/i18n.jsx";
 import { NutNghe } from "../../shared/docCau.jsx";
 import { THE_NEN, DauThe, MAU_O } from "../../shared/TheNoiDung.jsx";
 import { lopThe, treThe } from "../../shared/hocBang.jsx";
+import { toTrongCau } from "../../shared/toNguPhap.js";
+
+/* Chữ đã tô của bài ngữ pháp: mảnh [chữ, vai] từ shared/toNguPhap.js. Đậm đi kèm màu, để không chỉ dựa vào màu. */
+const LOP_TO = { nho: "font-extrabold text-danger", chu: "font-bold text-primary" };
+// Dấu « ? ! ; : » của tiếng Pháp có khoảng trắng trước: giữ dính vào chữ để không rớt một mình xuống dòng.
+export const giuDau = (c) => String(c ?? "").replace(/ (?=[?!;:»])/g, "\u00a0");
+export const ChuTo = ({ manh }) => manh.map(([x, v]) => [giuDau(x), v]).map(([c, v], i) => (v ? <span key={i} className={LOP_TO[v]}>{c}</span> : <React.Fragment key={i}>{c}</React.Fragment>));
 
 /* Khuôn chung cho nội dung bài giáo trình (23/12, chủ dự án: « làm lại thiết kế phần giao diện nội dung kiến thức và
  * làm bài ở giáo trình cho đồng bộ đi »). Mỗi phần của bài là MỘT thẻ: ô màu theo vai trò + tiêu đề + nội dung, không
@@ -40,14 +47,15 @@ function vaiCua(t) {
 }
 
 /* Danh sách <ul> đơn: ví dụ tiếng Pháp thành thẻ có nút nghe; mục rất ngắn thành nhãn; còn lại thành dòng. */
-function DanhSach({ html, thu = false }) {
+function DanhSach({ html, thu = false, khoa }) {
+  const to = (c) => { const m = khoa?.length ? toTrongCau(c, khoa) : null; return m ? <ChuTo manh={m} /> : giuDau(c); };
   const li = [...html.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => m[1].trim());
   const vd = li.map((x) => /^<em>([^<]+)<\/em>\s*(?:\(([^()<]+)\))?\.?$/.exec(x));
   if (vd.every(Boolean)) return (
     <ul className="m-0 grid list-none gap-2.5 p-0" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 17rem), 1fr))" }}>
       {vd.map((m, i) => (
         <li key={i} className={lopThe(false) + " flex items-center gap-2.5 px-3.5 py-3"} style={treThe(i)}>
-          <span className="min-w-0 flex-1"><span lang="fr" className="block text-[15px] font-bold leading-snug text-ink">{chuThuan(m[1])}</span>{m[2] && <span className="mt-0.5 block text-sm text-soft">{chuThuan(m[2])}</span>}</span>
+          <span className="min-w-0 flex-1"><span lang="fr" className="block text-[15px] font-bold leading-snug text-ink">{to(chuThuan(m[1]))}</span>{m[2] && <span className="mt-0.5 block text-sm text-soft">{chuThuan(m[2])}</span>}</span>
           <NutNghe cau={chuThuan(m[1])} lon />
         </li>
       ))}
@@ -75,7 +83,7 @@ const dai = (m) => (m.match(/<em>[\s\S]*?<\/em>/g) || []).map(chuThuan).join(" "
 
 /* Thân một khối đoạn (đã bỏ <h3> đầu): cắt theo <h3> và <ul> đơn, phần chữ còn lại giữ nguyên HTML. Đoạn văn chủ yếu
    là tiếng Pháp (<em>) thành khung tài liệu, chữ đứng cho dễ đọc. */
-export function ThanDoan({ html }) {
+export function ThanDoan({ html, khoa }) {
   const manh = String(html).split(/(<h3>[\s\S]*?<\/h3>|<ul>(?:(?!<\/?ul>)[\s\S])*<\/ul>|<p>[\s\S]*?<\/p>)/).filter((m) => m.trim());
   // Đoạn <p> liền nhau cùng loại (tiếng Pháp hay lời giảng) gộp lại, để bài đọc là một khung và lời dặn đứng riêng.
   const gom = [];
@@ -88,7 +96,7 @@ export function ThanDoan({ html }) {
   if (/<li>(?:(?!<\/li>)[\s\S])*<[uo]l>/.test(html)) return <div className="mcf-bai-hoc text-[15px] leading-relaxed text-ink" dangerouslySetInnerHTML={{ __html: html }} />;
   return gom.map(({ html: m, phap }, i) => {
     if (/^<h3>/.test(m)) return <h3 key={i} className="m-0 mt-1 text-[15px] font-extrabold text-ink" dangerouslySetInnerHTML={{ __html: m.replace(/<\/?h3>/g, "") }} />;
-    if (/^<ul>/.test(m)) return <DanhSach key={i} html={m} />;
+    if (/^<ul>/.test(m)) return <DanhSach key={i} html={m} khoa={khoa} />;
     if (phap && dai(m) > 120) return (
       <div key={i} lang="fr" className="rounded-2xl bg-surface2 p-4 text-[15px] leading-[1.8] text-ink sm:px-5 [&_p]:m-0 [&_p+p]:mt-2.5 [&_strong]:font-extrabold" dangerouslySetInnerHTML={{ __html: m.replace(/<\/?em>/g, "") }} />
     );

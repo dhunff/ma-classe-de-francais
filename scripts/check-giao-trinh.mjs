@@ -490,5 +490,24 @@ ca("mọi chỗ đọc bằng giọng trình duyệt đi qua chuoiDoc", (() => {
   }));
 }
 
+/* ── Tô chữ cần nhớ ở bảng ngữ pháp (01/01/2027, khuôn En contexte; shared/toNguPhap.js) ── */
+{
+  const { toBang, toTrongCau } = await import("../src/shared/toNguPhap.js");
+  const nho = (m) => (m || []).filter((x) => x[1] === "nho").map((x) => x[0]).join("|");
+  const etre = { cot: ["être"], hang: ["je suis", "tu es", "il / elle / on est", "nous sommes", "vous êtes", "ils / elles sont"].map((x) => [x]) };
+  const b = toBang(etre);
+  ca("bảng chia: chủ ngữ và dạng chia là hai vai, tô trọn dạng bất quy tắc", b.chia && b.o["2:0"][0].join() === "il / elle / on ,chu" && nho(b.o["0:0"]) === "suis");
+  ca("bảng chia: gốc chung thì chỉ tô đuôi", nho(toBang({ cot: ["", "aimer"], hang: [["je", "aimerais"], ["tu", "aimerais"], ["nous", "aimerions"], ["ils", "aimeraient"]] }).o["2:1"]) === "ions");
+  ca("phần Ví dụ tô động từ, không tô chủ ngữ", nho(toTrongCau("Elle est de Lyon.", b.khoa)) === "est");
+  const aller = toBang({ cot: ["Chủ ngữ", "aller"], hang: [["je", "vais"], ["tu", "vas"], ["il / elle / on", "va"], ["nous", "allons"]] });
+  ca("chủ ngữ ở cột riêng cũng tô được phần Ví dụ", nho(toTrongCau("On va fêter.", aller.khoa)) === "va");
+  const gt = toBang({ cot: ["Giới từ", "Nghĩa", "Ví dụ"], hang: [["près de", "gần", "C'est près de la gare."], ["loin de", "xa", "C'est loin de chez moi."]] });
+  ca("giới từ: tô cả cột mẫu lẫn câu ví dụ, nhận dạng rút gọn du", nho(gt.o["0:0"]) === "près de" && nho(gt.o["0:2"]) === "près de" && nho(toTrongCau("Il est loin du parc.", gt.khoa)) === "loin du");
+  const cacKhung = [GIAO_TRINH_A1, (await import("../src/content/giaoTrinh/a2/index.js")), (await import("../src/content/giaoTrinh/b1/index.js"))];
+  const bang = []; const tim = (x, sau) => { if (!x || typeof x !== "object" || sau > 14) return; if (x.loai === "bang" && x.hang) bang.push(x); for (const v of Object.values(x)) tim(v, sau + 1); };
+  cacKhung.forEach((k) => tim(k, 0));
+  ca("tô không làm mất hay đổi một ký tự nào của mọi bảng", bang.length > 100 && bang.every((k) => Object.entries(toBang(k).o).every(([m, x]) => { const [i, j] = m.split(":"); return x.map((y) => y[0]).join("") === String(k.hang[i][j]).trim(); })));
+}
+
 console.log(`check:giaotrinh: ${dau} đạt, ${rot} rớt`);
 process.exit(rot ? 1 : 0);

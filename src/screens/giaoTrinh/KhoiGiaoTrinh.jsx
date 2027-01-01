@@ -7,6 +7,8 @@ import { Khoi, KhoiBang, NutNghe } from "../../shared/KhoiNoiDung.jsx";
 import { GhiNhoNhanh, coGhiNhoNhanh } from "../../shared/hocBang.jsx";
 import { TongQuanChuDe, laTongQuan, TheVanHoa, laVanHoa } from "./TongQuanChuDe.jsx";
 import { TheTinhHuong } from "./TheTinhHuong.jsx";
+import { BangNguPhap, KhungQuyTac } from "./BangNguPhap.jsx";
+import { toBang } from "../../shared/toNguPhap.js";
 import { TheQuanSat } from "./TheQuanSat.jsx";
 import { TheDongVaiAI } from "./TheDongVaiAI.jsx";
 
@@ -199,12 +201,18 @@ export function luuYGT(k) {
 /* Cả phần nội dung của một bài (23/12): khối gom thành phần, mỗi phần một thẻ. `dungRieng(k)` cho nơi gọi dựng khác một
    loại khối (mẹo của Léon); trả null thì dựng theo KhoiGT. */
 export function NoiDungGT({ khoi, dungRieng, ...p }) {
-  return gomMuc(khoi, p.tuVung).map((m, i) => (m.rieng
-    ? <React.Fragment key={i}>{dungRieng?.(m.rieng) ?? <KhoiGT k={m.rieng} {...p} />}</React.Fragment>
-    : <MucGT key={i} vai={m.vai} tieuDe={m.tieuDe}>{m.con.map((k, j) => <KhoiGT key={j} k={k} {...p} />)}</MucGT>));
+  // Bài ngữ pháp (01/01/2027): bảng quy tắc dựng bằng BangNguPhap, chữ cần nhớ của bảng tô luôn ở phần « Ví dụ ».
+  const nguPhap = /-np-/.test(p.ma || "");
+  const khoa = React.useMemo(() => (nguPhap ? khoi.filter((k) => k.loai === "bang").flatMap((k) => toBang(k).khoa) : null), [khoi, nguPhap]);
+  const mot = (k, j) => (nguPhap && k.loai === "bang" ? <BangNguPhap key={j} k={k} /> : <KhoiGT key={j} k={k} khoa={khoa} {...p} />);
+  return gomMuc(khoi, p.tuVung).map((m, i) => {
+    if (m.rieng) return <React.Fragment key={i}>{dungRieng?.(m.rieng) ?? <KhoiGT k={m.rieng} {...p} />}</React.Fragment>;
+    const khung = nguPhap && m.vai === "quyTac" && m.con.some((k) => k.loai === "bang");
+    return <MucGT key={i} vai={m.vai} tieuDe={m.tieuDe}>{khung ? <KhungQuyTac>{m.con.map(mot)}</KhungQuyTac> : m.con.map(mot)}</MucGT>;
+  });
 }
 
-export function KhoiGT({ k, ma, tuVung = false, daLam = false, tuDanhGia, onLuuTuDanhGia }) {
+export function KhoiGT({ k, khoa, ma, tuVung = false, daLam = false, tuDanhGia, onLuuTuDanhGia }) {
   if (laTongQuan(k)) return <TongQuanChuDe k={k} ma={ma} />;
   if (laVanHoa(k)) return <TheVanHoa k={k} />;
   if (k.loai === "hoiThoai") return <HoiThoai k={k} />;
@@ -219,7 +227,7 @@ export function KhoiGT({ k, ma, tuVung = false, daLam = false, tuDanhGia, onLuuT
   if (k.loai === "tomTat") return <TomTat k={k} />;
   // Đoạn chỉ là một danh sách quy tắc (12/12): khung « Ghi nhớ nhanh » thay cho gạch đầu dòng thô.
   if (k.loai === "doan" && !k.coDau && coGhiNhoNhanh(k.html)) return <GhiNhoNhanh html={k.html} />;
-  if (k.loai === "doan") return <ThanDoan html={k.html} />;
+  if (k.loai === "doan") return <ThanDoan html={k.html} khoa={khoa} />;
   if (k.loai === "loi") return <LoiHayMac k={k} />;
   if (k.loai === "tuDanhGia") return <TuDanhGia k={k} giaTri={tuDanhGia} onLuu={onLuuTuDanhGia} />;
   return <Khoi k={k} />;
