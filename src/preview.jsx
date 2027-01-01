@@ -1831,13 +1831,16 @@ function LuyenCapThu() {
 /* Giáo trình A1 (08/12): khung và phần đọc THẬT (GIAO_TRINH_A1, Phần 0 và Chủ đề 1 đã nhập), bài tập GIẢ
    gắn vào vài bài để xem luật khoá. Ô chọn: chưa chọn bản / chưa xếp lớp / đang học chủ đề 1, VIP, Junior. */
 const BT_KB = [["a1ce0106z04j", "Un message de Camille"], ["a1ce0207204k", "Peux-tu m'aider ?"], ["gta1kbdoc4tp", "Le marché de nuit"], ["gta1kbdocdotp", "Bài đo Đọc"], ["a1pe12psg055", "Je t'invite"], ["gta1kbviet2y", "Đủ ý của đề chưa?"], ["gta1kbvietdotp", "Bài đo Viết"], ["a1po077kp04a", "Est-ce que ?"], ["gta1kbnoi2tp", "Sáu thẻ, sáu câu hỏi"], ["gta1kbnoidotp", "Bài đo Nói"], ["a1co01t4105i", "Les nombres"], ["gta1kbnghe1tel", "Số điện thoại"], ["gta1kbnghedotp", "Bài đo Nghe"]].map(([id, title]) => ({ id, level: "A1", title, questions: [{}, {}, {}] }));
-const BT_GT = ["gt-xl", "gt-chao-1", "gt-chao-2", "gt-kt1"].map((id) => ({ id, level: "A1", title: { "gt-xl": "Test de positionnement (40 questions)", "gt-chao-1": "Saluer et prendre congé : associer", "gt-chao-2": "Tu ou vous ? Choisir la bonne formule", "gt-kt1": "Évaluation du thème 1" }[id], questions: [{}, {}, {}] }));
+const BT_GT = ["gt-xl", "gt-chao-1", "gt-chao-2", "gt-kt1", "gt-ol1"].map((id) => ({ id, level: "A1", title: { "gt-xl": "Test de positionnement (40 questions)", "gt-chao-1": "Saluer et prendre congé : associer", "gt-chao-2": "Tu ou vous ? Choisir la bonne formule", "gt-kt1": "Évaluation du thème 1", "gt-ol1": "Nourriture · Ôn tổng hợp Chủ đề 1 đến 3" }[id], questions: Array.from({ length: id === "gt-ol1" ? 23 : 3 }, () => ({})) }));
 function gtThu() {
   const gt = structuredClone(GIAO_TRINH_A1);
   gt.phan0.bai[7].baiTap = ["gt-xl"];
   const cd1 = gt.chang[0].chuDe[0].bai;
   cd1[1].baiTap = ["gt-chao-1", "gt-chao-2"];
   (cd1.find((b) => /-kiem-tra$/.test(b.ma)) || cd1[cd1.length - 3]).baiTap = ["gt-kt1"];   // 17/12: thứ tự bài đổi, tìm theo mã
+  /* Bài chỉ có bài tập: « Ôn lại » của Chủ đề 4; &trong=1 bỏ phần đọc của bài kiểm tra chặng (giống B1). */
+  gt.chang[1].chuDe[0].bai.find((b) => /-on-lai$/.test(b.ma)).baiTap = ["gt-ol1"];
+  if (THAM_XT.get("trong")) for (const ch of gt.chang) ch.kiemTra.khoi = [];
   return gt;
 }
 /* Xem thẳng phần đọc của một bài, không qua khoá tiến trình (bài từ vựng có tranh Gemini 17/12). */
@@ -1965,6 +1968,7 @@ function GiaoTrinhThu() {
   const hist = kieu === "dang" ? { "gt-xl": { best: 14, max: 40, tries: 1, at: 1 }, "gt-chao-1": { best: 8, max: 10, tries: 1, at: 2 }, ...(moHet ? { "gt-chao-2": { best: 9, max: 10, tries: 1, at: 3 }, "gt-kt1": { best: 20, max: 20, tries: 1, at: 4 } } : {}) } : {};
   /* « Xong cả giáo trình » tính cả bài kiểm tra chặng; ?cong=1 thì chỉ qua cổng Chặng 1 (xem đường nối « đã xong »). */
   const ktCh = xongHet ? gt.chang.slice(0, Number(THAM_XT.get("cong") ?? 9)).flatMap((ch) => Object.values(ch.kiemTra?.baiTap || {}).flat()) : [];
+  if (THAM_XT.get("ol")) hist["gt-ol1"] = { best: Number(THAM_XT.get("ol")), max: 23, tries: 1, at: 6 };   // &ol=8: bài ôn đã làm
   for (const id of ktCh) hist[id] = { best: 18, max: 20, tries: 1, at: 5 };
   return (
     <div className="mx-auto max-w-5xl p-4">

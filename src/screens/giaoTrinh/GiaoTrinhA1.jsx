@@ -1091,7 +1091,87 @@ function TrangKhoi({ k, goiY = null, onBack, onMoBai, onOnKyNang }) {
   );
 }
 
-function TrangBai({ o, luyenThem, onMoLuyenThem, hist, du, doiTuong, chuDe, soCd, luu, onBack, onMoBai, onDaDoc, onLuuTuDanhGia, onTiep }) {
+/* Bài không có phần đọc, chỉ có bài tập (01/01/2027, chủ dự án): « Ôn lại Chủ đề 1 đến 3 », kiểm tra giữa chặng B1.
+ * Dải ảnh lớn với một nút vào bài, bên dưới là các chủ đề nằm trong bài để mở xem lại trước khi làm.
+ * Bài đang soạn (chưa có gì) dùng cùng khung, nút là « Về giáo trình ».
+ * Nhiều bài tập thì dải ảnh không có nút, danh sách bài tập (`dsBaiTap`) nằm ngay dưới. */
+function TrangChiBaiTap({ o, maCd, soChang, onLai, hist, onMoBai, onMoChuDe, onBack, dsBaiTap }) {
+  const ex = o.baiTap.length === 1 ? o.baiTap[0] : null;
+  const daLam = !!ex && (hist[ex.id]?.tries ?? 0) > 0, tl = daLam ? tiLe(hist[ex.id]) : null;
+  const kem = tl !== null && tl + 1e-9 < 0.5, soCau = ex?.questions?.length || 0;
+  const soan = !o.baiTap.length, laKiemTra = o.bai.loai === "kiemTra", anh = soChang ? anhCong(soChang) : null;
+  return (
+    <div className="mx-auto grid w-full max-w-5xl gap-7 py-2 sm:py-6">
+      <section className={`relative isolate flex min-h-[300px] flex-col overflow-hidden rounded-3xl bg-gradient-to-br ${maCd ? mauCua(maCd) : "from-slate-700 to-slate-900"} p-5 text-white shadow-lg sm:min-h-[340px] sm:p-8`}>
+        <span aria-hidden className="absolute inset-0 -z-10">
+          {anh ? <img src={anh} alt="" draggable={false} className="h-full w-full object-cover" /> : <AnhChuDe ma={maCd} />}
+          <span className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/70 to-slate-950/40 sm:bg-gradient-to-r sm:from-slate-950/90 sm:via-slate-950/65 sm:to-slate-950/10" />
+        </span>
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2">
+            <Leon cam={daLam && !kem ? "tuyet-voi" : "co-len"} size={56} className="shrink-0" alt="" />
+            <span className="rounded-2xl rounded-bl-sm bg-white px-3 py-1.5 text-[13px] font-bold text-slate-900 shadow-sm">
+              {soan ? tr("Bài này đang được soạn, bạn cứ học tiếp nhé!", "Leçon en préparation, continuez sans attendre !", "This lesson is being prepared, just carry on!")
+                : kem ? tr("Xem lại rồi làm lại nhé, lần này sẽ khá hơn!", "Révisez, puis réessayez !", "Review, then try again!")
+                : daLam ? tr("Bạn làm xong bài này rồi!", "C'est fait, bravo !", "You've done this one!")
+                : laKiemTra ? tr("Xem bạn đã nắm tới đâu nhé!", "Voyons où vous en êtes !", "Let's see how far you've come!")
+                : tr("Ôn một chút cho nhớ lâu nhé!", "On révise un peu !", "A little review to make it stick!")}
+            </span>
+          </div>
+          {daLam && tl !== null && <VongDiem tl={tl} />}
+        </div>
+        <div className="mt-auto pt-8">
+          <p lang="fr" className="m-0 text-sm font-bold text-white/90">{chuBia(o.bai)}</p>
+          <h1 className="m-0 mt-1 text-[30px] font-extrabold leading-[1.12] tracking-[-0.025em] text-white [text-wrap:balance] sm:text-[42px]">{o.bai.ten}</h1>
+          {soan && (
+            <button type="button" onClick={onBack} className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-2xl border-0 bg-white px-6 py-3.5 font-sans text-base font-extrabold text-slate-900 shadow-md">
+              <ChevronLeft size={18} strokeWidth={2.5} /> {tr("Về giáo trình", "Retour au parcours", "Back to the course")}
+            </button>
+          )}
+          {ex && (
+            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+              <button type="button" onClick={() => onMoBai(ex)}
+                className="group inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border-0 bg-white px-7 py-3.5 font-sans text-base font-extrabold text-slate-900 shadow-md transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:w-auto">
+                {daLam ? <><RotateCcw size={17} strokeWidth={2.5} /> {tr("Làm lại", "Refaire", "Redo")}</> : <>{tr("Bắt đầu", "Commencer", "Start")} <ArrowRight size={18} strokeWidth={2.5} className="transition-transform duration-200 group-hover:translate-x-1" /></>}
+              </button>
+              <span className="text-sm font-bold text-white/90">
+                {soCau > 0 && tr(`${soCau} câu`, `${soCau} questions`, `${soCau} questions`)}
+                {kem && <>{soCau > 0 && " • "}{tr("Làm lại để đi tiếp", "À refaire pour continuer", "Redo it to continue")}</>}
+              </span>
+            </div>
+          )}
+        </div>
+      </section>
+      {!ex && o.baiTap.length > 0 && <div className="sm:[&_ol]:grid-cols-2">{dsBaiTap}</div>}
+      {!soan && onLai.length > 0 && (
+        <section>
+          <h2 className="m-0 text-lg font-extrabold text-ink">{tr("Xem lại trước khi làm", "À revoir avant de commencer", "Review before you start")}</h2>
+          <p className="m-0 mt-1 text-sm text-soft">{tr("Chỗ nào chưa chắc, mở lại chủ đề đó rồi quay về làm bài.", "Un doute ? Rouvrez le thème, puis revenez faire l'exercice.", "Not sure about something? Reopen that topic, then come back.")}</p>
+          <ul className="m-0 mt-4 grid list-none gap-3 p-0 sm:grid-cols-6">
+            {onLai.map((x, i) => (
+              <li key={x.cd.ma} className={{ 2: "sm:col-span-2", 3: "sm:col-span-3", 6: "sm:col-span-6" }[coO(onLai.length, i)]}>
+                <button type="button" onClick={() => onMoChuDe(x)}
+                  className={`group relative isolate flex h-full min-h-[112px] w-full cursor-pointer items-end gap-3 overflow-hidden rounded-3xl border-0 bg-gradient-to-br ${mauCua(x.cd.ma)} p-4 text-left font-sans text-white shadow-sm transition-shadow duration-300 hover:shadow-lg sm:min-h-[148px]`}>
+                  <span aria-hidden className="absolute inset-0 -z-10">
+                    <AnhChuDe ma={x.cd.ma} className="transition-transform duration-700 ease-out group-hover:scale-[1.05] motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
+                    <span className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/55 to-slate-950/10" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span lang="fr" className="block text-xl font-extrabold leading-tight tracking-[-0.02em] [text-wrap:balance]">{x.cd.ten}</span>
+                    <span className="mt-0.5 block text-[13px] font-semibold leading-snug text-white/90">{tenVi(x.cd)}</span>
+                  </span>
+                  <ArrowRight size={18} strokeWidth={2.5} className="mb-0.5 shrink-0 transition-transform duration-200 group-hover:translate-x-1" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}
+
+function TrangBai({ o, onLai = [], soChang = 0, onMoChuDe, luyenThem, onMoLuyenThem, hist, du, doiTuong, chuDe, soCd, luu, onBack, onMoBai, onDaDoc, onLuuTuDanhGia, onTiep }) {
   const cap = useCapGT();
   const [dangGhi, setDangGhi] = useState(false);
   const [moPhieu, setMoPhieu] = useState(false);
@@ -1236,12 +1316,17 @@ function TrangBai({ o, luyenThem, onMoLuyenThem, hist, du, doiTuong, chuDe, soCd
     </aside>
   );
 
+  const chiBaiTap = !khoi.length && (o.baiTap.length > 0 || o.tt === "sapCo") && !o.bai.exam && !coBanKia && !luyenThem.anh.length && !luyenThem.baiTap.length;
+
   /* Portal ra body: khung giáo trình nằm trong phần tử có transform (framer-motion) nên `fixed` bị kẹt trong thẻ. */
   return createPortal(
     <ManDoc ex={{ id: `gt:${o.bai.ma}`, title: o.bai.ten }} luu={luu} motTrang tenPhan="" giuaChan={giuaChan}
       tieuDeGiua={chuDe?.cd?.ten ?? tr(`Giáo trình ${cap}`, `Parcours ${cap}`, `${cap} course`)}
       onThoat={onBack} moTaThoat={tr("Về giáo trình. Bài đã học vẫn được lưu.", "Retour au parcours. Votre progression est gardée.", "Back to the course. Your progress is kept.")}
-      nutPhai={nutTiep} deTrai={<>
+      nutPhai={nutTiep} anTieuDe={chiBaiTap} deTrai={chiBaiTap ? <>
+        <TrangChiBaiTap o={o} maCd={chuDe?.cd.ma} soChang={soChang} onLai={onLai} hist={hist} onMoBai={onMoBai} onMoChuDe={onMoChuDe} onBack={onBack} dsBaiTap={theBaiTap} />
+        {loi && <p className="m-0 text-center text-sm font-bold text-danger">{tr("Chưa lưu được, bạn bấm lại nhé.", "Non enregistré, réessayez.", "Not saved, please try again.")}</p>}
+      </> : <>
         {laLuyenDe && <MetaLuyenDe ten={o.bai.ten} />}
         {coPhai
           ? <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,65fr)_minmax(0,35fr)] 2xl:grid-cols-[minmax(0,1fr)_520px]">{trai}{phai}</div>
@@ -1449,8 +1534,11 @@ function ManGiaoTrinh({ gt, exercises, hist, biKhoa, laVip, onMoBai, duLieu, kie
     const ve = () => { nhoCuon(viTri.ma); di(o.noi.khoi ? { trang: "khoi", ma: o.noi.khoi } : viTri.tu ? { trang: "chuDe", ma: viTri.tu } : { trang: "banDo" }); };
     /* « Luyện thêm » (01/01/2027): danh sách riêng, không đi qua tienTrinhGiaoTrinh nên không khoá, không tính tiến độ. */
     const luyenThem = luyenThemCua(o.bai.ma, doiTuong, exercises);
+    /* Chủ đề nằm trong bài ôn (mọi chủ đề trước đó) hoặc trong bài kiểm tra giữa chặng (các chủ đề của chặng). */
+    const iChang = o.noi.phan === "kiemTraChang" ? r.chang.findIndex((c) => c.kiemTra?.bai.ma === o.bai.ma) : -1;
+    const onLai = iChang >= 0 ? r.chang[iChang].chuDe : o.bai.ma.endsWith("-on-lai") ? dsChuDe.slice(0, dsChuDe.findIndex((x) => x.cd.ma === o.noi.chuDe)) : [];
     noiDung = moDuoc(o) || o.tt === "sapCo"
-      ? <TrangBai o={o} luyenThem={luyenThem} onMoLuyenThem={(ex) => onMoBai?.(ex, o.bai.ma, luyenThem.baiTap.map((e) => e.id))} hist={hist} du={du} doiTuong={doiTuong} chuDe={o.noi.chuDe ? timChuDe(o.noi.chuDe) : null} soCd={dsChuDe.findIndex((x) => x.cd.ma === o.noi.chuDe) + 1} luu={!duLieu} onBack={ve} onMoBai={(ex) => onMoBai?.(ex, o.bai.ma, o.baiTap.map((e) => e.id))} onDaDoc={daDoc} onLuuTuDanhGia={luuTdg}
+      ? <TrangBai o={o} onLai={onLai} soChang={iChang + 1} onMoChuDe={moChuDe} luyenThem={luyenThem} onMoLuyenThem={(ex) => onMoBai?.(ex, o.bai.ma, luyenThem.baiTap.map((e) => e.id))} hist={hist} du={du} doiTuong={doiTuong} chuDe={o.noi.chuDe ? timChuDe(o.noi.chuDe) : null} soCd={dsChuDe.findIndex((x) => x.cd.ma === o.noi.chuDe) + 1} luu={!duLieu} onBack={ve} onMoBai={(ex) => onMoBai?.(ex, o.bai.ma, o.baiTap.map((e) => e.id))} onDaDoc={daDoc} onLuuTuDanhGia={luuTdg}
           onTiep={() => { const sau = baiKeSau(tienTrinhGiaoTrinh(gt, { exercises, hist, daDoc: new Set([...du.daDoc, o.bai.ma]), doiTuong, batDauTu: du.hocVien?.bat_dau_tu, kiemTraThi, biKhoa, laVip, moHet }), o.bai.ma); di(sau ? { trang: "bai", ma: sau.bai.ma, tu: sau.noi.chuDe || null } : o.noi.khoi ? { trang: "khoi", ma: o.noi.khoi } : { trang: "banDo" }); }} />
       : <BanDo {...propBanDo} />;
   } else {

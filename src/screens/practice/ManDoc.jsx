@@ -158,7 +158,7 @@ export default function ManDoc({
   /* Bài VIẾT (10/12, chủ dự án: « phần Viết cũng bố cục như nghe với đọc »): `deTrai` thay văn bản đọc ở
      cột trái (đề bài, tài liệu), `anHuongDan` bỏ khối consigne ở cột phải vì đề đã nằm bên trái,
      `tenPhai` đổi tên tab điện thoại « Câu hỏi » (thành « Bài làm »). */
-  deTrai = null, anHuongDan = false, tenPhai = null,
+  deTrai = null, anTieuDe = false, anHuongDan = false, tenPhai = null,
   /* Bài Ngữ pháp, Từ vựng, Dịch… (22/12, chủ dự án: « đồng bộ phần làm bài màu tím giống mấy bài còn lại »):
      đề chỉ một câu ngắn, nên điện thoại vào thẳng tab Câu hỏi và nhắc lại đề ngay trên câu đầu. */
   vaoCauTruoc = false,
@@ -437,7 +437,7 @@ export default function ManDoc({
             <audio controls controlsList="nodownload noplaybackrate" onContextMenu={(e) => e.preventDefault()} src={ex.audioLuyen || ex.audioUrl} className="mb-4 w-full" />
           )}
           {ex.imageUrl && !deTrai && <img src={ex.imageUrl} alt="" className="mb-4 mx-auto block h-auto max-w-full rounded-2xl border border-solid border-line object-contain" />}
-          <h1 lang="fr" className="m-0 mb-4 font-display text-2xl font-extrabold leading-tight text-ink" style={{ textWrap: "balance" }}>{ex.title}</h1>
+          {!anTieuDe && <h1 lang="fr" className="m-0 mb-4 font-display text-2xl font-extrabold leading-tight text-ink" style={{ textWrap: "balance" }}>{ex.title}</h1>}
           {/* Nội dung do giáo viên soạn, cùng mức tin cậy với consigne vốn đã dựng bằng HTML. */}
           <div ref={vanRef} lang="fr" onClick={(e) => { if (e.target.tagName === "IMG") setHinhLon({ src: e.target.src, alt: e.target.alt }); }}>
             {deTrai ? <div style={{ zoom: kVan }}>{deTrai}</div> : (!ex.readingText ? null : chiaTL
