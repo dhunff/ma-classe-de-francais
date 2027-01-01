@@ -543,19 +543,33 @@ ca("mọi chỗ đọc bằng giọng trình duyệt đi qua chuoiDoc", (() => {
   ca("tô không làm mất hay đổi một ký tự nào của mọi bảng", bang.length > 100 && bang.every((k) => Object.entries(toBang(k).o).every(([m, x]) => { const [i, j] = m.split(":"); return x.map((y) => y[0]).join("") === String(k.hang[i][j]).trim(); })));
 }
 
-/* ── Thẻ ghi nhớ theo chủ đề (01/01/2027, làm thử Chủ đề 1) ── */
+/* ── Thẻ ghi nhớ theo chủ đề (01/01/2027, chín chủ đề A1) ── */
 {
   const { THE_CD1 } = await import("../src/content/giaoTrinh/a1/the/theCd1.js");
-  const { theCuaChuDe, ghepLich, THE_MOI_MOI_LAN } = await import("../src/shared/theGiaoTrinh.js");
-  const cd1 = GIAO_TRINH_A1.chang[0].chuDe[0], chuBai = (ma) => JSON.stringify(cd1.bai.find((b) => b.ma === ma)?.khoi ?? "");
-  const vo = Object.entries(THE_CD1).flatMap(([ma, ds]) => ds.flatMap(([tu]) => tu.split(" / ").filter((p) => !chuBai(ma).includes(p)).map((p) => `${ma}: ${p}`)));
+  const { THE_RIENG } = await import("../src/content/giaoTrinh/a1/the/theRieng.js");
+  const { theCuaChuDe, ghepLich, THE_MOI_MOI_LAN, tachO, capCot } = await import("../src/shared/theGiaoTrinh.js");
+  const cdA1 = GIAO_TRINH_A1.chang.flatMap((c) => c.chuDe), baiA1 = cdA1.flatMap((c) => c.bai), cd1 = cdA1[0];
+  const cua = (ma) => { const r = THE_RIENG[ma] ?? THE_CD1[ma] ?? []; return Array.isArray(r) ? r : Object.values(r).flat(); };
+  /* So từng chữ: « les cheveux courts » ghép từ hai ô của bảng vẫn là từ đã học. */
+  const chuCua = (x) => new Set((x.toLowerCase().replace(/(\p{L}+)\(e\)/gu, "$1 $1e").match(/\p{L}+/gu) ?? []));
+  const maThe = [...Object.keys(THE_CD1), ...Object.keys(THE_RIENG)];
+  const vo = maThe.flatMap((ma) => { const b = baiA1.find((x) => x.ma === ma); if (!b) return [`không có bài ${ma}`]; const co = chuCua(JSON.stringify(b.khoi));
+    return cua(ma).filter(([tu]) => [...chuCua(tu)].some((c) => !co.has(c))).map(([tu]) => `${ma}: ${tu}`); });
   ca(`thẻ: từ nào cũng có trong bài học của nó: ${vo.join(", ")}`, !vo.length);
-  const tatThe = Object.values(THE_CD1).flat();
-  ca("thẻ: đủ nghĩa, không « — », vừa cột so_tu", tatThe.every(([tu, n, v = ""]) => tu && n && tu.length <= 120 && n.length <= 300 && v.length <= 300 && !/—/.test(tu + n + v)));
-  ca("thẻ: trong một chủ đề không có hai thẻ cùng nghĩa (trắc nghiệm sẽ có hai đáp án đúng)", ["TP", "JR"].every((dt) => {
-    const n = theCuaChuDe("a1-cd1", cd1.bai.filter((b) => !b.doiTuong || b.doiTuong === dt).map((b) => b.ma)).map((t) => t.nghia); return new Set(n).size === n.length; }));
-  ca("thẻ: chưa học bài từ vựng nào thì không có thẻ", !theCuaChuDe("a1-cd1", ["a1-cd1-np-er"]).length && !theCuaChuDe("a1-cd2", ["a1-cd1-tv-so"]).length);
-  const ds = theCuaChuDe("a1-cd1", ["a1-cd1-tv-chao-hoi", "a1-cd1-tv-lich-su"]);
+  const sot = baiA1.filter((b) => /-cd[2-9]-tv-/.test(b.ma)).flatMap((b) => b.khoi.filter((k) => k.loai === "bang").flatMap((k) => capCot(k.cot).flatMap(([a]) => k.hang.map((h) => (h[a] || "").replace(/\s*\[(TP|JR)\]/, ""))
+    .filter((o) => o && !tachO(o) && !cua(b.ma).some(([tu]) => [...chuCua(tu.split(" / ")[0])].every((c) => chuCua(o).has(c)))).map((o) => `${b.ma}: ${o}`))));
+  ca(`thẻ: hàng gộp nhiều từ nào cũng đã soạn tay: ${sot.join(", ")}`, !sot.length);
+  for (const cd of cdA1) for (const dt of ["TP", "JR"]) {
+    const bai = cd.bai.filter((b) => !b.doiTuong || b.doiTuong === dt), ds = theCuaChuDe(bai, dt);
+    const rong = bai.filter((b) => /-tv-/.test(b.ma) && b.ma !== "a1-cd1-tv-chu-cai" && !theCuaChuDe([b], dt).length).map((b) => b.ma);
+    ca(`thẻ ${cd.ma} ${dt}: bài từ vựng nào cũng ra thẻ ${rong}`, ds.length > 50 && !rong.length);
+    ca(`thẻ ${cd.ma} ${dt}: đủ nghĩa, chữ sạch, vừa cột so_tu`, ds.every((t) => t.tu && t.nghia && t.tu.length <= 120 && t.nghia.length <= 300 && t.viDu.length <= 300 && !/[—<[]/.test(t.tu + t.nghia + t.viDu) && !laTiengViet(t.viDu.replace(/Tr[aầ]n|Hàng Bông|Huế|Hanoï|phở|Phú Quốc/gi, ""))));
+    /* Trùng nghĩa thì câu trắc nghiệm hỏi từ tiếng Việt có hai đáp án đúng. */
+    const n = ds.map((t) => t.nghia.toLowerCase()), lap = ds.filter((t, i) => n.indexOf(n[i]) !== i).map((t) => t.tu);
+    ca(`thẻ ${cd.ma} ${dt}: không hai thẻ cùng nghĩa: ${lap.join(", ")}`, !lap.length);
+  }
+  ca("thẻ: chưa học bài từ vựng nào thì không có thẻ", !theCuaChuDe(cd1.bai.filter((b) => !/-tv-/.test(b.ma)), "TP").length);
+  const ds = theCuaChuDe(cd1.bai.filter((b) => /tv-(chao-hoi|lich-su)$/.test(b.ma)), "TP");
   const g = ghepLich(ds, [{ id: "x", tu: "si", due_at: "2027-02-01", interval_days: 6, ease: 2.4, reps: 2, lapses: 1 }], "2027-01-01");
   ca("thẻ: mỗi lần chỉ thêm một ít thẻ mới, thẻ đã học giữ đúng lịch và không bị cắt", g.filter((t) => !t.id).length === THE_MOI_MOI_LAN && g.find((t) => t.matTruoc === "si")?.due_at === "2027-02-01");
   const so = fs.readFileSync("src/shared/soTu.js", "utf8");
