@@ -37,7 +37,7 @@ export function TheLuyenThem({ ds, hist, onMo }) {
   );
 }
 
-/* Ảnh thật dưới bảng từ: nhìn ảnh, đọc từ. */
+/* Ảnh thật ở đầu bài từ vựng, thay cho tranh vẽ: nhìn ảnh, đọc từ. */
 export function AnhTuVung({ ds }) {
   const anh = ds.filter((a) => !a.chu);
   if (!anh.length) return null;
@@ -49,8 +49,8 @@ export function AnhTuVung({ ds }) {
         {anh.map((a) => (
           <li key={a.src} className="min-w-0 overflow-hidden rounded-2xl bg-surface2">
             <img src={a.src} alt={a.tu} width={a.rong} height={a.cao} loading="lazy" className="block h-auto w-full" />
-            <p className="m-0 flex items-center justify-between gap-1 px-3 py-2.5">
-              <span lang="fr" className="min-w-0 text-[15px] font-extrabold leading-snug text-ink">{a.tu}</span>
+            <p className="m-0 flex items-center justify-between gap-1 px-2 py-2.5 sm:px-3">
+              <span lang="fr" className="min-w-0 text-sm font-extrabold leading-snug text-ink sm:text-[15px]">{a.tu}</span>
               <NutNghe cau={a.tu} lon />
             </p>
           </li>

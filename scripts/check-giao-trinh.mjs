@@ -299,6 +299,7 @@ ca("thẻ bài học: chữ bìa là tiếng Pháp, có ở mọi bài, không d
   ca("Khối B dùng chung lưới thẻ với trang chủ đề", (src.match(/<LuoiBai /g) || []).length === 2 && (src.match(/<DauNhom /g) || []).length === 2);
   ca("tiêu đề đứng ngay trước bảng nằm chung thẻ với bảng", /k\.loai === "bang" && tieuDeCho\) \{ ra\.push\(\{ ds: \[khoi\[i - 1\], k\] \}\)/.test(fs.readFileSync("src/screens/giaoTrinh/LuyenDeGT.jsx", "utf8")));
 }
+ca("bài có ảnh thật: ảnh thật đứng đầu, bỏ tranh vẽ; không có thì giữ tranh", /coAnhThat = luyenThem\.anh\.some\(\(a\) => !a\.chu\)/.test(src) && /khoi = coAnhThat \? locBan\.khoi\.filter\(\(k\) => k\.loai !== "hinh"\) : locBan\.khoi/.test(src) && /<AnhTuVung ds=\{luyenThem\.anh\} \/>\{noiDung\(khoiTrai\)\}/.test(src));
 ca("bài không có phần đọc dùng màn riêng, không để nửa trang trống", /deTrai=\{chiBaiTap \|\| daiKiemTra \? <>\s*<TrangChiBaiTap /.test(src) && /chiBaiTap = !khoi\.length && \(o\.baiTap\.length > 0 \|\| o\.tt === "sapCo"\)/.test(src));
 ca("bài đã xong có thẻ riêng, mọi thẻ mừng mở khoá có ổ khoá", /o\.tt === "xong" \? <TheXong /.test(src) && (src.match(/<OKhoaMung pha=/g) || []).length === 2);
 ca("lưới bài học: hàng cuối luôn đầy, không hở ô", Array.from({ length: 20 }, (_, i) => i + 1).every((n) => { let t = 0; for (let i = 0; i < n; i++) { t += coO(n, i); if (t > 6) return false; if (t === 6) t = 0; } return t === 0; }));
