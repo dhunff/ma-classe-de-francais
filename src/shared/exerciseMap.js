@@ -48,6 +48,8 @@ export const EX_META = [
   "vocabulaire", "explications",
   /* Bài nói ở màn luyện tập (01/11): bật bộ ghi âm. */
   "ghiAm",
+  /* Câu viết, câu nói chỉ để so với bài mẫu (01/01/2027, « Luyện thêm » Giáo trình A1): nộp xong hiện mẫu, không gọi AI. */
+  "soMau",
   /* Bốc ngẫu nhiên một số câu mỗi lượt (20/12, Nói phần 2 Kiểm tra giữa chặng 1). */
   "bocThe",
   /* isPremium + price: Builder.jsx:336 ghi hai trường này khi giáo viên bật

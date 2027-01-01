@@ -5,6 +5,7 @@ import fs from "node:fs";
 import { chuoiDoc } from "../src/shared/chuoiDoc.js";
 import { locKhoiTheoBan } from "../src/shared/locBan.js";
 import { GIAO_TRINH_A1, moiBai, MO_GIAO_TRINH_A1 } from "../src/content/giaoTrinh/a1/index.js";
+import { LUYEN_THEM_A1, ANH_LUYEN_THEM_A1, luyenThemCua } from "../src/content/giaoTrinh/a1/luyenThem/index.js";
 import { tachDanhMuc, laTiengViet, phanTichBang, chiaDoan, chamGo, TU_TOI_DA } from "../src/shared/baiNho/phanTichBang.js";
 import { tienTrinhGiaoTrinh, baiKeSau, batDauTuDiem, moDuoc, duBaiOnKyNang, idBaiTap, goiYKyNang, kyKiemTra, baiNoiBat, sauChuDe } from "../src/shared/tienTrinhGiaoTrinh.js";
 
@@ -13,6 +14,24 @@ const ca = (ten, dung) => { if (dung) dau++; else { rot++; console.log("  RỚT:
 
 /* ── 1. Khung thật ── */
 const tat = moiBai();
+/* « Luyện thêm » (01/01/2027): không bắt buộc, nên id không được lọt vào khung; ảnh giấy phép tự do phải ghi nguồn. */
+{
+  const ltId = Object.values(LUYEN_THEM_A1).flatMap((x) => [...x.TP, ...x.JR]), chinh = new Set(tat.flatMap((x) => [...idBaiTap(x, "TP"), ...idBaiTap(x, "JR")]));
+  const anh = Object.values(ANH_LUYEN_THEM_A1).flat();
+  ca("Luyện thêm: mỗi danh sách gắn vào một bài học có thật", [...Object.keys(LUYEN_THEM_A1), ...Object.keys(ANH_LUYEN_THEM_A1)].every((ma) => tat.some((x) => x.ma === ma)));
+  ca("Luyện thêm: không id nào nằm trong bài tập bắt buộc", ltId.length > 0 && ltId.every((id) => !chinh.has(id)));
+  const sqlLt = fs.readdirSync("supabase/migrations").filter((f) => /_gt_a1_luyen_them_/.test(f)).map((f) => fs.readFileSync(`supabase/migrations/${f}`, "utf8")).join("\n");
+  ca("Luyện thêm: bài nào cũng có trong migration, ở dạng nháp", [...new Set(ltId)].every((id) => sqlLt.includes(`values ('${id}', 'assignment', '[NHÁP] `)) && !sqlLt.includes("—"));
+  ca("Luyện thêm: ảnh có file, tác giả, giấy phép, link gốc, ghi rõ có cắt hay không", anh.every((a) => fs.existsSync("public" + a.src) && a.tu && a.tacGia && a.giayPhep && /^https:/.test(a.link) && typeof a.daCat === "boolean"));
+  ca("Luyện thêm: nội dung không có « — »", !JSON.stringify([LUYEN_THEM_A1, anh]).includes("—"));
+  const maAnh = Object.keys(ANH_LUYEN_THEM_A1)[0];
+  ca("Luyện thêm: chưa xuất bản (kho học viên không có bài) thì ẩn cả ảnh", (() => { const r = luyenThemCua(maAnh, "TP", []); return !r.baiTap.length && !r.anh.length; })());
+  const ctx = (hist, themBai) => ({ exercises: [...chinh, ...(themBai ? ltId : [])].map((id) => ({ id, questions: [{}] })), hist, daDoc: new Set(), doiTuong: "TP", batDauTu: "a1-cd5", laVip: true, biKhoa: () => false });
+  const tt = (c) => JSON.stringify(tienTrinhGiaoTrinh(GIAO_TRINH_A1, c).chang.flatMap((x) => x.chuDe.flatMap((y) => y.bai.map((o) => [o.bai.ma, o.tt, o.xong]))));
+  ca("Luyện thêm: làm hay không làm thì tiến độ, khoá bài vẫn như nhau", tt(ctx({}, false)) === tt(ctx({}, true)) && tt(ctx({}, false)) === tt(ctx(Object.fromEntries(ltId.map((id) => [id, { tries: 1, best: 0, max: 5 }])), true)));
+  const hub = fs.readFileSync("src/PracticeHub.jsx", "utf8");
+  ca("Câu so bài mẫu (soMau): không gọi AI chấm viết, không gọi AI nhận xét nói", /!ex\.soMau && !chiVipAi && !LA_VIET_TCF\(ex\)/.test(hub) && /nhanXet=\{!chiVipAi && !ex\.soMau\}/.test(hub));
+}
 ca("mã bài không trùng", new Set(tat.map((x) => x.ma)).size === tat.length);
 ca("mã bài bắt đầu bằng a1-", tat.every((x) => /^a1-[a-z0-9-]+$/.test(x.ma)));
 ca("nhóm bài hợp lệ", tat.every((x) => ["hoc", "luyenDe", "tongKet"].includes(x.nhom)));

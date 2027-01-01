@@ -1550,7 +1550,7 @@ export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, cha
   useEffect(() => { if (soDaLam > soTruoc.current && !gradedRef.current) phat("bam"); soTruoc.current = soDaLam; }, [soDaLam]);
   useEffect(() => { if (remaining === 60) phat("sapHet"); }, [remaining]);
   useEffect(() => {
-    const can = graded && ex && (ex.ghiAm || LA_VIET_TCF(ex)) ? ex.questions.filter((q) => q.type === "open" && !q.model) : [];
+    const can = graded && ex && (ex.ghiAm || ex.soMau || LA_VIET_TCF(ex)) ? ex.questions.filter((q) => q.type === "open" && !q.model) : [];
     if (!can.length) return undefined;
     let con = true;
     Promise.all(can.map((q) => supabase.rpc("get_model_answer", { p_question: q.id }).then(({ data }) => [q.id, data], () => [q.id, null])))
@@ -1871,8 +1871,8 @@ export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, cha
                   </button>
                 )}
                 {!graded && <GoiYNoi ex={ex} q={q} i={i} />}
-                <GhiAmBaiNoi key={luotLai} gon mau={dam} exerciseId={ex.id} cauId={q.id} gioiHanGiay={q.giay > 0 ? Math.min(q.giay, 300) : 120} tuLuc={luotLai} khoa={!!graded} onDiem={baoDiem} nhanXet={!chiVipAi} />
-                {chiVipAi && (
+                <GhiAmBaiNoi key={luotLai} gon mau={dam} exerciseId={ex.id} cauId={q.id} gioiHanGiay={q.giay > 0 ? Math.min(q.giay, 300) : 120} tuLuc={luotLai} khoa={!!graded} onDiem={baoDiem} nhanXet={!chiVipAi && !ex.soMau} />
+                {chiVipAi && !ex.soMau && (
                   <div className="mt-3 flex flex-wrap items-center gap-3 rounded-2xl border border-solid border-line bg-surface2 px-4 py-3">
                     <p className="m-0 min-w-0 flex-1 text-sm text-ink"><span className="font-extrabold">{tr("AI nhận xét bài nói dành cho VIP", "Commentaire IA de l'oral réservé aux VIP", "AI speaking feedback is for VIP members")}</span><br />
                       <span className="text-soft">{tr("Bạn vẫn ghi âm và nghe lại được. Nâng cấp VIP để AI chấm điểm và nhận xét từng câu.", "Tu peux toujours t'enregistrer et te réécouter. Passe VIP pour une note et un commentaire IA à chaque question.", "You can still record and replay. Go VIP for an AI score and feedback on each answer.")}</span></p>
@@ -1883,19 +1883,20 @@ export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, cha
             ) : <>
               {!graded && banTruoc[q.id] && <GoiYVietLai banTruoc={banTruoc[q.id]} />}
               {/* 22/12 (Phần 4): bài Viết có thêm « Viết theo khung dàn ý » (VietTheoKhung), bài nộp vẫn là một văn bản. */}
-              {laVietChia
+              {/* soMau (01/01/2027): trả lời ngắn rồi so với bài mẫu, ô viết thường, không khung dàn ý, không AI. */}
+              {laVietChia && !ex.soMau
                 ? <VietTheoKhung cao level={ex.level} khoaNhap={`${ex.id}:${q.id}`} deBai={ex.consigne ?? ""} cauHoi={q.prompt ?? ""} value={a || ""} readOnly={!!graded} onChange={(html) => setAnswers((cu) => ({ ...cu, [q.id]: html }))} />
-                : <KhungViet cao={laVietChia} value={a || ""} readOnly={!!graded} onChange={(html) => setAnswers({ ...answers, [q.id]: html })} />}
+                : <KhungViet hang={ex.soMau ? 3 : 7} value={a || ""} readOnly={!!graded} onChange={(html) => setAnswers({ ...answers, [q.id]: html })} />}
             </>}
             {/* 16/11 (Luyện thi TCF): bài Viết TCF chấm theo tiêu chí TCF (cham-tcf), MỘT phiếu cho cả bài,
                 đặt dưới câu viết cuối; mỗi câu kèm bài mẫu (thang DELF của NhanXetVietLuyen không áp được). */}
-            {graded && !laNoi && LA_VIET_TCF(ex) && baiMau[q.id] && (
-              <details className="mt-3 rounded-2xl bg-ok-soft px-4 py-3">
+            {graded && !laNoi && (LA_VIET_TCF(ex) || ex.soMau) && (q.model || baiMau[q.id]) && (
+              <details open={!!ex.soMau} className="mt-3 rounded-2xl bg-ok-soft px-4 py-3">
                 <summary className="cursor-pointer text-sm font-extrabold text-ink">{tr("Bài mẫu tham khảo", "Copie modèle", "Model answer")}</summary>
-                <div lang="fr" className="mt-2 whitespace-pre-line text-[14.5px] leading-relaxed text-ink">{baiMau[q.id]}</div>
+                <div lang="fr" className="mt-2 whitespace-pre-line text-[14.5px] leading-relaxed text-ink">{q.model || baiMau[q.id]}</div>
               </details>
             )}
-            {graded && !laNoi && chiVipAi && luotId && stripHtml(a) !== "" && (LA_VIET_TCF(ex) ? q.id === ex.questions.filter((x) => x.type === "open").at(-1)?.id : true) && (
+            {graded && !laNoi && !ex.soMau && chiVipAi && luotId && stripHtml(a) !== "" && (LA_VIET_TCF(ex) ? q.id === ex.questions.filter((x) => x.type === "open").at(-1)?.id : true) && (
               <div className="mt-3 flex flex-wrap items-center gap-3 rounded-2xl border border-solid border-line bg-surface2 px-4 py-3">
                 <p className="m-0 min-w-0 flex-1 text-sm text-ink"><span className="font-extrabold">{tr("AI chấm bài dành cho VIP", "Correction IA réservée aux VIP", "AI marking is for VIP members")}</span><br />
                   <span className="text-soft">{tr("Nâng cấp VIP để AI chấm điểm, chỉ lỗi và gợi ý viết lại bài này.", "Passe VIP pour que l'IA note ta copie, relève les erreurs et propose une réécriture.", "Go VIP to get an AI score, error list and rewrite for this answer.")}</span></p>
@@ -1908,7 +1909,7 @@ export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, cha
                 <NhanXetTCF key={luotId} attemptId={luotId} luyenTap khoe={{ code: "PE", de: ex.title }} />
               </div>
             )}
-            {graded && !laNoi && !chiVipAi && !LA_VIET_TCF(ex) && luotId && stripHtml(a) !== "" && (
+            {graded && !laNoi && !ex.soMau && !chiVipAi && !LA_VIET_TCF(ex) && luotId && stripHtml(a) !== "" && (
               <NhanXetVietLuyen key={`${luotId}-${q.id}`} attemptId={luotId} questionId={q.id} baiLam={a} level={ex.level}
                 banTruoc={banTruoc[q.id]} onVietLai={(g) => vietLai(q.id, g)}
                 batBuoc={batBuocVietLai} onDaCham={(lan) => baoLanThu(q.id, lan)} />
@@ -1918,7 +1919,7 @@ export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, cha
             {graded && laNoi && (q.model || baiMau[q.id]) && (
               <div style={{ marginTop: 12, background: C.okSoft, border: `1.5px solid ${C.ok}55`, borderRadius: 12, padding: "12px 15px" }}>
                 <strong>{tr("Đáp án gợi ý:", "Réponse suggérée :", "Suggested answer:")}</strong>
-                <div style={{ marginTop: 4, fontSize: 14.5, fontStyle: "italic", lineHeight: 1.7 }}>{q.model || baiMau[q.id]}</div>
+                <div style={{ marginTop: 4, fontSize: 14.5, fontStyle: "italic", lineHeight: 1.7, whiteSpace: "pre-line" }}>{q.model || baiMau[q.id]}</div>
               </div>
             )}
           </>

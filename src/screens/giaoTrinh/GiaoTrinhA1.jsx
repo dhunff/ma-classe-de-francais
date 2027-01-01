@@ -18,6 +18,8 @@ import PhieuTongKet from "./PhieuTongKet.jsx";
 import { MungXongA1 } from "./ChungNhanA1.jsx";
 import { gomLuyenDe, MetaLuyenDe } from "./LuyenDeGT.jsx";
 import ManDoc from "../practice/ManDoc.jsx";
+import { TheLuyenThem, AnhTuVung, BanCoBiet, NguonAnh } from "./LuyenThemGT.jsx";
+import { luyenThemCua } from "../../content/giaoTrinh/a1/luyenThem/index.js";
 import { locKhoiTheoBan } from "../../shared/locBan.js";
 import { CapGT, useCapGT, capCuaMa } from "./capGT.js";
 import { useMoHet } from "../../shared/moHet.js";
@@ -918,7 +920,7 @@ function TrangKhoi({ k, goiY = null, onBack, onMoBai, onOnKyNang }) {
   );
 }
 
-function TrangBai({ o, hist, du, doiTuong, chuDe, soCd, luu, onBack, onMoBai, onDaDoc, onLuuTuDanhGia, onTiep }) {
+function TrangBai({ o, luyenThem, onMoLuyenThem, hist, du, doiTuong, chuDe, soCd, luu, onBack, onMoBai, onDaDoc, onLuuTuDanhGia, onTiep }) {
   const cap = useCapGT();
   const [dangGhi, setDangGhi] = useState(false);
   const [moPhieu, setMoPhieu] = useState(false);
@@ -963,7 +965,10 @@ function TrangBai({ o, hist, du, doiTuong, chuDe, soCd, luu, onBack, onMoBai, on
   const THU_TU_PHAI = { luuY: 0, hoiThoai: 1, loi: 2 }; // mẹo lên đầu cột phải (11/12, chủ dự án)
   const khoiPhai = rong ? khoi.filter((k) => LOAI_PHAI.has(k.loai)).sort((a, b) => THU_TU_PHAI[a.loai] - THU_TU_PHAI[b.loai]) : [];
   const laLuyenDe = o.bai.nhom === "luyenDe";
-  const coPhai = khoiPhai.length > 0 || o.baiTap.length > 0 || !!o.bai.exam;
+  // Ảnh của « Luyện thêm » nằm ngay dưới bảng từ: trước hội thoại, mẹo (màn hẹp), hoặc cuối cột trái (màn rộng).
+  const sauBang = luyenThem.anh.length ? khoiTrai.findIndex((k) => LOAI_PHAI.has(k.loai)) : -1;
+  const choAnh = sauBang < 0 ? khoiTrai.length : sauBang;
+  const coPhai = khoiPhai.length > 0 || o.baiTap.length > 0 || luyenThem.baiTap.length > 0 || !!o.bai.exam;
   // Bài luyện đề: mẹo chép lời thoại thành bong bóng, mẹo « 1. … 2. … » thành danh sách (luuYGT).
   const noiDung = (ds) => <NoiDungGT khoi={ds} ma={o.bai.ma} tuVung={/-tv-/.test(o.bai.ma)} daLam={daLamHet} tuDanhGia={du.tuDanhGia[o.bai.ma]}
     onLuuTuDanhGia={(muc) => onLuuTuDanhGia(o.bai.ma, muc)}
@@ -1029,7 +1034,8 @@ function TrangBai({ o, hist, du, doiTuong, chuDe, soCd, luu, onBack, onMoBai, on
       {khoiTrai.length > 0 && (laLuyenDe
         /* Bài luyện đề (18/12): khối nhận dạng được thành thẻ, mỗi mục cách nhau rõ (LuyenDeGT.jsx). */
         ? <article className="grid min-w-0 gap-4">{gomLuyenDe(khoiTrai).map((m, i) => m.dung ? <div key={i} className={`${THE_NEN} min-w-0 !rounded-3xl p-4 sm:p-5`}>{m.dung}</div> : <React.Fragment key={i}>{noiDung([m.k])}</React.Fragment>)}</article>
-        : <article className="grid min-w-0 gap-4">{noiDung(khoiTrai)}</article>)}
+        : <article className="grid min-w-0 gap-4">{noiDung(khoiTrai.slice(0, choAnh))}<AnhTuVung ds={luyenThem.anh} />{noiDung(khoiTrai.slice(choAnh))}</article>)}
+      <BanCoBiet ds={luyenThem.anh} />
       {laPhieu && khoi.length > 0 && (
         <button type="button" onClick={() => { phat("bam"); setMoPhieu(true); }}
           className="group flex w-full cursor-pointer items-center gap-3 rounded-3xl border border-solid border-primary/30 bg-primary-soft p-4 text-left font-sans transition-colors hover:border-primary">
@@ -1049,6 +1055,7 @@ function TrangBai({ o, hist, du, doiTuong, chuDe, soCd, luu, onBack, onMoBai, on
     <aside className="grid min-w-0 content-start gap-4 lg:sticky lg:top-0">
       {khoiPhai.length > 0 && noiDung(khoiPhai)}
       {theBaiTap}
+      <TheLuyenThem ds={luyenThem.baiTap} hist={hist} onMo={onMoLuyenThem} />
       {o.bai.exam && (
         <p className="m-0 rounded-2xl bg-warn-soft p-4 text-sm text-ink">
           {tr("Bài kiểm tra này làm ở mục Thi thử, như một đề thi thật.", "Cette évaluation se passe dans Examens blancs.", "This test is taken in Mock exams.")}{" "}
@@ -1068,6 +1075,7 @@ function TrangBai({ o, hist, du, doiTuong, chuDe, soCd, luu, onBack, onMoBai, on
         {coPhai
           ? <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,65fr)_minmax(0,35fr)] 2xl:grid-cols-[minmax(0,1fr)_520px]">{trai}{phai}</div>
           : trai}
+        {luyenThem.anh.length > 0 && <div className="mt-5"><NguonAnh ds={luyenThem.anh} /></div>}
       </>} />, document.body
   );
 }
@@ -1266,8 +1274,10 @@ function ManGiaoTrinh({ gt, exercises, hist, biKhoa, laVip, onMoBai, duLieu, kie
   } else if (viTri.trang === "bai" && r.timBai(viTri.ma)) {
     const o = r.timBai(viTri.ma);
     const ve = () => { nhoCuon(viTri.ma); di(o.noi.khoi ? { trang: "khoi", ma: o.noi.khoi } : viTri.tu ? { trang: "chuDe", ma: viTri.tu } : { trang: "banDo" }); };
+    /* « Luyện thêm » (01/01/2027): danh sách riêng, không đi qua tienTrinhGiaoTrinh nên không khoá, không tính tiến độ. */
+    const luyenThem = luyenThemCua(o.bai.ma, doiTuong, exercises);
     noiDung = moDuoc(o) || o.tt === "sapCo"
-      ? <TrangBai o={o} hist={hist} du={du} doiTuong={doiTuong} chuDe={o.noi.chuDe ? timChuDe(o.noi.chuDe) : null} soCd={dsChuDe.findIndex((x) => x.cd.ma === o.noi.chuDe) + 1} luu={!duLieu} onBack={ve} onMoBai={(ex) => onMoBai?.(ex, o.bai.ma, o.baiTap.map((e) => e.id))} onDaDoc={daDoc} onLuuTuDanhGia={luuTdg}
+      ? <TrangBai o={o} luyenThem={luyenThem} onMoLuyenThem={(ex) => onMoBai?.(ex, o.bai.ma, luyenThem.baiTap.map((e) => e.id))} hist={hist} du={du} doiTuong={doiTuong} chuDe={o.noi.chuDe ? timChuDe(o.noi.chuDe) : null} soCd={dsChuDe.findIndex((x) => x.cd.ma === o.noi.chuDe) + 1} luu={!duLieu} onBack={ve} onMoBai={(ex) => onMoBai?.(ex, o.bai.ma, o.baiTap.map((e) => e.id))} onDaDoc={daDoc} onLuuTuDanhGia={luuTdg}
           onTiep={() => { const sau = baiKeSau(tienTrinhGiaoTrinh(gt, { exercises, hist, daDoc: new Set([...du.daDoc, o.bai.ma]), doiTuong, batDauTu: du.hocVien?.bat_dau_tu, kiemTraThi, biKhoa, laVip, moHet }), o.bai.ma); di(sau ? { trang: "bai", ma: sau.bai.ma, tu: sau.noi.chuDe || null } : o.noi.khoi ? { trang: "khoi", ma: o.noi.khoi } : { trang: "banDo" }); }} />
       : <BanDo {...propBanDo} />;
   } else {
