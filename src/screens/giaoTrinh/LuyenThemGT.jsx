@@ -1,12 +1,12 @@
 import React from "react";
-import { ArrowRight, Check, ChevronDown, Globe2, Headphones, Images, PenLine, Sprout } from "lucide-react";
+import { ArrowRight, Check, Globe2, Headphones, Images, PenLine, Sprout } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { NutNghe } from "../../shared/docCau.jsx";
 import { DauThe, MAU_O, THE_NEN } from "../../shared/TheNoiDung.jsx";
 import { tenLuyenThem } from "../../content/giaoTrinh/a1/luyenThem/index.js";
 
 /* Phần « Luyện thêm » của bài học Giáo trình A1 (01/01/2027, chủ dự án): thẻ bài thêm dưới bài tập chính, ảnh thật dưới
- * bảng từ, « Bạn có biết? », nguồn ảnh. Không tính vào tiến độ, không hiện số bài, số câu. Dữ liệu: content/giaoTrinh/a1/luyenThem. */
+ * bảng từ, « Bạn có biết? ». Nguồn ảnh ở trang /nguon-anh. Không tính vào tiến độ, không hiện số bài, số câu. Dữ liệu: content/giaoTrinh/a1/luyenThem. */
 const THE = `${THE_NEN} min-w-0 !rounded-3xl p-4 sm:p-5`;
 
 export function TheLuyenThem({ ds, hist, onMo }) {
@@ -81,26 +81,5 @@ export function BanCoBiet({ ds }) {
         ))}
       </ul>
     </section>
-  );
-}
-
-/* Giấy phép tự do đòi ghi tác giả, giấy phép, link gốc và việc đã sửa ảnh. Gập lại ở cuối bài. */
-export function NguonAnh({ ds }) {
-  if (!ds.length) return null;
-  return (
-    <details className="group min-w-0 rounded-2xl border border-solid border-line bg-surface px-4 py-3">
-      <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-bold text-soft [&::-webkit-details-marker]:hidden">
-        <ChevronDown size={16} className="shrink-0 transition-transform group-open:rotate-180" /> {tr("Nguồn ảnh", "Crédits photo", "Photo credits")}
-      </summary>
-      <ul className="m-0 mt-2.5 grid list-none gap-1.5 p-0 text-xs leading-relaxed text-soft">
-        {ds.map((a) => (
-          <li key={a.src} className="min-w-0 [overflow-wrap:anywhere]">
-            <span lang="fr" className="font-bold text-ink">{a.tu}</span> : {a.tacGia}, {a.giayPhep},{" "}
-            <a href={a.link} target="_blank" rel="noopener noreferrer" className="font-bold text-primary">{tr("ảnh gốc", "image d'origine", "original image")}</a>
-            {" "}({a.daCat ? tr("đã cắt và thu nhỏ", "recadrée et réduite", "cropped and resized") : tr("đã thu nhỏ", "réduite", "resized")})
-          </li>
-        ))}
-      </ul>
-    </details>
   );
 }

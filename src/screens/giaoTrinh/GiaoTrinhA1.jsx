@@ -21,7 +21,7 @@ import HopTuDanhGia, { demMuc } from "./HopTuDanhGia.jsx";
 import { MungXongA1 } from "./ChungNhanA1.jsx";
 import { gomLuyenDe, MetaLuyenDe } from "./LuyenDeGT.jsx";
 import ManDoc from "../practice/ManDoc.jsx";
-import { TheLuyenThem, AnhTuVung, BanCoBiet, NguonAnh } from "./LuyenThemGT.jsx";
+import { TheLuyenThem, AnhTuVung, BanCoBiet } from "./LuyenThemGT.jsx";
 import { luyenThemCua, GIU_SO_DO } from "../../content/giaoTrinh/a1/luyenThem/index.js";
 import { locKhoiTheoBan } from "../../shared/locBan.js";
 import { CapGT, useCapGT, capCuaMa } from "./capGT.js";
@@ -1370,7 +1370,6 @@ function TrangBai({ o, onLai = [], soChang = 0, onMoChuDe, luyenThem, onMoLuyenT
         {coPhai
           ? <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,65fr)_minmax(0,35fr)] 2xl:grid-cols-[minmax(0,1fr)_520px]">{trai}{phai}</div>
           : trai}
-        {luyenThem.anh.length > 0 && <div className="mt-5"><NguonAnh ds={luyenThem.anh} /></div>}
       </>} />, document.body
   );
 }

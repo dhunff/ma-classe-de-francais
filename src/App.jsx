@@ -39,6 +39,7 @@ import TrangChu from './screens/public/TrangChu.jsx'
 import { KhungXuongCongKhai, PhienCongKhai } from './screens/public/KhungCongKhai.jsx'
 import { TrangFAQ, TrangDieuKhoan, TrangBaoMat } from './screens/public/TrangPhapLy.jsx'
 import HuyNhanMail from './screens/public/HuyNhanMail.jsx'
+const TrangNguonAnh = React.lazy(() => import('./screens/public/TrangNguonAnh.jsx'))
 const TraCuuChungNhan = React.lazy(() => import('./screens/public/TraCuuChungNhan.jsx'))
 import GrilleDelf from './screens/public/GrilleDelf.jsx'
 import LichThiDelf from './screens/public/LichThiDelf.jsx'
@@ -285,7 +286,7 @@ function AppInner() {
     /* Trang công khai (trang chủ, Ngữ pháp, Grille, Lịch thi, FAQ, pháp lý): khung xương thay cho dòng « Đang tải… »
        (21/12), để lúc chờ kiểm phiên trang không chớp trắng. */
     const duong = typeof window !== "undefined" ? window.location.pathname : "";
-    const laNguPhap = duong === "/" || ["/ngu-phap", "/grille-delf", "/lich-thi-delf", "/bang-gia", "/doi-tac-giao-vien", "/faq", "/dieu-khoan", "/bao-mat"].some((d) => duong.startsWith(d));
+    const laNguPhap = duong === "/" || ["/ngu-phap", "/grille-delf", "/lich-thi-delf", "/bang-gia", "/doi-tac-giao-vien", "/faq", "/dieu-khoan", "/nguon-anh", "/bao-mat"].some((d) => duong.startsWith(d));
     return (
       <div className={"mcf-root" + (dark ? " mcf-dark" : "")}>
         {laNguPhap ? <KhungXuongCongKhai /> : <ManCho chu={t("loading")} />}
@@ -540,6 +541,7 @@ function AppInner() {
                 định có tạo hay không. */}
             <Route path="/faq" element={<TrangFAQ lang={lang} langs={LANGS} onLang={setLang} />} />
             <Route path="/dieu-khoan" element={<TrangDieuKhoan lang={lang} langs={LANGS} onLang={setLang} />} />
+            <Route path="/nguon-anh" element={<React.Suspense fallback={null}><TrangNguonAnh lang={lang} langs={LANGS} onLang={setLang} /></React.Suspense>} />
             <Route path="/bao-mat" element={<TrangBaoMat lang={lang} langs={LANGS} onLang={setLang} />} />
             <Route path="/huy-nhan-mail" element={<HuyNhanMail />} />
             {/* Tra cứu chứng nhận Giáo trình (17/12), mã QR trên tờ chứng nhận trỏ tới đây. */}

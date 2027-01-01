@@ -71,7 +71,7 @@ function LienHe() {
 /* Hai trang pháp lý (21/12): khung công khai chung (thanh trên + chân trang), sân khấu gọn
    có ngày cập nhật, mục lục neo dính bên trái trên màn rộng. Dải ba liên kết cuối trang cũ
    đã bỏ vì chân trang có đủ. Các khối vẫn hiện lần lượt (mcf-rise, trần 400 ms). */
-function KhungPhapLy({ tieuDe, children, capNhat = CAP_NHAT, Icon = Scale, lang, langs, onLang }) {
+export function KhungPhapLy({ tieuDe, children, capNhat = CAP_NHAT, Icon = Scale, lang, langs, onLang }) {
   const { pathname } = useLocation();
   useSeo({ tieuDe: `${tieuDe} · FRACILE`, moTa: `${tieuDe} của FRACILE, nền tảng học tiếng Pháp và luyện thi DELF bằng tiếng Việt.`, duongDan: pathname });
   const muc = React.Children.toArray(children).filter(Boolean);
@@ -161,7 +161,7 @@ function FormLienHe({ trang, trongKhoi = false }) {
 
 /* 28/10 (apple-design-skill): mỗi mục là một khối bo góc kiểu « inset grouped », tiêu đề
    đứng ngoài khối; danh sách thành các dòng ngăn bằng đường kẻ mảnh thay chấm tròn. */
-function Muc({ ten, children }) {
+export function Muc({ ten, children }) {
   return (
     <section>
       <h2 className="m-0 mb-2 px-4 text-[17px] font-semibold tracking-tight text-ink">{ten}</h2>
@@ -459,6 +459,9 @@ export function TrangDieuKhoan({ lang, langs, onLang }) {
         <P>{tr(<>Một phần bài Nghe dùng giọng đọc tổng hợp, tạo bằng Pocket TTS của <a href="https://huggingface.co/kyutai/tts-voices" target="_blank" rel="noreferrer" className="font-bold text-primary">Kyutai</a> từ giọng mẫu của bộ dữ liệu <a href="https://www.openslr.org/146/" target="_blank" rel="noreferrer" className="font-bold text-primary">CML-TTS</a> (giấy phép <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" className="font-bold text-primary">CC BY 4.0</a>). FRACILE đã cắt ghép, chỉnh âm sắc và âm lượng.</>,
           <>Certains exercices d'écoute utilisent des voix de synthèse, générées avec Pocket TTS de <a href="https://huggingface.co/kyutai/tts-voices" target="_blank" rel="noreferrer" className="font-bold text-primary">Kyutai</a> à partir de voix du corpus <a href="https://www.openslr.org/146/" target="_blank" rel="noreferrer" className="font-bold text-primary">CML-TTS</a> (licence <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" className="font-bold text-primary">CC BY 4.0</a>). FRACILE en a monté les extraits et ajusté le timbre et le volume.</>,
           <>Some listening exercises use synthetic voices, generated with Pocket TTS by <a href="https://huggingface.co/kyutai/tts-voices" target="_blank" rel="noreferrer" className="font-bold text-primary">Kyutai</a> from voices in the <a href="https://www.openslr.org/146/" target="_blank" rel="noreferrer" className="font-bold text-primary">CML-TTS</a> dataset (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" className="font-bold text-primary">CC BY 4.0</a> licence). FRACILE edited the clips and adjusted their tone and volume.</>)}</P>
+        <P>{tr(<>Ảnh chụp trong giáo trình thuộc về các tác giả ghi ở trang <a href="/nguon-anh" className="font-bold text-primary">Nguồn ảnh</a>, dùng theo giấy phép của từng ảnh.</>,
+          <>Les photos du parcours appartiennent aux auteurs cités sur la page <a href="/nguon-anh" className="font-bold text-primary">Crédits photo</a> et sont utilisées selon la licence de chacune.</>,
+          <>Photos in the course belong to the authors listed on the <a href="/nguon-anh" className="font-bold text-primary">Photo credits</a> page and are used under each photo's licence.</>)}</P>
       </Muc>
 
       <Muc ten={tr("6. Sử dụng đúng mục đích", "6. Usage loyal", "6. Fair use")}>
