@@ -172,11 +172,11 @@ export default function khoiBNghe({ them, q, g }) {
     nghe({ bai: "a2-kb-nghe-1", dt, id: `gta2kbnghe1${k}`, ten: dt === "TP" ? "Ba thông báo: bãi xe, vườn thú, sân bay" : "Ba thông báo: trường học, công viên, sân băng", kyNang: "A2-CO-1", thuTu: 7 + i,
       consigne: ["Écoutez l'enregistrement une seule fois, sans pause : les trois annonces sont lues deux fois. Choisissez la bonne réponse.", "Bấm nghe một lần rồi để chạy đến hết: ba thông báo được đọc hai lần. Chọn câu trả lời đúng."],
       cau: () => BAI1[dt].cau.map((c) => q(...c)) });
-    nghe({ bai: "a2-kb-nghe-do", dt, id: `gta2kbnghedo${k}`, ten: `Bài đo Nghe A2 (${TEN[dt]})`, timeLimit: 25,
+    nghe({ bai: "a2-kb-nghe-do", dt, id: `gta2kbnghedo${k}`, ten: `Bài kiểm tra Nghe A2 (${TEN[dt]})`, timeLimit: 25,
       consigne: ["Écoutez l'enregistrement une seule fois, sans pause : chaque document est lu deux fois. Répondez aux questions.", "Bấm nghe một lần rồi để chạy đến hết, không dừng: mỗi tài liệu được đọc hai lần. Trả lời các câu hỏi."],
       cau: () => [...DO[dt].flatMap((x, n) => x.cau.map(([de, ...c]) => q(`Exercice ${n + 1}. ${de}`, ...c))), ghep(g, "Exercice 4. Quelle situation correspond à chaque dialogue ?", DO.bai4)] });
   }
-  nghe({ bai: "a2-kb-nghe-4", id: "gta2kbnghe4", ten: "Bốn hội thoại, hai tình huống thừa", kyNang: "A2-CO-4", thuTu: 6,
+  nghe({ bai: "a2-kb-nghe-4", id: "gta2kbnghe4", ten: "Ghép bốn hội thoại với tình huống", kyNang: "A2-CO-4", thuTu: 6,
     consigne: ["Écoutez les quatre dialogues deux fois et associez chaque dialogue à une situation. Il y a deux situations en trop.", "Nghe bốn hội thoại hai lần và ghép mỗi hội thoại với một tình huống. Có hai tình huống thừa."],
     cau: () => [ghep(g, "Quelle situation correspond à chaque dialogue ?", BAI4)] });
 }

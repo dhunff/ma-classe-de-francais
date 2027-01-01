@@ -142,7 +142,7 @@ export default function khoiBDoc({ them, q, g }) {
     them({ bai: "a2-kb-doc-4", dt, id: `gta2kbdoc4${k}`, ten: x.ten, kyNang: "A2-CE-4", thuTu: 6 + i, van: x.van,
       consigne: ["Lisez l'article, puis répondez aux questions.", "Đọc bài báo rồi trả lời câu hỏi."],
       cau: () => x.cau.map((c) => q(...c)) });
-    them({ bai: "a2-kb-doc-do", dt, id: `gta2kbdocdo${k}`, ten: `Bài đo Đọc A2 (${TEN[dt]})`, timeLimit: 30,
+    them({ bai: "a2-kb-doc-do", dt, id: `gta2kbdocdo${k}`, ten: `Bài kiểm tra Đọc A2 (${TEN[dt]})`, timeLimit: 30,
       consigne: ["Vous avez trente minutes pour lire quatre documents et répondre aux questions.", "Bạn có ba mươi phút để đọc bốn tài liệu và trả lời câu hỏi. Các tin rao của tài liệu 1 nằm ngay trong câu ghép."],
       van: phan(1, "Vous lisez six petites annonces.") + "<p>Les annonces sont dans la question 1.</p>" + phan(2, DAN[dt][0]) + THU[dt] + phan(3, DAN[dt][1]) + QUY_DINH[dt] + phan(4, DAN[dt][2]) + BAO[dt],
       cau: () => [g("Document 1. Quelle personne correspond à chaque annonce ? Attention : il y a huit personnes, mais seulement six annonces.", RAO[dt].docs, RAO[dt].nguoi, RAO[dt].dap),

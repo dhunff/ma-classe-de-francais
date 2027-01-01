@@ -75,7 +75,7 @@ export default function khoiBViet({ them, q, d, v }) {
     them({ bai: "a2-kb-viet-3", dt, id: `gta2kbviet3${k}`, ten: `Qu'est-ce qui manque dans le message ? (${TEN[dt]})`, kyNang: "A2-PE-3", thuTu: 6 + i, van: y.van,
       consigne: ["Lisez les sujets et les messages. Trouvez ce qui manque, puis corrigez.", "Đọc đề và bài viết. Tìm ý còn thiếu rồi sửa."],
       cau: () => [...y.cau.map((c) => q(...c)), d(...y.dien, true)] });
-    them({ bai: "a2-kb-viet-do", dt, id: `gta2kbvietdo${k}`, ten: `Bài đo Viết A2 (${TEN[dt]})`, timeLimit: 45,
+    them({ bai: "a2-kb-viet-do", dt, id: `gta2kbvietdo${k}`, ten: `Bài kiểm tra Viết A2 (${TEN[dt]})`, timeLimit: 45,
       consigne: ["Vous avez quarante-cinq minutes pour écrire les deux textes. Chaque texte fait soixante mots minimum.", "Bạn có bốn mươi lăm phút để viết cả hai bài. Mỗi bài ít nhất sáu mươi từ."],
       cau: () => DO[dt].map(([de, m]) => v(de, m)) });
   }

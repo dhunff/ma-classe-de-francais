@@ -24,7 +24,7 @@ export default ({ them, q, d, v, g }) => {
     d("Dans un groupe que je ne connais pas, je ne suis pas à l'___ . (thoải mái)", "aise"),
     d("Tu as progressé parce que tu as fait des ___ . (nỗ lực)", "efforts"),
   ] });
-  them({ id: "gtb1cd1tv2", bai: M + "tv-buoc-ngoat", ten: "Từ vựng: những bước ngoặt", consigne: HON, cau: () => [
+  them({ id: "gtb1cd1tv2", bai: M + "tv-buoc-ngoat", ten: "Từ vựng: những bước ngoặt trong đời", consigne: HON, cau: () => [
     g("Associez les expressions de même sens.", ["repartir de zéro", "du jour au lendemain", "se lancer dans", "renoncer à"], ["très soudainement", "abandonner", "tout recommencer", "commencer avec énergie", "hésiter longtemps"], [2, 0, 3, 1]),
     q("Avant de signer, il faut ___ une décision.", "prendre", ["faire", "mettre"], "On dit « prendre une décision », mais « faire un choix »."),
     q("Elle a renoncé ___ son voyage.", "à", ["de", "pour"]),
@@ -48,7 +48,7 @@ export default ({ them, q, d, v, g }) => {
     d("Ils ont ___ beaucoup de difficultés avant d'ouvrir leur restaurant. (vượt qua, surmonter)", "surmonté"),
     d("À soixante ans, elle a enfin réalisé son ___ . (ước mơ)", "rêve"),
   ] });
-  them({ id: "gtb1cd1tv4", bai: M + "tv-cam-xuc", ten: "Từ vựng: gọi tên cảm xúc", consigne: HON, cau: () => [
+  them({ id: "gtb1cd1tv4", bai: M + "tv-cam-xuc", ten: "Từ vựng: từ chỉ cảm xúc", consigne: HON, cau: () => [
     g("Associez chaque situation à un sentiment.", ["On a retrouvé mon chat après trois jours.", "Dans cinq minutes, je monte sur scène.", "Je regarde les photos de mon enfance.", "Mon meilleur ami a oublié mon anniversaire."], ["la nostalgie", "le trac", "la déception", "le soulagement", "la jalousie"], [3, 1, 0, 2]),
     q("Elle a ___ une grande tristesse.", "ressenti", ["senti bien", "réussi"], "On ressent un sentiment."),
     q("Je regrette ___ menti.", "d'avoir", ["avoir", "de"], "« Regretter de » + infinitif passé."),

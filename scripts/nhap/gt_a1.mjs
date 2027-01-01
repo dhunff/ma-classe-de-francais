@@ -2152,7 +2152,7 @@ function kiemTraChang(n, nguon, dapCua, loiP3, bang) {
     const d = dt.toLowerCase(), m = MAU_TIN[dt];
     them({ id: `gta1kbdoc4${d}`, bai: "a1-kb-doc-4", dt, ten: `Khối B · Đọc: ${m.ten}`, consigne: "Lisez l'article et répondez en quelques mots. Chỉ viết thông tin được hỏi, không cần viết cả câu.",
       van: `<p><em>${m.van[0]}</em></p><p>${m.van[1]}</p>`, cau: () => tin[dt].map(([p, x]) => cau(p, x)) });
-    them({ id: `gta1kbdocdo${d}`, bai: "a1-kb-doc-do", dt, ten: `Khối B · Bài đo Đọc (${TEN_DT[dt]})`, timeLimit: 30,
+    them({ id: `gta1kbdocdo${d}`, bai: "a1-kb-doc-do", dt, ten: `Khối B · Bài kiểm tra Đọc (${TEN_DT[dt]})`, timeLimit: 30,
       consigne: "Répondez aux questions en cochant la bonne réponse ou en écrivant l'information demandée. Bốn tài liệu ở trên, 30 phút cho cả phần.",
       van: DE_DO[dt].map(([s, v, hinh], k) => `<p><strong>Document ${k + 1}.</strong> <em>${s}</em></p><p>${v}</p>${hinh || ""}`).join(""),
       cau: () => do_[dt].flatMap((ds, k) => ds.map(([p, x]) => cau(`Document ${k + 1}. ${p}`, x))) });
@@ -2164,15 +2164,15 @@ function kiemTraChang(n, nguon, dapCua, loiP3, bang) {
 /* ── Khối B, kỹ năng Viết (25/12): soạn ở khoiB_viet.mjs ── */
 {
   const duTu = (m, toi = 40) => { const n = m.trim().split(/\s+/).filter((x) => /[\p{L}\d]/u.test(x)).length; if (n < toi) throw new Error(`Bài mẫu ${n} từ, cần ${toi}: ${m.slice(0, 40)}`); return m; };
-  them({ id: "gta1kbviet2y", bai: "a1-kb-viet-2", ten: "Khối B · Viết: đủ ý của đề chưa?", consigne: "Lisez les deux sujets et les deux messages, puis répondez. Mỗi bài làm còn thiếu một ý của đề.",
+  them({ id: "gta1kbviet2y", bai: "a1-kb-viet-2", ten: "Khối B · Viết: tìm ý còn thiếu so với đề", consigne: "Lisez les deux sujets et les deux messages, puis répondez. Mỗi bài làm còn thiếu một ý của đề.",
     van: TACH_Y.van, cau: () => TACH_Y.cau.map(([p, c, giai]) => ({ ...qcmXoay(p, c, 0), explanation: giai })) });
-  them({ id: "gta1kbviet4loi", bai: "a1-kb-viet-4", ten: "Khối B · Viết: sửa bài trước khi nộp", consigne: "Mai est une fille. Elle écrit à son ami Paul. Corrigez les huit erreurs en gras. Chỉ viết từ đúng thay cho từ in đậm.",
+  them({ id: "gta1kbviet4loi", bai: "a1-kb-viet-4", ten: "Khối B · Viết: sửa tám lỗi trong một tin nhắn", consigne: "Mai est une fille. Elle écrit à son ami Paul. Corrigez les huit erreurs en gras. Chỉ viết từ đúng thay cho từ in đậm.",
     van: SUA_LOI.van, cau: () => SUA_LOI.cau.map(([p, d, giai]) => dien(p, d, `Đáp án: ${d[0]}. ${giai}`)) });
   for (const dt of ["TP", "JR"]) {
     const d = dt.toLowerCase(), k = KE[dt], x = DO_VIET[dt];
     if (x.phieu[1].length !== 10) throw new Error(`Phiếu đo ${dt} phải đủ 10 ô`);
     them({ id: `gta1kbviet3${d}`, bai: "a1-kb-viet-3", dt, ten: `Khối B · Viết: ${k.ten}`, consigne: "Kể việc đã làm (passé composé) và việc sắp làm (futur proche).", cau: () => [viet(k.de, duTu(k.mau))] });
-    them({ id: `gta1kbvietdo${d}`, bai: "a1-kb-viet-do", dt, ten: `Khối B · Bài đo Viết (${dt === "TP" ? "tout public" : "Junior"})`, timeLimit: 30,
+    them({ id: `gta1kbvietdo${d}`, bai: "a1-kb-viet-do", dt, ten: `Khối B · Bài kiểm tra Viết (${dt === "TP" ? "tout public" : "Junior"})`, timeLimit: 30,
       consigne: "Faites les deux exercices en 30 minutes. Phiếu 10 điểm, tin nhắn 15 điểm.", cau: () => [phieu(...x.phieu), viet(x.tin[0], duTu(x.tin[1]))] });
   }
 }
@@ -2186,7 +2186,7 @@ function kiemTraChang(n, nguon, dapCua, loiP3, bang) {
     them({ id: `gta1kbnoi2${d}`, bai: "a1-kb-noi-2", dt, ghiAm: true, bocThe, ten: `Khối B · Nói: sáu thẻ, sáu câu hỏi (${ten})`,
       consigne: "Bạn rút 6 thẻ. Với mỗi thẻ, ghi âm một câu hỏi đầy đủ cho giám khảo: có động từ, dùng « vous », đổi khung câu giữa các thẻ. Bấm Làm lại để rút thẻ khác.", cau: () => cauThe(THE_BAI_2[dt], "Nói 2 " + dt) });
     if (x.hoi.length !== 6 || x.loi.length !== 6) throw new Error("Bài đo Nói lệch số câu");
-    them({ id: `gta1kbnoido${d}`, bai: "a1-kb-noi-do", dt, ghiAm: true, bocThe, ten: `Khối B · Bài đo Nói (${ten})`,
+    them({ id: `gta1kbnoido${d}`, bai: "a1-kb-noi-do", dt, ghiAm: true, bocThe, ten: `Khối B · Bài kiểm tra Nói (${ten})`,
       consigne: "Phần 1: trả lời câu hỏi của giám khảo bằng câu trọn vẹn. Phần 2: bạn rút 6 thẻ; với mỗi thẻ, đặt một câu hỏi cho giám khảo (dùng « vous »). Phần 3: đọc thẻ thí sinh và bảng giá, rồi đáp lại từng lời của giám khảo. Chuẩn bị phần 2 và 3 trong 10 phút trước khi ghi âm.",
       van: `<p><strong>Partie 3. Carte du candidat.</strong> <em>${x.carte}</em></p><p><strong>Prix</strong></p><ul>${x.gia.map((v) => `<li>${v}</li>`).join("")}</ul>`,
       cau: () => [...x.hoi.map(([h, m]) => viet(`Phần 1. ${h}`, m)), ...cauThe(x.the, "Đo Nói " + dt), ...x.loi.map(([l, m]) => viet(`Phần 3. L'examinateur : ${l}`, m))] });
@@ -2205,7 +2205,7 @@ function kiemTraChang(n, nguon, dapCua, loiP3, bang) {
     const d = dt.toLowerCase(), t = TIN_DOI[dt], x = DO_NGHE[dt];
     nghe({ id: `gta1kbnghe3${d}`, bai: "a1-kb-nghe-3", dt, ten: `Khối B · Nghe: ${t.ten}`, consigne: "Vous entendez ce message sur votre répondeur. Écoutez et répondez aux questions.", cau: () => t.cau({ gio, tien, B }).map(([p, y]) => cau(p, y)) });
     if (x.hinh.length !== 6 || x.thoai.length !== 5 || new Set(x.thoai.map((y) => y[0])).size !== 5) throw new Error("Bài đo Nghe: phải 6 hình, 5 tình huống");
-    nghe({ id: `gta1kbnghedo${d}`, bai: "a1-kb-nghe-do", dt, ten: `Khối B · Bài đo Nghe (${dt === "TP" ? "tout public" : "Junior"})`, timeLimit: 20,
+    nghe({ id: `gta1kbnghedo${d}`, bai: "a1-kb-nghe-do", dt, ten: `Khối B · Bài kiểm tra Nghe (${dt === "TP" ? "tout public" : "Junior"})`, timeLimit: 20,
       consigne: "Bấm nghe một lần và để chạy đến hết : quatre documents, deux écoutes. Répondez aux questions en cochant la bonne réponse ou en écrivant l'information demandée.",
       cau: () => [...x.tai.flatMap((y, k) => y.cau({ gio, tien, B }).map(([p, z, n]) => cau(`Document ${k + 1}. ${p}`, z, n))),
         ...x.thoai.map(([noi], i) => { const k = x.hinh.indexOf(noi); return { ...qcm(`Document 4. Situation ${i + 1} : quelle image ?`, [..."ABCDEF"], k, `Đáp án: ${"ABCDEF"[k]} (${HINH[noi][0]}).`), optionImages: x.hinh.map((h) => I8(HINH[h][1])), heSo: 2 }; })] });
