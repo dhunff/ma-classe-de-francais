@@ -1,5 +1,7 @@
 import { supabase } from "../storageShim.js";
 import { chamTheChung } from "./theGhiNho.js";
+import { ngayCong } from "./sm2.js";
+import { ghepLich, maBoThe } from "./theGiaoTrinh.js";
 
 /* Sổ từ mới + tô sáng (migration 151, 152). Một bảng: loai 'tu' = từ ghi vào
  * sổ, 'to' = đoạn tô sáng. RLS chỉ trả dòng của chính người đang đăng nhập.
@@ -68,4 +70,34 @@ export async function suaTu(id, { tu, nghia, ghiChu, nhom }) {
    trình duyệt tự tính SM-2 rồi UPDATE thẳng so_tu, tức học sinh tự đặt được lịch của mình. */
 export async function onTheSoTu(the, q) {
   return chamTheChung("so_tu", the, q);
+}
+
+/* Nguồn thẻ của một chủ đề Giáo trình cho LuyenBoThe (01/01/2027, xem theGiaoTrinh.js). `ds`: thẻ của các bài đã học.
+   Dòng so_tu tạo ở lần chấm đầu và nhớ id ngay, nên chấm hỏng rồi bấm lại không đẻ dòng thứ hai. */
+export function nguonTheGiaoTrinh(maCd, tenChuDe, ds) {
+  const exerciseId = maBoThe(maCd), idCua = new Map();
+  const dongCua = async (the) => {
+    if (the.id || idCua.has(the.matTruoc)) return the.id || idCua.get(the.matTruoc);
+    const d = await themTu({ exerciseId, tenBai: tenChuDe, tu: the.matTruoc, nghia: the.matSau, ghiChu: the.viDu });
+    if (d) idCua.set(the.matTruoc, d.id);
+    return d?.id ?? null;
+  };
+  return {
+    doc: async () => {
+      const { data, error } = await supabase.from("so_tu").select("id, tu, due_at, interval_days, ease, reps, lapses")
+        .eq("exercise_id", exerciseId).eq("loai", "tu").order("tao_luc", { ascending: false });
+      return error ? null : ghepLich(ds, data ?? [], ngayCong(0));
+    },
+    cham: async (the, q) => {
+      const id = await dongCua(the);
+      if (!id) return { ok: false, loi: "chưa tạo được thẻ trên máy chủ" };
+      const kq = await onTheSoTu({ ...the, card_id: id }, q);
+      return kq.ok ? { ...kq, moi: { ...kq.moi, id } } : kq;
+    },
+    /* Ghi chú của học sinh vào đúng thẻ này, không tạo bản thứ hai. Trả id, hoặc null khi chưa lưu. */
+    ghiChu: async (the, chu) => {
+      const id = await dongCua(the);
+      return id && (await suaTu(id, { tu: the.matTruoc, nghia: the.matSau, ghiChu: chu, nhom: tenChuDe })) ? id : null;
+    },
+  };
 }

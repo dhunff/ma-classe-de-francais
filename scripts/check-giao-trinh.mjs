@@ -543,5 +543,24 @@ ca("mọi chỗ đọc bằng giọng trình duyệt đi qua chuoiDoc", (() => {
   ca("tô không làm mất hay đổi một ký tự nào của mọi bảng", bang.length > 100 && bang.every((k) => Object.entries(toBang(k).o).every(([m, x]) => { const [i, j] = m.split(":"); return x.map((y) => y[0]).join("") === String(k.hang[i][j]).trim(); })));
 }
 
+/* ── Thẻ ghi nhớ theo chủ đề (01/01/2027, làm thử Chủ đề 1) ── */
+{
+  const { THE_CD1 } = await import("../src/content/giaoTrinh/a1/the/theCd1.js");
+  const { theCuaChuDe, ghepLich, THE_MOI_MOI_LAN } = await import("../src/shared/theGiaoTrinh.js");
+  const cd1 = GIAO_TRINH_A1.chang[0].chuDe[0], chuBai = (ma) => JSON.stringify(cd1.bai.find((b) => b.ma === ma)?.khoi ?? "");
+  const vo = Object.entries(THE_CD1).flatMap(([ma, ds]) => ds.flatMap(([tu]) => tu.split(" / ").filter((p) => !chuBai(ma).includes(p)).map((p) => `${ma}: ${p}`)));
+  ca(`thẻ: từ nào cũng có trong bài học của nó: ${vo.join(", ")}`, !vo.length);
+  const tatThe = Object.values(THE_CD1).flat();
+  ca("thẻ: đủ nghĩa, không « — », vừa cột so_tu", tatThe.every(([tu, n, v = ""]) => tu && n && tu.length <= 120 && n.length <= 300 && v.length <= 300 && !/—/.test(tu + n + v)));
+  ca("thẻ: trong một chủ đề không có hai thẻ cùng nghĩa (trắc nghiệm sẽ có hai đáp án đúng)", ["TP", "JR"].every((dt) => {
+    const n = theCuaChuDe("a1-cd1", cd1.bai.filter((b) => !b.doiTuong || b.doiTuong === dt).map((b) => b.ma)).map((t) => t.nghia); return new Set(n).size === n.length; }));
+  ca("thẻ: chưa học bài từ vựng nào thì không có thẻ", !theCuaChuDe("a1-cd1", ["a1-cd1-np-er"]).length && !theCuaChuDe("a1-cd2", ["a1-cd1-tv-so"]).length);
+  const ds = theCuaChuDe("a1-cd1", ["a1-cd1-tv-chao-hoi", "a1-cd1-tv-lich-su"]);
+  const g = ghepLich(ds, [{ id: "x", tu: "si", due_at: "2027-02-01", interval_days: 6, ease: 2.4, reps: 2, lapses: 1 }], "2027-01-01");
+  ca("thẻ: mỗi lần chỉ thêm một ít thẻ mới, thẻ đã học giữ đúng lịch và không bị cắt", g.filter((t) => !t.id).length === THE_MOI_MOI_LAN && g.find((t) => t.matTruoc === "si")?.due_at === "2027-02-01");
+  const so = fs.readFileSync("src/shared/soTu.js", "utf8");
+  ca("thẻ: chỉ tạo dòng so_tu khi chấm hoặc ghi chú, không tạo lúc mở bộ", !/themTu/.test(so.match(/doc: async[\s\S]*?\n    \},/)?.[0] ?? "themTu"));
+}
+
 console.log(`check:giaotrinh: ${dau} đạt, ${rot} rớt`);
 process.exit(rot ? 1 : 0);

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
 import { motion, MotionConfig, useReducedMotion } from "framer-motion";
@@ -23,6 +23,11 @@ import { luyenThemCua } from "../../content/giaoTrinh/a1/luyenThem/index.js";
 import { locKhoiTheoBan } from "../../shared/locBan.js";
 import { CapGT, useCapGT, capCuaMa } from "./capGT.js";
 import { useMoHet } from "../../shared/moHet.js";
+import { coBoThe, ghepLich, theCuaChuDe } from "../../shared/theGiaoTrinh.js";
+import { nguonTheGiaoTrinh } from "../../shared/soTu.js";
+import { ngayCong } from "../../shared/sm2.js";
+
+const LuyenBoThe = React.lazy(() => import("../student/LuyenBoThe.jsx"));
 
 /* Giáo trình DELF A1, A2 trong Luyện thi (08/12/2026, docs/thiet-ke-giao-trinh-A1.md; A2 từ 27/12/2026,
  * docs/khung-giao-trinh-A2.md). MỘT màn cho mọi trình độ: `gt` là khung nội dung, `gt.cap` là trình độ.
@@ -736,7 +741,39 @@ function TramDich({ x, sau, onSau, onBack }) {
   );
 }
 
-function TrangChuDe({ x, sau, onSau, onBack, onMoBai }) {
+/* Thẻ ghi nhớ của chủ đề (01/01/2027, làm thử ở Chủ đề 1 A1): chỉ từ của các bài từ vựng đã học xong. */
+const theDaHoc = (x) => (coBoThe(x.cd.ma) ? theCuaChuDe(x.cd.ma, x.bai.filter((o) => o.tt === "xong").map((o) => o.bai.ma)) : []);
+
+function NutOnThe({ onMo }) {
+  return (
+    <button type="button" data-on-the onClick={onMo}
+      className={`${THE_BAM} group flex w-full cursor-pointer items-center gap-3 p-3.5 text-left font-sans`}>
+      <span aria-hidden className="relative h-10 w-10 shrink-0">
+        <span className="absolute inset-0 rotate-6 rounded-xl bg-primary-soft" />
+        <span className="absolute inset-0 -rotate-3 grid place-items-center rounded-xl bg-primary text-on-primary transition-transform duration-150 group-hover:-rotate-12"><Layers size={19} /></span>
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-extrabold leading-snug text-ink">{tr("Ôn bằng thẻ", "Réviser avec les cartes", "Review with cards")}</span>
+        <span className="block text-xs font-semibold text-soft">{tr("Từ của các bài bạn đã học. Từ nào quên sẽ tự quay lại.", "Les mots des leçons terminées. Ceux que vous oubliez reviennent.", "Words from lessons you finished. Forgotten ones come back.")}</span>
+      </span>
+      <ChevronRight size={17} className="shrink-0 text-soft transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-primary" />
+    </button>
+  );
+}
+
+function TrangThe({ x, mau, onBack }) {
+  const ds = theDaHoc(x), ten = tenVi(x.cd);
+  const nguon = useMemo(() => nguonTheGiaoTrinh(x.cd.ma, ten, ds), [x.cd.ma]); // eslint-disable-line react-hooks/exhaustive-deps
+  const theMau = useMemo(() => (mau ? ghepLich(ds, [], ngayCong(0)) : undefined), [mau, x.cd.ma]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <Suspense fallback={<p className="m-0 text-sm text-soft">{tr("Đang tải thẻ…", "Chargement des cartes…", "Loading cards…")}</p>}>
+      <LuyenBoThe bo={{ id: `gt-the-${x.cd.ma}`, ten, nhanVe: tr("Về chủ đề", "Retour au thème", "Back to the topic") }} nguon={nguon} theMau={theMau} onThoat={onBack} />
+    </Suspense>
+  );
+}
+
+function TrangChuDe({ x, sau, onSau, onBack, onMoBai, onMoThe }) {
+  const coThe = theDaHoc(x).length > 0;
   const coBai = x.bai.filter((o) => o.tt !== "sapCo"), soXong = coBai.filter((o) => o.tt === "xong").length;
   const noi = baiNoiBat(x.bai);
   const chang = NHOM().map(([nhom, ...c]) => [nhom, ...c, x.bai.filter((o) => o.bai.nhom === nhom)]).filter((c) => c[4].length);
@@ -820,6 +857,13 @@ function TrangChuDe({ x, sau, onSau, onBack, onMoBai }) {
                         );
                       })}
                     </ol>
+                    {/* Sau cụm từ vựng CUỐI: hết phần từ vựng thì ôn lại, rồi mới sang ngữ pháp. */}
+                    {coThe && /-tv-/.test(bai[0].bai.ma) && !cumCua.get(nhom)[ci + 1]?.[1].some((o) => /-tv-/.test(o.bai.ma)) && (
+                      <HangTruc tren={xongO(viTri.get(bai[bai.length - 1].bai.ma))} duoi={xongO(viTri.get(bai[bai.length - 1].bai.ma))}
+                        nut={<span className="block h-3 w-3 rounded-full bg-primary ring-4 ring-bg" />}>
+                        <NutOnThe onMo={onMoThe} />
+                      </HangTruc>
+                    )}
                   </React.Fragment>
                 );
               })}
@@ -1266,9 +1310,11 @@ function ManGiaoTrinh({ gt, exercises, hist, biKhoa, laVip, onMoBai, duLieu, kie
   const propBanDo = { r, onOnA1: onMoCap && nenOnA1(gt.cap, du.hocVien?.bat_dau_tu, nenA1) ? () => onMoCap(CAP_NEN[gt.cap]) : null, doiTuong, onDoiDoiTuong: () => setDoiBan(true), onMoChuDe: moChuDe, onMoBai: moBai, onMoKhoi: (k) => di({ trang: "khoi", ma: k.ma }), onOnKyNang, onThiThu: () => dieuHuong("/etudiant/examen") };
 
   let noiDung;
-  if (viTri.trang === "chuDe" && timChuDe(viTri.ma)) {
+  if (viTri.trang === "the" && timChuDe(viTri.ma) && theDaHoc(timChuDe(viTri.ma)).length) {
+    noiDung = <TrangThe key={viTri.ma} x={timChuDe(viTri.ma)} mau={!!duLieu} onBack={() => di({ trang: "chuDe", ma: viTri.ma })} />;
+  } else if (["chuDe", "the"].includes(viTri.trang) && timChuDe(viTri.ma)) {
     const sau = sauChuDe(r, viTri.ma);
-    noiDung = <TrangChuDe x={timChuDe(viTri.ma)} sau={sau} onSau={() => (sau.chuDe ? moChuDe(sau.chuDe) : moBai(sau.kiemTra))} onBack={() => { nhoCuon(viTri.ma); di({ trang: "banDo" }); }} onMoBai={moBai} />;
+    noiDung = <TrangChuDe x={timChuDe(viTri.ma)} sau={sau} onSau={() => (sau.chuDe ? moChuDe(sau.chuDe) : moBai(sau.kiemTra))} onBack={() => { nhoCuon(viTri.ma); di({ trang: "banDo" }); }} onMoBai={moBai} onMoThe={() => { phat("bam"); khungCuon().scrollTo(0, 0); di({ trang: "the", ma: viTri.ma }); }} />;
   } else if (viTri.trang === "khoi" && viTri.ma === r.khoiB?.ma && r.khoiB.bai.length) {
     noiDung = <TrangKhoi k={r.khoiB} goiY={goiY} onBack={() => { nhoCuon(viTri.ma); di({ trang: "banDo" }); }} onMoBai={moBai} onOnKyNang={onOnKyNang} />;
   } else if (viTri.trang === "bai" && r.timBai(viTri.ma)) {

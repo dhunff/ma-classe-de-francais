@@ -389,6 +389,11 @@ export default function LuyenBoThe({ bo, onThoat, theMau, nguon, dsBo, onDoiBo }
       if (ok) { const m = (x) => (x.id === t.id ? { ...x, ghiChu: chu, viDu: chu || x.nhom || "" } : x); setTatCa((d) => d.map(m)); setHang((d) => d.map(m)); }
       return ok;
     }
+    if (nguon?.ghiChu) {
+      const id = await nguon.ghiChu(t, chu);
+      if (id) { const m = (x) => (maThe(x) === maThe(t) ? { ...x, id } : x); setTatCa((d) => d.map(m)); setHang((d) => d.map(m)); }
+      return !!id;
+    }
     return !!(await themTu({ tu: t.matTruoc, nghia: t.matSau, ghiChu: chu, tenBai: bo?.ten }));
   };
 
@@ -420,7 +425,7 @@ export default function LuyenBoThe({ bo, onThoat, theMau, nguon, dsBo, onDoiBo }
     <MotionConfig reducedMotion="user">
     <div className="mx-auto max-w-6xl px-4 py-4">
       <div className="mcf-cau-vao relative z-30 flex items-center gap-3">
-        <button type="button" onClick={onThoat} aria-label={tr("Về Flashcard", "Retour aux flashcards", "Back to flashcards")}
+        <button type="button" onClick={onThoat} aria-label={bo?.nhanVe ?? tr("Về Flashcard", "Retour aux flashcards", "Back to flashcards")}
           className="group grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full border border-solid border-line bg-surface text-ink shadow-sm transition-colors hover:border-primary hover:text-primary">
           <ArrowLeft size={17} className="transition-transform group-hover:-translate-x-0.5" />
         </button>
