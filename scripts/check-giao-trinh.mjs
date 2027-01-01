@@ -8,7 +8,7 @@ import { GIAO_TRINH_A1, moiBai, MO_GIAO_TRINH_A1 } from "../src/content/giaoTrin
 import { LUYEN_THEM_A1, ANH_LUYEN_THEM_A1, luyenThemCua } from "../src/content/giaoTrinh/a1/luyenThem/index.js";
 import { TAT_CA as NP_TAT_CA } from "../src/content/nguPhap/index.js";
 import { tachDanhMuc, laTiengViet, phanTichBang, chiaDoan, chamGo, TU_TOI_DA } from "../src/shared/baiNho/phanTichBang.js";
-import { tienTrinhGiaoTrinh, baiKeSau, batDauTuDiem, moDuoc, duBaiOnKyNang, idBaiTap, goiYKyNang, kyKiemTra, baiNoiBat, sauChuDe } from "../src/shared/tienTrinhGiaoTrinh.js";
+import { khoaChang, maChangNay, xongChang, tienTrinhGiaoTrinh, baiKeSau, batDauTuDiem, moDuoc, duBaiOnKyNang, idBaiTap, goiYKyNang, kyKiemTra, baiNoiBat, sauChuDe } from "../src/shared/tienTrinhGiaoTrinh.js";
 
 let dau = 0, rot = 0;
 const ca = (ten, dung) => { if (dung) dau++; else { rot++; console.log("  RỚT:", ten); } };
@@ -242,6 +242,19 @@ const boCT = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").split(/\r?\n/).filter((l)
   ca("thẻ nổi bật: bài tới lượt ở chủ đề khác thì lấy bài mở đầu tiên; hết bài thì không có", baiNoiBat(b("xong", "mo", "mo"))?.bai.ma === "1" && baiNoiBat(b("xong", "sapCo", "khoa")) === null);
   const cd = (ma, tt) => ({ cd: { ma }, tt }), r = { chang: [{ chuDe: [cd("a", "xong"), cd("b", "sapCo"), cd("c", "khoa")], kiemTra: { tt: "khoa" } }, { chuDe: [cd("d", "khoa")], kiemTra: null }] };
   ca("trạm đích: sang chủ đề kế (bỏ qua phần đang soạn), cuối chặng thì bài kiểm tra, hết thì null", sauChuDe(r, "a").chuDe.cd.ma === "c" && !!sauChuDe(r, "c").kiemTra && sauChuDe(r, "d") === null);
+}
+
+/* ── Chặng đóng mở trên bản đồ (01/01/2027) ── */
+{
+  const ch = (ma, tts, kt) => ({ ch: { ma }, chuDe: tts.map((tt, i) => ({ cd: { ma: ma + i }, tt })), kiemTra: kt ? { tt: kt, bai: { ma: `${ma}kt` } } : null });
+  const ba = [ch("c1", ["dang", "dang"], "mo"), ch("c2", ["dang", "dang"], "mo"), ch("c3", ["khoa", "khoa"], "khoa")];
+  ca("chặng hiện tại: theo bài đang tới lượt, kể cả khi nhiều chặng cùng đang học", maChangNay({ chang: ba, hienTai: { noi: { chang: "c2" } } }) === "c2");
+  ca("chặng hiện tại: không có bài tới lượt thì chặng đang học đầu tiên, rồi tới chặng đầu", maChangNay({ chang: ba, hienTai: null }) === "c1" && maChangNay({ chang: [ba[2], ba[0]], hienTai: null }) === "c1" && maChangNay({ chang: [ba[2]], hienTai: { noi: { phan: "p0" } } }) === "c3" && maChangNay({ chang: [], hienTai: null }) === undefined);
+  ca("chặng xong phải qua cả bài kiểm tra chặng", xongChang(ch("x", ["xong"], "xong")) && !xongChang(ch("x", ["xong"], "hienTai")) && xongChang(ch("x", ["xong"])));
+  ca("chặng khoá: chưa chủ đề nào và cả bài kiểm tra đều chưa mở", khoaChang(ba[2]) && !khoaChang(ba[0]) && !khoaChang(ch("x", ["khoa"], "hienTai")) && khoaChang(ch("x", ["sapCo"], "sapCo")));
+  const g = boCT(fs.readFileSync("src/screens/giaoTrinh/GiaoTrinhA1.jsx", "utf8"));
+  ca("bản đồ: tiêu đề chặng là nút có aria-expanded, chặng hiện tại mở sẵn", /aria-expanded=\{mo\} aria-controls=\{than\}/.test(g) && /chon\[ma\] \?\? ma === maNay/.test(g));
+  ca("bản đồ: quay về từ chủ đề hoặc vừa mở khoá thì mở đúng chặng chứa nó", /sessionStorage\.getItem\(KHOA_CUON_VE\)/.test(g) && /if \(ch\) dat\(\{ \[ch\.ch\.ma\]: true \}\)/.test(g));
 }
 
 /* ── 3. Bảng quy đổi bài xếp lớp (Phần 0, mục 8.6, thang 40) ── */

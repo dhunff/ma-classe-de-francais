@@ -1963,6 +1963,9 @@ function GiaoTrinhThu() {
     dang: { hocVien: { doi_tuong: dt, bat_dau_tu: toiKhoi ? "khoi" : "a1-cd1" }, daDoc: new Set([...p0, "a1-cd1-khoi-dong", ...(moHet ? gt.chang[0].chuDe[0].bai.map((b) => b.ma) : []), ...(xongHet ? gt.chang.flatMap((ch) => ch.chuDe.flatMap((c) => c.bai.map((b) => b.ma))) : [])]), tuDanhGia: {} },
   }[kieu];
   const hist = kieu === "dang" ? { "gt-xl": { best: 14, max: 40, tries: 1, at: 1 }, "gt-chao-1": { best: 8, max: 10, tries: 1, at: 2 }, ...(moHet ? { "gt-chao-2": { best: 9, max: 10, tries: 1, at: 3 }, "gt-kt1": { best: 17, max: 20, tries: 1, at: 4 } } : {}) } : {};
+  /* « Xong cả giáo trình » tính cả bài kiểm tra chặng; ?cong=1 thì chỉ qua cổng Chặng 1 (xem đường nối « đã xong »). */
+  const ktCh = xongHet ? gt.chang.slice(0, Number(THAM_XT.get("cong") ?? 9)).flatMap((ch) => Object.values(ch.kiemTra?.baiTap || {}).flat()) : [];
+  for (const id of ktCh) hist[id] = { best: 18, max: 20, tries: 1, at: 5 };
   return (
     <div className="mx-auto max-w-5xl p-4">
       <div className="mb-4 flex flex-wrap gap-3 text-sm font-bold text-ink">
@@ -1982,7 +1985,7 @@ function GiaoTrinhThu() {
         }} className="cursor-pointer rounded-full border-0 bg-primary px-3 py-1 font-sans text-xs font-extrabold text-on-primary">Xem lại hiệu ứng mở khoá</button>
       </div>
       {xongHet && <div className="mb-5"><MungXongA1 thu={{ ma: "FR-A1-7K2M9Q", phut: 4110 }} chuDe={gt.chang.flatMap((ch) => ch.chuDe.map((x) => ({ ma: x.ma, ten: x.ten, tenVi: x.tenVi })))} /></div>}
-      <GiaoTrinhA1 key={kieu + dt + moHet + xongHet + toiKhoi + diemKy} onOnKyNang={() => alert("Ôn theo kỹ năng")} gt={gt} exercises={[...BT_GT, ...BT_KB, ...(diemKy ? KT_KY : [])]} hist={diemKy ? { ...hist, gta1kt1doctp: { best: 16, max: 20, tries: 1 }, gta1kt1noitp: { best: 60, max: 100, tries: 1 } } : hist} biKhoa={() => false} laVip={vip} duLieu={diemKy ? { ...du, diemViet: { gta1kt1viettp: 0.4 } } : du} onMoBai={(ex) => alert("Mở bài: " + ex.title)} />
+      <GiaoTrinhA1 key={kieu + dt + moHet + xongHet + toiKhoi + diemKy} onOnKyNang={() => alert("Ôn theo kỹ năng")} gt={gt} exercises={[...BT_GT, ...BT_KB, ...(diemKy ? KT_KY : []), ...ktCh.map((id) => ({ id, level: "A1", title: id, questions: [{}] }))]} hist={diemKy ? { ...hist, gta1kt1doctp: { best: 16, max: 20, tries: 1 }, gta1kt1noitp: { best: 60, max: 100, tries: 1 } } : hist} biKhoa={() => false} laVip={vip} duLieu={diemKy ? { ...du, diemViet: { gta1kt1viettp: 0.4 } } : du} onMoBai={(ex) => alert("Mở bài: " + ex.title)} />
     </div>
   );
 }

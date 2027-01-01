@@ -249,3 +249,11 @@ export function goiYKyNang(r, hist, diemViet = {}) {
 /* « Ôn theo kỹ năng » (cây kỹ năng nhỏ A1) chỉ hiện khi MỌI kỹ năng nhỏ có ít nhất `duKien` bài
    (quyết định chủ dự án 08/12). `soBai(kn)` do nơi gọi đếm (baiCuaKyNang). */
 export const duBaiOnKyNang = (cayCap, soBai) => Object.values(cayCap).flat().every((kn) => soBai(kn) >= (kn.duKien || 0));
+
+/* ── Trạng thái một chặng trên bản đồ (01/01/2027) ──
+   Khoá = chưa chủ đề nào mở và bài kiểm tra chặng cũng chưa mở. */
+export const xongChang = (ch) => ch.chuDe.every((x) => x.tt === "xong") && (!ch.kiemTra || ch.kiemTra.tt === "xong");
+export const khoaChang = (ch) => ch.chuDe.every((x) => x.tt === "khoa" || x.tt === "sapCo") && !(ch.kiemTra && moDuoc(ch.kiemTra));
+/* DUY NHẤT một chặng « Bạn đang ở đây »: nơi có bài đang tới lượt; không có thì chặng đầu tiên đang học dở. */
+export const maChangNay = (r) => (r.chang.find((c) => c.ch.ma === r.hienTai?.noi?.chang)
+  || r.chang.find((c) => c.chuDe.some((x) => x.tt === "dang")) || r.chang[0])?.ch.ma;
