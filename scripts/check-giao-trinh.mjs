@@ -7,7 +7,7 @@ import { chuBia, coChuViet, coO, tachTen } from "../src/shared/biaBai.js";
 import { chuoiDoc } from "../src/shared/chuoiDoc.js";
 import { locKhoiTheoBan } from "../src/shared/locBan.js";
 import { GIAO_TRINH_A1, moiBai, MO_GIAO_TRINH_A1 } from "../src/content/giaoTrinh/a1/index.js";
-import { LUYEN_THEM_A1, ANH_LUYEN_THEM_A1, luyenThemCua } from "../src/content/giaoTrinh/a1/luyenThem/index.js";
+import { LUYEN_THEM_A1, ANH_LUYEN_THEM_A1, GIU_SO_DO, luyenThemCua } from "../src/content/giaoTrinh/a1/luyenThem/index.js";
 import { TAT_CA as NP_TAT_CA } from "../src/content/nguPhap/index.js";
 import { tachDanhMuc, laTiengViet, phanTichBang, chiaDoan, chamGo, TU_TOI_DA } from "../src/shared/baiNho/phanTichBang.js";
 import { khoaChang, maChangNay, xongChang, tienTrinhGiaoTrinh, baiKeSau, batDauTuDiem, moDuoc, duBaiOnKyNang, idBaiTap, goiYKyNang, kyKiemTra, baiNoiBat, sauChuDe } from "../src/shared/tienTrinhGiaoTrinh.js";
@@ -32,6 +32,8 @@ const tat = moiBai();
   ca("Luyện thêm: nội dung không có « — »", !JSON.stringify([LUYEN_THEM_A1, anh]).includes("—"));
   const maAnh = Object.keys(ANH_LUYEN_THEM_A1)[0];
   ca("Luyện thêm: chưa xuất bản (kho học viên không có bài) thì ẩn cả ảnh", (() => { const r = luyenThemCua(maAnh, "TP", []); return !r.baiTap.length && !r.anh.length; })());
+  ca("bài không có « Luyện thêm » vẫn hiện ảnh thật", Object.keys(ANH_LUYEN_THEM_A1).filter((ma) => !LUYEN_THEM_A1[ma]).every((ma) => luyenThemCua(ma, "TP", []).anh.length > 0));
+  ca("tranh sơ đồ giữ dưới ảnh thật: mã bài có thật, bài có cả tranh lẫn ảnh", [...GIU_SO_DO].every((ma) => tat.find((x) => x.ma === ma)?.khoi.some((k) => k.loai === "hinh") && ANH_LUYEN_THEM_A1[ma]?.length));
   const ctx = (hist, themBai) => ({ exercises: [...chinh, ...(themBai ? ltId : [])].map((id) => ({ id, questions: [{}] })), hist, daDoc: new Set(), doiTuong: "TP", batDauTu: "a1-cd5", laVip: true, biKhoa: () => false });
   const tt = (c) => JSON.stringify(tienTrinhGiaoTrinh(GIAO_TRINH_A1, c).chang.flatMap((x) => x.chuDe.flatMap((y) => y.bai.map((o) => [o.bai.ma, o.tt, o.xong]))));
   ca("Luyện thêm: làm hay không làm thì tiến độ, khoá bài vẫn như nhau", tt(ctx({}, false)) === tt(ctx({}, true)) && tt(ctx({}, false)) === tt(ctx(Object.fromEntries(ltId.map((id) => [id, { tries: 1, best: 0, max: 5 }])), true)));
@@ -300,7 +302,7 @@ ca("thẻ bài học: chữ bìa là tiếng Pháp, có ở mọi bài, không d
   ca("Khối B dùng chung lưới thẻ với trang chủ đề", (src.match(/<LuoiBai /g) || []).length === 2 && (src.match(/<DauNhom /g) || []).length === 2);
   ca("tiêu đề đứng ngay trước bảng nằm chung thẻ với bảng", /k\.loai === "bang" && tieuDeCho\) \{ ra\.push\(\{ ds: \[khoi\[i - 1\], k\] \}\)/.test(fs.readFileSync("src/screens/giaoTrinh/LuyenDeGT.jsx", "utf8")));
 }
-ca("bài có ảnh thật: ảnh thật đứng đầu, bỏ tranh vẽ; không có thì giữ tranh", /coAnhThat = luyenThem\.anh\.some\(\(a\) => !a\.chu\)/.test(src) && /khoi = coAnhThat \? locBan\.khoi\.filter\(\(k\) => k\.loai !== "hinh"\) : locBan\.khoi/.test(src) && /<AnhTuVung ds=\{luyenThem\.anh\} \/>\{noiDung\(khoiTrai\)\}/.test(src));
+ca("bài có ảnh thật: ảnh thật đứng đầu, bỏ tranh vẽ; không có thì giữ tranh", /coAnhThat = luyenThem\.anh\.some\(\(a\) => !a\.chu\)/.test(src) && /khoi = coAnhThat && !GIU_SO_DO\.has\(o\.bai\.ma\) \? locBan\.khoi\.filter\(\(k\) => k\.loai !== "hinh"\) : locBan\.khoi/.test(src) && /<AnhTuVung ds=\{luyenThem\.anh\} \/>\{noiDung\(khoiTrai\)\}/.test(src));
 ca("bài không có phần đọc dùng màn riêng, không để nửa trang trống", /deTrai=\{chiBaiTap \|\| daiKiemTra \? <>\s*<TrangChiBaiTap /.test(src) && /chiBaiTap = !khoi\.length && \(o\.baiTap\.length > 0 \|\| o\.tt === "sapCo"\)/.test(src));
 ca("bài đã xong có thẻ riêng, mọi thẻ mừng mở khoá có ổ khoá", /o\.tt === "xong" \? <TheXong /.test(src) && (src.match(/<OKhoaMung pha=/g) || []).length === 2);
 ca("lưới bài học: hàng cuối luôn đầy, không hở ô", Array.from({ length: 20 }, (_, i) => i + 1).every((n) => { let t = 0; for (let i = 0; i < n; i++) { t += coO(n, i); if (t > 6) return false; if (t === 6) t = 0; } return t === 0; }));

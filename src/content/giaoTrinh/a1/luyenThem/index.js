@@ -19,11 +19,17 @@ export const LUYEN_THEM_A1 = Object.assign({}, ...CAC_CHU_DE.map((x) => x.bai));
 export const ANH_LUYEN_THEM_A1 = Object.assign({}, ...CAC_CHU_DE.map((x) => x.anh));
 for (const [ma, ds] of Object.entries(anhThem)) ANH_LUYEN_THEM_A1[ma] = [...(ANH_LUYEN_THEM_A1[ma] || []), ...ds];
 
-/* { baiTap, anh } của một bài học, theo bản TP hoặc JR. Chưa có bài nào trong kho thì cả hai rỗng. */
+/* { baiTap, anh } của một bài học, theo bản TP hoặc JR. Bài tập của bài này chưa xuất bản thì cả hai rỗng;
+ * bài không có « Luyện thêm » nào thì vẫn hiện ảnh. */
 export function luyenThemCua(maBai, doiTuong, exercises) {
-  const baiTap = (LUYEN_THEM_A1[maBai]?.[doiTuong === "JR" ? "JR" : "TP"] || []).map((id) => exercises.find((e) => e.id === id)).filter(Boolean);
-  return { baiTap, anh: baiTap.length ? ANH_LUYEN_THEM_A1[maBai] || [] : [] };
+  const ids = LUYEN_THEM_A1[maBai]?.[doiTuong === "JR" ? "JR" : "TP"] || [];
+  const baiTap = ids.map((id) => exercises.find((e) => e.id === id)).filter(Boolean);
+  return { baiTap, anh: baiTap.length || !ids.length ? ANH_LUYEN_THEM_A1[maBai] || [] : [] };
 }
+
+/* Tranh là SƠ ĐỒ dạy học (bảng dấu, cây gia đình, bảng giờ…), ảnh chụp không thay được: bài có ảnh thật vẫn giữ tranh,
+ * đặt dưới ảnh. Tranh của các bài khác chỉ minh hoạ từng từ nên ảnh thật thay hẳn. */
+export const GIU_SO_DO = new Set(["a1-cd1-tv-chu-cai", "a1-cd2-tv-gia-dinh", "a1-cd2-tv-hon-nhan", "a1-cd2-tv-ngoai-hinh", "a1-cd3-tv-gio", "a1-cd3-tv-ngay", "a1-cd9-tv-thoi-gian"]);
 
 /* Tên ngắn trên thẻ: « [NHÁP] Ville · Luyện thêm: Ở nhà ga » → « Ở nhà ga ». */
 export const tenLuyenThem = (t) => String(t ?? "").replace(/^\[NHÁP\]\s*/, "").replace(/^.*?Luyện thêm\s*:\s*/, "");

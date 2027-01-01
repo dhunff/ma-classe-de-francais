@@ -21,7 +21,7 @@ import { MungXongA1 } from "./ChungNhanA1.jsx";
 import { gomLuyenDe, MetaLuyenDe } from "./LuyenDeGT.jsx";
 import ManDoc from "../practice/ManDoc.jsx";
 import { TheLuyenThem, AnhTuVung, BanCoBiet, NguonAnh } from "./LuyenThemGT.jsx";
-import { luyenThemCua } from "../../content/giaoTrinh/a1/luyenThem/index.js";
+import { luyenThemCua, GIU_SO_DO } from "../../content/giaoTrinh/a1/luyenThem/index.js";
 import { locKhoiTheoBan } from "../../shared/locBan.js";
 import { CapGT, useCapGT, capCuaMa } from "./capGT.js";
 import { useMoHet } from "../../shared/moHet.js";
@@ -1200,9 +1200,9 @@ function TrangBai({ o, onLai = [], soChang = 0, onMoChuDe, luyenThem, onMoLuyenT
   const banKia = doiTuong === "JR" ? "TP" : "JR";
   const khoiTho = (o.bai.khoi || []).filter((k) => !k.doiTuong || k.doiTuong === doiTuong || (caHaiBan && k.doiTuong === banKia));
   const locBan = useMemo(() => (caHaiBan ? { khoi: khoiTho, daLoc: true } : locKhoiTheoBan(khoiTho, doiTuong)), [o.bai, doiTuong, caHaiBan]);
-  // Bài có ảnh thật cho từng từ thì bỏ tranh vẽ của bài, ảnh thật lên đầu (01/01/2027, chủ dự án). Tranh chỉ còn là bản dự phòng.
+  // Bài có ảnh thật cho từng từ thì bỏ tranh vẽ của bài, ảnh thật lên đầu (01/01/2027, chủ dự án). Tranh chỉ còn là bản dự phòng; riêng tranh sơ đồ (GIU_SO_DO) thì giữ bên dưới ảnh.
   const coAnhThat = luyenThem.anh.some((a) => !a.chu);
-  const khoi = coAnhThat ? locBan.khoi.filter((k) => k.loai !== "hinh") : locBan.khoi;
+  const khoi = coAnhThat && !GIU_SO_DO.has(o.bai.ma) ? locBan.khoi.filter((k) => k.loai !== "hinh") : locBan.khoi;
   const coBanKia = (o.bai.khoi || []).some((k) => k.doiTuong === banKia) || locBan.daLoc;
   const chiDoc = !o.baiTap.length && !o.bai.exam && khoi.length > 0;
   const daLamHet = o.baiTap.length > 0 && o.baiTap.every((e) => (hist[e.id]?.tries ?? 0) > 0);
