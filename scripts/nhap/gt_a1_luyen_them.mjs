@@ -21,7 +21,9 @@ const docJson = (f) => JSON.parse(fs.readFileSync(path.join(nguon, f), "utf8"));
 const BAI = docJson("bai-tap.json").baiTap, ANH = docJson("anh.json");
 
 /* Câu mở so với bài mẫu, không gọi AI. Chỉ các bài ghi ở đây mới nhờ AI chấm (tính lượt như bài viết khác). */
-const CHAM_AI = new Set(["gta1cd5lt30"]);
+const CHAM_AI = new Set(["gta1cd5lt30", "gta1cd2lt38", "gta1cd3lt31", "gta1cd3lt32", "gta1cd4lt30", "gta1cd6lt32", "gta1cd6lt33", "gta1cd7lt30",
+  "gta1cd7lt31", "gta1cd7lt32", "gta1cd8lt35", "gta1cd8lt36", "gta1cd9lt33", "gta1cd9lt34"]);
+const TU_DO = ["open", "formulaire"];   // không có đáp án máy chấm: nộp xong so với bài mẫu
 
 const maBai = new Set(moiBai().map((b) => b.ma)), idChinh = new Set(JSON.stringify(BAI_TAP_A1).match(/gta1\w+/g));
 if (/—/.test(JSON.stringify([BAI, ANH]))) loi("có dấu gạch dài");
@@ -34,10 +36,16 @@ for (const b of BAI) {
     if (q.type === "qcm" && !q.options?.[q.answer]) loi("đáp án QCM " + q.id);
     if (q.type === "fill" && (!q.accepted || (q.prompt.match(/_{3,}/g) || []).length > 1)) loi("câu điền " + q.id);
     if (q.type === "apparier" && q.items.some((x) => !q.choix.some((c) => c.id === q.answers[x.id]))) loi("câu nối " + q.id);
-    if (q.type === "open" && !q.model) loi("thiếu bài mẫu " + q.id);
-    if (!["qcm", "fill", "apparier", "open"].includes(q.type)) loi("dạng câu lạ " + q.id);
+    if (TU_DO.includes(q.type) && !q.model) loi("thiếu bài mẫu " + q.id);
+    if (q.type === "formulaire" && (!q.champs?.length || q.champs.some((c) => !c.id || !c.nhan))) loi("phiếu thiếu ô " + q.id);
+    if (q.type === "open") { delete q.accepted; delete q.explanation; }   // câu mở chỉ so mẫu, không chấm chuỗi
+    if (q.heSo !== undefined && !(Number.isInteger(q.heSo * 2) && q.heSo > 0)) loi("hệ số lạ " + q.id);
+    if (!["qcm", "fill", "apparier", "open", "formulaire"].includes(q.type)) loi("dạng câu lạ " + q.id);
   }
 }
+/* Máy chấm chỉ nhận heSo NGUYÊN (diemCau), 1,5 lặng lẽ thành 1: bài có hệ số lẻ thì nhân đôi mọi câu, tỉ lệ giữ nguyên. */
+for (const b of BAI) if (b.questions.some((x) => x.heSo && !Number.isInteger(x.heSo))) for (const x of b.questions) x.heSo = (x.heSo ?? 1) * 2;
+for (const id of CHAM_AI) if (id.startsWith(`gta1cd${cd}lt`) && !BAI.some((b) => b.id === id && b.questions.every((x) => x.type === "open"))) loi("CHAM_AI lạ " + id);
 const taiLieu = [...JSON.stringify(BAI).matchAll(/\/images\/[^"\\]+/g)].map((m) => m[0]);
 for (const f of [...ANH.map((a) => a.src), ...taiLieu]) if (!fs.existsSync("public" + f)) loi("thiếu file " + f);
 for (const a of ANH) if (!maBai.has(a.bai) || !a.tacGia || !a.giayPhep || !/^https:\/\//.test(a.link)) loi("ảnh thiếu nguồn " + a.src);
@@ -54,7 +62,8 @@ const ra = [
   "begin;",
 ];
 for (const [i, b] of BAI.entries()) {
-  const mo = b.questions.every((x) => x.type === "open");
+  const mo = b.questions.every((x) => TU_DO.includes(x.type));
+  if (!mo && b.questions.some((x) => TU_DO.includes(x.type))) loi("bài trộn câu tự do với câu chấm " + b.id);
   const ex = {
     id: b.id, title: `[NHÁP] ${b.ten}`, level: "A1", skills: [b.ghiAm ? "Production orale" : mo ? "Production écrite" : b.van ? "Lecture" : "Grammaire"],
     audioUrl: "", imageUrl: "", consigne: b.consigne ? `<p>${b.consigne}</p>` : "", readingText: b.van || "",

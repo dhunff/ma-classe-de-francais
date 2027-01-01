@@ -24,6 +24,8 @@ const tat = moiBai();
   const sqlLt = fs.readdirSync("supabase/migrations").filter((f) => /_gt_a1_luyen_them_/.test(f)).map((f) => fs.readFileSync(`supabase/migrations/${f}`, "utf8")).join("\n");
   ca("Luyện thêm: bài nào cũng có trong migration, ở dạng nháp", [...new Set(ltId)].every((id) => sqlLt.includes(`values ('${id}', 'assignment', '[NHÁP] `)) && !sqlLt.includes("—"));
   ca("Luyện thêm: ảnh có file, tác giả, giấy phép, link gốc, ghi rõ có cắt hay không", anh.every((a) => fs.existsSync("public" + a.src) && a.tu && a.tacGia && a.giayPhep && /^https:/.test(a.link) && typeof a.daCat === "boolean"));
+  ca("Luyện thêm: chủ đề A1 nào cũng có, không bài nào nằm ở hai bài học", GIAO_TRINH_A1.chang.flatMap((c) => c.chuDe).every((c) => c.bai.some((b) => LUYEN_THEM_A1[b.ma])) && (() => { const o = new Map(); return Object.entries(LUYEN_THEM_A1).every(([ma, x]) => [...x.TP, ...x.JR].every((id) => !o.has(id) ? o.set(id, ma) : o.get(id) === ma)); })());
+  ca("Luyện thêm: hệ số câu là số nguyên (máy chấm coi 1,5 là 1)", !/"heSo":\d+\.\d/.test(sqlLt) && /"heSo":/.test(sqlLt));
   ca("Luyện thêm: nội dung không có « — »", !JSON.stringify([LUYEN_THEM_A1, anh]).includes("—"));
   const maAnh = Object.keys(ANH_LUYEN_THEM_A1)[0];
   ca("Luyện thêm: chưa xuất bản (kho học viên không có bài) thì ẩn cả ảnh", (() => { const r = luyenThemCua(maAnh, "TP", []); return !r.baiTap.length && !r.anh.length; })());
@@ -31,6 +33,7 @@ const tat = moiBai();
   const tt = (c) => JSON.stringify(tienTrinhGiaoTrinh(GIAO_TRINH_A1, c).chang.flatMap((x) => x.chuDe.flatMap((y) => y.bai.map((o) => [o.bai.ma, o.tt, o.xong]))));
   ca("Luyện thêm: làm hay không làm thì tiến độ, khoá bài vẫn như nhau", tt(ctx({}, false)) === tt(ctx({}, true)) && tt(ctx({}, false)) === tt(ctx(Object.fromEntries(ltId.map((id) => [id, { tries: 1, best: 0, max: 5 }])), true)));
   const hub = fs.readFileSync("src/PracticeHub.jsx", "utf8");
+  ca("Phiếu có bài mẫu (soMau): nộp xong tải và hiện mẫu", /ex\.soMau && q\.type === "formulaire"/.test(hub) && /<DienPhieu[^\n]*\n\s*\{graded && ex\.soMau && <BaiMau/.test(hub));
   ca("Câu so bài mẫu (soMau): không gọi AI chấm viết, không gọi AI nhận xét nói", /!ex\.soMau && !chiVipAi && !LA_VIET_TCF\(ex\)/.test(hub) && /nhanXet=\{!chiVipAi && !ex\.soMau\}/.test(hub));
 }
 /* Tên bài ngữ pháp (01/01/2027, chủ dự án): khái niệm tiếng Việt, rồi tiếng Pháp trong ngoặc; không đặt tên bằng công thức. */

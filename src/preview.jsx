@@ -1925,7 +1925,7 @@ function GiaoTrinhB1Thu() {
 }
 
 const KT_KY = ["gta1kt1doctp", "gta1kt1viettp", "gta1kt1noitp"].map((id) => ({ id, level: "A1", title: id, questions: [{}] }));
-/* « Luyện thêm » (01/01/2027): bài học Chủ đề 5 có bài thêm và ảnh. ?bai=<mã bài>, ?jr=1, ?xb=1 là học viên khi chưa xuất bản.
+/* « Luyện thêm » (01/01/2027): bài học chín chủ đề A1 có bài thêm và ảnh. ?bai=<mã bài>, ?jr=1, ?xb=1 là học viên khi chưa xuất bản.
    public/_lt.json (không commit) có bài thật thì mở làm thử được; không có thì chỉ dựng tên bài. */
 function LuyenThemThu() {
   const t = new URLSearchParams(window.location.search), ma = t.get("bai") || "a1-cd5-tv-noi-cong-cong", dt = t.has("jr") ? "JR" : "TP";
@@ -1933,7 +1933,7 @@ function LuyenThemThu() {
   const [mo, setMo] = useState(null);
   const [hist, setHist] = useState({});
   useEffect(() => { fetch("/_lt.json").then((r) => r.json()).then((d) => { setThat(d); setMo(d.find((e) => e.id === t.get("mo")) || null); }).catch(() => setThat([])); }, []);
-  useState(() => sessionStorage.setItem("mcf-gt-a1", JSON.stringify({ trang: "bai", ma, tu: "a1-cd5" })));
+  useState(() => sessionStorage.setItem("mcf-gt-a1", JSON.stringify({ trang: "bai", ma, tu: ma.slice(0, 6) })));
   if (!that) return null;
   const id = Object.values(LUYEN_THEM_A1).flatMap((x) => [...x.TP, ...x.JR]);
   const lt = that.length ? that : [...new Set(id)].map((x) => ({ id: x, level: "A1", title: `[NHÁP] Ville · Luyện thêm: Bài ${x}`, questions: [{}] }));
@@ -2100,7 +2100,7 @@ function Preview() {
     ["/etudiant/giao-trinh-a2", "Giáo trình DELF A2"],
     ["/etudiant/giao-trinh-b1", "Giáo trình DELF B1"],
     ["/etudiant/gt-bai-doc", "Giáo trình: phần đọc của bài"],
-    ["/etudiant/luyen-them", "Giáo trình: « Luyện thêm » Chủ đề 5"],
+    ["/etudiant/luyen-them", "Giáo trình: « Luyện thêm »"],
     ["/admin/theo-doi-thu", "Giáo viên: theo dõi học sinh (31 HS)"],
     ["/admin/soan-bai-thu", "Giáo viên: soạn bài (Builder)"],
     ["/admin/xem-de-thu", "Giáo viên: xem đề như học sinh"],

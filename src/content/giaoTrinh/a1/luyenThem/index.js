@@ -3,9 +3,17 @@
  * scripts/nhap/gt_a1_luyen_them.mjs; thêm chủ đề thì thêm vào đây.
  * Chưa xuất bản thì bài không có trong kho của học viên, nên cả phần này (kể cả ảnh) tự ẩn: màn hình chỉ dựng khi
  * có ít nhất một bài đọc được. Quản trị ở góc nhìn học viên có bài nháp trong kho nên xem trước được. */
+import cd1 from "./cd1.js";
+import cd2 from "./cd2.js";
+import cd3 from "./cd3.js";
+import cd4 from "./cd4.js";
 import cd5 from "./cd5.js";
+import cd6 from "./cd6.js";
+import cd7 from "./cd7.js";
+import cd8 from "./cd8.js";
+import cd9 from "./cd9.js";
 
-const CAC_CHU_DE = [cd5];
+const CAC_CHU_DE = [cd1, cd2, cd3, cd4, cd5, cd6, cd7, cd8, cd9];
 export const LUYEN_THEM_A1 = Object.assign({}, ...CAC_CHU_DE.map((x) => x.bai));
 export const ANH_LUYEN_THEM_A1 = Object.assign({}, ...CAC_CHU_DE.map((x) => x.anh));
 

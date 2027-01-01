@@ -34,6 +34,21 @@ import { useGiuPhongThi } from "../exam/LuotThi.jsx";
  * so_tu (loai 'to', cột mau, ghi_chu; migration 274) khi `luu`; không `luu` (khách, giáo viên, trang
  * xem thử) thì chỉ giữ trong phiên. */
 
+/* Hình trong văn bản (01/01/2027): chạm để xem lớn, vì hình ngang có chữ nhỏ không đọc được ở màn điện thoại. */
+function HinhLon({ hinh, onDong }) {
+  useEffect(() => {
+    const f = (e) => { if (e.key === "Escape") { e.stopPropagation(); onDong(); } };
+    window.addEventListener("keydown", f, true);
+    return () => window.removeEventListener("keydown", f, true);
+  }, [onDong]);
+  return createPortal(
+    <div role="dialog" aria-modal="true" aria-label={tr("Hình phóng to", "Image agrandie", "Enlarged image")} onClick={onDong} className="fixed inset-0 z-[10000] flex overflow-auto bg-surface p-3">
+      <img src={hinh.src} alt={hinh.alt} className="m-auto block h-auto w-full min-w-[820px] max-w-[1400px] shrink-0" />
+      <button type="button" autoFocus onClick={onDong} aria-label={tr("Đóng hình", "Fermer l'image", "Close image")}
+        className="fixed right-3 top-3 grid h-11 w-11 cursor-pointer place-items-center rounded-full border border-solid border-line bg-surface text-ink shadow-lg"><X size={20} /></button>
+    </div>, document.body);
+}
+
 const MAU = ["vang", "xanh", "hong", "tim"];
 /* Màu tô cố ý viết thẳng (như SoTuMoi): nền bán trong suốt nằm dưới chữ, đọc được ở cả bản sáng lẫn tối. */
 const MAU_NEN = { vang: "rgb(250 204 21 / .45)", xanh: "rgb(56 189 248 / .38)", hong: "rgb(244 114 182 / .38)", tim: "rgb(167 139 250 / .42)" };
@@ -371,6 +386,8 @@ export default function ManDoc({
     return ra;
   }, [cau]);
 
+  const [hinhLon, setHinhLon] = useState(null);
+  const dongHinh = useCallback(() => setHinhLon(null), []);
   const kVan = co.vung === "cau" ? 1 : CO_CHU[co.k];
   const kCau = co.vung === "van" ? 1 : CO_CHU[co.k];
   const laHtml = LA_HTML.test(String(ex.readingText ?? ""));
@@ -422,7 +439,7 @@ export default function ManDoc({
           {ex.imageUrl && !deTrai && <img src={ex.imageUrl} alt="" className="mb-4 mx-auto block h-auto max-w-full rounded-2xl border border-solid border-line object-contain" />}
           <h1 lang="fr" className="m-0 mb-4 font-display text-2xl font-extrabold leading-tight text-ink" style={{ textWrap: "balance" }}>{ex.title}</h1>
           {/* Nội dung do giáo viên soạn, cùng mức tin cậy với consigne vốn đã dựng bằng HTML. */}
-          <div ref={vanRef} lang="fr">
+          <div ref={vanRef} lang="fr" onClick={(e) => { if (e.target.tagName === "IMG") setHinhLon({ src: e.target.src, alt: e.target.alt }); }}>
             {deTrai ? <div style={{ zoom: kVan }}>{deTrai}</div> : (!ex.readingText ? null : chiaTL
               ? <TaiLieuThe chia={chiaTL} co={15.5 * kVan} dangSo={soTLDang} />
               : laHtml
@@ -430,6 +447,8 @@ export default function ManDoc({
               : <div className="text-ink" style={{ whiteSpace: "pre-wrap", lineHeight: 1.85, fontSize: 16 * kVan }}>{ex.readingText}</div>)}
             {phuTrai && <div className="[&>section:first-child]:mt-0" style={{ zoom: kVan }}>{phuTrai}</div>}
           </div>
+          {laHtml && /<img\b/i.test(ex.readingText) && <p className="m-0 mt-3 text-sm font-semibold text-soft">{tr("Chạm vào hình để xem lớn.", "Touchez l'image pour l'agrandir.", "Tap the picture to enlarge it.")}</p>}
+          {hinhLon && <HinhLon hinh={hinhLon} onDong={dongHinh} />}
         </div>
       </div>
     </section>

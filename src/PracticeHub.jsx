@@ -1550,7 +1550,7 @@ export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, cha
   useEffect(() => { if (soDaLam > soTruoc.current && !gradedRef.current) phat("bam"); soTruoc.current = soDaLam; }, [soDaLam]);
   useEffect(() => { if (remaining === 60) phat("sapHet"); }, [remaining]);
   useEffect(() => {
-    const can = graded && ex && (ex.ghiAm || ex.soMau || LA_VIET_TCF(ex)) ? ex.questions.filter((q) => q.type === "open" && !q.model) : [];
+    const can = graded && ex && (ex.ghiAm || ex.soMau || LA_VIET_TCF(ex)) ? ex.questions.filter((q) => (q.type === "open" || (ex.soMau && q.type === "formulaire")) && !q.model) : [];
     if (!can.length) return undefined;
     let con = true;
     Promise.all(can.map((q) => supabase.rpc("get_model_answer", { p_question: q.id }).then(({ data }) => [q.id, data], () => [q.id, null])))
@@ -1810,7 +1810,10 @@ export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, cha
             {graded && remote && ex.audioUrl && <LoiThoaiCau exId={ex.id} questionId={q.id} chu={loiGiaiCau(q)} />}
           </>
         ) : q.type === "formulaire" ? (
-          <DienPhieu q={q} value={a || {}} readOnly={!!graded} onChange={(v) => setAnswers({ ...answers, [q.id]: v })} />
+          <>
+            <DienPhieu q={q} value={a || {}} readOnly={!!graded} onChange={(v) => setAnswers({ ...answers, [q.id]: v })} />
+            {graded && ex.soMau && <BaiMau mo chu={q.model || baiMau[q.id]} />}
+          </>
         ) : q.type === "tableau" ? (
           /* `dapAn`: bảng đáp án của máy chủ (`expected`, chỉ gửi khi câu SAI).
              Làm đúng thì chính ô học sinh chọn là đáp án — truyền `a` vào để
@@ -1890,12 +1893,7 @@ export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, cha
             </>}
             {/* 16/11 (Luyện thi TCF): bài Viết TCF chấm theo tiêu chí TCF (cham-tcf), MỘT phiếu cho cả bài,
                 đặt dưới câu viết cuối; mỗi câu kèm bài mẫu (thang DELF của NhanXetVietLuyen không áp được). */}
-            {graded && !laNoi && (LA_VIET_TCF(ex) || ex.soMau) && (q.model || baiMau[q.id]) && (
-              <details open={!!ex.soMau} className="mt-3 rounded-2xl bg-ok-soft px-4 py-3">
-                <summary className="cursor-pointer text-sm font-extrabold text-ink">{tr("Bài mẫu tham khảo", "Copie modèle", "Model answer")}</summary>
-                <div lang="fr" className="mt-2 whitespace-pre-line text-[14.5px] leading-relaxed text-ink">{q.model || baiMau[q.id]}</div>
-              </details>
-            )}
+            {graded && !laNoi && (LA_VIET_TCF(ex) || ex.soMau) && <BaiMau mo={!!ex.soMau} chu={q.model || baiMau[q.id]} />}
             {graded && !laNoi && !ex.soMau && chiVipAi && luotId && stripHtml(a) !== "" && (LA_VIET_TCF(ex) ? q.id === ex.questions.filter((x) => x.type === "open").at(-1)?.id : true) && (
               <div className="mt-3 flex flex-wrap items-center gap-3 rounded-2xl border border-solid border-line bg-surface2 px-4 py-3">
                 <p className="m-0 min-w-0 flex-1 text-sm text-ink"><span className="font-extrabold">{tr("AI chấm bài dành cho VIP", "Correction IA réservée aux VIP", "AI marking is for VIP members")}</span><br />
@@ -2094,4 +2092,15 @@ class HubErrorBoundary extends React.Component {
 
 export default function PracticeHub(props) {
   return <HubErrorBoundary><PracticeHubInner {...props} /></HubErrorBoundary>;
+}
+
+/* Bài mẫu hiện sau khi nộp (câu viết, phiếu): chữ thường, giữ xuống dòng. */
+function BaiMau({ mo, chu }) {
+  if (!chu) return null;
+  return (
+    <details open={mo} className="mt-3 rounded-2xl bg-ok-soft px-4 py-3">
+      <summary className="cursor-pointer text-sm font-extrabold text-ink">{tr("Bài mẫu tham khảo", "Copie modèle", "Model answer")}</summary>
+      <div lang="fr" className="mt-2 whitespace-pre-line text-[14.5px] leading-relaxed text-ink">{chu}</div>
+    </details>
+  );
 }
