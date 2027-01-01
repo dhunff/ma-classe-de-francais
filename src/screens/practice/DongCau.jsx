@@ -23,10 +23,10 @@ export function DeDien({ q, dapAn = "", ...o }) {
 }
 
 
-export default function DongCau({ so, de, dung = null, boc = (x) => x, children, ...con }) {
+export default function DongCau({ so, anSo = false, de, dung = null, boc = (x) => x, children, ...con }) {
   return (
-    <div {...con} className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-2 px-4 py-5 sm:grid-cols-[2.25rem_minmax(0,1fr)] sm:px-6">
-      <span className={"pt-px text-right text-[17px] font-bold leading-[1.75] tabular-nums sm:pr-1 " + (dung === true ? "text-ok" : dung === false ? "text-danger" : "text-soft")}>{so}</span>
+    <div {...con} className={anSo ? "px-1 py-5" : "grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-2 px-4 py-5 sm:grid-cols-[2.25rem_minmax(0,1fr)] sm:px-6"}>
+      {!anSo && <span className={"pt-px text-right text-[17px] font-bold leading-[1.75] tabular-nums sm:pr-1 " + (dung === true ? "text-ok" : dung === false ? "text-danger" : "text-soft")}>{so}</span>}
       <div className="min-w-0">
         {boc(
           <div className="flex items-start gap-3">

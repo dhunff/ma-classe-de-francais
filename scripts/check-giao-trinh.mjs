@@ -619,5 +619,32 @@ ca("mọi chỗ đọc bằng giọng trình duyệt đi qua chuoiDoc", (() => {
   ca("thẻ: chỉ tạo dòng so_tu khi chấm hoặc ghi chú, không tạo lúc mở bộ", !/themTu/.test(so.match(/doc: async[\s\S]*?\n    \},/)?.[0] ?? "themTu"));
 }
 
+/* ── Bài Nói nhiều phần (01/01/2027): tách phần theo tiền tố trong đề. Đề mẫu chép từ kho thật (previewNoi.js). ── */
+{
+  const { tachPhanNoi, tachHuongDan, tuKhoaThe, loiGiamKhao, tachTaiLieuNoi, tinhHuongChung, boTien } = await import("../src/shared/phanNoi.js");
+  const { BAI_NOI_PHAN_THU: P } = await import("../src/previewNoi.js");
+  const { rutThe, apBoc } = await import("../src/shared/bocThe.js");
+  const { dichDe } = await import("../src/content/dichDe.js");
+  const hinh = (ex) => (tachPhanNoi(apBoc(ex, rutThe(ex)).questions) ?? []).map((p) => `${p.so}:${p.cau.length}`).join(" ");
+  ca("nói nhiều phần: sau khi bốc thẻ, A1 chặng 3 là 8 + 6 + 6, chặng 1 là 8 + 6, A2 là 3 + 1 + 5", hinh(P["3"]) === "1:8 2:6 3:6" && hinh(P["2"]) === "1:8 2:6" && hinh(P.a2) === "1:3 2:1 3:5");
+  ca("nói nhiều phần: tách rồi gộp lại đúng thứ tự gốc, không mất câu", Object.values(P).every((x) => tachPhanNoi(x.questions).flatMap((p) => p.cau).every((c, i) => c === x.questions[i])));
+  ca("nói một phần, hoặc không có tiền tố: giữ giao diện cũ", tachPhanNoi(P["3"].questions.slice(8, 14)) === null && tachPhanNoi([{ prompt: "Parlez de vous." }, { prompt: "Phần 1. a" }, { prompt: "Phần 2. b" }]) === null);
+  const hd = tachHuongDan(P["3"].consigne);
+  ca("hướng dẫn: mỗi phần một đoạn, không lẫn sang phần khác, không còn « ở trên »", Object.keys(hd.phan).join("") === "123" && /^Trả lời/.test(hd.phan[1]) && !/thẻ/.test(hd.phan[1]) && !/Phần \d/.test(Object.values(hd.phan).join()) && !/ở trên/.test(hd.phan[3]));
+  const kb = tachHuongDan("<p>Phần 1: trả lời. Phần 2: rút thẻ. Phần 3: đáp lại từng lời. Chuẩn bị phần 2 và 3 trong 10 phút trước khi ghi âm.</p>");
+  ca("hướng dẫn: lời dặn chuẩn bị là của cả bài, không dính vào phần 3", kb.phan[3] === "Đáp lại từng lời." && /^Chuẩn bị phần 2 và 3/.test(kb.chung));
+  ca("hướng dẫn A2: cả ba phần đều có bản dịch", Object.keys(tachHuongDan(dichDe(P.a2.consigne)).phan).length === 3);
+  ca("thẻ: câu phần 2 A1 nào cũng lấy được chữ trên thẻ", ["3", "2"].every((k) => tachPhanNoi(P[k].questions)[1].cau.every((c) => tuKhoaThe(c.prompt))) && tuKhoaThe("Phần 2. Posez une question à l'examinateur avec la carte : « Vêtements ? »") === "Vêtements ?");
+  ca("giám khảo: mọi câu phần 3 tách được lời nói, không mất chữ", ["3", "a2"].every((k) => tachPhanNoi(P[k].questions)[2].cau.every((c) => { const g = loiGiamKhao(c.prompt), moi = [g.truoc, g.loi, g.sau].join(""); return g.loi && moi.replace(/\s/g, "") === boTien(c.prompt).replace(/^L'examinateur\s*:/, "").replace(/[«»\s]/g, ""); })));
+  ca("giám khảo: câu hỏi có từ trong « » mà không phải lời nói thì để nguyên", loiGiamKhao("Partie 2. Que veut dire « bonjour » ?") === null);
+  const tl = tachTaiLieuNoi(P["3"].readingText);
+  ca("tài liệu: thẻ thí sinh và bảng giá tách rời, giá ở cột phải, giờ không bị cắt nhầm", tl.tenThe === "Carte du candidat" && tl.dong.length === 4 && tl.dong.every(([a, b]) => a && b && !/ : /.test(b)) && tachTaiLieuNoi("<p>x</p>") === null);
+  ca("A2: tình huống chung lấy từ câu đầu phần 3", /^Vous voulez proposer/.test(tinhHuongChung(tachPhanNoi(P.a2.questions)[2].cau)));
+  const { goiYNoi } = await import("../src/content/noi/goiYNoi.js");
+  ca("gợi ý: phần 1 là trả lời, phần 2 là khung đặt câu hỏi hợp thẻ, phần 3 mới là đáp lời", tachPhanNoi(P["3"].questions).every((p) => p.cau.every((c, i) => { const g = goiYNoi(P["3"], c, i); return g.dang === ["hoi", "datCau", "vai"][p.so - 1] && (p.so !== 2 || !g.cau[0].startsWith("Est-ce que … ?")); })));
+  const md = fs.readFileSync("src/screens/practice/ManDoc.jsx", "utf8");
+  ca("ManDoc: mọi câu vẫn nằm trong cây, chỉ ẩn, để bản ghi không mất khi đổi phần", /\{cau\.map\(\(x\) => <div key=\{x\.id\}[^>]*hidden=\{x\.id !== c\.id\}/.test(md));
+}
+
 console.log(`check:giaotrinh: ${dau} đạt, ${rot} rớt`);
 process.exit(rot ? 1 : 0);

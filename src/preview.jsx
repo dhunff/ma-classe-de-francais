@@ -27,6 +27,7 @@
 
    Muốn kiểm loại màn đó thì dựng riêng phần giao diện với hàm truyền vào —
    như `ONhapUsername` nhận `hoiConTrong` thay vì tự import. */
+import { BAI_NOI_PHAN_THU } from "./previewNoi.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import ReactDOM from "react-dom/client";
 import ThamTu from "./screens/student/thamTu/ThamTu.jsx";
@@ -1758,12 +1759,13 @@ const chamThu = async (tl) => ({
 
 /* Luyện theo trình độ: bài lấy theo id trong cây, lịch sử giả đủ các trạng thái
    (đạt, làm lại, đang làm, khoá phí). Dữ liệu giả chỉ sống ở trang này. */
+const NOI_PHAN = BAI_NOI_PHAN_THU[new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).get("noi")];
 function LuyenCapThu() {
   const [cap, setCap] = useState("B1");
   const [ma, setMa] = useState(null);
   const [baoKhoa, setBaoKhoa] = useState(null);
   const [vipThu, setVipThu] = useState(false);
-  const [lamBai, setLamBai] = useState(false);
+  const [lamBai, setLamBai] = useState(!!NOI_PHAN);
   const [baiDoc, setBaiDoc] = useState(false);
   const [baiTcf, setBaiTcf] = useState(false);
   const [baiNoi, setBaiNoi] = useState(false);
@@ -1787,7 +1789,7 @@ function LuyenCapThu() {
   const biKhoa = (ex) => ex.id === b1.CE[1].bai[0];
   /* Màn Thành tựu: A1 làm đủ mỗi kỹ năng một bài, điểm trải đủ các hạng, Viết và Nói không điểm. */
   const [thanhTuu, setThanhTuu] = useState(false);
-  const [kyThi, setKyThi] = useState(null);
+  const [kyThi, setKyThi] = useState(NOI_PHAN ? "delf" : null);
   const [loiNghe, setLoiNghe] = useState(false);
   const a1 = Object.values(KY_NANG.A1).flat().map((k) => ({ id: "tt" + k.ma, level: "A1", kyNang: k.ma, questions: [] }));
   const histTt = Object.fromEntries(a1.map((e, i) => [e.id, /-(PE|PO)-/.test(e.kyNang) ? { best: 0, max: 0, tries: 1, at: Date.now() } : { best: [20, 18, 15, 19, 17][i % 5], max: 20, tries: 1, at: Date.now() }]));
@@ -1813,7 +1815,7 @@ function LuyenCapThu() {
       {baiGiaoNoi && <React.Suspense fallback={null}><TakingThu ex={{ ...BAI_NOI_THU, id: "giao-noi-thu" }} name="Linh" apiGiamKhao={apiGkThu} setSubmissions={() => {}} done={() => setBaiGiaoNoi(false)} /></React.Suspense>}
       <label className="mb-4 flex items-center gap-2 text-sm font-bold text-ink"><input type="checkbox" checked={loiNghe} onChange={(e) => setLoiNghe(e.target.checked)} /> Lời nghe và phân tích</label>
       {loiNghe && <LoiNgheBai key={String(vipThu)} exId="thu" onMuaVip={() => {}} thu={vipThu ? LOI_NGHE_THU : { khoa: "vip" }} cau={CAU_NGHE_THU} />}
-      {lamBai && <React.Suspense fallback={null}><PracticeWorkspaceThu key={`${baiGhep}${baiBoc}${baiDoc}${baiNoi}${baiTcf}${baiDocDai}${baiDocTL}${baiViet}${baiNp}`} ex={baiGhep ? BAI_GHEP_THU : baiBoc ? BAI_BOC_THU : baiNp ? BAI_NGU_PHAP_THU : baiViet ? BAI_VIET_THU : baiDocTL ? BAI_DOC_TL : baiDocDai ? BAI_DOC_DAI : baiTcf ? BAI_TCF_THU : baiNoi ? BAI_NOI_THU : baiDoc ? BAI_DOC_THU : BAI_THU} back={() => setLamBai(false)} mungXong onFinish={() => {}} chamBang={baiGhep ? chamGhepThu : baiNp ? chamNpThu : baiDocDai ? chamDocThu : chamThu}
+      {lamBai && <React.Suspense fallback={null}><PracticeWorkspaceThu key={`${baiGhep}${baiBoc}${baiDoc}${baiNoi}${baiTcf}${baiDocDai}${baiDocTL}${baiViet}${baiNp}`} ex={NOI_PHAN ? NOI_PHAN : baiGhep ? BAI_GHEP_THU : baiBoc ? BAI_BOC_THU : baiNp ? BAI_NGU_PHAP_THU : baiViet ? BAI_VIET_THU : baiDocTL ? BAI_DOC_TL : baiDocDai ? BAI_DOC_DAI : baiTcf ? BAI_TCF_THU : baiNoi ? BAI_NOI_THU : baiDoc ? BAI_DOC_THU : BAI_THU} back={() => setLamBai(false)} mungXong onFinish={() => {}} chamBang={baiGhep ? chamGhepThu : baiNp ? chamNpThu : baiDocDai ? chamDocThu : chamThu}
         apiBaoLoi={async () => ({ ok: true })}
         apiGiamKhao={apiGkThu}
         loiNgheThu={baiGhep ? { khoa: "vip" } : !baiNp && !baiViet && !baiDocDai && !baiTcf && !baiNoi && !baiDoc ? LOI_NGHE_THU : undefined} apiGoiY={API_GOI_Y_GIA} kyNho={baiNp ? null : "A1-CO-1"} baiTiep={{ title: "Bài thử tiếp theo", mo: () => setLamBai(false) }} /></React.Suspense>}

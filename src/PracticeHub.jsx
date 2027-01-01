@@ -26,6 +26,8 @@ import GhiAmBaiNoi from "./screens/exam/GhiAmBaiNoi.jsx";
 import ChonDeNoi from "./screens/practice/ChonDeNoi.jsx";
 import LoiThoaiCau from "./screens/practice/LoiThoaiCau.jsx";
 import { rutThe, apBoc } from "./shared/bocThe.js";
+import { tachPhanNoi, boTien } from "./shared/phanNoi.js";
+import { DePhanNoi, DeCauNoi } from "./screens/practice/PhanNoi.jsx";
 import GoiYNoi from "./screens/practice/GoiYNoi.jsx";
 import TaiLieuCau from "./shared/TaiLieuCau.jsx";
 import ManDoc, { HangChon, luoiChon, DeBaiViet } from "./screens/practice/ManDoc.jsx";
@@ -1739,6 +1741,8 @@ export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, cha
   const toiCau = (id) => document.getElementById(`cau-${id}`)?.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   const tiLeDiem = graded && tongDiem > 0 ? score / tongDiem : null;
 
+  /* Bài Nói nhiều phần (Kiểm tra giữa chặng, Bài đo Nói): ManDoc tách phần, ở đây chỉ đổi cách in đề từng câu. */
+  const nhieuPhan = laNoiChia && !!tachPhanNoi(ex.questions);
   const questionCards = ex.questions.map((q, i) => {
     const a = answers[q.id];
     const good = graded && autoQ(q) ? isGood(q) : null;
@@ -1749,8 +1753,8 @@ export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, cha
       nhan: tr(`Câu trả lời cho câu ${i + 1}`, `Réponse à la question ${i + 1}`, `Answer to question ${i + 1}`), onChange: (v) => setAnswers({ ...answers, [q.id]: v }) };
     return (
       /* Gợi ý từng bước (07/12, migration 259; 12/12 nút lên cạnh tiêu đề câu): chỉ câu có gợi ý đã duyệt, khoá khi đã nộp. */
-      <DongCau key={q.id} id={`cau-${q.id}`} data-cau-id={q.id} so={i + 1} dung={good}
-        de={dienTrongCau(q) ? <DeDien q={q} {...oGo} dapAn={dapAnDien} /> : q.chonDe ? `${ex.bocThe.tien} Choisissez un sujet.` : q.prompt}
+      <DongCau key={q.id} id={`cau-${q.id}`} data-cau-id={q.id} so={i + 1} anSo={nhieuPhan} dung={good}
+        de={dienTrongCau(q) ? <DeDien q={q} {...oGo} dapAn={dapAnDien} /> : q.chonDe ? boTien(`${ex.bocThe.tien} Choisissez un sujet.`) : nhieuPhan ? <DeCauNoi prompt={q.prompt} /> : q.prompt}
         boc={(de) => (
           <NutGoiY qid={q.id} tong={goiY[q.id]} xem={apiGoiY.xemGoiY} khoa={graded || dangCham} mau={dam}
             onMo={(id) => setDaMoGoiY((x) => new Set(x).add(id))}>{de}</NutGoiY>
@@ -2004,11 +2008,12 @@ export function PracticeWorkspace({ ex: exGoc, back, onFinish, soTu = false, cha
       anHuongDan={deBenTrai}
       vaoCauTruoc={laDeChung && !ex.imageUrl && !ex.readingText}
       tungCau={laNoiChia}
-      deTrai={deBenTrai ? <DeBaiViet ex={ex} dam={dam} /> : null}
+      deTrai={nhieuPhan ? (p) => (p ? <DePhanNoi ex={ex} {...p} /> : <DeBaiViet ex={ex} dam={dam} />) : deBenTrai ? <DeBaiViet ex={ex} dam={dam} /> : null}
+      nopCuoi={!graded && !dangGk ? { bam: nopBai, khoa: dangCham || doiChamNoi, chu: dangCham || doiChamNoi ? tr("Đang chấm…", "Correction en cours…", "Grading…") : tr("Hoàn thành bài", "Terminer", "Finish") } : null}
       phuTrai={laNgheChia && coLoiNghe
         ? <LoiNgheBai key={graded ? "da-nop" : "chua-nop"} exId={ex.id} onMuaVip={onMuaVip} cau={canLam} dapAn={dapAnQcm} truocNop={!graded} thu={loiNgheThu} chiaDoi />
         : null}
-      cau={dangGk ? [] : ex.questions.map((q, i) => ({ id: q.id, loai: laNoi && q.type === "open" ? "noi" : laVraiFaux(q) ? "vraiFaux" : q.type, xong: xongCau(q), dau: (q.type === "fill" || q.type === "conj") && !cauKieuSo(q), dung: graded && autoQ(q) ? isGood(q) : undefined, node: questionCards[i] }))}
+      cau={dangGk ? [] : ex.questions.map((q, i) => ({ id: q.id, deGoc: q.prompt, loai: laNoi && q.type === "open" ? "noi" : laVraiFaux(q) ? "vraiFaux" : q.type, xong: xongCau(q), dau: (q.type === "fill" || q.type === "conj") && !cauKieuSo(q), dung: graded && autoQ(q) ? isGood(q) : undefined, node: questionCards[i] }))}
       tenPhan={ex.title}
       dongDaLam={moiCau.length > 0 ? tr(`Đã làm ${soCauXong} / ${moiCau.length}`, `${soCauXong} / ${moiCau.length} réponses`, `${soCauXong} / ${moiCau.length} answered`) : null}
       dauCauHoi={<>

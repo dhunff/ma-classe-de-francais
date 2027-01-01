@@ -12,6 +12,8 @@ import { chiaTaiLieu, TaiLieuThe } from "./TaiLieuThe.jsx";
 import DichDe from "./DichDe.jsx";
 import { DAU_PHAP } from "./OTraLoi.jsx";
 import { useGiuPhongThi } from "../exam/LuotThi.jsx";
+import { tachPhanNoi } from "../../shared/phanNoi.js";
+import { ThanhBuocNoi } from "./PhanNoi.jsx";
 
 /* Màn làm bài ĐỌC (và NGHE, 09/12 chiều) chia đôi (09/12, theo chủ dự án: lấy BỐ CỤC và TÍNH NĂNG của một màn luyện đọc mẫu,
  * không lấy nhận diện của trang đó). Dùng cho mọi bài có văn bản đọc ở Luyện tập, giáo trình và bài được
@@ -173,6 +175,10 @@ export default function ManDoc({
   /* Bài NÓI (17/12, chủ dự án): `tungCau` = mỗi lần MỘT câu (một câu hỏi giám khảo, một lượt nhập vai), có nút
      câu trước / câu tiếp; bài chỉ một câu thì không hiện điều hướng câu nào cả. */
   tungCau = false,
+  /* Bài Nói NHIỀU PHẦN (01/01/2027, chủ dự án): `cau` mang `deGoc` (đề nguyên văn) thì ManDoc tự tách phần theo tiền tố
+     (shared/phanNoi.js): thanh bước trên đầu, số câu đếm trong phần, thanh đáy chia cụm. `deTrai` là hàm thì nhận
+     { phan, phanDang, cauDang, onCau, onGhiAm } (null khi bài một phần). `nopCuoi` = { bam, khoa, chu } ở câu cuối. */
+  nopCuoi = null,
 }) {
   const vanRef = useRef(null);       // văn bản đọc
   const cauRef = useRef(null);       // khối câu hỏi
@@ -375,6 +381,27 @@ export default function ManDoc({
   };
 
   const motLan = tungCau && cau.length > 1;
+  const phan = motLan ? tachPhanNoi(cau, (c) => c.deGoc) : null;
+  /* Chọn đề (bốc hai chọn một) đổi id của câu đang mở: đứng yên ở chỗ cũ thay vì nhảy về câu đầu. */
+  const viTri = useRef(0);
+  const dayCau = phan ? phan.flatMap((p) => p.cau) : cau;
+  const timK = dayCau.findIndex((c) => c.id === cauDang);
+  const kDang = timK >= 0 ? timK : Math.min(viTri.current, Math.max(0, dayCau.length - 1));
+  useEffect(() => { viTri.current = kDang; }, [kDang]);
+  const idDang = motLan ? dayCau[kDang]?.id : cauDang;
+  const phanDang = phan?.find((p) => p.cau.some((c) => c.id === idDang)) ?? null;
+  /* Sang phần khác: điện thoại mở tab Đề bài trước, vì mỗi phần có hướng dẫn và tài liệu riêng. */
+  const sangPhan = (so) => {
+    const p = phan.find((x) => x.so === so);
+    setCauDang((p.cau.find((c) => !c.xong) ?? p.cau[0]).id); setTab("van"); setMo(null);
+  };
+  const sangCau = (id) => {
+    const p = phan?.find((x) => x.cau.some((c) => c.id === id));
+    setCauDang(id);
+    if (p && p !== phanDang) setTab("van");
+  };
+  const deCotTrai = typeof deTrai === "function" ? deTrai(phan ? { phan, phanDang: phanDang.so, cauDang: idDang, onCau: (id) => toiCau(id), onGhiAm: () => setTab("cau") } : null) : deTrai;
+  const soTrongPhan = (id) => { const p = phan?.find((x) => x.cau.some((c) => c.id === id)); return p ? [p.so, p.cau.findIndex((c) => c.id === id) + 1] : null; };
   const coSoCau = cau.length > 0 && !(tungCau && cau.length <= 1);
   const nhom = useMemo(() => {
     const ra = [];
@@ -440,7 +467,7 @@ export default function ManDoc({
           {!anTieuDe && <h1 lang="fr" className="m-0 mb-4 font-display text-2xl font-extrabold leading-tight text-ink" style={{ textWrap: "balance" }}>{ex.title}</h1>}
           {/* Nội dung do giáo viên soạn, cùng mức tin cậy với consigne vốn đã dựng bằng HTML. */}
           <div ref={vanRef} lang="fr" onClick={(e) => { if (e.target.tagName === "IMG") setHinhLon({ src: e.target.src, alt: e.target.alt }); }}>
-            {deTrai ? <div style={{ zoom: kVan }}>{deTrai}</div> : (!ex.readingText ? null : chiaTL
+            {deTrai ? <div style={{ zoom: kVan }}>{deCotTrai}</div> : (!ex.readingText ? null : chiaTL
               ? <TaiLieuThe chia={chiaTL} co={15.5 * kVan} dangSo={soTLDang} />
               : laHtml
               ? <div className="mcf-van-ban text-ink" style={{ lineHeight: 1.85, fontSize: 16.5 * kVan }} dangerouslySetInnerHTML={{ __html: ex.readingText }} />
@@ -482,24 +509,36 @@ export default function ManDoc({
             </div>
           )}
           {motLan ? (() => {
-            const k = Math.max(0, cau.findIndex((c) => c.id === cauDang));
-            const c = cau[k];
+            const k = kDang, c = dayCau[k];
+            const iP = phan ? phanDang.cau.indexOf(c) : -1;
+            const phanSau = phan && iP === phanDang.cau.length - 1 ? phan[phan.indexOf(phanDang) + 1] : null;
             const nut = "inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border-0 px-4 font-sans text-sm font-bold disabled:cursor-default disabled:opacity-40";
             return (
               <section className="mb-6">
                 <div className="mb-2.5 flex flex-wrap items-baseline gap-x-3 gap-y-1 px-1">
-                  <h3 className="m-0 text-lg font-extrabold text-ink">{tr(`Câu ${k + 1}`, `Question ${k + 1}`, `Question ${k + 1}`)}</h3>
+                  <h3 className="m-0 text-lg font-extrabold tabular-nums text-ink">{phan
+                    ? tr(`Phần ${phanDang.so} · Câu ${iP + 1}/${phanDang.cau.length}`, `Partie ${phanDang.so} · Question ${iP + 1}/${phanDang.cau.length}`, `Part ${phanDang.so} · Question ${iP + 1}/${phanDang.cau.length}`)
+                    : tr(`Câu ${k + 1}`, `Question ${k + 1}`, `Question ${k + 1}`)}</h3>
                   {nhanLoai[c.loai] && <span className="text-[15px] text-soft">{nhanLoai[c.loai]}</span>}
                 </div>
+                {phan && (
+                  <div className="no-scrollbar mb-3 flex gap-1 overflow-x-auto md:hidden">
+                    {phanDang.cau.map((x, i) => <NutSo key={x.id} c={x} so={i + 1} phan={phanDang.so} dang={x.id === c.id} daNop={daNop} dam={dam} onClick={() => toiCau(x.id)} />)}
+                  </div>
+                )}
                 {/* Giữ MỌI câu trong cây (chỉ ẩn), để bộ ghi âm đang ghi hay bản ghi vừa nạp không mất khi chuyển câu. */}
                 <div className={TO_GIAY}>{cau.map((x) => <div key={x.id} id={`doc-cau-${x.id}`} hidden={x.id !== c.id}>{x.node}</div>)}</div>
                 <div className="mt-4 flex items-center justify-between gap-2">
-                  <button type="button" className={nut + " bg-surface text-ink"} disabled={k === 0} onClick={() => setCauDang(cau[k - 1].id)}>
+                  <button type="button" className={nut + " bg-surface text-ink"} disabled={k === 0} onClick={() => sangCau(dayCau[k - 1].id)}>
                     <ChevronLeft size={16} />{tr("Câu trước", "Précédente", "Previous")}
                   </button>
-                  <button type="button" className={nut + " text-white"} style={{ background: dam }} disabled={k === cau.length - 1} onClick={() => setCauDang(cau[k + 1].id)}>
-                    {tr("Câu tiếp", "Suivante", "Next")}<ChevronRight size={16} />
-                  </button>
+                  {phan && nopCuoi && k === dayCau.length - 1 ? (
+                    <button type="button" className={nut + " text-white"} style={{ background: dam }} disabled={nopCuoi.khoa} onClick={nopCuoi.bam}>{nopCuoi.chu}<Check size={16} /></button>
+                  ) : (
+                    <button type="button" className={nut + " text-white"} style={{ background: dam }} disabled={k === dayCau.length - 1} onClick={() => sangCau(dayCau[k + 1].id)}>
+                      {phanSau ? tr(`Sang Phần ${phanSau.so}`, `Vers la partie ${phanSau.so}`, `Go to Part ${phanSau.so}`) : tr("Câu tiếp", "Suivante", "Next")}<ChevronRight size={16} />
+                    </button>
+                  )}
                 </div>
               </section>
             );
@@ -608,6 +647,8 @@ export default function ManDoc({
             onClick={() => window.dispatchEvent(new CustomEvent("mcf-doi-giao-dien"))}>{toi ? <Sun size={18} /> : <Moon size={18} />}</NutGiai>
         </div>
       </header>
+
+      {phan && <ThanhBuocNoi phan={phan} phanDang={phanDang.so} level={ex.level} onChon={sangPhan} />}
 
       {/* ── Tab điện thoại ── Bài nghe: cột câu hỏi (có thanh nghe) đứng trước, lời nghe sau. */}
       <div className={(motCot || motTrang ? "hidden" : "flex") + " shrink-0 gap-1 border-0 border-b border-solid border-line bg-surface p-1.5 lg:hidden"} role="tablist">
@@ -723,9 +764,14 @@ export default function ManDoc({
             className={"grid h-10 w-10 cursor-pointer place-items-center rounded-xl border-0 " + (mo === "luoi" ? "bg-primary-soft text-primary" : "bg-transparent text-soft hover:bg-surface2")}><LayoutGrid size={19} /></button>
           {mo === "luoi" && (
             <div className="absolute bottom-full left-0 z-[70] mb-2 w-72 rounded-2xl border border-solid border-line bg-surface p-3 shadow-lg">
-              <div className="grid grid-cols-6 gap-1.5">
-                {cau.map((c, i) => <NutSo key={c.id} c={c} so={i + 1} dang={c.id === cauDang} daNop={daNop} dam={dam} onClick={() => toiCau(c.id)} to />)}
-              </div>
+              {(phan ?? [{ so: 0, cau }]).map((p) => (
+                <div key={p.so} className={p.so > 0 ? "[&+&]:mt-3" : ""}>
+                  {p.so > 0 && <p className="m-0 mb-1.5 text-xs font-extrabold text-soft">{tr(`Phần ${p.so}`, `Partie ${p.so}`, `Part ${p.so}`)}</p>}
+                  <div className="grid grid-cols-6 gap-1.5">
+                    {p.cau.map((c, i) => <NutSo key={c.id} c={c} so={i + 1} phan={p.so} dang={c.id === idDang} daNop={daNop} dam={dam} onClick={() => toiCau(c.id)} to />)}
+                  </div>
+                </div>
+              ))}
             </div>
           )}
         </span>}
@@ -735,7 +781,16 @@ export default function ManDoc({
         </div>
         <nav aria-label={tr("Số câu", "Questions", "Questions")} className={(coSoCau ? "md:flex" : "") + " hidden min-w-0 flex-1 justify-center"}>
           <div className="no-scrollbar flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-solid border-line p-1">
-            {cau.map((c, i) => <NutSo key={c.id} c={c} so={i + 1} dang={c.id === cauDang} daNop={daNop} dam={dam} onClick={() => toiCau(c.id)} />)}
+            {phan
+              /* Màn vừa: chỉ cụm của phần đang làm; màn rộng: đủ ba cụm, có vạch ngăn. */
+              ? phan.map((p, n) => (
+                <div key={p.so} role="group" aria-label={tr(`Phần ${p.so}`, `Partie ${p.so}`, `Part ${p.so}`)}
+                  className={"shrink-0 items-center gap-0.5 " + (p === phanDang ? "flex" : "hidden min-[1400px]:flex") + (n ? " min-[1400px]:ml-1 min-[1400px]:border-0 min-[1400px]:border-l min-[1400px]:border-solid min-[1400px]:border-line min-[1400px]:pl-2" : "")}>
+                  <span className={"px-1.5 text-xs font-extrabold " + (p === phanDang ? "text-ink" : "text-soft")}>P{p.so}</span>
+                  {p.cau.map((c, i) => <NutSo key={c.id} c={c} so={i + 1} phan={p.so} dang={c.id === idDang} daNop={daNop} dam={dam} onClick={() => toiCau(c.id)} />)}
+                </div>
+              ))
+              : cau.map((c, i) => <NutSo key={c.id} c={c} so={i + 1} dang={c.id === idDang} daNop={daNop} dam={dam} onClick={() => toiCau(c.id)} />)}
           </div>
         </nav>
         {giuaChan && <div className="hidden min-w-0 flex-1 justify-center px-2 sm:flex">{giuaChan}</div>}
@@ -768,7 +823,7 @@ export default function ManDoc({
       {baoNhanh && createPortal(
         <p role="status" className="fixed bottom-24 left-1/2 z-[60] m-0 -translate-x-1/2 rounded-xl bg-ink px-4 py-2.5 text-sm font-semibold text-bg shadow-lg">{baoNhanh}</p>, document.body)}
 
-      {moBaoLoi && apiBaoLoi && <BaoLoi ex={ex} cau={cau} cauDang={cauDang} api={apiBaoLoi} onDong={() => setMoBaoLoi(false)} />}
+      {moBaoLoi && apiBaoLoi && <BaoLoi ex={ex} cau={cau} soTrongPhan={soTrongPhan} cauDang={idDang} api={apiBaoLoi} onDong={() => setMoBaoLoi(false)} />}
       {/* Hết giờ tự nộp trong lúc hộp đang mở thì `hoiThoat` tắt và hộp tự đóng. */}
       {dangHoiThoat && hoiThoat && createPortal(
         <div className="mcf-float fixed inset-0 z-[9999] grid place-items-center bg-[rgba(15,23,42,.45)] p-4 backdrop-blur-sm" onClick={() => setDangHoiThoat(false)}>
@@ -846,18 +901,18 @@ export function HangChon({ chon, tt = null, khoa = false, onChon, nhan = null, c
   );
 }
 
-function NutSo({ c, so, dang, daNop, dam, onClick, to = false }) {
+function NutSo({ c, so, phan = 0, dang, daNop, dam, onClick, to = false }) {
   const mauChu = daNop && c.dung === true ? "bg-ok-soft text-ok" : daNop && c.dung === false ? "bg-danger-soft text-danger" : c.xong ? "bg-primary-soft text-primary" : "bg-transparent text-soft hover:bg-surface2";
   return (
     <button type="button" onClick={onClick} aria-current={dang ? "true" : undefined}
-      aria-label={tr(`Tới câu ${so}`, `Aller à la question ${so}`, `Go to question ${so}`)}
+      aria-label={phan ? tr(`Tới phần ${phan}, câu ${so}`, `Aller à la partie ${phan}, question ${so}`, `Go to part ${phan}, question ${so}`) : tr(`Tới câu ${so}`, `Aller à la question ${so}`, `Go to question ${so}`)}
       className={"grid shrink-0 cursor-pointer place-items-center rounded-full border-0 font-sans text-xs font-bold tabular-nums transition-colors " + (to ? "h-9 w-full rounded-xl" : "h-8 w-8") + " " + (dang ? "text-white" : mauChu)}
       style={dang ? { background: dam } : undefined}>{so}</button>
   );
 }
 
 /* Báo lỗi / góp ý: về cả bài hoặc một câu. Ghi qua RPC bao_loi_bai (migration 274). */
-function BaoLoi({ ex, cau, cauDang, api, onDong }) {
+function BaoLoi({ ex, cau, soTrongPhan, cauDang, api, onDong }) {
   const [ve, setVe] = useState(cauDang ?? "");
   const [loai, setLoai] = useState("sai_dap_an");
   const [ghiChu, setGhiChu] = useState("");
@@ -889,7 +944,10 @@ function BaoLoi({ ex, cau, cauDang, api, onDong }) {
               <select value={ve} onChange={(e) => setVe(e.target.value)}
                 className="mt-1.5 block w-full rounded-xl border border-solid border-line bg-surface px-3 py-2 font-sans text-sm font-semibold normal-case tracking-normal text-ink">
                 <option value="">{tr("Cả bài", "Tout l'exercice", "Whole exercise")}</option>
-                {cau.map((c, i) => <option key={c.id} value={c.id}>{tr(`Câu ${i + 1}`, `Question ${i + 1}`, `Question ${i + 1}`)}</option>)}
+                {cau.map((c, i) => {
+                  const p = soTrongPhan(c.id);   // bài Nói nhiều phần: gọi câu đúng như trên màn hình
+                  return <option key={c.id} value={c.id}>{p ? tr(`Phần ${p[0]}, câu ${p[1]}`, `Partie ${p[0]}, question ${p[1]}`, `Part ${p[0]}, question ${p[1]}`) : tr(`Câu ${i + 1}`, `Question ${i + 1}`, `Question ${i + 1}`)}</option>;
+                })}
               </select>
             </label>}
             <div className={(cau.length > 0 ? "mt-3 " : "") + "flex flex-wrap gap-1.5"}>

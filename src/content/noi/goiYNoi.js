@@ -40,6 +40,10 @@ export function dangNoi(ex, q) {
   if (k && KY_NANG[k]) return KY_NANG[k];
   if (ex?.imageUrl || q?.anh) return "tranh";
   const p = thuong(q?.prompt);
+  /* Bài Nói nhiều phần A1 (01/01/2027): dạng theo PHẦN của câu, không theo bài. Trước đó bài có thẻ thí sinh ở phần 3
+     thì cả câu phỏng vấn lẫn câu bốc thẻ đều nhận gợi ý nhập vai. */
+  if (/^phan 1\./.test(p)) return "hoi";
+  if (/^phan 2\..*avec la carte/.test(p)) return "datCau";
   if (/^l'examinateur\s*:/.test(p) || /carte du candidat/.test(thuong(ex?.readingText))) return "vai";
   if (/posez une question|^phan 2\./.test(p) || /^carte\s*:/.test(p)) return "datCau";
   if ((ex?.questions || []).filter((x) => x.type === "open").length <= 1) return "doc";
@@ -151,6 +155,25 @@ const MAU_DAT_CAU = [
   [/vacances/, "Où est-ce que vous partez en vacances ?"], [/petit dejeuner/, "Qu'est-ce que vous mangez au petit déjeuner ?"],
   [/ami/, "Comment s'appelle votre meilleur ami ?"],
   [/telephone|voiture|ordinateur|velo|cle|sac/, "Est-ce que je peux utiliser votre … ? / Vous avez un … ?"],
+];
+
+/* Thẻ rút ở phần 2 A1: gợi ý là KHUNG câu hỏi hợp với từ trên thẻ, chừa chỗ cho học sinh tự điền. So đúng chữ trên
+ * thẻ, không so cả câu đề (« examinateur » chứa « ami », « voyage » chứa « age »). */
+const KHUNG_THE = [
+  [/^(age|prenom|nationalite|profession)$/, "Quel / Quelle est votre … ?"],
+  [/^(couleur|saison|dessert|musique|chanson)$/, "Quel / Quelle est votre … préféré(e) ?"],
+  [/^langues$/, "Quelles … est-ce que vous parlez ?"],
+  [/^cheveux$/, "De quelle couleur sont vos … ?"],
+  [/^(quartier|ville)$/, "Comment est votre … ? / Qu'est-ce qu'il y a dans votre … ?"],
+  [/^(demain|dimanche|samedi|soir|week-end|ete|hiver|vacances)$/, "Qu'est-ce que vous faites … ?"],
+  [/^(hier soir|samedi dernier)$/, "Qu'est-ce que vous avez fait … ?"],
+  [/^(projet|reve|anniversaire)$/, "Quel est votre … ? / C'est quand, votre … ?"],
+  [/^(reveil|petit-dejeuner|dormir|travail|menage|bus|metro|avion)$/, "À quelle heure … ? / Est-ce que vous … souvent ?"],
+  [/^(animal|chat|enfants|freres? .*|frere|freres|voiture|velo|jardin|telephone|television|guitare|internet|appartement|maison|chambres)$/, "Est-ce que vous avez … ?"],
+  [/^(cinema|concert|restaurant|plage|piscine|camping|marche|cafe|hotel|boulangerie|magasin|randonnee|voyage)$/, "Est-ce que vous allez souvent … ? / Où est-ce que vous … ?"],
+  [/^(medecin|dentiste|pharmacie)$/, "Où est … ? / Est-ce qu'il y a … dans votre quartier ?"],
+  [/^(pluie|neige|soleil|sport|danse|dessin|lecture|cuisine|fruits|jeux video|bande dessinee|photo)$/, "Est-ce que vous aimez … ? / Qu'est-ce que vous … ?"],
+  [/^(vetements|chaussures|baskets|manteau|robe ou pantalon)$/, "Vous préférez … ou … ? / Où est-ce que vous achetez … ?"],
 ];
 
 /* ── Nhập vai: câu đáp theo vị trí lượt và theo việc lượt đó yêu cầu ── */
@@ -273,7 +296,8 @@ export function goiYNoi(ex, q, i = 0) {
     };
   }
   if (dang === "datCau") {
-    const m = MAU_DAT_CAU.find(([re]) => re.test(p));
+    const the = /avec la carte\s*:\s*«\s*(.+?)\s*\??\s*»/.exec(p)?.[1];
+    const m = the ? KHUNG_THE.find(([re]) => re.test(the)) : MAU_DAT_CAU.find(([re]) => re.test(p));
     return {
       dang, nhan: L("Gợi ý", "Aide", "Hint"),
       cau: [m ? m[1] : "Est-ce que … ? / Quel … ?"],

@@ -5,10 +5,10 @@ import { dichDe } from "../../content/dichDe.js";
 
 /* Nút « Dịch yêu cầu đề » dưới khối Đề bài (19/12, chủ dự án): chỉ bài A1, A2, chỉ khi có bản dịch soạn
    sẵn (content/dichDe.js, không dịch máy). Mặc định THU GỌN để học sinh tập đọc đề tiếng Pháp trước. */
-export default function DichDe({ ex, className = "mt-2" }) {
+export default function DichDe({ ex, className = "mt-2", vi: viRieng = null }) {
   const [mo, setMo] = useState(false);
   if (!ex || !["A1", "A2"].includes(ex.level)) return null;
-  const vi = dichDe(ex.consigne);
+  const vi = viRieng ?? dichDe(ex.consigne);   // viRieng: bản dịch của một phần (bài Nói nhiều phần)
   if (!vi) return null;
   return (
     <div className={className}>
