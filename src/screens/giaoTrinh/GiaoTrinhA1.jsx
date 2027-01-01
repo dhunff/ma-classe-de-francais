@@ -11,6 +11,7 @@ import { DauThe, MAU_O, OMau, THE_BAM, THE_NEN } from "../../shared/TheNoiDung.j
 import { NutNghe } from "../../shared/docCau.jsx";
 import { GIAO_TRINH_A1 } from "../../content/giaoTrinh/a1/index.js";
 import { khoaChang, maChangNay, xongChang, tienTrinhGiaoTrinh, moDuoc, baiKeSau, batDauTuDiem, goiYKyNang, kyKiemTra, nenOnA1, baiNoiBat, sauChuDe } from "../../shared/tienTrinhGiaoTrinh.js";
+import { anhChuDe } from "../../content/giaoTrinh/anhChuDe.js";
 import { tiLe } from "../../shared/tienTrinhLuyenTap.js";
 import { docGiaoTrinh, datDoiTuong, datBatDau, danhDauDoc, luuTuDanhGia, docDiemViet, docNenA1 } from "../../shared/giaoTrinhDuLieu.js";
 import { NoiDungGT, luuYGT } from "./KhoiGiaoTrinh.jsx";
@@ -84,70 +85,17 @@ const NHOM = () => [
   ["luyenDe", tr("Luyện đề DELF", "Entraînement DELF", "DELF practice"), Target, MAU_O.do],
   ["tongKet", tr("Tổng kết", "Bilan", "Wrap-up"), Trophy, MAU_O.luc],
 ];
-/* Hình minh hoạ và màu từng chủ đề (09/12, chủ dự án « thiết kế hơi đơn điệu »). Hình: Icons8 bộ
- * « color » (cùng bộ với Học từ vựng, khoá ở icons8.json), id lấy từ công cụ tìm của Icons8. Màu
- * gradient Tailwind cố định là ngoại lệ có chủ ý như thẻ chủ đề ở TuVung.jsx: dải màu nhận diện chủ đề,
- * chữ trên nó luôn trắng. Chủ đề thêm sau mà chưa có ở đây thì dùng MAC_DINH. */
-const I8 = (id) => `https://img.icons8.com/?id=${id}&format=png&size=160`;
-const CHU_DE_HINH = {
-  "a1-cd1": { mau: "from-sky-500 to-blue-600", hinh: [["17608", "hộ chiếu"], ["12208", "bắt tay"], ["19964", "thẻ tên"]] },
-  "a1-cd2": { mau: "from-rose-500 to-pink-600", hinh: [["107438", "bánh sinh nhật"], ["12131", "gia đình"], ["17048", "xe đẩy em bé"]] },
-  "a1-cd3": { mau: "from-amber-500 to-orange-600", hinh: [["13026", "đồng hồ báo thức"], ["30001", "cà phê"], ["12776", "lịch"]] },
-  "a1-cd4": { mau: "from-emerald-500 to-green-600", hinh: [["13304", "quả táo"], ["36769", "bánh sừng bò"], ["13014", "xe đẩy siêu thị"]] },
-  "a1-cd5": { mau: "from-indigo-500 to-violet-600", hinh: [["15137", "xe buýt"], ["13246", "toà nhà"], ["15199", "đèn giao thông"]] },
-  "a1-cd6": { mau: "from-teal-500 to-cyan-600", hinh: [["12279", "chìa khoá"], ["12830", "ghế sofa"], ["12839", "giường"]] },
-  "a1-cd7": { mau: "from-fuchsia-500 to-purple-600", hinh: [["12203", "đàn ghi-ta"], ["CEik28xST8XJ", "rạp phim"], ["16897", "bóng đá"]] },
-  "a1-cd8": { mau: "from-red-500 to-rose-600", hinh: [["16596", "áo sơ mi"], ["14843", "nhiệt kế"], ["17618", "giày"]] },
-  "a1-cd9": { mau: "from-cyan-500 to-sky-600", hinh: [["17622", "va li"], ["21023", "máy bay"], ["13781", "bản đồ"]] },
-  "a2-cd1": { mau: "from-sky-500 to-blue-600", hinh: [["19964", "thẻ tên"], ["12208", "bắt tay"], ["16424", "trái tim"]] },
-  "a2-cd2": { mau: "from-rose-500 to-pink-600", hinh: [["12776", "lịch"], ["13075", "máy ảnh"], ["107438", "bánh sinh nhật"]] },
-  "a2-cd3": { mau: "from-amber-500 to-orange-600", hinh: [["12279", "chìa khoá"], ["13246", "toà nhà"], ["21563", "ga métro"]] },
-  "a2-cd4": { mau: "from-emerald-500 to-green-600", hinh: [["12865", "cà rốt"], ["v5qj37MWkW09", "cái nồi"], ["13014", "xe đẩy siêu thị"]] },
-  "a2-cd5": { mau: "from-indigo-500 to-violet-600", hinh: [["12350", "khách sạn"], ["21023", "máy bay"], ["13781", "bản đồ"]] },
-  "a2-cd6": { mau: "from-teal-500 to-cyan-600", hinh: [["14844", "thuốc"], ["14867", "ống nghe"], ["16936", "chạy bộ"]] },
-  "a2-cd7": { mau: "from-fuchsia-500 to-purple-600", hinh: [["45390", "ba lô"], ["102552", "máy tính"], ["12987", "hồ sơ"]] },
-  "a2-cd8": { mau: "from-red-500 to-rose-600", hinh: [["13616", "điện thoại"], ["CEik28xST8XJ", "rạp phim"], ["4CvT2ue9OxHQ", "podcast"]] },
-  "a2-cd9": { mau: "from-cyan-500 to-sky-600", hinh: [["13099", "tái chế"], ["63766", "hành tinh"], ["19209", "bóng đèn"]] },
-  "b1-cd1": { mau: "from-sky-500 to-blue-600", hinh: [["13781", "bản đồ"], ["12776", "lịch"], ["12208", "bắt tay"]] },
-  "b1-cd2": { mau: "from-rose-500 to-pink-600", hinh: [["13246", "toà nhà"], ["12830", "ghế sofa"], ["16424", "trái tim"]] },
-  "b1-cd3": { mau: "from-amber-500 to-orange-600", hinh: [["17622", "va li"], ["21023", "máy bay"], ["12350", "khách sạn"]] },
-  "b1-cd4": { mau: "from-emerald-500 to-green-600", hinh: [["45390", "ba lô"], ["102552", "máy tính"], ["12987", "hồ sơ"]] },
-  "b1-cd5": { mau: "from-indigo-500 to-violet-600", hinh: [["14867", "ống nghe"], ["16936", "chạy bộ"], ["14844", "thuốc"]] },
-  "b1-cd6": { mau: "from-teal-500 to-cyan-600", hinh: [["13616", "điện thoại"], ["4CvT2ue9OxHQ", "podcast"], ["102552", "máy tính"]] },
-  "b1-cd7": { mau: "from-fuchsia-500 to-purple-600", hinh: [["13014", "xe đẩy siêu thị"], ["16596", "áo sơ mi"], ["13099", "tái chế"]] },
-  "b1-cd8": { mau: "from-red-500 to-rose-600", hinh: [["63766", "hành tinh"], ["15137", "xe buýt"], ["19209", "bóng đèn"]] },
-  "b1-cd9": { mau: "from-cyan-500 to-sky-600", hinh: [["CEik28xST8XJ", "rạp phim"], ["12203", "đàn ghi-ta"], ["13075", "máy ảnh"]] },
-};
-const MAC_DINH = { mau: "from-blue-500 to-indigo-600", hinh: [] };
-const hinhCua = (ma) => CHU_DE_HINH[ma] || MAC_DINH;
+/* Ảnh thật từng chủ đề (content/giaoTrinh/anhChuDe.js). Dải màu chỉ lộ ra khi ảnh chưa tải xong hoặc hỏng; là
+ * ngoại lệ có chủ ý với token, như chữ trắng trên ảnh: lớp tối ở đáy ảnh giữ tương phản ở cả bản sáng lẫn tối. */
+const MAU_CHU_DE = ["from-sky-500 to-blue-600", "from-rose-500 to-pink-600", "from-amber-500 to-orange-600", "from-emerald-500 to-green-600", "from-indigo-500 to-violet-600", "from-teal-500 to-cyan-600", "from-fuchsia-500 to-purple-600", "from-red-500 to-rose-600", "from-cyan-500 to-sky-600"];
+const mauCua = (ma) => MAU_CHU_DE[(Number(ma.slice(-1)) || 1) - 1];
+function AnhChuDe({ ma, className = "" }) {
+  const src = anhChuDe(ma);
+  if (!src) return null;
+  return <img src={src} alt="" width={800} height={600} loading="lazy" draggable={false} className={`h-full w-full object-cover ${className}`} onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} />;
+}
 const EASE = [0.22, 1, 0.36, 1];
 const LO_XO = { type: "spring", stiffness: 360, damping: 24 };
-/* Ba hình xếp quạt; rê chuột thì xoè ra (variants « nghi » / « mo » do thẻ cha điều khiển). */
-const quat = (h = 1) => [
-  { nghi: { rotate: -12, x: -46 * h, y: 6 }, mo: { rotate: -20, x: -66 * h, y: -4 } },
-  { nghi: { rotate: 0, x: 0, y: 0, scale: 1 }, mo: { rotate: 0, x: 0, y: -10, scale: 1.08 } },
-  { nghi: { rotate: 12, x: 46 * h, y: 6 }, mo: { rotate: 20, x: 66 * h, y: -4 } },
-];
-const QUAT = quat(), QUAT_TO = quat(1.55);
-
-function QuatHinh({ ma, to = false }) {
-  const ds = hinhCua(ma).hinh;
-  if (!ds.length) return null;
-  return (
-    <span aria-hidden className={`relative grid w-full place-items-center ${to ? "h-28" : "h-[76px]"}`}>
-      {ds.map(([id, alt], j) => (
-        <motion.span key={id} variants={(to ? QUAT_TO : QUAT)[j]} transition={LO_XO} className="absolute" style={{ zIndex: j === 1 ? 2 : 1 }}>
-          <span className={`grid place-items-center rounded-2xl bg-white shadow-[0_10px_24px_rgba(15,23,42,0.22)] ${j === 1 ? (to ? "h-24 w-24" : "h-[72px] w-[72px]") : (to ? "h-[72px] w-[72px]" : "h-14 w-14")}`}>
-            <img src={I8(id)} alt={alt} loading="lazy" draggable={false}
-              className={j === 1 ? (to ? "h-16 w-16" : "h-12 w-12") : (to ? "h-12 w-12" : "h-9 w-9")}
-              onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} />
-          </span>
-        </motion.span>
-      ))}
-    </span>
-  );
-}
-
 /* Lớp trang trí chung của các dải màu: hai vòng tròn mờ + lưới chấm. */
 function NenTrangTri() {
   return (
@@ -336,8 +284,8 @@ function NhanChuDe({ tt }) {
   const [chu, lop] = {
     dang: [tr("Đang học", "En cours", "In progress"), "bg-white text-slate-900"],
     xong: [tr("Đã xong", "Terminé", "Done"), "bg-white text-ok"],
-    khoa: [tr("Chưa mở", "Verrouillé", "Locked"), "bg-black/25 text-white"],
-    sapCo: [tr("Đang soạn", "En préparation", "Being prepared"), "bg-black/25 text-white"],
+    khoa: [tr("Chưa mở", "Verrouillé", "Locked"), "bg-black/55 text-white"],
+    sapCo: [tr("Đang soạn", "En préparation", "Being prepared"), "bg-black/55 text-white"],
   }[tt] || [tr("Đã mở", "Ouvert", "Open"), "bg-white/90 text-slate-900"];
   return (
     <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold backdrop-blur ${lop}`}>
@@ -352,7 +300,7 @@ function NhanChuDe({ tt }) {
 function TheChuDe({ x, so, k, onMo, vuaMo }) {
   const ref = useRef(null);
   const [pha, giam] = useMoKhoa(vuaMo, ref);
-  // Lúc đang mừng (pha 0, 1) thẻ còn trông như chưa mở: nhạt màu, có ổ khoá; pha 2 bung quạt hình.
+  // Lúc đang mừng (pha 0, 1) thẻ còn trông như chưa mở: nhạt màu, có ổ khoá; pha 2 ảnh lên màu.
   const tat = x.tt === "khoa" || x.tt === "sapCo" || pha < 2;
   const dang = x.tt === "dang";
   return (
@@ -362,9 +310,11 @@ function TheChuDe({ x, so, k, onMo, vuaMo }) {
       {vuaMo && pha >= 1 && pha < 3 && !giam && <PhaoGiay />}
       <motion.button type="button" data-gt-muc={x.cd.ma} onClick={() => onMo(x)} initial="nghi" animate={pha === 2 ? "mo" : "nghi"} whileHover={tat ? undefined : "mo"} whileFocus={tat ? undefined : "mo"} whileTap={{ scale: 0.98 }}
         variants={{ nghi: { y: 0 }, mo: { y: -5 } }} transition={LO_XO}
-        className={`group relative flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-3xl border-0 bg-surface p-0 text-left font-sans shadow-sm transition-shadow duration-300 hover:shadow-xl ${dang ? "ring-2 ring-primary ring-offset-2 ring-offset-bg" : "ring-1 ring-line"}`}>
-        <span className={`relative block overflow-hidden bg-gradient-to-br ${hinhCua(x.cd.ma).mau} px-4 pb-3 pt-3 text-white transition-[filter] duration-700 ${tat ? "saturate-[.45]" : ""}`}>
-          <NenTrangTri />
+        className={`group relative isolate flex h-full min-h-[232px] w-full cursor-pointer flex-col overflow-hidden rounded-3xl border-0 bg-gradient-to-br ${mauCua(x.cd.ma)} p-0 text-left font-sans text-white shadow-sm transition-shadow duration-300 hover:shadow-xl ${dang ? "ring-2 ring-primary ring-offset-2 ring-offset-bg" : ""}`}>
+        <span aria-hidden className={`absolute inset-0 -z-10 transition-[filter] duration-700 ${tat ? "saturate-[.3]" : ""}`}>
+          <AnhChuDe ma={x.cd.ma} className="transition-transform duration-700 ease-out group-hover:scale-[1.06] motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
+          <span className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/55 via-40% to-transparent" />
+        </span>
           {vuaMo && pha < 2 && !giam && (
             <motion.span className="absolute inset-0 z-10 grid place-items-center bg-black/15" initial={{ opacity: 1 }} animate={{ opacity: pha === 1 ? 0 : 1 }} transition={{ delay: 0.35, duration: 0.3 }}>
               <motion.span className="grid h-16 w-16 place-items-center rounded-2xl bg-white text-ink shadow-xl"
@@ -374,25 +324,23 @@ function TheChuDe({ x, so, k, onMo, vuaMo }) {
               </motion.span>
             </motion.span>
           )}
-          <span className="relative flex items-center justify-between">
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-white/25 text-sm font-extrabold backdrop-blur">{so}</span>
-            <NhanChuDe tt={pha < 2 ? "khoa" : x.tt} />
-          </span>
-          <span className={`relative mt-1 block ${tat ? "opacity-75" : ""}`}><QuatHinh ma={x.cd.ma} /></span>
+        <span className="flex items-center justify-between p-4">
+          <span className="grid h-9 w-9 place-items-center rounded-full border border-solid border-white/50 bg-black/55 text-[15px] font-extrabold tabular-nums backdrop-blur-sm">{so}</span>
+          <NhanChuDe tt={pha < 2 ? "khoa" : x.tt} />
         </span>
-        <span className="flex flex-1 flex-col gap-3 p-3.5">
-          <span className="flex items-end gap-2">
+        <span className="mt-auto block p-4 pt-8">
+          <span className="flex items-end gap-3">
             <span className="min-w-0 flex-1">
-              <span lang="fr" className="block text-lg font-extrabold leading-tight text-ink">{x.cd.ten}</span>
-              <span className="block text-xs text-soft">{tenVi(x.cd)}</span>
+              <span lang="fr" className="block text-[26px] font-extrabold leading-[1.08] tracking-[-0.025em] [text-wrap:balance]">{x.cd.ten}</span>
+              <span className="mt-1.5 block text-[13px] font-semibold leading-snug text-white/85">{tenVi(x.cd)}</span>
             </span>
             {!tat && (
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface2 text-ink transition-all duration-300 group-hover:translate-x-1 group-hover:bg-primary group-hover:text-on-primary">
-                <ArrowRight size={16} />
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-slate-900 shadow-md transition-transform duration-300 group-hover:translate-x-1">
+                <ArrowRight size={17} strokeWidth={2.5} />
               </span>
             )}
           </span>
-          {x.tt !== "sapCo" && <span className="mt-auto block"><ThanhTienDo x={x.tienDo} mau={x.tt === "xong" ? "bg-ok" : "bg-primary"} /></span>}
+          {x.tt !== "sapCo" && !tat && <span className="mt-3 block"><ThanhTienDo x={x.tienDo} nen="bg-white/30" mau={x.tt === "xong" ? "bg-emerald-400" : "bg-white"} /></span>}
         </span>
       </motion.button>
     </motion.div>
@@ -557,11 +505,11 @@ function BanDo({ r, onOnA1, doiTuong, onDoiDoiTuong, onMoChuDe, onMoBai, onMoKho
         <NenTrangTri />
         {/* Ba hình bay nhẹ phía phải, lấy từ ba chủ đề đầu (trang trí). */}
         <span aria-hidden className="pointer-events-none absolute inset-y-0 right-4 hidden w-56 sm:block">
-          {[1, 4, 7].map((n) => `${cap.toLowerCase()}-cd${n}`).filter((ma) => hinhCua(ma).hinh.length).map((ma, j) => (
-            <motion.span key={ma} className={`absolute grid h-14 w-14 place-items-center rounded-2xl bg-white shadow-lg ${["right-36 top-5", "right-16 top-14", "right-2 top-3"][j]}`}
+          {[1, 4, 7].map((n) => `${cap.toLowerCase()}-cd${n}`).filter(anhChuDe).map((ma, j) => (
+            <motion.span key={ma} className={`absolute block h-16 w-16 rounded-2xl bg-white p-[3px] shadow-lg ${["right-36 top-5", "right-16 top-14", "right-2 top-3"][j]}`}
               initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: 1, y: [0, -8, 0], rotate: [j % 2 ? -6 : 6, j % 2 ? 4 : -4, j % 2 ? -6 : 6] }}
               transition={{ opacity: { duration: 0.4, delay: 0.2 + j * 0.1 }, scale: { ...LO_XO, delay: 0.2 + j * 0.1 }, y: { duration: 3.4 + j * 0.6, repeat: Infinity, ease: "easeInOut" }, rotate: { duration: 5 + j, repeat: Infinity, ease: "easeInOut" } }}>
-              <img src={I8(hinhCua(ma).hinh[1][0])} alt="" className="h-9 w-9" />
+              <AnhChuDe ma={ma} className="rounded-[13px]" />
             </motion.span>
           ))}
         </span>
@@ -891,10 +839,10 @@ function TrangChuDe({ x, sau, doiTuong, onSau, onBack, onMoBai, onMoThe }) {
       <button type="button" onClick={onBack} className={`${nutPhu} justify-self-start`}><ChevronLeft size={17} /> {tr("Giáo trình", "Parcours", "Course")}</button>
       <DaiDauTrang kieu={x.cd.ma.replace(/^[ab]\d-/, "gt_")} gon cam={null} nhan={tenVi(x.cd)} tieuDe={<span lang="fr">{x.cd.ten}</span>}
         phai={(
-          <motion.div initial="nghi" animate="nghi" whileHover="mo" className="hidden items-end sm:flex">
-            <div className="w-56"><QuatHinh ma={x.cd.ma} to /></div>
+          <div className="hidden items-end sm:flex">
+            <span aria-hidden className="block h-32 w-44 rotate-2 overflow-hidden rounded-2xl border-4 border-solid border-white bg-white shadow-lg"><AnhChuDe ma={x.cd.ma} /></span>
             <Leon cam="chao" size={96} className="-ml-3 hidden shrink-0 drop-shadow-lg xl:block" />
-          </motion.div>
+          </div>
         )}>
         <div className="flex w-full max-w-md flex-wrap items-center gap-x-3 gap-y-2">
           <div className="min-w-[160px] flex-1"><ThanhTienDo x={x.tienDo} nen="bg-white/30" mau="bg-white" /></div>
