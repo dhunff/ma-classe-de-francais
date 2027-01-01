@@ -26,6 +26,7 @@ const tat = moiBai();
   const sqlLt = fs.readdirSync("supabase/migrations").filter((f) => /_gt_a1_luyen_them_/.test(f)).map((f) => fs.readFileSync(`supabase/migrations/${f}`, "utf8")).join("\n");
   ca("Luyện thêm: bài nào cũng có trong migration, ở dạng nháp", [...new Set(ltId)].every((id) => sqlLt.includes(`values ('${id}', 'assignment', '[NHÁP] `)) && !sqlLt.includes("—"));
   ca("Luyện thêm: ảnh có file, tác giả, giấy phép, link gốc, ghi rõ có cắt hay không", anh.every((a) => fs.existsSync("public" + a.src) && a.tu && a.tacGia && a.giayPhep && /^https:/.test(a.link) && typeof a.daCat === "boolean"));
+  ca("Luyện thêm: bài từ vựng có ảnh thật thì đủ ít nhất 8 ảnh, không ảnh nào lặp", new Set(anh.map((a) => a.src)).size === anh.length && Object.entries(ANH_LUYEN_THEM_A1).every(([ma, ds]) => { const n = ds.filter((a) => !a.chu).length; return !n || n >= 8; }));
   ca("Luyện thêm: chủ đề A1 nào cũng có, không bài nào nằm ở hai bài học", GIAO_TRINH_A1.chang.flatMap((c) => c.chuDe).every((c) => c.bai.some((b) => LUYEN_THEM_A1[b.ma])) && (() => { const o = new Map(); return Object.entries(LUYEN_THEM_A1).every(([ma, x]) => [...x.TP, ...x.JR].every((id) => !o.has(id) ? o.set(id, ma) : o.get(id) === ma)); })());
   ca("Luyện thêm: hệ số câu là số nguyên (máy chấm coi 1,5 là 1)", !/"heSo":\d+\.\d/.test(sqlLt) && /"heSo":/.test(sqlLt));
   ca("Luyện thêm: nội dung không có « — »", !JSON.stringify([LUYEN_THEM_A1, anh]).includes("—"));

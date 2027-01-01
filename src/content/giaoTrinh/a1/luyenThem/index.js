@@ -12,10 +12,12 @@ import cd6 from "./cd6.js";
 import cd7 from "./cd7.js";
 import cd8 from "./cd8.js";
 import cd9 from "./cd9.js";
+import anhThem from "./anhThem.js";
 
 const CAC_CHU_DE = [cd1, cd2, cd3, cd4, cd5, cd6, cd7, cd8, cd9];
 export const LUYEN_THEM_A1 = Object.assign({}, ...CAC_CHU_DE.map((x) => x.bai));
 export const ANH_LUYEN_THEM_A1 = Object.assign({}, ...CAC_CHU_DE.map((x) => x.anh));
+for (const [ma, ds] of Object.entries(anhThem)) ANH_LUYEN_THEM_A1[ma] = [...(ANH_LUYEN_THEM_A1[ma] || []), ...ds];
 
 /* { baiTap, anh } của một bài học, theo bản TP hoặc JR. Chưa có bài nào trong kho thì cả hai rỗng. */
 export function luyenThemCua(maBai, doiTuong, exercises) {
