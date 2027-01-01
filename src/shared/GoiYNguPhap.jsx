@@ -59,7 +59,7 @@ export default function GoiYNguPhap({ nhan, level }) {
       <div className="mt-2 grid gap-1.5">
         {ds.map((b) => (
           <Link key={b.ma} to={`/etudiant/ngu-phap/${b.ma}`} className="flex items-center justify-between gap-2 rounded-xl bg-surface px-3 py-2 text-sm font-bold text-ink no-underline hover:opacity-90">
-            <span>{b.cap} · {b.ten}</span><ArrowRight size={15} className="text-primary" />
+            <span>{b.cap} · {b.tenDay}</span><ArrowRight size={15} className="text-primary" />
           </Link>
         ))}
       </div>

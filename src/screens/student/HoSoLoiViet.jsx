@@ -51,7 +51,7 @@ export default function HoSoLoiViet({ thu }) {
   }, [thu]);
   const hs = useMemo(() => (d ? gomHoSoLoi(d.dongs) : null), [d]);
   const cap = capTuHoSo(d?.level);
-  const tenBai = useMemo(() => Object.fromEntries(TAT_CA.map((b) => [b.ma, b.ten])), []);
+  const tenBai = useMemo(() => Object.fromEntries(TAT_CA.map((b) => [b.ma, b.tenDay])), []);
 
   if (d === undefined) return <p className="m-0 mt-6 flex items-center gap-2 text-sm text-soft"><Loader2 size={16} className="mcf-spin" /> {tr("Đang tải…", "Chargement…", "Loading…")}</p>;
   if (!d) return <p className="m-0 mt-6 rounded-2xl bg-danger-soft p-4 text-sm text-ink">{tr("Chưa đọc được các bài viết đã chấm. Tải lại trang rồi thử lại.", "Impossible de lire vos copies corrigées. Rechargez la page.", "Couldn't load your marked texts. Reload the page.")}</p>;

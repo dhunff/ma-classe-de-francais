@@ -343,8 +343,7 @@ function TrangBai({ bai, ketQua, onGhi, goc, congKhai }) {
       </Link>
       <header className={`mt-4 rounded-3xl bg-gradient-to-br ${MAU_CAP[bai.cap]} p-6 text-white shadow-lg`}>
         <p className="m-0 text-xs font-extrabold uppercase tracking-[0.18em] text-white/80">{tenCap(bai.cap)} · {tr("Bài", "Leçon", "Lesson")} {TAT_CA.filter((b) => b.cap === bai.cap).findIndex((b) => b.ma === bai.ma) + 1}</p>
-        <h1 className="m-0 mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">{bai.ten}</h1>
-        <p lang="fr" className="m-0 mt-1 text-sm font-semibold italic text-white/85">{bai.tenFr}</p>
+        <h1 className="m-0 mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">{bai.tenDay}</h1>
         <p className="m-0 mt-3 text-sm text-white/90">{bai.tomTat}</p>
         {ketQua && <p className="m-0 mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-extrabold"><Check size={13} /> {tr("Điểm tốt nhất", "Meilleur score", "Best score")}: {ketQua.diem}/{ketQua.tong}</p>}
       </header>
@@ -409,7 +408,7 @@ function TrangBai({ bai, ketQua, onGhi, goc, congKhai }) {
           {!congKhai && <LuyenThem bai={bai} />}
           {sau && (
             <Link to={`${goc}/${sau.ma}`} className="mt-8 flex items-center justify-between gap-3 rounded-2xl bg-primary-soft p-4 text-primary no-underline hover:opacity-90">
-              <span><span className="block text-xs font-bold uppercase tracking-wide">{tr("Bài tiếp theo", "Leçon suivante", "Next lesson")}</span><span className="block font-extrabold">{sau.ten}</span></span>
+              <span><span className="block text-xs font-bold uppercase tracking-wide">{tr("Bài tiếp theo", "Leçon suivante", "Next lesson")}</span><span className="block font-extrabold">{sau.tenDay}</span></span>
               <ArrowRight size={18} />
             </Link>
           )}
@@ -462,7 +461,7 @@ function BaiKhoa({ bai }) {
   return (
     <div className="mx-auto max-w-xl px-4 py-16 text-center">
       <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-primary-soft text-primary"><Lock size={26} /></span>
-      <h1 className="m-0 mt-4 text-2xl font-extrabold text-ink">{bai.cap} · {bai.ten}</h1>
+      <h1 className="m-0 mt-4 text-2xl font-extrabold text-ink">{bai.cap} · {bai.tenDay}</h1>
       <p className="m-0 mt-2 text-sm text-soft">{tr(`Bài này dành cho tài khoản FRACILE. Đăng nhập miễn phí để học toàn bộ ${TAT_CA.length} bài, luyện tập và lưu tiến độ.`, `Cette leçon est réservée aux comptes FRACILE. Connectez-vous gratuitement pour accéder aux ${TAT_CA.length} leçons.`, `This lesson is for FRACILE accounts. Sign in for free to access all ${TAT_CA.length} lessons.`)}</p>
       <div className="mt-6 flex flex-wrap justify-center gap-3">
         <Link to="/login" className="inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-on-primary no-underline"><LogIn size={15} /> {tr("Đăng nhập", "Connexion", "Sign in")}</Link>
@@ -553,12 +552,12 @@ export default function NguPhap({ congKhai = false, lang, langs, onLang }) {
   /* SEO chỉ cho trang công khai (17/10). Nội dung tiếng Việt cho người Việt học
      tiếng Pháp, nên tiêu đề / mô tả viết tiếng Việt, kèm tên bài tiếng Pháp. */
   useSeo(!congKhai ? {} : bai ? {
-    tieuDe: `${bai.ten} (${bai.tenFr}) · Ngữ pháp tiếng Pháp ${bai.cap} | FRACILE`,
+    tieuDe: `${bai.tenDay} · Ngữ pháp tiếng Pháp ${bai.cap} | FRACILE`,
     moTa: `${bai.tomTat} Bài học miễn phí có giải thích dễ hiểu, ví dụ và bài luyện chấm ngay.`,
     duongDan: `/ngu-phap/${bai.ma}`,
     jsonLd: moDuoc(bai) ? {
       "@context": "https://schema.org", "@type": "LearningResource",
-      name: `${bai.ten} (${bai.tenFr})`, description: bai.tomTat, inLanguage: "vi",
+      name: bai.tenDay, description: bai.tomTat, inLanguage: "vi",
       educationalLevel: bai.cap === "A0" ? "A1" : bai.cap, learningResourceType: "Lesson",
       teaches: bai.tenFr, isAccessibleForFree: true,
       url: `https://www.fracile.vn/ngu-phap/${bai.ma}`,
@@ -573,7 +572,7 @@ export default function NguPhap({ congKhai = false, lang, langs, onLang }) {
       name: "Ngữ pháp tiếng Pháp từ A1 đến C1", inLanguage: "vi",
       description: `${TAT_CA.length} bài ngữ pháp tiếng Pháp giải thích bằng tiếng Việt, kèm bài luyện.`,
       provider: { "@type": "Organization", name: "FRACILE", url: "https://www.fracile.vn" },
-      hasPart: TAT_CA.filter((b) => BAI_CONG_KHAI.has(b.ma)).map((b) => ({ "@type": "LearningResource", name: b.ten, url: `https://www.fracile.vn/ngu-phap/${b.ma}` })),
+      hasPart: TAT_CA.filter((b) => BAI_CONG_KHAI.has(b.ma)).map((b) => ({ "@type": "LearningResource", name: b.tenDay, url: `https://www.fracile.vn/ngu-phap/${b.ma}` })),
     },
   });
   const khung = (noiDung, heroToi = false) => (congKhai
@@ -589,7 +588,7 @@ export default function NguPhap({ congKhai = false, lang, langs, onLang }) {
   if (ma && bai) {
     const trang = moDuoc(bai) ? <TrangBai key={pbSua} bai={bai} ketQua={ketQua[bai.ma]} onGhi={(d, t) => ghi(bai.ma, d, t)} goc={goc} congKhai={congKhai} /> : <BaiKhoa bai={bai} />;
     return khung(<>
-      {congKhai && <DuongDan muc={[[nhanTC, "/"], [nhanNP, "/ngu-phap"], [tenCap(bai.cap), `/ngu-phap?cap=${bai.cap}`], [bai.ten]]} />}
+      {congKhai && <DuongDan muc={[[nhanTC, "/"], [nhanNP, "/ngu-phap"], [tenCap(bai.cap), `/ngu-phap?cap=${bai.cap}`], [bai.tenDay]]} />}
       {trang}
     </>);
   }
@@ -740,8 +739,7 @@ function DanhMuc({ congKhai, goc, ketQua, moDuoc }) {
                           : kq ? <span className="inline-flex items-center gap-1 rounded-full bg-ok-soft px-2.5 py-1 text-[11px] font-extrabold text-ok"><Check size={12} /> {kq.diem}/{kq.tong}</span>
                           : <span className="rounded-full bg-surface2 px-2.5 py-1 text-[11px] font-bold text-soft">{tr("Chưa học", "À découvrir", "Not started")}</span>}
                       </span>
-                      <span className="mt-4 block text-base font-extrabold leading-snug text-ink">{b.ten}</span>
-                      <span lang="fr" className="mt-0.5 block text-xs italic text-soft">{b.tenFr}</span>
+                      <span className="mt-4 block text-base font-extrabold leading-snug text-ink">{b.tenDay}</span>
                       <span className="mt-2 line-clamp-2 text-sm text-soft">{b.tomTat}</span>
                       <ChanThe mau={MAU_CAP[b.cap]}>{kq ? tr("Xem lại bài", "Revoir la leçon", "Review lesson") : tr("Vào bài học", "Ouvrir la leçon", "Open lesson")}</ChanThe>
                     </Link>

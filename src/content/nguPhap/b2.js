@@ -53,7 +53,7 @@ const BAI = [
         cau: [q("Le problème ___ je pense est grave.", ["auquel", "duquel", "dont"], 0, "penser à + vật → auquel."), sua("La raison pour quoi je suis venu est simple.", "La raison pour laquelle je suis venu est simple.", "Vật + giới từ → laquelle."), sap("Người mà tôi làm việc cùng rất tốt bụng.", "La personne avec qui je travaille est très gentille.", "Người: avec qui."), q("Les amis ___ je suis parti sont belges.", ["avec lesquels", "avec qui", "dont"], 0, "Cả avec qui và avec lesquels đều đúng; đáp án chuẩn: lesquels."), q("L'arbre au pied ___ nous avons pique-niqué était immense.", ["duquel", "dont", "auquel"], 0, "Cụm giới từ có de → duquel."), vf("« Les étudiants parmi qui il y a des Vietnamiens » là cách viết chuẩn.", false, "parmi lesquels.")] },
     ] },
 
-  { ma: "b2-conditionnel", ten: "Conditionnel présent và conditionnel passé", tenFr: "Le conditionnel présent et le conditionnel passé",
+  { ma: "b2-conditionnel", ten: "Thức điều kiện hiện tại và quá khứ", tenFr: "Le conditionnel présent et le conditionnel passé",
     tomTat: "Cách chia hai thì conditionnel và các giá trị: lịch sự, mong muốn, tiếc nuối, trách móc, thông tin chưa xác nhận, giả thiết.",
     tuKhoa: ["conditionnel"],
     phanCon: [
@@ -65,7 +65,7 @@ const BAI = [
         cau: [sap("Lẽ ra bạn nên nói với tôi sự thật.", "Tu aurais dû me dire la vérité.", "Trách móc → conditionnel passé."), q("Selon la presse, le ministre ___ hier.", ["aurait démissionné", "démissionnerait", "a démissionné"], 0, "Tin chưa xác nhận, quá khứ."), sua("J'aimerais avoir connu mon grand-père. (tiếc nuối)", ["J'aurais aimé connaître mon grand-père.", "J'aurais aimé connaitre mon grand-père."], "Tiếc nuối → conditionnel passé."), q("Il m'a promis qu'il ___ le travail avant lundi.", ["aurait terminé", "terminera", "aura terminé"], 0, "Tương lai hoàn thành trong quá khứ."), vf("« Il serait malade » có thể mang nghĩa « nghe nói anh ấy bị ốm ».", true, "Thông tin chưa xác nhận.")] },
     ] },
 
-  { ma: "b2-subjonctif", ten: "Subjonctif présent và subjonctif passé", tenFr: "Le subjonctif présent et le subjonctif passé",
+  { ma: "b2-subjonctif", ten: "Thức giả định hiện tại và quá khứ", tenFr: "Le subjonctif présent et le subjonctif passé",
     tomTat: "Cách chia hai thì subjonctif, các trường hợp dùng, chọn indicatif hay subjonctif khi nêu ý kiến, và subjonctif trong mệnh đề quan hệ.",
     tuKhoa: ["subjonctif"],
     phanCon: [
@@ -113,7 +113,7 @@ const BAI = [
         cau: [sap("Tôi nhìn bọn trẻ chơi.", "Je regarde les enfants jouer.", "Mệnh đề nguyên mẫu."), sua("J'entends que la pluie tombe. (gọn hơn)", "J'entends la pluie tomber.", "Mệnh đề nguyên mẫu."), q("Les musiciens ? Je ___ ai écoutés jouer.", ["les", "leur", "en"], 0, "Đại từ trước động từ tri giác."), vf("Trong « Je vois Marie partir », Marie là chủ ngữ của partir.", true, "Đúng."), d("Ne ___ (laisser) pas le chien sortir !", "laisse", "laisser + mệnh đề nguyên mẫu.")] },
     ] },
 
-  { ma: "b2-gerondif-participe", ten: "Gérondif, phân từ hiện tại và tính từ động từ", tenFr: "Le gérondif, le participe présent et l'adjectif verbal",
+  { ma: "b2-gerondif-participe", ten: "Danh động từ, phân từ hiện tại và tính từ động từ", tenFr: "Le gérondif, le participe présent et l'adjectif verbal",
     tomTat: "Phân biệt gérondif (en + -ant), participe présent và adjectif verbal về cấu tạo, chức năng và chính tả.",
     tuKhoa: ["gérondif", "participe présent", "adjectif verbal"],
     phanCon: [

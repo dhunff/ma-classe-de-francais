@@ -48,7 +48,7 @@ function BaoLoiNguPhapDs({ thu }) {
   useEffect(() => { if (!thu) napSuaNguPhap(supabase).then(nhanBan); }, [thu]);
   const veVe = (r) => supabase.from("ngu_phap_sua").delete().eq("ma_bai", r.ma_bai).eq("cau_goc", r.cau)
     .then(() => napSuaNguPhap(supabase, { lamMoi: true })).then(nhanBan);
-  const tenBai = useMemo(() => Object.fromEntries(TAT_CA.map((b) => [b.ma, `${b.cap} · ${b.ten}`])), []);
+  const tenBai = useMemo(() => Object.fromEntries(TAT_CA.map((b) => [b.ma, `${b.cap} · ${b.tenDay}`])), []);
 
   useEffect(() => {
     if (thu) return;

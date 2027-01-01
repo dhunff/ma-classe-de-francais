@@ -6,7 +6,7 @@ const q = (de, pa, dap, giai) => ({ loai: "qcm", de, pa, dap, giai });
 const d = (de, dap, giai) => ({ loai: "dien", de, dap: [].concat(dap), giai });
 
 export const BAI_A1 = [
-  { ma: "a1-etre-avoir", cap: "A1", ten: "Être và avoir ở hiện tại", tenFr: "Être et avoir au présent",
+  { ma: "a1-etre-avoir", cap: "A1", ten: "Hai động từ cơ bản ở thì hiện tại", tenFr: "Être et avoir au présent",
     tomTat: "Hai động từ quan trọng nhất: là (être) và có (avoir), cùng các đại từ chủ ngữ.",
     phan: [
       { loai: "bang", tieuDe: "Đại từ chủ ngữ", cot: ["Tiếng Pháp", "Nghĩa"], hang: [["je (j')", "tôi"], ["tu", "bạn (thân mật, một người)"], ["il / elle / on", "anh ấy / cô ấy / người ta, chúng ta (văn nói)"], ["nous", "chúng tôi, chúng ta"], ["vous", "các bạn; ngài (lịch sự)"], ["ils / elles", "họ (nam hoặc hỗn hợp) / họ (toàn nữ)"]] },
@@ -29,7 +29,7 @@ export const BAI_A1 = [
     baiTap: [d("Nous ___ (habiter) à Huế.", "habitons", "-er: nous + -ons."), d("Ils ___ (finir) à 18 heures.", "finissent", "finir: ils finissent."), d("Je ___ (prendre) le bus.", "prends", "prendre: je prends."), d("Vous ___ (faire) du sport ?", "faites", "faire: vous faites (bất quy tắc)."), q("« Tôi biết Paul » là:", ["Je connais Paul.", "Je sais Paul.", "Je connaître Paul."], 0, "Biết người → connaître."), d("Elle ___ (se lever) à 7 heures.", "se lève", "se lever: elle se lève."), d("Tu ___ (pouvoir) venir ?", "peux", "pouvoir: tu peux.")],
     tuKhoa: ["présent", "conjugaison", "verbes"] },
 
-  { ma: "a1-il-cest", cap: "A1", ten: "Cấu trúc vô nhân xưng il và c'est", tenFr: "Il impersonnel, c'est / il est",
+  { ma: "a1-il-cest", cap: "A1", ten: "Cấu trúc vô nhân xưng và câu giới thiệu", tenFr: "Il impersonnel, c'est / il est",
     tomTat: "Il fait beau, il y a, il faut; và cách chọn giữa c'est và il est.",
     phan: [
       { loai: "bang", tieuDe: "Cấu trúc với il (không chỉ người nào)", cot: ["Cấu trúc", "Nghĩa", "Ví dụ"], hang: [["il fait + thời tiết", "trời…", "Il fait chaud. Il fait beau."], ["il pleut / il neige", "trời mưa / tuyết", "Il pleut beaucoup en été."], ["il est + giờ", "bây giờ là… giờ", "Il est huit heures."], ["il y a", "có", "Il y a un parc près d'ici."], ["il faut + nguyên mẫu", "cần phải", "Il faut partir."]] },
@@ -129,7 +129,7 @@ export const BAI_A1 = [
     baiTap: [q("Tu viens avec ___ ? (tôi)", ["moi", "me", "je"], 0, "Sau giới từ → đại từ nhấn mạnh."), q("Je regarde le film. → Je ___ regarde.", ["le", "lui", "la"], 0, "COD giống đực → le."), q("Je téléphone à mes parents. → Je ___ téléphone.", ["leur", "les", "lui"], 0, "à + nhiều người → leur."), q("Phủ định đúng:", ["Je ne les connais pas.", "Je les ne connais pas.", "Je ne connais les pas."], 0, "ne + đại từ + động từ + pas."), d("C'est ___ ? Oui, c'est Paul. (anh ấy)", "lui", "Sau c'est → lui."), q("Elle écrit à son frère. → Elle ___ écrit.", ["lui", "le", "leur"], 0, "à + một người → lui.")],
     tuKhoa: ["pronom", "COD", "COI"] },
 
-  { ma: "a1-qui-que", cap: "A1", ten: "Đại từ quan hệ qui và que", tenFr: "Les pronoms relatifs qui et que",
+  { ma: "a1-qui-que", cap: "A1", ten: "Đại từ quan hệ", tenFr: "Les pronoms relatifs qui et que",
     tomTat: "Nối hai câu: qui thay chủ ngữ, que thay bổ ngữ trực tiếp.",
     phan: [
       { loai: "doan", html: "<p><strong>qui</strong> thay cho <strong>chủ ngữ</strong> của động từ phía sau: <em>J'ai un ami. Il habite à Paris. → J'ai un ami <strong>qui</strong> habite à Paris.</em></p><p><strong>que (qu')</strong> thay cho <strong>bổ ngữ trực tiếp</strong>: <em>C'est un film. J'adore ce film. → C'est un film <strong>que</strong> j'adore.</em></p><p><strong>Mẹo:</strong> sau chỗ trống là ĐỘNG TỪ → qui; sau chỗ trống là CHỦ NGỮ + động từ → que.</p>" },
@@ -148,7 +148,7 @@ export const BAI_A1 = [
     baiTap: [d("Ce soir, nous ___ (regarder) un film. (futur proche)", "allons regarder", "nous allons + nguyên mẫu."), d("Il ___ (pleuvoir) demain.", "va pleuvoir", "il va pleuvoir."), q("Phủ định đúng:", ["Je ne vais pas travailler.", "Je vais ne pas travailler.", "Je ne vais travailler pas."], 0, "ne… pas bao aller."), d("Tu ___ (partir) quand ?", "vas partir", "tu vas + partir."), q("Vị trí đại từ: « Je vais acheter ce livre. »", ["Je vais l'acheter.", "Je le vais acheter.", "Je vais acheter le."], 0, "Đại từ trước nguyên mẫu."), d("Elles ___ (arriver) à midi.", "vont arriver", "elles vont + nguyên mẫu.")],
     tuKhoa: ["futur proche", "futur"] },
 
-  { ma: "a1-passe-compose", cap: "A1", ten: "Thì quá khứ passé composé", tenFr: "Le passé composé",
+  { ma: "a1-passe-compose", cap: "A1", ten: "Thì quá khứ kép", tenFr: "Le passé composé",
     tomTat: "Phân từ quá khứ của động từ -er, -ir, -oir, -re; trợ động từ avoir hay être; động từ phản thân; thể phủ định.",
     phan: [
       { loai: "bang", tieuDe: "Phân từ quá khứ", cot: ["Động từ", "Phân từ"], hang: [["-er", "-é: manger → mangé"], ["-ir (finir)", "-i: finir → fini, partir → parti"], ["-oir", "thường -u: voir → vu, pouvoir → pu, vouloir → voulu"], ["-re", "thường -u: lire → lu, attendre → attendu; nhưng prendre → pris, mettre → mis, faire → fait, écrire → écrit"]] },

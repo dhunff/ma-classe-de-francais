@@ -6,6 +6,7 @@ import { chuoiDoc } from "../src/shared/chuoiDoc.js";
 import { locKhoiTheoBan } from "../src/shared/locBan.js";
 import { GIAO_TRINH_A1, moiBai, MO_GIAO_TRINH_A1 } from "../src/content/giaoTrinh/a1/index.js";
 import { LUYEN_THEM_A1, ANH_LUYEN_THEM_A1, luyenThemCua } from "../src/content/giaoTrinh/a1/luyenThem/index.js";
+import { TAT_CA as NP_TAT_CA } from "../src/content/nguPhap/index.js";
 import { tachDanhMuc, laTiengViet, phanTichBang, chiaDoan, chamGo, TU_TOI_DA } from "../src/shared/baiNho/phanTichBang.js";
 import { tienTrinhGiaoTrinh, baiKeSau, batDauTuDiem, moDuoc, duBaiOnKyNang, idBaiTap, goiYKyNang, kyKiemTra, baiNoiBat, sauChuDe } from "../src/shared/tienTrinhGiaoTrinh.js";
 
@@ -37,6 +38,14 @@ for (const cap of ["a1", "a2", "b1"]) {
   const np = [...fs.readFileSync(`src/content/giaoTrinh/${cap}/index.js`, "utf8").matchAll(/b\("([ab]\d-cd\d-np-[a-z0-9-]+)", "hoc", "([^"]*)"/g)];
   const lech = np.filter(([, , t]) => !/^[^()+=«»]{4,} \([^()+=«»]{3,}\)$/.test(t) || !laTiengViet(t.split(" (")[0]));
   ca(`${cap}: tên bài ngữ pháp là « khái niệm (tiếng Pháp) »: ${lech.map((x) => x[1]).join(", ")}`, np.length > 0 && !lech.length && new Set(np.map((x) => x[2])).size === np.length);
+}
+/* « Học ngữ pháp » (01/01/2027): cùng khuôn tên, và màn hình in `tenDay` chứ không in riêng tên tiếng Việt. */
+{
+  const lech = NP_TAT_CA.filter((b) => !b.tenFr || b.tenDay !== `${b.ten} (${b.tenFr})` || /[()+=«»/]/.test(b.ten) || /[()]/.test(b.tenFr) || /passé|conditionnel|subjonctif|gérondif|être|avoir/i.test(b.ten));
+  ca(`Học ngữ pháp: tên bài là « khái niệm (tiếng Pháp) »: ${lech.map((b) => b.ma).join(", ")}`, NP_TAT_CA.length > 0 && !lech.length);
+  const man = { "src/screens/student/NguPhap.jsx": /(?<!\$)\{(bai|b|sau)\.ten\}/, "src/shared/GoiYNguPhap.jsx": /\{b\.ten\}/, "src/screens/public/TrangChu.jsx": /\{b\.ten\}/, "src/screens/dashboard/TrangChuKhoi.jsx": /tiep\.ten\}/, "src/screens/exam/BaoCaoThi.jsx": /v\.bai\.ten\}/ };
+  const sot = Object.entries(man).filter(([f, re]) => re.test(fs.readFileSync(f, "utf8"))).map(([f]) => f);
+  ca(`Học ngữ pháp: mọi màn in tên đầy đủ: ${sot.join(", ")}`, !sot.length);
 }
 ca("mã bài không trùng", new Set(tat.map((x) => x.ma)).size === tat.length);
 ca("mã bài bắt đầu bằng a1-", tat.every((x) => /^a1-[a-z0-9-]+$/.test(x.ma)));

@@ -30,7 +30,7 @@ export function tinhMuc(d, cap) {
   const them = (ma, ds, den) => {
     if (!ds.length) return;
     const b = daHoc && ds.find((x) => !daHoc.has(x.ma));
-    ra.push({ ma, tong: ds.length, xong: daHoc ? ds.filter((x) => daHoc.has(x.ma)).length : null, tiep: b ? { ten: b.ten, den: `${den}/${b.ma}` } : null });
+    ra.push({ ma, tong: ds.length, xong: daHoc ? ds.filter((x) => daHoc.has(x.ma)).length : null, tiep: b ? { ten: b.tenDay ?? b.ten, den: `${den}/${b.ma}` } : null });
   };
   them("ngu_phap", TAT_CA.filter((b) => b.cap === cap), "/etudiant/ngu-phap");
   them("tu_vung", CHU_DE_TU_VUNG.filter((c) => c.cap === cap), "/etudiant/tu-vung");

@@ -144,7 +144,7 @@ const BAI = [
         cau: [q("« Tuần trước » là:", ["la semaine dernière", "la dernière semaine", "la passée semaine"], 0, "dernier sau = vừa qua."), q("« Một đứa trẻ ở một mình »:", ["un enfant seul", "un seul enfant", "un enfant unique seul"], 0, "seul sau = một mình."), sap("Đây là căn hộ riêng của tôi.", "C'est mon propre appartement.", "propre trước = riêng."), sua("C'est un homme grand : il a changé l'histoire.", "C'est un grand homme : il a changé l'histoire.", "Vĩ đại → grand trước."), vf("« un pauvre homme » nghĩa là người đàn ông không có tiền.", false, "Trước = đáng thương.")] },
     ] },
 
-  { ma: "b1-conditionnel", ten: "Conditionnel présent", tenFr: "Le conditionnel présent",
+  { ma: "b1-conditionnel", ten: "Thức điều kiện hiện tại", tenFr: "Le conditionnel présent",
     tomTat: "Cách chia conditionnel présent, các cách dùng (lịch sự, mong muốn, lời khuyên, thông tin chưa xác nhận, tương lai trong quá khứ) và câu giả thiết với si.",
     tuKhoa: ["conditionnel", "hypothèse"],
     phanCon: [
@@ -159,7 +159,7 @@ const BAI = [
         cau: [sap("Nếu tôi là bạn, tôi sẽ nhận lời.", "Si j'étais toi, j'accepterais.", "si + imparfait → conditionnel."), sua("Si j'aurais le temps, je lirais plus.", "Si j'avais le temps, je lirais plus.", "Sau si: imparfait."), q("Si nous habitions à la mer, nous ___ tous les jours.", ["nagerions", "nagerons", "nagions"], 0, "Conditionnel."), d("Que ___ -tu si tu perdais ton travail ? (faire)", "ferais", "Conditionnel."), vf("« Si tu venais, je serais content » ít chắc chắn hơn « Si tu viens, je serai content ».", true, "Irréel / potentiel.")] },
     ] },
 
-  { ma: "b1-subjonctif-present", ten: "Subjonctif présent", tenFr: "Le subjonctif présent",
+  { ma: "b1-subjonctif-present", ten: "Thức giả định hiện tại", tenFr: "Le subjonctif présent",
     tomTat: "Cách chia subjonctif présent (đều, hai gốc, bất quy tắc) và các trường hợp bắt buộc dùng subjonctif.",
     tuKhoa: ["subjonctif"],
     phanCon: [
@@ -186,7 +186,7 @@ const BAI = [
         cau: [d("Le voleur a été ___ (arrêter) hier.", "arrêté", "a été + phân từ."), sua("Les lettres ont étées envoyées.", "Les lettres ont été envoyées.", "été bất biến."), sap("Cây cầu đã được xây vào năm 1900.", "Le pont a été construit en 1900.", "passé composé bị động."), q("On avait annulé le concert. → Le concert ___ .", ["avait été annulé", "était annulé", "a été annulé"], 0, "plus-que-parfait → avait été."), vf("« Elle a été invitée » là câu bị động ở passé composé.", true, "a été + phân từ.")] },
     ] },
 
-  { ma: "b1-gerondif", ten: "Danh động từ (gérondif)", tenFr: "Le gérondif",
+  { ma: "b1-gerondif", ten: "Danh động từ", tenFr: "Le gérondif",
     tomTat: "Cách tạo gérondif (en + participe présent) và các cách dùng: đồng thời, cách thức, điều kiện, nguyên nhân.",
     tuKhoa: ["gérondif"],
     phanCon: [

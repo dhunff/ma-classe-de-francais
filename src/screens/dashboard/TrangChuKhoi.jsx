@@ -175,7 +175,7 @@ export function TienDoNguPhap({ level }) {
           {tt?.tiep ? tr("Học tiếp", "Continuer", "Continue") : tr("Mở", "Ouvrir", "Open")} <ArrowRight size={15} />
         </Link>
       </div>
-      {tt?.tiep && <p className="m-0 mt-3 text-sm text-ink"><span className="text-soft">{tr("Bài tiếp theo", "Leçon suivante", "Next lesson")}:</span> <strong>{tt.tiep.cap} · {tt.tiep.ten}</strong></p>}
+      {tt?.tiep && <p className="m-0 mt-3 text-sm text-ink"><span className="text-soft">{tr("Bài tiếp theo", "Leçon suivante", "Next lesson")}:</span> <strong>{tt.tiep.cap} · {tt.tiep.tenDay}</strong></p>}
       {tt?.docDuoc && tt.xong === 0 && (
         <Link to="/etudiant/ngu-phap/xep-trinh-do" className="mt-2 inline-flex items-center gap-1 text-sm font-bold text-primary no-underline hover:underline">
           {tr("Chưa biết bắt đầu từ đâu? Làm bài xếp trình độ 20 câu", "Par où commencer ? Faites le test de niveau", "Where to start? Take the placement test")} <ArrowRight size={14} />

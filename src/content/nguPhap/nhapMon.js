@@ -73,7 +73,7 @@ export const BAI_NHAP_MON = [
       { loai: "qcm", de: "Từ nào có dấu tréma?", pa: ["Noël", "fête", "été"], dap: 0, giai: "ë trong Noël: đọc tách « no-en »." },
     ],
     tuKhoa: ["alphabet", "accent", "phonétique"] },
-  { ma: "nm-am", cap: "A0", ten: "Âm tiếng Pháp (IPA)", tenFr: "Les sons du français",
+  { ma: "nm-am", cap: "A0", ten: "Các âm trong tiếng Pháp", tenFr: "Les sons du français",
     tomTat: "Bảng ký hiệu phiên âm quốc tế (IPA) cho mọi âm tiếng Pháp: nguyên âm miệng, nguyên âm mũi, bán nguyên âm, phụ âm.",
     phan: [
       { loai: "doan", html: "<p>Từ điển ghi cách đọc bằng <strong>ký hiệu IPA</strong> đặt giữa hai dấu gạch chéo, ví dụ <em>rue</em> /ʁy/. Biết IPA thì tra từ nào cũng đọc được. Tiếng Pháp có khoảng <strong>36 âm</strong>. Bấm vào từng dòng để nghe từ ví dụ.</p>" },

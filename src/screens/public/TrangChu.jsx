@@ -186,7 +186,7 @@ export default function TrangChu({ lang, langs, onLang }) {
     const k = boDau(q.trim());
     if (!k && !cap) return [];
     return TAT_CA.filter((b) => (!cap || b.cap === cap)
-      && (!k || boDau(`${b.ten} ${(b.tuKhoa || []).join(" ")}`).includes(k))).slice(0, 12);
+      && (!k || boDau(`${b.tenDay} ${(b.tuKhoa || []).join(" ")}`).includes(k))).slice(0, 12);
   }, [q, cap]);
   const dangTra = q.trim() || cap;
   /* Nút « Tìm » / Enter: mở bài khớp đầu tiên, không có thì sang trang ngữ pháp. */
@@ -262,7 +262,7 @@ export default function TrangChu({ lang, langs, onLang }) {
                         <li key={b.ma}>
                           <Link to={`/ngu-phap/${b.ma}`} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-ink no-underline hover:bg-primary-soft">
                             <span className="shrink-0 rounded-lg bg-primary-soft px-2 py-0.5 text-xs font-extrabold text-primary">{b.cap}</span>
-                            <span className="min-w-0 flex-1 truncate text-sm font-bold">{b.ten}</span>
+                            <span className="min-w-0 flex-1 truncate text-sm font-bold">{b.tenDay}</span>
                             {!BAI_CONG_KHAI.has(b.ma) && khoa}
                           </Link>
                         </li>

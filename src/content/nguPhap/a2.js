@@ -198,7 +198,7 @@ const BAI = [
         cau: [q("Je donne le livre à Paul. → Je ___ donne.", ["le lui", "lui le", "le leur"], 0, "le trước lui."), q("Tu me prêtes ta voiture ? Oui, je ___ prête.", ["te la", "la te", "te le"], 0, "te trước la."), q("Il a parlé de ses projets à ses parents. → Il ___ a parlé.", ["leur en", "en leur", "les en"], 0, "leur trước en.")] },
     ] },
 
-  { ma: "a2-imperatif", ten: "Thức mệnh lệnh", tenFr: "L'impératif",
+  { ma: "a2-imperatif", ten: "Mệnh lệnh thức", tenFr: "L'impératif",
     tomTat: "Dạng khẳng định và phủ định, mệnh lệnh của động từ phản thân, và vị trí đại từ bổ ngữ.",
     tuKhoa: ["impératif"],
     phanCon: [
@@ -213,7 +213,7 @@ const BAI = [
         cau: [q("Tu donnes le sel à moi. → ___ !", ["Donne-le-moi", "Donne-moi-le", "Me le donne"], 0, "Khẳng định: COD trước COI, me → moi."), q("Phủ định của « Achète-les ! »:", ["Ne les achète pas !", "N'achète-les pas !", "Ne achète les pas !"], 0, "Phủ định: đại từ trước động từ."), d("Tu vas au marché ? Oui, va___ !", ["s-y"], "va + y → vas-y.")] },
     ] },
 
-  { ma: "a2-relatifs", ten: "Đại từ quan hệ qui, que, où", tenFr: "Les pronoms relatifs qui, que et où",
+  { ma: "a2-relatifs", ten: "Đại từ quan hệ", tenFr: "Les pronoms relatifs qui, que et où",
     tomTat: "Nối hai câu bằng qui (chủ ngữ), que (bổ ngữ trực tiếp) và où (nơi chốn, thời gian).",
     tuKhoa: ["relatif", "qui que", "où"],
     phanCon: [
