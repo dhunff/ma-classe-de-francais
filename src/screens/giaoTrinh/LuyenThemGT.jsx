@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowRight, Check, Globe2, Headphones, Images, PenLine, Sprout } from "lucide-react";
+import { ArrowRight, Check, Globe2, Headphones, PenLine, Sprout } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { NutNghe } from "../../shared/docCau.jsx";
 import { DauThe, MAU_O, THE_NEN } from "../../shared/TheNoiDung.jsx";
@@ -38,18 +38,21 @@ export function TheLuyenThem({ ds, hist, onMo }) {
   );
 }
 
-/* Ảnh thật ở đầu bài từ vựng, thay cho tranh vẽ: nhìn ảnh, đọc từ. */
-export function AnhTuVung({ ds }) {
-  const anh = ds.filter((a) => !a.chu);
-  if (!anh.length) return null;
+/* Khối từ vựng có ảnh thật (01/01/2027, chủ dự án: gộp « Nhìn ảnh, đọc từ » và « Từ cần nhớ » làm một). */
+export const tenKhoiAnh = () => ({
+  tieuDe: tr("Từ vựng qua hình ảnh", "Vocabulaire en images", "Vocabulary in pictures"),
+  moTa: tr("Nhìn ảnh, nghe rồi đọc to từng từ.", "Regardez, écoutez, puis lisez chaque mot à voix haute.", "Look, listen, then read each word aloud."),
+});
+
+/* Ảnh của những từ không có thẻ riêng trong bảng. */
+export function LuoiAnhTu({ ds, tieuDe = false }) {
   return (
-    <section className={THE}>
-      <DauThe mau={MAU_O.luc} Icon={Images} tieuDe={tr("Nhìn ảnh, đọc từ", "Regardez et lisez", "Look and read")} className="mb-3.5"
-        moTa={tr("Nhìn ảnh, đọc to từ bên dưới, rồi bấm loa để nghe lại.", "Regardez la photo, lisez le mot à voix haute, puis écoutez.", "Look at the photo, read the word aloud, then listen.")} />
-      <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3 2xl:grid-cols-4">
-        {anh.map((a) => (
-          <li key={a.src} className="min-w-0 overflow-hidden rounded-2xl bg-surface2">
-            <img src={a.src} alt={a.tu} width={a.rong} height={a.cao} loading="lazy" className="block h-auto w-full" />
+    <div>
+      {tieuDe && <h3 className="m-0 mb-2.5 text-[15px] font-extrabold text-ink">{tr("Thêm từ qua ảnh", "Encore des mots en images", "More words in pictures")}</h3>}
+      <ul className="m-0 grid list-none grid-cols-2 gap-2.5 p-0 sm:grid-cols-3 2xl:grid-cols-4">
+        {ds.map((a) => (
+          <li key={a.src} className="min-w-0 overflow-hidden rounded-2xl border border-solid border-line bg-surface">
+            <img src={a.src} alt={a.tu} width={a.rong} height={a.cao} loading="lazy" className="block aspect-[3/2] h-auto w-full object-cover" />
             <p className="m-0 flex items-center justify-between gap-1 px-2 py-2.5 sm:px-3">
               <span lang="fr" className="min-w-0 text-sm font-extrabold leading-snug text-ink sm:text-[15px]">{a.tu}</span>
               <NutNghe cau={a.tu} lon />
@@ -57,7 +60,7 @@ export function AnhTuVung({ ds }) {
           </li>
         ))}
       </ul>
-    </section>
+    </div>
   );
 }
 

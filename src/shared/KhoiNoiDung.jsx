@@ -7,6 +7,7 @@ import { phat } from "./amThanh.js";
 import { CHU_CAI, DAU, IPA } from "../content/nguPhap/nhapMon.js";
 import AM from "../content/nguPhap/amThanh.json";
 import { NutNghe, phatUrl, docVaCho, dungDoc } from "./docCau.jsx";
+import { moiDongMotThe } from "./baiNho/ghepAnh.js";
 import { cauPhap, chiaDoan, phanTichBang, tachGop } from "./baiNho/phanTichBang.js";
 import BaiNho from "./baiNho/BaiNho.jsx";
 import { mauNhan } from "./baiNho/chung.jsx";
@@ -21,8 +22,8 @@ export { NutNghe, phatUrl, cauPhap };
 const phatAm = (khoa) => phatUrl(AM[khoa]);
 
 /* ─────────── Các khối lý thuyết ─────────── */
-export function KhoiBang({ k, tuongTac = false, tuVung = false }) {
-  if (tuongTac) return <BangTuongTac k={k} tuVung={tuVung} />;
+export function KhoiBang({ k, tuongTac = false, tuVung = false, anh }) {
+  if (tuongTac) return <BangTuongTac k={k} tuVung={tuVung} anh={anh} />;
   return (
     <div className="my-4">
       {k.tieuDe && <p className="m-0 mb-2 text-sm font-extrabold text-ink">{k.tieuDe}</p>}
@@ -60,7 +61,22 @@ export function KhoiBang({ k, tuongTac = false, tuVung = false }) {
  * ở « Ôn cả bảng »; bảng 3 đến 8 dòng (không chia nhóm) có nút « Làm bài nhỏ » dưới bảng. */
 const TU_TOI_THIEU_BANG_NGAN = 3;
 
-function TheTu({ h, i, x = 0, pt, dang, nghe1, che, onLat }) {
+/* Ảnh thật nằm trên đầu thẻ từ (01/01/2027); thẻ có ảnh cao hai hàng để thẻ chữ xếp khít bên cạnh. Hai ảnh thì đứng cạnh nhau; ảnh chỉ đúng một phần của thẻ thì ghi từ của nó. */
+function AnhTrenThe({ ds }) {
+  if (!ds?.length) return null;
+  return (
+    <div className={"-mx-3.5 -mt-3.5 mb-1 grid gap-0.5 overflow-hidden rounded-t-2xl " + (ds.length > 1 ? "grid-cols-2" : "grid-cols-1")}>
+      {ds.map((a) => (
+        <div key={a.src} className="relative min-w-0 bg-surface2">
+          <img src={a.src} alt={a.tu} width={a.rong} height={a.cao} loading="lazy" className={"block h-auto w-full object-cover " + (ds.length > 1 ? "aspect-[3/4]" : "aspect-[3/2]")} />
+          {a.ghiTu && <span lang="fr" className="absolute bottom-1.5 left-1.5 max-w-[calc(100%-0.75rem)] rounded-lg bg-black/70 px-2 py-0.5 text-xs font-bold text-white">{a.tu}</span>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function TheTu({ h, i, x = 0, pt, dang, nghe1, che, onLat, anh }) {
   const { cotChinh, jNghia, phap } = pt;
   const goc = String(h[cotChinh] ?? "").trim();
   const cau = phap[i][cotChinh];
@@ -75,7 +91,8 @@ function TheTu({ h, i, x = 0, pt, dang, nghe1, che, onLat }) {
   const tenCot = (j) => String(pt.cot[j] ?? "").trim();
   const nghiaPhap = coNhanCot && jNghia != null ? phap[i][jNghia] : null;
   return (
-    <li className={lopThe(dongDang) + " flex flex-col gap-2 p-3.5"} style={treThe(x)}>
+    <li className={lopThe(dongDang) + " flex flex-col gap-2 p-3.5" + (anh ? " row-span-2" : "")} style={treThe(x)}>
+      <AnhTrenThe ds={anh} />
       <div className="flex items-start gap-2.5">
         {cau ? <NutLoa dang={dang === `${i}:${cotChinh}`} onClick={() => nghe1(i, cotChinh, cau)} />
           : <span className="h-9 w-9 shrink-0" />}
@@ -175,9 +192,11 @@ function TheNhomTu({ h, i, x, rong = false, jTu, muc, pt, dang, nghe1, che, mo, 
   );
 }
 /* Thẻ một từ (bảng hai nửa, bảng ô gộp): loa + từ + nghĩa (che được) + nhãn nhóm nếu có. */
-function TheMuc({ t, x, dang, onNghe, che, onLat }) {
+function TheMuc({ t, x, dang, onNghe, che, onLat, anh }) {
   return (
-    <li className={lopThe(dang) + " flex items-start gap-2.5 p-3.5"} style={treThe(x)}>
+    <li className={lopThe(dang) + " flex flex-col gap-2 p-3.5" + (anh ? " row-span-2" : "")} style={treThe(x)}>
+      <AnhTrenThe ds={anh} />
+      <div className="flex items-start gap-2.5">
       <NutLoa dang={dang} onClick={onNghe} />
       <div className="min-w-0 flex-1">
         <p lang="fr" className="m-0 text-base font-extrabold leading-snug text-ink">{t.phap}</p>
@@ -190,10 +209,11 @@ function TheMuc({ t, x, dang, onNghe, che, onLat }) {
         ) : <p className="m-0 mt-0.5 text-sm text-soft">{t.nghia}</p>)}
         {t.loai && <span className={"mt-1.5 inline-block rounded-full px-2.5 py-0.5 text-xs font-bold " + mauNhan(t.loai)}>{t.loai}</span>}
       </div>
+      </div>
     </li>
   );
 }
-function BangTuongTac({ k, tuVung = false }) {
+function BangTuongTac({ k, tuVung = false, anh = {} }) {
   const [dang, setDang] = useState(null);   // "i:j" ô đang đọc
   const [chay, setChay] = useState(false);
   const [che, setChe] = useState(false);
@@ -239,12 +259,14 @@ function BangTuongTac({ k, tuVung = false }) {
     return ds;
   }, [pt.haiNua, tuGoc.length, cot, hang]);
   const nguonMuc = tuGoc.length ? tuGoc : tuHaiNua;
-  const mucTu = tuVung && (pt.haiNua || pt.gop) && nguonMuc.length ? nguonMuc.map((t, x) => ({ ...t, x })).filter((t) => trongNhom(t.dong)) : null;
-  const dangThe = !mucTu && !pt.chiaDongTu && !pt.lich && pt.jNghia != null && cot.length >= 2 && cot.length <= 4
+  // Từ có ảnh đứng trước trong nhóm, và đọc lần lượt cũng theo thứ tự đó (`anh`: khoá thẻ → ảnh, từ ghepAnh).
+  const anhTruoc = (ds, khoa) => [...ds.filter((t) => anh[khoa(t)]), ...ds.filter((t) => !anh[khoa(t)])];
+  const mucTu = tuVung && (pt.haiNua || pt.gop) && nguonMuc.length ? anhTruoc(nguonMuc.map((t, x) => ({ ...t, x })).filter((t) => trongNhom(t.dong)), (t) => `m${t.x}`) : null;
+  const dangThe = !mucTu && moiDongMotThe(pt)
     && (tuVung ? pt.cotChinh >= 0 : pt.cotChinh === 0 && nhanCot.laNghia);   // bài ngữ pháp, khởi động: giữ khuôn cũ
   const danhMuc = pt.danhMuc || null;
   const docDanhMuc = () => danhMuc.muc.flatMap((ds, i) => (!trongNhom(i) ? [] : [...ds.map((m, z) => [i, `w${z}`, m.am]), ...dsTatCa.filter(([d, j]) => d === i && j !== danhMuc.j)]));
-  const dsDoc = danhMuc ? docDanhMuc() : mucSo ? mucSo.map((t) => [t.dong, `s${t.x}`, t.am]) : mucTu ? mucTu.map((t) => [t.dong, `m${t.x}`, t.am]) : dsTatCa.filter(([i]) => trongNhom(i));
+  const dsDoc = danhMuc ? docDanhMuc() : mucSo ? mucSo.map((t) => [t.dong, `s${t.x}`, t.am]) : mucTu ? mucTu.map((t) => [t.dong, `m${t.x}`, t.am]) : anhTruoc(dsTatCa.filter(([i]) => trongNhom(i)), ([i]) => `d${i}`);
   const coChe = (cotNghia.size > 0 || !!mucTu || !!danhMuc) && dsDoc.length >= 3;
   const tuCua = (a, b) => tuGoc.filter((t) => t.dong >= a && t.dong < b);
   // Cùng từ cùng nghĩa ở hai nhóm (« noirs » của tóc và của mắt): ôn cả bảng chỉ hỏi một lần.
@@ -324,16 +346,16 @@ function BangTuongTac({ k, tuVung = false }) {
           ))}
         </ul>
       ) : mucTu ? (
-        <ul key={`${nhom}-${caBang}`} className="m-0 grid list-none gap-2.5 p-0" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 13rem), 1fr))" }}>
+        <ul key={`${nhom}-${caBang}`} className="m-0 grid list-none gap-2.5 p-0" style={{ gridAutoFlow: "dense", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 13rem), 1fr))" }}>
           {mucTu.map((t, x) => (
-            <TheMuc key={t.x} t={t} x={x} dang={dang === `${t.dong}:m${t.x}`} onNghe={() => nghe1(t.dong, `m${t.x}`, t.am)}
+            <TheMuc key={t.x} t={t} x={x} dang={dang === `${t.dong}:m${t.x}`} onNghe={() => nghe1(t.dong, `m${t.x}`, t.am)} anh={anh[`m${t.x}`]}
               che={che && !mo.has(`m${t.x}`)} onLat={() => setMo((s) => new Set(s).add(`m${t.x}`))} />
           ))}
         </ul>
       ) : dangThe ? (
-        <ul key={`${nhom}-${caBang}`} className="m-0 grid list-none gap-2.5 p-0" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 14rem), 1fr))" }}>
-          {hang.map((h, i) => trongNhom(i) && (
-            <TheTu key={i} h={h} i={i} x={i - dau} pt={pt} dang={dang} nghe1={nghe1}
+        <ul key={`${nhom}-${caBang}`} className="m-0 grid list-none gap-2.5 p-0" style={{ gridAutoFlow: "dense", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 14rem), 1fr))" }}>
+          {anhTruoc(hang.map((_, i) => i).filter(trongNhom), (i) => `d${i}`).map((i, x) => (
+            <TheTu key={i} h={hang[i]} i={i} x={x} pt={pt} dang={dang} nghe1={nghe1} anh={anh[`d${i}`]}
               che={che && !mo.has(`${i}:${pt.jNghia}`)} onLat={() => setMo((s) => new Set(s).add(`${i}:${pt.jNghia}`))} />
           ))}
         </ul>

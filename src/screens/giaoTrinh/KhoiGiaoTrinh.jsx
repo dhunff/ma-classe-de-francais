@@ -9,6 +9,8 @@ import { TongQuanChuDe, laTongQuan, TheVanHoa, laVanHoa } from "./TongQuanChuDe.
 import { TheTinhHuong } from "./TheTinhHuong.jsx";
 import { BangNguPhap, BangTra, KhungQuyTac } from "./BangNguPhap.jsx";
 import { NHOM_TU_MIN, phanTichBang } from "../../shared/baiNho/phanTichBang.js";
+import { ghepAnh } from "../../shared/baiNho/ghepAnh.js";
+import { LuoiAnhTu, tenKhoiAnh } from "./LuyenThemGT.jsx";
 import { toBang } from "../../shared/toNguPhap.js";
 import { TheQuanSat } from "./TheQuanSat.jsx";
 import { TheDongVaiAI } from "./TheDongVaiAI.jsx";
@@ -189,23 +191,32 @@ function kieuBang(k, nguPhap, tuVung) {
   const pt = phanTichBang(k);
   return !pt.tuGoc.length ? "tra" : k.hang.length < NHOM_TU_MIN ? "ngan" : null;
 }
-export function NoiDungGT({ khoi, dungRieng, ...p }) {
+/* `anh` (01/01/2027, chủ dự án): ảnh thật của bài từ vựng, gộp vào khối bảng từ. Từ nào có trong bảng thì ảnh nằm trên thẻ
+   từ đó; ảnh còn lại ở cuối khối (bảng không ghép được ảnh nào thì ảnh đứng đầu khối). */
+export function NoiDungGT({ khoi, dungRieng, anh, ...p }) {
+  const ghep = React.useMemo(() => (anh?.length ? ghepAnh(khoi.filter((k) => k.loai === "bang" && !k.traCuu), anh) : null), [khoi, anh]);
+  const hangDau = ghep ? [...ghep.theoBang.keys()][0] : null;
   // Bài ngữ pháp (01/01/2027): bảng quy tắc dựng bằng BangNguPhap, chữ cần nhớ của bảng tô luôn ở phần « Ví dụ ».
   const nguPhap = /-np-/.test(p.ma || "");
   const khoa = React.useMemo(() => (nguPhap ? khoi.filter((k) => k.loai === "bang").flatMap((k) => toBang(k).khoa) : null), [khoi, nguPhap]);
   const mot = (k, j) => {
     const kieu = k.loai === "bang" ? kieuBang(k, nguPhap, p.tuVung) : null;
     if (kieu === "tra") return <BangTra key={j} k={k} />;
-    return kieu ? <BangNguPhap key={j} k={k} toMau={nguPhap} /> : <KhoiGT key={j} k={k} khoa={khoa} {...p} />;
+    return kieu ? <BangNguPhap key={j} k={k} toMau={nguPhap} /> : <KhoiGT key={j} k={ghep?.theoBang.get(k.hang)?.k ?? k} khoa={khoa} anh={ghep?.theoBang.get(k.hang)?.anh} {...p} />;
   };
-  return gomMuc(khoi, p.tuVung).map((m, i) => {
+  const cacMuc = gomMuc(khoi, p.tuVung).map((m, i) => {
     if (m.rieng) return <React.Fragment key={i}>{dungRieng?.(m.rieng) ?? <KhoiGT k={m.rieng} {...p} />}</React.Fragment>;
     const khung = !p.tuVung && m.vai === "quyTac" && m.con.some((k) => k.loai === "bang");
+    if (hangDau && m.con.some((k) => k.hang === hangDau)) {
+      const coGhep = ghep.du.length < anh.length, du = ghep.du.length > 0 && <LuoiAnhTu ds={ghep.du} tieuDe={coGhep} />;
+      return <MucGT key={i} vai={m.vai} {...(m.vai === "tuVung" ? tenKhoiAnh() : { tieuDe: m.tieuDe })}>{!coGhep && du}{m.con.map(mot)}{coGhep && du}</MucGT>;
+    }
     return <MucGT key={i} vai={m.vai} tieuDe={m.tieuDe}>{khung ? <KhungQuyTac>{m.con.map(mot)}</KhungQuyTac> : m.con.map(mot)}</MucGT>;
   });
+  return <>{ghep && !hangDau && <MucGT vai="tuVung" {...tenKhoiAnh()}><LuoiAnhTu ds={anh} /></MucGT>}{cacMuc}</>;
 }
 
-export function KhoiGT({ k, khoa, ma, tuVung = false, daLam = false, tuDanhGia, onLuuTuDanhGia }) {
+export function KhoiGT({ k, khoa, ma, tuVung = false, daLam = false, tuDanhGia, onLuuTuDanhGia, anh }) {
   if (laTongQuan(k)) return <TongQuanChuDe k={k} ma={ma} />;
   if (laVanHoa(k)) return <TheVanHoa k={k} />;
   if (k.loai === "hoiThoai") return <HoiThoai k={k} />;
@@ -216,7 +227,7 @@ export function KhoiGT({ k, khoa, ma, tuVung = false, daLam = false, tuDanhGia, 
   if (k.loai === "quanSat") return <TheQuanSat k={k} />;
   if (k.loai === "dongVaiAI") return <TheDongVaiAI k={k} />;
   if (k.loai === "mauCau") return <KhoiBang k={{ tieuDe: k.tieuDe, cot: [tr("Chức năng", "Fonction", "Function"), tr("Lịch sự (vous)", "Formel (vous)", "Formal (vous)"), tr("Thân mật (tu)", "Familier (tu)", "Informal (tu)")], hang: k.hang }} tuongTac />;
-  if (k.loai === "bang") return <KhoiBang k={k} tuongTac={!k.traCuu} tuVung={tuVung && !k.traCuu} />;   // traCuu: bảng tra lỗi của bài kiểm tra chặng, không chia nhóm, không bài nhỏ
+  if (k.loai === "bang") return <KhoiBang k={k} tuongTac={!k.traCuu} tuVung={tuVung && !k.traCuu} anh={anh} />;   // traCuu: bảng tra lỗi của bài kiểm tra chặng, không chia nhóm, không bài nhỏ
   if (k.loai === "tomTat") return <TomTat k={k} />;
   // Đoạn chỉ là một danh sách quy tắc (12/12): khung « Ghi nhớ nhanh » thay cho gạch đầu dòng thô.
   if (k.loai === "doan" && !k.coDau && coGhiNhoNhanh(k.html)) return <GhiNhoNhanh html={k.html} />;

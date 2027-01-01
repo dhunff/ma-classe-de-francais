@@ -21,7 +21,7 @@ import HopTuDanhGia, { demMuc } from "./HopTuDanhGia.jsx";
 import { MungXongA1 } from "./ChungNhanA1.jsx";
 import { gomLuyenDe, MetaLuyenDe } from "./LuyenDeGT.jsx";
 import ManDoc from "../practice/ManDoc.jsx";
-import { TheLuyenThem, AnhTuVung, BanCoBiet } from "./LuyenThemGT.jsx";
+import { TheLuyenThem, BanCoBiet } from "./LuyenThemGT.jsx";
 import { luyenThemCua, GIU_SO_DO } from "../../content/giaoTrinh/a1/luyenThem/index.js";
 import { locKhoiTheoBan } from "../../shared/locBan.js";
 import { CapGT, useCapGT, capCuaMa } from "./capGT.js";
@@ -1236,8 +1236,13 @@ function TrangBai({ o, onLai = [], soChang = 0, onMoChuDe, luyenThem, onMoLuyenT
   const khoiTho = (o.bai.khoi || []).filter((k) => !k.doiTuong || k.doiTuong === doiTuong || (caHaiBan && k.doiTuong === banKia));
   const locBan = useMemo(() => (caHaiBan ? { khoi: khoiTho, daLoc: true } : locKhoiTheoBan(khoiTho, doiTuong)), [o.bai, doiTuong, caHaiBan]);
   // Bài có ảnh thật cho từng từ thì bỏ tranh vẽ của bài, ảnh thật lên đầu (01/01/2027, chủ dự án). Tranh chỉ còn là bản dự phòng; riêng tranh sơ đồ (GIU_SO_DO) thì giữ bên dưới ảnh.
-  const coAnhThat = luyenThem.anh.some((a) => !a.chu);
-  const khoi = coAnhThat && !GIU_SO_DO.has(o.bai.ma) ? locBan.khoi.filter((k) => k.loai !== "hinh") : locBan.khoi;
+  const anhTu = useMemo(() => luyenThem.anh.filter((a) => !a.chu), [luyenThem.anh]);
+  const khoi = useMemo(() => {
+    if (!anhTu.length) return locBan.khoi;
+    const hinh = GIU_SO_DO.has(o.bai.ma) ? locBan.khoi.filter((k) => k.loai === "hinh") : [], con = locBan.khoi.filter((k) => k.loai !== "hinh");
+    const sau = con.findIndex((k) => k.loai === "bang") + 1;   // sơ đồ đứng ngay sau bảng từ có ảnh
+    return [...con.slice(0, sau), ...hinh, ...con.slice(sau)];
+  }, [locBan.khoi, anhTu, o.bai.ma]);
   const coBanKia = (o.bai.khoi || []).some((k) => k.doiTuong === banKia) || locBan.daLoc;
   const chiDoc = !o.baiTap.length && !o.bai.exam && khoi.length > 0;
   const daLamHet = o.baiTap.length > 0 && o.baiTap.every((e) => (hist[e.id]?.tries ?? 0) > 0);
@@ -1270,7 +1275,7 @@ function TrangBai({ o, onLai = [], soChang = 0, onMoChuDe, luyenThem, onMoLuyenT
   const laLuyenDe = o.bai.nhom === "luyenDe";
   const coPhai = khoiPhai.length > 0 || o.baiTap.length > 0 || luyenThem.baiTap.length > 0 || !!o.bai.exam;
   // Bài luyện đề: mẹo chép lời thoại thành bong bóng, mẹo « 1. … 2. … » thành danh sách (luuYGT).
-  const noiDung = (ds) => <NoiDungGT khoi={ds} ma={o.bai.ma} tuVung={/-tv-/.test(o.bai.ma)} daLam={daLamHet} tuDanhGia={du.tuDanhGia[o.bai.ma]}
+  const noiDung = (ds, anh) => <NoiDungGT khoi={ds} anh={anh} ma={o.bai.ma} tuVung={/-tv-/.test(o.bai.ma)} daLam={daLamHet} tuDanhGia={du.tuDanhGia[o.bai.ma]}
     onLuuTuDanhGia={(muc) => onLuuTuDanhGia(o.bai.ma, muc)}
     dungRieng={(k) => (k.loai === "luuY" ? ((laLuyenDe && luuYGT(k)) || <MeoLeon k={k} />) : null)} />;
 
@@ -1334,7 +1339,7 @@ function TrangBai({ o, onLai = [], soChang = 0, onMoChuDe, luyenThem, onMoLuyenT
       {khoiTrai.length > 0 && (laLuyenDe
         /* Bài luyện đề (18/12): khối nhận dạng được thành thẻ, mỗi mục cách nhau rõ (LuyenDeGT.jsx). */
         ? <article className="grid min-w-0 gap-4">{gomLuyenDe(khoiTrai).map((m, i) => m.dung ? <div key={i} className={`${THE_NEN} min-w-0 !rounded-3xl p-4 sm:p-5`}>{m.dung}</div> : <React.Fragment key={i}>{noiDung(m.ds)}</React.Fragment>)}</article>
-        : <article className="grid min-w-0 gap-4"><AnhTuVung ds={luyenThem.anh} />{noiDung(khoiTrai)}</article>)}
+        : <article className="grid min-w-0 gap-4">{noiDung(khoiTrai, anhTu)}</article>)}
       <BanCoBiet ds={luyenThem.anh} />
       {loi && <p className="m-0 text-right text-sm font-bold text-danger">{tr("Chưa lưu được, bạn bấm lại nhé.", "Non enregistré, réessayez.", "Not saved, please try again.")}</p>}
     </div>

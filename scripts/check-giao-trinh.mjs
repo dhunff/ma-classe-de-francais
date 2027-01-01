@@ -308,7 +308,20 @@ ca("thẻ bài học: chữ bìa là tiếng Pháp, có ở mọi bài, không d
   ca("Khối B dùng chung lưới thẻ với trang chủ đề", (src.match(/<LuoiBai /g) || []).length === 2 && (src.match(/<DauNhom /g) || []).length === 2);
   ca("tiêu đề đứng ngay trước bảng nằm chung thẻ với bảng", /k\.loai === "bang" && tieuDeCho\) \{ ra\.push\(\{ ds: \[khoi\[i - 1\], k\] \}\)/.test(fs.readFileSync("src/screens/giaoTrinh/LuyenDeGT.jsx", "utf8")));
 }
-ca("bài có ảnh thật: ảnh thật đứng đầu, bỏ tranh vẽ; không có thì giữ tranh", /coAnhThat = luyenThem\.anh\.some\(\(a\) => !a\.chu\)/.test(src) && /khoi = coAnhThat && !GIU_SO_DO\.has\(o\.bai\.ma\) \? locBan\.khoi\.filter\(\(k\) => k\.loai !== "hinh"\) : locBan\.khoi/.test(src) && /<AnhTuVung ds=\{luyenThem\.anh\} \/>\{noiDung\(khoiTrai\)\}/.test(src));
+{
+  /* Gộp ảnh với bảng từ (01/01/2027): ảnh nằm đúng thẻ từ, không mất ảnh nào, không mất dòng nào của bảng. */
+  const { ghepAnh } = await import("../src/shared/baiNho/ghepAnh.js");
+  const tatBang = GIAO_TRINH_A1.chang.flatMap((c) => c.chuDe).flatMap((c) => c.bai).filter((b) => ANH_LUYEN_THEM_A1[b.ma]).map((b) => {
+    const anh = ANH_LUYEN_THEM_A1[b.ma].filter((a) => !a.chu), bang = (b.khoi || []).filter((k) => k.loai === "bang" && !k.traCuu);
+    return { ma: b.ma, anh, bang, g: ghepAnh(bang, anh) };
+  });
+  const tren = (x) => [...x.g.theoBang.values()].flatMap((v) => Object.values(v.anh).flat());
+  ca("gộp ảnh với từ: không ảnh nào mất hay lặp", tatBang.every((x) => { const s = [...tren(x), ...x.g.du].map((a) => a.src); return s.length === x.anh.length && new Set(s).size === s.length; }));
+  ca("gộp ảnh với từ: bảng đủ dòng, dòng có ảnh đứng trước", tatBang.every((x) => x.bang.every((k) => { const v = x.g.theoBang.get(k.hang), d = Object.keys(v.anh).filter((q) => q[0] === "d").map((q) => +q.slice(1)); return v.k.hang.length === k.hang.length && k.hang.every((h) => v.k.hang.includes(h)) && d.every((i) => i < d.length); })));
+  const tuCua = (ma, tu) => { const x = tatBang.find((y) => y.ma === ma); for (const v of x.g.theoBang.values()) for (const [q, ds] of Object.entries(v.anh)) if (ds.some((a) => a.tu === tu)) return v.k.hang[+q.slice(1)][0]; return null; };
+  ca("gộp ảnh với từ: nhận ra cách viết khác nhau", tuCua("a1-cd5-tv-noi-cong-cong", "l'aéroport") === "l'aéroport (m)" && tuCua("a1-cd5-tv-bien-bao", "fermé") === "OUVERT / FERMÉ" && tuCua("a1-cd5-tv-chi-duong", "le feu vert") === "le feu (rouge, vert)" && tuCua("a1-cd4-tv-don-vi", "une boîte d'œufs") === "une boîte (de)" && tuCua("a1-cd8-tv-quan-ao", "la cravate") === null);
+}
+ca("bài có ảnh thật: ảnh nằm trong khối từ vựng, bỏ tranh vẽ; không có thì giữ tranh", /if \(!anhTu\.length\) return locBan\.khoi;/.test(src) && /hinh = GIU_SO_DO\.has\(o\.bai\.ma\)/.test(src) && /noiDung\(khoiTrai, anhTu\)/.test(src));
 ca("bài không có phần đọc dùng màn riêng, không để nửa trang trống", /deTrai=\{chiBaiTap \|\| daiKiemTra \? <>\s*<TrangChiBaiTap /.test(src) && /chiBaiTap = !khoi\.length && \(o\.baiTap\.length > 0 \|\| o\.tt === "sapCo"\)/.test(src));
 ca("bài đã xong có thẻ riêng, mọi thẻ mừng mở khoá có ổ khoá", /o\.tt === "xong" \? <TheXong /.test(src) && (src.match(/<OKhoaMung pha=/g) || []).length === 2);
 ca("lưới bài học: hàng cuối luôn đầy, không hở ô", Array.from({ length: 20 }, (_, i) => i + 1).every((n) => { let t = 0; for (let i = 0; i < n; i++) { t += coO(n, i); if (t > 6) return false; if (t === 6) t = 0; } return t === 0; }));
