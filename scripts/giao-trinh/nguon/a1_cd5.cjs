@@ -770,7 +770,7 @@ EX("", "Lisez le document et répondez aux questions.", [
 A("Đọc 1 [JR]", "1 B. • 2. À 15 h. • 3. Le tram T2. • 4 C (« à côté du terrain de basket »; on passe devant l'école de musique). • 5. Ils vont au stade voir un match de foot.");
 H3("Bài 2 [TP] Bảng thông tin ở nhà ga");
 P("_Vous êtes à la gare de Lyon Part-Dieu. Vous lisez ce panneau. Lisez le document et répondez aux questions._");
-P("_GARE DE LYON PART-DIEU : où trouver… ? Guichets SNCF : rez-de-chaussée, hall 1, à gauche de l'entrée principale (de 6 h à 21 h). Toilettes : hall 2, à côté du café « Le Relais » (0,50 €). Consigne à bagages : niveau -1, en face des quais A et B. Taxis : sortie Vivier-Merle, à droite. Bus pour l'aéroport (Rhônexpress) : sortie Villette, toutes les 15 minutes, de 5 h à minuit. Métro ligne B et tramways T1, T3, T4 : sortie Vivier-Merle. Objets trouvés : accueil, hall 1. Pharmacie : centre commercial, en face de la gare, premier étage._");
+P("_GARE DE LYON PART-DIEU : où trouver… ? Guichets SNCF : rez-de-chaussée, hall 1, à gauche de l'entrée principale (de 6 h à 21 h). Toilettes : hall 2, à côté du café « Le Relais » (0,50 €). Consigne à bagages : niveau -1, en face des quais A et B. Taxis : sortie Vivier-Merle, à droite. Tramway pour l'aéroport (Rhônexpress) : sortie Villette, toutes les 15 minutes, de 5 h à minuit. Tramways T3 et T4 : sortie Villette. Métro ligne B : sortie Vivier-Merle. Objets trouvés : accueil, hall 1. Pharmacie : centre commercial, en face de la gare, premier étage._");
 EX("", "Lisez le document et répondez aux questions.", [
   "Les guichets ferment à quelle heure ? (1 point)",
   "Les toilettes sont à côté de quel lieu ? (1 point)",

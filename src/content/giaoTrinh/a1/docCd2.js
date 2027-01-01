@@ -1614,7 +1614,7 @@ export const KHOI_CD2 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>Email nhờ đón bạn ở sân bay</h3><p><em>De : julie.martin@mail.fr</em><br><em>À : thomas.leroy@mail.fr</em><br><em>Objet : Ma cousine arrive samedi !</em></p><p><em>Salut Thomas, je suis au travail samedi et ma cousine Emma arrive de Montréal à l'aéroport à 14 h 30. Tu peux aller la chercher, s'il te plaît ? Elle a 28 ans. Elle est grande et mince, elle a les cheveux roux et frisés. Elle porte des lunettes rouges. Elle a une valise verte. Elle est très sympa, un peu bavarde ! Son numéro de téléphone : 06 72 81 94 15. Elle va dormir chez moi, voici les clés de mon appartement chez ma voisine, Madame Petit. Merci beaucoup ! Bises, Julie</em></p>",
+   "html": "<h3>Email nhờ đón bạn ở sân bay</h3><p><em>De : julie.martin@mail.fr</em><br><em>À : thomas.leroy@mail.fr</em><br><em>Objet : Ma cousine arrive samedi !</em></p><p><em>Salut Thomas, je suis au travail samedi et ma cousine Emma arrive de Montréal à l'aéroport à 14 h 30. Tu peux aller la chercher, s'il te plaît ? Elle a 28 ans. Elle est grande et mince, elle a les cheveux roux et frisés. Elle porte des lunettes rouges. Elle a une valise verte. Elle est très sympa, un peu bavarde ! Son numéro de téléphone : 06 72 81 94 15. Elle va dormir chez moi : les clés de mon appartement sont chez ma voisine, Madame Petit. Merci beaucoup ! Bises, Julie</em></p>",
    "doiTuong": "TP"
   },
   {

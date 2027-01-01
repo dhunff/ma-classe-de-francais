@@ -2060,7 +2060,7 @@ export const KHOI_CD1 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>Email gửi gia đình nhận nuôi (famille d'accueil)</h3><p><em><strong>De:</strong> thao.le@mail.vn  <strong>À:</strong> famille.durand@mail.fr  <strong>Objet:</strong> Présentation</em></p><p><em>Chère famille Durand, je m'appelle Le Thi Thao. J'ai vingt et un ans et je suis vietnamienne. J'habite à Hô Chi Minh-Ville avec mes parents. Je suis étudiante en tourisme. Je parle vietnamien, anglais et un peu français. J'aime la cuisine, la musique et la photo. J'arrive à Montpellier le 3 septembre pour un cours de français de trois mois. Mon numéro de téléphone est le 09 08 41 27 65. Merci beaucoup et à bientôt ! Thao</em></p>",
+   "html": "<h3>Email gửi gia đình chủ nhà (famille d'accueil)</h3><p><em><strong>De:</strong> thao.le@mail.vn  <strong>À:</strong> famille.durand@mail.fr  <strong>Objet:</strong> Présentation</em></p><p><em>Chère famille Durand, je m'appelle Le Thi Thao. J'ai vingt et un ans et je suis vietnamienne. J'habite à Hô Chi Minh-Ville avec mes parents. Je suis étudiante en tourisme. Je parle vietnamien, anglais et un peu français. J'aime la cuisine, la musique et la photo. J'arrive à Montpellier le 3 septembre pour un cours de français de trois mois. Mon numéro de téléphone est le 09 08 41 27 65. Merci beaucoup et à bientôt ! Thao</em></p>",
    "doiTuong": "TP"
   },
   {

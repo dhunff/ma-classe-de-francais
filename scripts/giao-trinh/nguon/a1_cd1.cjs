@@ -648,7 +648,7 @@ EX("Questions", "Répondez ou cochez.", [
   "Quelle langue Clara veut pratiquer ?", "Quelle est la profession de Duc ?", "Pourquoi Duc étudie le français ?", "Clara et Duc peuvent se rencontrer quel jour ? Pourquoi ?",
 ]);
 A("ĐH 6.1", "1. Française. • 2. Depuis un an. • 3. B • 4. Le vietnamien. • 5. Il est ingénieur. • 6. Pour travailler au Canada. • 7. Le samedi: Clara cherche un partenaire le samedi matin et Duc est libre le samedi.");
-H2("6.2 [TP] Email gửi gia đình nhận nuôi (famille d'accueil)");
+H2("6.2 [TP] Email gửi gia đình chủ nhà (famille d'accueil)");
 P("_**De:** thao.le@mail.vn  **À:** famille.durand@mail.fr  **Objet:** Présentation_");
 P("_Chère famille Durand, je m'appelle Le Thi Thao. J'ai vingt et un ans et je suis vietnamienne. J'habite à Hô Chi Minh-Ville avec mes parents. Je suis étudiante en tourisme. Je parle vietnamien, anglais et un peu français. J'aime la cuisine, la musique et la photo. J'arrive à Montpellier le 3 septembre pour un cours de français de trois mois. Mon numéro de téléphone est le 09 08 41 27 65. Merci beaucoup et à bientôt ! Thao_");
 EX("Questions", "Répondez.", [

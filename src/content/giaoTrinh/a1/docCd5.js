@@ -2052,7 +2052,7 @@ export const KHOI_CD5 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>Bài 2 Bảng thông tin ở nhà ga</h3><p><em>Vous êtes à la gare de Lyon Part-Dieu. Vous lisez ce panneau. Lisez le document et répondez aux questions.</em></p><p><em>GARE DE LYON PART-DIEU : où trouver… ? Guichets SNCF : rez-de-chaussée, hall 1, à gauche de l'entrée principale (de 6 h à 21 h). Toilettes : hall 2, à côté du café « Le Relais » (0,50 €). Consigne à bagages : niveau -1, en face des quais A et B. Taxis : sortie Vivier-Merle, à droite. Bus pour l'aéroport (Rhônexpress) : sortie Villette, toutes les 15 minutes, de 5 h à minuit. Métro ligne B et tramways T1, T3, T4 : sortie Vivier-Merle. Objets trouvés : accueil, hall 1. Pharmacie : centre commercial, en face de la gare, premier étage.</em></p>",
+   "html": "<h3>Bài 2 Bảng thông tin ở nhà ga</h3><p><em>Vous êtes à la gare de Lyon Part-Dieu. Vous lisez ce panneau. Lisez le document et répondez aux questions.</em></p><p><em>GARE DE LYON PART-DIEU : où trouver… ? Guichets SNCF : rez-de-chaussée, hall 1, à gauche de l'entrée principale (de 6 h à 21 h). Toilettes : hall 2, à côté du café « Le Relais » (0,50 €). Consigne à bagages : niveau -1, en face des quais A et B. Taxis : sortie Vivier-Merle, à droite. Tramway pour l'aéroport (Rhônexpress) : sortie Villette, toutes les 15 minutes, de 5 h à minuit. Tramways T3 et T4 : sortie Villette. Métro ligne B : sortie Vivier-Merle. Objets trouvés : accueil, hall 1. Pharmacie : centre commercial, en face de la gare, premier étage.</em></p>",
    "doiTuong": "TP"
   },
   {

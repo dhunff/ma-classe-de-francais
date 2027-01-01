@@ -364,7 +364,7 @@ dh("ĐH 6.1", "gta1cd1dh61", /^6\.1/, "Đọc: câu lạc bộ Tandem", undefine
   dien("Quelle est la profession de Duc ?", ["ingénieur", "Il est ingénieur"]), qcmXoay("Pourquoi Duc étudie le français ?", ["Pour travailler au Canada.", "Pour habiter en France.", "Pour parler avec Clara."], 0),
   qcmXoay("Clara et Duc peuvent se rencontrer quel jour ? Pourquoi ?", ["Le samedi : Clara cherche un partenaire le samedi matin et Duc est libre le samedi.", "Le dimanche : Clara et Duc sont libres le dimanche.", "Le lundi : Duc travaille le samedi."], 0)]);
 exId = "gta1cd1dh62tp"; soCau = 0;
-dh("ĐH 6.2 [TP]", "gta1cd1dh62tp", /^6\.2 \[TP\]/, "Đọc: email gửi gia đình nhận nuôi", "TP", [
+dh("ĐH 6.2 [TP]", "gta1cd1dh62tp", /^6\.2 \[TP\]/, "Đọc: email gửi gia đình chủ nhà", "TP", [
   qcmXoay("Qui écrit le message ?", ["Le Thi Thao, une étudiante vietnamienne.", "La famille Durand.", "Le professeur de Thao."], 0),
   dien("Quel âge a Thao ?", ["Vingt et un ans", "21 ans", "Elle a vingt et un ans", "Elle a 21 ans"]), dien("Avec qui elle habite au Vietnam ?", ["Avec ses parents", "ses parents"]),
   dien("Qu'est-ce qu'elle étudie ?", ["Le tourisme", "tourisme", "Elle étudie le tourisme"]), qcmXoay("Elle aime quoi ?", ["La cuisine et la musique.", "Le sport et les voyages.", "Le cinéma et la danse."], 0),
