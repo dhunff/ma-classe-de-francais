@@ -4,6 +4,7 @@ import { tr } from "../../shared/i18n.jsx";
 import { NutNghe } from "../../shared/docCau.jsx";
 import { DauThe, MAU_O, THE_NEN } from "../../shared/TheNoiDung.jsx";
 import { tenLuyenThem } from "../../content/giaoTrinh/a1/luyenThem/index.js";
+import { NGHIA_ANH } from "../../content/giaoTrinh/a1/luyenThem/nghiaAnh.js";
 
 /* Phần « Luyện thêm » của bài học Giáo trình A1 (01/01/2027, chủ dự án): thẻ bài thêm dưới bài tập chính, ảnh thật dưới
  * bảng từ, « Bạn có biết? ». Nguồn ảnh ở trang /nguon-anh. Không tính vào tiến độ, không hiện số bài, số câu. Dữ liệu: content/giaoTrinh/a1/luyenThem. */
@@ -53,10 +54,13 @@ export function LuoiAnhTu({ ds, tieuDe = false }) {
         {ds.map((a) => (
           <li key={a.src} className="min-w-0 overflow-hidden rounded-2xl border border-solid border-line bg-surface">
             <img src={a.src} alt={a.tu} width={a.rong} height={a.cao} loading="lazy" className="block aspect-[3/2] h-auto w-full object-cover" />
-            <p className="m-0 flex items-center justify-between gap-1 px-2 py-2.5 sm:px-3">
-              <span lang="fr" className="min-w-0 text-sm font-extrabold leading-snug text-ink sm:text-[15px]">{a.tu}</span>
+            <div className="flex items-center justify-between gap-1 px-2 py-2.5 sm:px-3">
+              <div className="min-w-0">
+                <p lang="fr" className="m-0 text-sm font-extrabold leading-snug text-ink sm:text-[15px]">{a.tu}</p>
+                {NGHIA_ANH[a.tu] && <p lang="vi" className="m-0 mt-0.5 text-[13px] leading-snug text-soft sm:text-sm">{NGHIA_ANH[a.tu]}</p>}
+              </div>
               <NutNghe cau={a.tu} lon />
-            </p>
+            </div>
           </li>
         ))}
       </ul>

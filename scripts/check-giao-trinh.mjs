@@ -315,6 +315,14 @@ ca("thẻ bài học: chữ bìa là tiếng Pháp, có ở mọi bài, không d
     const anh = ANH_LUYEN_THEM_A1[b.ma].filter((a) => !a.chu), bang = (b.khoi || []).filter((k) => k.loai === "bang" && !k.traCuu);
     return { ma: b.ma, anh, bang, g: ghepAnh(bang, anh) };
   });
+  const { NGHIA_ANH } = await import("../src/content/giaoTrinh/a1/luyenThem/nghiaAnh.js");
+  const anhLe = GIAO_TRINH_A1.chang.flatMap((c) => c.chuDe).flatMap((c) => c.bai).filter((b) => ANH_LUYEN_THEM_A1[b.ma]).flatMap((b) => {
+    const anh = ANH_LUYEN_THEM_A1[b.ma].filter((a) => !a.chu);
+    return [b.khoi || [], ...["TP", "JR"].map((dt) => locKhoiTheoBan((b.khoi || []).filter((k) => !k.doiTuong || k.doiTuong === dt), dt).khoi)]
+      .flatMap((kh) => ghepAnh(kh.filter((k) => k.loai === "bang" && !k.traCuu), anh).du.map((a) => a.tu));
+  });
+  const thieuNghia = [...new Set(anhLe)].filter((t) => !NGHIA_ANH[t]);
+  ca("ảnh không có thẻ từ nào cũng có nghĩa tiếng Việt" + (thieuNghia.length ? ": thiếu " + thieuNghia.join(", ") : ""), anhLe.length > 90 && !thieuNghia.length && !/—/.test(Object.values(NGHIA_ANH).join("")));
   const tren = (x) => [...x.g.theoBang.values()].flatMap((v) => Object.values(v.anh).flat());
   ca("gộp ảnh với từ: không ảnh nào mất hay lặp", tatBang.every((x) => { const s = [...tren(x), ...x.g.du].map((a) => a.src); return s.length === x.anh.length && new Set(s).size === s.length; }));
   ca("gộp ảnh với từ: bảng đủ dòng, dòng có ảnh đứng trước", tatBang.every((x) => x.bang.every((k) => { const v = x.g.theoBang.get(k.hang), d = Object.keys(v.anh).filter((q) => q[0] === "d").map((q) => +q.slice(1)); return v.k.hang.length === k.hang.length && k.hang.every((h) => v.k.hang.includes(h)) && d.every((i) => i < d.length); })));
