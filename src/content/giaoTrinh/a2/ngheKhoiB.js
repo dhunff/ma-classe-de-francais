@@ -40,7 +40,7 @@ export const KHOI_KB_NGHE = {
     tuKiem("... gạch từ hỏi trước khi nghe", "... phân biệt thứ đã hết và thứ vẫn còn", "... bỏ được giờ cũ, giá cũ", "... trả lời hết 6 câu"),
     onLai(
       ["Khuôn của một thông báo", "Chủ đề 5: Nghe bài 1: thông báo công cộng"],
-      ["Ne... plus, ne... jamais", "Chủ đề 4: Phủ định: ne... plus, jamais, pas encore, rien, personne"],
+      ["Ne... plus, ne... jamais", "Chủ đề 4: Các dạng phủ định (La négation)"],
       ["Cách nghe chung", "Phần 0: Chiến lược Nghe và Đọc"],
     ),
   ],
@@ -79,7 +79,7 @@ export const KHOI_KB_NGHE = {
     onLai(
       ["Khuôn của một tin nhắn", "Chủ đề 6: Nghe bài 2: tin nhắn thoại"],
       ["Hẹn, đổi hẹn", "Chủ đề 7: Hẹn gặp"],
-      ["Lời nhờ lịch sự", "Chủ đề 7: Conditionnel lịch sự: je voudrais, pourriez-vous"],
+      ["Lời nhờ lịch sự", "Chủ đề 7: Thức điều kiện để nói lịch sự (Le conditionnel de politesse)"],
     ),
   ],
 
@@ -114,8 +114,8 @@ export const KHOI_KB_NGHE = {
     tuKiem("... bám theo câu hỏi của người dẫn", "... phân biệt trước đây, bây giờ, sắp tới", "... nghe tiếp phần sau « mais »", "... tìm được lý do của một quyết định"),
     onLai(
       ["Khuôn của một đoạn radio", "Chủ đề 8: Nghe bài 3: radio, phỏng vấn ngắn"],
-      ["Trước đây hay một việc đã xảy ra", "Chủ đề 2: Phối hợp passé composé và imparfait"],
-      ["Lý do", "Chủ đề 9: Nguyên nhân: parce que, comme"],
+      ["Trước đây hay một việc đã xảy ra", "Chủ đề 2: Phối hợp hai thì quá khứ (Passé composé et imparfait)"],
+      ["Lý do", "Chủ đề 9: Mệnh đề chỉ nguyên nhân (La cause : parce que, comme)"],
     ),
   ],
 

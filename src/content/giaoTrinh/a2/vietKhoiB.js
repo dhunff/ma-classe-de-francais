@@ -41,8 +41,8 @@ export const KHOI_KB_VIET = {
     tuKiem("... ghi nháp ai, ở đâu, khi nào, việc gì trước khi viết", "... tả cảnh bằng imparfait, kể việc bằng passé composé", "... sắp ba hoặc bốn việc theo thứ tự", "... viết đủ 60 từ mà không chép đề"),
     onLai(
       ["Cách làm bài kể", "Chủ đề 2: Viết bài 1: kể một sự kiện, nêu cảm nhận • Chủ đề 5: Viết bài 1: kể một chuyến đi"],
-      ["Chia passé composé", "Chủ đề 2: Passé composé với avoir và être"],
-      ["Chọn passé composé hay imparfait", "Chủ đề 2: Phối hợp passé composé và imparfait"],
+      ["Chia passé composé", "Chủ đề 2: Thì quá khứ kép với avoir và être (Le passé composé)"],
+      ["Chọn passé composé hay imparfait", "Chủ đề 2: Phối hợp hai thì quá khứ (Passé composé et imparfait)"],
       ["Từ chỉ thời gian", "Chủ đề 2: Mốc thời gian trong quá khứ"],
     ),
   ],
@@ -71,9 +71,9 @@ export const KHOI_KB_VIET = {
     tuKiem("... nhận ra đề có đòi cảm nhận hay không", "... nêu ít nhất hai cảm nhận, mỗi cái có lý do", "... dùng c'était, j'étais cho việc đã qua", "... không lặp mãi bien và super"),
     onLai(
       ["Từ để nói cảm nhận", "Chủ đề 2: Cảm nhận và ấn tượng • Chủ đề 1: Cảm xúc và tâm trạng"],
-      ["Câu nêu ý kiến", "Chủ đề 8: Nêu ý kiến: je trouve que, à mon avis"],
-      ["Câu nêu lý do", "Chủ đề 9: Nguyên nhân: parce que, comme"],
-      ["Hợp tính từ", "Chủ đề 1: Tính từ: giống, số và vị trí"],
+      ["Câu nêu ý kiến", "Chủ đề 8: Nêu ý kiến (L'expression de l'opinion)"],
+      ["Câu nêu lý do", "Chủ đề 9: Mệnh đề chỉ nguyên nhân (La cause : parce que, comme)"],
+      ["Hợp tính từ", "Chủ đề 1: Giống, số và vị trí của tính từ (L'accord et la place des adjectifs)"],
     ),
   ],
 
@@ -116,8 +116,8 @@ export const KHOI_KB_VIET = {
     onLai(
       ["Mời, cảm ơn, xin lỗi, trả lời", "Chủ đề 7: Viết bài 2: mời, cảm ơn, xin lỗi, trả lời"],
       ["Nhận hoặc từ chối lời mời", "Chủ đề 8: Viết bài 2: trả lời lời mời"],
-      ["Câu đề nghị, câu xin lịch sự", "Chủ đề 7: Conditionnel lịch sự: je voudrais, pourriez-vous"],
-      ["Đặt câu hỏi", "Chủ đề 1: Ba kiểu câu hỏi; qui, que, qu'est-ce qui"],
+      ["Câu đề nghị, câu xin lịch sự", "Chủ đề 7: Thức điều kiện để nói lịch sự (Le conditionnel de politesse)"],
+      ["Đặt câu hỏi", "Chủ đề 1: Câu nghi vấn và từ để hỏi (L'interrogation et les mots interrogatifs)"],
     ),
   ],
 
@@ -153,11 +153,11 @@ export const KHOI_KB_VIET = {
     ),
     tuKiem("... đọc soát bốn lượt, mỗi lượt một loại lỗi", "... kiểm trợ động từ của từng passé composé", "... kiểm giống và số của tính từ, phân từ", "... đếm nhanh số từ của bài"),
     onLai(
-      ["Avoir hay être", "Chủ đề 2: Passé composé với avoir và être"],
-      ["Hợp phân từ", "Chủ đề 2: Động từ phản thân ở quá khứ, hợp phân từ"],
-      ["Hợp tính từ", "Chủ đề 1: Tính từ: giống, số và vị trí"],
-      ["Chọn từ nối", "Chủ đề 9: Hệ quả: donc, alors, tellement... que • Chủ đề 9: Nguyên nhân: parce que, comme"],
-      ["beaucoup de, un peu de", "Chủ đề 4: Cách nói số lượng"],
+      ["Avoir hay être", "Chủ đề 2: Thì quá khứ kép với avoir và être (Le passé composé)"],
+      ["Hợp phân từ", "Chủ đề 2: Động từ phản thân ở quá khứ kép (Les verbes pronominaux au passé composé)"],
+      ["Hợp tính từ", "Chủ đề 1: Giống, số và vị trí của tính từ (L'accord et la place des adjectifs)"],
+      ["Chọn từ nối", "Chủ đề 9: Hệ quả (La conséquence) • Chủ đề 9: Mệnh đề chỉ nguyên nhân (La cause : parce que, comme)"],
+      ["beaucoup de, un peu de", "Chủ đề 4: Cách nói số lượng (L'expression de la quantité)"],
     ),
   ],
 

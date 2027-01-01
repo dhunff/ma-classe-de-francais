@@ -42,7 +42,7 @@ export const KHOI_KB_DOC = {
     onLai(
       ["Cách ghép, cách loại trừ", "Chủ đề 3: Đọc bài 1: ghép người với quảng cáo, thông tin"],
       ["Tin về nhà ở, dịch vụ", "Chủ đề 3: Dịch vụ trong khu"],
-      ["Điều kiện: chỉ, không còn, chưa", "Chủ đề 8: Ne... que: chỉ • Chủ đề 4: Phủ định: ne... plus, jamais, pas encore, rien, personne"],
+      ["Điều kiện: chỉ, không còn, chưa", "Chủ đề 8: Câu chỉ sự giới hạn (La restriction ne... que) • Chủ đề 4: Các dạng phủ định (La négation)"],
     ),
   ],
 
@@ -76,8 +76,8 @@ export const KHOI_KB_DOC = {
     onLai(
       ["Lý do viết thư, thư của người quen", "Chủ đề 2: Đọc bài 2: thư và email"],
       ["Thư của trung tâm, công ty, nhà trường", "Chủ đề 7: Đọc bài 2: email công việc, nhà trường"],
-      ["Việc đã làm, cảnh, thói quen cũ", "Chủ đề 2: Phối hợp passé composé và imparfait"],
-      ["Ai làm cho ai: lui, leur, me, te", "Chủ đề 6: Đại từ lui, leur"],
+      ["Việc đã làm, cảnh, thói quen cũ", "Chủ đề 2: Phối hợp hai thì quá khứ (Passé composé et imparfait)"],
+      ["Ai làm cho ai: lui, leur, me, te", "Chủ đề 6: Đại từ bổ ngữ gián tiếp (Les pronoms COI)"],
     ),
   ],
 
@@ -116,9 +116,9 @@ export const KHOI_KB_DOC = {
     onLai(
       ["Cách làm bài nội quy", "Chủ đề 6: Đọc bài 3: chỉ dẫn, nội quy"],
       ["Các bước của công thức, hướng dẫn", "Chủ đề 4: Đọc bài 3: công thức, hướng dẫn"],
-      ["Câu mệnh lệnh có đại từ", "Chủ đề 6: Mệnh lệnh thức, gắn với đại từ"],
-      ["Bắt buộc và lời khuyên", "Chủ đề 6: Il faut, devoir, conseiller de"],
-      ["Câu cấm viết bằng nguyên mẫu", "Chủ đề 8: Ne pas + động từ nguyên mẫu"],
+      ["Câu mệnh lệnh có đại từ", "Chủ đề 6: Mệnh lệnh thức với đại từ (L'impératif et les pronoms)"],
+      ["Bắt buộc và lời khuyên", "Chủ đề 6: Lời khuyên và sự bắt buộc (Le conseil et l'obligation)"],
+      ["Câu cấm viết bằng nguyên mẫu", "Chủ đề 8: Phủ định động từ nguyên mẫu (La négation de l'infinitif)"],
     ),
   ],
 
@@ -151,10 +151,10 @@ export const KHOI_KB_DOC = {
     tuKiem("... nói được chủ đề bài báo trong một câu", "... kiểm từng mẩu của câu Vrai / Faux", "... để ý tous, presque, la moitié, seulement", "... phân biệt việc đã qua, đang diễn ra và sắp tới"),
     onLai(
       ["Cách làm bài báo", "Chủ đề 9: Đọc bài 4: bài báo ngắn"],
-      ["Trước đây và bây giờ", "Chủ đề 2: Imparfait: tả cảnh và thói quen ngày trước"],
-      ["Việc sắp tới", "Chủ đề 5: Futur simple: động từ bất quy tắc"],
-      ["Nguyên nhân, kết quả", "Chủ đề 9: À cause de, grâce à • Chủ đề 9: Hệ quả: donc, alors, tellement... que"],
-      ["Ý kiến của người trong bài", "Chủ đề 8: Nêu ý kiến: je trouve que, à mon avis"],
+      ["Trước đây và bây giờ", "Chủ đề 2: Thì quá khứ chưa hoàn thành (L'imparfait)"],
+      ["Việc sắp tới", "Chủ đề 5: Thì tương lai đơn: động từ bất quy tắc (Le futur simple des verbes irréguliers)"],
+      ["Nguyên nhân, kết quả", "Chủ đề 9: Giới từ chỉ nguyên nhân (À cause de, grâce à) • Chủ đề 9: Hệ quả (La conséquence)"],
+      ["Ý kiến của người trong bài", "Chủ đề 8: Nêu ý kiến (L'expression de l'opinion)"],
     ),
   ],
 

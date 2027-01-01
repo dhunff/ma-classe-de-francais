@@ -32,6 +32,12 @@ const tat = moiBai();
   const hub = fs.readFileSync("src/PracticeHub.jsx", "utf8");
   ca("Câu so bài mẫu (soMau): không gọi AI chấm viết, không gọi AI nhận xét nói", /!ex\.soMau && !chiVipAi && !LA_VIET_TCF\(ex\)/.test(hub) && /nhanXet=\{!chiVipAi && !ex\.soMau\}/.test(hub));
 }
+/* Tên bài ngữ pháp (01/01/2027, chủ dự án): khái niệm tiếng Việt, rồi tiếng Pháp trong ngoặc; không đặt tên bằng công thức. */
+for (const cap of ["a1", "a2", "b1"]) {
+  const np = [...fs.readFileSync(`src/content/giaoTrinh/${cap}/index.js`, "utf8").matchAll(/b\("([ab]\d-cd\d-np-[a-z0-9-]+)", "hoc", "([^"]*)"/g)];
+  const lech = np.filter(([, , t]) => !/^[^()+=«»]{4,} \([^()+=«»]{3,}\)$/.test(t) || !laTiengViet(t.split(" (")[0]));
+  ca(`${cap}: tên bài ngữ pháp là « khái niệm (tiếng Pháp) »: ${lech.map((x) => x[1]).join(", ")}`, np.length > 0 && !lech.length && new Set(np.map((x) => x[2])).size === np.length);
+}
 ca("mã bài không trùng", new Set(tat.map((x) => x.ma)).size === tat.length);
 ca("mã bài bắt đầu bằng a1-", tat.every((x) => /^a1-[a-z0-9-]+$/.test(x.ma)));
 ca("nhóm bài hợp lệ", tat.every((x) => ["hoc", "luyenDe", "tongKet"].includes(x.nhom)));

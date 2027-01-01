@@ -18,18 +18,18 @@ export const KHOI_KT1 = {
    "hang": [
     ["Nghe: Document 1", "Thông báo: phòng, giờ, đồ cần mang", "Chủ đề 1: Số từ 0 đến 69 • Chủ đề 3: Giờ, Buổi trong ngày và ngày trong tuần"],
     ["Nghe: Document 2", "Tin nhắn thoại: mời, tả người", "Chủ đề 2: Ngoại hình, Tính cách, Nghe: tin nhắn thoại tả người"],
-    ["Nghe: Document 3", "Đổi lịch hẹn, giờ, số điện thoại", "Chủ đề 1: Nghe: message sur répondeur • Chủ đề 2: C'est / il est; số từ 70 đến 100 • Chủ đề 3: Giờ, Nghe: tin nhắn thoại"],
+    ["Nghe: Document 3", "Đổi lịch hẹn, giờ, số điện thoại", "Chủ đề 1: Nghe: message sur répondeur • Chủ đề 2: Giới thiệu người và số từ 70 đến 100 (C'est, il est et les nombres) • Chủ đề 3: Giờ, Nghe: tin nhắn thoại"],
     ["Nghe: Document 4", "Hội thoại ngắn: đoán tình huống", "Chủ đề 1: Chào hỏi và tạm biệt • Chủ đề 2: Các thành viên trong gia đình • Chủ đề 3: Hoạt động hằng ngày, Công việc nhà"],
     ["Đọc: Document 1", "Nghề, quốc tịch, gia đình, vật nuôi", "Chủ đề 1: Quốc gia, quốc tịch, ngôn ngữ, Nghề nghiệp • Chủ đề 2: Các thành viên trong gia đình, Vật nuôi"],
     ["Đọc: Document 2", "Mục đích tin nhắn, tả người, giờ hẹn", "Chủ đề 2: Ngoại hình, Tính cách, Đọc: thư mời, tin nhắn, email"],
-    ["Đọc: Document 3", "Giờ mở cửa, ngày, giá", "Chủ đề 3: Giới từ thời gian, Đọc hiểu theo chủ đề, Đọc: lịch hoạt động"],
+    ["Đọc: Document 3", "Giờ mở cửa, ngày, giá", "Chủ đề 3: Giới từ chỉ thời gian (Les prépositions de temps), Đọc hiểu theo chủ đề, Đọc: lịch hoạt động"],
     ["Đọc: Document 4", "Hồ sơ cá nhân, tình trạng gia đình", "Chủ đề 1: Thông tin cá nhân trên phiếu, Đọc hiểu theo chủ đề • Chủ đề 2: Tình trạng hôn nhân"],
     ["Viết: phiếu", "Từ vựng phiếu, quốc tịch", "Chủ đề 1: Thông tin cá nhân trên phiếu, Viết bài 1: Remplir une fiche • Chủ đề 2: Tình trạng hôn nhân"],
-    ["Viết: tin nhắn, chia động từ", "Hiện tại, phản thân, faire / aller / prendre", "Chủ đề 1: Ba động từ đầu tiên: être, avoir, s'appeler, Động từ nhóm 1 (đuôi -er) ở thì hiện tại • Chủ đề 3: Động từ -er có biến đổi chính tả, Động từ phản thân, Faire, aller, prendre ở hiện tại"],
-    ["Viết: tin nhắn, hợp giống và sở hữu", "Tính từ, mon / ma / mes", "Chủ đề 2: Tính từ sở hữu, Hợp giống và số của tính từ, Vị trí tính từ"],
+    ["Viết: tin nhắn, chia động từ", "Hiện tại, phản thân, faire / aller / prendre", "Chủ đề 1: Ba động từ đầu tiên (Être, avoir, s'appeler), Động từ nhóm 1 ở thì hiện tại (Les verbes en -er au présent) • Chủ đề 3: Động từ nhóm 1 đổi chính tả (Les verbes en -er particuliers), Động từ phản thân (Les verbes pronominaux), Động từ bất quy tắc ở thì hiện tại (Faire, aller, prendre)"],
+    ["Viết: tin nhắn, hợp giống và sở hữu", "Tính từ, mon / ma / mes", "Chủ đề 2: Tính từ sở hữu (Les adjectifs possessifs), Giống và số của tính từ (L'accord des adjectifs), Vị trí của tính từ (La place des adjectifs)"],
     ["Viết: tin nhắn, lời chào và từ nối", "Tin nhắn thân mật", "Chủ đề 1: Giao tiếp: hội thoại, mẫu câu, đóng vai • Phần 0: Chiến lược làm bài"],
     ["Nói phần 1", "Giới thiệu bản thân, gia đình, một ngày", "Chủ đề 1: Nói phần 1: Entretien dirigé • Chủ đề 2: Nói phần 1: câu hỏi về gia đình • Chủ đề 3: Giao tiếp: hội thoại, mẫu câu, đóng vai"],
-    ["Nói phần 2", "Đặt câu hỏi", "Chủ đề 1: Đặt câu hỏi, giới từ với thành phố và quốc gia • Chủ đề 3: Hỏi giờ và hỏi tần suất"]
+    ["Nói phần 2", "Đặt câu hỏi", "Chủ đề 1: Câu hỏi và giới từ chỉ thành phố, quốc gia (Les questions et les prépositions de lieu) • Chủ đề 3: Hỏi giờ và tần suất (L'heure et la fréquence)"]
    ]
   },
   {

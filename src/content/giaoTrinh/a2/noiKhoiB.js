@@ -39,9 +39,9 @@ export const KHOI_KB_NOI = {
     tuKiem("... tự giới thiệu bằng bốn hoặc năm câu, không nhìn giấy", "... trả lời trọn câu có động từ", "... thêm một lý do hoặc một ví dụ", "... xin nhắc lại khi chưa hiểu"),
     onLai(
       ["Câu tự giới thiệu, làm quen", "Chủ đề 1: Nói phần 1: Entretien dirigé • Chủ đề 1: Làm quen"],
-      ["Hiểu từ hỏi", "Chủ đề 1: Ba kiểu câu hỏi; qui, que, qu'est-ce qui"],
-      ["Kể một việc đã qua", "Chủ đề 2: Passé composé với avoir và être"],
-      ["Nêu lý do", "Chủ đề 9: Nguyên nhân: parce que, comme"],
+      ["Hiểu từ hỏi", "Chủ đề 1: Câu nghi vấn và từ để hỏi (L'interrogation et les mots interrogatifs)"],
+      ["Kể một việc đã qua", "Chủ đề 2: Thì quá khứ kép với avoir và être (Le passé composé)"],
+      ["Nêu lý do", "Chủ đề 9: Mệnh đề chỉ nguyên nhân (La cause : parce que, comme)"],
     ),
   ],
 
@@ -86,7 +86,7 @@ export const KHOI_KB_NOI = {
       ["Cách dựng bài độc thoại", "Chủ đề 2: Nói phần 2: Monologue suivi"],
       ["Nói về công việc, trường lớp", "Chủ đề 7: Nói phần 2: công việc, trường lớp"],
       ["Nói về dự định", "Chủ đề 9: Nói phần 2: dự định, thói quen sống xanh"],
-      ["Chọn thì khi kể", "Chủ đề 2: Phối hợp passé composé và imparfait"],
+      ["Chọn thì khi kể", "Chủ đề 2: Phối hợp hai thì quá khứ (Passé composé et imparfait)"],
     ),
   ],
 
@@ -134,7 +134,7 @@ export const KHOI_KB_NOI = {
     onLai(
       ["Cách đóng vai, thương lượng", "Chủ đề 3: Nói phần 3: Exercice en interaction"],
       ["Mua hàng, đặt chỗ", "Chủ đề 4: Nói phần 3: ở cửa hàng, ở nhà hàng"],
-      ["Câu đề nghị lịch sự", "Chủ đề 7: Conditionnel lịch sự: je voudrais, pourriez-vous"],
+      ["Câu đề nghị lịch sự", "Chủ đề 7: Thức điều kiện để nói lịch sự (Le conditionnel de politesse)"],
       ["Hẹn giờ, đổi giờ", "Chủ đề 7: Hẹn gặp"],
     ),
   ],
@@ -177,7 +177,7 @@ export const KHOI_KB_NOI = {
     onLai(
       ["Dùng 10 phút chuẩn bị", "Phần 0: Chiến lược Viết và Nói"],
       ["Đuôi -é và -ait, nối âm", "Chủ đề 2: Ngữ âm và chính tả"],
-      ["Chọn thì khi kể", "Chủ đề 2: Phối hợp passé composé và imparfait"],
+      ["Chọn thì khi kể", "Chủ đề 2: Phối hợp hai thì quá khứ (Passé composé et imparfait)"],
     ),
   ],
 
