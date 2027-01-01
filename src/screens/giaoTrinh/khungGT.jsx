@@ -78,13 +78,25 @@ function DanhSach({ html, thu = false, khoa }) {
   );
 }
 
+/* Danh sách đánh số <ol>: các bước, mẹo. Số trong vòng tròn, mỗi bước một ô (01/01/2027). */
+const CacBuoc = ({ html }) => (
+  <ol className="m-0 grid list-none gap-2 p-0 text-[15px]">
+    {[...html.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m, i) => (
+      <li key={i} className="flex gap-3 rounded-2xl border border-solid border-line bg-surface px-3.5 py-3 leading-relaxed text-ink">
+        <span aria-hidden className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary text-sm font-extrabold text-on-primary">{i + 1}</span>
+        <span className="min-w-0 pt-0.5 [&_strong]:font-extrabold" dangerouslySetInnerHTML={{ __html: m[1].trim() }} />
+      </li>
+    ))}
+  </ol>
+);
+
 const dai0 = (m) => chuThuan(m).length;
 const dai = (m) => (m.match(/<em>[\s\S]*?<\/em>/g) || []).map(chuThuan).join(" ").length;
 
 /* Thân một khối đoạn (đã bỏ <h3> đầu): cắt theo <h3> và <ul> đơn, phần chữ còn lại giữ nguyên HTML. Đoạn văn chủ yếu
    là tiếng Pháp (<em>) thành khung tài liệu, chữ đứng cho dễ đọc. */
 export function ThanDoan({ html, khoa }) {
-  const manh = String(html).split(/(<h3>[\s\S]*?<\/h3>|<ul>(?:(?!<\/?ul>)[\s\S])*<\/ul>|<p>[\s\S]*?<\/p>)/).filter((m) => m.trim());
+  const manh = String(html).split(/(<h3>[\s\S]*?<\/h3>|<ul>(?:(?!<\/?ul>)[\s\S])*<\/ul>|<ol>(?:(?!<\/?ol>)[\s\S])*<\/ol>|<p>[\s\S]*?<\/p>)/).filter((m) => m.trim());
   // Đoạn <p> liền nhau cùng loại (tiếng Pháp hay lời giảng) gộp lại, để bài đọc là một khung và lời dặn đứng riêng.
   const gom = [];
   for (const m of manh) {
@@ -97,6 +109,7 @@ export function ThanDoan({ html, khoa }) {
   return gom.map(({ html: m, phap }, i) => {
     if (/^<h3>/.test(m)) return <h3 key={i} className="m-0 mt-1 text-[15px] font-extrabold text-ink" dangerouslySetInnerHTML={{ __html: m.replace(/<\/?h3>/g, "") }} />;
     if (/^<ul>/.test(m)) return <DanhSach key={i} html={m} khoa={khoa} />;
+    if (/^<ol>/.test(m)) return <CacBuoc key={i} html={m} />;
     if (phap && dai(m) > 120) return (
       <div key={i} lang="fr" className="rounded-2xl bg-surface2 p-4 text-[15px] leading-[1.8] text-ink sm:px-5 [&_p]:m-0 [&_p+p]:mt-2.5 [&_strong]:font-extrabold" dangerouslySetInnerHTML={{ __html: m.replace(/<\/?em>/g, "") }} />
     );

@@ -908,6 +908,33 @@ function TrangThe({ x, doiTuong, mau, onBack }) {
   );
 }
 
+/* Đầu một nhóm bài (tên, thanh tiến độ, nhãn hoàn thành) và lưới thẻ: dùng chung cho trang chủ đề và Khối B. */
+function DauNhom({ ten, ds, dau = null }) {
+  const c = ds.filter((o) => o.tt !== "sapCo"), xn = c.filter((o) => o.tt === "xong").length, du = c.length > 0 && xn === c.length;
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+      {dau}
+      <h2 className="m-0 text-lg font-extrabold leading-tight text-ink sm:text-xl">{ten}</h2>
+      {c.length > 0 && <>
+        <div className="order-last min-w-0 flex-1 basis-full sm:order-none sm:basis-24"><ThanhTienDo x={xn / c.length} nen="bg-line" mau={du ? "bg-ok" : "bg-primary"} /></div>
+        <span className={`ml-auto shrink-0 rounded-full px-2.5 py-1 text-[11px] font-extrabold ${du ? "bg-ok-soft text-ok" : "bg-surface2 text-soft"}`}>
+          {du && <Check size={11} strokeWidth={3.5} className="-mt-0.5 mr-1 inline" />}{tr(`${xn}/${c.length} hoàn thành`, `${xn}/${c.length} terminé`, `${xn}/${c.length} done`)}
+        </span>
+      </>}
+    </div>
+  );
+}
+function LuoiBai({ ds, noi, onMo, tu = 1, className = "" }) {
+  return (
+    <ol className={`m-0 grid list-none gap-3 p-0 sm:grid-cols-2 sm:gap-4 lg:grid-cols-6 ${className}`}>
+      {ds.map((o, j) => {
+        const chung = { o, so: tu + j, onMo, lop: `${ds.length % 2 && j === ds.length - 1 ? "sm:col-span-2" : ""} ${RONG[coO(ds.length, j)]}` };
+        return o.tt === "xong" ? <TheXong key={o.bai.ma} {...chung} /> : <TheBuoc key={o.bai.ma} {...chung} noi={o === noi} />;
+      })}
+    </ol>
+  );
+}
+
 function TrangChuDe({ x, sau, doiTuong, onSau, onBack, onMoBai, onMoThe }) {
   const coThe = useMemo(() => theDaHoc(x, doiTuong).length > 0, [x, doiTuong]);
   const coBai = x.bai.filter((o) => o.tt !== "sapCo"), soXong = coBai.filter((o) => o.tt === "xong").length;
@@ -947,22 +974,13 @@ function TrangChuDe({ x, sau, doiTuong, onSau, onBack, onMoBai, onMoThe }) {
       {noi && <TheTiep o={noi} maCd={x.cd.ma} daHoc={soXong > 0} onMo={onMoBai} />}
       <div className="w-full">
         {chang.map(([nhom, ten, Icon, mau, ds], k) => {
-          const c = ds.filter((o) => o.tt !== "sapCo"), xn = c.filter((o) => o.tt === "xong").length, du = c.length > 0 && xn === c.length;
           const dau = viTri.get(cumCua.get(nhom)[0][1][0].bai.ma);
           return (
             <section key={nhom}>
               {k > 0 && <HangTruc tren={truoc(dau)} duoi={truoc(dau)} className="h-10" />}
               <HangTruc tren={k > 0 ? truoc(dau) : null} duoi={truoc(dau)} className="py-3"
                 nut={<OMau mau={mau} Icon={Icon} className="h-9 w-9 !rounded-full ring-4 ring-bg sm:h-10 sm:w-10 [&>svg]:h-[18px] [&>svg]:w-[18px]" />}>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <h2 className="m-0 text-lg font-extrabold leading-tight text-ink sm:text-xl">{k + 1}. {ten}</h2>
-                  {c.length > 0 && <>
-                    <div className="order-last min-w-0 flex-1 basis-full sm:order-none sm:basis-24"><ThanhTienDo x={xn / c.length} nen="bg-line" mau={du ? "bg-ok" : "bg-primary"} /></div>
-                    <span className={`ml-auto shrink-0 rounded-full px-2.5 py-1 text-[11px] font-extrabold ${du ? "bg-ok-soft text-ok" : "bg-surface2 text-soft"}`}>
-                      {du && <Check size={11} strokeWidth={3.5} className="-mt-0.5 mr-1 inline" />}{tr(`${xn}/${c.length} hoàn thành`, `${xn}/${c.length} terminé`, `${xn}/${c.length} done`)}
-                    </span>
-                  </>}
-                </div>
+                <DauNhom ten={`${k + 1}. ${ten}`} ds={ds} />
               </HangTruc>
               {cumCua.get(nhom).map(([tenCum, bai], ci) => {
                 const t = truoc(viTri.get(bai[0].bai.ma));
@@ -977,12 +995,7 @@ function TrangChuDe({ x, sau, doiTuong, onSau, onBack, onMoBai, onMoThe }) {
                       </HangTruc>
                     )}
                     <HangTruc tren={t} duoi={bai.every((o) => o.tt === "xong")} className="pb-3 pt-1">
-                      <ol className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 sm:gap-4 lg:grid-cols-6">
-                        {bai.map((o, j) => {
-                          const chung = { o, so: viTri.get(o.bai.ma) + 1, onMo: onMoBai, lop: `${bai.length % 2 && j === bai.length - 1 ? "sm:col-span-2" : ""} ${RONG[coO(bai.length, j)]}` };
-                          return o.tt === "xong" ? <TheXong key={o.bai.ma} {...chung} /> : <TheBuoc key={o.bai.ma} {...chung} noi={o === noi} />;
-                        })}
-                      </ol>
+                      <LuoiBai ds={bai} noi={noi} onMo={onMoBai} tu={viTri.get(bai[0].bai.ma) + 1} />
                     </HangTruc>
                     {/* Sau cụm từ vựng CUỐI: hết phần từ vựng thì ôn lại, rồi mới sang ngữ pháp. */}
                     {coThe && /-tv-/.test(bai[0].bai.ma) && !cumCua.get(nhom)[ci + 1]?.[1].some((o) => /-tv-/.test(o.bai.ma)) && (
@@ -1059,9 +1072,9 @@ function TrangKhoi({ k, goiY = null, onBack, onMoBai, onOnKyNang }) {
       )}
       {k.tt === "mo" && <GoiYKyNang g={goiY} onMoBai={onMoBai} />}
       {co.map(([ma, ten, Icon, mau, ds]) => (
-        <section key={ma} className="mt-2">
-          <DauThe mau={mau} Icon={Icon} tieuDe={ten} className="mb-3" />
-          <ol className="m-0 grid list-none gap-3 p-0 md:grid-cols-2">{ds.map((o, j) => <DongBai key={o.bai.ma} o={o} k={j} onMo={onMoBai} />)}</ol>
+        <section key={ma} className="mt-4">
+          <DauNhom ten={ten} ds={ds} dau={<OMau mau={mau} Icon={Icon} className="h-10 w-10 shrink-0 !rounded-full [&>svg]:h-[18px] [&>svg]:w-[18px]" />} />
+          <LuoiBai ds={ds} noi={k.tt === "mo" && goiY?.tt === "goiY" ? goiY.bai : null} onMo={onMoBai} className="mt-4" />
         </section>
       ))}
       {cho.length > 0 && (
@@ -1094,8 +1107,9 @@ function TrangKhoi({ k, goiY = null, onBack, onMoBai, onOnKyNang }) {
 /* Bài không có phần đọc, chỉ có bài tập (01/01/2027, chủ dự án): « Ôn lại Chủ đề 1 đến 3 », kiểm tra giữa chặng B1.
  * Dải ảnh lớn với một nút vào bài, bên dưới là các chủ đề nằm trong bài để mở xem lại trước khi làm.
  * Bài đang soạn (chưa có gì) dùng cùng khung, nút là « Về giáo trình ».
- * Nhiều bài tập thì dải ảnh không có nút, danh sách bài tập (`dsBaiTap`) nằm ngay dưới. */
-function TrangChiBaiTap({ o, maCd, soChang, onLai, hist, onMoBai, onMoChuDe, onBack, dsBaiTap }) {
+ * Nhiều bài tập thì dải ảnh không có nút, danh sách bài tập (`dsBaiTap`) nằm ngay dưới.
+ * Kiểm tra giữa chặng có phần hướng dẫn (A1, A2) cũng dùng khung này: `huongDan` nằm dưới danh sách bài tập. */
+function TrangChiBaiTap({ o, maCd, soChang, onLai, hist, onMoBai, onMoChuDe, onBack, dsBaiTap, huongDan = null }) {
   const ex = o.baiTap.length === 1 ? o.baiTap[0] : null;
   const daLam = !!ex && (hist[ex.id]?.tries ?? 0) > 0, tl = daLam ? tiLe(hist[ex.id]) : null;
   const kem = tl !== null && tl + 1e-9 < 0.5, soCau = ex?.questions?.length || 0;
@@ -1143,6 +1157,7 @@ function TrangChiBaiTap({ o, maCd, soChang, onLai, hist, onMoBai, onMoChuDe, onB
         </div>
       </section>
       {!ex && o.baiTap.length > 0 && <div className="sm:[&_ol]:grid-cols-2">{dsBaiTap}</div>}
+      {huongDan && <article className="grid min-w-0 gap-4">{huongDan}</article>}
       {!soan && onLai.length > 0 && (
         <section>
           <h2 className="m-0 text-lg font-extrabold text-ink">{tr("Xem lại trước khi làm", "À revoir avant de commencer", "Review before you start")}</h2>
@@ -1284,7 +1299,7 @@ function TrangBai({ o, onLai = [], soChang = 0, onMoChuDe, luyenThem, onMoLuyenT
       )}
       {khoiTrai.length > 0 && (laLuyenDe
         /* Bài luyện đề (18/12): khối nhận dạng được thành thẻ, mỗi mục cách nhau rõ (LuyenDeGT.jsx). */
-        ? <article className="grid min-w-0 gap-4">{gomLuyenDe(khoiTrai).map((m, i) => m.dung ? <div key={i} className={`${THE_NEN} min-w-0 !rounded-3xl p-4 sm:p-5`}>{m.dung}</div> : <React.Fragment key={i}>{noiDung([m.k])}</React.Fragment>)}</article>
+        ? <article className="grid min-w-0 gap-4">{gomLuyenDe(khoiTrai).map((m, i) => m.dung ? <div key={i} className={`${THE_NEN} min-w-0 !rounded-3xl p-4 sm:p-5`}>{m.dung}</div> : <React.Fragment key={i}>{noiDung(m.ds)}</React.Fragment>)}</article>
         : <article className="grid min-w-0 gap-4">{noiDung(khoiTrai.slice(0, choAnh))}<AnhTuVung ds={luyenThem.anh} />{noiDung(khoiTrai.slice(choAnh))}</article>)}
       <BanCoBiet ds={luyenThem.anh} />
       {laPhieu && khoi.length > 0 && (
@@ -1318,13 +1333,15 @@ function TrangBai({ o, onLai = [], soChang = 0, onMoChuDe, luyenThem, onMoLuyenT
 
   const chiBaiTap = !khoi.length && (o.baiTap.length > 0 || o.tt === "sapCo") && !o.bai.exam && !coBanKia && !luyenThem.anh.length && !luyenThem.baiTap.length;
 
+  const daiKiemTra = soChang > 0 && o.baiTap.length > 1 && !coBanKia && khoi.length > 0;
+
   /* Portal ra body: khung giáo trình nằm trong phần tử có transform (framer-motion) nên `fixed` bị kẹt trong thẻ. */
   return createPortal(
     <ManDoc ex={{ id: `gt:${o.bai.ma}`, title: o.bai.ten }} luu={luu} motTrang tenPhan="" giuaChan={giuaChan}
       tieuDeGiua={chuDe?.cd?.ten ?? tr(`Giáo trình ${cap}`, `Parcours ${cap}`, `${cap} course`)}
       onThoat={onBack} moTaThoat={tr("Về giáo trình. Bài đã học vẫn được lưu.", "Retour au parcours. Votre progression est gardée.", "Back to the course. Your progress is kept.")}
-      nutPhai={nutTiep} anTieuDe={chiBaiTap} deTrai={chiBaiTap ? <>
-        <TrangChiBaiTap o={o} maCd={chuDe?.cd.ma} soChang={soChang} onLai={onLai} hist={hist} onMoBai={onMoBai} onMoChuDe={onMoChuDe} onBack={onBack} dsBaiTap={theBaiTap} />
+      nutPhai={nutTiep} anTieuDe={chiBaiTap || daiKiemTra} deTrai={chiBaiTap || daiKiemTra ? <>
+        <TrangChiBaiTap o={o} maCd={chuDe?.cd.ma} soChang={soChang} onLai={onLai} hist={hist} onMoBai={onMoBai} onMoChuDe={onMoChuDe} onBack={onBack} dsBaiTap={theBaiTap} huongDan={daiKiemTra ? noiDung(khoi) : null} />
         {loi && <p className="m-0 text-center text-sm font-bold text-danger">{tr("Chưa lưu được, bạn bấm lại nhé.", "Non enregistré, réessayez.", "Not saved, please try again.")}</p>}
       </> : <>
         {laLuyenDe && <MetaLuyenDe ten={o.bai.ten} />}

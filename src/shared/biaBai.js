@@ -5,10 +5,17 @@ const RIENG = {
   "a1-cd1-tv-lich-su": "tu ou vous ?", "a1-cd1-tv-chu-cai": "A, B, C…", "a1-cd1-tv-so": "un, deux, trois",
   "a1-cd1-tv-phieu": "nom, prénom", "a1-cd1-tv-truong-lop": "l'école", "a1-cd2-tv-ngoai-hinh": "grand, petit",
 };
+/* Khối B (01/01/2027): mỗi dạng bài một chữ, để năm thẻ cùng kỹ năng không giống hệt nhau. */
+const KHOI_B = {
+  a1: { nghe: ["Nombres, heures, prix", "Annonces publiques", "Messages vocaux", "Dialogues et images"], doc: ["Messages et e-mails", "Itinéraires et plans", "Affiches et horaires", "Petites annonces"],
+    viet: ["Le formulaire", "Quarante mots", "Se présenter, raconter", "Relire, corriger"], noi: ["Parler de soi", "Poser des questions", "Acheter, commander", "Bien prononcer"] },
+  a2: { nghe: ["Annonces publiques", "Messages et infos", "Conversations", "Situations à associer"], doc: ["Qui choisit quoi ?", "Lettres et e-mails", "Consignes, règlements", "Vrai ou faux ?"],
+    viet: ["Raconter", "Donner son avis", "Répondre à une lettre", "Relire, corriger"], noi: ["Parler de soi", "Le monologue", "Trouver un accord", "Dix minutes pour préparer"] },
+};
 const THEO_KY_NANG = [
   [/giao-tiep/, "On parle !"], [/ngu-am/, "Écoutez, répétez"], [/doc-hieu|de-doc/, "Lire"], [/de-noi/, "Parler"],
   [/de-viet/, "Écrire"], [/de-nghe/, "Écouter"], [/lap-luan/, "À mon avis…"], [/on-lai/, "On révise !"],
-  [/tu-danh-gia/, "Je fais le point"], [/tong-ket/, "Bilan"], [/kiem-tra/, "Évaluation"],
+  [/tu-danh-gia/, "Je fais le point"], [/tong-ket/, "Bilan"], [/kiem-tra|-kb-\w+-do$/, "Évaluation"],
 ];
 /* Bỏ chú thích « (f.) », vế sau « / », « → », « : »; giữ nguyên dấu. */
 const gon = (s) => String(s || "").replace(/<[^>]+>/g, "").replace(/\([^)]*\)/g, "").split(/\s\/\s|→|:|•|;|\s=\s/)[0].replace(/\s+\+\s.*$/, "").replace(/\s+/g, " ").trim();
@@ -24,6 +31,8 @@ export function tachTen(bai) {
 export const chuBia = (bai) => layChu(bai).replace(/(^|\s)-(?=\S)/g, "$1-\u2060");
 function layChu(bai) {
   if (RIENG[bai.ma]) return RIENG[bai.ma];
+  const kb = /^(a\d)-kb-(\w+)-(\d)$/.exec(bai.ma);
+  if (kb) return KHOI_B[kb[1]]?.[kb[2]]?.[kb[3] - 1] || "En route !";
   const phap = tachTen(bai)[1];
   if (phap) return phap;
   if (/-tv-/.test(bai.ma)) {

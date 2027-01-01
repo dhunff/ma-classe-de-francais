@@ -2,14 +2,20 @@
  * scripts/giao-trinh/nguon/a1_kt3.cjs. Phần Nghe: scripts/nhap/kiemTraChang_nghe.mjs. */
 export const KHOI_KT3 = {
  "a1-c3-kiem-tra": [
+  { "loai": "doan", "html": "<h3>Bài kiểm tra có gì?</h3><p>Bài kiểm tra này gom <strong>Chủ đề 7, 8, 9</strong> (giải trí, quần áo và sức khoẻ, dự định) theo đúng format DELF A1. Đây là bài kiểm tra chặng cuối cùng, để bạn biết cần ôn lại gì trước khi luyện đề.</p>" },
   {
-   "loai": "doan",
-   "html": "<p>Bài kiểm tra này gom <strong>Chủ đề 7, 8, 9</strong> (giải trí, quần áo và sức khoẻ, dự định) theo đúng format DELF A1. Đây là bài kiểm tra chặng cuối cùng, để bạn biết cần ôn lại gì trước khi luyện đề.</p><p>Có bốn phần, làm theo thứ tự: <strong>Nghe</strong> (khoảng 13 phút, bốn tài liệu; bấm nghe một lần rồi để chạy đến hết, mỗi tài liệu được nghe hai lần), <strong>Đọc</strong> (30 phút, bốn tài liệu), <strong>Viết</strong> (30 phút: điền phiếu, rồi viết tin nhắn ít nhất 40 từ), <strong>Nói</strong> (ghi âm, đủ ba phần như đề thật: trả lời về bản thân, đặt câu hỏi từ các thẻ, rồi đóng vai đặt chỗ, mua vé).</p><p>Bài này dùng cả ba cách nói: việc đang làm, việc <strong>đã làm</strong> (<em>j'ai mangé</em>) và việc <strong>sắp làm</strong> (<em>je vais manger</em>).</p><p>Phần Nghe và Đọc được chấm tự động, phần Nói được AI cho điểm từng câu; bài Viết là tự luận nên chưa có điểm máy chấm. <strong>Đạt khi mỗi phần có điểm đạt từ 5/25</strong>, như điều kiện từng kỹ năng của DELF. Khi đủ cả bốn phần có điểm, cần thêm tổng từ 50/100. Như bản chấm chính thức, chính tả không bị trừ nếu câu trả lời hiểu được.</p>"
+   "loai": "bang",
+   "cot": ["Phần", "Thời gian", "Bạn làm gì"],
+   "hang": [
+    ["1. Nghe", "khoảng 13 phút", "Bốn tài liệu, mỗi tài liệu được nghe hai lần."],
+    ["2. Đọc", "30 phút", "Đọc bốn tài liệu và trả lời câu hỏi."],
+    ["3. Viết", "30 phút", "Điền phiếu, rồi viết tin nhắn ít nhất 40 từ."],
+    ["4. Nói", "", "Ghi âm, đủ ba phần như đề thật: trả lời về bản thân, đặt câu hỏi từ các thẻ, rồi đóng vai đặt chỗ, mua vé."]
+   ]
   },
-  {
-   "loai": "doan",
-   "html": "<p><strong>Sau khi làm xong</strong>, xem lại câu sai rồi tra bảng dưới đây để biết nên ôn bài học nào.</p>"
-  },
+  { "loai": "luuY", "tieuDe": "Trước khi bắt đầu", "ds": ["Làm bốn phần theo đúng thứ tự trong bảng.", "Phần Nghe: bấm nghe <strong>một lần</strong> rồi để chạy đến hết.", "Bài này dùng cả ba cách nói: việc đang làm, việc <strong>đã làm</strong> (<em>j'ai mangé</em>) và việc <strong>sắp làm</strong> (<em>je vais manger</em>)."] },
+  { "loai": "doan", "html": "<h3>Thế nào là đạt?</h3><ul><li><strong>Mỗi phần có điểm phải đạt từ 5/25</strong>, như điều kiện từng kỹ năng của DELF.</li><li>Khi đủ cả bốn phần có điểm, cần thêm tổng từ <strong>50/100</strong>.</li><li>Phần Nghe và Đọc được chấm tự động, phần Nói được AI cho điểm từng câu. Bài Viết là tự luận nên chưa có điểm máy chấm.</li><li>Như bản chấm chính thức, chính tả không bị trừ nếu câu trả lời hiểu được.</li></ul>" },
+  { "loai": "doan", "html": "<h3>Sai ở đâu, ôn ở đó</h3><p>Làm xong, xem lại câu sai rồi tra bảng dưới đây.</p>" },
   {
    "loai": "bang", "traCuu": true,
    "cot": ["Phần", "Kiến thức kiểm tra", "Ôn lại"],

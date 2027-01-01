@@ -289,7 +289,17 @@ ca("tệp ảnh chủ đề là webp thật, không quá 150 KB", MA_CD.every((m
 ca("không hai chủ đề nào dùng chung ảnh", new Set(MA_CD.map((ma) => ANH_CHU_DE[ma]?.goc)).size === MA_CD.length);
 ca("bài kiểm tra giữa chặng 1, 2, 3 có ảnh webp nhẹ, có nguồn", [1, 2, 3].every((n) => { const t = `public${anhCong(n)}`; return ANH_CONG[n].goc && ANH_CONG[n].alt && fs.existsSync(t) && fs.readFileSync(t).subarray(8, 12).toString() === "WEBP" && fs.statSync(t).size < 150 * 1024; }));
 ca("thẻ bài học: chữ bìa là tiếng Pháp, có ở mọi bài, không dài quá", (await Promise.all(["a1", "a2", "b1"].map((c) => import(`../src/content/giaoTrinh/${c}/index.js`)))).map((m) => Object.values(m).find((v) => v?.chang)).every((g) => g.chang.flatMap((c) => c.chuDe).flatMap((c) => c.bai || []).every((b) => { const s = chuBia(b); return s && s !== "Les mots" && s !== "En route !" && !coChuViet(s) && s.length <= 60 && tachTen(b)[0]; })));
-ca("bài không có phần đọc dùng màn riêng, không để nửa trang trống", /deTrai=\{chiBaiTap \? <>\s*<TrangChiBaiTap /.test(src) && /chiBaiTap = !khoi\.length && \(o\.baiTap\.length > 0 \|\| o\.tt === "sapCo"\)/.test(src));
+{
+  const gt = (await Promise.all(["a1", "a2"].map((c) => import(`../src/content/giaoTrinh/${c}/index.js`)))).map((m) => Object.values(m).find((v) => v?.chang));
+  const kb = gt.map((g) => g.khoiB?.bai || []);
+  ca("thẻ bài Khối B: chữ bìa tiếng Pháp riêng từng bài trong một kỹ năng", kb.every((ds) => ds.length >= 20 && ["nghe", "doc", "viet", "noi"].every((ky) => {
+    const s = ds.filter((b) => b.ma.includes(`-kb-${ky}-`)).map(chuBia);
+    return s.length >= 5 && new Set(s).size === s.length && s.every((x) => x && x !== "En route !" && !coChuViet(x));
+  })));
+  ca("Khối B dùng chung lưới thẻ với trang chủ đề", (src.match(/<LuoiBai /g) || []).length === 2 && (src.match(/<DauNhom /g) || []).length === 2);
+  ca("tiêu đề đứng ngay trước bảng nằm chung thẻ với bảng", /k\.loai === "bang" && tieuDeCho\) \{ ra\.push\(\{ ds: \[khoi\[i - 1\], k\] \}\)/.test(fs.readFileSync("src/screens/giaoTrinh/LuyenDeGT.jsx", "utf8")));
+}
+ca("bài không có phần đọc dùng màn riêng, không để nửa trang trống", /deTrai=\{chiBaiTap \|\| daiKiemTra \? <>\s*<TrangChiBaiTap /.test(src) && /chiBaiTap = !khoi\.length && \(o\.baiTap\.length > 0 \|\| o\.tt === "sapCo"\)/.test(src));
 ca("bài đã xong có thẻ riêng, mọi thẻ mừng mở khoá có ổ khoá", /o\.tt === "xong" \? <TheXong /.test(src) && (src.match(/<OKhoaMung pha=/g) || []).length === 2);
 ca("lưới bài học: hàng cuối luôn đầy, không hở ô", Array.from({ length: 20 }, (_, i) => i + 1).every((n) => { let t = 0; for (let i = 0; i < n; i++) { t += coO(n, i); if (t > 6) return false; if (t === 6) t = 0; } return t === 0; }));
 ca("thẻ chủ đề dựng ảnh thật", /function TheChuDe[\s\S]{0,3500}<AnhChuDe ma=\{x\.cd\.ma\}/.test(src));

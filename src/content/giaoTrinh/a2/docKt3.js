@@ -6,7 +6,7 @@ const traCuu = (cot, hang) => ({ ...bang(cot, hang), traCuu: true });
 
 export const KHOI_KT3 = {
   "a2-c3-kiem-tra": [
-    doan("<p>Bài kiểm tra gom cả <strong>Chủ đề 7, 8, 9</strong> theo đúng dạng đề DELF A2. Đây là bài kiểm tra chặng cuối cùng: kết quả cho bạn biết cần ôn gì trước khi luyện đề.</p>"),
+    doan("<h3>Bài kiểm tra có gì?</h3><p>Bài kiểm tra gom cả <strong>Chủ đề 7, 8, 9</strong> theo đúng dạng đề DELF A2. Đây là bài kiểm tra chặng cuối cùng: kết quả cho bạn biết cần ôn gì trước khi luyện đề.</p>"),
     bang(["Phần", "Thời gian", "Bạn làm gì"], [
       ["1. Nghe", "khoảng 12 phút", "Ba bài chọn A, B, C, rồi ghép bốn hội thoại với sáu tình huống. Mọi tài liệu được đọc hai lần."],
       ["2. Đọc", "30 phút", "Ghép tin rao với người, đọc một bức thư, một bản nội quy và một bài báo ngắn."],

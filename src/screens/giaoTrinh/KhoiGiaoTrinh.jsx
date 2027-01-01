@@ -7,7 +7,8 @@ import { Khoi, KhoiBang, NutNghe } from "../../shared/KhoiNoiDung.jsx";
 import { GhiNhoNhanh, coGhiNhoNhanh } from "../../shared/hocBang.jsx";
 import { TongQuanChuDe, laTongQuan, TheVanHoa, laVanHoa } from "./TongQuanChuDe.jsx";
 import { TheTinhHuong } from "./TheTinhHuong.jsx";
-import { BangNguPhap, KhungQuyTac } from "./BangNguPhap.jsx";
+import { BangNguPhap, BangTra, KhungQuyTac } from "./BangNguPhap.jsx";
+import { NHOM_TU_MIN, phanTichBang } from "../../shared/baiNho/phanTichBang.js";
 import { toBang } from "../../shared/toNguPhap.js";
 import { TheQuanSat } from "./TheQuanSat.jsx";
 import { TheDongVaiAI } from "./TheDongVaiAI.jsx";
@@ -200,14 +201,27 @@ export function luuYGT(k) {
 
 /* Cả phần nội dung của một bài (23/12): khối gom thành phần, mỗi phần một thẻ. `dungRieng(k)` cho nơi gọi dựng khác một
    loại khối (mẹo của Léon); trả null thì dựng theo KhoiGT. */
+/* Bảng ngoài bài từ vựng (01/01/2027): bảng tra và bảng lời giảng chỉ để đọc → BangTra; bảng ngắn có tiếng Pháp →
+   BangNguPhap (hiện trọn, bấm để nghe); bảng dài vẫn chia nhóm để học dần như cũ. */
+function kieuBang(k, nguPhap, tuVung) {
+  if (nguPhap) return "nguPhap";
+  if (k.traCuu) return "tra";
+  if (tuVung || (k.cot || []).length < 2) return null;
+  const pt = phanTichBang(k);
+  return !pt.tuGoc.length ? "tra" : k.hang.length < NHOM_TU_MIN ? "ngan" : null;
+}
 export function NoiDungGT({ khoi, dungRieng, ...p }) {
   // Bài ngữ pháp (01/01/2027): bảng quy tắc dựng bằng BangNguPhap, chữ cần nhớ của bảng tô luôn ở phần « Ví dụ ».
   const nguPhap = /-np-/.test(p.ma || "");
   const khoa = React.useMemo(() => (nguPhap ? khoi.filter((k) => k.loai === "bang").flatMap((k) => toBang(k).khoa) : null), [khoi, nguPhap]);
-  const mot = (k, j) => (nguPhap && k.loai === "bang" ? <BangNguPhap key={j} k={k} /> : <KhoiGT key={j} k={k} khoa={khoa} {...p} />);
+  const mot = (k, j) => {
+    const kieu = k.loai === "bang" ? kieuBang(k, nguPhap, p.tuVung) : null;
+    if (kieu === "tra") return <BangTra key={j} k={k} />;
+    return kieu ? <BangNguPhap key={j} k={k} toMau={nguPhap} /> : <KhoiGT key={j} k={k} khoa={khoa} {...p} />;
+  };
   return gomMuc(khoi, p.tuVung).map((m, i) => {
     if (m.rieng) return <React.Fragment key={i}>{dungRieng?.(m.rieng) ?? <KhoiGT k={m.rieng} {...p} />}</React.Fragment>;
-    const khung = nguPhap && m.vai === "quyTac" && m.con.some((k) => k.loai === "bang");
+    const khung = !p.tuVung && m.vai === "quyTac" && m.con.some((k) => k.loai === "bang");
     return <MucGT key={i} vai={m.vai} tieuDe={m.tieuDe}>{khung ? <KhungQuyTac>{m.con.map(mot)}</KhungQuyTac> : m.con.map(mot)}</MucGT>;
   });
 }

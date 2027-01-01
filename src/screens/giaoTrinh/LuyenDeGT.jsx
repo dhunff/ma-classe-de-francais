@@ -4,6 +4,7 @@ import { tr } from "../../shared/i18n.jsx";
 import { useCapGT } from "./capGT.js";
 import { NutNghe } from "../../shared/docCau.jsx";
 import { OMau, MAU_O } from "../../shared/TheNoiDung.jsx";
+import { BangTra, KhungQuyTac } from "./BangNguPhap.jsx";
 
 /* Bài « Luyện đề » của Giáo trình (18/12/2026, chủ dự án gửi ảnh bài « Nói phần 1: Entretien dirigé »: « dày đặc
  * chữ, thiết kế lại cho phân tầng rõ, dễ quét mắt »). KHÔNG đổi dữ liệu: các khối `doan` của bài vẫn là HTML soạn từ
@@ -203,27 +204,6 @@ function CauNoi({ tieuDe, con }) {
   );
 }
 
-export function BangTieuChi({ k }) {
-  return (
-    <div className="overflow-x-auto rounded-2xl border border-solid border-line">
-      <table className="w-full border-collapse text-sm">
-        <thead>
-          <tr className="bg-surface2">
-            {k.cot.map((c, i) => <th key={i} className="px-4 py-2.5 text-left text-xs font-extrabold text-soft">{c}</th>)}
-          </tr>
-        </thead>
-        <tbody>
-          {k.hang.map((h, i) => (
-            <tr key={i} className="border-0 border-t border-solid border-line">
-              {h.map((o, j) => <td key={j} className={"px-4 py-3 align-top leading-relaxed " + (j === 0 ? "w-[38%] font-bold text-ink" : "text-soft")}>{o}</td>)}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
 /* Đoạn « <strong>Nhãn:</strong> nội dung ». Lời dẫn, đề, thẻ thí sinh viết bằng tiếng Pháp (<em>) thành khung
    trích dẫn vàng có nút nghe; còn lại (Vì sao đạt, Chiến lược, Đáp án gợi ý…) thành khung ghi chú. */
 function DoanNhan({ nhan, than }) {
@@ -350,7 +330,7 @@ function DoanDe({ tieuDe, con, html }) {
   );
 }
 
-/* Gom khối của bài luyện đề thành danh sách mục để dựng. Mỗi mục: { k } (khối giữ nguyên, nơi gọi dựng) hoặc
+/* Gom khối của bài luyện đề thành danh sách mục để dựng. Mỗi mục: { ds } (khối giữ nguyên, nơi gọi dựng) hoặc
    { dung: JSX }. Khối tiêu đề trơn (chỉ có <h3>) ghép vào khối liền sau để tiêu đề và nội dung chung một mục. */
 export function gomLuyenDe(khoi) {
   const ra = [];
@@ -358,15 +338,17 @@ export function gomLuyenDe(khoi) {
   for (let i = 0; i < khoi.length; i++) {
     const k = khoi[i];
     if (k.loai === "bang" && /tiêu chí/i.test(k.cot?.[0] || "")) {
-      ra.push({ dung: <section>{tieuDeCho && <DauMuc tieuDe={tieuDeCho} />}<BangTieuChi k={k} /></section> });
+      ra.push({ dung: <section>{tieuDeCho && <DauMuc tieuDe={tieuDeCho} />}<KhungQuyTac><BangTra k={k} /></KhungQuyTac></section> });
       tieuDeCho = null; continue;
     }
+    // Tiêu đề trơn đứng ngay trước bảng: chung một thẻ với bảng (01/01/2027).
+    if (k.loai === "bang" && tieuDeCho) { ra.push({ ds: [khoi[i - 1], k] }); tieuDeCho = null; continue; }
     if (k.loai !== "doan") {
       if (tieuDeCho) { ra.push({ dung: <DauMuc tieuDe={tieuDeCho} /> }); tieuDeCho = null; }
-      ra.push({ k }); continue;
+      ra.push({ ds: [k] }); continue;
     }
     const p = tachHtml(k.html);
-    if (!p) { ra.push({ k }); continue; }
+    if (!p) { ra.push({ ds: [k] }); continue; }
     if (p.tieuDe && p.con.length === 0) { if (tieuDeCho) ra.push({ dung: <DauMuc tieuDe={tieuDeCho} /> }); tieuDeCho = p.tieuDe; continue; }
     if (tieuDeCho) { ra.push({ dung: <DauMuc tieuDe={tieuDeCho} /> }); tieuDeCho = null; }
     const ten = tachChu(p.tieuDe)[1] || "";

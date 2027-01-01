@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, Play, Square } from "lucide-react";
+import { ArrowRight, BookOpen, Headphones, Mic, PenLine, Play, Square } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { docVaCho, dungDoc } from "../../shared/docCau.jsx";
 import { phanTichBang } from "../../shared/baiNho/phanTichBang.js";
 import BaiNho from "../../shared/baiNho/BaiNho.jsx";
 import { toBang } from "../../shared/toNguPhap.js";
+import { coChuViet } from "../../shared/biaBai.js";
 import { ChuTo, giuDau } from "./khungGT.jsx";
 
 /* Bảng quy tắc của bài ngữ pháp Giáo trình (01/01/2027, chủ dự án: « học cách trình bày ngữ pháp từ sách En contexte »).
@@ -15,9 +16,78 @@ export const KhungQuyTac = ({ children }) => (
   <div className="grid min-w-0 gap-3.5 rounded-r-2xl border-0 border-l-4 border-solid border-primary bg-primary-soft/50 p-2 sm:p-4 [&>*]:!my-0 [&>*]:min-w-0">{children}</div>
 );
 
-export function BangNguPhap({ k }) {
+/* Bảng chỉ để đọc hoặc tra (01/01/2027, chủ dự án: « thiết kế lại giống phần en contexte »): bảng « Ôn lại », bảng bẫy,
+ * tiêu chí chấm… Cùng đầu cột xanh với BangNguPhap. Điện thoại: mỗi dòng thành một ô có nhãn cột, không phải vuốt ngang;
+ * bảng tiếng Pháp (lịch tuần, thực đơn) là tài liệu nên giữ nguyên dạng bảng. Ô « Chủ đề 7: a, b • Chủ đề 9: c » tách
+ * dòng kèm nhãn chủ đề. Bảng dài mở đầu bằng tên kỹ năng thì chia theo Nghe, Đọc, Viết, Nói. */
+const KY = [[/^Nghe/, Headphones], [/^Đọc/, BookOpen], [/^Viết/, PenLine], [/^Nói/, Mic]];
+function OTra({ o }) {
+  const ds = String(o ?? "").split(" • "), muc = ds.map((x) => /^(Chủ đề \d|Phần 0|Khối B): ([\s\S]+)$/.exec(x));
+  if (muc.every(Boolean)) return (
+    <span className="grid gap-1.5">
+      {muc.map((m, i) => <span key={i} className="flex items-start gap-2"><span className="shrink-0 rounded-full bg-primary-soft px-2 py-0.5 text-xs font-bold text-primary">{m[1]}</span><span className="min-w-0">{giuDau(m[2])}</span></span>)}
+    </span>
+  );
+  return ds.length > 1 ? <span className="grid gap-1">{ds.map((x, i) => <span key={i}>{giuDau(x)}</span>)}</span> : giuDau(o);
+}
+export function BangTra({ k }) {
+  const cot = k.cot || [], xep = cot.some(coChuViet);
+  const theoKy = k.hang.length >= 8 && k.hang.every((h) => KY.some(([re]) => re.test(h[0])));
+  const kyCua = (h) => String(h[0]).split(/[\s:]/)[0];
+  const nhom = [];
+  for (const h of k.hang) {
+    const ten = theoKy ? kyCua(h) : null, cuoi = nhom[nhom.length - 1];
+    const dong = theoKy ? [String(h[0]).slice(ten.length).replace(/^[:\s]+/, "").replace(/^./, (c) => c.toUpperCase()) || ten, ...h.slice(1)] : h;
+    if (cuoi && cuoi.ten === ten) cuoi.hang.push(dong); else nhom.push({ ten, hang: [dong] });
+  }
+  const dauNhom = (ten) => { const Icon = KY.find(([re]) => re.test(ten))[1]; return <span className="inline-flex items-center gap-2"><Icon size={15} /> {ten}</span>; };
+  return (
+    <div>
+      {k.tieuDe && <p className="m-0 mb-2 text-sm font-extrabold text-ink">{k.tieuDe}</p>}
+      <div className={`overflow-x-auto rounded-xl border border-solid border-line bg-surface ${xep ? "hidden sm:block" : ""}`}>
+        <table className="w-full border-collapse text-[15px] leading-snug">
+          {cot.some(Boolean) && <thead><tr>{cot.map((c, j) => <th key={j} scope="col" className="border-0 bg-primary px-3.5 py-2 text-left text-sm font-bold text-on-primary">{c}</th>)}</tr></thead>}
+          {nhom.map((n, g) => (
+            <tbody key={g}>
+              {n.ten && <tr><th colSpan={cot.length} scope="rowgroup" className="border-0 bg-primary-soft px-3.5 py-2 text-left text-sm font-extrabold text-primary">{dauNhom(n.ten)}</th></tr>}
+              {n.hang.map((h, i) => (
+                <tr key={i} className="align-top">
+                  {h.map((o, j) => <td key={j} className={`border-0 border-solid border-line px-3.5 py-2.5 text-ink ${i || (g && !n.ten) ? "border-t" : ""} ${j === 0 ? "font-bold" : ""} ${j < 2 && String(o ?? "").length <= 18 ? "whitespace-nowrap" : ""}`}><OTra o={o} /></td>)}
+                </tr>
+              ))}
+            </tbody>
+          ))}
+        </table>
+      </div>
+      {xep && (
+        <div className="grid gap-2.5 sm:hidden">
+          {nhom.map((n, g) => (
+            <React.Fragment key={g}>
+              {n.ten && <p className="m-0 mt-1 text-sm font-extrabold text-primary">{dauNhom(n.ten)}</p>}
+              {n.hang.map((h, i) => (
+                <dl key={i} className="m-0 overflow-hidden rounded-xl border border-solid border-line bg-surface text-[15px] leading-snug text-ink">
+                  <dt className="sr-only">{cot[0]}</dt>
+                  <dd className="m-0 bg-primary px-3.5 py-2 font-bold text-on-primary">{giuDau(h[0])}</dd>
+                  {h.slice(1).map((o, j) => String(o ?? "").trim() && (
+                    <div key={j} className="px-3.5 py-2">
+                      {cot[j + 1] && <dt className="mb-0.5 text-xs font-bold text-soft">{cot[j + 1]}</dt>}
+                      <dd className="m-0"><OTra o={o} /></dd>
+                    </div>
+                  ))}
+                </dl>
+              ))}
+            </React.Fragment>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* `toMau`: tô chủ ngữ và đuôi cần nhớ, chỉ hợp với bài ngữ pháp. */
+export function BangNguPhap({ k, toMau = true }) {
   const pt = useMemo(() => phanTichBang(k), [k]);
-  const to = useMemo(() => toBang(k), [k]);
+  const to = useMemo(() => (toMau ? toBang(k) : { o: {} }), [k, toMau]);
   const { hang, cot, phap, dsTatCa, tuGoc, nhanCot, xep } = pt;
   const [dang, setDang] = useState(null);   // "i:j" ô đang đọc
   const [chay, setChay] = useState(false);
