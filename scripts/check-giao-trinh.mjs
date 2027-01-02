@@ -714,5 +714,35 @@ for (const G of GT_BA_CAP) {
 }
 ca("công cụ của chủ đề chưa xuất bản thì « Đang soạn »", tienTrinhGiaoTrinh(GT_BA_CAP[1], { exercises: [{ id: "gta2p0xl" }], doiTuong: "TP", batDauTu: "a2-cd1" }).chang[0].chuDe[0].tongKet.tt === "sapCo");
 
+/* Cổng quét mã của sách in (02/01/2027): mã đã in không sửa được, nên mọi mã phải mở đúng chỗ mãi mãi. */
+{
+  const S = await import("../src/shared/sachGiaoTrinh.js");
+  const { veSauDangNhap } = await import("../src/shared/veSauDangNhap.js");
+  const G = GIAO_TRINH_A1, cds = G.chang.flatMap((c) => c.chuDe);
+  const xl = idBaiTap(G.phan0.bai.find((b) => b.loai === "xepLop"), "TP");
+  const r = (mo, xepLop = true) => tienTrinhGiaoTrinh(G, { exercises: xl.map((id) => ({ id })), doiTuong: "TP", batDauTu: "a1-cd1", daDoc: new Set(),
+    hist: xepLop ? Object.fromEntries(xl.map((id) => [id, { tries: 1, best: 5, max: 10 }])) : {}, moSach: new Set(mo) });
+  const hong = [...cds.flatMap((cd) => [cd.ma, ...cd.bai.map((b) => b.ma)]), ...G.chang.map((c) => c.kiemTra.ma), ...G.phan0.bai.map((b) => b.ma)].filter((ma) => {
+    const d = S.docMaSach(ma);
+    if (!d || d.ma !== ma || d.cap !== "A1" || !d.ten) return true;
+    if (d.viTri.trang === "chuDe") return !cds.some((cd) => cd.ma === d.viTri.ma);
+    const o = r(d.mo ? [d.mo] : [], false).timBai(ma);
+    return d.viTri.ma !== ma || (o && o.noi.phan !== "tienIch" && o.bai.loai !== "kiemTra" && !o.sapCo && !moDuoc(o));
+  });
+  ca("sách: mọi mã chủ đề, bài, kiểm tra của A1 đều đọc được và mở đúng chỗ, kể cả chưa xếp lớp" + (hong.length ? " (hỏng: " + hong.join(", ") + ")" : ""), cds.length === 9 && !hong.length);
+  ca("sách: chữ hoa vẫn đọc được, mã lạ thì không", S.docMaSach("A1-CD5")?.ma === "a1-cd5" && ["", null, "a1", "a1-cd10", "a1-c4-kiem-tra", "a1-kb-doc-1", "c1-cd1", "a1-cd1/../x", "a1-cd1?x=1", "a1-c1-kiem-tra-x", "//xau.vn"].every((x) => S.docMaSach(x) === null));
+  const tr = (x, ma) => x.chang.flatMap((c) => c.chuDe).find((c) => c.cd.ma === ma);
+  const x0 = r([]), x5 = r(["a1-cd5"]), kt = r(["a1-c2-kiem-tra"]);
+  ca("sách: chưa quét thì chủ đề 5 khoá; quét rồi chỉ chủ đề 5 mở, bài kiểm tra cuối chủ đề vẫn khoá", tr(x0, "a1-cd5").tt === "khoa" && tr(x5, "a1-cd5").bai.filter((o) => o.tt !== "sapCo").every((o) => (o.bai.loai === "kiemTra" ? o.tt !== "mo" : o.tt === "mo")) && tr(x5, "a1-cd4").tt === "khoa" && tr(x5, "a1-cd6").tt === "khoa");
+  ca("sách: bài đang tới lượt giữ nguyên, không tính là xong", x0.hienTai && x5.hienTai?.bai.ma === x0.hienTai.bai.ma && kt.hienTai?.bai.ma === x0.hienTai.bai.ma && tr(x5, "a1-cd5").tienDo === 0 && x5.khoiB.tt === "khoa");
+  ca("sách: kiểm tra giữa chặng chỉ mở khi quét đúng mã của nó", S.sachMoBai(new Set(["a1-c2-kiem-tra"]), G.chang[1].kiemTra, { chang: "a1-c2" }) && !S.sachMoBai(new Set(["a1-c2-kiem-tra"]), G.chang[0].kiemTra, { chang: "a1-c1" }) && !S.sachMoBai(new Set(["a1-cd4", "a1-cd5", "a1-cd6"]), G.chang[1].kiemTra, { chang: "a1-c2" }));
+  ca("sách: đăng nhập xong về đúng mã, mã lạ hay địa chỉ ngoài bị bỏ", veSauDangNhap("?redirect=/s/a1-cd5-giao-tiep") === "/s/a1-cd5-giao-tiep" && veSauDangNhap("?dang-ky=1&redirect=/s/a1-cd5") === "/s/a1-cd5" && ["/s/", "/s/../admin", "/s//xau.vn", "/s/a1-cd1/x"].every((v) => veSauDangNhap("?redirect=" + encodeURIComponent(v)) === null));
+  ca("sách: địa chỉ của bản in thử cũ vẫn vào được", S.duongSachCu("?exam=delf&level=A1&bai=a1-cd1-ngu-am") === "/s/a1-cd1-ngu-am" && S.duongSachCu("?exam=delf&level=A1") === S.duongGiaoTrinh("A1") && S.duongSachCu("?level=Z9") === S.duongGiaoTrinh("A1"));
+  const app = boCT(fs.readFileSync("src/App.jsx", "utf8"));
+  ca("sách: App.jsx giữ đường /s/:ma và /etudiant/luyen-thi, nhớ mã qua bước đăng nhập", /path="\/s\/:ma" element=\{<CongSach/.test(app) && /path="\/etudiant\/luyen-thi" element=\{<DuongSachCu/.test(app) && /veSachCho\(\)/.test(app));
+  const ds = fs.readFileSync("docs/ma-qr-sach-A1.md", "utf8"), maIn = [...ds.matchAll(/fracile\.vn\/s\/([a-z0-9-]+)/g)].map((m) => m[1]);
+  ca("sách: danh sách giao bên làm sách chỉ gồm mã có thật", maIn.length === 43 && maIn.every((ma) => S.docMaSach(ma) && (S.docMaSach(ma).viTri.trang !== "bai" || moiBai(G).some((b) => b.ma === ma))));
+}
+
 console.log(`check:giaotrinh: ${dau} đạt, ${rot} rớt`);
 process.exit(rot ? 1 : 0);

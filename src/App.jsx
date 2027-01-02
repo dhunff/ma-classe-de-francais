@@ -48,6 +48,8 @@ import DoiTacGiaoVien from './screens/public/DoiTacGiaoVien.jsx'
 import LoiMoiBan, { DuongDangKy, DuongMoiBan } from './screens/public/LoiMoiBan.jsx'
 import { ghiNhanLoiMoi } from './shared/moiBan.js'
 import { veLopCho, veSauDangNhap, veTrangDangMo } from './shared/veSauDangNhap.js'
+import { veSachCho } from './shared/sachGiaoTrinh.js'
+import CongSach, { DuongSachCu } from './screens/public/CongSach.jsx'
 import { ketLuanPhien } from './shared/phienHetHan.js'
 import ExamResults from './screens/student/ExamResults.jsx'
 
@@ -108,7 +110,7 @@ function ManCho({ chu }) {
 /* Đã đăng nhập mà đứng ở /login: về gói đang mua, lớp đang vào, trang đang mở lúc hết phiên, rồi mới tới trang chủ của vai. */
 function VeSauDangNhap({ session }) {
   const { state } = useLocation();
-  return <Navigate to={veSauDangNhap(window.location.search) || (session.role === "eleve" && veLopCho()) || veTrangDangMo(state?.from, session.vaiThat) || ROLE_HOME[session.role] || "/login"} replace />;
+  return <Navigate to={veSauDangNhap(window.location.search) || (session.role === "eleve" && (veLopCho() || veSachCho())) || veTrangDangMo(state?.from, session.vaiThat) || ROLE_HOME[session.role] || "/login"} replace />;
 }
 
 const SESSION_KEY = "mcf-session";
@@ -533,6 +535,9 @@ function AppInner() {
             <Route path="/" element={session && new URLSearchParams(window.location.search).get("nguon") === "pwa"
               ? <Navigate to={ROLE_HOME[session.role] || "/login"} replace />
               : <TrangChu lang={lang} langs={LANGS} onLang={setLang} />} />
+            {/* Mã QR trong sách in (02/01/2027): đừng đổi hai đường này, sách đã in không sửa được. */}
+            <Route path="/s/:ma" element={<CongSach session={session} />} />
+            <Route path="/etudiant/luyen-thi" element={<DuongSachCu />} />
             <Route path="/r/:username" element={<DuongMoiBan session={session} />} />
             <Route path="/register" element={session ? <Navigate to="/login" replace /> : <DuongDangKy />} />
             <Route path="/gioi-thieu" element={<Navigate to="/" replace />} />

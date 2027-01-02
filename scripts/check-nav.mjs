@@ -103,6 +103,8 @@ const CO_Y_KHONG_CO_MUC = {
     "Tab « Lộ trình » của mục « Học tập » (26/10: Ngữ pháp đứng đầu): vào bằng HocTapTab.jsx; mục menu trỏ /etudiant/ngu-phap, `khop` gồm đường này.",
   "/etudiant/bo-the":
     "Tab « Flashcard » của mục « Học tập » (23/12): vào bằng HocTapTab.jsx; `khop` của mục Học tập gồm đường này.",
+  "/etudiant/luyen-thi":
+    "Địa chỉ in trong các bản sách dựng thử (02/01/2027): chuyển về /s/<mã> hoặc Giáo trình.",
   "/etudiant/thach-dau":
     "Đường cũ (23/12): chuyển về /etudiant/bo-the?tab=dau, phần « Thách đấu » trong tab Flashcard.",
   "/etudiant/nghe-noi":

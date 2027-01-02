@@ -11,6 +11,7 @@
  * ══ BÀI XẾP LỚP BẮT BUỘC ══ Chưa làm thì mọi chủ đề khoá, kể cả VIP. Làm rồi thì `batDauTu` (mã chủ đề,
  * hoặc "khoi" là vào thẳng Khối B, C) cho biết các chủ đề trước đó được MỞ (không coi là xong). */
 import { tiLe, biF } from "./tienTrinhLuyenTap.js";
+import { sachMoBai } from "./sachGiaoTrinh.js";
 
 export const NGUONG_KIEM_TRA = 0.5;
 /* Học nhanh (file prompt Phần 7, 20/12): kiểm tra đầu vào của chủ đề đạt từ 80 % thì mọi bài của chủ đề đó mở
@@ -93,6 +94,7 @@ const laCong = (bai) => bai.loai === "kiemTra" || bai.loai === "xepLop";
 
 /* Toàn bộ đường đi.
    ctx: { exercises, hist, daDoc: Set<ma>, doiTuong: "TP"|"JR", batDauTu, kiemTraThi, biKhoa, laVip, moHet }
+   `moSach`: Set phần đã mở nhờ quét mã trong sách in (02/01/2027); bài đang tới lượt không đổi.
    `moHet` (quản trị, 28/12): mọi bài đã soạn đều mở, không xét thứ tự hay cổng kiểm tra.
    Mỗi bài trả thêm `tt`: "xong" | "hienTai" | "mo" | "khoa" | "sapCo". */
 export function tienTrinhGiaoTrinh(gt, ctx) {
@@ -153,6 +155,7 @@ export function tienTrinhGiaoTrinh(gt, ctx) {
       vipConLuot = !!c.laVip && !laCong(o.bai);
       continue;
     }
+    if (sachMoBai(c.moSach, o.bai, o.noi)) { o.tt = "mo"; continue; }
     if (vipConLuot) { o.tt = "mo"; vipConLuot = false; continue; }
     o.tt = "khoa";
   }

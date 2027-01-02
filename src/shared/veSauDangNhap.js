@@ -1,5 +1,6 @@
 import { VIP_PLANS } from "./vip.js";
 import { congTuDuong, vaoDuoc } from "./authRole.js";
+import { docMaSach, duongSach } from "./sachGiaoTrinh.js";
 
 /* Đường đi và về của nút mua gói VIP ở trang công khai (26/12). Hàm thuần.
  *
@@ -39,6 +40,9 @@ export const veTrangDangMo = (from, vai) => (typeof from === "string" && vaoDuoc
 /* null = không có nơi về riêng, vào trang chủ của vai như cũ. */
 export function veSauDangNhap(search) {
   const ve = new URLSearchParams(search || "").get("redirect");
+  /* Mã trong sách in (02/01/2027): chỉ nhận mã đọc được, dựng lại đường dẫn chứ không dùng chữ trên địa chỉ. */
+  const sach = ve?.startsWith("/s/") ? docMaSach(ve.slice(3)) : null;
+  if (sach) return duongSach(sach.ma);
   if (!DUOC_VE.includes(ve)) return null;
   if (ve === "/etudiant/devoirs") {
     const ma = maLopTuDiaChi(search);

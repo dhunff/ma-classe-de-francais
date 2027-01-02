@@ -30,6 +30,7 @@ import { useMoHet } from "../../shared/moHet.js";
 import { ghepLich, theCuaChuDe } from "../../shared/theGiaoTrinh.js";
 import { nguonTheGiaoTrinh } from "../../shared/soTu.js";
 import { ngayCong } from "../../shared/sm2.js";
+import { khoaViTri, phanMoTuSach } from "../../shared/sachGiaoTrinh.js";
 
 const LuyenBoThe = React.lazy(() => import("../student/LuyenBoThe.jsx"));
 
@@ -42,7 +43,6 @@ const LuyenBoThe = React.lazy(() => import("../student/LuyenBoThe.jsx"));
 /* Vị trí đang xem nhớ riêng từng trình độ, không lẫn A1 với A2. */
 /* Trình độ nền của mỗi giáo trình: bài xếp lớp có 12 câu nền, thiếu thì gợi ý ôn lại trình độ này. */
 const CAP_NEN = { A2: "A1", B1: "A2" };
-const khoaViTri = (cap) => `mcf-gt-${cap.toLowerCase()}`;
 /* 19/12: nút « Bài tiếp theo » ở màn kết quả của bài tập cuối trong một bài học. Giáo trình mở lại ở phần
    sau của cùng chủ đề (tính lúc dựng, khi đã có điểm mới), không phải ở bản đồ. Xoá vị trí cuộn cũ để
    PracticeHub không kéo trang về chỗ của bài vừa xong. */
@@ -1438,6 +1438,7 @@ export default function GiaoTrinhA1({ gt = GIAO_TRINH_A1, ...p }) {
 
 function ManGiaoTrinh({ gt, exercises, hist, biKhoa, laVip, onMoBai, duLieu, kiemTraThi, onMoCap = null, onOnKyNang = null }) {
   const moHet = useMoHet();
+  const [moSach] = useState(phanMoTuSach);
   const [du, setDu] = useState(duLieu || null);
   const [loiDoc, setLoiDoc] = useState(null);
   const [dangLuu, setDangLuu] = useState(false);
@@ -1463,8 +1464,8 @@ function ManGiaoTrinh({ gt, exercises, hist, biKhoa, laVip, onMoBai, duLieu, kie
   }, [duLieu, gt.cap]);
 
   const doiTuong = du?.hocVien?.doi_tuong || null;
-  const r = useMemo(() => (du && doiTuong ? tienTrinhGiaoTrinh(gt, { exercises, hist, daDoc: du.daDoc, doiTuong, batDauTu: du.hocVien?.bat_dau_tu, kiemTraThi, biKhoa, laVip, moHet }) : null),
-    [gt, exercises, hist, du, doiTuong, kiemTraThi, biKhoa, laVip, moHet]);
+  const r = useMemo(() => (du && doiTuong ? tienTrinhGiaoTrinh(gt, { exercises, hist, daDoc: du.daDoc, doiTuong, batDauTu: du.hocVien?.bat_dau_tu, kiemTraThi, biKhoa, laVip, moHet, moSach }) : null),
+    [gt, exercises, hist, du, doiTuong, kiemTraThi, biKhoa, laVip, moHet, moSach]);
 
   /* Gợi ý kỹ năng của Khối B: điểm Viết đọc riêng, chỉ khi mở trang khối. null = đang đọc, chưa hiện gì. */
   const [diemViet, setDiemViet] = useState(duLieu ? duLieu.diemViet || {} : null);
@@ -1567,7 +1568,7 @@ function ManGiaoTrinh({ gt, exercises, hist, biKhoa, laVip, onMoBai, duLieu, kie
 
   /* Vị trí cũ còn trỏ vào « Tự đánh giá », « Phiếu tổng kết » như một bài: mở trang chủ đề kèm đúng hộp đó. */
   const oCu = viTri.trang === "bai" ? r.timBai(viTri.ma) : null, congCu = oCu?.noi.phan === "tienIch" && moDuoc(oCu) ? oCu : null;
-  const maCd = ["chuDe", "the"].includes(viTri.trang) ? viTri.ma : congCu?.noi.chuDe;
+  const maCd = ["chuDe", "the"].includes(viTri.trang) ? viTri.ma : congCu?.noi.chuDe ?? (viTri.trang === "bai" && !oCu ? viTri.tu : undefined);
   let noiDung;
   if (viTri.trang === "the" && timChuDe(viTri.ma) && theDaHoc(timChuDe(viTri.ma), doiTuong).length) {
     noiDung = <TrangThe key={`${viTri.ma}:${doiTuong}`} x={timChuDe(viTri.ma)} doiTuong={doiTuong} mau={!!duLieu} onBack={() => di({ trang: "chuDe", ma: viTri.ma })} />;
@@ -1586,7 +1587,7 @@ function ManGiaoTrinh({ gt, exercises, hist, biKhoa, laVip, onMoBai, duLieu, kie
     const onLai = iChang >= 0 ? r.chang[iChang].chuDe : o.bai.ma.endsWith("-on-lai") ? dsChuDe.slice(0, dsChuDe.findIndex((x) => x.cd.ma === o.noi.chuDe)) : [];
     noiDung = moDuoc(o) || o.tt === "sapCo"
       ? <TrangBai o={o} onLai={onLai} soChang={iChang + 1} onMoChuDe={moChuDe} luyenThem={luyenThem} onMoLuyenThem={(ex) => onMoBai?.(ex, o.bai.ma, luyenThem.baiTap.map((e) => e.id))} hist={hist} du={du} doiTuong={doiTuong} chuDe={o.noi.chuDe ? timChuDe(o.noi.chuDe) : null} luu={!duLieu} onBack={ve} onMoBai={(ex) => onMoBai?.(ex, o.bai.ma, o.baiTap.map((e) => e.id))} onDaDoc={daDoc} onLuuTuDanhGia={luuTdg}
-          onTiep={() => { const sau = baiKeSau(tienTrinhGiaoTrinh(gt, { exercises, hist, daDoc: new Set([...du.daDoc, o.bai.ma]), doiTuong, batDauTu: du.hocVien?.bat_dau_tu, kiemTraThi, biKhoa, laVip, moHet }), o.bai.ma); di(sau ? { trang: "bai", ma: sau.bai.ma, tu: sau.noi.chuDe || null } : o.noi.khoi ? { trang: "khoi", ma: o.noi.khoi } : { trang: "banDo" }); }} />
+          onTiep={() => { const sau = baiKeSau(tienTrinhGiaoTrinh(gt, { exercises, hist, daDoc: new Set([...du.daDoc, o.bai.ma]), doiTuong, batDauTu: du.hocVien?.bat_dau_tu, kiemTraThi, biKhoa, laVip, moHet, moSach }), o.bai.ma); di(sau ? { trang: "bai", ma: sau.bai.ma, tu: sau.noi.chuDe || null } : o.noi.khoi ? { trang: "khoi", ma: o.noi.khoi } : { trang: "banDo" }); }} />
       : <BanDo {...propBanDo} />;
   } else {
     noiDung = <BanDo {...propBanDo} />;
