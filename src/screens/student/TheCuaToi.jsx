@@ -5,6 +5,7 @@ import { Plus, Search, Volume2, Pencil, Trash2, Check, X, Eye, EyeOff, Layers, C
 import { tr } from "../../shared/i18n.jsx";
 import { Leon } from "../../shared/leon.jsx";
 import { phat } from "../../shared/amThanh.js";
+import { docCau } from "../../shared/docCau.jsx";
 import { MAU_BO, MUC_BO } from "../../shared/mauBo.js";
 
 /* Tab « Flashcard » của Học tập: thẻ của CHÍNH học sinh (bảng so_tu, RLS chỉ chủ dòng).
@@ -44,14 +45,6 @@ const NUT_CHINH = "inline-flex cursor-pointer items-center justify-center gap-2 
 const NUT_PHU = "inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-2xl border border-solid border-line bg-surface px-4 py-2.5 font-sans text-sm font-bold text-ink outline-none transition-colors hover:bg-surface2 focus-visible:ring-4 focus-visible:ring-primary/40";
 const ngayNgan = (d) => String(d).split("-").reverse().slice(0, 2).join("/");
 
-const doc = (chu) => {
-  try {
-    const s = window.speechSynthesis; if (!s) return;
-    s.cancel();
-    const u = new window.SpeechSynthesisUtterance(chu); u.lang = "fr-FR"; u.rate = 0.9;
-    s.speak(u);
-  } catch { /* máy không có giọng đọc thì thôi */ }
-};
 const nho = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { /* bỏ qua */ } return null; };
 
 const O_CHON = "min-w-0 max-w-[13rem] cursor-pointer truncate rounded-2xl border border-solid border-line bg-surface px-3 py-2.5 font-sans text-sm font-bold text-ink outline-none focus:border-primary max-sm:order-1 max-sm:max-w-none max-sm:flex-1 max-sm:basis-[45%]";
@@ -165,7 +158,7 @@ function MotThe({ x, i, che, nhom, onSua, onXoa }) {
       <div className="relative flex min-h-[11.5rem] flex-1 flex-col rounded-3xl p-4 text-center shadow-[0_10px_22px_rgba(27,32,51,0.16)] max-sm:min-h-[10.5rem] max-sm:p-3" style={{ background: nen }}>
         <div className="flex items-center justify-between gap-2">
           <span className="rounded-full px-2.5 py-1 text-xs font-extrabold text-white" style={{ background: dam }}>{ds[tt]}</span>
-          <button type="button" onClick={() => doc(x.matTruoc)} title={tr("Nghe", "Écouter", "Listen")} aria-label={tr("Nghe từ này", "Écouter ce mot", "Listen to this word")} className={nutNho}><Volume2 size={16} /></button>
+          <button type="button" onClick={() => docCau(x.matTruoc, { bam: true })} title={tr("Nghe", "Écouter", "Listen")} aria-label={tr("Nghe từ này", "Écouter ce mot", "Listen to this word")} className={nutNho}><Volume2 size={16} /></button>
         </div>
         <div className="my-auto py-3">
           <p lang="fr" className={`m-0 break-words font-extrabold leading-tight tracking-tight [hyphens:auto] [text-wrap:balance] ${chu.length > 40 || dai > 18 ? "text-base max-sm:text-sm" : chu.length > 18 || dai > 11 ? "text-lg max-sm:text-[15px]" : "text-xl max-sm:text-lg"}`}>{x.matTruoc}</p>

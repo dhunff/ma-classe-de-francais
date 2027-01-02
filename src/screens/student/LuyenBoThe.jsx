@@ -282,7 +282,7 @@ export default function LuyenBoThe({ bo, onThoat, theMau, nguon, dsBo, onDoiBo }
     if (moi.tron) setHang((h) => tron(h));
     if ("truoc" in moi || moi.tron) setLat(false);
   };
-  const doc = (chu) => docGiong(chu, tc.giong);
+  const doc = (chu, bam = false) => docGiong(chu, tc.giong, { bam });
 
   useEffect(() => {
     const s = window.speechSynthesis; if (!s?.addEventListener) return undefined;
@@ -533,7 +533,7 @@ export default function LuyenBoThe({ bo, onThoat, theMau, nguon, dsBo, onDoiBo }
                         <motion.div key={ra.n + ":" + idThe} custom={ra} variants={giam ? MO_DAN : DOI_THE} initial="vao" animate="dung" exit="ra" className="absolute inset-0">
                           <TheLat3D nen={nen} hinh={bo?.soTu ? null : hinhBo(bo ?? {})} daLat={lat} onLat={latThe}
                             truoc={viMat(the, tc.truoc)} sau={viMat(the, tc.truoc === "fr" ? "vi" : "fr", true)} viDu={tc.viDu ? the.viDu : null}
-                            onNghe={tc.truoc === "fr" || lat ? () => doc(the.matTruoc) : undefined} />
+                            onNghe={tc.truoc === "fr" || lat ? () => doc(the.matTruoc, true) : undefined} />
                           <DauCham />
                         </motion.div>
                       </AnimatePresence>

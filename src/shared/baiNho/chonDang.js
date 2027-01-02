@@ -11,7 +11,8 @@ import { chuGhep } from "./phanTichBang.js";
  * micro và đã đăng nhập, không nằm trong danh sách này. Dạng nào thiếu dữ liệu thì không xuất hiện.
  *
  * Từ sai ở một dạng được hỏi lại ở cuối lượt bằng dạng KHÁC (`lapHoiLai`); « doc » (đọc tiếng Pháp,
- * chọn nghĩa) chỉ dùng để hỏi lại, làm đường lùi khi từ đã sai ở mọi dạng khác. */
+ * chọn nghĩa) dùng để hỏi lại, làm đường lùi khi từ đã sai ở mọi dạng khác, và thế chỗ « nghe » khi máy
+ * không có giọng Pháp (`coNghe` false, 02/01/2027). */
 
 export const khoa = (t) => `${t.phap}\u0001${t.nghia}`;
 const tronVoi = (a, r) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
@@ -24,7 +25,7 @@ const duoc = {
 export const dangDuocCho = (dang, t) => (duoc[dang] ? duoc[dang](t) : false);
 
 /* Số mục tối đa mỗi dạng (nối và xếp cần nhìn cả bảng một lúc nên giới hạn 6 thẻ mỗi bên). */
-const TOI_DA = { noi: 6, lat: 8, xep: 6, nghe: 4, dien: 3, ghep: 3, go: 3 };
+const TOI_DA = { noi: 6, lat: 8, xep: 6, nghe: 4, doc: 4, dien: 3, ghep: 3, go: 3 };
 
 /* Thẻ cho « Xếp vào nhóm » khi bảng có hai cột tiếng Pháp: mỗi từ thành một thẻ, là ô của một trong
    hai cột (ngẫu nhiên), ô đích là tên cột. Giữ phap/nghia gốc để khoa() trỏ đúng từ. */
@@ -32,7 +33,7 @@ function theHaiCot(ds, xep, r) {
   return ds.map((t) => (r() < 0.5 ? { ...t, loai: xep.o[0], the: t.phap } : { ...t, loai: xep.o[1], the: t.nghia }));
 }
 
-export function lapLuot(nhom, { xep = null, lan = 0, rand = Math.random } = {}) {
+export function lapLuot(nhom, { xep = null, lan = 0, rand = Math.random, coNghe = true } = {}) {
   const r = rand;
   const coXepHaiCot = xep?.kieu === "haiCot" && nhom.length >= 3;
   const dsXep = coXepHaiCot ? nhom : nhom.filter((t) => t.loai);
@@ -41,7 +42,7 @@ export function lapLuot(nhom, { xep = null, lan = 0, rand = Math.random } = {}) 
   const coGhep = nhom.some(ghepDuoc);
 
   const bac1 = lan % 2 === 0 ? ["noi", "lat"] : ["lat", "noi"];
-  const bac2Co = ["nghe", coXep && "xep", coDien && "dien"].filter(Boolean);
+  const bac2Co = [coNghe ? "nghe" : "doc", coXep && "xep", coDien && "dien"].filter(Boolean);
   // Lượt sau xoay sang cặp khác (ba dạng thì có ba cặp), rồi xáo thứ tự trong cặp.
   let bac2 = bac2Co;
   if (bac2Co.length === 3) bac2 = [[0, 1], [1, 2], [0, 2]][lan % 3].map((i) => bac2Co[i]);
@@ -72,10 +73,10 @@ export function lapLuot(nhom, { xep = null, lan = 0, rand = Math.random } = {}) 
 
 /* Hỏi lại cuối lượt. `sai` = Map khoa → { t, dang: Set }. Mỗi từ một dạng chưa sai ở đó, gom theo dạng. */
 const DANG_HOI_LAI = ["ghep", "go", "nghe", "dien", "doc"];
-export function lapHoiLai(sai, { rand = Math.random } = {}) {
+export function lapHoiLai(sai, { rand = Math.random, coNghe = true } = {}) {
   const theoDang = new Map();
   for (const { t, dang } of sai.values()) {
-    const ung = DANG_HOI_LAI.filter((d) => !dang.has(d) && dangDuocCho(d, t));
+    const ung = DANG_HOI_LAI.filter((d) => !dang.has(d) && (d !== "nghe" || coNghe) && dangDuocCho(d, t));
     // Ưu tiên dạng tự nhớ (ghép, gõ) rồi mới tới dạng chọn; trong cùng bậc thì ngẫu nhiên.
     const tuNho = tronVoi(ung.filter((d) => d === "ghep" || d === "go"), rand);
     const d = tuNho[0] || tronVoi(ung, rand)[0] || "doc";

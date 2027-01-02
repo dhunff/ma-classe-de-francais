@@ -2,39 +2,13 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Volume2, RotateCcw } from "lucide-react";
 import { tr } from "../../../shared/i18n.jsx";
 import { phat } from "../../../shared/amThanh.js";
+import { docVaCho, dungDoc } from "../../../shared/docCau.jsx";
 import { dungThuTu } from "./dangCau.js";
-
-const giongPhap = () => { try { return window.speechSynthesis?.getVoices().find((v) => /^fr/i.test(v.lang)) ?? null; } catch { return null; } };
-
-/* Danh sách giọng của trình duyệt nạp muộn, nên phải nghe thêm sự kiện voiceschanged. */
-export function useCoGiongPhap() {
-  const [co, setCo] = useState(() => !!giongPhap());
-  useEffect(() => {
-    const s = window.speechSynthesis;
-    if (!s?.addEventListener) return undefined;
-    const xem = () => setCo(!!giongPhap());
-    xem();
-    s.addEventListener("voiceschanged", xem);
-    return () => s.removeEventListener("voiceschanged", xem);
-  }, []);
-  return co;
-}
 
 /* Nút nghe câu tiếng Pháp: tự đọc một lần khi hiện ra, bấm để nghe lại. Trả lời xong thì hiện chữ. */
 export function NutNghe({ loi, toc = 1, daTra }) {
-  const doc = useCallback(() => {
-    const s = window.speechSynthesis;
-    if (!s) return;
-    try {
-      s.cancel();
-      const u = new window.SpeechSynthesisUtterance(loi);
-      u.lang = "fr-FR"; u.rate = 0.9 * toc;
-      const g = giongPhap();
-      if (g) u.voice = g;
-      s.speak(u);
-    } catch { /* không đọc được thì vẫn còn nút nghe lại, câu hỏi không vỡ */ }
-  }, [loi, toc]);
-  useEffect(() => { doc(); return () => window.speechSynthesis?.cancel(); }, [doc]);
+  const doc = useCallback((e) => { docVaCho(loi, 0.9 * toc, { bam: !!e }); }, [loi, toc]);
+  useEffect(() => { doc(); return dungDoc; }, [doc]);
   return (
     <div className="mt-3 grid justify-items-center gap-2">
       <button type="button" onClick={doc} className="flex cursor-pointer items-center gap-2 rounded-full border-0 bg-amber-400 px-5 py-2.5 font-sans text-sm font-extrabold text-[#140b33]"><Volume2 size={18} className="mcf-lua-nhun" />{tr("Nghe lại", "Réécouter", "Listen again")}</button>

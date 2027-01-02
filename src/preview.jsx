@@ -768,6 +768,7 @@ import { BangKetLuan } from "./screens/exam/KetQuaVisual.jsx";
 import PaymentModal from "./screens/student/PaymentModal.jsx";
 import SanhThi from "./screens/exam/SanhThi.jsx";
 import HoiLeon from "./shared/HoiLeon.jsx";
+import NhacGiongPhap from "./shared/NhacGiongPhap.jsx";
 import { goiVip } from "./shared/vip.js";
 import MungChuoi from "./screens/dashboard/MungChuoi.jsx";
 import MungHoanThanh from "./screens/practice/MungHoanThanh.jsx";
@@ -2523,5 +2524,5 @@ function ThongBaoThu() {
 }
 
 ReactDOM.createRoot(document.getElementById("root")).render(
-  <React.StrictMode><Preview /></React.StrictMode>,
+  <React.StrictMode><Preview /><NhacGiongPhap /></React.StrictMode>,
 );

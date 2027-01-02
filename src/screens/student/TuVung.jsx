@@ -8,6 +8,7 @@ import { Leon } from "../../shared/leon.jsx";
 import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
 import { ChanThe, HinhChim, THE_BAM } from "../../shared/TheNoiDung.jsx";
 import { phat } from "../../shared/amThanh.js";
+import { docCau } from "../../shared/docCau.jsx";
 import HocTapTab from "./HocTapTab.jsx";
 import ThanhTrinhDo from "../../shared/ThanhTrinhDo.jsx";
 import { HinhTu } from "./hinhTuVung.jsx";
@@ -29,7 +30,7 @@ import { CHU_DE_TU_VUNG, CAP_TU_VUNG, timChuDe, taoBaiTap, maoTu, boMaoTu, giong
  *
  * Kết quả lưu ở bai_hoc_ket_qua (mã « tv-… ») qua RPC ghi_bai_hoc, chung với Học ngữ pháp, nên
  * không cần migration. Chưa đăng nhập hay lỗi mạng: vẫn học được, chỉ không lưu.
- * Nghe: giọng đọc của TRÌNH DUYỆT (speechSynthesis, fr-FR); không có giọng Pháp thì nút loa tự ẩn.
+ * Nghe: giọng đọc của TRÌNH DUYỆT (speechSynthesis, fr-FR); không có giọng Pháp thì bấm loa hiện lời nhắc (giongMay.js).
  * Nói theo (11/11): dưới thẻ học, nói TỪ rồi CÂU VÍ DỤ (noiTuVung.jsx); đạt hoặc bỏ qua cả hai thì
  * từ mới tính là đã học. Không có bộ nhận giọng hay đã bấm « Không tiện nói » thì mở là tính.
  * `thu`: { ketQua } cho /preview.html (không gọi mạng). */
@@ -95,20 +96,9 @@ const MO_TA_CAP = () => ({
 const mauCua = (ma) => MAU[ma] ?? ["from-blue-500 to-indigo-600", "bg-primary-soft text-primary"];
 
 /* ── Nghe ── */
-const coGiongDoc = () => typeof window !== "undefined" && "speechSynthesis" in window && typeof window.SpeechSynthesisUtterance === "function";
-function docTo(cau) {
-  if (!coGiongDoc()) return;
-  try {
-    const u = new window.SpeechSynthesisUtterance(cau);
-    u.lang = "fr-FR"; u.rate = 0.9;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(u);
-  } catch { /* bỏ qua */ }
-}
 function NutNghe({ cau, to = false }) {
-  if (!coGiongDoc()) return null;
   return (
-    <motion.button type="button" whileTap={{ scale: 0.88 }} onClick={(e) => { e.stopPropagation(); docTo(cau); }}
+    <motion.button type="button" whileTap={{ scale: 0.88 }} onClick={(e) => { e.stopPropagation(); docCau(cau, { bam: true }); }}
       aria-label={tr("Nghe", "Écouter", "Listen")} title={tr("Nghe", "Écouter", "Listen")}
       className={`inline-grid shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-primary-soft text-primary hover:bg-primary hover:text-on-primary ${to ? "h-11 w-11" : "h-8 w-8"}`}>
       <Volume2 size={to ? 19 : 15} />
@@ -310,7 +300,7 @@ function GhepCap({ chuDe, onTiep }) {
   useEffect(() => { setChonHinh(null); setXong([]); setSai(null); }, [luot]);
   const bamChu = (t) => {
     if (!chonHinh || xong.includes(t.fr)) return;
-    if (t.fr === chonHinh) { phat("dung"); docTo(t.fr); setXong((x) => [...x, t.fr]); setChonHinh(null); }
+    if (t.fr === chonHinh) { phat("dung"); docCau(t.fr); setXong((x) => [...x, t.fr]); setChonHinh(null); }
     else { phat("sai"); setSai(t.fr); setTimeout(() => setSai(null), 450); }
   };
   const het = xong.length === hinh.length;
@@ -403,9 +393,9 @@ function LuyenTap({ chuDe, onXong }) {
   const daTraLoi = chon !== null;
   const ma = chuDe.ma;
 
-  useEffect(() => { if (c?.loai === "hinh") docTo(c.tu.fr); if (c?.loai === "go") oGo.current?.focus(); }, [c]);
+  useEffect(() => { if (c?.loai === "hinh") docCau(c.tu.fr); if (c?.loai === "go") oGo.current?.focus(); }, [c]);
 
-  const cham = (ok) => { phat(ok ? "dung" : "sai"); if (ok) setDung((d) => d + 1); if (c.loai !== "hinh") docTo(c.tu.fr); };
+  const cham = (ok) => { phat(ok ? "dung" : "sai"); if (ok) setDung((d) => d + 1); if (c.loai !== "hinh") docCau(c.tu.fr); };
   const chonPa = (k) => { if (daTraLoi) return; setChon(k); cham(k === c.dap); };
   const nopGo = (e) => { e.preventDefault(); if (daTraLoi || !go.trim()) return; const ok = goDung(go, c.tu); setChon(ok); cham(ok); };
   const tiep = () => {

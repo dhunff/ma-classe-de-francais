@@ -134,7 +134,7 @@ function tachQuyTac(li) {
 
 function ViDuNghe({ cau }) {
   return (
-    <button type="button" onClick={() => docCau(cau)} lang="fr"
+    <button type="button" onClick={() => docCau(cau, { bam: true })} lang="fr"
       className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-solid border-primary/25 bg-surface px-2.5 py-0.5 align-middle font-sans text-xs font-bold text-primary transition-colors hover:border-primary hover:bg-primary-soft">
       <Volume2 size={11} /> {cau}
     </button>
@@ -179,14 +179,14 @@ function SoDienThoai({ so, doc }) {
     <div className="mt-2.5">
       <div className="flex flex-wrap items-stretch gap-1.5">
         {cap.map((c, k) => (
-          <button key={k} type="button" onClick={() => docCau(khop ? loi[k] : c)}
+          <button key={k} type="button" onClick={() => docCau(khop ? loi[k] : c, { bam: true })}
             className="flex min-w-[4.2rem] cursor-pointer flex-col items-center gap-0.5 rounded-xl border border-solid border-line bg-surface px-2 py-1.5 font-sans transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-primary active:scale-[0.97]">
             <span className="text-lg font-black tabular-nums leading-none text-ink">{c}</span>
             {khop && <span lang="fr" className="text-[11px] font-bold leading-tight text-primary">{loi[k]}</span>}
           </button>
         ))}
       </div>
-      <button type="button" onClick={() => docCau(doc)}
+      <button type="button" onClick={() => docCau(doc, { bam: true })}
         className="mt-1.5 inline-flex cursor-pointer items-center gap-1 rounded-full border-0 bg-transparent p-0 font-sans text-xs font-bold text-primary hover:underline">
         <Volume2 size={12} /> {tr("Nghe cả số", "Écouter le numéro", "Play the number")}
       </button>

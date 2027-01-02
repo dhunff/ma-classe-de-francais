@@ -49,15 +49,15 @@ export const doc64 = (blob) => new Promise((ok) => { const r = new FileReader();
 
 const dung = (ref) => { const a = ref.current; ref.current = null; try { a?.pause(); } catch { /* */ } a?.boUrl?.(); dungDoc(); };
 /* Tệp tiếng không có hoặc không phát được thì đọc bằng giọng Pháp của máy; trình duyệt chặn tự phát thì chờ bấm loa. */
-function phat({ audio, chu }, ref) {
+function phat({ audio, chu }, ref, bam = false) {
   dung(ref);
   let t;
   try { t = audio ? tiengTuB64(audio) : null; } catch { t = null; }
-  if (!t) { docVaCho(chu); return; }
+  if (!t) { docVaCho(chu, 0.9, { bam }); return; }
   const a = new Audio(t.url);
   a.boUrl = t.bo;
   ref.current = a;
-  const hong = () => { if (ref.current === a) { dung(ref); docVaCho(chu); } };
+  const hong = () => { if (ref.current === a) { dung(ref); docVaCho(chu, 0.9, { bam }); } };
   a.onerror = hong;
   a.onended = () => { if (ref.current === a) dung(ref); };
   a.play().catch((e) => { if (e?.name !== "NotAllowedError") hong(); });
@@ -194,7 +194,7 @@ export default function DoiDapGiamKhao({ ex, mau = "var(--mcf-primary)", api = g
             {l.ai === "gk" ? (
               <div className="flex items-start gap-2">
                 {l.audio && (
-                  <button type="button" onClick={() => phat(l, amRef)} aria-label={tr("Nghe lại", "Réécouter", "Listen again")}
+                  <button type="button" onClick={() => phat(l, amRef, true)} aria-label={tr("Nghe lại", "Réécouter", "Listen again")}
                     className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full border-0 text-white" style={{ background: mau }}>
                     <Volume2 size={15} aria-hidden />
                   </button>

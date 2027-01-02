@@ -83,6 +83,7 @@ import CalendarView from './screens/calendar/CalendarView.jsx'
 import LoginSplit from './screens/LoginSplit.jsx'
 import SetNewPassword from './screens/auth/SetNewPassword.jsx'
 import HoiLeon from './shared/HoiLeon.jsx'
+import NhacGiongPhap from './shared/NhacGiongPhap.jsx'
 import BangDauPhap from './shared/BangDauPhap.jsx'
 import HoanThienHoSo from './shared/HoanThienHoSo.jsx'
 import { LeonChucMung } from './shared/leon.jsx'
@@ -567,6 +568,7 @@ function AppInner() {
           {session?.role === "eleve" && <HoiLeon />}
           {session?.role === "eleve" && session.vaiThat === "eleve" && <HoanThienHoSo key={session.name} />}
           <BangDauPhap />
+          <NhacGiongPhap />
           {gate && (
             <LoginGate
               accounts={accounts}

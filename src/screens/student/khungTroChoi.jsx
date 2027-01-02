@@ -329,7 +329,7 @@ function CanOnLai({ sai, dungHet, saiHet, tuVung, tenTro }) {
         {(het ? sai : sai.slice(0, SO_DONG)).map((s) => (
           <li key={s.fr} className="flex items-start gap-3 border-0 border-t border-solid border-line py-2.5">
             {s.nghe === false ? <span className="w-10 shrink-0" /> : (
-              <button type="button" onClick={() => (s.url ? phatUrl(s.url) : docCau(s.fr))} aria-label={tr(`Nghe: ${s.fr}`, `Écouter : ${s.fr}`, `Listen: ${s.fr}`)} className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-primary-soft p-0 text-primary"><Volume2 size={17} /></button>
+              <button type="button" onClick={() => (s.url ? phatUrl(s.url) : docCau(s.fr, { bam: true }))} aria-label={tr(`Nghe: ${s.fr}`, `Écouter : ${s.fr}`, `Listen: ${s.fr}`)} className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-primary-soft p-0 text-primary"><Volume2 size={17} /></button>
             )}
             <div className="min-w-0 flex-1">
               <p lang={s.nghe === false ? undefined : "fr"} className="m-0 text-base font-bold text-ink">{s.fr}</p>

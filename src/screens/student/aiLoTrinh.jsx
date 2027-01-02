@@ -68,8 +68,8 @@ function NgheLoa(p) {
   const { cau, tra } = p;
   const [chu, setChu] = useState(false);
   const [lan, setLan] = useState(0);
-  const nghe = () => { docCau(cau.x.matTruoc); setLan((n) => n + 1); };
-  useEffect(() => { haNhac(true); const h = setTimeout(nghe, 450); return () => { clearTimeout(h); haNhac(false); }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const nghe = (e) => { docCau(cau.x.matTruoc, { bam: !!e }); setLan((n) => n + 1); };
+  useEffect(() => { haNhac(true); const h = setTimeout(() => nghe(), 450); return () => { clearTimeout(h); haNhac(false); }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <ChonMot {...p} lang="vi">
       <BangGa>

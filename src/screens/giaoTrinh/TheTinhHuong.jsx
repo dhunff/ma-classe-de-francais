@@ -44,7 +44,7 @@ function Canh({ c, luaChon, i }) {
             const laSai = chon === l && l !== c.dapAn;
             return (
               <button key={l} type="button" lang="fr" aria-pressed={chon === l}
-                onClick={() => { if (!xong) { setChon(l); docCau(l); } }}
+                onClick={() => { if (!xong) { setChon(l); docCau(l, { bam: true }); } }}
                 className={(xong ? "cursor-default " : "cursor-pointer ") + "inline-flex items-center gap-1 rounded-full border border-solid px-3 py-1 font-sans text-[13px] font-bold transition-colors duration-200 "
                   + (laDung ? "border-ok bg-ok-soft text-ink" : laSai ? "border-danger bg-danger-soft text-ink" : "border-line bg-bg text-ink hover:border-primary")}>
                 {laDung && <Check size={13} className="text-ok" />}{laSai && <X size={13} className="text-danger" />}{l}
@@ -61,7 +61,7 @@ function Canh({ c, luaChon, i }) {
           <div className={"rounded-xl px-3 py-2 text-[13px] leading-relaxed text-ink " + (chon == null || dung ? "bg-ok-soft" : "bg-warn-soft")}>
             <p className="m-0 mb-1 flex flex-wrap items-center gap-2 font-bold">
               {chon == null ? tr("Đáp án", "Réponse", "Answer") : dung ? tr("Chính xác!", "Bravo !", "Correct!") : tr("Chưa đúng, đáp án là", "Pas tout à fait, la réponse est", "Not quite, the answer is")}
-              <button type="button" onClick={() => docCau(c.dapAn)} title={tr("Nghe", "Écouter", "Listen")} lang="fr"
+              <button type="button" onClick={() => docCau(c.dapAn, { bam: true })} title={tr("Nghe", "Écouter", "Listen")} lang="fr"
                 className="inline-flex cursor-pointer items-center gap-1 rounded-full border-0 bg-surface px-2 py-0.5 font-sans text-[13px] font-extrabold text-primary hover:bg-primary-soft">
                 <Volume2 size={12} /> {c.dapAn}
               </button>

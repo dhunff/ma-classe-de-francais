@@ -103,9 +103,9 @@ export function BangNguPhap({ k, toMau = true }) {
     setChay(ca);
     for (const [i, j, cau] of ds) {
       setDang(`${i}:${j}`);
-      await docVaCho(cau);
+      const doc = await docVaCho(cau, 0.9, { bam: true });
       if (luot.current !== toi) return;
-      if (ca) await new Promise((r) => setTimeout(r, 450));
+      if (ca && doc) await new Promise((r) => setTimeout(r, 450));
       if (luot.current !== toi) return;
     }
     setChay(false); setDang(null);

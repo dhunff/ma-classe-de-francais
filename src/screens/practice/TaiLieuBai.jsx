@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Volume2, BookMarked, Check, ChevronDown } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { themTu } from "../../shared/soTu.js";
+import { docCau } from "../../shared/docCau.jsx";
 
 /* Nội dung hai cửa sổ « Từ vựng » và « Giải thích và mẹo » của bài luyện tập
  * (làm lại 23/10, theo chủ dự án: trước là một khối chữ trơn, đơn điệu, khó đọc).
@@ -17,10 +18,6 @@ function tachTu(d) {
   const m = d.match(/^(.+?)\s*\(([^)]+)\)\s*:\s*(.+)$/) || d.match(/^(.+?)\s+:\s+(.+)$/);
   if (!m) return null;
   return m.length === 4 ? { fr: m[1], loai: m[2], vi: m[3] } : { fr: m[1], loai: "", vi: m[2] };
-}
-
-function docTo(chu) {
-  try { const s = window.speechSynthesis; if (!s) return; s.cancel(); const u = new window.SpeechSynthesisUtterance(chu); u.lang = "fr-FR"; u.rate = 0.9; s.speak(u); } catch { /* không hỗ trợ */ }
 }
 
 function nhanLoai(loai) {
@@ -50,7 +47,7 @@ export function TuVungBai({ noiDung, ex }) {
                 <span className="break-words">{t.vi}</span>
               </p>
             </div>
-            <button type="button" onClick={() => docTo(t.fr)} title={tr("Nghe đọc", "Écouter", "Listen")}
+            <button type="button" onClick={() => docCau(t.fr, { bam: true })} title={tr("Nghe đọc", "Écouter", "Listen")}
               className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-surface2 text-soft hover:text-primary"><Volume2 size={15} /></button>
             <button type="button" title={daGhi[i] ? tr("Đã ghi vào sổ từ", "Ajouté au carnet", "Added") : tr("Ghi vào sổ từ", "Ajouter au carnet", "Add to word list")}
               onClick={async () => { if (daGhi[i]) return; if (await themTu({ exerciseId: ex.id, tenBai: ex.title, tu: t.fr, nghia: t.vi })) setDaGhi((x) => ({ ...x, [i]: true })); }}

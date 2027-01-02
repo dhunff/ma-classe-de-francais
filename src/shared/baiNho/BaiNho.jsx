@@ -4,7 +4,7 @@ import { ArrowRight, RotateCcw, Trophy, X } from "lucide-react";
 import { supabase } from "../../storageShim.js";
 import { tr } from "../i18n.jsx";
 import { baoXpDoi } from "../xp.js";
-import { NutNghe } from "../docCau.jsx";
+import { NutNghe, docDuoc } from "../docCau.jsx";
 import { OMau, MAU_O, THE_NEN } from "../TheNoiDung.jsx";
 import { NutChinh, NutPhu } from "./chung.jsx";
 import { lapLuot, lapHoiLai, khoa, tron } from "./chonDang.js";
@@ -85,7 +85,7 @@ export default function BaiNho({ nhom: nhomVao, tatCa: tatCaVao, nhanCot = { laN
   const [xp, setXp] = useState(0);
   const [coNoi, setCoNoi] = useState(false);
   const tatCaDu = tatCa?.length ? tatCa : nhom;
-  const ke = useMemo(() => lapLuot(nhom, { xep, lan }).filter((h) => h.tu.length), [lan]); // eslint-disable-line react-hooks/exhaustive-deps
+  const ke = useMemo(() => lapLuot(nhom, { xep, lan, coNghe: nhom.every((t) => docDuoc(t.am)) }).filter((h) => h.tu.length), [lan]); // eslint-disable-line react-hooks/exhaustive-deps
   const tuNoi = useMemo(() => tron(nhom).sort((a, b) => (chuGhep(a) ? 0 : 1) - (chuGhep(b) ? 0 : 1)).slice(0, 2), [lan]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* « Nói theo » chỉ khi đã đăng nhập và có bộ nhận giọng; chốt trước khi tới cuối phần chính để
@@ -122,7 +122,7 @@ export default function BaiNho({ nhom: nhomVao, tatCa: tatCaVao, nhanCot = { laN
     }
     setSai(moi);
     const sau = idx + 1;
-    if (!hoiLai && sau >= chinh.length) setHoiLai(lapHoiLai(moi));
+    if (!hoiLai && sau >= chinh.length) setHoiLai(lapHoiLai(moi, { coNghe: [...moi.values()].every((x) => docDuoc(x.t.am)) }));
     setIdx(sau);
   };
   const lamLai = () => { setLan((x) => x + 1); setIdx(0); setSai(new Map()); setHoiLai(null); setXp(0); };

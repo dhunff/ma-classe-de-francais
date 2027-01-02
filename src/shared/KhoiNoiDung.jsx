@@ -290,7 +290,7 @@ function BangTuongTac({ k, tuVung = false, anh = {} }) {
     for (const [i, j, cau] of dsDoc) {
       if (luot.current !== toi) return;
       setDang(`${i}:${j}`);
-      await docVaCho(cau);
+      if (!await docVaCho(cau, 0.9, { bam: true })) continue;   // máy không có giọng Pháp: chỉ đọc câu có tệp
       await new Promise((r) => setTimeout(r, 450));
     }
     if (luot.current === toi) { setChay(false); setDang(null); }
@@ -299,7 +299,7 @@ function BangTuongTac({ k, tuVung = false, anh = {} }) {
     luot.current++; setChay(false);
     setDang(`${i}:${j}`);
     const toi = luot.current;
-    docVaCho(cau).then(() => { if (luot.current === toi) setDang(null); });
+    docVaCho(cau, 0.9, { bam: true }).then(() => { if (luot.current === toi) setDang(null); });
   };
 
   return (

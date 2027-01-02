@@ -48,7 +48,7 @@ export default function NgheChon({ tu, nhom, tatCa, nhanCot, onXong, hoiLai, kie
       <KhungDe>
         {laNghe ? (
           <>
-            <button type="button" onClick={() => docCau(m.t.am)} aria-label={tr("Nghe lại", "Réécouter", "Listen again")}
+            <button type="button" onClick={() => docCau(m.t.am, { bam: true })} aria-label={tr("Nghe lại", "Réécouter", "Listen again")}
               className="grid h-16 w-16 cursor-pointer place-items-center rounded-full border-0 bg-primary text-on-primary shadow-lg ring-8 ring-primary/15 transition-transform hover:scale-105">
               <Volume2 size={28} />
             </button>

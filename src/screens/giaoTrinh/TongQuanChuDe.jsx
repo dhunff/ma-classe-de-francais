@@ -85,7 +85,7 @@ function TheMucTieu({ icon: Icon, tieuDe, muc, tien, kiem, nam, onLat, tre }) {
 export function NutDocFr({ chu }) {
   if (coTiengViet(chu)) return <span className="inline-flex items-center rounded-full border border-solid border-line bg-surface px-2.5 py-1 font-sans text-xs font-bold text-ink">{chu}</span>;
   return (
-    <button type="button" onClick={() => docCau(chu)} lang="fr" title={tr("Nghe", "Écouter", "Listen")}
+    <button type="button" onClick={() => docCau(chu, { bam: true })} lang="fr" title={tr("Nghe", "Écouter", "Listen")}
       className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-solid border-primary/25 bg-surface px-2.5 py-1 font-sans text-xs font-bold text-primary transition-all duration-200 hover:-translate-y-0.5 hover:border-primary hover:bg-primary-soft motion-reduce:transition-none motion-reduce:hover:translate-y-0">
       <Volume2 size={12} /> {chu}
     </button>
