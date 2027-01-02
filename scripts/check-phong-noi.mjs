@@ -1,6 +1,6 @@
 /* check:phongnoi (25/12): phòng thi Nói đúng quy chế từng kỳ thi.
  * Chạy thật máy trạng thái (mayThiNoi.js) trên đề mẫu, rồi canh các mối nối giữa màn thi, giám khảo AI và máy chấm. */
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { lapKeHoach, moMay, tiep, rutDe, chonDe, phanDaMo, deDaBoc, gianGio, conGiay } from "../src/screens/exam/mayThiNoi.js";
 import { QUY_CHE, xinNhacLai, luotTinh, deCuaPhan, khoaPhienThi, tachPhienThi, tomPhienThi, vanPhienThi, chuanBiNgoaiGio, xungHo, cauKet, duPhongCua, dungDuPhong, catTruocDuPhong, tenTepLuot, tepLuotHopLe, kichBan } from "../supabase/functions/_shared/phanThiNoi.js";
 import { loiNhacGiamKhao, loiPhongThi, boKhen } from "../supabase/functions/_shared/giamKhao.js";
@@ -84,7 +84,7 @@ const doc = (p) => readFileSync(p, "utf8");
 const man = doc("src/screens/exam/OralExamStageController.jsx"), de = doc("src/screens/exam/ExamMode.jsx"), gk = doc("supabase/functions/giam-khao/index.ts");
 ca("giấy nháp và vết bút giữ qua các chặng", /sessionStorage\.getItem\(khoaNhap/.test(man) && /\bben nhom html=\{de\.html\}/.test(man) && /nhapBenTrai && \(/.test(man));
 const ban = doc("src/screens/exam/BanGiamKhao.jsx");
-ca("phòng giám sát không hiện chữ, không nghe lại, không huỷ lượt", /\(\(!l\.audio && !coGiongPhap\(\)\) \|\| \(!giamSat && hienChu\)\)/.test(ban) && /const nhatKy = !giamSat && hienChu/.test(ban) && /\{!giamSat && loiGk && /.test(ban) && /if \(giamSat \|\| phaA/.test(ban) && /giamSat=\{cheDo === "cuc_cang"\}/.test(de));
+ca("phòng giám sát không hiện chữ, không nghe lại, không huỷ lượt", /\(\(\(!l\.audio \|\| tieng\.hong\) && !coGiongPhap\(\)\) \|\| \(!giamSat && hienChu\)\)/.test(ban) && /const nhatKy = !giamSat && hienChu/.test(ban) && /\{!giamSat && loiGk && /.test(ban) && /if \(giamSat \|\| phaA/.test(ban) && /giamSat=\{cheDo === "cuc_cang"\}/.test(de));
 ca("độc thoại không kết thúc vì chạm phím hay thả tay", /if \(!phaA\) gui\(\); return;/.test(ban) && /giu && !phaA/.test(ban) && /!phim\.current\.phaA/.test(ban));
 ca("giám khảo chỉ đáp khi thí sinh gửi hoặc chạm trần", (ban.match(/\bgui\(\)/g) ?? []).length === 5 && !/silence|VAD|im lặng/i.test(ban.replace(/\/\*[\s\S]*?\*\//g, "")));
 ca("gửi hỏng thì câu vừa nói đã nằm trong tệp, hỏi tiếp tại chỗ", /const tep = await bang\.catLuot/.test(ban) && /hoiTaiCho\(ds, than\.tiep \? null : \{ tep/.test(ban) && /than\?\.tiep === true/.test(gk));
@@ -147,6 +147,15 @@ ca("gợi ý chỉ nhận đoạn có thật, không tiếng Việt", (() => { c
   ca("số đo của máy vào bài chấm", /temps de parole du candidat 1 min 5 s[\s\S]*interventions 1 sur/.test(vanPhienThi("B1", [{ exercise_id: khoaPhienThi(U, 1), luot: [{ ai: "hs", chu: "A", words: [{ start: 0, end: 1 }, { start: 60, end: 65 }] }] }], undefined, true))); }
 ca("màn xem lại nối ở cả DELF và TCF", ["src/screens/student/POSelfEvaluation.jsx", "src/screens/exam/NhanXetTCF.jsx"].every((f) => /<KichBanNoi /.test(doc(f))) && /Cách diễn đạt tự nhiên hơn ở trình độ này:/.test(doc("src/screens/exam/KichBanNoi.jsx")));
 ca("TCF có giám khảo thì không ghi « sans examinateur »", !/sans examinateur/i.test(loiNhacTcf({ code: "PO", level: "TCF", coGiamKhao: true })) && /sans examinateur/i.test(loiNhacTcf({ code: "PO", level: "TCF" })));
+
+/* 02/01/2027: giọng giám khảo câm trên trang thật vì CSP chặn `data:` cho tiếng, còn máy lập trình thì không có CSP. */
+{ const csp = JSON.stringify(JSON.parse(doc("vercel.json"))).match(/media-src ([^;]*)/)?.[1] ?? "";
+  const bo = (f) => doc(f).replace(/\/\*[\s\S]*?\*\//g, "");
+  ca("CSP cho phát tiếng dạng blob và kho âm thanh", /(^| )blob:/.test(csp) && /supabase\.co/.test(csp), csp);
+  const tep = readdirSync("src", { recursive: true }).map((f) => `src/${String(f).replaceAll("\\", "/")}`).filter((f) => /\.jsx?$/.test(f) && f !== "src/preview.jsx");
+  const sai = / data:/.test(csp) ? [] : tep.filter((f) => /data:audio/.test(bo(f)));
+  ca("không phát tiếng bằng địa chỉ data: (CSP trang thật chặn)", sai.length === 0, sai.join(", "));
+  ca("giọng giám khảo đi qua tiengTuB64, hỏng thì đọc bằng giọng của máy", ["src/screens/exam/BanGiamKhao.jsx", "src/screens/practice/DoiDapGiamKhao.jsx"].every((f) => /tiengTuB64\(audio\)/.test(bo(f)) && /docVaCho\(chu/.test(bo(f)))); }
 
 console.log(`check:phongnoi: ${dat} đạt, ${rot} rớt`);
 process.exit(rot ? 1 : 0);

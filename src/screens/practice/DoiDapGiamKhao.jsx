@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { Mic, Square, Loader2, Volume2, Keyboard, Send, RotateCcw, AlertTriangle, GraduationCap, Eye, EyeOff, Sparkles } from "lucide-react";
 import { supabase } from "../../storageShim.js";
 import { tr } from "../../shared/i18n.jsx";
+import { docVaCho, dungDoc } from "../../shared/docCau.jsx";
+import { tiengTuB64 } from "../../shared/tiengB64.js";
 import { loiHetTuan, loiTranVip } from "../../shared/loiTranVip.js";
 import { KhoiTroiChay } from "../exam/GhiAmBaiNoi.jsx";
 import NutKhoe from "../../shared/NutKhoe.jsx";
@@ -45,12 +47,20 @@ export const dangGhi = () => ["audio/webm;codecs=opus", "audio/webm", "audio/mp4
 export const duoiCua = (mime) => (/mp4/.test(mime) ? "mp4" : "webm");
 export const doc64 = (blob) => new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] ?? ""); r.readAsDataURL(blob); });
 
-function phat(audio, ref) {
-  if (!audio) return;
-  try { ref.current?.pause(); } catch { /* */ }
-  const a = new Audio(`data:audio/mpeg;base64,${audio}`);
+const dung = (ref) => { const a = ref.current; ref.current = null; try { a?.pause(); } catch { /* */ } a?.boUrl?.(); dungDoc(); };
+/* Tệp tiếng không có hoặc không phát được thì đọc bằng giọng Pháp của máy; trình duyệt chặn tự phát thì chờ bấm loa. */
+function phat({ audio, chu }, ref) {
+  dung(ref);
+  let t;
+  try { t = audio ? tiengTuB64(audio) : null; } catch { t = null; }
+  if (!t) { docVaCho(chu); return; }
+  const a = new Audio(t.url);
+  a.boUrl = t.bo;
   ref.current = a;
-  a.play().catch(() => {});
+  const hong = () => { if (ref.current === a) { dung(ref); docVaCho(chu); } };
+  a.onerror = hong;
+  a.onended = () => { if (ref.current === a) dung(ref); };
+  a.play().catch((e) => { if (e?.name !== "NotAllowedError") hong(); });
 }
 
 export default function DoiDapGiamKhao({ ex, mau = "var(--mcf-primary)", api = goiMacDinh, dangNhap = true }) {
@@ -72,14 +82,14 @@ export default function DoiDapGiamKhao({ ex, mau = "var(--mcf-primary)", api = g
     try { mayRef.current?.stop(); } catch { /* */ }
     mayRef.current?.stream?.getTracks?.().forEach((t) => t.stop());
     clearInterval(dongHoRef.current);
-    try { amRef.current?.pause(); } catch { /* */ }
+    dung(amRef);
   }, []);
   useEffect(() => { cuoiRef.current?.scrollIntoView?.({ block: "nearest" }); }, [luot.length, trangThai]);
   const doiHienChu = () => setHienChu((v) => { try { localStorage.setItem("mcf-gk-chu", v ? "0" : "1"); } catch { /* */ } return !v; });
 
   const nhanLuotGk = (kq) => {
     setLuot((l) => [...l, { ai: "gk", chu: kq.replique, audio: kq.audio }]);
-    phat(kq.audio, amRef);
+    phat({ audio: kq.audio, chu: kq.replique }, amRef);
     setTrangThai(kq.fin ? "xong" : "nghe");
   };
 
@@ -106,7 +116,7 @@ export default function DoiDapGiamKhao({ ex, mau = "var(--mcf-primary)", api = g
     setLoi("");
     if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { setGo(true); setLoi(tr("Trình duyệt này không ghi âm được: bạn gõ câu trả lời thay nhé.", "Ce navigateur ne peut pas enregistrer : tapez votre réponse.", "This browser can't record: type your answer instead.")); return; }
     try {
-      try { amRef.current?.pause(); } catch { /* */ }
+      dung(amRef);
       const luong = await navigator.mediaDevices.getUserMedia({ audio: true });
       const mime = dangGhi();
       const may = new MediaRecorder(luong, mime ? { mimeType: mime } : undefined);
@@ -184,7 +194,7 @@ export default function DoiDapGiamKhao({ ex, mau = "var(--mcf-primary)", api = g
             {l.ai === "gk" ? (
               <div className="flex items-start gap-2">
                 {l.audio && (
-                  <button type="button" onClick={() => phat(l.audio, amRef)} aria-label={tr("Nghe lại", "Réécouter", "Listen again")}
+                  <button type="button" onClick={() => phat(l, amRef)} aria-label={tr("Nghe lại", "Réécouter", "Listen again")}
                     className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full border-0 text-white" style={{ background: mau }}>
                     <Volume2 size={15} aria-hidden />
                   </button>

@@ -1703,8 +1703,8 @@ const BAI_BOC_THU = {
 const GK_LOI = ["Boulangerie Martin, bonjour ! Qu'est-ce que je vous sers ?", "Ah, désolée, il n'y a plus de baguettes. Vous voulez autre chose ?", "D'accord. Un croissant, c'est 1,20 €. Et avec ça ?", "Voilà. Merci, au revoir !"];
 const apiGkThu = async (b) => {
   await new Promise((r) => setTimeout(r, 400));
-  if (b.viec === "bat_dau") { apiGkThu.n = 0; return { ok: true, phienId: "thu", kieu: "nhap_vai", cap: "A1", replique: GK_LOI[0], audio: "", fin: false }; }
-  if (b.viec === "luot") { apiGkThu.n += 1; return { ok: true, chep_loi: b.chu ?? "Bonjour madame, je voudrais une baguette.", replique: GK_LOI[Math.min(apiGkThu.n, 3)], audio: "", fin: apiGkThu.n >= 3 }; }
+  if (b.viec === "bat_dau") { apiGkThu.n = 0; return { ok: true, phienId: "thu", kieu: "nhap_vai", cap: "A1", replique: GK_LOI[0], audio: TIENG_THU(), fin: false }; }
+  if (b.viec === "luot") { apiGkThu.n += 1; return { ok: true, chep_loi: b.chu ?? "Bonjour madame, je voudrais une baguette.", replique: GK_LOI[Math.min(apiGkThu.n, 3)], audio: TIENG_THU(), fin: apiGkThu.n >= 3 }; }
   return { ok: true, ket_qua: {
     diem: { dialogue: 2.5, lexique: 3, morpho: 2.5, phono: 2.5 }, tong: { tong: 10.5, toiDa: 17 },
     ly_do: { dialogue: "Bạn hỏi mua được và đổi sang món khác khi hết bánh, chào, cảm ơn, tạm biệt đầy đủ.", lexique: "Đủ từ cho tình huống, còn lặp « je veux ».", morpho: "Thiếu mạo từ ở « je voudrais croissant ».", phono: "Một vài từ máy chép lệch, có thể do phát âm chưa rõ." },

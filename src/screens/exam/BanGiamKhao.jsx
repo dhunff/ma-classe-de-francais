@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Mic, Loader2, Volume2, AlertTriangle, Eye, EyeOff, ArrowRight, CornerDownLeft, PencilLine, X, MessageCircle, Keyboard } from "lucide-react";
 import { tr } from "../../shared/i18n.jsx";
 import { coGiongPhap, docVaCho, dungDoc } from "../../shared/docCau.jsx";
+import { tiengTuB64 } from "../../shared/tiengB64.js";
 import { luotTinh, cauDuPhong } from "../../../supabase/functions/_shared/phanThiNoi.js";
 
 /* BÀN GIÁM KHẢO của một phần thi Nói (25/12, « InteractiveExaminerDesk »): cột phải của phòng thi.
@@ -40,32 +41,37 @@ const loiMic = (e) => (e?.name === "NotAllowedError"
   : tr("Không mở được micro. Kiểm tra micro rồi thử lại.", "Impossible d'ouvrir le micro. Vérifiez-le et réessayez.", "Couldn't open the microphone. Check it and try again."));
 
 /* Tiếng giám khảo: biết khi nào đang nói, khi nào trình duyệt chặn tự phát. Không có tệp tiếng (câu hỏi tại chỗ,
-   hoặc máy chủ đọc hỏng) thì dùng giọng Pháp của máy; máy không có giọng Pháp thì bàn hiện chữ. */
+   hoặc máy chủ đọc hỏng), hay tệp không phát được, thì dùng giọng Pháp của máy; máy không có giọng Pháp thì bàn hiện chữ. */
 function useTieng() {
-  const am = useRef(null), lan = useRef(0);
+  const am = useRef(null), lan = useRef(0), boUrl = useRef(null);
   const [dangNoi, setDangNoi] = useState(false);
   const [chan, setChan] = useState(false);
-  const dung = () => { lan.current += 1; const a = am.current; am.current = null; if (a) { a.onended = null; a.onerror = null; try { a.pause(); } catch { /* */ } } dungDoc(); setDangNoi(false); };
+  const [hong, setHong] = useState(false);
+  const dung = () => { lan.current += 1; const a = am.current; am.current = null; if (a) { a.onended = null; a.onerror = null; try { a.pause(); } catch { /* */ } } boUrl.current?.(); boUrl.current = null; dungDoc(); setDangNoi(false); };
+  const docMay = (chu, cham) => {
+    if (!chu || !coGiongPhap()) return;
+    const m = lan.current;
+    setDangNoi(true);
+    docVaCho(chu, cham ? 0.75 : 0.9).then(() => { if (lan.current === m) setDangNoi(false); });
+  };
   const phat = ({ audio, chu }, cham = false) => {
-    dung(); setChan(false);
-    if (!audio) {
-      if (!chu || !coGiongPhap()) return;
-      const m = lan.current;
-      setDangNoi(true);
-      docVaCho(chu, cham ? 0.75 : 0.9).then(() => { if (lan.current === m) setDangNoi(false); });
-      return;
-    }
-    const a = new Audio(`data:audio/mpeg;base64,${audio}`);
+    dung(); setChan(false); setHong(false);
+    if (!audio) { docMay(chu, cham); return; }
+    let t;
+    try { t = tiengTuB64(audio); } catch { setHong(true); docMay(chu, cham); return; }
+    boUrl.current = t.bo;
+    const a = new Audio(t.url);
     a.playbackRate = cham ? 0.85 : 1;
     am.current = a;
     a.onended = () => { if (am.current === a) dung(); };
-    a.onerror = a.onended;
+    const loiPhat = () => { if (am.current !== a) return; dung(); setHong(true); docMay(chu, cham); };
+    a.onerror = loiPhat;
     setDangNoi(true);
-    a.play().catch((e) => { if (am.current !== a) return; dung(); if (e?.name === "NotAllowedError") setChan(true); });
+    a.play().catch((e) => { if (e?.name !== "NotAllowedError") { loiPhat(); return; } if (am.current === a) { dung(); setChan(true); } });
   };
   /* Danh sách giọng của trình duyệt nạp trễ: hỏi sớm một lần. */
   useEffect(() => { coGiongPhap(); return dung; }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  return { dangNoi, chan, phat, dung };
+  return { dangNoi, chan, hong, phat, dung };
 }
 
 /* Sóng âm THẬT của micro. Vẽ thẳng vào DOM theo khung hình, không qua state. */
@@ -311,7 +317,7 @@ export default function BanGiamKhao({ phan, ten, con: conGio = null, de, attempt
     return () => clearTimeout(h);
   }, [hetGio, tt, tieng.dangNoi]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const coChu = (l) => l.ai === "gk" && l.chu && ((!l.audio && !coGiongPhap()) || (!giamSat && hienChu));
+  const coChu = (l) => l.ai === "gk" && l.chu && (((!l.audio || tieng.hong) && !coGiongPhap()) || (!giamSat && hienChu));
   const nhatKy = !giamSat && hienChu;
   const loiCu = luot.filter((l) => l.chu && l !== loiGk).reverse();
   const cham = typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse), (max-width: 1023px)").matches;
