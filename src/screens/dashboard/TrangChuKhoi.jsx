@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Headphones, BookOpen, PenLine, Puzzle, Languages, Mic, ArrowRight, Map, Swords, Layers, Timer, TrendingUp, BookA, Gamepad2, Play, Target, Info } from "lucide-react";
+import { Headphones, BookOpen, PenLine, Puzzle, Languages, Mic, ArrowRight, Map, Layers, Timer, TrendingUp, BookA, Gamepad2, Play, Target, Info } from "lucide-react";
 import { supabase } from "../../storageShim.js";
 import { tr } from "../../shared/i18n.jsx";
 import { nhanHoSo } from "../../shared/nhanHoSo.js";
@@ -199,8 +199,8 @@ export function TroChoi() {
   const o = [
     { to: "/etudiant/lo-trinh", Icon: Map, nen: "from-emerald-500 to-teal-600",
       ten: tr("Lộ trình học tập", "Parcours", "Learning path"), mo: tr("Vượt màn theo chủ đề, nhận sao và XP", "Franchissez les étapes, gagnez étoiles et XP", "Clear levels by topic, earn stars and XP") },
-    { to: "/etudiant/bo-the?tab=dau", Icon: Swords, nen: "from-rose-500 to-orange-500",
-      ten: tr("Thách đấu", "Défis", "Duels"), mo: tr("Đấu từ vựng với bạn học", "Affrontez vos camarades", "Vocabulary duels with classmates") },
+    { to: "/etudiant/entrainement", Icon: BookOpen, nen: "from-rose-500 to-orange-500",
+      ten: tr("Giáo trình", "Cours", "Course"), mo: tr("Học bài bản theo từng trình độ", "Apprenez pas à pas, niveau par niveau", "Learn step by step, level by level") },
     { to: "/etudiant/tro-choi", Icon: Gamepad2, nen: "from-amber-500 to-pink-500",
       ten: tr("Trò chơi nhanh", "Jeux rapides", "Quick games"), mo: tr("11 trò chơi học tiếng Pháp", "11 jeux pour apprendre", "11 games to learn French") },
     { to: "/etudiant/bo-the", Icon: Layers, nen: "from-violet-500 to-indigo-600",
@@ -212,7 +212,7 @@ export function TroChoi() {
      trang chủ. Tiêu đề chỉ dành cho trình đọc màn hình: hiện ra thì nó nằm đè lên dải màu. */
   return (
     <section>
-      <h2 className="sr-only">{tr("Trò chơi & thử thách", "Jeux et défis", "Games & challenges")}</h2>
+      <h2 className="sr-only">{tr("Lối vào nhanh", "Accès rapides", "Quick access")}</h2>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         {o.map((x) => (
           <Link key={x.to} to={x.to} className={`${THE_BAM} flex min-w-0 flex-col p-4 no-underline max-lg:last:col-span-2`}>
