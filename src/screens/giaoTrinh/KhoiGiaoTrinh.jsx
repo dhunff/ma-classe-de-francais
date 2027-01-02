@@ -9,6 +9,7 @@ import { TongQuanChuDe, laTongQuan, TheVanHoa, laVanHoa } from "./TongQuanChuDe.
 import { TheTinhHuong } from "./TheTinhHuong.jsx";
 import { BangNguPhap, BangTra, KhungQuyTac } from "./BangNguPhap.jsx";
 import { NHOM_TU_MIN, phanTichBang } from "../../shared/baiNho/phanTichBang.js";
+import { laBangChuCai } from "../../shared/baiNho/chuCai.js";
 import { ghepAnh } from "../../shared/baiNho/ghepAnh.js";
 import { LuoiAnhTu, tenKhoiAnh } from "./LuyenThemGT.jsx";
 import { toBang } from "../../shared/toNguPhap.js";
@@ -200,6 +201,8 @@ export function NoiDungGT({ khoi, dungRieng, anh, ...p }) {
   const nguPhap = /-np-/.test(p.ma || "");
   const khoa = React.useMemo(() => (nguPhap ? khoi.filter((k) => k.loai === "bang").flatMap((k) => toBang(k).khoa) : null), [khoi, nguPhap]);
   const mot = (k, j) => {
+    // Bảng chữ cái (02/01/2027): Phần 0 dùng cùng thẻ chữ có loa và phiên âm như Chủ đề 1, không để bảng tra câm.
+    if (k.loai === "bang" && laBangChuCai(k)) return <KhoiGT key={j} k={k} {...p} tuVung />;
     const kieu = k.loai === "bang" ? kieuBang(k, nguPhap, p.tuVung) : null;
     if (kieu === "tra") return <BangTra key={j} k={k} />;
     return kieu ? <BangNguPhap key={j} k={k} toMau={nguPhap} /> : <KhoiGT key={j} k={ghep?.theoBang.get(k.hang)?.k ?? k} khoa={khoa} anh={ghep?.theoBang.get(k.hang)?.anh} {...p} />;

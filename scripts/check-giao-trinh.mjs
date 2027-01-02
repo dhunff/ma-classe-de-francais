@@ -744,5 +744,14 @@ ca("công cụ của chủ đề chưa xuất bản thì « Đang soạn »", ti
   ca("sách: danh sách giao bên làm sách chỉ gồm mã có thật", maIn.length === 43 && maIn.every((ma) => S.docMaSach(ma) && (S.docMaSach(ma).viTri.trang !== "bai" || moiBai(G).some((b) => b.ma === ma))));
 }
 
+/* Phiên âm bảng chữ cái (02/01/2027): sách in và web cùng có. */
+{
+  const { laBangChuCai, PHIEN_AM_CHU } = await import("../src/shared/baiNho/chuCai.js");
+  const bang = moiBai(GIAO_TRINH_A1).flatMap((b) => (b.khoi || []).filter(laBangChuCai).map((k) => [b.ma, k]));
+  ca("chữ cái: hai bảng (Phần 0, Chủ đề 1) được nhận ra, đủ 26 chữ đều có phiên âm", bang.length === 2 && bang.every(([, k]) => { const c = k.hang.flatMap((h) => [h[0], h[2]]); return new Set(c).size === 26 && c.every((x) => /^\/.+\/$/.test(PHIEN_AM_CHU[x] || "")); }));
+  const kn = boCT(fs.readFileSync("src/shared/KhoiNoiDung.jsx", "utf8")), gt = boCT(fs.readFileSync("src/screens/giaoTrinh/KhoiGiaoTrinh.jsx", "utf8"));
+  ca("chữ cái: thẻ chữ hiện phiên âm, và ẩn đi khi đang « Che nghĩa »", /PHIEN_AM_CHU\[/.test(kn) && /t\.ipa && !che/.test(kn) && /laBangChuCai\(k\)\) return <KhoiGT/.test(gt));
+}
+
 console.log(`check:giaotrinh: ${dau} đạt, ${rot} rớt`);
 process.exit(rot ? 1 : 0);

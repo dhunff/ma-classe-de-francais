@@ -9,6 +9,7 @@ import AM from "../content/nguPhap/amThanh.json";
 import { NutNghe, phatUrl, docVaCho, dungDoc } from "./docCau.jsx";
 import { moiDongMotThe } from "./baiNho/ghepAnh.js";
 import { cauPhap, chiaDoan, phanTichBang, tachGop } from "./baiNho/phanTichBang.js";
+import { laBangChuCai, PHIEN_AM_CHU } from "./baiNho/chuCai.js";
 import BaiNho from "./baiNho/BaiNho.jsx";
 import { mauNhan } from "./baiNho/chung.jsx";
 import { NutLoa, ThanhNhom, TheSo, lopThe, treThe } from "./hocBang.jsx";
@@ -199,7 +200,7 @@ function TheMuc({ t, x, dang, onNghe, che, onLat, anh }) {
       <div className="flex items-start gap-2.5">
       <NutLoa dang={dang} onClick={onNghe} />
       <div className="min-w-0 flex-1">
-        <p lang="fr" className="m-0 text-base font-extrabold leading-snug text-ink">{t.phap}</p>
+        <p lang="fr" className="m-0 text-base font-extrabold leading-snug text-ink">{t.phap}{t.ipa && !che && <span lang="fr-fonipa" className="ml-2 text-sm font-semibold text-primary">{t.ipa}</span>}</p>
         {t.nghia && (che ? (
           <button type="button" onClick={onLat} aria-label={tr("Lật xem nghĩa", "Voir le sens", "Reveal meaning")}
             className="relative mt-1 block cursor-pointer overflow-hidden rounded-lg border border-dashed border-line bg-surface2 px-2 py-0.5 text-left font-sans text-sm hover:border-primary">
@@ -254,10 +255,10 @@ function BangTuongTac({ k, tuVung = false, anh = {} }) {
     if (!pt.haiNua || tuGoc.length) return [];
     const b = cot.findIndex((c, j) => j > 0 && c === cot[0]);
     if (b < 2) return [];
-    const ds = [];
-    for (let x = 0; x < cot.length; x += b) hang.forEach((h, i) => { const p0 = String(h[x] ?? "").trim(); if (p0) ds.push({ phap: p0, am: p0, nghia: String(h[x + 1] ?? "").trim(), dong: i }); });
+    const ds = [], chuCai = laBangChuCai(k);
+    for (let x = 0; x < cot.length; x += b) hang.forEach((h, i) => { const p0 = String(h[x] ?? "").trim(); if (p0) ds.push({ phap: p0, am: p0, nghia: String(h[x + 1] ?? "").trim(), dong: i, ipa: chuCai ? PHIEN_AM_CHU[p0] : null }); });
     return ds;
-  }, [pt.haiNua, tuGoc.length, cot, hang]);
+  }, [pt.haiNua, tuGoc.length, cot, hang, k]);
   const nguonMuc = tuGoc.length ? tuGoc : tuHaiNua;
   // Từ có ảnh đứng trước trong nhóm, và đọc lần lượt cũng theo thứ tự đó (`anh`: khoá thẻ → ảnh, từ ghepAnh).
   const anhTruoc = (ds, khoa) => [...ds.filter((t) => anh[khoa(t)]), ...ds.filter((t) => !anh[khoa(t)])];
