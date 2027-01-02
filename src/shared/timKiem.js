@@ -53,7 +53,7 @@ const tenCap = (c) => (c === "TCF_TP" ? "TCF" : c || "");
 
 /* Tên gọi khác của từng trang, để gõ « điểm » hay « mật khẩu » vẫn tới nơi. */
 const GOI_KHAC = {
-  "/etudiant/ngu-phap": ["học tập ngữ pháp grammaire"], "/etudiant/entrainement": ["luyện tập bài tập giáo trình exercices"],
+  "/etudiant/ngu-phap": ["học tập ngữ pháp grammaire"], "/etudiant/entrainement": ["luyện thi luyện tập bài tập giáo trình exercices"],
   "/etudiant/examen": ["đề thi examen blanc"], "/etudiant/tcf-canada": ["đề thi"], "/etudiant/tcf-phap": ["đề thi"],
   "/etudiant/tien-bo": ["tiến bộ báo cáo tuần lỗi hay mắc"], "/etudiant/devoirs": ["cần làm đã nộp devoirs"],
   "/etudiant/compte": ["hồ sơ mật khẩu cài đặt ảnh đại diện profil"], "/etudiant/faq": ["trợ giúp hướng dẫn aide"],

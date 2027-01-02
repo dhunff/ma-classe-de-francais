@@ -18,7 +18,7 @@ export function useVaoHoc() {
   return { nha, chu: phien.role === "admin" ? tr("Vào trang quản trị", "Administration", "Admin area") : phien.role === "teacher" ? tr("Vào cổng giáo viên", "Espace professeur", "Teacher area") : tr("Vào học", "Continuer à apprendre", "Go to my lessons") };
 }
 
-const MUC_MENU = () => [["/ngu-phap", tr("Ngữ pháp", "Grammaire", "Grammar")], ["/decouvrir/entrainement", tr("Luyện thi", "S'entraîner", "Practice")], ["/grille-delf", "Grille DELF"], ["/lich-thi-delf", tr("Lịch thi", "Calendrier", "Exam dates")], ["/bang-gia", tr("Bảng giá", "Tarifs", "Pricing")], ["/faq", "FAQ"]];
+const MUC_MENU = () => [["/ngu-phap", tr("Ngữ pháp", "Grammaire", "Grammar")], ["/decouvrir/entrainement", tr("Giáo trình", "Parcours", "Course")], ["/grille-delf", "Grille DELF"], ["/lich-thi-delf", tr("Lịch thi", "Calendrier", "Exam dates")], ["/bang-gia", tr("Bảng giá", "Tarifs", "Pricing")], ["/faq", "FAQ"]];
 
 /* Menu cho màn hẹp hơn 1024 px (nơi hàng link bị ẩn). Dựng ra body: thanh trên có backdrop-blur nên `fixed` bên trong bị kẹt. */
 function NganMenu({ dong, vao, lang, langs, onLang }) {

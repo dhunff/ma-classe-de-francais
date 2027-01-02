@@ -122,6 +122,7 @@ export const STUDENT_NAV = [
      (HocTapTab.jsx), rời thanh bên. 23/12: tab này gồm cả bộ thẻ có sẵn và Thách đấu (/etudiant/bo-the), rời sảnh Trò chơi. */
   /* « Từ điển » GỠ 08/10 theo chủ dự án: nó chỉ tra lại đúng các thẻ Flashcard
      công khai (~130 mục), trùng với mục Flashcard. Lấy lại TuDien.jsx từ git. */
+  /* 02/01/2027 (chủ dự án): mục này hiện tên « Giáo trình » (trước là « Luyện thi »); đường dẫn giữ nguyên. */
   { to: "/etudiant/entrainement", nhom: "hoc", labelKey: "nav.practice", Icon: Dumbbell, view: "practice" },
   /* « Nghe & Nói » (10/10): chép chính tả + luyện phát âm, route riêng. */
   /* Không có `view`: là route riêng trong App.jsx, giống « Sổ tay » bên giáo viên.

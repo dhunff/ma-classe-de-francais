@@ -817,7 +817,7 @@ const VI = {
       g_combo: "Chuỗi {n}",
     },
   nav: { gvHome: "Tổng quan", gvClasses: "Lớp học của tôi", gvAssign: "Giao bài & Kho đề", gvMarks: "Sổ điểm & Chấm bài", gvPartner: "Mã Đại sứ & Hoa hồng", xpShop: "Tiệm Quà Léon", dashboard: "Trang chủ", exercises: "Thư viện bài tập", students: "Theo dõi học sinh",
-    practice: "Luyện thi", speak: "Nghe & Nói", grammar: "Học ngữ pháp", progress: "Tiến độ học tập", calendar: "Lịch", settings: "Cài đặt",
+    practice: "Giáo trình", speak: "Nghe & Nói", grammar: "Học ngữ pháp", progress: "Tiến độ học tập", calendar: "Lịch", settings: "Cài đặt",
     todo: "Cần làm", done: "Đã nộp", assigned: "Bài tập được giao", account: "Tài khoản", stats: "Thống kê", exam: "Thi thử", delf: "DELF-DALF", tcf: "TCF Canada", tcf_tp: "TCF Pháp", exams: "Đề thi thử", results: "Kết quả thi", decks: "Flashcard",
     explanations: "Câu cần lời giải",
     anchors: "Neo ngữ liệu",

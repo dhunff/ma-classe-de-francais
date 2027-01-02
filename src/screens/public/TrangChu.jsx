@@ -379,7 +379,7 @@ export default function TrangChu({ lang, langs, onLang }) {
                   ))}
                 </ul>
                 <div className="mt-7 flex flex-wrap gap-3">
-                  <Link to="/decouvrir/entrainement" className="inline-flex items-center gap-2 rounded-2xl bg-white px-6 py-3 text-sm font-extrabold text-primary no-underline shadow-lg transition-transform hover:-translate-y-0.5">{tr("Vào Luyện thi", "S'entraîner", "Start practising")} <ArrowRight size={16} /></Link>
+                  <Link to="/decouvrir/entrainement" className="inline-flex items-center gap-2 rounded-2xl bg-white px-6 py-3 text-sm font-extrabold text-primary no-underline shadow-lg transition-transform hover:-translate-y-0.5">{tr("Vào Giáo trình", "Voir le parcours", "Open the course")} <ArrowRight size={16} /></Link>
                   <Link to="/ngu-phap" className="inline-flex items-center gap-2 rounded-2xl border border-solid border-white/30 px-6 py-3 text-sm font-bold text-white no-underline transition-colors hover:bg-white/10">{tr("Xem Ngữ pháp", "Voir la grammaire", "Browse grammar")}</Link>
                 </div>
               </div>
