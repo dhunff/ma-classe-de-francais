@@ -9,7 +9,7 @@ import { usePhong } from "./congCuThi.jsx";
 /* Bộ phát DUY NHẤT của phần Nghe TCF (luật chạy ở shared/bangNgheTcf.js). Một thẻ audio cho cả băng: điện thoại
    chỉ cho phát tự động trên đúng thẻ đã được người dùng bấm. Tệp tải về trước thành blob nên mất mạng giữa đoạn
    không làm đứt câu đang nghe. */
-const KHO = `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/nghe/`;
+const KHO = "/am-thanh/tcf/";   // « Question N » đã chỉnh to đều (scripts/nhap/tcf_chuan_am_so_cau.mjs)
 
 /* Đoạn im lặng rất ngắn, phát ngay trong cú bấm để trình duyệt cho phép các lần phát sau. */
 const tiengIm = () => {

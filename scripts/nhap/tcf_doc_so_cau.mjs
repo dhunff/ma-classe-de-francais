@@ -66,4 +66,4 @@ for (const n of can) {
   try { await tao(n); console.error("✔ Question", n); }
   catch (e) { console.error(`Dừng ở câu ${n}: ${e.message} Chạy lại lệnh này là làm tiếp.`); process.exit(1); }
 }
-console.error("\nXong. Đã có đủ 39 tệp.");
+console.error("\nXong. Đã có đủ 39 tệp. Chạy tiếp: node scripts/nhap/tcf_chuan_am_so_cau.mjs");

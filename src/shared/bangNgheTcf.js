@@ -11,7 +11,8 @@
 export const GIAY_TRA_LOI = 15;
 export const SO_CAU_TOI_DA = 39;
 
-/* Tệp « Question N » dùng chung mọi đề TCF, tạo bằng scripts/nhap/tcf_doc_so_cau.mjs. */
+/* Tệp « Question N » dùng chung mọi đề TCF, tạo bằng scripts/nhap/tcf_doc_so_cau.mjs,
+ * rồi chỉnh to đều vào public/am-thanh/tcf/ bằng tcf_chuan_am_so_cau.mjs (web phát bản này). */
 export const tenTepSoCau = (n) => `tcf-question-${String(n).padStart(2, "0")}`;
 
 /* Chạy từ câu chưa phát đầu tiên tới hết. Trả về:

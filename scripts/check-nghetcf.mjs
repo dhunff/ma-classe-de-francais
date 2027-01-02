@@ -50,6 +50,7 @@ if (fs.existsSync("src/shared/bangNgheTcf.js")) {
   ca("cả băng vừa 35 và 25 phút, còn ít nhất 5 phút xem lại", 789 + 39 * (N + 3) <= 30 * 60 && 538 + 29 * (N + 3) <= 20 * 60);
   ca("tên tệp số câu hợp lệ với kho", /^[a-z0-9][a-z0-9-]{2,60}$/.test(M.tenTepSoCau(1)) && M.tenTepSoCau(39) === "tcf-question-39");
   ca("máy tạo tệp dùng đúng tên và đủ số câu", /tenTepSoCau\(/.test(MD) && /SO_CAU_TOI_DA/.test(MD));
+  ca("đủ tệp số câu trong public", Array.from({ length: M.SO_CAU_TOI_DA }, (_, k) => `public/am-thanh/tcf/${M.tenTepSoCau(k + 1)}.mp3`).every((f) => fs.existsSync(f) && fs.statSync(f).size > 5000) && /"\/am-thanh\/tcf\/"/.test(BN));
 } else ca("có shared/bangNgheTcf.js", false);
 
 console.log(hong ? `${hong} ca hỏng, ${dat} đạt` : `${dat} ca đạt`);
