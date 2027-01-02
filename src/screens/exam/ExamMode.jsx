@@ -3,6 +3,7 @@ import TaiLieuCau from "../../shared/TaiLieuCau.jsx";
 import { createPortal } from "react-dom";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Timer, ShieldCheck, CheckCircle2, AlertTriangle, Clock, Volume2, Trophy, LogOut, ChevronLeft, ChevronRight, Check, Crown, Headphones, BookOpen, PenLine, Mic, Puzzle, SearchCheck, PartyPopper, Gift, Maximize, X } from "lucide-react";
+import BangNgheTcf from "./BangNgheTcf.jsx";
 import NutTieng from "../../shared/NutTieng.jsx";
 import { BangKetLuan, ThanhPhan, PhaoGiayLon } from "./KetQuaVisual.jsx";
 import { supabase } from "../../storageShim.js";
@@ -506,7 +507,7 @@ const chuDiem = (d) => `${String(d).replace(".", ",")} ${d > 1 ? "points" : "poi
 const khoaNghe = { dang: null, nghe: new Set() };
 const datKhoaNghe = (k) => { khoaNghe.dang = k; khoaNghe.nghe.forEach((fn) => fn(k)); };
 
-function AudioGioiHan({ src, attemptId, questionId, luot = 2, xemThu = false, gon = false, nho = false }) {
+function AudioGioiHan({ src, attemptId, questionId, luot = 2, xemThu = false, gon = false }) {
   const [baiDangPhat, setBaiDangPhat] = useState(khoaNghe.dang);
   useEffect(() => {
     khoaNghe.nghe.add(setBaiDangPhat);
@@ -586,29 +587,6 @@ function AudioGioiHan({ src, attemptId, questionId, luot = 2, xemThu = false, go
     : dangXin ? "…" : dangPhat ? tr("Đang phát", "Lecture en cours", "Playing")
     : biKhoa ? tr("Chờ bài đang phát kết thúc", "Attendez la fin de l'écoute en cours", "Wait for the current audio to finish")
     : het ? tr("Đã nghe xong", "Écoute terminée", "Listening finished") : tr("Bấm để nghe", "Lancer l'écoute", "Start listening");
-
-  /* Kiểu NHỎ (tờ đề TCF, 14/11): nút tròn cạnh « Question N », kèm giây đã nghe / tổng. Cùng bộ đếm. */
-  if (nho) {
-    return (
-      <span className="inline-flex items-center gap-2 align-middle">
-        <audio ref={ref} src={src} preload="metadata"
-          onLoadedMetadata={(e) => setTong(e.currentTarget.duration || 0)}
-          onTimeUpdate={(e) => setGiay(e.currentTarget.currentTime)}
-          onPlay={() => { setDangPhat(true); datKhoaNghe(questionId); }}
-          onEnded={() => { setDangPhat(false); if (khoaNghe.dang === questionId) datKhoaNghe(null); }}
-          onPause={() => setDangPhat(false)} />
-        <button type="button" onClick={phat} disabled={het || dangXin || chuaSanSang || dangPhat || biKhoa}
-          aria-label={nhan} title={nhan}
-          className="de-tron grid h-7 w-7 shrink-0 cursor-pointer place-items-center rounded-full border-0 p-0 transition enabled:hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-40">
-          {dangPhat ? <Volume2 size={14} /> : <span aria-hidden className="ml-0.5 text-[11px] leading-none">▶</span>}
-        </button>
-        <span className="text-[11.5px] italic tabular-nums text-[#555]">
-          {dangPhat ? `${mmss(giay)} / ${mmss(tong)}` : het ? tr("đã nghe", "écouté", "played") : biKhoa ? tr("chờ bài đang phát", "attendez", "wait") : tr("1 lần nghe", "1 écoute", "1 play")}
-        </span>
-        {loi && <span className="text-[11.5px] font-semibold text-[#b91c1c]">{loi}</span>}
-      </span>
-    );
-  }
 
   return (
     <div className={`de-o ${gon ? "p-3" : "mb-6 p-4"}`}>
@@ -844,6 +822,9 @@ export function PhanThi({ section, attemptId, attemptTheoBai = {}, answers, setA
     if (j !== baiIdx) setBaiIdx(j);
     setCuonToi(qid);
   };
+  /* Băng nghe TCF: câu đang phát (tô nền, tự cuộn tới) và các câu đã phát. */
+  const [cauNghe, setCauNghe] = useState(null);
+  const [daNgheTcf, setDaNgheTcf] = useState(() => new Set());
   const doiBai = (j) => { setBaiIdx(j); if (!chia) cuonLenDau(); };
   const viTri = dsCau.findIndex((x) => x.q.id === dangXem);
   const buocCau = (d) => {
@@ -901,11 +882,17 @@ export function PhanThi({ section, attemptId, attemptTheoBai = {}, answers, setA
      câu hỏi + bốn lựa chọn xếp dọc. Câu mà lựa chọn chỉ nghe (tả tranh, lời đáp) là một hàng duy nhất,
      A B C D xếp ngang. Gọi như HÀM, không dựng thành component: component định nghĩa trong render là
      component mới mỗi lần dựng lại, bộ phát audio bên trong sẽ bị gỡ và mất trạng thái đang phát. */
+  const bangTcf = laTcfDe && section.code === "CO"
+    ? (ex?.questions ?? []).flatMap((q, i) => (q.audio && q.type === "qcm" ? [{ id: q.id, audio: q.audio, so: i + 1 }] : [])) : [];
   const cauTCF = (q, i) => {
     const diem = diemCauTCF(Math.floor((i * SO_CAU_TCF) / (ex.questions.length || 1)));
     const chiNghe = (q.options ?? []).every((o) => !String(o).trim());
-    const nutNghe = q.audio && (
-      <AudioGioiHan src={q.audio} attemptId={attemptTheoBai[ex.id] ?? attemptId} questionId={q.id} luot={1} xemThu={xemThu} nho />
+    /* 02/01/2027 (chủ dự án): hết nút nghe từng câu, cả phần chạy bằng một băng (BangNgheTcf). */
+    const dangNghe = cauNghe === q.id;
+    const nutNghe = q.audio && (dangNghe || daNgheTcf.has(q.id)) && (
+      <span className={`inline-flex items-center gap-1 text-[12px] ${dangNghe ? "font-bold" : "italic text-[#555]"}`}>
+        {dangNghe ? <><Volume2 size={14} aria-hidden /> {tr("câu đang nghe", "question en cours", "current question")}</> : tr("đã nghe", "écouté", "played")}
+      </span>
     );
     const dau = (
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -927,7 +914,7 @@ export function PhanThi({ section, attemptId, attemptTheoBai = {}, answers, setA
     );
     if (chiNghe) {
       return (
-        <li className="border-0 border-b border-solid border-[#111] px-3 py-3" data-cau-id={q.id}>
+        <li className={`border-0 border-b border-solid border-[#111] px-3 py-3 ${dangNghe ? "bg-[#fff8dc]" : ""}`} data-cau-id={q.id}>
           {dau}
           {q.anh && <img src={q.anh} alt={tr("Hình của câu hỏi", "Image de la question", "Question picture")} loading="lazy" className="mx-auto mt-2 block h-auto max-h-56 max-w-full object-contain" />}
           <p className="m-0 mt-2 whitespace-pre-line">{q.prompt}</p>
@@ -936,7 +923,7 @@ export function PhanThi({ section, attemptId, attemptTheoBai = {}, answers, setA
       );
     }
     return (
-      <li className="grid border-0 border-b border-solid border-[#111] sm:grid-cols-2" data-cau-id={q.id}>
+      <li className={`grid border-0 border-b border-solid border-[#111] sm:grid-cols-2 ${dangNghe ? "bg-[#fff8dc]" : ""}`} data-cau-id={q.id}>
         <div className="min-w-0 border-0 border-solid border-[#111] px-3 py-3 sm:border-r">
           {dau}
           {q.anh && <img src={q.anh} alt={tr("Hình của câu hỏi", "Image de la question", "Question picture")} loading="lazy" className="mx-auto mt-2 block h-auto max-h-56 max-w-full object-contain" />}
@@ -1373,6 +1360,10 @@ export function PhanThi({ section, attemptId, attemptTheoBai = {}, answers, setA
           <div className={laTcfDe ? "px-3 pb-8 pt-4 sm:px-10" : "px-5 pb-8 pt-6 sm:px-14"} style={zoom}>
             {dauBai()}
             {boPhat()}
+            {bangTcf.length > 0 && (
+              <BangNgheTcf key={ex.id} ds={bangTcf} attemptId={attemptTheoBai[ex.id] ?? attemptId} xemThu={xemThu}
+                onCau={(id) => { setCauNghe(id); if (id) denCau(baiIdx, id); }} onDaPhat={setDaNgheTcf} />
+            )}
             {nguLieu()}
             {ex.readingText && !laPO && <p className="m-0 mb-5 text-[15px] font-bold sm:ml-9">Répondez aux questions.</p>}
             {laPO ? phanNoi() : dsCauDu()}
