@@ -2263,7 +2263,7 @@ export const KHOI_CD4 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>Bài nghe 2. Thông báo thông tin cho khách (4 điểm)</h3>"
+   "html": "<h3>Nghe và làm bài</h3><p>Các bài nghe của chủ đề này nằm ở phần <strong>Luyện thêm</strong> của bài học này. Bạn đọc các mẹo trước, rồi mở bài để nghe và trả lời.</p>"
   },
   {
    "loai": "luuY",

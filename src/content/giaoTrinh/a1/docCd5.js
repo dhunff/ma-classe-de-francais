@@ -2007,17 +2007,7 @@ export const KHOI_CD5 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>Bài nghe 1. Ở nhà ga (4 điểm)</h3><p><em>Vous êtes à la gare. Vous entendez cette annonce.</em></p>"
-  },
-  {
-   "loai": "doan",
-   "html": "<h3>Bài nghe 2. Ở sân bay / [JR] Trong ga tàu điện ngầm (4 điểm)</h3><p><em>[TP] Vous êtes à l'aéroport. Vous entendez cette annonce. / [JR] Vous êtes dans le métro. Vous entendez cette annonce.</em></p>",
-   "doiTuong": "TP"
-  },
-  {
-   "loai": "doan",
-   "html": "<h3>Bài nghe 3. Trong tàu điện ngầm / [JR] Thông báo ở trường (4 điểm)</h3><p><em>[TP] Vous êtes dans le tramway. Vous entendez cette annonce. / [JR] Vous êtes au collège. Vous entendez cette annonce.</em></p>",
-   "doiTuong": "TP"
+   "html": "<h3>Nghe và làm bài</h3><p>Các bài nghe của chủ đề này nằm ở phần <strong>Luyện thêm</strong> của bài học này. Bạn đọc các mẹo trước, rồi mở bài để nghe và trả lời.</p>"
   },
   {
    "loai": "luuY",

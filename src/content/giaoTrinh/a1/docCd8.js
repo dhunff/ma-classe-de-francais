@@ -2147,7 +2147,7 @@ export const KHOI_CD8 = {
   },
   {
    "loai": "doan",
-   "html": "<h3>Bài nghe 2 (10 điểm)</h3>"
+   "html": "<h3>Tập ghép hình rồi nghe</h3><p>Trước tiên, bạn đọc hội thoại và chọn hình trong <strong>Bài tập thực hành</strong>. Sau đó, bạn nghe và trả lời ở phần <strong>Luyện thêm</strong> của bài học này.</p>"
   },
   {
    "loai": "luuY",

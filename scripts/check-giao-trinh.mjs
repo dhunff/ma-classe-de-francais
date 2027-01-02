@@ -766,6 +766,8 @@ ca("công cụ của chủ đề chưa xuất bản thì « Đang soạn »", ti
 {
   const thu = "src/content/giaoTrinh/a1/";
   const sot = fs.readdirSync(thu).filter((f) => f.endsWith(".js") && /khi thu âm xong|khi có audio|CD\d-(?:CO|TEST)-\d/.test(boCT(fs.readFileSync(thu + f, "utf8"))));
+  const trong = fs.readdirSync(thu).filter((f) => f.endsWith(".js") && /<h3>Bài nghe \d|phần: (?:<strong>)?Nghe/.test(boCT(fs.readFileSync(thu + f, "utf8"))));
+  ca("bài học A1 không có tiêu đề « Bài nghe 1 » để trống, bài kiểm tra chủ đề không ghi phần Nghe (" + (trong.join(", ") || "sạch") + ")", trong.length === 0);
   ca("bài học A1 không còn câu hứa « khi thu âm xong » (" + (sot.join(", ") || "sạch") + ")", sot.length === 0);
 }
 
