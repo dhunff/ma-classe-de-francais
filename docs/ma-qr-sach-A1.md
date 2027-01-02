@@ -7,8 +7,8 @@ Mỗi mã QR chỉ chứa đúng một địa chỉ dưới đây. Địa chỉ 
 ## Cần sửa trong máy dựng sách
 
 1. Mọi mã đang dùng `/etudiant/luyen-thi?exam=delf&level=A1…` đổi thành `https://www.fracile.vn/s/<mã bài>`.
-2. Mã nhỏ đang in hỏng: các ô vuông thành vạch ngang mảnh. Kiểm phần CSS của mã nhỏ. Địa chỉ mới ngắn hơn nên mã thưa hơn, dễ quét hơn.
-3. Chừa viền trắng quanh mã ít nhất bốn ô (đang để một ô). Mã nhỏ nên rộng từ 15 mm.
+2. Mã nhỏ đang in hỏng: các ô vuông thành vạch ngang mảnh. Nguyên nhân: thư viện vẽ ô bằng nét kẻ, in ra PDF ở cỡ nhỏ thì nét về độ dày 0. Phải vẽ ô bằng hình tô đặc. Địa chỉ mới ngắn hơn nên mã thưa hơn, dễ quét hơn.
+3. Chừa viền trắng quanh mã ít nhất bốn ô (đang để một ô). Mã nhỏ rộng 16 mm, mã lớn 18 mm.
 4. In thử một trang, quét bằng hai điện thoại khác nhau, rồi mới dựng cả cuốn.
 5. « Audio bản xứ » đổi thành « Audio mẫu »: web đang dùng giọng máy.
 
