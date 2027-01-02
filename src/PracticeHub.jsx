@@ -71,6 +71,8 @@ import { Lock, Zap } from "lucide-react";
 import { anhMacDinh } from "./shared/anhMacDinh.js";
 import { choTrong } from "./shared/choTrong.jsx";
 import OTraLoi from "./screens/practice/OTraLoi.jsx";
+import ThePhieu from "./shared/ThePhieu.jsx";
+import { tachPhieu } from "./shared/phieu.js";
 import DongCau, { DeDien, dienTrongCau } from "./screens/practice/DongCau.jsx";
 import NgheMotLan from "./screens/practice/NgheMotLan.jsx";
 import { LuyenTheoCap, ChiTietKyNho, MeoKyNho, ManKhoaThuTu, capDelfDaXem } from "./screens/practice/LuyenTheoCap.jsx";
@@ -2104,10 +2106,11 @@ export default function PracticeHub(props) {
 /* Bài mẫu hiện sau khi nộp (câu viết, phiếu): chữ thường, giữ xuống dòng. */
 function BaiMau({ mo, chu }) {
   if (!chu) return null;
+  const phieu = tachPhieu(chu);
   return (
     <details open={mo} className="mt-3 rounded-2xl bg-ok-soft px-4 py-3">
       <summary className="cursor-pointer text-sm font-extrabold text-ink">{tr("Bài mẫu tham khảo", "Copie modèle", "Model answer")}</summary>
-      <div lang="fr" className="mt-2 whitespace-pre-line text-[14.5px] leading-relaxed text-ink">{chu}</div>
+      <div lang="fr" className="mt-2 whitespace-pre-line text-[14.5px] leading-relaxed text-ink">{phieu ? <ThePhieu muc={phieu} /> : chu}</div>
     </details>
   );
 }

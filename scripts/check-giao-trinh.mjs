@@ -753,5 +753,14 @@ ca("công cụ của chủ đề chưa xuất bản thì « Đang soạn »", ti
   ca("chữ cái: thẻ chữ hiện phiên âm, và ẩn đi khi đang « Che nghĩa »", /PHIEN_AM_CHU\[/.test(kn) && /t\.ipa && !che/.test(kn) && /laBangChuCai\(k\)\) return <KhoiGT/.test(gt));
 }
 
+/* Phiếu thông tin (02/01/2027): « nhãn : nội dung • … » dựng thành thẻ, danh sách ý thì giữ nguyên. */
+{
+  const { tachPhieu } = await import("../src/shared/phieu.js");
+  const p = tachPhieu("Prénom: Sofia • Âge: 28 ans • Nationalité: italienne • Profession: architecte");
+  ca("phiếu: bốn mục thành bốn dòng nhãn và nội dung, giờ « 8:30 » không bị cắt", p?.length === 4 && p[1][0] === "Âge" && p[1][1] === "28 ans" && tachPhieu("Nom : A • Ville : B • Heure : 8:30")[2][1] === "8:30");
+  ca("phiếu: câu thường, danh sách ý, dưới ba mục thì để nguyên", [null, "", "Il est belge.", "Nom : A • Ville : B", "un café • un thé • un jus", "Nom : A • oui • Ville : B"].every((x) => tachPhieu(x) === null));
+  ca("phiếu: đề bài và bài mẫu đều dựng bằng thẻ", ["src/screens/practice/DongCau.jsx", "src/PracticeHub.jsx"].every((f) => /tachPhieu\([\s\S]*<ThePhieu muc=/.test(boCT(fs.readFileSync(f, "utf8")))));
+}
+
 console.log(`check:giaotrinh: ${dau} đạt, ${rot} rớt`);
 process.exit(rot ? 1 : 0);

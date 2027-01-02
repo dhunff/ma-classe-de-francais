@@ -1750,8 +1750,9 @@ const VIET_KHAC = [null,
   ["A1", "Au club de sport", "Vous vous inscrivez dans un club de sport. Complétez la fiche : nom, prénom, âge, nationalité, adresse, sport préféré, jours libres."],
   ["B2", "Le télétravail", "Rédigez votre article argumenté pour le journal de votre ville (250 mots minimum)."],
   ["B1", "Les phrases", "Réécrivez en une seule phrase : « Lyon est une ville. J'ai étudié dans cette ville. » (10 mots minimum)"],
+  ["A1", "Viết hồ sơ", "Prénom: Sofia • Âge: 28 ans • Nationalité: italienne • Profession: architecte", "Lisez la fiche et écrivez une présentation de 3 phrases (il / elle)."],
 ][Number(new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).get("viet") || 0)];
-const BAI_VIET_THU = !VIET_KHAC ? BAI_VIET_GOC : { ...BAI_VIET_GOC, id: `thu-viet-${VIET_KHAC[1]}`, level: VIET_KHAC[0], title: VIET_KHAC[1], consigne: `<p>${VIET_KHAC[2]}</p>`, questions: [{ id: "v1", type: "open", prompt: VIET_KHAC[2] }] };
+const BAI_VIET_THU = !VIET_KHAC ? BAI_VIET_GOC : { ...BAI_VIET_GOC, id: `thu-viet-${VIET_KHAC[1]}`, level: VIET_KHAC[0], title: VIET_KHAC[1], consigne: `<p>${VIET_KHAC[3] ?? VIET_KHAC[2]}</p>`, questions: [{ id: "v1", type: "open", prompt: VIET_KHAC[2] }] };
 const chamThu = async (tl) => ({
   score: 4, max: 6,
   results: Object.fromEntries(BAI_THU.questions.map((q, i) => [q.id, { correct: i % 3 !== 1 && tl[q.id] != null, expected: q.options?.[1] ?? null }])),
