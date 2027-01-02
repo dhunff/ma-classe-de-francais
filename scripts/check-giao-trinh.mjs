@@ -762,5 +762,12 @@ ca("công cụ của chủ đề chưa xuất bản thì « Đang soạn »", ti
   ca("phiếu: đề bài và bài mẫu đều dựng bằng thẻ", ["src/screens/practice/DongCau.jsx", "src/PracticeHub.jsx"].every((f) => /tachPhieu\([\s\S]*<ThePhieu muc=/.test(boCT(fs.readFileSync(f, "utf8")))));
 }
 
+/* 02/01/2027: bài nghe đã có trên web, nội dung không được hứa « khi thu âm xong » hay in mã bản thu (CD2-CO-01). */
+{
+  const thu = "src/content/giaoTrinh/a1/";
+  const sot = fs.readdirSync(thu).filter((f) => f.endsWith(".js") && /khi thu âm xong|khi có audio|CD\d-(?:CO|TEST)-\d/.test(boCT(fs.readFileSync(thu + f, "utf8"))));
+  ca("bài học A1 không còn câu hứa « khi thu âm xong » (" + (sot.join(", ") || "sạch") + ")", sot.length === 0);
+}
+
 console.log(`check:giaotrinh: ${dau} đạt, ${rot} rớt`);
 process.exit(rot ? 1 : 0);
