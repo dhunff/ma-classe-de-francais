@@ -2063,9 +2063,8 @@ export const KHOI_CD5 = {
    "loai": "luuY",
    "tieuDe": "Chiến lược rút ra",
    "ds": [
-    "1. Câu hỏi đi theo <strong>thứ tự của văn bản</strong>: tìm câu 2 ở sau chỗ trả lời câu 1. 2. Phương án sai thường là <strong>một nơi có thật trong văn bản</strong> nhưng ở vị trí khác (<em>à côté</em> chứ không phải <em>en face</em>): đọc kỹ giới từ. 3. Câu hỏi « Pourquoi ? » trả lời bằng <em>parce que</em> hoặc chép đúng ý trong văn bản (<em>il n'y a pas de magasin</em>). 4. Với câu hỏi « Vous… Où allez-vous ? », tìm từ khoá tương ứng: <em>malade → infirmerie, valise → consigne, perdu → objets trouvés</em>."
-   ],
-   "doiTuong": "JR"
+    "1. Câu hỏi đi theo <strong>thứ tự của văn bản</strong>: trả lời xong một câu thì đọc tiếp phía sau để tìm câu kế tiếp. 2. Phương án sai thường là <strong>một nơi có thật trong văn bản</strong> nhưng ở vị trí khác (<em>à côté</em> chứ không phải <em>en face</em>): đọc kỹ giới từ. 3. Câu hỏi « Pourquoi ? » trả lời bằng <em>parce que</em> hoặc chép đúng ý trong văn bản (<em>il n'y a pas de magasin</em>). 4. Với câu hỏi « Vous… Où allez-vous ? », tìm từ khoá tương ứng: <em>malade → infirmerie, valise → consigne, perdu → objets trouvés</em>."
+   ]
   }
  ],
  "a1-cd5-kiem-tra": [

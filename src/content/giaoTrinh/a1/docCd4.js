@@ -2249,8 +2249,7 @@ export const KHOI_CD4 = {
    "tieuDe": "Chiến lược rút ra",
    "ds": [
     "1. Luôn mở đầu bằng <strong>Bonjour</strong> và kết thúc bằng <strong>Merci, au revoir</strong>: hai câu này có điểm riêng. 2. Mỗi món kèm <strong>số lượng</strong>: une, deux, un kilo de, une bouteille de. 3. Hỏi giá <strong>ít nhất một lần</strong>, kể cả khi giá có trên hình. 4. Giám khảo luôn tạo một <strong>trục trặc</strong> (hết hàng, quá đắt, hỏi thêm): phản ứng ngay bằng một câu ngắn. 5. Đếm tiền và tiền thối thành tiếng: giám khảo chấm khả năng xử lý số."
-   ],
-   "doiTuong": "JR"
+   ]
   }
  ],
  "a1-cd4-de-nghe": [

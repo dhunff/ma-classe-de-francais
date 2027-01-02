@@ -771,5 +771,14 @@ ca("công cụ của chủ đề chưa xuất bản thì « Đang soạn »", ti
   ca("bài học A1 không còn câu hứa « khi thu âm xong » (" + (sot.join(", ") || "sạch") + ")", sot.length === 0);
 }
 
+/* 02/01/2027: mẹo « Chiến lược rút ra » là mẹo chung, bản nào cũng phải thấy (từng có ba bài chỉ hiện cho một bản). */
+{
+  const lech = GIAO_TRINH_A1.chang.flatMap((c) => c.chuDe).flatMap((d) => d.bai).filter((b) => {
+    const k = (b.khoi || []).filter((x) => /^Chiến lược/.test(x.tieuDe || ""));
+    return k.length > 0 && !["TP", "JR"].every((dt) => k.some((x) => !x.doiTuong || x.doiTuong === dt));
+  }).map((b) => b.ma);
+  ca("mẹo « Chiến lược rút ra » hiện cho cả Tout public lẫn Junior (" + (lech.join(", ") || "đủ") + ")", lech.length === 0);
+}
+
 console.log(`check:giaotrinh: ${dau} đạt, ${rot} rớt`);
 process.exit(rot ? 1 : 0);
