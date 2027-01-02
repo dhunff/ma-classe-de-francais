@@ -171,10 +171,10 @@ export default {
       ],
       "JR": [
         "gta2cd1lt40",
-        "gta2cd1lt41",
+        "gta2cd1lt46",
         "gta2cd1lt42",
         "gta2cd1lt44",
-        "gta2cd1lt45"
+        "gta2cd1lt47"
       ]
     }
   },

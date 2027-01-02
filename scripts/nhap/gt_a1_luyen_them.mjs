@@ -41,6 +41,15 @@ if (NGHE) for (const b of BAI.filter((x) => x.van)) {
   delete b.van;
 }
 
+/* Bài tách riêng bản JR sau này mang mã cuối danh sách: đặt ngay sau bài TP cùng nội dung để thứ tự trong bài học không đổi. */
+for (const [moi, goc] of [["gta2cd1lt46", "gta2cd1lt41"], ["gta2cd1lt47", "gta2cd1lt45"]]) {
+  const i = BAI.findIndex((b) => b.id === moi);
+  if (i < 0) continue;
+  const [b] = BAI.splice(i, 1), g = BAI.findIndex((x) => x.id === goc);
+  if (g < 0 || BAI[g].bai !== b.bai || BAI[g].dt !== "TP" || b.dt !== "JR") loi("không đặt được bài JR " + moi);
+  BAI.splice(g + 1, 0, b);
+}
+
 /* Câu mở so với bài mẫu, không gọi AI. Chỉ các bài ghi ở đây mới nhờ AI chấm (tính lượt như bài viết khác). */
 const CHAM_AI = new Set(["gta1cd5lt30", "gta1cd2lt38", "gta1cd3lt31", "gta1cd3lt32", "gta1cd4lt30", "gta1cd6lt32", "gta1cd6lt33", "gta1cd7lt30",
   "gta1cd7lt31", "gta1cd7lt32", "gta1cd8lt35", "gta1cd8lt36", "gta1cd9lt33", "gta1cd9lt34",
