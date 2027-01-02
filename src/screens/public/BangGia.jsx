@@ -16,7 +16,7 @@ import { TEN_GOI, giaNgay, tien, useGiaGoi, useMuaGoi } from "./muaGoiVip.jsx";
 
 const giamGia = (g) => Math.floor((1 - g.gia / g.giaGoc) * 100);
 const giaThang = (g, thang) => Math.floor(g.gia / thang / 500) * 500;
-/* Hết 300 suất (327) thì trang thôi hứa: bỏ banner và dòng huy hiệu, trừ với người đã là Founding Member. */
+/* Hết suất (SANG_LAP.tran, 327 và 396) thì trang thôi hứa: bỏ banner và dòng huy hiệu, trừ với người đã là Founding Member. */
 const conHuaSangLap = () => SANG_LAP.conSuat || SANG_LAP.cuaToi;
 const nghin = (g) => `${g.gia / 1000}k`;
 
@@ -255,9 +255,9 @@ export default function BangGia({ lang, langs, onLang }) {
         {conHuaSangLap() && <p className="m-0 rounded-2xl border border-solid border-[#2563EB]/35 bg-primary-soft px-5 py-4 text-sm font-semibold leading-relaxed text-ink sm:text-center">
           {SANG_LAP.cuaToi ? tr("Bạn là Founding Member: giá gia hạn của bạn được giữ như lúc tham gia, kể cả khi giá chung tăng.",
             "Vous êtes Founding Member : votre tarif de renouvellement reste celui de votre inscription, même si les prix augmentent.",
-            "You're a Founding Member: your renewal price stays as it was when you joined, even if prices go up.") : tr("🎁 Ưu đãi 300 học viên Founding Member đầu tiên: Giảm tới 48% & giữ nguyên mức giá ưu đãi này cho mọi lần gia hạn về sau.",
-            "🎁 Pour les 300 premiers Founding Members : jusqu'à −48 % et ce tarif conservé à chaque renouvellement.",
-            "🎁 For the first 300 Founding Members: up to 48% off, and you keep this price on every renewal.")}
+            "You're a Founding Member: your renewal price stays as it was when you joined, even if prices go up.") : tr(`🎁 Ưu đãi ${SANG_LAP.tran} học viên Founding Member đầu tiên: Giảm tới 48% & giữ nguyên mức giá ưu đãi này cho mọi lần gia hạn về sau.`,
+            `🎁 Pour les ${SANG_LAP.tran} premiers Founding Members : jusqu'à −48 % et ce tarif conservé à chaque renouvellement.`,
+            `🎁 For the first ${SANG_LAP.tran} Founding Members: up to 48% off, and you keep this price on every renewal.`)}
         </p>}
 
         <h2 className="sr-only">{tr("Các gói VIP", "Offres VIP", "VIP plans")}</h2>

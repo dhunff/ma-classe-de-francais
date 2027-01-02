@@ -19,8 +19,8 @@ export function nhanDanhMuc(dong) {
   VIP.gia = VIP_PLANS.VIP_30D.gia;
 }
 
-/* Founding Member (327): còn suất không, người đang xem đã là chưa. `daNhan` chỉ giáo viên có, nơi khác là null. */
-export const SANG_LAP = { tran: 300, conSuat: true, cuaToi: false, daNhan: null };
+/* Founding Member (327; 100 suất từ 396): còn suất không, người đang xem đã là chưa. `daNhan` chỉ giáo viên có, nơi khác là null. */
+export const SANG_LAP = { tran: 100, conSuat: true, cuaToi: false, daNhan: null };
 export function nhanSangLap(d) {
   Object.assign(SANG_LAP, { conSuat: d?.con_suat ?? true, cuaToi: !!d?.sang_lap, daNhan: d?.da_nhan ?? null });
 }

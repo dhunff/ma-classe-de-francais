@@ -105,10 +105,12 @@ const app = boJs(doc("src/App.jsx")), pre = boJs(doc("src/prerender.jsx"));
 ca("App.jsx: có route và dùng đường về sau đăng nhập", /path="\/bang-gia"/.test(app) && /veSauDangNhap\(window\.location\.search\)/.test(app));
 ca("dựng sẵn HTML và có trong sitemap", /"\/bang-gia"/.test(pre) && /path="\/bang-gia"/.test(pre) && doc("public/sitemap.xml").includes("/bang-gia<"));
 
-/* 8. Founding Member (327): trang hứa 300 suất và giữ giá thì máy chủ phải giữ được cả hai. */
+/* 8. Founding Member (327, 396): trang hứa 100 suất và giữ giá thì máy chủ phải giữ được cả hai. */
 const fm = tat.match(/create table if not exists public\.founding_member \(([\s\S]*?)\n\);/)?.[1] ?? "";
-ca("chặn cứng 300 suất trong database, khớp trình duyệt", fm.includes(`check (so between 1 and ${SANG_LAP.tran})`) && /user_id[^\n]*unique/.test(fm));
-ca("số suất in trên trang khớp", bg.includes(`${SANG_LAP.tran} học viên Founding Member`));
+const tranSql = [...tat.matchAll(/check \(so between 1 and (\d+)\)/g)].map((m) => Number(m[1])).at(-1);
+ca("chặn cứng 100 suất trong database, khớp trình duyệt", SANG_LAP.tran === 100 && tranSql === SANG_LAP.tran && /user_id[^\n]*unique/.test(fm));
+ca("hàm nhận suất và câu « còn suất » đếm tới đúng số đó", ham("_nhan_suat_sang_lap").includes(`generate_series(1, ${SANG_LAP.tran})`) && ham("gia_vip_cua_toi").includes(`count(*) < ${SANG_LAP.tran} from`));
+ca("số suất in trên trang lấy từ danh mục, không gõ tay", [bg, boJs(doc("src/screens/public/TrangPhapLy.jsx"))].every((m) => (m.match(/\$\{SANG_LAP\.tran\}/g) ?? []).length === 3 && !/\b\d{3} (học viên|premiers|Founding)|first \d{3}/.test(m)));
 const nt = ham("nhan_tien_vip"), td = ham("_tinh_don_vip");
 ca("đơn và tiền về tính theo giá đã giữ", /v_gia := public\._gia_vip\(p_user/.test(nt) && nt.includes("p_so_tien < v_gia") && /v_gia := public\._gia_vip\(p_user/.test(td) && !/\bg\.gia\b/.test(td + nt));
 ca("suất chỉ nhận khi tiền về", nt.includes("perform public._nhan_suat_sang_lap(") && !td.includes("_nhan_suat") && !ham("_tao_don_vip").includes("_nhan_suat"));

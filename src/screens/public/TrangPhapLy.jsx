@@ -8,7 +8,7 @@ import { Leon } from "../../shared/leon.jsx";
 import DaiDauTrang from "../../shared/DaiDauTrang.jsx";
 import { EMAIL_LIEN_HE } from "../../shared/emailLienHe.js";
 import { tr } from "../../shared/i18n.jsx";
-import { FREE, HAN_MUC, VIP_PLANS } from "../../shared/vip.js";
+import { FREE, HAN_MUC, SANG_LAP, VIP_PLANS } from "../../shared/vip.js";
 import { MOI_BAN } from "../../shared/moiBan.js";
 import { dongGiaVip } from "../../shared/tenGoiVip.js";
 
@@ -55,7 +55,7 @@ import { dongGiaVip } from "../../shared/tenGoiVip.js";
    mà trông như hoàn chỉnh còn tệ hơn một chính sách tự nói nó thiếu. */
 export { EMAIL_LIEN_HE };
 
-const CAP_NHAT = "27/12/2026";
+const CAP_NHAT = "02/01/2027";
 
 function LienHe() {
   if (EMAIL_LIEN_HE) {
@@ -443,9 +443,9 @@ export function TrangDieuKhoan({ lang, langs, onLang }) {
           <li>{tr(<>Thanh toán bằng <strong>chuyển khoản ngân hàng</strong> theo mã QR; nội dung được mở sau khi hệ thống nhận thông báo giao dịch.</>, <>Paiement par <strong>virement bancaire</strong> via QR code ; le contenu s'ouvre à réception de la notification.</>, <>Payment by <strong>bank transfer</strong> via QR code; content unlocks once the payment is confirmed.</>)}</li>
           <li>{tr("Gói VIP trả được bằng chuyển khoản hoặc ví MoMo, trả một lần, không tự gia hạn và không tự trừ tiền.", "L'offre VIP se paie par virement ou MoMo, en une fois, sans renouvellement ni prélèvement automatique.", "VIP can be paid by bank transfer or MoMo, one-off, with no auto-renewal and no automatic charge.")}</li>
           <li>{tr("Trong 72 giờ kể từ lúc thanh toán gói VIP, nếu gặp lỗi kỹ thuật hoặc thấy không phù hợp, bạn được đổi gói hoặc hoàn 100% số tiền. Gửi yêu cầu tới", "Dans les 72 heures suivant le paiement de l'offre VIP, en cas de problème technique ou si elle ne vous convient pas, vous pouvez changer d'offre ou être remboursé à 100 %. Écrivez à", "Within 72 hours of paying for VIP, if you hit a technical problem or it isn't right for you, you can switch plans or get a 100% refund. Write to")} <LienHe />.</li>
-          <li>{tr("Founding Member là 300 học viên đầu tiên thanh toán gói 90 hoặc 365 ngày, tính theo lúc tiền về. Giá các gói đang bán lúc đó được giữ cho mọi lần gia hạn của chính tài khoản đó, không chuyển cho người khác; hoàn tiền thì mất quyền này.",
-            "Les Founding Members sont les 300 premiers élèves à payer une offre de 90 ou 365 jours, selon la date de réception du paiement. Les prix en vigueur ce jour-là sont conservés pour tous les renouvellements de ce compte, sans transfert possible ; un remboursement y met fin.",
-            "Founding Members are the first 300 learners to pay for a 90 or 365-day plan, counted when the payment arrives. The prices on sale that day are kept for every renewal of that account and can't be transferred; a refund ends this right.")}</li>
+          <li>{tr(`Founding Member là ${SANG_LAP.tran} học viên đầu tiên thanh toán gói 90 hoặc 365 ngày, tính theo lúc tiền về. Giá các gói đang bán lúc đó được giữ cho mọi lần gia hạn của chính tài khoản đó, không chuyển cho người khác; hoàn tiền thì mất quyền này.`,
+            `Les Founding Members sont les ${SANG_LAP.tran} premiers élèves à payer une offre de 90 ou 365 jours, selon la date de réception du paiement. Les prix en vigueur ce jour-là sont conservés pour tous les renouvellements de ce compte, sans transfert possible ; un remboursement y met fin.`,
+            `Founding Members are the first ${SANG_LAP.tran} learners to pay for a 90 or 365-day plan, counted when the payment arrives. The prices on sale that day are kept for every renewal of that account and can't be transferred; a refund ends this right.`)}</li>
           <li>{tr("Cần giữ nguyên nội dung chuyển khoản để hệ thống nhận ra giao dịch của bạn.", "Ne modifiez pas le libellé du virement pour que le système le reconnaisse.", "Keep the transfer note unchanged so the system can recognise your payment.")}</li>
           <li>{tr("Nếu chuyển nhầm, chuyển thiếu, hoặc đã chuyển mà nội dung chưa mở, hãy liên hệ", "En cas d'erreur, de montant insuffisant ou de contenu non débloqué, contactez", "If you paid the wrong amount or content didn't unlock, contact")} (<LienHe />).</li>
         </UL>
