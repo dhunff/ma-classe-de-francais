@@ -1580,7 +1580,7 @@ const VIP_TK_THU = () => {
 
 /* Màn làm bài: chỉ nạp khi bấm xem vì PracticeHub chạm storageShim. Chấm bằng hàm giả,
    không gọi máy chủ. Đủ dạng hay gặp: đáp án ngắn, đáp án dài, Đúng/Sai, điền từ. */
-import { LUYEN_THEM_A1 } from "./content/giaoTrinh/a1/luyenThem/index.js";
+import { LUYEN_THEM } from "./content/giaoTrinh/luyenThem.js";
 const PracticeWorkspaceThu = React.lazy(() => import("./PracticeHub.jsx").then((m) => ({ default: m.PracticeWorkspace })));
 /* 10/12: màn làm bài được giao (Taking). Nháp, nộp đi qua storage thật: ở trang xem thử (khách) chúng hỏng im lặng. */
 const DoiXpModal = React.lazy(() => import("./screens/practice/DoiXpModal.jsx"));
@@ -1930,7 +1930,7 @@ function GiaoTrinhB1Thu() {
 }
 
 const KT_KY = ["gta1kt1doctp", "gta1kt1viettp", "gta1kt1noitp"].map((id) => ({ id, level: "A1", title: id, questions: [{}] }));
-/* « Luyện thêm » (01/01/2027): bài học chín chủ đề A1 có bài thêm và ảnh. ?bai=<mã bài>, ?jr=1, ?xb=1 là học viên khi chưa xuất bản.
+/* « Luyện thêm » (01/01/2027): bài học chín chủ đề A1, A2 có bài thêm và ảnh. ?bai=<mã bài>, ?jr=1, ?xb=1 là học viên khi chưa xuất bản.
    public/_lt.json (không commit) có bài thật thì mở làm thử được; không có thì chỉ dựng tên bài. */
 function LuyenThemThu() {
   const t = new URLSearchParams(window.location.search), ma = t.get("bai") || "a1-cd5-tv-noi-cong-cong", dt = t.has("jr") ? "JR" : "TP";
@@ -1938,15 +1938,15 @@ function LuyenThemThu() {
   const [mo, setMo] = useState(null);
   const [hist, setHist] = useState({});
   useEffect(() => { fetch("/_lt.json").then((r) => r.json()).then((d) => { setThat(d); setMo(d.find((e) => e.id === t.get("mo")) || null); }).catch(() => setThat([])); }, []);
-  useState(() => sessionStorage.setItem("mcf-gt-a1", JSON.stringify({ trang: "bai", ma, tu: ma.slice(0, 6) })));
+  useState(() => sessionStorage.setItem(`mcf-gt-${ma.slice(0, 2)}`, JSON.stringify({ trang: "bai", ma, tu: ma.slice(0, 6) })));
   if (!that) return null;
-  const id = Object.values(LUYEN_THEM_A1).flatMap((x) => [...x.TP, ...x.JR]);
-  const lt = that.length ? that : [...new Set(id)].map((x) => ({ id: x, level: "A1", title: `[NHÁP] Ville · Luyện thêm: Bài ${x}`, questions: [{}] }));
-  const ds = [...moiBaiA1().flatMap((b) => (Array.isArray(b.baiTap) ? b.baiTap : [...b.baiTap.TP, ...b.baiTap.JR])).map((x) => ({ id: x, level: "A1", title: `Bài tập ${x}`, questions: [{}, {}] })), ...(t.has("xb") ? [] : lt)];
+  const id = Object.values(LUYEN_THEM).flatMap((x) => [...x.TP, ...x.JR]);
+  const lt = that.length ? that : [...new Set(id)].map((x) => ({ id: x, level: x.slice(2, 4).toUpperCase(), title: `[NHÁP] Ville · Luyện thêm: Bài ${x}`, questions: [{}] }));
+  const ds = [...[...moiBaiA1(), ...moiBaiA2()].flatMap((b) => (Array.isArray(b.baiTap) ? b.baiTap : [...b.baiTap.TP, ...b.baiTap.JR])).map((x) => ({ id: x, level: ma.slice(0, 2).toUpperCase(), title: `Bài tập ${x}`, questions: [{}, {}] })), ...(t.has("xb") ? [] : lt)];
   if (mo) return <React.Suspense fallback={null}><PracticeWorkspaceThu key={mo.id} ex={mo} back={() => setMo(null)} chamBang={mo.soMau ? async () => ({ score: 0, max: 0, results: [] }) : null} onFinish={(d, m) => setHist((h) => ({ ...h, [mo.id]: { best: d, max: m, tries: 1, at: 1 } }))} /></React.Suspense>;
   return (
     <PhienThu.Provider value={{ vaiThat: "admin", role: "eleve", name: "Minh Anh" }}>
-      <GiaoTrinhA1 exercises={ds} hist={hist} biKhoa={() => false} onMoBai={(ex) => setMo(ex)} duLieu={{ hocVien: { doi_tuong: dt, bat_dau_tu: "a1-cd1" }, daDoc: new Set(), tuDanhGia: {} }} />
+      <GiaoTrinhA1 gt={ma.startsWith("a2-") ? GIAO_TRINH_A2 : GIAO_TRINH_A1} exercises={ds} hist={hist} biKhoa={() => false} onMoBai={(ex) => setMo(ex)} duLieu={{ hocVien: { doi_tuong: dt, bat_dau_tu: `${ma.slice(0, 2)}-cd1` }, daDoc: new Set(), tuDanhGia: {} }} />
     </PhienThu.Provider>
   );
 }

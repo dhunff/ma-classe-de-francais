@@ -24,10 +24,10 @@ for (const [ma, ds] of Object.entries(anhThem)) ANH_LUYEN_THEM_A1[ma] = [...(ANH
 
 /* { baiTap, anh } của một bài học, theo bản TP hoặc JR. Bài tập của bài này chưa xuất bản thì cả hai rỗng;
  * bài không có « Luyện thêm » nào thì vẫn hiện ảnh. */
-export function luyenThemCua(maBai, doiTuong, exercises) {
-  const ids = LUYEN_THEM_A1[maBai]?.[doiTuong === "JR" ? "JR" : "TP"] || [];
+export function luyenThemCua(maBai, doiTuong, exercises, bang = LUYEN_THEM_A1, bangAnh = ANH_LUYEN_THEM_A1) {
+  const ids = bang[maBai]?.[doiTuong === "JR" ? "JR" : "TP"] || [];
   const baiTap = ids.map((id) => exercises.find((e) => e.id === id)).filter(Boolean);
-  return { baiTap, anh: baiTap.length || !ids.length ? ANH_LUYEN_THEM_A1[maBai] || [] : [] };
+  return { baiTap, anh: baiTap.length || !ids.length ? bangAnh[maBai] || [] : [] };
 }
 
 /* Tranh là SƠ ĐỒ dạy học (bảng dấu, cây gia đình, bảng giờ…), ảnh chụp không thay được: bài có ảnh thật vẫn giữ tranh,

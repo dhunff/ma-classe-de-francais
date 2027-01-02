@@ -47,6 +47,30 @@ const tat = moiBai();
   ca("Phiếu có bài mẫu (soMau): nộp xong tải và hiện mẫu", /ex\.soMau && q\.type === "formulaire"/.test(hub) && /<DienPhieu[^\n]*\n\s*\{graded && ex\.soMau && <BaiMau/.test(hub));
   ca("Câu so bài mẫu (soMau): không gọi AI chấm viết, không gọi AI nhận xét nói", /!ex\.soMau && !chiVipAi && !LA_VIET_TCF\(ex\)/.test(hub) && /nhanXet=\{!chiVipAi && !ex\.soMau\}/.test(hub));
 }
+/* « Luyện thêm » A2 (02/01/2027): cùng bất biến với A1. Khác: A2 ĐÃ mở cho học viên nên ảnh của bài không có bài thêm cũng phải đợi xuất bản. */
+{
+  const { LUYEN_THEM_A2, ANH_LUYEN_THEM_A2 } = await import("../src/content/giaoTrinh/a2/luyenThem/index.js");
+  const { luyenThemCua: chung, nghiaAnh, ANH_LUYEN_THEM } = await import("../src/content/giaoTrinh/luyenThem.js");
+  const { GIAO_TRINH_A2, moiBai: moiBaiA2 } = await import("../src/content/giaoTrinh/a2/index.js");
+  const { ghepAnh } = await import("../src/shared/baiNho/ghepAnh.js");
+  const bai2 = new Map(moiBaiA2().map((b) => [b.ma, b])), id2 = [...new Set(Object.values(LUYEN_THEM_A2).flatMap((x) => [...x.TP, ...x.JR]))], anh2 = Object.values(ANH_LUYEN_THEM_A2).flat();
+  const chinh2 = new Set([...bai2.values()].flatMap((x) => [...idBaiTap(x, "TP"), ...idBaiTap(x, "JR")]));
+  const sql2 = fs.readdirSync("supabase/migrations").filter((f) => /_gt_a2_luyen_them_/.test(f)).map((f) => fs.readFileSync(`supabase/migrations/${f}`, "utf8")).join("\n"), dong2 = sql2.split("\n");
+  const dongCua = (id) => dong2.find((l) => l.startsWith(`insert into public.exercises `) && l.includes(`values ('${id}', 'assignment', '[NHÁP] `));
+  ca("Luyện thêm A2: gắn vào bài học có thật, chủ đề nào cũng có, không nằm trong bài tập bắt buộc", [...Object.keys(LUYEN_THEM_A2), ...Object.keys(ANH_LUYEN_THEM_A2)].every((ma) => bai2.has(ma)) && GIAO_TRINH_A2.chang.flatMap((c) => c.chuDe).every((c) => c.bai.some((b) => LUYEN_THEM_A2[b.ma])) && id2.length > 0 && id2.every((id) => !chinh2.has(id)));
+  ca("Luyện thêm A2: bài nào cũng có trong migration, dạng nháp, đúng trình độ A2; hệ số câu nguyên; không « — »", id2.every((id) => /"cap":"A2"/.test(dongCua(id) || "")) && !/"heSo":\d+\.\d/.test(sql2) && !/—/.test(sql2 + JSON.stringify(anh2)));
+  ca("Luyện thêm A2: học viên thấy đúng bản của mình", Object.entries(LUYEN_THEM_A2).every(([, x]) => ["TP", "JR"].every((d) => x[d].every((id) => !dongCua(id).includes(`"doiTuong":"${d === "TP" ? "JR" : "TP"}"`)))));
+  ca("Luyện nghe A2: đúng file nghe, có lời chép, nằm cuối nhóm", (() => { const ln = id2.filter((id) => /ln\d\d$/.test(id)); return ln.length > 0 && ln.every((id) => dongCua(id).includes(`/nghe/kb-${id}.mp3'`) && dongCua(id).includes("array['Écoute']") && dong2.some((l) => l.startsWith("insert into public.loi_nghe") && l.includes(`values ('${id}'`))) && Object.values(LUYEN_THEM_A2).every((x) => [x.TP, x.JR].every((ds) => { const i = ds.findIndex((id) => /ln\d\d$/.test(id)); return i < 0 || ds.slice(i).every((id) => /ln\d\d$/.test(id)); })); })());
+  ca("Luyện thêm A2: ảnh có file, tác giả, giấy phép, link gốc, không lặp trong một bài", anh2.length > 0 && Object.values(ANH_LUYEN_THEM_A2).every((ds) => new Set(ds.map((a) => a.src)).size === ds.length) && anh2.every((a) => fs.existsSync("public" + a.src) && a.tu && a.tacGia && a.giayPhep && /^https:/.test(a.link) && typeof a.daCat === "boolean"));
+  const le2 = Object.keys(ANH_LUYEN_THEM_A2).flatMap((ma) => { const b = bai2.get(ma), a = ANH_LUYEN_THEM_A2[ma].filter((x) => !x.chu); return [b.khoi || [], ...["TP", "JR"].map((dt) => locKhoiTheoBan((b.khoi || []).filter((k) => !k.doiTuong || k.doiTuong === dt), dt).khoi)].flatMap((kh) => ghepAnh(kh.filter((k) => k.loai === "bang" && !k.traCuu), a).du.map((x) => x.tu)); });
+  const thieu2 = [...new Set(le2)].filter((t) => !nghiaAnh(t));
+  ca("Luyện thêm A2: ảnh lẻ có nghĩa tiếng Việt" + (thieu2.length ? ": thiếu " + thieu2.join(", ") : ""), !thieu2.length);
+  ca("Luyện thêm A2: chưa xuất bản thì học viên không thấy gì, kể cả ảnh của bài không có bài thêm", Object.keys({ ...LUYEN_THEM_A2, ...ANH_LUYEN_THEM_A2 }).every((ma) => ["TP", "JR"].every((d) => { const r = chung(ma, d, [...chinh2].map((id) => ({ id }))); return !r.baiTap.length && !r.anh.length; })));
+  const chiAnh = Object.keys(ANH_LUYEN_THEM_A2).filter((ma) => !LUYEN_THEM_A2[ma]);
+  ca("Luyện thêm A2: xuất bản rồi thì bài chỉ có ảnh cũng hiện ảnh", chiAnh.length > 0 && chiAnh.every((ma) => chung(ma, "TP", id2.map((id) => ({ id }))).anh.length > 0));
+  ca("Cửa chung: bài A1 vẫn như cũ", Object.keys(ANH_LUYEN_THEM_A1).every((ma) => JSON.stringify(chung(ma, "TP", [])) === JSON.stringify(luyenThemCua(ma, "TP", []))));
+  ca("Trang nguồn ảnh đọc ảnh của mọi trình độ", /Object\.entries\(ANH_LUYEN_THEM\)/.test(fs.readFileSync("src/screens/public/TrangNguonAnh.jsx", "utf8")) && anh2.every((a) => Object.values(ANH_LUYEN_THEM).flat().includes(a)));
+}
 /* Tên bài ngữ pháp (01/01/2027, chủ dự án): khái niệm tiếng Việt, rồi tiếng Pháp trong ngoặc; không đặt tên bằng công thức. */
 for (const cap of ["a1", "a2", "b1"]) {
   const np = [...fs.readFileSync(`src/content/giaoTrinh/${cap}/index.js`, "utf8").matchAll(/b\("([ab]\d-cd\d-np-[a-z0-9-]+)", "hoc", "([^"]*)"/g)];
