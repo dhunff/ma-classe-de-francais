@@ -2014,8 +2014,7 @@ export const KHOI_CD5 = {
    "tieuDe": "Chiến lược rút ra",
    "ds": [
     "1. Thông báo công cộng luôn theo một khuôn: <strong>ai / chuyến nào → đi đâu → mấy giờ → ở đâu (quai, voie, porte) → lời dặn</strong>. Đọc câu hỏi theo khuôn này. 2. Ghi số bằng chữ số khi nghe. 3. Nghe kỹ sau <strong>et non, au lieu de, attention, pardon, petite erreur</strong>: đáp án thường là thông tin MỚI. 4. « Prochain arrêt » là trạm sắp tới, « l'arrêt suivant » là trạm sau trạm đang nói."
-   ],
-   "doiTuong": "TP"
+   ]
   }
  ],
  "a1-cd5-de-doc": [
